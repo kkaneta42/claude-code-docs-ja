@@ -83,7 +83,9 @@ Quick setup は、メンバーの GitHub と環境のセットアップの手順
 
 > [!NOTE]
 >
-> CLI からのセッションの引き渡しは一方向です。`--teleport` でクラウドセッションをターミナルに取り込むことはできますが、既存のターミナルセッションをクラウドに送ることはできません。タスクの説明を付けた `--cloud` フラグは、現在のリポジトリ用に新しいクラウドセッションを作成します。一方、`-p` とセッション ID または claude.ai/code の URL を付けた場合は、[その既存のセッションにメッセージをキューに追加](https://code.claude.com/docs/ja/claude-code-on-the-web.md#send-follow-ups-from-the-cli)します。[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md#continue-in-another-surface)では、Code タブのローカルセッションを **Open in** メニューからクラウドに送ることができます。
+> CLI からのセッションの引き渡しは一方向です。`--teleport` でクラウドセッションをターミナルに取り込むことはできますが、既存のターミナルセッションをクラウドに送ることはできません。タスクの説明を付けた `--cloud` フラグは、現在のリポジトリ用に新しいクラウドセッションを作成します。一方、`-p` とセッション ID または claude.ai/code の URL を付けた場合は、[その既存のセッションにメッセージをキューに追加](https://code.claude.com/docs/ja/claude-code-on-the-web.md#send-follow-ups-from-the-cli)します。
+>
+> [Desktop アプリ](https://code.claude.com/docs/ja/desktop.md#continue-in-another-surface)の Code タブからローカルセッションをクラウドに送るには、セッションメニューで **Continue in cloud** を選択します。
 
 ### ターミナルからクラウドセッションを開始する
 

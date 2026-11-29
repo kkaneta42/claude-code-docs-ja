@@ -693,7 +693,7 @@ Claude Code は、`ctrl+x` プレフィックスに以下のデフォルトの c
 * Vim NORMAL モードでは、`?` はヘルプメニューを表示します（Vim の動作）
 * Vim NORMAL モードでは、`/` は履歴検索を開きます。標準モードの Ctrl+R と同じです
 
-Claude が尋ねる質問の `Other` 行では、Vim モードで Escape を押しても質問はすぐにはキャンセルされません。[スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md)の場合を除き、この行はフォーカスするたびに INSERT モードで開始されます。`Other` 行で Escape を押すと、行が NORMAL モードに切り替わるか、入力途中の Vim コマンドが破棄され、質問は開いたままになります。質問をキャンセルするには、NORMAL モードで Escape をもう一度押してください。
+Claude が尋ねる質問の `Other` 行では、Vim モードで Escape を押しても質問はすぐにはキャンセルされません。[スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md)の場合を除き、この行はフォーカスするたびに INSERT モードで開始されます。`Other` 行で Escape を押すと、行が NORMAL モードに切り替わるか、入力途中の Vim コマンドが破棄されます。質問をキャンセルするには、NORMAL モードで Escape をもう一度押してください。
 
 ### 1 回のキー操作で質問をキャンセルする
 

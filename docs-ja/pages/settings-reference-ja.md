@@ -504,7 +504,7 @@ Claude がデフォルトで英語以外の言語で応答するようにしま�
 
 セッションで使用できる [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)に上限を設け、それより低いレベルは使用可能なままにします。それより高いレベルは、`/effort`、`/model` ピッカー、`--effort`、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/ja/env-vars)、スキルやサブエージェントの `effort` フロントマター、またはモデル自体のデフォルトから指定されたものを含め、すべて上限のレベルで実行されます。Claude Code は各リクエストの前に自ら上限を適用するため、Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry を含むすべてのプロバイダーで上限が維持されます。Claude Code v2.1.267 以降が必要です。
 
-* **スコープ**: [`Any file`](#scopes)。組織全体に適用するには、管理設定でデプロイします。複数のスコープで上限が設定されている場合は最も低いものが適用されるため、あるスコープで設定された上限を別のスコープから引き上げることはできません
+* **スコープ**: [`Any file`](#scopes)。組織全体に適用するには、管理設定でデプロイします。複数のスコープで上限が設定されている場合は、最も低いものが適用されます
 * **型**: 文字列。`"low"`、`"medium"`、`"high"`、`"xhigh"`、`"max"` のいずれか。`"max"` を指定すると上限は設定されません
 * **デフォルト**: 未設定。上限は適用されません
 * **モデルごとの上限**: モデルの [`modelSettings`](#modelsettings) エントリに `maxEffortLevel` を追加します。そのエントリは、ユーザー設定や 1 つの[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)など、両方を設定している設定ソース内に限り、そのモデルについてこのキーを置き換えます。そこで `"max"` を設定すると、そのモデルをそのソースの上限から除外できます。ただし、Claude Code は他のソースからの上限を引き続き適用します
@@ -2512,11 +2512,11 @@ Claude Code が[メモリ](https://code.claude.com/docs/ja/memory.md#exclude-spe
 
 ### `fileCheckpointingEnabled`
 
-[`/rewind`](https://code.claude.com/docs/ja/checkpointing) で復元できるよう、Claude Code が各編集の前にファイルのスナップショットを取るようにします。`/config` では **Rewind code (checkpoints)** として表示され、そこで切り替えるとこのキーがユーザー設定に書き込まれます。
+[`/rewind`](https://code.claude.com/docs/ja/checkpointing) で復元できるよう、Claude が編集するファイルのスナップショットを Claude Code が取るようにします。`/config` では **Rewind code (checkpoints)** として表示され、そこで切り替えるとこのキーがユーザー設定に書き込まれます。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: ブール値
-  * `true`: `/rewind` で復元できるよう、Claude Code は各編集の前にファイルのスナップショットを取ります
+  * `true`: `/rewind` で復元できるよう、Claude Code は Claude が編集するファイルのスナップショットを取ります
   * `false`: Claude Code はファイルのスナップショットを取らないため、`/rewind` で復元できません
 * **デフォルト**: `true`
 * **セッションごとの上書き**: [`CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING`](https://code.claude.com/docs/ja/env-vars) は 1 つのセッションでチェックポイント機能をオフにします。2 つのうちどちらかがオフにした場合、もう一方でオンに戻すことはできません
@@ -2780,7 +2780,9 @@ Bash コマンドの実行中に Git リポジトリ内で変更されたファ�
 
 ### `dialogExpiry`
 
-Remote Control や SDK ホストなど、Claude Code が[リモートクライアントに転送する](https://code.claude.com/docs/ja/remote-control.md#limitations)ダイアログ、および[保留中のセッション間メッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md#control-inbound-messages)の承認ダイアログの期限を設定します。Claude Code v2.1.236 以降では、ターミナルに誰もいない可能性のあるセッションにおいて、セッション途中の [Fable 使用クレジットの同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)にも同じ期限が適用されます。期限までに回答がない場合、Claude Code はダイアログをキャンセルし、何もしないというデフォルトで続行します。Claude Code v2.1.224 以降が必要です。
+Remote Control や SDK ホストなど、Claude Code が[リモートクライアントに転送する](https://code.claude.com/docs/ja/remote-control.md#limitations)ダイアログ、および[保留中のセッション間メッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md#control-inbound-messages)の承認ダイアログの期限を設定します。Claude Code v2.1.224 以降が必要です。Claude Code v2.1.236 以降では、一部のセッションにおいて、セッション途中の [Fable 使用クレジットの同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)にも同じ期限が適用されます。
+
+期限までに回答がない場合、Claude Code はダイアログをキャンセルし、何もしないというデフォルトで続行します。Fable プロンプトの場合はターンを終了します。
 
 * **スコープ**: [`User or managed`](#scopes)
 * **型**: 文字列。`"60s"`、`"5m"`、`"10m"`、または期限を無効にする `"never"` のいずれか
@@ -3077,7 +3079,7 @@ Claude が作業している間、スピナーの行には「Use Plan Mode to pr
 
 Claude の作業中に Claude Code が表示する[スピナーのヒント](#spinnertipsenabled)に独自のヒントを追加するか、組み込みのヒントを独自のものに置き換えます。Claude Code は独自のヒントを組み込みのヒントと同じローテーションに入れます。
 
-[`spinnerTipsEnabled`](#spinnertipsenabled) を `false` に設定すると、Claude Code は独自のものを含むすべてのヒントを非表示にします。
+[`spinnerTipsEnabled`](#spinnertipsenabled) を `false` に設定すると、Claude Code はすべてのヒントを非表示にします。
 
 * **スコープ**: [`Any file`](#scopes)。Claude Code は、ユーザー設定、`--settings` フラグ、管理設定からのヒントオブジェクト、`tipsFile`、`label`、`excludeDefault` を受け付けます。プロジェクト設定とローカル設定からはプレーンな文字列のヒントのみを読み取ります。
 * **型**: `tips`、`tipsFile`、`label`、`excludeDefault` フィールドを持つオブジェクト。各フィールドはオプションです
@@ -3216,7 +3218,7 @@ Claude Code は、インジケーターをサポートするターミナル（Co
 
 ### `terminalTitleFromRename`
 
-Claude Code はターミナルタブのタイトルを設定します。デフォルトでは会話から生成したタイトルを使用し、`/rename` または `--name` でセッションに[名前](https://code.claude.com/docs/ja/sessions.md#name-your-sessions)を付けると、タブには代わりにその名前が表示されます。セッションに名前を付けた後も生成されたタイトルをタブに残すには、このキーを `false` に設定します。名前自体は引き続き適用されるため、`/resume <name>` やセッションピッカーで見つけられます。
+Claude Code はターミナルのタブのタイトルを設定します。デフォルトでは会話から生成したタイトルを使用し、`/rename` または `--name` でセッションに[名前](https://code.claude.com/docs/ja/sessions.md#name-your-sessions)を付けると、タブにはその名前が代わりに表示されます。セッションに名前を付けた後も生成されたタイトルをタブに表示し続けるには、このキーを `false` に設定します。名前自体は引き続き適用されるため、`/resume <name>` やセッションピッカーでそのセッションを見つけることができます。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: Boolean
@@ -4901,8 +4903,6 @@ Claude が送信する価値があると判断した場合（たとえば、長�
 
 * **Scope**: [`Any file`](#scopes)。Claude Code は古いバージョンによって `~/.claude.json` に残された値も読み取ります。
 * **Type**: Boolean
-  * `true`: Claude は価値があると判断した場合に電話にプッシュ通知を送信できます
-  * `false`: Claude はそれらの通知を送信しません
 * **Default**: 未設定なので、Claude Code はアカウントに保存された値を使用し、保存された値がない場合は `false` を使用します
 
 ```json settings.json theme={null}
@@ -4982,10 +4982,10 @@ Claude Code が `claude-cli://` プロトコルハンドラーをオペレーテ
 
 デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。Claude Desktop v1.37937.0 以降が必要です。
 
-* **Scope**: [`Managed`](#scopes)。デフォルトでは、デスクトップアプリは [1 つの管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) からキーを読み取ります。
-* **Type**: Boolean。JSON Boolean `true` のみが有効です
-  * `true`: デスクトップアプリはオンデバイスコードセッションを提供しません。既存のローカルセッションはリストに残りますが、続行できません
-  * `false`: ローカルセッションは利用可能なままです
+* **Scope**: [`Managed`](#scopes)。サーバー管理設定を配信している場合は、[そこと各コンピューターの両方で設定してください](https://code.claude.com/docs/ja/desktop.md#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。それ以外の場合、デフォルトでは、デスクトップアプリは [1 つの管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) からキーを読み取ります。
+* **Type**: Boolean。JSON Boolean `true` を使用してください。
+  * `true`: デスクトップアプリはオンデバイスの Code セッションを提供しません。既存のローカルセッションはリストに残りますが、続行できません
+  * `false`: ローカルセッションは利用可能なままですが、もう一方の場所での `true` によってオフになる場合があります
 * **Default**: 未設定なので、ローカルセッションは利用可能です
 
 ```json managed-settings.json theme={null}
@@ -4994,9 +4994,9 @@ Claude Code が `claude-cli://` プロトコルハンドラーをオペレーテ
 }
 ```
 
-デスクトップアプリは他の値を無視し、文字列 `"true"` や `1` などの Boolean ではない値も警告をログに記録します。[`sshConfigs`](#sshconfigs) とペアにして、ユーザーが機能する接続にアクセスし、[`sshHostAllowlist`](#sshhostallowlist) とペアにして、到達できるホストを制限します。[Local sessions on managed devices](https://code.claude.com/docs/ja/desktop.md#local-sessions-on-managed-devices) を参照してください。
+[`sshConfigs`](#sshconfigs) とペアにしてユーザーが機能する接続を使えるようにし、[`sshHostAllowlist`](#sshhostallowlist) とペアにして到達できるホストを制限します。
 
-Claude Desktop は、デスクトップ設定から派生したポリシー（たとえば、エグレス許可リスト、ファイルシステムサンドボックス、サードパーティデプロイメント内の MCP 制限など）を使用して Code セッションを提供します。Claude Code は、[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) が存在する場合（サーバー管理設定、MDM または OS レベルのポリシー、またはマネージド設定ファイル）、常にそれらの親設定を無視します。サードパーティデプロイメントのように、以前にないデバイスにこのキーをデプロイすると、デスクトップ派生ポリシーが適用されなくなります。[Let an embedding host add policy](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy) は、親設定がまだマージできる場合をカバーしています。これは、このキーだけでなく、その方法でデプロイするすべてのキーに適用されます。
+Claude Desktop は、デスクトップ設定から派生したポリシー（たとえば、エグレス許可リスト、ファイルシステムサンドボックス、サードパーティデプロイメント内の MCP 制限など）を使用して Code セッションを提供します。Claude Code は、[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) が存在する場合（サーバー管理設定、MDM または OS レベルのポリシー、またはマネージド設定ファイル）、常にそれらの親設定を無視します。サードパーティデプロイメントのように、これまで管理ソースがなかったデバイスに、これらのいずれかを通じてこのキーをデプロイすると、デスクトップ派生ポリシーが適用されなくなります。[Let an embedding host add policy](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy) は、親設定がまだマージできる場合をカバーしています。これは、このキーだけでなく、その方法でデプロイするすべてのキーに適用されます。
 
 ### `disableRemoteControl`
 
@@ -5161,9 +5161,9 @@ Claude Code はプロジェクトまたはローカル設定からの `true` を
 
 Claude Desktop v3.1623.0 以降では、セッションの [ジャンプホスト](https://code.claude.com/docs/ja/desktop.md#allow-jump-hosts) もパターンに一致する必要があります。
 
-* **Scope**: [`Managed`](#scopes)。デフォルトでは、Desktop は [1 つの管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) からキーを読み取ります。
+* **Scope**: [`Managed`](#scopes)。サーバー管理設定を配信している場合は、そこと各コンピューターの両方で同じリストを設定してください。[Which SSH host allowlists apply](https://code.claude.com/docs/ja/desktop.md#which-ssh-host-allowlists-apply) を参照してください。サーバー管理設定がない場合、デフォルトでは、Desktop は [1 つの管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) からキーを読み取ります。Desktop はポリシーヘルパーからはこのキーを読み取らないため、[ヘルパーを指定しているポリシーまたはファイルで設定してください](#keys-that-only-claude-desktop-uses)。
 * **Type**: ホスト名パターンの配列
-* **Default**: 未設定なので、任意のホストが許可されます
+* **Default**: 未設定なので、任意のホストが許可されます。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md) を使用する場合、SSH セッションはデフォルトでオフです。オンにするには、[Enable SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions#enable-ssh-remote-sessions) を参照してください。
 
 この例は、`devboxes.example.com` とそのサブドメイン、および正確なホスト `bastion.example.com` を許可します：
 
@@ -5175,7 +5175,7 @@ Claude Desktop v3.1623.0 以降では、セッションの [ジャンプホス�
 
 `true` やオブジェクトなど、Desktop がホストのリストとして読み取れない値は、修正するまで空の配列として扱われます。ただし `null` は未設定として扱われます。Claude Desktop v2.26454.0 以降が必要です。
 
-最上位のソースで [`managedSourcesBehavior`](#managedsourcesbehavior) を `"merge"` に設定すると、Desktop はすべての [管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) のリストを結合し、いずれかに一致するホストを許可します。あるソースで空の配列を設定しても、別のソースがリストしているホストに対しては SSH セッションはオンのままです。
+最上位のソースで [`managedSourcesBehavior`](#managedsourcesbehavior) を `"merge"` に設定すると、Desktop はすべての [管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) のリストを結合し、いずれか 1 つのみに一致するホストも許可する場合があります。あるソースで空の配列を設定しても、別のソースがリストしているホストに対しては SSH セッションがオンのままになる場合があります。
 
 ### `sshHostCommands`
 
@@ -5708,7 +5708,7 @@ Claude Code は各トランスクリプトが、この制限と [`cleanupPeriodD
 
 Claude Code が[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を新たに取得するまで CLI の起動をブロックします。取得に失敗した場合、Claude Code はキャッシュされた設定や設定なしで続行せずに終了します。セッションが管理ポリシーなしで実行される時間がわずかでも許容できない環境で設定してください。
 
-このキーが未設定の場合、Claude Code は取得のために起動をブロックしませんが、開発者が起動時にサインインする場合は取得を最大 5 秒待ちます。[Anthropic は設定を必須にできます](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)。その場合、設定なしでの起動はブロックされます。Cloud gateway セッションは待機し、ゲートウェイに到達できない場合は終了します。
+このキーが未設定の場合、Claude Code は取得のために起動をブロックしませんが、開発者が起動時にサインインする場合は取得を最大 5 秒待ちます。保存済みの Team または Enterprise の claude.ai ログインでは、[通常 Anthropic が設定を必須にしています](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)。その場合、最近キャッシュされたコピーがないセッションは、設定が読み込まれるまで開始できません。Cloud gateway セッションは待機し、ゲートウェイに到達できない場合は終了します。
 
 * **スコープ**: [`Managed`](#scopes)。Claude Code は、管理者が制御する任意の管理ソースからの `true` を、最も優先度の高いソースでなくても尊重します。
 * **型**: Boolean
@@ -5790,7 +5790,7 @@ Claude Code が[サーバー管理設定](https://code.claude.com/docs/ja/server
 
 ### `policyHelper`
 
-起動時に管理設定を算出する、ユーザーがデプロイした実行ファイルを実行します。これにより、静的なファイルではなく、デバイスの状態、ID、またはリモートサービスからポリシーを導出できます。Claude Code は最初のプロンプトを受け付ける前にヘルパーを実行し、ヘルパーが出力する設定をそのセッションの管理設定として扱います。
+起動時に管理設定を算出する、デプロイ済みの実行ファイル（管理者としてデプロイするもの）を実行します。これにより、静的なファイルではなく、デバイスの状態、ID、またはリモートサービスからポリシーを導き出せます。Claude Code は最初のプロンプトを受け付ける前にヘルパーを実行し、ヘルパーが出力した設定をそのセッションの管理設定として扱います。
 
 * **スコープ**: [`Managed`](#scopes)。macOS plist、Windows HKLM レジストリ、または管理設定ファイルから読み取られます。Claude Code は、[ポリシーキー](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を含む最も優先度の高い管理ソースからこのキーを読み取り、そのソースがこれら 3 つのいずれかである場合にのみヘルパーを実行します。サーバー管理設定、HKCU レジストリ、ホストが提供する親設定にあるこのキーは無視されます。
 * **型**: `path`、`timeoutMs`、`refreshIntervalMs` を持つオブジェクト
@@ -5832,6 +5832,10 @@ Claude Code は引数なしでヘルパーを実行し、その環境に `CLAUDE
 * **[`enforceAnthropicSignIn`](#enforceanthropicsignin)**: Claude Code はこれを MDM ポリシーまたは管理設定ファイルから読み取ります
 
 `managedSettings` を省略したエンベロープで `0` で終了するヘルパーは管理設定を提供せず、他のソースが通常どおり適用されます。
+
+#### Claude Desktop のみが使用するキー
+
+Claude Desktop は、[`sshHostAllowlist`](#sshhostallowlist) や [`disableDesktopLocalSessions`](#disabledesktoplocalsessions) など、自身のみが使用するキーをヘルパーを実行せずに読み取るため、ヘルパーだけが出力するキーは未設定として扱います。これらのキーは、ヘルパーを指定している MDM ポリシーまたは管理設定ファイルで設定してください。
 
 #### ヘルパーの失敗
 

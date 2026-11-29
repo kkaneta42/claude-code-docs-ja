@@ -955,7 +955,7 @@ claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
 
 フックと権限ルールからは、チャットパネルの診断ツールは `mcp__claude-vscode__getDiagnostics` として見えます。CLI とチャットパネルの両方の診断情報を対象にするには、フックまたはルールで `mcp__ide__getDiagnostics` と `mcp__claude-vscode__getDiagnostics` の両方を指定してください。
 
-次の `settings.json` の例では、両方のツールを拒否しています。
+次の `settings.json` の例では、[拒否ルール](https://code.claude.com/docs/ja/permissions.md#mcp)で両方のツールを名前で指定してブロックしています。
 
 ```json theme={null}
 {
@@ -967,8 +967,6 @@ claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
   }
 }
 ```
-
-`Read` 拒否ルールはどちらのツールにも適用されないため、この例のように[拒否ルール](https://code.claude.com/docs/ja/permissions.md#mcp)で名前を指定してブロックしてください。
 
 **Jupyter での実行は必ず事前に確認されます。** `mcp__ide__executeCode` が何かを暗黙のうちに実行することはありません。各呼び出しは次の手順を経ます。
 

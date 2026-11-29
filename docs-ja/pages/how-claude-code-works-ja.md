@@ -92,7 +92,7 @@ Claude Code には、ターミナル、[デスクトップアプリ](https://cod
 
 ## セッションで作業する
 
-Claude Code は作業中にローカルで会話を保存します。各メッセージ、ツール使用、結果は `~/.claude/projects/` の下のプレーンテキスト JSONL ファイルに書き込まれ、[巻き戻し](#undo-changes-with-checkpoints)、[再開、フォーク](#resume-or-fork-sessions) セッションが可能になります。Claude がコード変更を行う前に、影響を受けるファイルのスナップショットも作成されるため、必要に応じて元に戻すことができます。パス、保持期間、このデータをクリアする方法については、[`~/.claude` のアプリケーションデータ](https://code.claude.com/docs/ja/claude-directory#application-data) を参照してください。
+Claude Code は作業中にローカルで会話を保存します。各メッセージ、ツール使用、結果は `~/.claude/projects/` の下のプレーンテキスト JSONL ファイルに書き込まれ、[巻き戻し](#undo-changes-with-checkpoints)、[再開、フォーク](#resume-or-fork-sessions) セッションが可能になります。Claude Code は、Claude が編集するファイルのスナップショットも作成します。パス、保持期間、このデータをクリアする方法については、[`~/.claude` のアプリケーションデータ](https://code.claude.com/docs/ja/claude-directory#application-data) を参照してください。
 
 **セッションは独立しています。** 各新規セッションは、前のセッションの会話履歴なしで、新しいコンテキストウィンドウで開始されます。Claude は [自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory) を使用してセッション間で学習を保持でき、[CLAUDE.md](https://code.claude.com/docs/ja/memory.md) に独自の永続的な指示を追加できます。
 
@@ -155,7 +155,7 @@ Claude には 2 つのセーフティメカニズムがあります。チェッ�
 
 ### チェックポイントで変更を元に戻す
 
-**ファイル編集は可逆的です。** Claude がファイルを編集する前に、現在の内容のスナップショットを作成します。何か問題が発生した場合は、`Esc` キーを 2 回押して前の状態に戻すか、Claude に元に戻すよう依頼してください。
+Claude Code は Claude が編集するファイルのスナップショットを作成するため、それらのファイルを復元できます。[チェックポイントの制限事項](https://code.claude.com/docs/ja/checkpointing.md#limitations)を参照してください。何か問題が発生した場合は、`Esc` キーを 2 回押して前の状態に戻すか、Claude に元に戻すよう依頼してください。
 
 チェックポイントは git とは別で、会話を再開するときも利用可能です。ファイル変更のみをカバーし、復元は [シンボリックリンクとハードリンクされたファイルをスキップします](https://code.claude.com/docs/ja/checkpointing.md#symlinked-and-hard-linked-paths-not-restored)。リモートシステム（データベース、API、デプロイメント）に影響を与えるアクションはチェックポイント化できません。これらは権限モードと権限ルールで制御します。
 

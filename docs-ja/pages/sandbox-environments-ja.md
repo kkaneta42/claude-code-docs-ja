@@ -144,7 +144,7 @@ Claude Code は、設定したファイルシステムおよびネットワー�
 
 Dev コンテナは Claude Code を Docker コンテナ内で実行します。VS Code または互換性のあるエディターが管理し、プロジェクトがマウントされます。リポジトリの `.devcontainer/` ディレクトリで独自に定義できます。
 
-claude-code リポジトリは、デフォルト拒否 iptables ファイアウォールを備えた [example dev container](https://code.claude.com/docs/ja/devcontainer.md) を出発点として公開しています。リポジトリにコピーし、ファイアウォール許可リスト、ベースイメージ、ピン留めされた Claude Code バージョンを環境に合わせて調整します。ファイアウォールが未承認の出力をブロックするため、このような設定は無人作業のために `--dangerously-skip-permissions` で Claude Code を実行することをサポートしています。
+claude-code リポジトリは、デフォルト拒否 iptables ファイアウォールを備えた [example dev container](https://code.claude.com/docs/ja/devcontainer.md) を出発点として公開しています。リポジトリにコピーし、ファイアウォール許可リスト、ベースイメージ、ピン留めされた Claude Code バージョンを環境に合わせて調整します。
 
 ## カスタムコンテナ
 

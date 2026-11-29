@@ -46,8 +46,9 @@ Claude Code の `model` 設定には、次のいずれかを設定できます�
 | Anthropic API | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
 | [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) | Opus 5.5 | Sonnet 4.6 | Haiku 4.5 |
 | [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md) | Opus 5.5 | Sonnet 5.5 | Haiku 4.5 |
-| Amazon Bedrock、Google Cloud's Agent Platform | Opus 5.5 | Sonnet 4.5 | Haiku 4.5 |
-| Microsoft Foundry | Opus 4.6 | Sonnet 4.5 | Haiku 4.5 |
+| Amazon Bedrock | Opus 5.5 | Sonnet 4.5 | Haiku 4.5 |
+| [Mantle](https://code.claude.com/docs/ja/amazon-bedrock.md#use-the-mantle-endpoint) のみ | Opus 5.5 | Sonnet 5 | Haiku 4.5 |
+| Google Cloud's Agent Platform、Microsoft Foundry | Opus 5.5 | Sonnet 5.5 | Haiku 4.5 |
 
 `ANTHROPIC_DEFAULT_FABLE_MODEL` を設定しない限り、`fable` エイリアスは [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) のセッションでは Fable 5 に、それ以外のすべての場所では Fable 5.2 に解決されます。
 
@@ -101,20 +102,16 @@ Anthropic API では、[`availableModels`](#restrict-model-selection) または[
 対話セッションでは、Claude Code が Fable の使用クレジットに関する同意プロンプトを表示することがあります。使用クレジットを使って Fable で続行するか、デフォルトモデルに切り替えることができます。プロンプトを閉じることもできます。
 
 * `/model` で Fable モデルを選択した場合は、現在のモデルが維持されます。
-* セッションの途中では、Claude Code はデフォルトモデルでそのターンを続行します。
+* セッションの途中では、Claude Code は[ターンを終了する](https://code.claude.com/docs/ja/errors.md#the-prompt-to-confirm-went-unanswered)か、デフォルトモデルでそのターンを続行します。
 
-使用クレジットを使って Fable で続行することを選択すると、Claude Code はそれ以降プロンプトを表示しません。
+`/login` でサインインしており、ターミナルまたは VS Code で Fable での続行を選択した場合、Claude Code はその選択を以降のセッションのために保存します。ターミナルの対話セッションで [Remote Control](https://code.claude.com/docs/ja/remote-control.md) が接続されている場合は、セッション途中のプロンプトにデバイスで応答することもでき、その応答はそのセッションの間有効です。デバイスでの応答には Claude Code v2.1.323 以降が必要です。
 
-[Remote Control](https://code.claude.com/docs/ja/remote-control.md) が接続されているセッション、[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)、または[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイトのセッションでは、ターミナルの前に誰もいない可能性があるため、Claude Code はセッション途中の同意プロンプトを [`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限（デフォルトは 5 分）まで保持します。期限までに誰も応答しなかった場合、Claude Code はリクエストを送信せずにターンを終了し、トランスクリプトに通知を追加します。この通知は Remote Control クライアントにも表示されます。モデルの選択は変更されず、次のメッセージで Claude Code は再度同意を求めます。
+セッション途中のプロンプトは、応答があるまで待機します。ただし、次のセッションでは、代わりに [`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限（デフォルトは 5 分）でプロンプトが閉じることがあります。
 
-プロンプトが待機している間にできることは、セッションによって異なります。
+* **Remote Control が接続されている場合、または[分割ペインのチームメイト](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)**: ターミナルで右矢印キーを押すと期限がキャンセルされます。
+* **[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)、または VS Code などの [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) アプリケーション**: Remote Control が接続されている場合でも、期限までに応答してください。
 
-* Remote Control が接続されている場合やチームメイトのセッションでは、ターミナルで任意のキーを押すと期限がキャンセルされ、Claude Code は応答を待ちます。
-* ターミナルの対話セッションで Remote Control が接続されている場合は、接続されたデバイスで応答することもでき、その応答はそのセッションの間有効です。Claude Code v2.1.323 以降が必要です。
-* バックグラウンドセッションでは、期限までに応答してください。
-* ターミナルで誰かが入力する前にリモートクライアントから新しいメッセージを送信した場合、Claude Code は同様にターンを終了し、新しいメッセージが次のターンを開始します。ターミナルで誰かが入力した後は、Claude Code は応答を待ち続け、新しいメッセージはその後ろにキューイングされます。
-
-別のアプリケーションが [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) を通じてホストしているセッションでは、プロンプトを表示するかどうかはそのアプリケーション次第です。プロンプトが表示され、同じ [`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限までに誰も応答しなかった場合、Claude Code はリクエストを送信せずにターンを終了します。
+期限が過ぎると、Claude Code はリクエストを送信せずにターンを終了し、モデルは変更されません。Fable での次のメッセージでプロンプトが再び表示されます。プロンプトが開いている間にメッセージを送信した場合も、同様にターンが終了することがあります。
 
 `-p` フラグを使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)や、プロンプトを表示しない Agent SDK アプリケーションでは、Claude Code は同意を求めません。そこで Fable のリクエストが使用クレジットに課金される場合、Claude Code は確認なしで課金します。
 
@@ -143,7 +140,7 @@ Enterprise プランで claude.ai アカウントでログインしており、`
 
 `/model` でモデルを切り替えると、その切り替えは[メインの会話のモデルを継承するサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)にも反映されます。Claude がサブエージェントを起動する際、Claude Code はセッションで使用しているモデルからそのモデルを解決するためです。Claude が調査やテスト実行をサブエージェントに委任する前に Opus に切り替えると、その作業も Opus で実行されます。カスタムサブエージェントを小さなモデルのままにするには、その定義で `model` を設定してください。
 
-`-p` フラグを使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)で `/model` によってモデルを設定した場合、選択は現在のセッションにのみ適用され、デフォルトとしては保存されません。このモードでの `/model` には Claude Code v2.1.205 以降が必要です。
+`-p` フラグを使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)で `/model` によってモデルを設定した場合、選択は現在のセッションにのみ適用されます。このモードでの `/model` には Claude Code v2.1.205 以降が必要です。
 
 v2.1.144 から v2.1.152 では、`/model` は現在のセッションにのみ適用され、ピッカーで `d` を押すとデフォルトが保存されていました。
 
@@ -264,6 +261,8 @@ Claude Code が新しいセッションをこの変数のモデルで開始す�
 * `claude-sonnet-4-5` のようなバージョンプレフィックス。これは、さらにセグメントを付け加えた後続のモデル ID にも一致します。たとえば、`claude-fable-5` は Fable 5、Fable 5.1、Fable 5.2 を許可し、`claude-fable-5-1` は Fable 5.1 のみを許可します
 * `claude-sonnet-4-5-20250929` のような完全なモデル ID
 
+`claude-sonnet-5` を指定するプレフィックス一致のリストでは、そのエントリが後続のバージョンにも一致するため、バージョンが固定されていない `sonnet` で Sonnet 5.5 を実行できます。これは、Google Cloud の Agent Platform と Microsoft Foundry では v2.1.332 から適用されます。
+
 リストが許可するモデルをブロックする方法や、各モデル ID エントリがその ID で指定されたバージョンのみを許可するようにする方法については、[特定のモデルやバージョンをブロックする](#block-specific-models-or-versions)を参照してください。
 
 Claude Code を組み込み、[`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/ja/env-vars) を設定しているプラットフォームでは、ホストのモデル設定が管理モデル設定よりも優先されます。ただし、管理設定の `availableModels` 許可リストは、ホストが独自の許可リストを提供しない限り引き続き有効です。ホストがどのキーと変数を上書きするかについては、[管理設定の優先順位の例外](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)を参照してください。
@@ -282,7 +281,7 @@ Anthropic API と [Claude Platform on AWS](https://code.claude.com/docs/ja/claud
 
 この置き換えには、置き換え先となる許可されたバージョンが必要です。許可リストがエイリアスのファミリーのどのバージョンも許可していない場合、そのエイリアスは他のブロックされた値と同様に、以下の拒否および置き換えの動作に従います。
 
-Claude Code は、その他のブロックされた選択を、モデルが設定された場所に応じて次のように処理します。
+選択がブロックされたままの場合、Claude Code はモデルが設定された場所に応じて次のように処理します。
 
 * **`/model`**: Claude Code はエラーを表示して切り替えを拒否します
 * **`--model` フラグ、`ANTHROPIC_MODEL`、または `model` 設定**: Claude Code は起動時に値を置き換え、要求されたモデルと置き換え後のモデルの両方を示す警告を表示します。セッションはデフォルトモデルで開始されます
@@ -300,9 +299,9 @@ Claude Code は、その他のブロックされた選択を、モデルが設�
 Claude Code は、除外されたモデルを `/model` ピッカーから非表示にします。リストに含めたモデル ID が独自の行も持つかどうかは、プロバイダーによって異なります。
 
 * **Anthropic API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway)、または `ANTHROPIC_BASE_URL` で設定した [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)**: リストに含めた Anthropic のモデル ID のうち、組み込みのピッカー行がないものは、独自のラベル付き行として表示されます。Claude Code は、リストで固定された古いバージョンなど、Opus、Sonnet、Haiku のバージョンに対してこのような行を追加します。[`modelPicker`](https://code.claude.com/docs/ja/settings-reference#modelpicker) のラインナップで `replaceBuiltInOptions` を設定している場合、その行は表示されません。v2.1.199 より前は、そのような ID は `/model <id>` と入力することでのみ選択できました。
-* **Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry**: リストに含めたモデル ID が `anthropic.` で始まらない限り、それが Anthropic のモデル ID であってもプロバイダー固有のものであっても、Claude Code はその行を追加しません。[Mantle のモデル ID](#mantle-model-ids) にはこのプレフィックスが付いています。組み込みの行がないリスト内のバージョンを表示するには、[`modelPicker`](https://code.claude.com/docs/ja/settings-reference#modelpicker) のラインナップにも追加してください。ラインナップはプロバイダーの形式の ID を受け付けます。
+* **Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry**: リストに含めたモデル ID が `anthropic.` で始まらない限り、Claude Code はその ID の行を追加しません。[Mantle のモデル ID](#mantle-model-ids) にはこのプレフィックスが付いています。組み込みの行がないリスト内のバージョンを表示するには、[`modelPicker`](https://code.claude.com/docs/ja/settings-reference#modelpicker) のラインナップにも追加してください。ラインナップはプロバイダーの形式の ID を受け付けます。
 
-Claude Code がユーザーに代わって行うモデル変更も、同じ方法でチェックされます。
+Claude Code がユーザーに代わってモデルを変更する場合、次のケースのほとんどで除外されたモデルを回避します。
 
 * **[フォールバックモデルチェーン](#fallback-model-chains)**: 許可リスト外のエントリは除外されます
 * **plan モードのアップグレード**: Anthropic API と Claude Platform on AWS では、[`opusplan`](#opusplan-model-setting) のように除外されたモデルへのアップグレードは、アップグレード先ファミリーの許可された最新バージョンを使用します。プロバイダー固有のモデル ID を持つプロバイダーの場合、および許可されたバージョンがない場合は、アップグレードはスキップされ、計画はセッションのモデルで続行されます
@@ -498,7 +497,7 @@ effort 上限は[組織のモデル制限](#organization-model-restrictions)と�
 
 * **Pro、Max、Ultra、Team、Enterprise、Anthropic API**：デフォルトは Opus 5.5
 * **Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed）、Amazon Bedrock、Google Cloud's Agent Platform**：デフォルトは Opus 5.5
-* **Microsoft Foundry**：デフォルトは Sonnet 4.5
+* **Microsoft Foundry**：デフォルトは Sonnet 5.5
 
 v2.1.280 より前は、`default` は Pro と Team Standard では Sonnet 5 に、Max、Ultra、Team Premium、Enterprise、Anthropic API では Opus 5 に解決され、Claude Platform on AWS、Amazon Bedrock、Google Cloud's Agent Platform では v2.1.219 以降 Opus 5 に解決されていました。v2.1.219 より前は、`default` は Anthropic API、Max、Ultra、Team Premium、Enterprise の従量課金では v2.1.154 以降 Opus 4.8 に解決され、Claude Platform on AWS、Amazon Bedrock、Google Cloud's Agent Platform では v2.1.207 以降 Opus 4.8 に解決されていました。v2.1.207 より前は、`default` は Claude Platform on AWS では Opus 4.7 に、Amazon Bedrock と Google Cloud's Agent Platform では Sonnet 4.5 に解決されていました。
 
@@ -630,13 +629,13 @@ Claude が [Agent ツール](https://code.claude.com/docs/ja/tools-reference.md#
 
 * Claude Code が現在のモデルをフォールバック元として認識する必要があります。Fable モデルは、モデル ID に `claude-fable-5` が含まれる場合、`ANTHROPIC_DEFAULT_FABLE_MODEL` の値と一致する場合、または [`modelOverrides`](#override-model-ids-per-version) でマッピングされている場合に認識されます。Opus 5.5、Sonnet 5.5、Opus 5 は、プロバイダーのモデル ID または [`modelOverrides`](#override-model-ids-per-version) のマッピングによって認識されます。
 * どのモデルが拒否したかにかかわらず、Opus のターゲットがデプロイで解決される必要があります。`ANTHROPIC_DEFAULT_OPUS_MODEL` を設定するか、プロバイダーのモデルリストに Opus 4.8 のエントリを残してください。どちらもない場合、Sonnet 5.5 を含むすべてのフォールバック元モデルでフォールバックはオフのままとなり、警告されたリクエストは拒否で終了します。
-* 警告されたカテゴリのフォールバックモデルがデプロイで解決される必要があります。Fable モデル、Opus 5.5、Opus 5 からの場合、`ANTHROPIC_DEFAULT_OPUS_MODEL` を設定すると、フォールバックがあるすべてのカテゴリについて、警告されたリクエストはそのモデルで再実行されます。ただし、Opus 5 での生物学の警告は引き続き拒否で終了します。設定しない場合、サイバーセキュリティで警告されたリクエストは Opus 4.8 のエントリで再実行され、Fable モデルまたは Opus 5.5 からの生物学で警告されたリクエストは Opus 5 のエントリで再実行されます。Sonnet 5.5 からの場合、サイバーセキュリティで警告されたリクエストは `ANTHROPIC_DEFAULT_SONNET_MODEL` で設定したモデルで再実行されるか、設定しない場合はプロバイダーのモデルリストにある Sonnet 5 のエントリで再実行されます。
+* 警告されたカテゴリのフォールバックモデルがデプロイで解決される必要があります。`ANTHROPIC_DEFAULT_OPUS_MODEL` を設定した場合、そのモデルが、[フォールバックモデルがある各カテゴリ](#automatic-model-fallback)における Fable モデル、Opus 5.5、Opus 5 のフォールバックになります。
 
 いずれかのモデルを識別できない場合、Claude Code は切り替えません。警告されたリクエストは拒否メッセージで終了し、[`/model`](#setting-your-model) でモデルを切り替えて再試行できます。両方のモデルを識別できるようにするには、フォールバック元モデルに応じて次の固定設定を行います。
 
-* **Fable モデル**：Claude Code がフォールバック元として認識できるよう、`ANTHROPIC_DEFAULT_FABLE_MODEL` に Fable のモデル ID を設定します。
-* **すべてのフォールバック元モデル**：フォールバックをオンにし、警告されたカテゴリにターゲットを与えるため、`ANTHROPIC_DEFAULT_OPUS_MODEL` に Opus のモデル ID を設定します。Opus ファミリー以外のモデルや、拒否したモデル自体を指定した場合は、拒否がそのまま残ります。
-* **Sonnet 5.5**：Opus の固定設定に加えて、`ANTHROPIC_DEFAULT_SONNET_MODEL` を設定するか、プロバイダーのモデルリストに Sonnet 5 のエントリを残して、リクエストを再実行するモデルを用意します。Sonnet ファミリー以外のモデルや Sonnet 5.5 自体を指定した Sonnet の固定設定では、拒否がそのまま残ります。
+* **Fable モデル**：`ANTHROPIC_DEFAULT_FABLE_MODEL` に Fable のモデル ID を設定し、`ANTHROPIC_DEFAULT_OPUS_MODEL` に Opus のモデル ID を設定します。
+* **Opus 5.5 または Opus 5**：完全なモデル ID で[セッションを開始](#setting-your-model)し、`ANTHROPIC_DEFAULT_OPUS_MODEL` に別の Opus のモデル ID を設定します。Claude Code がその ID を Opus 以外のモデル、または拒否したモデルとして認識した場合、リクエストは拒否で終了します。
+* **Sonnet 5.5**：完全なモデル ID でセッションを開始し、`ANTHROPIC_DEFAULT_OPUS_MODEL` に Opus のモデル ID を設定します。サイバーセキュリティで警告されたリクエストを再実行させたい Sonnet のモデル ID を `ANTHROPIC_DEFAULT_SONNET_MODEL` に設定します。Claude Code がその ID を Sonnet 以外のモデル、または Sonnet 5.5 として認識した場合、リクエストは拒否で終了します。
 
 また、フォールバックモデルのコンテキストウィンドウはセッションのコンテキストウィンドウ以上である必要があります。そうでない場合、Claude Code は切り替えず、警告されたリクエストは同じ拒否で終了します。これらのプロバイダーでは、フォールバック元モデルはデフォルトで [1M コンテキストウィンドウ](#extended-context)で動作します。`ANTHROPIC_DEFAULT_OPUS_MODEL` の Opus 4.8 や `ANTHROPIC_DEFAULT_SONNET_MODEL` の Sonnet 5 など、同じく 1M で動作するモデルを、Claude Code が[そのモデルと照合できる](#pin-models-for-third-party-deployments) ID で固定してください。
 
@@ -742,7 +741,7 @@ Opus 5.5 は[デフォルトで `medium`](#adjust-effort-level) であり、Opus
 新しいターンを開始するときに単語が虹色にならない場合は、次のいずれかを試してください。
 
 * 引用符、括弧、パス、コマンドなどの外側に、`/` で始まらないプロンプト内で入力し直す
-* `CLAUDE_CODE_EFFORT_LEVEL` が `xhigh` 未満に設定されている場合は設定を解除するか、自分の [`maxEffortLevel`](https://code.claude.com/docs/ja/settings-reference#maxeffortlevel) を `xhigh` 以上に引き上げる。[effort 制限](#organization-effort-limits)がある組織に所属している場合は、組織の管理者に引き上げを依頼する
+* `CLAUDE_CODE_EFFORT_LEVEL` が `xhigh` 未満に設定されている場合は設定を解除する。または、自分の [`maxEffortLevel`](https://code.claude.com/docs/ja/settings-reference#maxeffortlevel) を `xhigh` 以上に引き上げる。[effort 制限](#organization-effort-limits)がある組織に所属している場合は、組織の管理者に引き上げを依頼する
 * セッション内で `/model` を実行し、Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2、Fable 5.1 のいずれかのモデルに切り替える。Amazon Bedrock、Google Cloud's Agent Platform、[Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) 上など、この単語でターンを引き上げられない場合は、代わりに [effort レベルを設定](#set-the-effort-level)してください
 
 コンテキスト内の指示も含めてこのキーワードをオフにするには、シェルまたは[設定ファイル](https://code.claude.com/docs/ja/env-vars.md#in-settings-files)で `CLAUDE_CODE_DISABLE_ULTRATHINK` を `1` に設定します。Claude Code v2.1.316 以降が必要です。
@@ -1029,6 +1028,14 @@ Amazon Bedrock と Google Cloud's Agent Platform では、ユーザーが `--mod
 > [!WARNING]
 >
 > 初期セットアップの一環として、モデルの環境変数を特定のバージョン ID に設定してください。固定することで、ユーザーが新しいモデルに移行するタイミングを制御できます。
+>
+> [Google Cloud's Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-4-5) と [Microsoft Foundry](https://platform.claude.com/docs/en/about-claude/model-deprecations) では、2026 年 11 月 30 日に Sonnet 4.5 が提供終了となる前に、Sonnet 4.5 から移行してください。
+>
+> * **v2.1.332 より前の Claude Code**: `sonnet` エイリアスは Sonnet 4.5 に解決され、Microsoft Foundry のデフォルトモデルも同様です。`ANTHROPIC_DEFAULT_SONNET_MODEL` を `claude-sonnet-5` などの新しいモデルに設定するか、Microsoft Foundry ではデプロイの名前に設定してください。`ANTHROPIC_DEFAULT_OPUS_MODEL` も設定してください。設定しないと、Agent Platform のデフォルトモデルが設定した Sonnet モデルになる場合があります。
+>   * 強制される `availableModels` リストに `sonnet` が含まれ、Opus が含まれていない場合は、`sonnet` の代わりに新しいモデルの ID をそこに記載してください。
+> * **すべてのバージョン**: `ANTHROPIC_MODEL`、`--model`、`availableModels` など、設定で Sonnet 4.5 を指定している箇所をすべて置き換えてください。
+>
+> この日付以降、これらのプラットフォームでの Sonnet 4.5 へのリクエストは、バックグラウンドタスクを含めて機能しなくなります。
 
 プロバイダーに応じたバージョン固有のモデル ID を指定して、次の環境変数を使用します。
 
@@ -1075,7 +1082,7 @@ export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-6[1m]'
 * **認識される場合**: Claude Code が把握しているモデルの正確な ID。Anthropic API の ID や、プロバイダーまたはゲートウェイでのその形式などで、`[1m]` サフィックスの有無は問いません。`us.anthropic.claude-sonnet-4-5-20250929-v1:0` を固定すると、行には `Sonnet 4.5` と表示されます。
 * **認識されない場合**: アプリケーション推論プロファイル ARN や Claude Code が把握していないモデルバージョンなど、その他の ID。ただし、[`modelOverrides`](#override-model-ids-per-version) のエントリがモデルをその ID にマッピングしている場合を除きます。Microsoft Foundry ではデプロイ名がユーザー定義であるため、マッピングの有無にかかわらず Claude Code は固定した ID を認識せず、行にはデフォルトでデプロイ名が表示されます。
 
-行にモデル名が表示される場合、そのデフォルトの説明には固定した ID が含まれるため、どの ID が固定されているかを確認できます。
+行にモデル名が表示される場合、そのデフォルトの説明には固定した ID が含まれます。
 
 Claude Code は、固定したモデルがどの機能をサポートしているかを認識できない場合もあります。固定した各モデルについて、表示名と説明を自分で設定し、付随する環境変数で機能を宣言できます。
 
@@ -1165,6 +1172,7 @@ Claude Code は、パフォーマンスを最適化しコストを削減する�
 
 | バージョン | 変更内容 |
 | :- | :- |
+| v2.1.332 | `sonnet` が Google Cloud の Agent Platform と Microsoft Foundry では Sonnet 5.5 に、Mantle 単体では Sonnet 5 に解決されるようになりました。Foundry では `opus` と `default` がそれぞれ Opus 5.5 と Sonnet 5.5 に解決されます |
 | v2.1.321 | Claude apps ゲートウェイのセッションを除き、`fable` が Fable 5.2 に解決されるようになりました |
 | v2.1.321 | `best` が `opus` と同じモデルに解決されるようになりました。それ以前のバージョンでは、Fable が利用可能な環境で `fable` の解決先モデルが使用されます |
 | v2.1.293 | Anthropic API で `haiku` が Haiku 5.5 に解決されるようになりました |

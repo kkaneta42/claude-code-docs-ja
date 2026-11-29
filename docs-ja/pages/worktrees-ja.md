@@ -68,7 +68,7 @@ Claude に worktree で作業するよう依頼しても `EnterWorktree` や `Ex
 
 ## worktree をクリーンアップする
 
-対話的な worktree セッションを終了すると、Claude は削除によって失われる作業がないか worktree を確認します。対象は、変更されたファイルや追跡されていないファイル、チェックアウトされたサブモジュール内のコミットされていない作業、および新しいコミットです。これらのルールは、Claude が git で作成した worktree に適用されます。[WorktreeCreate フック](https://code.claude.com/docs/ja/hooks.md#worktreecreate)が作成した worktree については、代わりに [WorktreeRemove](https://code.claude.com/docs/ja/hooks.md#worktreeremove) を参照してください。
+Claude が git で作成した worktree 内の対話的なセッションを終了すると、Claude は作業がないか確認します。対象は、変更されたファイルや追跡されていないファイル、チェックアウトされたサブモジュール内のコミットされていない作業、および新しいコミットです。`.env` など gitignore の対象となっているファイルは対象外のため、終了時に失われる可能性があります。必要なファイルは終了前に別の場所へコピーしてください。[WorktreeCreate フック](https://code.claude.com/docs/ja/hooks.md#worktreecreate)が作成した worktree については、[WorktreeRemove](https://code.claude.com/docs/ja/hooks.md#worktreeremove) を参照してください。
 
 * **Claude Code が worktree 内で別のセッションを検出した場合**: 削除を選択しても、worktree とブランチは保持されます。`Worktree kept at` メッセージに従ってください
 * **worktree がクリーンな場合**: 名前のないセッションでは、Claude は worktree とそのブランチを自動的に削除します。[名前付き](https://code.claude.com/docs/ja/sessions.md#name-your-sessions)セッションでは最初にプロンプトが表示されるため、後で使用するために worktree を保持できます
@@ -86,7 +86,7 @@ Windows では、worktree を削除しても worktree 外のファイルは削�
 
 ### `--worktree` なしで再開する
 
-worktree 内で[分離](#how-claude-code-enforces-isolation)された状態のまま、worktree を[終了](#clean-up-worktrees)せずに終わったセッションを再開すると、Claude Code はセッションをその worktree に戻し、分離された状態を維持します。これは対話的な再開、`-p` を使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)での `--continue` と `--resume`、および Agent SDK に当てはまります。worktree 内に戻った後、[セッションにそのツールがある場合](#claude-has-no-enterworktree-tool)は、Claude は [`ExitWorktree`](https://code.claude.com/docs/ja/tools-reference) ツールで worktree を終了できます。
+worktree 内で[分離](#how-claude-code-enforces-isolation)された状態で終了し、まだ[退出](#clean-up-worktrees)していないセッションを再開すると、Claude Code はそのセッションを元の worktree に戻し、分離された状態を維持します。これは対話的な再開、`-p` を使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)での `--continue` と `--resume`、および Agent SDK に当てはまります。worktree 内に戻った後、[セッションに `ExitWorktree` ツールがある場合](#claude-has-no-enterworktree-tool)、Claude はその [`ExitWorktree`](https://code.claude.com/docs/ja/tools-reference) ツールを使って worktree から退出できます。
 
 セッションを worktree に戻す前に、Claude Code は worktree がメインのチェックアウトとは別のチェックアウトのままであることを検証し、チェックに失敗した worktree への再入を拒否します。git worktree の場合、チェックはその git メタデータを読み取ります。[`WorktreeCreate` フック](#non-git-version-control)が作成したものなど、git メタデータを持たない worktree はチェックに合格する場合があります。Claude Code が引き続き拒否するケースは、その回復方法とともに [Claude Code が worktree の使用を拒否する](#claude-code-refuses-to-use-a-worktree) に記載されています。メッセージとそれぞれからの回復方法については、[セッションが worktree の外で再開される](#the-session-resumes-outside-its-worktree) を参照してください。
 
@@ -141,7 +141,10 @@ Apply the requested refactor across every affected file, then run the tests
 and report the results.
 ```
 
-サブエージェントが完了したとき、git がその worktree に変更されたファイル、追跡されていないファイル、または新しいコミットを示している場合、Claude Code は worktree を保持します。それ以外の場合、Claude Code は worktree をすぐに削除できます。保持された worktree は、[定期スイープ](#clean-up-subagent-and-background-session-worktrees)が作業を失わずに削除できるようになるまでディスク上に残ります。[WorktreeCreate フック](https://code.claude.com/docs/ja/hooks.md#worktreecreate)が作成した worktree については、代わりに [WorktreeRemove](https://code.claude.com/docs/ja/hooks.md#worktreeremove) を参照してください。
+[WorktreeCreate フック](https://code.claude.com/docs/ja/hooks.md#worktreecreate)がサブエージェントの worktree を作成した場合は、[WorktreeRemove](https://code.claude.com/docs/ja/hooks.md#worktreeremove) を参照してください。それ以外の場合、Claude Code はサブエージェントが完了したときに git で worktree を確認します。
+
+* **変更されたファイル、追跡されていないファイル、または新しいコミットがある場合**: worktree は[定期スイープ](#clean-up-subagent-and-background-session-worktrees)の対象になるまで残ります。
+* **`git status` がクリーンで、新しいコミットがない場合**: Claude Code は worktree をすぐに削除できます。
 
 サブエージェントの worktree は `--worktree` と同じ[ベースブランチ](#choose-the-base-branch)を使用するため、`worktree.baseRef` が `"head"` に設定されていない限り、リポジトリのデフォルトブランチからブランチします。
 
@@ -153,9 +156,9 @@ Claude Code は定期的なスイープを実行し、Claude がサブエージ�
 
 `--worktree` セッションを[バックグラウンドに送る](https://code.claude.com/docs/ja/agent-view.md#send-the-session-to-the-background)と、その worktree はスイープで削除可能なバックグラウンドセッションの worktree になります。スイープは次のような場合に worktree をそのまま残します。
 
-* worktree にまだ作業が含まれている: 変更されたファイルや追跡されていないファイル、またはプッシュされていないコミット。
+* worktree にまだ作業が含まれている: 変更されたファイルや追跡されていないファイル、またはプッシュされていないコミット。gitignore されたファイルはこれに含まれないため、必要なものはコピーしておいてください。
 * worktree 内のチェックアウトされたサブモジュールに変更されたファイルや追跡されていないファイルがある、または Claude Code が worktree のサブモジュールを検査できない。このチェックには Claude Code v2.1.274 以降が必要です。
-* [worktree の作成もブロックする 4 つのケース](#git-lfs-content-is-missing-from-a-worktree-claude-code-created)のいずれかに該当する: Claude Code がリポジトリ設定で定義されているフィルタードライバーを特定できない、またはそこにオフにできない設定項目が見つかった。
+* [worktree の作成をブロックする git 設定エラー](#git-lfs-content-is-missing-from-a-worktree-claude-code-created)のいずれかに該当する。
 * worktree が、バックグラウンドに送っていない `--worktree` セッションに属している（経過時間に関係なく）。
 * `.claude/worktrees/` の外で `git worktree add` を使って worktree を自分で作成した。
 
@@ -173,7 +176,7 @@ Claude Code の worktree 作成のデフォルトは、ほとんどのセッシ�
 
 ### ベースブランチを選択する
 
-新しい worktree はリポジトリのデフォルトブランチからブランチするため、ほとんどのセッションではこの設定は必要ありません。代わりに現在の作業からブランチするには、[設定](https://code.claude.com/docs/ja/settings-reference.md#worktree)で `worktree.baseRef` を設定します。この設定は 2 つの値を受け入れます。
+新しい worktree はリポジトリのデフォルトブランチからブランチします。代わりに現在の作業からブランチするには、[設定](https://code.claude.com/docs/ja/settings-reference.md#worktree)で `worktree.baseRef` を設定します。この設定は 2 つの値を受け入れます。
 
 * `"fresh"`（デフォルト）: リモート上のリポジトリのデフォルトブランチ（通常は `main`）からブランチするため、worktree はリモートと一致するクリーンなツリーから開始します。
 * `"head"`: 現在のローカル `HEAD` からブランチするため、worktree はプッシュされていないコミットと機能ブランチの状態を保持します。進行中の作業で動作する必要があるサブエージェントを分離する場合に使用します。worktree 内では、`"head"` はメインチェックアウトの `HEAD` ではなく、その worktree の `HEAD` に解決されます。
@@ -363,7 +366,7 @@ Claude Code は、worktree を作成する際にリポジトリ独自のフィ�
 
 実際のファイルを取得するには、worktree 内で `git lfs pull` を実行します。
 
-まれな 4 つのケースでは、Claude Code は worktree をまったく作成しません。リポジトリの設定で定義されているフィルタードライバーを判別できない場合、またはそこでオフにできない設定項目が見つかった場合です。エラーと対応する修正方法を照らし合わせてください。
+worktree の作成が以下のいずれかのエラーで失敗した場合は、エラーと対応する修正方法を照らし合わせてください。
 
 * **`Could not read the repository git config to neutralize filter drivers`**: Claude Code がリポジトリの `.git/config` を読み取れませんでした（たとえばそのファイルの権限が原因）。それを修正して再試行してください。
 * **`The repository git config defines a filter driver whose name cannot be neutralized (contains "=" or a newline)`**: `.git/config` 内のそのフィルタードライバーの名前を変更するか削除して、再試行してください。

@@ -38,6 +38,8 @@ Approvals は、プッシュや承認などのイベントの後にプルリク�
 | **Changes requested** | 変更を要求したレビュアーに承認してもらうか、誰かにそのレビューを却下してもらいます |
 | **Claude's approval still stands; dismiss it** | [Claude のレビューを却下する](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/dismissing-a-pull-request-review)か、そのブランチでレビューを却下できる人に依頼します。GitHub が Approvals によるレビューの却下を許可しませんでした |
 
+**Claude's approval still stands; dismiss it** が表示される頻度を減らすには、リポジトリ管理者に [**Dismiss stale pull request approvals when new commits are pushed**](https://code.claude.com/docs/ja/approvals-github-rules.md#required-reviews-and-codeowners) をオンにするよう依頼してください。これにより GitHub はほとんどのプッシュで全員の以前の承認を却下するため、人が[再度承認する](https://code.claude.com/docs/ja/approvals-policy.md#earlier-approvals-after-a-new-push)必要が生じる場合があります。
+
 ### Approvals が Code Review または分類器を待っている
 
 これらのタイトルの場合、Approvals には [Code Review](https://code.claude.com/docs/ja/code-review-pull-requests.md) または[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)からの回答が必要です。

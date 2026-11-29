@@ -253,10 +253,10 @@ Cowork またはクラウドセッションでは、Claude Code は claude.ai �
 
 Claude はスキルを呼び出すときにのみそのスキルのダウンロードを待つため、同期によって起動が遅れることはありません。そのため、短い[非対話型](https://code.claude.com/docs/ja/headless.md)の実行は、新しく追加されたスキルのダウンロード前に終了することがあり、その場合は後のセッションでダウンロードされます。非対話型の実行でスキルをダウンロードし、プロンプトに応答する前に一覧を待つようにするには、[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) を `1` に設定します。v2.1.273 より前は、ターミナルセッションでスキルがダウンロードされるのは、この変数を設定した `-p` 実行の場合のみでした。
 
-Claude Code が同期するのは、claude.ai アカウントでサインインし、かつ [Anthropic から機能フラグを取得する](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)セッションのみです。次のセッションでは同期しません。
+[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) なしで同期するには、ターミナルセッションが[機能フラグを取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)し、claude.ai の `/login` でサインインしている必要があります。[プロファイルまたはフェデレーション認証情報](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials)がログインより優先される場合、または `ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN`、`apiKeyHelper` を設定した場合、この自動同期はオフになります。`CLAUDE_CODE_SYNC_SKILLS` の有無にかかわらず、次のターミナルセッションは同期しません。
 
-* `/login` で保存されたサインインを使用しないセッション。たとえば、API キーで認証するセッションや、`ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN`、または `apiKeyHelper` スクリプトが認証情報を提供するセッション
-* 機能フラグを取得しないセッション。たとえば、Amazon Bedrock 上のセッションや、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` を設定したセッション
+* `~/.claude.json` にアカウントがなく `CLAUDE_CODE_OAUTH_TOKEN` のみがあるセッション、または API キーのみのセッションなど、claude.ai の認証情報がないセッション
+* [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) のセッション、Amazon Bedrock などの[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)上のセッション、または `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` を設定したセッション
 * [bare モード](https://code.claude.com/docs/ja/headless.md#start-faster-with-bare-mode)のセッション、または `--safe-mode` で開始したセッション
 * 管理設定で[スキルがプラグインソースに固定されている](https://code.claude.com/docs/ja/settings-reference.md#strictpluginonlycustomization-skills)セッション、または `user` を含まない [`--setting-sources`](https://code.claude.com/docs/ja/cli-reference#cli-flags) リストを指定して開始したセッション
 
@@ -425,7 +425,7 @@ Claude Code がフロントマターを読み取るのは、開始の `---` が�
 | `user-invocable` | いいえ | Claude だけがスキルを呼び出すべき場合は `false` に設定します。Claude Code は `/` メニューからスキルを非表示にし、`/name` と入力しても実行しません。ユーザーが直接呼び出すべきではない背景知識に使用します。デフォルト：`true`。 |
 | `allowed-tools` | いいえ | このスキルを呼び出したターンの間、Claude が権限を求めずに使用できるツール。この付与は次のメッセージを送信するとクリアされます。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。[スキルのツールを事前承認する](#pre-approve-tools-for-a-skill)を参照してください。 |
 | `disallowed-tools` | いいえ | このスキルがアクティブな間、Claude が使用可能なツールから除外されるツール。バックグラウンドループにおける `AskUserQuestion` など、特定のツールを決して呼び出すべきではない自律型スキルに使用します。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。この制限は次のメッセージを送信するとクリアされます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) を除外することはできません。 |
-| `model` | いいえ | [`/name` でこのスキルを実行した](#where-you-write-the-skills-name)ときのターンのモデル。[`/model`](https://code.claude.com/docs/ja/model-config) の値、またはアクティブなモデルを使用する `inherit` を受け付けます。Claude がスキルを実行した場合、セッションは現在のモデルを維持します。[組織がその値をブロックしている](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)場合、[plan モードのアップグレード](https://code.claude.com/docs/ja/model-config.md#opusplan-model-setting)がアクティブな場合、または [auto モードの分類器がオン](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でその値をサポートしていない場合も同様です。`context: fork` の場合、この値はフォークされたサブエージェントの[呼び出しごとのモデル](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)になります。 |
+| `model` | いいえ | [`/name` でこのスキルを実行した](#where-you-write-the-skills-name)ときのターンのモデル。[`/model`](https://code.claude.com/docs/ja/model-config) の値、またはアクティブなモデルを使用する `inherit` を受け付けます。Claude がスキルを実行した場合、セッションは現在のモデルを維持します。plan モード、[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)、または[モデルの制限](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)の下でも同じことが起こる場合があります。`context: fork` の場合、この値はフォークされたサブエージェントの[呼び出しごとのモデル](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)になります。 |
 | `effort` | いいえ | 現在のターンの残りの間の [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。セッションの effort レベルを上書きしますが、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数は上書きしません。`context: fork` の場合、この値は代わりにフォークされたサブエージェントの effort レベルを設定します。省略した場合、レベルは [effort の解決順序](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)によって決まります。別のモデルでのフォークについては、[サブエージェントとチームメイトの effort レベル](https://code.claude.com/docs/ja/model-config.md#effort-level-of-subagents-and-teammates)を参照してください。オプション：`low`、`medium`、`high`、`xhigh`、`max`。使用可能なレベルはモデルによって異なります。 |
 | `context` | いいえ | `fork` に設定すると、フォークされたサブエージェントコンテキストで実行されます。[サブエージェントでスキルを実行する](#run-skills-in-a-subagent)を参照してください。 |
 | `agent` | いいえ | `context: fork` が設定されている場合に使用するサブエージェントの種類。 |
@@ -491,7 +491,7 @@ Unexpected key(s) in SKILL.md frontmatter: argument-hint. Allowed properties are
 
 Claude Code がディレクトリ名またはファイル名を拒否した場合、そのカスタムコマンドやスキルは読み込まれません。これらの文字を取り除くように、そのフォルダーまたはファイルの名前を変更してください。これらの文字がプラグインスキルのフォルダー名またはそのフロントマターの `name` にのみ含まれている場合、スキルは引き続き読み込まれます。
 
-* **プラグインの `skills/` ディレクトリまたはマニフェストの [`skills` パス](https://code.claude.com/docs/ja/plugins/components#skills)内のフォルダー**：フォルダー名を変更する必要はありません。これらの文字はスキルのコマンド名でハイフンになるため、ハイフンを使ってコマンドを入力してください。
+* **プラグインの `skills/` ディレクトリまたはマニフェストの [`skills` パス](https://code.claude.com/docs/ja/plugins/components#skills)内のフォルダー**：これらの文字はスキルのコマンド名でハイフンになるため、ハイフンを使ってコマンドを入力してください。
 * **フロントマターの `name`**：`/` メニューには `name` の値が表示されず、それを入力してもスキルは呼び出されません。`name:` の行を編集して文字を取り除いてください。
 
 Claude Code がどの名前を拒否したかを確認するには、シェルから [`claude --debug`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で起動し、[デバッグログ](https://code.claude.com/docs/ja/debug-your-config.md)で `[names]` を検索します。対話型セッションでは、[起動時の通知](https://code.claude.com/docs/ja/errors.md#skill-or-command-name-refused)でも名前が拒否されたことが通知されます。名前の変更や `name:` の編集を行った後は、ファイルが Claude Code が[変更を監視している](#live-change-detection)ディレクトリにある場合を除き、セッションを再起動してください。

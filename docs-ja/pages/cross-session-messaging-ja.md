@@ -254,7 +254,7 @@ macOS と Linux では、Claude Code は受け入れることができないデ�
 
 ソケットのパスと共に、Claude Code はセッションごとのトークンを [`CLAUDE_CODE_MESSAGING_TOKEN`](https://code.claude.com/docs/ja/env-vars#variables) としてエクスポートします。独自のセッションのソケットに投稿するスクリプトは、接続の最初の行として `{"type":"auth","token":"<token>"}` を送信できます。ここで `<token>` は `CLAUDE_CODE_MESSAGING_TOKEN` の値です。Claude Code が行を要求するかどうかはプラットフォームに依存します。
 
-* **macOS と Linux（WSL 2 を含む）**: 行はオプションです。Claude Code は認証行の有無にかかわらず接続を受け入れます。
+* **macOS と Linux（WSL 2 を含む）**: 行はオプションです。
 * **ネイティブ Windows**: 行は必須です。Claude Code は最初の行が有効な認証行でない接続を閉じ、その接続からは何も配信しません。
 
 投稿するメッセージの準備ができたときにのみ接続を開きます。Claude Code は 30 秒以内に完全な行を送信していない接続を閉じるため、遅いコマンドの出力をまずキャプチャしてから接続を開いて送信します。
@@ -287,7 +287,7 @@ Claude Code はソケットに到着するメッセージを、1 つの例外と
 
 受信と送信は別のコントロールであるため、必要な方向をオフにするか、両方をオフにします。到着するメッセージには `crossSessionInbound` を使用し、Claude がここで送信またはリストできるものには権限ルールを使用します。
 
-* **受信を停止**: `crossSessionInbound` を `refuse` に設定し、Claude Code はインバウンドピアメッセージをドロップし、配信しません。プロジェクトまたはローカル設定から、`refuse` はすべての他のソースに適用され、ユーザー設定から、管理設定または `--settings` フラグが値を設定しない限り適用されます。
+* **受信を停止**: `crossSessionInbound` を `refuse` に設定し、Claude Code はインバウンドピアメッセージをドロップし、配信しません。プロジェクトまたはローカル設定から、`refuse` は他のすべてのソースより優先され、ユーザー設定から、管理設定または `--settings` フラグが値を設定しない限り適用されます。
 * **送信とリストを停止**: `SendMessage` と `ListAgents` に名前を付ける[権限拒否ルール](https://code.claude.com/docs/ja/permissions.md#tool-specific-permission-rules)を追加します。両方は指定子なしでベアツール名を取ります。
 
 管理者は、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で組織の両側をオフにでき、拒否ルールと `refuse` を組み合わせることができます。

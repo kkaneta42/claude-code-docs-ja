@@ -378,6 +378,7 @@ Claude Code がセッションをバックグラウンドにすると（約 10 �
 | `Esc` | ピークパネルを閉じるか、入力をクリアするか、終了します。Claude Code v2.1.323 以降では、プロンプトのクリアには 2 回の押下が必要です。`←` でセッションをバックグラウンドにしてエージェントビューを開いた場合、最後の `Esc` は終了する代わりにその会話に戻ります。[vim エディターモード](https://code.claude.com/docs/ja/interactive-mode.md#vim-editor-mode) がオンの場合、入力で `Esc` を押すと、メインプロンプトと同様に INSERT から NORMAL モードに切り替わり、テキストは保持されます |
 | `Ctrl+Y` | ディスパッチ入力で、最後にクリアしたテキスト、または `Ctrl+K`、`Ctrl+U`、`Ctrl+W` で削除したテキストを復元します。エージェントビューが終了すると、そのテキストは失われます |
 | `Ctrl+C` | 入力をクリア。2 回押して終了。画面上のテキストが選択されている間は、代わりに選択を解除します。その際、[選択時に既にコピーされている](https://code.claude.com/docs/ja/settings-reference.md#copyonselect) 場合を除き、先に選択内容をコピーします |
+| `Ctrl+D` | カーソルの後の文字を削除します。Claude Code v2.1.311 以降では、空のディスパッチ入力で 2 回押すと終了します |
 | `?` | ショートカットを表示 |
 
 [`Agents` コンテキスト](https://code.claude.com/docs/ja/keybindings#agents-actions) にアクションがあるショートカットは、[`keybindings.json`](https://code.claude.com/docs/ja/keybindings) に従います。`Ctrl+G` も、`Chat` コンテキストの `chat:externalEditor` バインディングを通じて同様に従います。
@@ -429,7 +430,7 @@ Claude Code がセッションをバックグラウンドにすると（約 10 �
 * 親ディレクトリで `claude agents` を開き、プロンプトで `@<repo>` を使用して子リポジトリをメンションします。`@` を入力すると、以下の対象がリストされます。
 
   * 起動ディレクトリの 1 階層下にある Git リポジトリ
-  * 起動元のリポジトリに登録された [git worktree](https://code.claude.com/docs/ja/worktrees.md) のうち、そのディレクトリツリー内にあるもの（Claude が `.claude/worktrees/` の下に作成したものなど）。チェックアウトされたブランチでラベル付けされます。`git worktree add ../feature` などでリポジトリの外に追加された worktree はリストされません
+  * 起動元のリポジトリに登録された [git worktree](https://code.claude.com/docs/ja/worktrees.md) のうち、そのディレクトリツリー内にあるもの（Claude が `.claude/worktrees/` の下に作成したものなど）。チェックアウトされたブランチでラベル付けされます
   * リストに既にセッションがあるディレクトリ
 
   名前にスペースを含むディレクトリはリストされません。
@@ -591,7 +592,7 @@ claude --bg --exec 'pytest -x'
 Claude は以下の場合に worktree をスキップします。
 
 * 既に開いていたセッションを `←` または `/background` で [バックグラウンドに移動した](#from-inside-a-session) 場合。そのセッションは、既に作業していた場所でファイルの編集を続けます
-* セッションが既にリンクされた git worktree 内にある場合。Claude が `.claude/worktrees/` の下に作成したものか、`git worktree add` で別の場所に作成したものかは問いません
+* セッションが既にリンクされた git worktree 内にある場合
 * Claude が編集しているファイルが、セッションまたはそのサブエージェントが `git worktree add` で作成したものなど、リンクされた git worktree 内にある場合
 * 作業ディレクトリが git リポジトリではなく、[`WorktreeCreate` フック](https://code.claude.com/docs/ja/hooks#worktreecreate) も設定されていない場合
 * 書き込み先が作業ディレクトリの外にある場合

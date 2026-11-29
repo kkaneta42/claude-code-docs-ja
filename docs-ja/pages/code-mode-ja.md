@@ -102,11 +102,21 @@ Code Mode をオンにして Claude にタスクを与え、Claude が書いた�
 
 **3. Code Mode を使うことを確認する**
 
-Claude Code は、最初の Code Mode セッションの前に確認を求めます。**Yes, turn on Code Mode** を選択します。Claude Code が再起動し、セッションの上部付近に次の行が表示されます。
+Claude Code は、最初の Code Mode セッションの前に確認を求めます。**Yes, turn on Code Mode** を選択します。
+
+セッションの上部付近に次の行が表示されていれば、Code Mode はオンです。
 
 ```text theme={null}
 Code Mode (experimental) is on · this session can be resumed only with Code Mode on
 ```
+
+代わりに次の行が表示された場合、このセッションでは Code Mode はオフです。
+
+```text theme={null}
+Code Mode (experimental) will be on after you quit and start Claude Code again the same way. This session uses the ordinary tools.
+```
+
+Code Mode をオンにするには、Claude Code を終了し、前の手順と同じ方法で再度起動します。その後、`is on` の行を確認します。
 
 別の行が表示された場合や何も表示されない場合は、[Code Mode が起動しない](#code-mode-doesnt-start)を参照してください。
 

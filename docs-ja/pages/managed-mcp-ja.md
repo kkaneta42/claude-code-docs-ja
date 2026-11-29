@@ -299,9 +299,11 @@ Claude Code 自身が取得するすべての claude.ai コネクタをオフに
 
 #### `serverCommand` エントリの照合方法
 
-`serverCommand` エントリは、`{ "serverCommand": ["npx", "-y", "server"] }` のように、コマンドとその引数を 1 つの配列として保持します。Claude Code はこの配列を、サーバーの設定内のコマンドおよび引数と比較します。
+`serverCommand` エントリは、`{ "serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."] }` のように、コマンドとその引数を 1 つの配列として保持します。Claude Code はこの配列を、サーバーの設定内のコマンドおよび引数と比較します。
 
-* **コマンドは完全一致で照合されます。** すべての引数が順序どおりに一致する必要があります。`["npx", "-y", "server"]` は `["npx", "server"]` にも `["npx", "-y", "server", "--flag"]` にも一致しません。
+* **コマンドは完全一致で照合されます。** すべての引数が順序どおりに一致する必要があります。エントリ `["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]` は、次のどちらのコマンドにも一致しません。
+  * `-y` を省いた `["npx", "@modelcontextprotocol/server-filesystem", "."]`
+  * 引数を追加した `["npx", "-y", "@modelcontextprotocol/server-filesystem", ".", "--flag"]`
 * **`env` ブロックは比較されません。** `["node", "server.js"]` は、そのコマンドを任意の `env` 値で実行するサーバーに一致します。一部の環境変数は、起動時に `node` が読み込む内容を変更します。`env` の値を自分で設定するには、[`managed-mcp.json`](#exclusive-control-with-managed-mcp-json) でサーバーを定義してください。
 
 #### `serverUrl` エントリの照合方法
@@ -390,7 +392,7 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
   ],
   "deniedMcpServers": [
     { "serverName": "dangerous-server" },
-    { "serverCommand": ["npx", "-y", "unapproved-package"] },
+    { "serverCommand": ["python", "/usr/local/bin/unapproved-server.py"] },
     { "serverUrl": "https://*.untrusted.example.com/*" }
   ]
 }
@@ -427,14 +429,14 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 > ```json theme={null}
 > {
 >   "allowedMcpServers": [
->     { "serverCommand": ["npx", "-y", "approved-package"] }
+>     { "serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."] }
 >   ]
 > }
 > ```
 >
 > | サーバー | 結果 |
 > | :- | :- |
-> | `["npx", "-y", "approved-package"]` を使用する stdio サーバー | 許可：コマンドに一致 |
+> | `["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]` を使用する stdio サーバー | 許可：コマンドに一致 |
 > | `["node", "server.js"]` を使用する stdio サーバー | ブロック：コマンドに一致しない |
 > | `my-api` という名前の HTTP サーバー | ブロック：照合する名前のエントリがない |
 
@@ -444,14 +446,14 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 > {
 >   "allowedMcpServers": [
 >     { "serverName": "github" },
->     { "serverCommand": ["npx", "-y", "approved-package"] }
+>     { "serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."] }
 >   ]
 > }
 > ```
 >
 > | サーバー | 結果 |
 > | :- | :- |
-> | `["npx", "-y", "approved-package"]` を使用する `local-tool` という名前の stdio サーバー | 許可：コマンドに一致 |
+> | `["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]` を使用する `local-tool` という名前の stdio サーバー | 許可：コマンドに一致 |
 > | `["node", "server.js"]` を使用する `local-tool` という名前の stdio サーバー | ブロック：コマンドのエントリが存在するが一致しない |
 > | `["node", "server.js"]` を使用する `github` という名前の stdio サーバー | ブロック：コマンドのエントリが存在する場合、stdio サーバーはコマンドに一致する必要がある |
 > | `github` という名前の HTTP サーバー | 許可：名前に一致 |

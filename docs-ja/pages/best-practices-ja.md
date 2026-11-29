@@ -595,7 +595,7 @@ config/dev-credentials.json
 
 これらを自分でクリーンアップしなければならないことはほとんどありません：
 
-* 名前のない worktree セッションを終了すると、中身が何もなければ Claude Code は [git で作成した worktree を削除します](https://code.claude.com/docs/ja/worktrees.md#clean-up-worktrees)。名前付きセッションや変更のあるセッションの場合は、どうするかを尋ねます。
+* 名前のない worktree セッションを終了すると、`git status` がクリーンで新しいコミットがない場合、Claude Code は [git で作成した worktree を削除できます](https://code.claude.com/docs/ja/worktrees.md#clean-up-worktrees)。それ以外の場合、またはセッションに [`-n` または `/rename`](https://code.claude.com/docs/ja/sessions#name-your-sessions) で名前を付けた場合は、Claude Code が先に確認します。
 * 残されたサブエージェントやバックグラウンドセッションの worktree は、`cleanupPeriodDays` より古くなり、作業を含んでいなければ[自動的に削除できます](https://code.claude.com/docs/ja/worktrees.md#clean-up-subagent-and-background-session-worktrees)。
 
 > [!NOTE]

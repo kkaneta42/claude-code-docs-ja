@@ -8,7 +8,7 @@
 
 Code Review は、Claude 組織の Owner が一連の GitHub リポジトリに対してオンにするマネージドサービスです。オンにすると、Claude はそれらのリポジトリのプルリクエストをレビューします。指摘は、インラインコメント、レビュー本文のサマリー、そして **Claude Code Review** という名前のチェックランとして投稿されます。Owner は、リポジトリごとに[レビューを実行するタイミング](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)と[レビューの詳細度](https://code.claude.com/docs/ja/code-review-setup.md#set-the-default-review-level)を制御します。
 
-レビューそれ自体がプルリクエストを承認したりブロックしたりすることはなく、チェックランが失敗として終了することもありません。リポジトリに [Claude Approvals](https://code.claude.com/docs/ja/approvals.md#keep-automatic-code-reviews) のポリシーファイルがある場合、ポリシーはレビューの結果を使って誰が承認する必要があるかを決定できます。また、どのプルリクエストが自動レビューを受けるかを変更することもできます。
+レビューそれ自体がプルリクエストを承認したりブロックしたりすることはありません。リポジトリに [Claude Approvals](https://code.claude.com/docs/ja/approvals.md#keep-automatic-code-reviews) のポリシーファイルがある場合、ポリシーはレビューの結果を使って誰が承認する必要があるかを決定できます。また、どのプルリクエストが自動レビューを受けるかを変更することもできます。
 
 > [!NOTE]
 >
@@ -21,8 +21,8 @@ Claude は各指摘を 3 つの重大度レベルのいずれかでマークし�
 | マーカー | 重大度 | 意味 |
 | :- | :- | :- |
 | 🔴 | Important | マージ前に修正すべきバグ |
-| 🟡 | Nit | 軽微な問題。修正する価値はあるがブロックするほどではない |
-| 🟣 | Pre-existing | コードベースに存在するが、この PR で導入されたものではないバグ |
+| 🟡 | Nit | 修正する価値のある軽微な問題 |
+| 🟣 | Pre-existing | この PR より前からコードベースに存在していたバグ |
 
 レビューで推論が記録されている場合、検出結果には折りたたまれた **Why this was flagged** セクションがあります。これを展開すると、Claude がその問題を指摘した理由と、問題をどのように検証したかを確認できます。
 
@@ -30,19 +30,19 @@ Claude は各指摘を 3 つの重大度レベルのいずれかでマークし�
 
 ## 指摘に対応する
 
-リポジトリ独自のルールで求められていない限り、指摘に対応しなくてもマージできます。ブランチ保護で[会話の解決が必須](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-conversation-resolution-before-merging)になっている場合は、マージする前に各指摘のスレッドを解決してください。
-
 指摘を解消するには、そのスレッドを解決するか、修正をプッシュします。
 
-* **コードを変更せずに却下する**: GitHub 上で自分でスレッドを解決します。返信するだけでは指摘は却下されません。プルリクエストに **Claude Approvals** チェックがある場合、そのチェックは[解決を反映しないことがあります](https://code.claude.com/docs/ja/approvals-troubleshooting.md#approvals-doesn’t-pass-after-you-resolve-a-review-thread)。
+* **却下する**: GitHub 上で自分でスレッドを解決します。プルリクエストに **Claude Approvals** チェックがある場合、そのチェックは[解決を反映しないことがあります](https://code.claude.com/docs/ja/approvals-troubleshooting.md#approvals-doesn’t-pass-after-you-resolve-a-review-thread)。
 * **問題を修正する**: コードを変更してプッシュします。プルリクエストの次のレビューは、問題が修正されたと判断した場合に以前のスレッドを解決します。これは、そのレビューがプッシュで自動的に実行された場合でも、リクエストによって実行された場合でも同じです。[PR Steward](https://code.claude.com/docs/ja/pr-steward.md#what-pr-steward-fixes) がプルリクエストで動作している場合は、Important の指摘に対して独自の修正をプッシュすることがあるため、作業を始める前にブランチをプルしてください。
-* **説明する、または反論する**: コメントに返信します。Claude はすぐには応答せず、返信によってレビューが開始されることもありません。プルリクエストの次のレビューが以前の指摘への返信を読み、スレッドを解決するか、フォローアップの返信を 1 件投稿することがあります。同じ種類の指摘が繰り返し出る場合は、メンテナーに [`REVIEW.md`](https://code.claude.com/docs/ja/code-review-customize#choose-what-to-write-in-review-md) へのルール追加を依頼してください。
+* **説明する、または反論する**: コメントに返信します。返信した後もスレッドは開いたままです。プルリクエストの次のレビューが以前の指摘への返信を読み、スレッドを解決するか、フォローアップの返信を 1 件投稿することがあります。同じ種類の指摘が繰り返し出る場合は、メンテナーに [`REVIEW.md`](https://code.claude.com/docs/ja/code-review-customize#choose-what-to-write-in-review-md) へのルール追加を依頼してください。
 
-プッシュせずに次のレビューを実行するには、`@claude review` を[プルリクエストのトップレベルコメント](#comment-commands)として投稿します。
+新しいレビューをリクエストするには、`@claude review` を[プルリクエストのトップレベルコメント](#comment-commands)として投稿します。
+
+リポジトリ独自のルールでマージがブロックされない限り、指摘が未解決のままでもマージできます。ブランチ保護で[会話の解決が必須](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-conversation-resolution-before-merging)になっている場合は、マージする前に各指摘のスレッドを解決してください。
 
 ## チェックランの出力
 
-**Claude Code Review** チェックランの **Details** リンクを開くと、GitHub がインラインコメントを受け付けなかった指摘も含め、すべての指摘が重大度順に並んだ 1 つの表で表示されます。
+プルリクエストの **Checks** タブを開いて **Claude Code Review** を選択すると、GitHub がインラインコメントを受け付けなかった指摘も含め、すべての指摘が重大度順に並んだ 1 つの表で表示されます。
 
 | 重大度 | ファイル:行 | 問題 |
 | - | - | - |
@@ -51,7 +51,7 @@ Claude は各指摘を 3 つの重大度レベルのいずれかでマークし�
 
 行情報があるもののインラインコメントとして投稿されなかった指摘は、**Files changed** タブの該当行にアノテーションとして表示されます。Important の指摘は赤、Nit は黄、既存のバグはグレーで表示されます。
 
-チェックランは neutral として終了します。ファイルを変更せず[以前の結果を維持する](#when-a-push-keeps-the-earlier-result)一部のプッシュの後は skipped として終了します。失敗として終了することはないため、完了したレビューが必須チェックを失敗させることはありません。指摘が表示されない場合やレビューが実行されなかった場合は、[Code Review のトラブルシューティング](https://code.claude.com/docs/ja/code-review-troubleshooting.md)を参照してください。
+チェックランは neutral として終了するか、[以前の結果を維持する](#when-a-push-keeps-the-earlier-result)一部のプッシュの後は skipped として終了します。GitHub は必須チェックにおいて、どちらも合格として扱います。指摘が表示されない場合やレビューが実行されなかった場合は、[Code Review のトラブルシューティング](https://code.claude.com/docs/ja/code-review-troubleshooting.md)を参照してください。
 
 ### プッシュで以前の結果が維持される場合
 
@@ -65,7 +65,7 @@ github.com では、次の両方が成り立つ場合に Code Review が結果�
 * 空のコミット、ベースブランチのクリーンなマージ、クリーンなリベースの後など、プルリクエストが引き続き同じ行を追加・削除している
 * そのレビュー以降、誰も Important の指摘のスレッドを解決していない
 
-コードを変更せずにレビューを受けるには、[`@claude review`](#comment-commands) とコメントするか、チェックランの **Re-run** をクリックします。
+それでも新しいレビューを受けるには、[`@claude review`](#comment-commands) とコメントするか、チェックランの **Re-run** をクリックします。
 
 ### スクリプトから結果を読む
 
@@ -109,7 +109,7 @@ gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq '
 * **タイトルが `Code review not repeated` で始まる**: Code Review は Important の指摘が未解決のままの[以前の結果を維持しており](#when-a-push-keeps-the-earlier-result)、チェックランに重大度の行はありません。件数より先に `gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq .output.title` でタイトルを読み取ります。マージをゲートしたい場合はジョブを失敗させます。
 * **タイトルが `no new changes` で終わる**: 件数を読まずにジョブを成功させます
 * **`normal` が 0 より大きい**: マージをゲートしたい場合はジョブを失敗させます。`normal` キーには Important の指摘の件数が入っているため、Claude がマージ前に修正すべきバグを少なくとも 1 件見つけたことを意味します。この件数のみを出力するには、閉じの単一引用符の前に `| .normal` を追加します。
-* **行が存在しない**: コマンドは件数の代わりに `no severity line` を含むエラーを出力し、0 以外のステータスで終了します。これは指摘 0 件ではなく、判定なしとして扱います。失敗した、タイムアウトした、キャンセルされた、または新しいレビューに置き換えられたレビューのチェックランにはこの行がなく、完了したレビューの中にもこの行がないものがあります。
+* **行が存在しない**: コマンドは件数の代わりに `no severity line` を含むエラーを出力し、0 以外のステータスで終了します。これは指摘 0 件ではなく、判定なしとして扱います。
 
 ## レビューをリクエストする
 
@@ -117,8 +117,8 @@ gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq '
 
 * **オープンする、または ready にする**: **Once after PR creation** または **After every push** に設定されたリポジトリでは、プルリクエストをオープンまたは再オープンしたとき、あるいはドラフトを ready for review にしたときにレビューが開始されます。
 * **コマンドをコメントする**: プルリクエストに [`@claude review`](#comment-commands) を投稿します。
-* **コミットをプッシュする**: **After every push** に設定されたリポジトリ、または `@claude review always` でサブスクライブしたプルリクエストでは、プッシュによってレビューが開始されます。プッシュ後もプルリクエストが同じ行を追加・削除している場合、Code Review は代わりに[以前の結果を維持](#when-a-push-keeps-the-earlier-result)することがあります。
-* **Re-run をクリックする**: フォークからではないプルリクエストでレビューが失敗またはタイムアウトした場合は、チェックランから[再実行](https://code.claude.com/docs/ja/code-review-troubleshooting.md#retrigger-a-failed-or-timed-out-review)します。フォークからではないプルリクエストでは、[以前の結果が維持された](#when-a-push-keeps-the-earlier-result)プッシュの後にも **Re-run** をクリックできます。
+* **コミットをプッシュする**: **After every push** に設定されたリポジトリ、または `@claude review always` でサブスクライブしたプルリクエストでは、プッシュするとレビューが開始されます。プッシュ後もプルリクエストが同じ行を追加・削除している場合、Code Review は代わりに[以前の結果を維持する](#when-a-push-keeps-the-earlier-result)ことがあります。
+* **Re-run をクリックする**: レビューが失敗またはタイムアウトした後は、チェックランから[レビューを再実行](https://code.claude.com/docs/ja/code-review-troubleshooting.md#retrigger-a-failed-or-timed-out-review)します。[以前の結果が維持された](#when-a-push-keeps-the-earlier-result)プッシュの後にも **Re-run** をクリックできます。**Re-run** は、同じリポジトリ内のブランチからのプルリクエストでのみ機能します。
 * **自動再試行を待つ**: セッションが中断されたレビューは、自動的に 1 回再試行されます。再試行が行われている場合は、[チェックランのサマリー](https://code.claude.com/docs/ja/code-review-troubleshooting.md#retrigger-a-failed-or-timed-out-review)にその旨が表示されます。
 
 ### コメントコマンド
@@ -127,13 +127,11 @@ gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq '
 
 | コマンド | 動作 | 使用するタイミング |
 | :- | :- | :- |
-| `@claude review` | 今後のプッシュに PR をサブスクライブせずに、1 回だけレビューを開始する | 今すぐ 1 回レビューしたい場合。たとえば **Manual** に設定されたリポジトリのプルリクエストや、他のモードですぐにもう一度レビューしたい場合 |
+| `@claude review` | 1 回だけレビューを開始する | 今すぐ 1 回レビューしたい場合。たとえば **Manual** に設定されたリポジトリのプルリクエストや、他のモードですぐにもう一度レビューしたい場合 |
 | `@claude review always` | レビューを開始し、以降はプッシュでトリガーされるレビューに PR をサブスクライブする | 以降のプッシュでレビューを開始したい場合。たとえば **Manual** に設定されたリポジトリの優先度の高い PR |
 | `@claude review once` | `@claude review` と同じ: サブスクライブせずに 1 回だけレビューを開始する | `@claude review` と同じケース |
 | `@claude review stop` | プッシュでトリガーされるレビューへの PR のサブスクリプションを終了する。レビューを開始したり、すでに実行中のレビューをキャンセルしたりはしない。Claude はチェックランではなくコメントで返信する。 | **Manual** または **Once after PR creation** に設定されたリポジトリで `@claude review always` により PR をサブスクライブしたが、プッシュごとにレビューを開始する必要がなくなった場合 |
 | `@claude review off` または `@claude review pause` | `@claude review stop` と同じ | `@claude review stop` と同じケース |
-
-**After every push** に設定されたリポジトリでは、サブスクリプションの有無にかかわらずプッシュによってレビューが開始されるため、コメントでレビューを停止することはできません。そのようなリポジトリで 1 つのプルリクエストについてプッシュによるレビューの開始を止めるには、そのプルリクエストを[ドラフト](#review-drafts-and-pull-requests-from-forks)に変換してください。再び ready for review にすると、レビューが開始されます。
 
 コメントコマンドを有効にするには、次の条件をすべて満たす必要があります。
 
@@ -142,9 +140,9 @@ gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq '
 * リポジトリに対する write、maintain、または admin 権限を持っていること。Claude はコメントした各ユーザーについて GitHub でこれを確認し、ボットからのコメントではレビューは開始されません。
 * プルリクエストがオープンであること。
 
-レビューを開始するコマンドが受け付けられると、**Code review queued...** というタイトルの **Claude Code Review** チェックランがプルリクエストに表示されます。レビューが開始されると、タイトルは **Code review in progress...** に変わります。Claude がコメントに 👀 でリアクションすることもありますが、このリアクションはレビューが開始されない場合にも表示されることがあるため、代わりにチェックランを確認してください。
+Code Review がレビューのリクエストを受け付けたことを確認するには、プルリクエストに **Code review queued...** というタイトルの **Claude Code Review** チェックランが表示されているかを確認してください。レビューが開始されると、タイトルは **Code review in progress...** に変わります。プルリクエストの最新コミットですでにレビューが実行中の場合は、そのレビューが完了するのを待ってから次のレビューをリクエストしてください。
 
-プルリクエストの最新コミットですでにレビューが実行中の場合、新しいリクエストによって 2 つ目のレビューが開始されることはありません。
+**After every push** に設定されたリポジトリでは、`@claude review stop` をコメントした後もプッシュによるレビューが引き続き行われます。1 つのプルリクエストについてそれらのレビューを止めるには、そのプルリクエストを[ドラフト](#review-drafts-and-pull-requests-from-forks)に変換してください。再び ready for review にすると、レビューが開始されます。
 
 > [!NOTE]
 >
@@ -157,20 +155,22 @@ gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq '
 * **前回のレビュー以降に変更されていないコードに対する指摘**: 文の末尾が "outside the scope of this re-review and not posted" となります
 * **Nit と既存の問題の指摘**: 文の末尾が "found and not posted" となります
 
-これらを何も除外しないレビューを受けるには、[`@claude review`](#comment-commands) をコメントしてください。プルリクエスト全体が改めてレビューされます。
+これらの種類の指摘も報告するレビューを受けるには、[`@claude review`](#comment-commands) をコメントしてください。プルリクエスト全体が改めてレビューされます。
 
 ### ドラフトとフォークからのプルリクエストをレビューする
 
 自動レビューはこれらの両方をスキップするため、コメントコマンドでレビューをリクエストしてください。
 
-* **ドラフトのプルリクエスト**: コメントコマンドはドラフトでも実行されるため、プルリクエストを ready にする前にレビューをリクエストできます。ドラフトへのプッシュでは、`@claude review always` の後でもレビューは開始されません。サブスクリプションは、プルリクエストを ready にした時点で有効になります。
-* **フォークからのプルリクエスト**: リポジトリの **Review runs** 設定にかかわらず、Claude はフォークからのプルリクエストを自動的にはレビューしません。レビューを開始するには、プルリクエストに `@claude review` をコメントします。[コメントコマンドの条件](#comment-commands)は引き続き適用され、必要な書き込み権限はフォークではなくベースリポジトリに対するものです。
+* **ドラフトのプルリクエスト**: コメントコマンドはドラフトでも実行されるため、プルリクエストを ready にする前にレビューをリクエストできます。ドラフトに `@claude review always` をコメントした場合、サブスクリプションはプルリクエストを ready にした時点で有効になります。
+* **フォークからのプルリクエスト**: [コメントコマンドの条件](#comment-commands)は引き続き適用され、ベースリポジトリに対する書き込み権限が必要です
 
-フォークからのプルリクエストでも `@claude review always` は機能しますが、以降のプッシュでのレビューにプルリクエストがサブスクライブされることはありません。また、そこではチェックランの **Re-run** をクリックしてもレビューは開始されません。
+フォークからのプルリクエストでは、`@claude review always` の後であっても、レビューのたびに `@claude review` をコメントしてください。
 
 ### Claude Code GitHub Action と併用する
 
 リポジトリで [Claude Code GitHub Action](https://code.claude.com/docs/ja/github-actions.md) もデフォルトの `@claude` トリガーフレーズを使ったインタラクティブモードで実行している場合、`@claude review` コメントによって Action も開始されます。2 つを区別するには、Action の `trigger_phrase` 入力を別のフレーズに設定してください。
+
+また、ワークフローの `if` 条件内の各 `@claude` も新しいフレーズに置き換え、Action が代わりにそのフレーズで開始されるようにしてください。
 
 ## 関連リソース
 

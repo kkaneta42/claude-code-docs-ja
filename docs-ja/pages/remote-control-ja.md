@@ -302,7 +302,7 @@ Owner は claude.ai 組織設定から設定を有効にします。
 * **日々**: 登録されたデバイスと最近のサインインを持つメンバーはプロンプトを見ません。サインインが 18 時間を超えて経過すると、次の Remote Control インタラクションは単一の Face ID、Touch ID、Windows Hello、またはパスキー プロンプトを表示します。
 * **登録されていないデバイス**: デバイスが登録されるまで、Remote Control セッションを表示または操作することはできません。そのデバイスでの通常の Claude チャットは影響を受けません。
 * **プラットフォーム認証器がない**: Face ID、Touch ID、または Windows Hello がないマシン上のメンバーは、ハードウェアセキュリティキーを使用するか、段階的認証の代わりにサインインできます。
-* **ターミナルで**: Claude Code を実行しているマシンは、開発者が CLI にサインインするときに独自の認証情報を自動的に受け取ります。ターミナルに別の登録ステップはありません。
+* **ターミナルで**: Claude Code を実行しているマシンは、開発者が CLI にサインインするときに独自の認証情報を自動的に受け取ります。
 
 ### 登録されたデバイスを管理する
 
@@ -372,7 +372,7 @@ Claude Code は、お客様がターミナルに入力中または接続され�
 * **ダウンロードされない添付ファイル**: スマートフォンやブラウザから添付したファイルをマシンにダウンロードできない場合でも、Claude はメッセージとダウンロードできたファイルを受け取ります。欠けているファイルの代わりに、Claude Code は `[1 of 3 attachments did not arrive]` のような注記をメッセージに追加します。
 * **プレゼンスハートビートの失敗**: 対話型セッションが `could not reach the Remote Control server for about 30 minutes` で切断された場合は、`/remote-control` を実行して再接続してください。
 * **転送されたダイアログの有効期限**: Claude Code は、権限プロンプトと `AskUserQuestion` の質問を、回答するまで開いたままにします。安全性による拒否の後に表示されるモデル選択プロンプトなど、別の種類のダイアログを Claude Code がリモートセッションに転送した場合は、デフォルトで 5 分間待機した後、ダイアログを閉じて、そのダイアログの何もしないデフォルトで続行します。期限を調整または無効にするには、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) を設定してください。Claude Code v2.1.224 以降が必要です。
-* **回答されない Fable の使用クレジットプロンプトはターンを終了する**: [`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限までに [Fable の使用クレジット同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)に誰も回答しなかった場合、ターンは終了し、何も送信されません。[The prompt to confirm went unanswered](https://code.claude.com/docs/ja/errors.md#the-prompt-to-confirm-went-unanswered) を参照してください。ターミナルの対話型セッションでは、このプロンプトは接続済みのデバイスにも表示されることがあり、そこで回答することもできます。Claude Code v2.1.323 以降が必要です。
+* **回答されない Fable の使用クレジットプロンプトはターンを終了させることがある**: [同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)は、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限で閉じることがあります。その場合、Claude Code はリクエストを送信せずに[ターンを終了します](https://code.claude.com/docs/ja/errors.md#the-prompt-to-confirm-went-unanswered)。ターミナルの対話型セッションでは、このプロンプトは接続済みのデバイスにも表示されることがあり、そこで回答することもできます。Claude Code v2.1.323 以降が必要です。
 * **一部のコマンドはローカル専用**: `/plugin` や `/resume` など、ターミナルインターフェースでのみ実行されるコマンドは、引数を渡すかどうかにかかわらず、ローカルの CLI からのみ動作します。`/claude-api` も、モバイルや Web から入力した場合は使用できません。ただし、そこでも Claude は[そのスキルを自ら読み込む](https://code.claude.com/docs/ja/skills.md#work-on-claude-api-projects)ことができます。以下はモバイルと Web から動作します。
   * テキスト出力コマンド: `/compact`、`/clear`、`/context`、`/usage`、`/exit`、`/usage-credits`、`/recap`、`/reload-plugins`。`/usage-credits` は、使用クレジットを管理する場所などをテキストで返します。`/reload-plugins` は、セッションが対話型ターミナルで実行されている場合にのみ動作します。対話型ターミナルのないセッションではこのコマンドは拒否されます。
   * `/model`、`/effort`、`/fast`、`/color`、`/rename`: 値を引数として渡します（例: `/model sonnet` や `/effort high`）。モバイルと Web からは、`/model` と `/effort` はターミナルのピッカーやスライダーの代わりに引数を受け取ります。
@@ -435,7 +435,7 @@ claude.ai アカウントでサインインしていないか、別の認証情�
 
 ### "Remote Control requires a full-scope login token"
 
-`claude setup-token` または `CLAUDE_CODE_OAUTH_TOKEN` 環境変数から取得した長期トークンで認証されています。これらのトークンはモデルリクエストのみを実行できるため、Remote Control セッションを確立できません。代わりに `claude auth login` を実行して、フルスコープセッショントークンで認証してください。
+`claude setup-token` または `CLAUDE_CODE_OAUTH_TOKEN` 環境変数から取得した長期トークンで認証されています。これらのトークンでは Remote Control セッションを確立できません。代わりに `claude auth login` を実行して、フルスコープセッショントークンで認証してください。
 
 ### "Unable to determine your organization for Remote Control eligibility"
 
@@ -557,7 +557,7 @@ Remote Control サーバーはリクエストを受け入れましたが、リ�
 
 ### "Your organization requires Trusted Devices for Remote Control, but this device is not enrolled"
 
-組織は [Trusted Devices](#trusted-devices) を有効にしており、このマシンはまだ登録されていません。Claude Code で `/login` を実行してください。登録はサインインの一部として行われ、個別の登録コマンドはありません。
+組織は [Trusted Devices](#trusted-devices) を有効にしており、このマシンはまだ登録されていません。Claude Code で `/login` を実行してください。登録はサインインの一部として行われます。
 
 ### "session expired for trusted-device check"
 

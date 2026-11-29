@@ -135,7 +135,7 @@ claude mcp add --env AIRTABLE_API_KEY=YOUR_KEY --transport stdio airtable \
 >
 > 例:
 >
-> * `claude mcp add --transport stdio myserver -- npx server` → `npx server` を実行
+> * `claude mcp add --transport stdio myserver -- npx <MCP_SERVER_PACKAGE>` → `npx <MCP_SERVER_PACKAGE>` を実行します
 > * `claude mcp add --env KEY=value --transport stdio myserver -- python server.py --port 8080` → 環境に `KEY=value` を設定して `python server.py --port 8080` を実行
 >
 > `--` がない場合、Claude Code は上記の `--port` のようなサーバーのフラグを自身のオプションとして解析しようとします。
@@ -166,10 +166,10 @@ claude mcp add-json events-server \
 
 ### 別のクライアント向けに書かれたセットアップ手順からサーバーを追加する
 
-MCP サーバーは Claude Code 専用ではないため、サーバーのセットアップ手順が Claude Desktop、Cursor、またはその他の MCP クライアント向けに書かれていて、`claude mcp add` コマンドが記載されていないことがあります。それでもサーバーを追加するには、手順の中から URL、起動コマンド、または JSON ブロックを探してください。
+MCP サーバーは Claude Code 専用ではないため、サーバーのセットアップ手順が Claude Desktop、Cursor、または別の MCP クライアント向けに書かれており、`claude mcp add` コマンドが記載されていない場合があります。サーバーを追加するには、その手順の中から URL、起動コマンド、または JSON ブロックを探します：
 
 * **URL**（`https://mcp.example.com/mcp` など）: サーバーはリモートです。
-* **起動コマンド**（`npx -y @example/mcp-server` など）: サーバーはマシン上で実行されます。
+* **起動コマンド**（`npx -y <MCP_SERVER_PACKAGE>` など）：サーバーはマシン上で実行されます。
 * **`mcpServers` JSON ブロック**: 別のクライアントの設定ファイル向けに書かれた設定です。
 
 いずれも、[MCP サーバーのインストール](#installing-mcp-servers)にある 4 つのオプションが受け取る入力のいずれかです。手元にある形式を以下から見つけて、Claude Code が受け付けるコマンドに変換してください。`--scope project` または `--scope user` を追加した場合を除き、各コマンドは[ローカルスコープ](#local-scope)に書き込みます。
@@ -189,7 +189,7 @@ claude mcp add --transport http example https://mcp.example.com/mcp
 起動コマンドがある場合、サーバーはローカルの stdio プロセスとして実行されます。コマンド全体を `--` の後に置くと、Claude Code は `-y` などのフラグを自身のオプションとして読み取らずに、サーバーを起動するコマンドに渡します。手順で求められている環境変数は、サーバー名の後、`--` の前に `--env` で渡します。
 
 ```bash theme={null}
-claude mcp add example --env API_KEY=your-key -- npx -y @example/mcp-server
+claude mcp add <name> --env <KEY>=<value> -- npx -y <MCP_SERVER_PACKAGE>
 ```
 
 `--` 区切り文字の詳細は、[オプション 3](#option-3-add-a-local-stdio-server) で説明しています。
@@ -208,7 +208,7 @@ Claude Desktop などの別の MCP クライアント向けに書かれた `mcpS
   "mcpServers": {
     "example": {
       "command": "npx",
-      "args": ["-y", "@example/mcp-server"]
+      "args": ["-y", "<MCP_SERVER_PACKAGE>"]
     }
   }
 }
@@ -217,7 +217,7 @@ Claude Desktop などの別の MCP クライアント向けに書かれた `mcpS
 次のコマンドになります。
 
 ```bash theme={null}
-claude mcp add-json example '{"command":"npx","args":["-y","@example/mcp-server"]}'
+claude mcp add-json example '{"command":"npx","args":["-y","<MCP_SERVER_PACKAGE>"]}'
 ```
 
 [JSON 設定から MCP サーバーを追加する](#add-mcp-servers-from-json-configuration)では、シェルのエスケープと `add-json` の `--scope` フラグについて説明しています。代わりにサーバーをチームと共有するには、`--scope project` を追加するか、プロジェクトルートにある `.mcp.json` の `mcpServers` の下にエントリを追加してコミットします。Claude Code がそのファイルを読み込んで承認する方法については、[プロジェクトスコープ](#project-scope)で説明しています。
@@ -1204,7 +1204,7 @@ Claude Code で `/mcp` を実行し、ブラウザーログインフローに従
 > * クライアントシークレットはサーバーを追加するときにのみ設定できます。`claude mcp login` または `/mcp` から認証するとき、Claude Code は保存されたシークレットを使用し、入力を求めたり `MCP_CLIENT_SECRET` を読み込んだりしません
 > * 後でシークレットを追加または変更するには、`claude mcp remove <name>` でサーバーを削除してから、`--client-secret` と同じ `--scope` で再度追加してください
 > * サーバーがシークレットのないパブリック OAuth クライアントを使用する場合は、`--client-secret` なしで `--client-id` のみを使用してください
-> * これらのフラグは HTTP および SSE トランスポートにのみ適用されます。stdio サーバーには効果がありません
+> * これらのフラグは HTTP および SSE トランスポートにのみ適用されます
 > * `claude mcp get <name>` を使用して、OAuth 認証情報がサーバーに対して設定されていることを確認してください
 
 ### OAuth メタデータ検出を上書きする
@@ -1468,7 +1468,7 @@ claude.ai からの Connector は、アクティブな [authentication method](h
 * `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、または `apiKeyHelper` がアクティブ
 * Amazon Bedrock や Google Cloud の Agent Platform などのサードパーティプロバイダーがアクティブ
 * `ANTHROPIC_PROFILE`、フェデレーション変数、またはアクティブな [Anthropic profile](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials) が認証情報を提供
-* `CLAUDE_CODE_OAUTH_TOKEN` が [`claude setup-token`](https://code.claude.com/docs/ja/authentication#generate-a-long-lived-token) からのトークンを保持している（モデルリクエストのみを実行できます）
+* `CLAUDE_CODE_OAUTH_TOKEN` が [`claude setup-token`](https://code.claude.com/docs/ja/authentication#generate-a-long-lived-token) からのトークンを保持している
 
 `/mcp` が追加した connector をリストしない場合は、`/status` を実行してどの authentication method がアクティブであるかを確認します。その環境変数を設定解除し、`apiKeyHelper` 設定を削除するか、[profile をオフに切り替え](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials)、`/login` を実行して claude.ai アカウントを選択します。
 

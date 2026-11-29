@@ -515,7 +515,7 @@ Claude Code はフックの [JSON 入力](#hook-input-and-output)を `Content-Ty
 
 エラー処理はコマンド フックと異なります。[HTTP レスポンスの処理](#http-response-handling)を参照してください。
 
-この例は `PreToolUse` イベントをローカル検証サービスに送信し、`MY_TOKEN` 環境変数からのトークンで認証します。
+この例は、Bash ツールの各 `PreToolUse` イベントをコマンドをチェックするサービスに送信し、`MY_TOKEN` 環境変数からのトークンで認証します。
 
 ```json theme={null}
 {
@@ -526,7 +526,7 @@ Claude Code はフックの [JSON 入力](#hook-input-and-output)を `Content-Ty
         "hooks": [
           {
             "type": "http",
-            "url": "http://localhost:8080/hooks/pre-tool-use",
+            "url": "https://hooks.example.com/pre-tool-use",
             "timeout": 30,
             "headers": {
               "Authorization": "Bearer $MY_TOKEN"
@@ -702,7 +702,7 @@ hooks:
 
 サブエージェントは YAML フロントマターで同じ形式を使用します。
 
-プロジェクトスキルのフロントマターのフックは、[設定ファイルのフックと同じワークスペース信頼ルール](#workspace-trust)に従うため、信頼していないフォルダーでも `-p` の下で実行される可能性があります。
+プロジェクトスキルのフロントマターのフックは、[設定ファイルのフックと同じワークスペース信頼ルール](#workspace-trust)に従います。そのため、信頼していないフォルダーでも `-p` のもとで実行できます。
 
 プロジェクトサブエージェントのフロントマターのフックは、エージェントファイルの取得元フォルダーについて[ワークスペース信頼ダイアログ](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)を承認した後にのみ実行されます。`-p` セッションは承認したことになりません。[フォルダーを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)ではこれを設定ファイルのルールと比較しており、サブエージェントのページには[どのスコープが対象外か](https://code.claude.com/docs/ja/sub-agents.md#hooks-in-subagent-frontmatter)が記載されています。
 
@@ -820,7 +820,7 @@ macOS と Linux では、コマンド フックは制御ターミナルのない
 
 * **`WorktreeCreate`**: JSON の内容にかかわらず、0 以外の終了コードで worktree の作成が失敗します。
 * **`WorktreeRemove`**: 0 以外の終了コードは、その後もディレクトリが存在する場合に worktree の削除を失敗させます。
-* **`Stop`、`SubagentStop`、`TaskCompleted`、およびプラグインの `UserPromptSubmit` フック**: フックが stdout に何も出力せずに 2 で終了し、stderr に `No such file or directory` のようにファイルが見つからないことが示されている場合、Claude Code はその実行を非ブロッキング エラーとして扱います。
+* **`Stop`、`SubagentStop`、`TaskCompleted`、`TeammateIdle`、およびプラグインの `UserPromptSubmit` フック**: stdout が空で、stderr に大文字小文字を問わず `No such file` または `can't open` が含まれている場合、Claude Code はスクリプトが存在しないとみなすため、終了 2 は非ブロッキング エラーになります。スクリプト パスが間違っている場合は修正してください。そうでない場合は、stdout に [`reason` を含む `decision: "block"` JSON](#decision-control) を出力し、0 で終了してください。
 * **`Elicitation` と `ElicitationResult`**: Claude Code はフックが 0 で終了した場合に `hookSpecificOutput` を適用し、その他の終了コードでは無視します。
 * **`StopFailure` などフック出力を破棄するイベント**: Claude Code はすべての終了コードで JSON を無視します。ただし、`terminalSequence` のような副作用フィールドは引き続き発火します。
 
@@ -1379,7 +1379,7 @@ SessionStart フックは、Claude へのコンテキストの追加、最初の
 
 SessionStart フックがインストールしたスキルを同じセッションで利用可能にするには、`reloadSkills` を返します。スキルの検出は通常 SessionStart フックが完了する前に実行されるため、これがないと、フックが `~/.claude/skills/` や `.claude/skills/` に書き込んだファイルが最初のプロンプトの実行時に存在しない場合があります。
 
-この例は共有スキルリポジトリを同期し、再スキャンを要求します：
+この例では、ルートに `SKILL.md` を 1 つ持つリポジトリを同期してから、再スキャンを要求します：
 
 ```bash theme={null}
 #!/bin/bash
@@ -1390,7 +1390,7 @@ git -C ~/.claude/skills/team-skills pull --quiet 2>/dev/null || \
 echo '{"hookSpecificOutput": {"hookEventName": "SessionStart", "reloadSkills": true}}'
 ```
 
-リポジトリの URL はプレースホルダーです。スキルリポジトリの HTTPS または SSH の URL に置き換えてください。コマンドに `protocol.file.allow=never` が含まれているため、フォルダーのパスからクローンすることはできません。
+リポジトリの URL はプレースホルダーです。スキルリポジトリの HTTPS または SSH の URL に置き換えてください。コマンドに `protocol.file.allow=never` が含まれているため、フォルダーパスからクローンすることはできません。
 
 #### 環境変数を永続化する
 
@@ -4181,7 +4181,7 @@ LLM は以下を含む JSON で応答する必要があります：
 
 * `Stop` と `SubagentStop`：理由は Claude の次の指示としてフィードバックされ、ターンが続行されます。ただし、応答で `impossible: true` も設定されている場合は、Claude Code が停止を許可し、ターンが終了します
 * `PreToolUse`：ツール呼び出しが拒否されます。デフォルトではターンが終了し、拒否理由は警告行としてチャットに表示されます。代わりに理由をツール エラーとして Claude に返し、Claude が調整して続行できるようにするには、`continueOnBlock: true` を設定します。これはコマンド フックの `permissionDecision: "deny"` と同等です
-* `PostToolUse`：デフォルトではターンが終了し、理由は警告行としてチャットに表示されます。`continueOnBlock: true` を設定して、理由を Claude にフィードバックし、ターンを続行する代わりに使用します
+* `PostToolUse`：デフォルトではターンが終了し、理由は警告行としてチャットに表示されます。`continueOnBlock: true` を設定して、理由を Claude にフィードバックし、ターンを終了せずに続行します
 * `PostToolBatch`、`UserPromptSubmit`、`UserPromptExpansion`：ターンが終了し、理由は警告行として表示されます。これらのイベントは `continue` に関係なく `decision: "block"` でターンを終了します
 * `PostToolUseFailure`、`TaskCreated`：理由は `continueOnBlock` に関係なくツール エラーとして Claude に返され、ターンが続行されます
 * `TaskUpdate` 呼び出し時の `TaskCompleted`：`continueOnBlock` に関係なく、Claude は理由をツール結果として受け取り、ターンが続行されます

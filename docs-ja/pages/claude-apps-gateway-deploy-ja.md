@@ -167,7 +167,7 @@ IdP がリフレッシュトークンを発行する場合、Claude Code はセ�
     * `xff_unparseable`: 読み取れなかった `X-Forwarded-For` のエントリもイベントに含まれます
     * `client_ip_unknown`: `access_control` リストが設定されている状態で接続にピアアドレスがなかったため、イベントにクライアント IP は含まれません
   * `access.public_client` には、`access_control.allow_cidrs` が空の状態でパブリックアドレスから届いた、プロセスごとの最初のリクエストのクライアント IP が含まれます。ゲートウェイはそのリクエストを通常どおり処理します。このイベントは、ゲートウェイがパブリックインターネットから到達可能である可能性を示します。何がパブリックとみなされるか、および推奨される許可リストについては、[`access_control` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning)を参照してください。
-  * `inference` には、どのアップストリームがリクエストを処理したかと、レスポンスのステータスが記録されます
+  * `inference` には、どのアップストリームがリクエストを処理したか、レスポンスのステータス、およびアップストリームのサポートに伝えるための `upstream_request_id` または `upstream_cloud_request_id`（存在する場合）が記録されます。`upstream_request_id` にはゲートウェイサーバーで Claude Code v2.1.295 以降が、`upstream_cloud_request_id` には v2.1.311 以降が必要です。
   * `desktop_bootstrap.denied` には、拒否された Claude Desktop のブートストラップ取得が、理由（`not_configured`、`policy_not_opted_in`、または `no_policy_matched`）およびユーザーの ID とともに記録されます
   * `guardrail.trace` には、[どのフィルターが発動したか](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#log-which-guardrail-filter-fired)が記録されます。一致したテキストは記録されません
   * `admin.denied` には、拒否された管理 API の認証試行が、クライアント IP、メソッド、パス、理由とともに記録されます。提示された鍵情報は記録されません。理由は、`x-api-key` が提示されたもののどの設定済みキーとも一致しなかった場合は `invalid_key`、`Authorization` ヘッダーのみが提示され、それが `admin.admin_groups` のゲートウェイセッションとして検証されなかった場合は `bearer_rejected`、どちらのヘッダーも提示されなかった場合は `no_credentials` です

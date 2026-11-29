@@ -353,6 +353,58 @@ Claude Docs は Claude Code にコマンドではなく claude.ai [コネクタ�
 
 README などのコードベースに属するドキュメントはファイルのままです。Claude が Claude Docs に配置するであろう何かのためにファイルを取得するには、`.docx` またはリポジトリ内の Markdown ファイルなどの形式を指定します。`claude.ai Claude Docs` コネクタのみをオフにするには、[claude.ai コネクタを無効にする](https://code.claude.com/docs/ja/mcp.md#disable-claude-ai-connectors)を参照してください。Sheets テンプレートを使用する場合は、このコネクタも必要なため、オンのままにしてください。
 
+## リポジトリからデザインシステムを同期する
+
+[`/design-sync`](https://code.claude.com/docs/ja/commands#all-commands) は、React デザインシステムのリポジトリにあるコンポーネントを [Design System アーティファクト](https://support.claude.com/en/articles/14604397)として claude.ai に公開します。これにより、デザインで実際のコンポーネントを使用できます。
+
+リポジトリ内の Claude Code プロンプトで `/design-sync` を実行します。必要に応じて、デザインシステムの名前などのヒントを添えることもできます。
+
+```text wrap theme={null}
+/design-sync Acme DS
+```
+
+リポジトリでまだ同期が行われていない場合、Claude は名前の確認を求め、新しいアーティファクトを作成し、そのリンクを提示します。初回の同期ではすべてのコンポーネントが検証されるため、大規模なリポジトリでは数時間かかることがあります。新しいアーティファクトは、[共有する](#share-an-artifact)まではユーザー本人だけが閲覧できます。同じアーティファクトへの同期を続けるには、次のようにします。
+
+* **コードでデザインシステムを変更する**：同期後のアーティファクトのページは読み取り専用になるため、コードを編集してから `/design-sync` を再度実行します。
+* **`.design-sync/artifact.json` をコミットする**：Claude はアーティファクトのリンクをこのファイルに記録するため、以降の同期でユーザー本人とチームメイトが同じアーティファクトを更新できます。
+* **チームメイトが同期できるようにする**：Team プランと Enterprise プランでは、チームメイトをアーティファクトの[編集者](#let-someone-edit-with-you)にすると、チームメイトの同期でもそのアーティファクトに公開できるようになります。
+
+### スタンドアロン版 Claude Design からデザインシステムを移行する
+
+リポジトリがスタンドアロン版 Claude Design（claude.ai/design の別サイト）に同期されていた場合は、デザインシステムをアーティファクトに移行してください。このサイトは 2026年12月14日までに閉鎖されます。デザインシステムがすでに移行済みの場合、`/design-sync` は移行について確認せずに移行先に従うため、手順 4 に進んでください。
+
+**1. デザインシステムのリンクを取得する**
+
+`/design-sync` で「Move this design system to Claude now?」と尋ねられたら、**Move it to Claude** を選択します。Claude はスタンドアロン版 Claude Design にあるデザインシステムのページへのリンクを提示し、移行の結果が伝えられるのを待ちます。今回の同期をスタンドアロン版 Claude Design に送信し、次回も同じ質問を表示させるには、**Not now** を選択します。
+
+**2. 移行を開始する**
+
+デザインシステムのオーナーがユーザー本人である場合は、リンクを開いて[移行を開始](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)します。他のユーザーがオーナーである場合は、そのユーザーにリンクを送信します。移行が完了したら知らせてもらうよう、またユーザー本人をアーティファクトの[編集者](#let-someone-edit-with-you)にしてもらうよう依頼してください。
+
+**3. 移行したデザインシステムに同期する**
+
+移行が完了したら、完了したことを Claude に伝えるか、`/design-sync` を再度実行します。
+
+**4. ファイルを確認して承認する**
+
+この同期によるアーティファクトへの変更は元に戻せません。Claude がアーティファクトのリンクと、置き換えまたは削除されるファイルを表示したら、それらのファイルの現在のバージョンが必要かどうかを判断します。
+
+* **必要ない場合**：承認します。
+* **必要な場合、またはわからない場合**：承認を拒否し、アーティファクトのリンクを開いて、タイトルメニューで **Duplicate** を選択してバックアップを残します。**Duplicate** を利用できない場合は、オーナーにアーティファクトの複製を依頼してください。その後、`/design-sync` を再度実行して承認します。
+
+### `/design-sync` がアーティファクトを公開しなかった理由を確認する
+
+`/design-sync` が公開できないと表示する場合、ローカルでのビルドしか提示しない場合、または選択していないのにスタンドアロン版 Claude Design にアップロードする場合は、次の各要件を確認してください。
+
+* Claude Code v2.1.329 以降であり、[フィーチャーフラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)がオンになっていること
+* プランとサインイン方法で[アーティファクトが利用可能](#availability)なローカルセッションであること。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)や [`claude remote-control`](https://code.claude.com/docs/ja/remote-control) によって提供されるセッションは、アーティファクトに同期できません。
+* Team プランと Enterprise プランでは、[**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts) で **Design systems** がオンになっていること。この設定は Team プランではデフォルトでオン、Enterprise プランではデフォルトでオフです。組織でカスタムロールを使用している場合は、ロールに [**Design systems** 機能](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_d830917488)も必要です。いずれかが欠けている場合は、Owner に設定をオンにするか、ロールに機能を追加するよう依頼してください。
+* デザインシステムにすでにアーティファクトがある場合は、オーナーまたは[編集者](#let-someone-edit-with-you)としてそのアーティファクトを編集する権限があり、かつそのアーティファクトへの[公開リンク](#share-an-artifact)がないこと。オーナーに、ユーザー本人を編集者にするか、公開リンクを削除するよう依頼してください。
+
+デザインシステムにまだアーティファクトがなく、バージョンまたはセッションが最初の 2 つの要件のいずれかを満たしていない場合、`/design-sync` は claude.ai/design のスタンドアロン版 Claude Design にアップロードします。このサイトは 2026年12月14日までに閉鎖されます。
+
+不足している要件を解消したら、新しいセッションを開始して `/design-sync` を再度実行してください。
+
 ## ページの制約
 
 各アーティファクトは、ページが実行できることを制限する厳密なコンテンツセキュリティポリシー（CSP）の下で提供されます。

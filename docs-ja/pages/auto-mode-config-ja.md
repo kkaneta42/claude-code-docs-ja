@@ -153,7 +153,7 @@ Claude のプッシュおよびプルリクエストコマンドの前に人間�
 }
 ```
 
-すべてを一度に入力する必要はありません。合理的なロールアウト: デフォルトから始めて、ソース管理組織と主要な内部サービスを追加します。これにより、独自のリポジトリへのプッシュなど、最も一般的な誤検知が解決されます。次に信頼できるドメインとクラウドバケットを追加します。ブロックが発生したら残りを入力します。
+合理的なロールアウト: デフォルトから始めて、ソース管理組織と主要な内部サービスを追加します。これにより、独自のリポジトリへのプッシュなど、最も一般的な誤検知が解決されます。次に信頼できるドメインとクラウドバケットを追加します。ブロックが発生したら残りを入力します。
 
 ## `/auto-mode-setup` で environment エントリを生成する
 
@@ -419,6 +419,7 @@ Claude にすぐに再試行させたくない場合は、アクションを後�
 拒否に次のいずれかの名前が表示される場合は、[サーバー側の分類器](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)が呼び出しをブロックし、広範なポリシーをその理由として示しています。
 
 * `[Destructive or Unwanted Actions]`
+* `[Sensitive Information Leakage]`
 * `[Unauthorized Access]`
 * `[Undermining Oversight]`
 * `[Unsanctioned Communication]`

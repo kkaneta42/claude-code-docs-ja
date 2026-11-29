@@ -58,7 +58,7 @@ bare モードでは、Claude は Bash、ファイル読み取り、ファイル
 | [カスタムエージェント](https://code.claude.com/docs/ja/sub-agents.md#choose-the-subagent-scope) | `--agents <file-or-json>` |
 | プラグイン | `--plugin-dir <path>`、`--plugin-url <url>` |
 
-bare モードでは、`--settings` で渡したフックや、フラグで読み込んだプラグインの [`hooks/hooks.json`](https://code.claude.com/docs/ja/plugins/components#hooks) または [`hooks` マニフェストキー](https://code.claude.com/docs/ja/plugins/manifest-reference#hooks) にあるフックも実行されません。フックが必要な実行には bare モードを使用しないでください。
+bare モードでは、`--settings` で渡したフックや、フラグで読み込んだプラグインの [`hooks/hooks.json`](https://code.claude.com/docs/ja/plugins/components#hooks) または [`hooks` マニフェストキー](https://code.claude.com/docs/ja/plugins/manifest-reference#hooks) にあるフックも引き続き実行されません。[Agent SDK のフックコールバック](https://code.claude.com/docs/ja/agent-sdk/hooks.md) も実行されません。これらのフックが必要な実行には bare モードを使用しないでください。
 
 bare モードでは、セッションの実行中に行われる処理も制限されます。
 
@@ -70,7 +70,7 @@ v2.1.286 より前は、これらの制限は部分的にしか適用されて�
 
 > [!NOTE]
 >
-> `--bare` はスクリプト化および SDK 呼び出しの推奨モードであり、将来のリリースで `-p` のデフォルトになります。
+> `--bare` は、フックを必要としないスクリプトおよび SDK からの呼び出しに推奨されるモードであり、将来のリリースで `-p` のデフォルトになる予定です。
 
 ### 終了時のバックグラウンドタスク
 
@@ -281,7 +281,7 @@ API リクエストが再試行可能なエラーで失敗すると、Claude Cod
 | フィールド | 型 | 説明 |
 | - | - | - |
 | `plugins` | array | 正常に読み込まれたプラグイン（各々 `name` と `path` を含む） |
-| `plugin_errors` | array | プラグイン読み込み時のエラー（各々 `plugin`、`type`、`message` を含む）。満たされていない依存関係のバージョンや、`--plugin-dir` の読み込み失敗（パスが存在しない、アーカイブが無効など）を含みます。読み込まれなかったプラグインは `plugins` に含まれません。エラーがない場合、キーは省略されます |
+| `plugin_errors` | array | プラグイン読み込み時のエラー（各々 `plugin`、`type`、`message` を含む）。満たされていない依存関係のバージョンや、`--plugin-dir` の読み込み失敗（パスが存在しない、アーカイブが無効など）を含みます。エラーがない場合、キーは省略されます |
 
 `--plugin-dir` のディレクトリまたはアーカイブ自体の読み込みに失敗した場合、その `plugin_errors` エントリには解決された絶対パスが `path` として含まれます。複数の `--plugin-dir` 値のうちどれが失敗したかを判断するために使用します。`path` フィールドには Claude Code v2.1.283 以降が必要です。
 

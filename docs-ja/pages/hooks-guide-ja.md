@@ -903,7 +903,9 @@ Hook 入力データだけで決定を下すのに十分な場合はプロンプ
 
 `type: "http"` hooks を使用して、シェルコマンドを実行する代わりに、イベントデータを HTTP エンドポイントに POST します。エンドポイントはコマンド hook が stdin で受け取るのと同じ JSON を受け取り、HTTP レスポンスボディを使用して同じ JSON 形式で結果を返します。
 
-HTTP hooks は、チームの共有監査サービスなど、Web サーバー、クラウド関数、または外部サービスにフックロジックを処理させたい場合に便利です。以下の設定は、成功したすべてのツール呼び出しをローカルのログサービスに POST します：
+HTTP hooks は、チームの共有監査サービスなど、Web サーバー、クラウド関数、または外部サービスにフックロジックを処理させたい場合に便利です。
+
+以下の設定は、[`PostToolUse`](https://code.claude.com/docs/ja/hooks#posttooluse) イベントを監査サービスに送信し、`MY_TOKEN` 環境変数のトークンを使用して認証します：
 
 ```json theme={null}
 {
@@ -913,7 +915,7 @@ HTTP hooks は、チームの共有監査サービスなど、Web サーバー�
         "hooks": [
           {
             "type": "http",
-            "url": "http://localhost:8080/hooks/tool-use",
+            "url": "https://hooks.example.com/tool-use",
             "headers": {
               "Authorization": "Bearer $MY_TOKEN"
             },

@@ -73,7 +73,7 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 * **Create with Claude** と **Set up manually** のメニューが開いた場合は、**Set up manually** を選択してダイアログを開きます。**Create with Claude** を選ぶと、代わりにチャットでタスクを説明し、Claude に作成させることができます。
 * ダイアログの代わりに全画面のページが開いた場合は、[全画面フォーム](#full-page-form)に進みます。
 
-ダイアログを開いた時点で **Repositories** と **Environment** がすでに表示されている場合は、[そのダイアログの違い](#dialog-with-repositories-and-environment-in-the-main-view)を参照してください。それ以外の場合、このダイアログは claude.ai チャット用のスケジュールタスクも作成します。ダイアログで Claude Code タスクと呼ばれるものにするには、以降の手順でリポジトリを選択するか、GitHub イベントまたは API トリガーを追加します。この種類のタスクは、クラウドセッションで Claude Code を実行します。
+ダイアログを開いた時点で **Repositories** と **Environment** がすでに表示されている場合は、[そのダイアログの違い](#dialog-with-repositories-and-environment-in-the-main-view)を参照してください。
 
 **2. タスクに名前を付けてプロンプトを書く**
 
@@ -100,6 +100,10 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 **4. リポジトリを選択する**
 
 **Trigger** の下にある **Repository** 行で、Claude が作業する 1 つ以上の GitHub リポジトリを選択します。この行がない場合は、**Advanced settings** を展開し、**General** タブで **Repository** を見つけてください。
+
+> [!NOTE]
+>
+> 行に **Picking a repository makes this a Claude Code task** と表示されている場合は、リポジトリを選択して、タスクが[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)で Claude Code を実行するようにしてください。その場合にリポジトリを選択せずにスケジュールトリガーのみを追加すると、claude.ai チャット用のスケジュールタスクが作成されます。
 
 各リポジトリは実行の開始時にクローンされます。Claude は変更用に `claude/` プレフィックス付きのブランチを作成します。
 
@@ -483,7 +487,7 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 
 * **アプリ**: 一部のアカウントでは、サイドバーの項目とページタイトルが **Routines**、ボタンが **New routine** と表示され、その他のラベルでも routine と表記されています。そこからタスクを作成するには、[フルページフォーム](#full-page-form)を参照してください。
 * **Web アドレス**: `claude.ai/code/routines`
-* **CLI**: `/schedule` のエイリアス `/routines`、コマンドの説明、タスクのセットアップ中の Claude の返答
+* **CLI**: `/schedule` のエイリアス `/routines`
 * **API**: `/fire` エンドポイントのパス、そのベータヘッダー、レスポンスの `type`、`<routine-fire-payload>` タグ、および [API 経由でルーティンをトリガーする](https://platform.claude.com/docs/en/api/claude-code/routines-fire)リファレンスページ
 * **組織設定**: **Scheduled tasks (Was Routines)** または **Routines** トグル
 
@@ -509,6 +513,10 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 ### 組織でスケジュールタスクがオフになっている
 
 組織でクラウドのスケジュールタスクがオフになっており、これはローカルの設定から変更することはできません。[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) の **Scheduled tasks (Was Routines)** または **Routines** トグルをオンにできるかどうか、Team または Enterprise の Owner に問い合わせてください。
+
+### 使用クレジットの通知とともにスケジュールタスクがオフになった
+
+タスクのモデルがプランで[使用クレジットを必要とする](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)場合、claude.ai は次回の実行をスキップしてタスクをオフにすることがあります。タスクの[詳細ページ](#edit-and-control-scheduled-tasks)で、タスクを再度オンにして使用クレジットを使用するか、オンにする前にモデルを変更してください。
 
 ### History の下に表示される警告
 

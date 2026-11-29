@@ -524,7 +524,7 @@ worktree にコミットされていない変更があるセッションをア�
 
 macOS で **Cmd+;** を、Windows で **Ctrl+;** を押してサイドチャットを開くか、プロンプトボックスで `/btw` を入力します。サイドチャットはその時点までのメインスレッドのすべてを読み取ることができます。完了したら、サイドチャットを閉じてメインセッションに戻ります。
 
-サイドチャットはローカル、SSH、および WSL セッションで利用可能です。
+サイドチャットはローカル、SSH、WSL、およびクラウドセッションで利用可能です。
 
 ### バックグラウンドタスクを監視する
 
@@ -576,10 +576,10 @@ Claude Code はセッション間で 3 つの安全動作を適用します：
 
 ### 別のサーフェスで続行する
 
-セッションを別の場所で続行するには、セッションタイトルの横のキャレット、またはサイドバーのセッションの行からセッションメニューを開き、**Open in**を選択します：
+セッションを別の場所で続行するには、セッションタイトルの横のキャレット、またはサイドバーのセッションの行からセッションメニューを開きます：
 
-* **Cloud**を選択すると、会話を要約として引き継いだうえで、セッションを[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)として続行します。確定する前に、ファイルも移動するかどうか、およびクラウドセッションの準備ができた時点でこのセッションがアーカイブされるかどうかがダイアログに表示されます。[SSH](#ssh-sessions) 経由または [WSL](https://code.claude.com/docs/ja/desktop-wsl.md) で実行されるセッションは、この方法で移動できません。
-* インストール済みのエディタまたはファイルマネージャーを選択すると、セッションのディスク上のフォルダをそこで開きます。
+* **Continue in cloud** を選択すると、会話を要約として引き継いだ[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を開始します。確定する前に、ファイルも移動するかどうか、およびクラウドセッションの準備ができた時点でこのセッションがアーカイブされるかどうかがダイアログに表示されます。[SSH](#ssh-sessions) 経由または [WSL](https://code.claude.com/docs/ja/desktop-wsl.md) で実行されるセッションは、この方法で移動できません。
+* **Open in** を選択し、続いてインストール済みのエディタまたはファイルマネージャーを選択すると、セッションのフォルダをそのアプリで開きます
 
 ### 他のデバイスに表示するセッションを制御する
 
@@ -1291,9 +1291,11 @@ SSH 設定でホストに `ConnectTimeout` が設定されていない場合、D
 
 | `ConnectTimeout` | 接続 | 使える時間 |
 | - | - | - |
-| 未設定 | macOS または Linux 上の Claude Desktop v4.4212.0 以降で、ジャンプホストまたは `ProxyCommand` 経由でセッションを開始する場合 | 30 秒、その後 90 秒での 2 回目の試行。1 回目の試行中に Desktop がプロンプトを表示した場合、2 回目の試行はありません。`ProxyJump` ホストに対して Desktop が表示するログインプロンプトでの時間はカウントされません。経路上のその他の待ち時間はカウントされます。 |
-| 未設定 | Windows 上の Desktop または以前のバージョン、`MaxSessions 1` を設定したリモートマシン、または Desktop が自動で開始する再接続 | 30 秒。経路上のすべての待ち時間がカウントされます。 |
+| 未設定 | Desktop での新しいセッション、メッセージ、または再試行によって自分で開始する、ジャンプホストまたは `ProxyCommand` 経由の接続 | 30 秒。30 秒を使い切った場合、表の下に記載したバージョンでは、Desktop が 90 秒でもう一度試行できます。最初の試行中に Desktop がプロンプトを表示した場合、2 回目の試行はありません。経路上のすべての待ち時間を計算に入れてください。 |
+| 未設定 | Desktop が自動的に開始する再接続など、その他の接続または再接続 | 30 秒と想定してください。経路上のすべての待ち時間がカウントされます。 |
 | 設定済み | すべての接続と再接続 | 設定した値。経路上のすべての待ち時間がカウントされます。 |
+
+90 秒の 2 回目の試行には、[OpenSSH クライアント経由](#use-your-ssh-configuration)の接続が必要です。また、新しいセッションには Claude Desktop v4.4212.0 以降、メッセージまたは再試行には v4.23118.0 以降が必要です。Desktop が Windows で実行されている場合、またはリモートマシンが [`MaxSessions 1` を設定している](#remote-machine-requirements-for-ssh-sessions)場合は、v6.6395.0 以降が必要です。
 
 リモートマシン自体が電話での承認を待つ場合は、設定した `ConnectTimeout` にかかわらず、45 秒以内に承認してください。Desktop が `ServerAliveInterval` と `ServerAliveCountMax` を自身で設定しており、リモートマシンがその時間何も送信しないログインを `ssh` が閉じるため、この制限は引き上げられません。
 
@@ -1349,7 +1351,7 @@ Windows リモートマシンでは、特に次のような制限があります
 * **ターミナル**：フォルダが `C:/projects/app` のような Windows パスであるセッションでは、[ターミナル](#run-commands-in-the-terminal)は開きません
 * **サンドボックス**：Claude Code はそこではネイティブ Windows 上で実行され、コマンドはサンドボックス化されずに実行されます。[サンドボックスが実行される場所](https://code.claude.com/docs/ja/sandboxing.md)を参照してください。
 * **プラグイン**：Desktop は、`:` を含む名前など、Windows で保存できないファイル名またはフォルダ名を含むプラグインをコピーしません。セッションには、Desktop が除外したプラグインが一覧表示されます。
-* **MCP サーバー**：一部の Windows リモートマシンでは、`claude_desktop_config.json` の MCP サーバーに対する Claude の呼び出しが Desktop を経由するため、[Desktop が切断されている間](#limits-while-desktop-is-disconnected)は Claude がそれらのツールを呼び出せません。Claude Desktop v2.37337.0 より前では、これはすべての Windows リモートマシンに当てはまります。
+* **切断中の MCP サーバー**: [Desktop が切断されている間](#limits-while-desktop-is-disconnected)にコンピューターの `claude_desktop_config.json` の MCP サーバーを使用するには、Claude Desktop v6.6395.0 以降で [OpenSSH クライアント経由で接続](#use-your-ssh-configuration)してください。それ以外の場合は、タスクがそれらのサーバーを使用している間、Desktop を接続したままにしてください。
 * **worktree**：worktree は `<project-root>/.claude/worktrees/` に作成されます。[別のフォルダを選択](#choose-where-ssh-session-worktrees-go)しても、Desktop はそれを無視します。
 * **以前のメッセージ**：SSH サーバーのシェルが `cmd.exe` または Windows PowerShell の場合、セッションの以前のメッセージを表示するには、接続が必要になることがあります
 * **フォーク**：SSH サーバーのシェルが `cmd.exe` または Windows PowerShell の場合、セッションをフォークできるのは最初のメッセージの時点のみです
@@ -1394,6 +1396,7 @@ Claude Code は、Desktop がリモートマシンにインストールするバ
 * **リクエストを減らす**：[タスクがユーザーを待つ頻度を減らす](#handle-requests-that-arrive-while-you-are-away)権限モード、ルール、またはフックを選択します
 * **ジャンプホストを確認する**：ジャンプホストがサインイン（スマートフォンへのプッシュ通知など）を求める場合は、プロンプトなしで機能するログインに切り替えてください。そうしないと、Desktop は再接続を試みるたびに別のプッシュ通知を送信する可能性があります。
 * **リモートマシンをテストする**：短いタスクを開始し、タスクの実行中に Desktop を終了して、タスクが完了しているはずの時刻を十分に過ぎてからセッションを再度開きます。タスクが完了しておらず、セッションに認証エラーが表示されていない場合は、リモートマシンで[タスクを終了させうる要因](#limits-while-desktop-is-disconnected)を確認してください。
+* **ファイル作業とワークフローをテストする**: 長時間のタスクでそれらが必要な場合は、数分後にファイルを編集するかワークフローを開始する短いタスクを開始し、その前に Desktop を終了します。少なくとも 20 分後にセッションを再度開きます。読み取り、検索、編集、またはワークフローが失敗した場合は、長時間のタスク中は [Desktop を接続したままにしてください](#limits-while-desktop-is-disconnected)。
 * **Desktop のターミナルでコマンドを実行しない**：リモートマシンが[アイドル状態のターミナルをログアウトさせる](#limits-while-desktop-is-disconnected)場合は、Desktop の外部からの SSH ログインで独自のコマンドを実行してください
 
 ##### Desktop の切断中の制限
@@ -1409,9 +1412,15 @@ Claude Code は、Desktop がリモートマシンにインストールするバ
 ファイルの編集と一部のツールは、Desktop が切断されている間に失敗することがあります。タスクでそれらが必要な場合は、Desktop を接続したままにしてください：
 
 * **worktree**: [worktree](#run-a-session-in-its-own-worktree) を使用するセッションでは、Claude がファイルを編集する前に Desktop が各編集を確認します。Desktop が切断されている間、各編集は約 30 秒待機した後に失敗します。シェルコマンドは引き続き実行されます。Linux または macOS のリモートマシンでは、[編集が引き続き機能する場合があります](#worktree-edits-while-disconnected)。不明な場合は、worktree なしでセッションを開始してください。
-* **フォルダの制限**：組織がセッションで使用できるフォルダを制限している場合、Desktop は worktree の有無にかかわらず、各ファイルの読み取り、検索、編集をチェックします。Desktop が切断されている間、それぞれ最大 10 分間待機した後に失敗します。
+* **フォルダーの制限**: 組織がセッションで使用できるフォルダーを制限している場合、Desktop は worktree の有無にかかわらず、各ファイルの読み取り、検索、編集をチェックします。Linux または macOS のリモートマシンで Claude Desktop v6.6395.0 以降を使用している場合、3 つとも Desktop の切断中も機能し続けることができます。タスクのファイルは、セッションの worktree 内、または worktree がない場合はセッションのフォルダー内に置き、[リモートマシンをテスト](#prepare-a-long-task)してください。
+
+  Windows リモートマシンの場合、またはそれより前のバージョンでは、Desktop を接続したままにしてください。切断中は、3 つのそれぞれが最大 10 分間待機してから失敗します。
 * **コネクタ**：[コネクタ](#connect-external-tools)および Desktop が提供するその他のツールは Desktop を経由して実行されるため、Desktop が切断されている間は各呼び出しが約 30 秒後に失敗します
-* **ワークフロー**：Desktop は新しい[ワークフロー](https://code.claude.com/docs/ja/workflows.md)をそれぞれ開始前にチェックするため、Desktop が切断されている間、新しいワークフローは最大 10 分間待機した後に失敗します
+* **ワークフロー**: Desktop は新しい[ワークフロー](https://code.claude.com/docs/ja/workflows.md)をそれぞれ開始前にチェックするため、Desktop の切断中は新しいワークフローが最大 10 分間待機してから失敗します。
+
+  フォルダーの制限下、[企業ランチャー](https://code.claude.com/docs/ja/corporate-launcher.md)経由、または Claude Desktop v5.11492.0 より前では、Desktop の切断中に新しいワークフローを開始できません。
+
+  それ以外の場合は、長時間のタスクの前にワークフローを承認します。リモートマシン上のセッションで Claude にワークフローを依頼し、Desktop が求めた場合は[承認します](https://code.claude.com/docs/ja/workflows.md#approve-the-plan-before-it-runs)。承認はその後に開いたセッションでのみ有効になるため、長時間のタスク用に新しいセッションを開きます。新しいセッションでは、Auto など、ワークフローごとに確認しない[権限モード](#choose-a-permission-mode)を選択し、まず[リモートマシンをテスト](#prepare-a-long-task)してください。
 * **MCP サーバー**：Claude Code がリモートマシンで起動する MCP サーバーは Desktop を経由しないため、Claude は引き続きそれらのツールを呼び出せます。`claude_desktop_config.json` のサーバーがこれに含まれるのは、Desktop が[組み込みの SSH クライアント](#worktree-edits-while-disconnected)を使用していない場合のみです。それ以外の場合、および[一部の Windows リモートマシン](#windows-remote-machines)では、Desktop が切断されている間、Claude はそれらのツールを呼び出せません。
 
 > [accordion] worktree での編集が引き続き機能する場合
@@ -1423,7 +1432,7 @@ Claude Code は、Desktop がリモートマシンにインストールするバ
 > * **組み込み SSH クライアント**: Microsoft Store 版のインストールや、Microsoft の OpenSSH 9.4 以降がない Windows コンピューターなどで、Desktop が組み込み SSH クライアントを使用している場合
 > * **リポジトリの場所**：リポジトリがホームディレクトリ、その上位のフォルダ、または `~/.claude` である
 > * **macOS のパス**：macOS のリモートマシンで、リポジトリが `/Volumes` の下にある、またはリポジトリもしくは worktree のパス内のフォルダ名に `~` または非 ASCII 文字が含まれている
-> * **フォルダの制限**：組織がセッションで使用できるフォルダを制限している
+> * **フォルダーの制限**: 組織がセッションで使用できるフォルダーを制限しており、Claude Desktop が v6.6395.0 より前である。Desktop を更新してください。
 > * **企業ランチャー**：Claude Desktop v2.37337.0 より前で、Claude アカウントでサインインしており、組織が[企業ランチャー](https://code.claude.com/docs/ja/corporate-launcher.md)を介してリモートマシンで Claude Code を起動している
 >
 > worktree を使用しないセッションには、組織がセッションで使用できるフォルダを制限していない限り、このようなチェックはありません。
@@ -1944,9 +1953,7 @@ Desktop はこれらのホストに自動的に接続するため、コンピュ
 
 > [!WARNING]
 >
-> 組織が[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を配信している場合は、`sshHostAllowlist` をそこで設定してください。デフォルトでは、Desktop は[ポリシーキーを配信する最上位の管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)からのみこのキーを読み取ります。そのソースでキーが設定されていない場合、Desktop は下位の MDM ポリシーまたは管理設定ファイルにあるリストを無視し、キーを[未設定](https://code.claude.com/docs/ja/settings-reference.md#sshhostallowlist)として扱います。Desktop は警告を表示しません。
->
-> また、各ユーザーのマシンでも、そのマシンの最上位の MDM ポリシーまたは管理設定ファイルに同じリストを保持してください。Desktop は起動時にサーバー管理設定を取得し、キャッシュされたコピーを保持しないため、取得が成功するまではマシンのリストが適用されます。
+> [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を配信する場合は、同じ `sshHostAllowlist` をサーバー管理設定と各コンピューターの両方に設定してください。コンピューター上では、デスクトップアプリ独自の[デバイス管理ポリシー](#device-management-policies)ではなく、Claude Code の MDM ポリシー、またはそれがない場合は管理設定ファイルに設定します。リストが 1 か所にしかない場合、Desktop が一時的に任意のホストを許可することがあります。[適用される SSH ホスト許可リスト](#which-ssh-host-allowlists-apply)を参照してください。
 
 パターンは大文字と小文字を区別しません。`*` は任意のホストに一致し、`*.example.com` は `example.com` とその任意のサブドメインに一致します。それ以外は完全一致です。チェックは `ssh -G` による `~/.ssh/config` の解決後のホスト名に対して行われるため、`Host` エイリアスは解決後の `HostName` が一致する限り許可されます。セッションの[ジャンプホスト](#allow-jump-hosts)も一致する必要があります。
 
@@ -2016,7 +2023,7 @@ SSH host "bastion.example.com" is not allowed by your organization's managed set
 * **バージョン**：`disableDesktopLocalSessions` には Claude Desktop v1.37937.0 以降が必要です
 * **ファイルの権限**：コンピューター上の各開発者のアカウントが管理設定ファイルを読み取れることを確認してください。アカウントが読み取れないファイル内のキーは Desktop によって適用されず、Claude Code も[それらのキーなしで起動します](https://code.claude.com/docs/ja/managed-settings.md#find-entries-claude-code-dropped)。
 
-3 つのキーは、配信する[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)のうち最上位のもの 1 つにまとめて記述してください。[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を配信する場合は、各コンピューターの最上位の MDM ポリシーまたは管理設定ファイルにも 3 つのキーのコピーを保持してください。Desktop は起動時にサーバー管理設定を取得し、取得が成功するまではコンピューター上のコピーが適用されます。
+[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を配信する場合は、3 つのキーを[サーバー管理設定と各コンピューターの両方](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)に置きます。コンピューター上では、デスクトップアプリ独自の[デバイス管理ポリシー](#device-management-policies)ではなく、Claude Code の MDM ポリシー、またはそれがない場合は管理設定ファイルを使用します。サーバー管理設定がない場合は、最も優先順位の高い[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を使用します。
 
 設定が適用されていることを確認するには、開発者のコンピューターで次を確認します：
 
@@ -2075,9 +2082,9 @@ HIPAA が有効になっている Enterprise 組織では、**Desktop** トグ�
 | `disableRemotePreviewScripts` | 外部ブラウジングをオフにせずに、SSH および WSL セッションで[Browser ペインの HTML プレビューのスクリプトをオフにする](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)には`true`に設定します。Desktop はこれをリモートマシンや WSL ディストリビューションからは読み取りません。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。Claude Desktop v5.1231.0 以降が必要です。 |
 | `sshConfigs` | 環境セレクタに表示される[SSH 接続](#pre-configure-ssh-connections-for-your-team)を事前設定します。ユーザーは管理接続を削除できず、自分の **Worktree folder** 以外は編集できません。 |
 | `sshHostCommands` | ユーザー自身の接続に加えて、[ホストがコマンドから取得される SSH 接続](#distribute-commands-to-your-team)をユーザーに提供します。Desktop はこれをコンピューター上の管理設定ファイルまたは MDM ポリシーから読み取り、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)では無視します。macOS または Linux では Claude Desktop v3.6556.0 以降、Windows では v4.16336.0 以降が必要で、Claude アカウントでサインインしている必要があります。Windows では、Desktop が[OpenSSH クライアントを通じて接続する](#use-your-ssh-configuration)必要もあります。 |
-| `sshHostAllowlist` | [SSH セッション](#restrict-which-ssh-hosts-users-can-connect-to)を、解決されたホスト名がこれらのパターンのいずれかと一致するホストに制限します。管理設定からのみ読み取られます。 |
-| `disableDesktopLocalSessions` | [デバイスで実行されるコードセッション](#local-sessions-on-managed-devices)をオフにするには`true`に設定します。他のホストへの SSH セッションとクラウドセッションは利用可能なままです。値は JSON ブール値`true`である必要があります。管理設定からのみ読み取られます。Claude Desktop v1.37937.0 以降が必要です。 |
-| `disableSshSavedPasswords` | Desktop が SSH パスワードの保存を提案したり、以前に保存したパスワードを使用または表示したりしないようにするには`true`に設定します。オンにしても、保存済みのパスワードは削除されません。管理設定からのみ読み取られます。Claude Desktop v1.49585.0 以降が必要です。 |
+| `sshHostAllowlist` | [SSH セッション](#restrict-which-ssh-hosts-users-can-connect-to)を、解決されたホスト名がこれらのパターンのいずれかと一致するホストに制限します。管理設定からのみ読み取られます。サーバー管理設定を使用する場合は、[両方の場所で同じリストを設定してください](#which-ssh-host-allowlists-apply)。 |
+| `disableDesktopLocalSessions` | [デバイスで実行されるコードセッション](#local-sessions-on-managed-devices)をオフにするには`true`に設定します。他のホストへの SSH セッションとクラウドセッションは利用可能なままです。JSON ブール値`true`を使用してください。管理設定からのみ読み取られます。Claude Desktop v1.37937.0 以降が必要です。サーバー管理設定を使用する場合は、[両方の場所で設定してください](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
+| `disableSshSavedPasswords` | Desktop が SSH パスワードの保存を提案したり、以前に保存したパスワードを使用または表示したりしないようにするには、JSON ブール値`true`に設定します。オンにしても、保存済みのパスワードは削除されません。管理設定からのみ読み取られます。Claude Desktop v1.49585.0 以降が必要です。サーバー管理設定を使用する場合は、[両方の場所で設定してください](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
 | `managedMcpServers` | MCP サーバー設定をすべてのユーザーにプッシュします。サードパーティ（3P）Desktop デプロイでのみ利用可能です。各エントリで、`"http"`、`"sse"`、または`"stdio"`のトランスポート、接続詳細、およびオプションで、そのサーバーのどのツールをユーザーが呼び出せるかを制限する`toolPolicy`マップを設定します。管理設定ファイル、MDM、または Claude apps gateway ポリシーの[`desktop`ブロック](https://code.claude.com/docs/ja/claude-apps-gateway-config#claude-desktop-overlay)を通じて配信します。3P デプロイは管理コンソール設定を受け取らないためです。ゲートウェイを通じて配信するには、ゲートウェイサーバーで Claude Code v2.1.232 以降が必要です。これはデスクトップアプリ自体のキーです。Claude Code は、異なるエントリ形状を持つ、同じ名前の[管理設定](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings)を読み取ります。 |
 
 コンピューターの[最上位の MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)でこれら 4 つのキーのいずれかを使用して機能をオフにすると、そのコンピューターではその機能がオフのままになります：
@@ -2091,14 +2098,40 @@ Desktop セッションがどこで実行されるかに応じて、どの管理
 
 * **このマシン上のローカルセッション**：ディスクにデプロイされた管理設定ファイルが適用されます。管理コンソールを通じてリモートでプッシュされた管理設定は、セッションが[適格なログイン](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)で認証する場合、Anthropic の API でこれらのセッションに到達します。ターミナル CLI と同じ[設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence)に従います。
 * **[クラウドセッション](#cloud-sessions)**：[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を受け取ります。デバイスにデプロイされたファイルはこれらのセッションに到達しません。Anthropic が管理する VM で実行されるためです。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングされたセッションは、ランナーイメージ内の管理設定ファイルも読み取ります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)は、そのファイルが適用される場合を示しています。
-* **[SSH セッション](#ssh-sessions)**：セッションはリモートホストから管理設定ファイルを読み取ります。Desktop 自体は、ローカルマシン上で`sshConfigs`、`sshHostAllowlist`、`disableSshSavedPasswords`、および`disableDesktopLocalSessions`を読み取ります。複数の管理ソースを配信する場合、Desktop は[デフォルトではそのうち 1 つから](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)これらを読み取ります。ローカルマシンで有効な管理設定で`permissions.disableBypassPermissionsMode`または`disableAutoMode`を設定すると、リモートホストの設定に関係なく、SSH セッションのモードセレクタにはそのモードが表示されません。
+* **[SSH セッション](#ssh-sessions)**：セッションはリモートホストから管理設定ファイルを読み取ります。Desktop 自体は、ローカルマシン上で`sshConfigs`、`sshHostAllowlist`、`disableSshSavedPasswords`、および`disableDesktopLocalSessions`を読み取ります。複数の管理ソースを配信する場合、そのキーについては[`sshConfigs`](https://code.claude.com/docs/ja/settings-reference#sshconfigs)を、他の 3 つについては[サーバー管理設定とコンピューター上の管理設定から適用されるキー](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)を参照してください。
 * **[Cowork](https://claude.com/docs/cowork/overview)セッション**：このマシン上の Cowork セッションでは、ユーザーが Team または Enterprise アカウントでサインインしている場合でも、Claude Code は管理コンソール設定をフェッチしません。マシンにデプロイされたポリシーを読み取ります。ただし、Claude Desktop 設定が`requireCoworkFullVmSandbox`を設定している場合を除きます。リモート Cowork セッションはどちらも受け取りません。[ポリシーが適用される場所と時期](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)を参照して、どのデバイスファイルが Cowork に到達するかを確認してください。[MCP 権限ルール](https://code.claude.com/docs/ja/permissions.md#mcp)を参照して、`Bash`および`WebFetch`ルールが Cowork のツールにどのように適用されるかを確認してください。
 
 ローカルおよび SSH セッションでは、デスクトップアプリは各ユーザーの接続された claude.ai コネクタを Claude Code に直接配信します。MCP 設定または`managed-mcp.json`はこれらのコネクタに到達しません。使用する設定ソースまたはファイルの場所に関係なく。これらのセッションでコネクタのツールをブロックするには、組織の[コネクタツールコントロール](https://code.claude.com/docs/ja/mcp.md#organization-controls-on-connector-tools)を使用してください。[コネクタが Claude Code に到達する方法](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)は、各種類のセッションでコネクタを管理する設定を示しています。
 
-ユーザーが`permissions.disableBypassPermissionsMode`または`disableAutoMode`を上書きできないようにするには、管理設定でそれを設定してください。
+ユーザーが`permissions.disableBypassPermissionsMode`または`disableAutoMode`を上書きできないようにするには、管理設定でそれを設定してください。ローカルマシンで有効な管理設定で`permissions.disableBypassPermissionsMode`または`disableAutoMode`を設定すると、リモートホストの設定に関係なく、SSH セッションのモードセレクタにはそのモードが表示されません。
 
 管理ソースのみが設定できる権限、プラグイン、および配信キーについては、[管理設定のみが設定できるキー](https://code.claude.com/docs/ja/managed-settings.md#managed-only-settings)を参照してください。
+
+#### サーバー管理設定とコンピューター上の管理設定から適用されるキー
+
+Claude Desktop v3.1623.0 以降は、以下のキーを[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)と、コンピューター上の Claude Code の[MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)の両方から読み取ります。MDM ポリシーを使用する場合は、Desktop 独自の[デバイス管理ポリシー](#device-management-policies)ではなく、Claude Code のポリシー（macOS では`com.anthropic.claudecode`ドメイン、Windows では`HKLM\SOFTWARE\Policies\ClaudeCode`）で設定してください。
+
+Claude アカウントでサインインしない[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)のユーザーについては、[SSH remote sessions in Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions)を参照してください。
+
+| キー | 適用される内容 | 制限を緩めるには |
+| - | - | - |
+| `sshHostAllowlist` | ホストは設定した各リストに一致する必要があります。例外は[適用される SSH ホスト許可リスト](#which-ssh-host-allowlists-apply)に記載されています | 設定した各リストにホストを追加します |
+| `disableDesktopLocalSessions` | コンピューター上の`true`、または Desktop がサーバー管理設定をフェッチした後はサーバー管理設定の`true`により、もう一方が`false`であってもローカルセッションがオフになります | `true`を設定したすべての場所からそれを削除します |
+| `disableSshSavedPasswords` | コンピューター上の`true`、または Desktop がサーバー管理設定をフェッチした後はサーバー管理設定の`true`により、もう一方が`false`であっても保存済みパスワードがオフになります | `true`を設定したすべての場所からそれを削除します |
+
+* **1 台のコンピューター上の Claude Code 用 MDM ポリシーと管理設定ファイル**：これらのキーはポリシーで設定してください。ポリシーがいずれかのポリシーキーを設定している場合、Desktop は[デフォルトで](https://code.claude.com/docs/ja/settings-reference.md#managedsourcesbehavior)[ファイル内のこれらのキーを無視します](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)。
+* **v3.1623.0 より前のバージョン**：各キーをサーバー管理設定でも設定してください。[デフォルトでは](https://code.claude.com/docs/ja/settings-reference.md#managedsourcesbehavior)、Desktop がサーバー管理設定をフェッチした後は、これらのキーはそこからのみ適用されます。
+* **2 つの`disable`キー**：サーバー管理設定と各コンピューターの両方で`true`を設定してください。そうすることで、Desktop にソースが 1 つしかない間もキーが適用され続けます。
+
+##### 適用される SSH ホスト許可リスト
+
+サーバー管理設定と各コンピューターで同じリストを設定してください。次のような場合には、ユーザーに両方のリストが適用されないためです：
+
+* **各起動後、Desktop がサーバー管理設定をフェッチするまでの間**：コンピューター上にリストを置いてください。リストがないと、Desktop はどのホストでも許可する可能性があるためです。Claude Desktop v4.16336.0 以降は、以前のフェッチで取得したサーバー管理リストのコピーがあり、それが 30 日未満のものであれば、そのコピーに対してもホストをチェックします。ユーザーがこのコピーを削除または編集できるため、このコピーに依存しないでください。
+* **ユーザーが別の組織または個人アカウントにサインインした場合**：コンピューター上にリストを置いてください。その場合、Desktop はサーバー管理リストを取得しないためです。
+* **[最上位のソース](https://code.claude.com/docs/ja/managed-settings.md#compose-every-managed-source)で[`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior)を`"merge"`に設定した場合**：すべてのソースに同じリストを指定してください。Desktop は[サーバー管理リストとコンピューターのリストを組み合わせる](https://code.claude.com/docs/ja/settings-reference.md#sshhostallowlist)ため、どちらか一方にしかないホストを許可する可能性があります。
+
+空の配列は、どのホストにも一致しないリストとして扱われます。これに対し、キーが未設定の場合は何も制限されません。SSH セッションをオフにするには、すべてのソースで空の配列を設定してください。
 
 #### 新しいセッションの開始時に使用されるモデルを設定する
 

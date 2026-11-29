@@ -41,6 +41,7 @@
 | `Auto mode classifier transcript exceeded context window` | [サーバーエラー](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Agent aborted: auto mode classifier request refused by the safety safeguard` | [サーバーエラー](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `The server-side auto mode classifier gave no verdict` | [サーバーエラー](#the-server-returned-no-safety-verdict) |
+| `Auto mode fell back to billed classifier requests` | [`denyInsteadOfPrompting` が停止するその他の操作](https://code.claude.com/docs/ja/settings-reference#what-else-denyinsteadofprompting-stops) |
 | `<tool> was not reviewed and did not run: the conversation is too long for auto mode's classifier` | [サーバーエラー](#was-not-reviewed-and-did-not-run) |
 | `Auto mode is unavailable — the server returned no safety verdict for the last 10 responses` | [サーバーエラー](#the-server-returned-no-safety-verdict) |
 | `Agent terminated early due to an API error` | [サーバーエラー](#agent-terminated-early-due-to-an-api-error) |
@@ -49,6 +50,7 @@
 | `Usage credits ran out before the response was finished.` | [使用クレジットを追加する](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription) |
 | `the prompt to confirm went unanswered · nothing was sent`（v2.1.324 以降） | [使用制限](#the-prompt-to-confirm-went-unanswered) |
 | `Claude stopped here · send a message to be asked again` | [使用制限](#the-prompt-to-confirm-went-unanswered) |
+| `Claude stopped here because <model> now requires usage credits` | [使用制限](#the-prompt-to-confirm-went-unanswered) |
 | `Server is temporarily limiting requests` | [使用制限](#server-is-temporarily-limiting-requests) |
 | `Request rejected (429)` | [使用制限](#request-rejected-429) |
 | `Credit balance is too low` | [使用制限](#credit-balance-is-too-low) |
@@ -159,6 +161,7 @@
 | `Microsoft Foundry authentication failed` | [認証](#microsoft-foundry-authentication-failed) |
 | `Gateway refused the request` | [認証](#gateway-refused-the-request) |
 | `Could not load AWS credentials` / `Could not load Google Cloud credentials` | [認証](#could-not-load-aws-or-google-cloud-credentials) |
+| `Could not load Azure credentials` | [Foundry の認証情報が読み込まれない](https://code.claude.com/docs/ja/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `AWS default-chain credential resolve timed out` | [認証](#aws-default-chain-credential-resolve-timed-out) |
 | `Timed out after 60s waiting for AWS` | [認証](#bedrock-setup-verification-timed-out-waiting-for-aws) |
 | `A request to AWS timed out. Check your network and proxy settings, then try again.` | [認証](#bedrock-setup-verification-timed-out-waiting-for-aws) |
@@ -267,6 +270,7 @@
 | `Couldn't verify your organization's policy for cloud sessions` | [コマンドラインエラー](#couldnt-verify-your-organizations-policy-for-cloud-sessions) |
 | `Cloud sessions aren't available:` の後に組織のポリシーを読み込めなかった理由が続くもの | [コマンドラインエラー](#couldnt-verify-your-organizations-policy-for-cloud-sessions) |
 | `Branch '<branch>' was not checked out` | [Teleport の要件](https://code.claude.com/docs/ja/claude-code-on-the-web.md#teleport-requirements) |
+| `Loaded from the session's last compaction, so the messages it summarized aren't here.` | [ターミナルでクラウドセッションを続行する](https://code.claude.com/docs/ja/claude-code-on-the-web.md#from-cloud-to-terminal) |
 | `Cloud sessions aren't available with this Console sign-in. They need a claude.ai sign-in.` | [組織 UUID を取得できない](https://code.claude.com/docs/ja/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
 | `Cloud sessions need a claude.ai sign-in` | [組織 UUID を取得できない](https://code.claude.com/docs/ja/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
 | `Nothing was stashed: "<path>" is now a folder in place of a tracked file or link` / `are now folders in place of tracked files or links` | [コマンドラインエラー](#nothing-was-stashed-because-a-folder-replaced-a-tracked-file) |
@@ -402,6 +406,8 @@
 | `installed mods are off for now` | [mod を読み込めるか確認する](https://code.claude.com/docs/ja/plugins/mods/troubleshoot.md#check-whether-mods-can-load) |
 | `the hooks worker was lost with <mod>'s <event> hook in flight` | メッセージに名前が示された mod を修正してください。原因の一つについては、[`it crashed the hooks worker`](https://code.claude.com/docs/ja/plugins/mods/troubleshoot#it-crashed-the-hooks-worker) を参照してください。 |
 | `dispatches in a row for fills by <mods>` | メッセージに名前が示された mod を、プロンプトボックスへの入力が連続 8 回以内になるよう変更してください。 |
+| `changed a slash command's typed line` | [コマンド引数を変更する](https://code.claude.com/docs/ja/plugins/mods/events.md#change-command-arguments) |
+| `no prompt.submit in flight carries an attachment under that id` | 渡す `id` が `e.attachments` に含まれている `prompt.submit` フック内で `$.prompt.media` を呼び出してください。`$.prompt.media` は[使用しているビルドの型](https://code.claude.com/docs/ja/plugins/mods/create.md#get-the-types-for-your-build)で確認してください。 |
 | `Error: No such tool available: <tool name>` | [ツールエラー](#no-such-tool-available) |
 | `MCP server "<name>" connection closed before the tool call was answered` | [ツールエラー](#connection-closed-before-the-tool-call-was-answered) |
 | `MCP server "<name>" is disabled — re-enable it via /mcp to use its tools` | [ツールエラー](#mcp-server-is-disabled) |
@@ -458,7 +464,9 @@
 | `File is not valid UTF-8. It may use a legacy encoding such as Windows-1252, Shift-JIS or GBK, or be binary` | [ツールエラー](#file-is-not-valid-utf-8) |
 | `git is not installed on this Mac. To install it, run xcode-select --install, then try again.` | [ツールエラー](#git-is-not-installed-on-this-mac) |
 | `Refusing to apply edits to <path>: a hook is configured for file edits in this session` | [ツールエラー](#a-hook-is-configured-for-file-edits) |
+| `no longer leads where it did` / `Could not confirm that working directory "<cwd>" is the directory that this command was permission-checked in` | Claude に再試行を依頼してください。 |
 | `blocking because onFailure is "block"` | [フックが失敗したときにアクションをブロックする](https://code.claude.com/docs/ja/hooks.md#block-the-action-when-a-hook-fails) |
+| `in one call, so a Write could lose` | ファイル全体を 1 回の Read 呼び出しで読み取るか、Edit を使用するよう Claude に依頼してください。 |
 | `the source file is not valid UTF-8 text` / `the source file is not valid UTF-16 text` | [ツールエラー](#the-source-file-is-not-valid-utf-8-text) |
 | `the source file has the replacement character U+FFFD` | [ツールエラー](#the-source-file-is-not-valid-utf-8-text) |
 | `Not published: that file is on a network share` | [ツールエラー](#not-published-that-file-is-on-a-network-share) |
@@ -550,6 +558,7 @@
 | `MCP server <name> is blocked by enterprise managed policy` | [設定の警告](#mcp-server-is-blocked-by-enterprise-managed-policy) |
 | `"<name>" is a reserved MCP server name and was not loaded` | [設定の警告](#mcp-server-name-is-reserved) |
 | `Managed settings document could not be parsed as a JSON object; none of its settings are in effect. Fix or remove it.` | [設定の警告](#managed-settings-document-could-not-be-parsed) |
+| `Your organization's policy could not be read, so this session cannot run a turn.` | エラーを管理者に送信してください。 |
 | `Managed settings drop-in directory could not be read` | [設定の警告](#managed-settings-document-could-not-be-parsed) |
 | `Unable to read managed policy settings` | [設定の警告](#unable-to-read-managed-policy-settings) |
 | `Managed settings contain invalid entries, including PreToolUse/PermissionRequest hooks that are NOT loaded; fix or remove each entry:` | [設定の警告](#managed-settings-hooks-not-loaded) |
@@ -1025,24 +1034,26 @@ v2.1.268 より前では、メッセージの末尾は `run /usage-credits to tu
 
 ### The prompt to confirm went unanswered
 
-[Fable の使用クレジット同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)が誰にも応答されないまま閉じられると、Claude Code は次のいずれかのメッセージでターンを終了します。
+セッションの途中で表示される [Fable の使用クレジット同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)を閉じた場合、またはプロンプトが応答のないまま閉じられた場合、Claude Code は次のいずれかのメッセージでターンを終了することがあります。
 
 ```text theme={null}
 Fable limit reached · continuing on Fable 5.1 uses usage credits, and the prompt to confirm went unanswered · nothing was sent · answer it where this session is running, or /model to change
 Fable 5.1 now uses usage credits · the prompt to confirm went unanswered · nothing was sent · answer it where this session is running, or /model to change
+Claude stopped here because Fable 5.1 now requires usage credits.
 ```
 
-メッセージにはセッションの Fable モデル名が含まれるため、Fable 5.2 では `continuing on Fable 5.2` および `Fable 5.2 now uses usage credits` と表示されます。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) が接続されている場合、各メッセージの末尾は代わりに `Claude stopped here · send a message to be asked again, or switch models` になることがあります。v2.1.257 より前では、最初のメッセージは `Fable 5 limit reached` で始まっていました。
+メッセージにはセッションの Fable モデル名が含まれるため、Fable 5.2 では `continuing on Fable 5.2` および `Fable 5.2 now uses usage credits` と表示されます。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) が接続されている場合、最初の 2 つのメッセージの末尾は代わりに `Claude stopped here · send a message to be asked again, or switch models` になることがあります。v2.1.257 より前では、最初のメッセージは `Fable 5 limit reached` で始まっていました。
 
-これは、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッション、[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイトセッション、および別のアプリケーションが Agent SDK を通じてホストするセッションで発生します。Claude Code がプロンプトを閉じるタイミングについては、[Fable と使用クレジット](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)を参照してください。
+Claude Code がプロンプトを閉じるタイミングについては、[Fable と使用クレジット](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)を参照してください。
 
 **対処方法:**
 
-* セッションが実行されている場所（ターミナル、またはセッションをホストしているアプリケーション）で別のプロンプトを送信し、同意プロンプトが再表示されたら応答します。バックグラウンドセッションの場合は、まず[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)からアタッチします。メッセージに `Claude stopped here` と表示されている場合は、接続しているデバイスから返信して、そこで同意プロンプトに応答することもできます。
+* セッションが実行されている場所（ターミナル、またはセッションをホストしているアプリケーション）で別のプロンプトを送信し、同意プロンプトが再表示されたら応答します。バックグラウンドセッションの場合は、まず[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)からアタッチします。
+* Remote Control がターミナルセッションに接続されている場合は、デバイスから返信し、そこにプロンプトが表示されたら応答することもできます
 * `/model` を実行して、使用クレジットが課金されないモデルに切り替えます
 * より長い時間を確保するには、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) をより長い値または `"never"` に設定します
 
-v2.1.236 より前では、このメッセージは表示されませんでした。Remote Control クライアントが接続されている間、Claude Code は応答を 60 秒間待機し、その後デフォルトのモデルでターンを続行していました。
+v2.1.236 より前は、これらのメッセージは表示されませんでした。Remote Control クライアントが接続されている間、Claude Code は回答を 60 秒間待機し、その後デフォルトのモデルでターンを続行していました。
 
 ### Server is temporarily limiting requests
 
@@ -2813,7 +2824,7 @@ There's an issue with the selected model (claude-...). It may not exist or you m
 * **対話 CLI**：`/model` を実行して、アカウントで利用可能なモデルから選択してください。
 * **非対話モード（`-p`）**：有効なエイリアスまたは ID で `--model` を渡すか、[`ANTHROPIC_MODEL`](https://code.claude.com/docs/ja/env-vars) を設定してください。このサーフェスではエラーテキストに `Run --model` が表示されます。
 * **Agent SDK**：モデルはプログラムで設定されるため、エラーテキストはヒントを省略します。TypeScript で [`Options` の `model`](https://code.claude.com/docs/ja/agent-sdk/typescript#options) を設定するか、Python で [`ClaudeAgentOptions(model=...)`](https://code.claude.com/docs/ja/agent-sdk/python#claudeagentoptions) を設定し、構造化された `model_not_found` エラーを処理して、独自の再試行またはモデルピッカーを表示してください。
-* 完全なバージョン付き ID ではなく、`sonnet` や `opus` などのエイリアスを使用してください。エイリアスは保守されたデフォルトに解決されるため、古くなりません。[モデル設定](https://code.claude.com/docs/ja/model-config.md)を参照してください。
+* Anthropic API では、完全なバージョン付き ID の代わりに、`sonnet` や `opus` などのエイリアスを使用します。エイリアスはデフォルトモデルに解決され、そのモデルは時間とともに変わる可能性があります。サードパーティプロバイダーでは、[現在のモデルバージョンを固定](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments)してください。
 * 間違ったモデルが CLI で戻り続ける場合は、古い ID がどこかに設定されています。[優先順位順](https://code.claude.com/docs/ja/model-config.md#setting-your-model)でモデルを設定できる場所を確認し、古い値を削除してください。
 * v2.1.206 より前は、更新できなくなった期限切れの claude.ai ログインにより、すべてのモデルがこのエラーで失敗していました。これらのバージョンでは `/login` を実行してください。
 * [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/env-vars) が [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を指していて、すべてのモデルがこのように失敗する場合は、ゲートウェイとそのアップストリームが[ツール検索](https://code.claude.com/docs/ja/mcp.md#tool-search-through-a-gateway)フィールドを受け付けることを確認してください。デフォルトでは、Claude Code は `defer_loading` ツールフィールドと `tool_reference` ブロックを、それらを有効にする `anthropic-beta` ヘッダーとともに送信します。v2.1.304 より前は、`ENABLE_TOOL_SEARCH` でオンにしない限り、ゲートウェイ経由ではツール検索はオフでした。
@@ -2852,7 +2863,7 @@ Model 'claude-opus-9' not found
 
 **対応方法：**
 
-* 引数なしで `/model` を実行し、アカウントで利用可能なモデルから選択するか、`sonnet` などの [モデルエイリアス](https://code.claude.com/docs/ja/model-config.md#model-aliases)を使用してください。これは保守されたデフォルトに解決されます
+* 引数なしで `/model` を実行してアカウントで利用可能なモデルから選択するか、Anthropic API では `sonnet` などの[モデルエイリアス](https://code.claude.com/docs/ja/model-config.md#model-aliases)を使用します
 * 完全な ID を入力した場合は、プロバイダーのモデルカタログと照合してください。新しくリリースされたモデルは、プロバイダーまたはリージョンが提供する前に Anthropic API で利用可能になる場合があります。
 * Agent SDK では、`setModel()` はこのメッセージで失敗し、セッションは前のモデルで実行し続けます。TypeScript SDK では、[`supportedModels()`](https://code.claude.com/docs/ja/agent-sdk/typescript#query-object)を呼び出して、切り替えることができるモデルを一覧表示してください。
 * v2.1.265 より前では、`/model` は `opusplan[1m]` エイリアス表記もこのエラーで拒否しました。これらのバージョンでは、Claude Code を更新するか、代わりに [設定](https://code.claude.com/docs/ja/model-config.md#setting-your-model)または `--model` でモデルを設定してください。
@@ -5083,7 +5094,7 @@ Claude の書き込みがファイルを制限に近づけても超えない場�
 
 ### pkill pattern matches the Claude Code process
 
-Bash ツール呼び出しの `pkill` コマンドは、通常 `-f` を使用して、Claude Code プロセス自体と一致するパターンを使用したため、Claude Code はコマンドを実行してセッションを終了させるのではなく、コマンドを拒否します。Claude Code は `pkill` を実行する前に `pgrep` でパターンをテストし、独自のプロセス ID が結果に含まれている場合は拒否します。チェックは Linux でのみ実行されます。macOS では、`pkill` は変更されずに実行されます。v2.1.214 より前は、コマンドが実行され、一致するパターンが Claude Code セッションをターン中に終了しました。
+Bash ツール呼び出しの `pkill` または `pkill -f` コマンドのパターンが Claude Code プロセス自体と一致したため、Claude Code はそのコマンドを拒否しました。Claude Code が拒否するのは Linux のみで、`pgrep` でパターンをテストし、結果に自身のプロセス ID が見つかった場合に拒否します。v2.1.214 より前は、Linux でコマンドが実行され、一致するパターンによって Claude Code セッションがターンの途中で終了していました。
 
 ```text theme={null}
 pkill: refusing to run — this pattern matches the Claude CLI process (PID 12345). Narrow the pattern, or target your own children with `pkill -P $$ ...`.
@@ -5725,7 +5736,7 @@ Session <id> was stopped while the respawn was in flight
 This session was running agent 'code-reviewer', which is no longer available (no agent by that name in /home/you/project). Continuing with the default tools and system prompt — the agent's tool restrictions no longer apply. To restore it, re-create the agent, or resume with an explicit --agent <name>.
 ```
 
-この警告には Claude Code が検索したディレクトリのみが示されます。[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)を起こす場合、`/resume` または `claude --resume` を実行する場合、[非対話モード](https://code.claude.com/docs/ja/headless.md)で再開する場合のいずれでも、再開された会話に表示されます。非対話モードでは stderr にも出力されます。`--input-format stream-json` を使用するセッションでは表示されません。Agent SDK が起動後にエージェントを提供するためです。
+この警告には Claude Code が検索したディレクトリのみが示されます。`--input-format stream-json` を使用するセッションでは表示されません。Agent SDK が起動後にエージェントを提供するためです。
 
 Claude Code はフォールバックをセッションに保存しないため、対処するまで再開のたびに警告が繰り返し表示されます。組み込みの `claude` エージェントでは、デフォルトのツールセットにフォールバックしても何も変わらないため、警告は表示されません。v2.1.216 より前は、Claude Code はデフォルトのエージェントとして何も通知せずに続行し、検索対象も再開元のディレクトリのみだったため、別のディレクトリから再開するとプロジェクトスコープのエージェントが失われていました。
 

@@ -323,7 +323,7 @@ claude self-hosted-runner orchestrator \
 | :- | :- |
 | `CLAUDE_RUNNER_WORK_ORDER_FILE` | 新しいランナーが登録する署名済みワークオーダー JWT を含む一時ファイルへのパス。フック終了後に削除されます。ファイルの内容をログに記録しないでください。 |
 | `CLAUDE_RUNNER_ORDER_ID` | 不透明なべき等性キー。スポーン要求ごとに一意で、Kubernetes リソース名に対して安全です。プロビジョナーの重複排除キーには、オーダー ID のみを使用してください。 |
-| `CLAUDE_RUNNER_SESSION_ID` | この要求が対象とするセッション。セッションの URL に含まれる `session_...` ID の形式です。セッションの再要求のたびに繰り返されるため、ログとルーティングに使用し、重複排除キーとしては使用しないでください。[`--min-idle`](https://code.claude.com/docs/ja/self-hosted-environments-reference#orchestrator-cli-flags) が設定されている場合、事前ウォーミング要求（特定のセッションの前にスタンバイランナーをブート）では空です。変数が設定されていると仮定しないでください。 |
+| `CLAUDE_RUNNER_SESSION_ID` | この要求が対象とするセッション。セッションの URL に含まれる `session_...` ID の形式です。セッションの再要求のたびに繰り返されるため、ログとルーティングに使用し、重複排除キーとしては使用しないでください。事前ウォーミング要求では空です。事前ウォーミング要求は、[`--min-idle`](https://code.claude.com/docs/ja/self-hosted-environments-reference#orchestrator-cli-flags) が設定されている場合に、特定のセッションに先立ってスタンバイランナーをブートします。 |
 | `CLAUDE_RUNNER_SESSION_UUID` | 正規 UUID 形式の同じセッション ID。事前ウォーミング要求では空です。 |
 | `CLAUDE_RUNNER_ATTEMPT` | ログ記録に使用するセッションごとのカウンター。再試行回数でもリクエスト数でもありません。事前ウォーミング要求では `0` ですが、セッションに対する要求でも `0` になる場合があります。 |
 | `CLAUDE_RUNNER_ORDER_SERVER_TIME` | ポーリング応答の HTTP `Date` ヘッダーからのサーバー時刻。フックがワークオーダー JWT の `exp` を検証する場合、ローカルクロックの代わりにこの値と比較して、スキューを許容してください。ゲートウェイがヘッダーを省略した場合は空です。 |
@@ -825,9 +825,9 @@ Stop フックは、各サブモジュールがどのコミットにあるかを
 
 ### 以前のバージョンの Stop フックスクリプトを置き換える
 
-手元の `stop-hook-nudge.sh` で `checked out in the project directory` というテキストを検索します。見つからない場合、それは以前のバージョンです。インストールしたすべての場所で今すぐ[現在のスクリプト](#prompt-sessions-to-push-their-work)に置き換え、ランナーを再起動します。Stop フック設定はそのまま維持しますが、大規模なチェックアウトでは `timeout` を引き上げてください。
+お手元の `stop-hook-nudge.sh` のコピーで `checked out in the project directory` というテキストを検索してください。このテキストが見つからない場合は、インストールしたすべての場所で、その古いコピーを今すぐ[最新のスクリプト](#prompt-sessions-to-push-their-work)に置き換えてから、ランナーを再起動してください。Stop フックの設定はそのまま維持してください。ただし、大きなチェックアウトの場合は `timeout` の値を引き上げてください。
 
-スクリプトを置き換えると、プッシュされていないコミットに関するプロンプトにブランチ名が含まれなくなります。以前のバージョンがサブモジュール内のコミットされていないファイルについて Claude に促していた場合、そのプロンプトは表示されなくなります。現在のスクリプトがサブモジュールをどのように扱うかについては、[サブモジュールと Stop フック](#submodules-and-the-stop-hook)を参照してください。
+チェックアウトにサブモジュールがある場合は、[現在のスクリプトがサブモジュールをどのように扱うか](#submodules-and-the-stop-hook)を確認してください。スクリプトを置き換えると、サブモジュール内のコミットされていないファイルに関するプロンプトは表示されなくなります。
 
 > [!WARNING]
 >

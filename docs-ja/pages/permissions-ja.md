@@ -467,8 +467,6 @@ Windows では、パスはマッチング前に POSIX 形式に正規化され�
 
 #### 特殊文字と `!` による否定
 
-ファイルパスを「Yes, and don't ask again」で承認すると、Claude Code はそのパス内の `[`、`]`、`*` などの gitignore パターン文字をエスケープするため、生成されたルールは承認したリテラルのパスのみにマッチします。自分で書いたルールはエスケープされません。
-
 Claude Code は、ユーザーが書いたパスを gitignore パターンとして読み取ります。
 
 * **括弧**: `Edit(./Finance (2024)/**)` は表記どおりの `Finance (2024)` フォルダにマッチします。
@@ -722,7 +720,7 @@ macOS のバックグラウンドセッションでは、セッションホス�
 移動するとすぐに、Claude Code は新しいディレクトリのプロジェクト設定を適用します。
 
 * プロジェクト設定（権限ルールと[hooks](https://code.claude.com/docs/ja/hooks.md)を含む）
-* [`.mcp.json` サーバー](https://code.claude.com/docs/ja/mcp#project-scope)（起動時と同じ[サーバー承認](https://code.claude.com/docs/ja/mcp.md#project-server-approvals-and-workspace-trust)の対象であり、それに登録した[ローカルスコープ](https://code.claude.com/docs/ja/mcp.md#local-scope) MCP サーバー）
+* [`.mcp.json` サーバー](https://code.claude.com/docs/ja/mcp#project-scope)（起動時と同じ[サーバー承認](https://code.claude.com/docs/ja/mcp.md#project-server-approvals-and-workspace-trust)の対象）、およびそのディレクトリで登録した[ローカルスコープ](https://code.claude.com/docs/ja/mcp.md#local-scope) MCP サーバー
 * 設定が有効にする[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)、その[スキル](https://code.claude.com/docs/ja/skills.md#discovery-from-parent-and-nested-directories)、およびその[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)
 * [`env`](https://code.claude.com/docs/ja/settings-reference#env) 値（前のディレクトリの設定から適用された環境変数の上に適用され、有効なままです）
 
@@ -794,7 +792,7 @@ Claude Code は現在の作業ディレクトリとその親、`~/.claude/` の�
 
 ## 設定の優先順位
 
-権限ルールは、他のすべての Claude Code 設定と同じ[設定優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence)に従います。管理設定が最も高い優先度を持ちます。コマンドライン引数を含む他のレベルは、管理権限ルールをオーバーライドできません。
+デフォルトでは、Claude Code は、[ワークスペースの信頼を待つ許可ルール](#project-allow-rules-and-workspace-trust)を除き、すべての設定レベルとコマンドライン引数からの[権限ルールを結合します](https://code.claude.com/docs/ja/settings.md#lists-merge-instead-of-overriding)。どのルールが判定を決めるかを確認するには、[評価順序](#manage-permissions)を確認してください。
 
 ツールがいずれかのレベルで拒否されている場合、他のレベルはそれを許可できません。たとえば、管理設定の deny は `--allowedTools` でオーバーライドできず、`--disallowedTools` は管理設定が定義する内容を超えて制限を追加できます。
 

@@ -16,7 +16,7 @@ Code Review を使用すると、Claude が GitHub リポジトリのプルリ�
 >
 > Code Review は AI を使用してコードをレビューするため、バグ、セキュリティ脆弱性、その他の問題を見逃す可能性があります。結果のないレビューは、コードにエラーがないことや安全であることを意味するものではありません。
 
-Code Review をオンにするには、Claude 組織の Owner が [Code Review のセットアップ](https://code.claude.com/docs/ja/code-review-setup.md)の手順に従います。Claude はこのサービスを使わずにコードをレビューすることもできます。任意のプランで Claude Code セッションから [`/code-review`](https://code.claude.com/docs/ja/code-review-local) を実行するか、[すべてのオプションを比較](#compare-ways-to-get-a-review)してください。
+Code Review をオンにするには、Claude 組織の Owner が [Code Review のセットアップ](https://code.claude.com/docs/ja/code-review-setup.md)の手順に従います。別の方法でレビューを受けるには、任意のプランで Claude Code セッションから [`/code-review`](https://code.claude.com/docs/ja/code-review-local) を実行するか、[すべてのオプションを比較](#compare-ways-to-get-a-review)してください。
 
 ## 利用可能性
 
@@ -54,7 +54,7 @@ Code Review をセットアップする前に、以下の要件を確認して�
 
 ## レビューの仕組み
 
-デフォルトでは、Code Review は正確性に焦点を当てています：フォーマット設定の好みやテストカバレッジの欠落ではなく、本番環境を壊すバグです。指摘する内容を変更するには、リポジトリに[ガイダンスファイルを追加](https://code.claude.com/docs/ja/code-review-customize.md)します。
+デフォルトでは、Code Review は正確性、つまり本番環境を壊すようなバグに焦点を当てています。指摘する内容を変更するには、リポジトリに[ガイダンスファイルを追加](https://code.claude.com/docs/ja/code-review-customize.md)します。
 
 レビューは Anthropic インフラストラクチャ上で 4 つの段階で実行されます：
 
@@ -71,7 +71,7 @@ Code Review をセットアップする前に、以下の要件を確認して�
 
 Code Review はレビューを実行する Claude モデルを選択し、その管理設定にモデルの選択肢はありません。レビューの徹底度を上げたり下げたりするには、[レビューレベル](#review-levels)を変更します。
 
-Owner が Code Review をオンにすると、各リポジトリに[レビューを実行するタイミング](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)の設定が用意されます：プルリクエストが開かれたときに 1 回、プッシュのたび、またはリクエスト時のみです。どの設定であっても、リポジトリへの書き込みアクセス権を持つユーザーは、プルリクエストに `@claude review` とコメントして[レビューを開始](https://code.claude.com/docs/ja/code-review-pull-requests.md#comment-commands)できます。
+Code Review をオンにした後、Owner は各リポジトリの[レビューを実行するタイミング](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)の設定を変更できます。どのオプションが設定されていても、リポジトリへの書き込みアクセス権を持つユーザーは、プルリクエストに `@claude review` とコメントして[レビューを開始](https://code.claude.com/docs/ja/code-review-pull-requests.md#comment-commands)できます。
 
 ### レビューレベル
 
@@ -93,7 +93,7 @@ Owner は[組織に 1 つのレベルを選択](https://code.claude.com/docs/ja/
 
 ### レビューを制御する人
 
-* **開始できる人**：レビューが自動で実行される設定では、プルリクエストを開くかプッシュするとレビューが開始されます。[ただしドラフトとフォークは除きます](https://code.claude.com/docs/ja/code-review-pull-requests.md#review-drafts-and-pull-requests-from-forks)。一部のプッシュの後は、Code Review は代わりに[以前の結果を保持](https://code.claude.com/docs/ja/code-review-pull-requests.md#when-a-push-keeps-the-earlier-result)します。[コメントコマンド](https://code.claude.com/docs/ja/code-review-pull-requests.md#comment-commands)は、リポジトリへの書き込みアクセス権を持つユーザーからのものである場合にのみレビューを開始します。
+* **開始できる人**：レビューが自動で実行される設定では、プルリクエストを開くかプッシュするとレビューが開始されます。[ただしドラフトとフォークは除きます](https://code.claude.com/docs/ja/code-review-pull-requests.md#review-drafts-and-pull-requests-from-forks)。一部のプッシュの後は、Code Review は代わりに[以前の結果を保持](https://code.claude.com/docs/ja/code-review-pull-requests.md#when-a-push-keeps-the-earlier-result)します。[コメントコマンド](https://code.claude.com/docs/ja/code-review-pull-requests.md#comment-commands)でレビューを開始できるのは、リポジトリへの書き込みアクセス権を持つユーザーのみです。
 * **従う指示**：ベースブランチまたはデフォルトブランチの `REVIEW.md` で、[プルリクエスト自体の変更からは決して読み取りません](https://code.claude.com/docs/ja/code-review-customize.md#which-branch-review-md-is-read-from)。
 
 ## レビューを受ける方法の比較
@@ -104,7 +104,7 @@ Owner は[組織に 1 つのレベルを選択](https://code.claude.com/docs/ja/
 | :- | :- | :- | :- |
 | [Code Review](#how-reviews-work) | 各リポジトリの設定に応じたプルリクエストのアクティビティ、または `@claude review` コメント | Anthropic インフラストラクチャ | GitHub リポジトリを持つ Team または Enterprise プランの組織（Owner がオンにした後） |
 | [`/code-review`](https://code.claude.com/docs/ja/code-review-local) | ユーザーがブランチでコマンドを実行 | ユーザーの Claude Code セッション | すべてのプランの誰でも |
-| [Ultrareview](https://code.claude.com/docs/ja/ultrareview.md) | ユーザーが Claude Code から開始 | クラウドサンドボックス | claude.ai アカウントでのサインインが必要です。利用できない環境については [Ultrareview](https://code.claude.com/docs/ja/ultrareview.md) を参照してください |
+| [Ultrareview](https://code.claude.com/docs/ja/ultrareview.md) | ユーザーが Claude Code から開始 | クラウドサンドボックス | claude.ai アカウントでのサインインが必要です。利用可能な範囲については [Ultrareview](https://code.claude.com/docs/ja/ultrareview.md) を参照してください |
 | [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) または [GitLab CI/CD](https://code.claude.com/docs/ja/gitlab-ci-cd.md) を使用した独自の CI での Claude | すべてのプルリクエストやマージリクエストなど、パイプラインのイベント | 独自の CI ランナー | GitHub または GitLab 上で、Claude API キーまたはクラウドプロバイダーの認証情報を持つ誰でも |
 | [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)または[スキル](https://code.claude.com/docs/ja/skills.md)としての独自のレビュアー | セッション中にユーザーまたは Claude が呼び出す | Claude Code を実行する場所 | それを作成した誰でも |
 

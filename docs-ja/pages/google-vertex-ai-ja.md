@@ -160,7 +160,9 @@ Claude Code は、[MCP ツール検索](https://code.claude.com/docs/ja/mcp.md#s
 
 これらの環境変数を特定の Google Cloud の Agent Platform モデル ID に設定します。
 
-`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、Google Cloud の Agent Platform 上の `opus` エイリアスは Opus 5.5 に解決され、`ANTHROPIC_DEFAULT_SONNET_MODEL` がない場合、`sonnet` エイリアスは Sonnet 4.5 に解決されます。この例では、各エイリアスを特定のバージョンにピン留めします。
+`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、Google Cloud の Agent Platform 上の `opus` エイリアスは Opus 5.5 に解決され、`ANTHROPIC_DEFAULT_SONNET_MODEL` がない場合、`sonnet` エイリアスは Sonnet 5.5 に解決されます。
+
+この例では、各エイリアスを特定のバージョンにピン留めします。
 
 ```bash theme={null}
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-8'
@@ -175,9 +177,11 @@ Claude Code は、ピン留め変数が設定されていない場合、これ�
 | モデルタイプ | デフォルト値 |
 | :- | :- |
 | プライマリモデル | `claude-opus-5-5` |
-| 小型/高速モデル | `claude-sonnet-4-5@20250929` |
+| 小型/高速モデル | `claude-sonnet-5-5` |
 
 v2.1.280 より前は、Google Cloud の Agent Platform 上のプライマリモデルは Opus 5 にデフォルト設定され、`opus` エイリアスは v2.1.219 から Opus 5 に解決されました。
+
+v2.1.332 より前は、Google Cloud の Agent Platform 上の `sonnet` エイリアスと小型/高速モデルは Sonnet 4.5 でした。
 
 セッションタイトル生成などのバックグラウンドタスクは、小型/高速モデル（通常は Haiku クラスモデル）を使用します。Google Cloud の Agent Platform では、Haiku がすべてのプロジェクトまたはリージョンで有効になっていない可能性があるため、Claude Code はバックグラウンドタスクにデフォルトの Sonnet モデルを使用します。2 つの選択がどのモデルがバックグラウンドタスクを実行するかを変更します。
 
@@ -186,7 +190,7 @@ v2.1.280 より前は、Google Cloud の Agent Platform 上のプライマリモ
 
 > [!WARNING]
 >
-> Opus モデルは Sonnet モデルよりトークンあたりの価格が高いため、プライマリモデルをピン留めしない場合は Opus レートで課金されます。Sonnet 4.5 をプライマリモデルとして使用するには、`ANTHROPIC_MODEL` をその完全なモデル ID に設定します。`ANTHROPIC_DEFAULT_SONNET_MODEL` でデフォルトを制御し、`ANTHROPIC_DEFAULT_OPUS_MODEL` を設定しないデプロイは、制御された Sonnet モデルをデフォルトとして保ちます。
+> Opus モデルは Sonnet モデルよりトークンあたりの価格が高いため、プライマリモデルをピン留めしない場合は Opus レートで課金されます。Sonnet 5 をプライマリモデルとして使用するには、`ANTHROPIC_MODEL` をその完全なモデル ID に設定します。`ANTHROPIC_DEFAULT_SONNET_MODEL` でデフォルトを制御し、`ANTHROPIC_DEFAULT_OPUS_MODEL` を設定しないデプロイは、[`enforceAvailableModels`](https://code.claude.com/docs/ja/model-config#enforce-the-allowlist-for-the-default-model) が有効な場合を除き、制御された Sonnet モデルをデフォルトとして保ちます。
 
 モデルをさらにカスタマイズするには、以下を実行します。
 
@@ -224,13 +228,15 @@ Claude Code が Google Cloud の Agent Platform で設定されて起動する�
 
 ### 組織がモデル許可リストを強制している場合
 
-管理設定で [`enforceAvailableModels`](https://code.claude.com/docs/ja/model-config#enforce-the-allowlist-for-the-default-model) を設定すると、起動時のモデルチェックは `availableModels` リストで許可されたモデルのみを使用します。これには Claude Code v2.1.287 以降が必要です。`enforceAvailableModels` のないリストは、これらのチェックを制限しません。
+起動時のモデルチェックとその[フォールバック](#startup-model-checks)を `availableModels` リストで許可されたモデルに限定するには、管理設定で [`enforceAvailableModels`](https://code.claude.com/docs/ja/model-config#enforce-the-allowlist-for-the-default-model) を設定してください。これには Claude Code v2.1.287 以降が必要です。
 
-チェックでは各エントリを Agent Platform に送信するモデル ID と比較するため、リストはそれらの ID で記述してください。次の例では Opus 4.8 と Sonnet 4.5 を許可します。
+チェックでは各エントリを Agent Platform に送信するモデル ID と比較するため、リストはそれらの ID で記述してください。
+
+次の例では Opus 4.8 と Sonnet 4.6 を許可します。
 
 ```json theme={null}
 {
-  "availableModels": ["claude-opus-4-8", "claude-sonnet-4-5@20250929"],
+  "availableModels": ["claude-opus-4-8", "claude-sonnet-4-6"],
   "enforceAvailableModels": true
 }
 ```

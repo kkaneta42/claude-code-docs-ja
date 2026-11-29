@@ -124,7 +124,9 @@ export ANTHROPIC_FOUNDRY_RESOURCE={resource}
 
 モデル変数をステップ 1 で作成したデプロイ名と一致するように設定します。
 
-`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、Microsoft Foundry の `opus` エイリアスは Opus 4.6 に解決されます。より新しい Opus モデル（Opus 4.8 など）の ID に設定します：
+`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、Microsoft Foundry の `opus` エイリアスは Opus 5.5 に解決されます。v2.1.332 より前では Opus 4.6 に解決されます。
+
+変数を、デプロイした Opus モデルの ID（Opus 4.8 など）に設定します：
 
 ```bash theme={null}
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-8'
