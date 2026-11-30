@@ -86,13 +86,15 @@ Claude Code は、定期的または 1 回限りの作業をスケジュール�
 指示ボックスのツールバーで、[権限モード](#permissions-for-scheduled-tasks)とモデルを選択します。
 
 * **権限モード**：変更しない場合、実行には Claude Code の設定が使用されます。
-* **モデル**：モデルメニューに **Default · Set by admin** と表示されていて、別のモデルを選択しない場合、実行には組織が[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で設定したモデルが使用されます。アプリの起動時に開始される[キャッチアップ実行](#missed-runs)では、代わりに[アカウントのランタイムデフォルト](https://code.claude.com/docs/ja/model-config.md#default-model-setting)が使用される場合があります。
+* **モデル**：**Only on this computer** がオンで、組織が[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で設定したモデルをアカウントで使用できる場合、メニューボタンには **Default** とそのモデル名が表示されます。たとえば、組織が Sonnet 4.6 を設定している場合は **Default · Sonnet 4.6** と表示されます。Desktop がモデル名を特定できない場合は、代わりにボタンに **Default · Set by admin** と表示されます。
+
+  その後 **Default** のままにすると、Desktop は組織のモデルで実行を開始します。アプリの起動時に開始される[キャッチアップ実行](#missed-runs)では、代わりに[アカウントのランタイムデフォルト](https://code.claude.com/docs/ja/model-config.md#default-model-setting)が使用される場合があります。
 
 **9. タスクを作成する**
 
 **Create** をクリックします。まだフォルダを信頼していない場合は、この時点で Desktop がフォルダを信頼するよう求めます。タスクの詳細ページが開きます。
 
-**Default · Set by admin** がどのモデルを表しているかを確認するには、詳細ページで **Run now** をクリックしてタスクをすぐに実行します。次に[その実行のセッションを開く](#find-a-runs-session)と、プロンプトボックスの下の行にモデル名が表示されます。
+モデルメニューに **Default · Set by admin** と表示されていて、モデル名を確認したい場合は、詳細ページで **Run now** をクリックしてタスクをすぐに実行します。次に[その実行のセッションを開く](#find-a-runs-session)と、プロンプトボックスの下の行にモデル名が表示されます。
 
 詳細ページで鉛筆アイコンをクリックすると、[**Edit** フォーム](#manage-scheduled-tasks)が開きます。そこでは、Desktop が指示から自動入力した **Description** を変更したり、**Worktree** を選択したり、スケジュールを **Manual** または **Custom** に切り替えたりできます。
 

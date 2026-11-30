@@ -519,6 +519,13 @@
 | `A message is still queued` / `A /clear is still queued`（VS Code でコードを巻き戻すとき） | Claude を停止してから、メッセージの残りの指示に従ってください。 |
 | `Couldn’t load the diff view or code colors`（VS Code） | 差分をクリックして再試行するか、ウィンドウを再読み込みしてください。 |
 | `Settings file is empty, and another program may still be writing it: <path>`（VS Code） | 1 分ほど待ってから再試行してください。メッセージが繰り返し表示される場合は、ファイルに `{}` を記述してください。 |
+| Desktop アプリの SSH セッションでの `Session was interrupted` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
+| Desktop アプリの SSH セッションでの `Claude Code on <host> stopped when its sign-in expired` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
+| Desktop アプリの SSH セッションでの `Folder not found on <host>` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
+| Desktop アプリの SSH セッションでの `<host> doesn’t have this conversation` / `<host> doesn’t have this conversation right now` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
+| Desktop アプリの SSH セッションでの `Claude no longer has the earlier messages` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
+| Desktop アプリの SSH セッションでの `Couldn’t create a worktree on <host>` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
+| Desktop アプリの SSH セッションでの `Couldn’t start Claude Code on the remote host` / `Claude Code is missing on the remote host` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
 | `Could not locate the Claude CLI on PATH` | [ラッパーと IDE のエラー](#could-not-locate-the-claude-cli-on-path) |
 | `Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build` | [`claudeCode.claudeProcessWrapper`](https://code.claude.com/docs/ja/vs-code#extension-settings) を設定している場合は、`<build>` 向けにビルドされたプログラムを指すように設定してください。それ以外の場合は、`<build>` 向けの VS Code 拡張機能パッケージをインストールしてください。 |
 | `The Claude Code program for this computer, the <build> build, could not be found` | [ラッパーと IDE のエラー](#the-claude-code-program-for-this-computer-could-not-be-found) |

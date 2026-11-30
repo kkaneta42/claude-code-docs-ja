@@ -17,6 +17,150 @@ Claude Code公式ドキュメントの日本語版を自動更新・管理する
 <!-- UPDATE_LOG_START -->
 
 <details>
+<summary>2026-11-30</summary>
+
+**変更ファイル:**
+
+```
+ docs-ja/pages/desktop-ja.md                 | 52 ++++++++++++++++++++++++-----
+ docs-ja/pages/desktop-scheduled-tasks-ja.md |  6 ++--
+ docs-ja/pages/errors-ja.md                  |  7 ++++
+ docs-ja/pages/settings-reference-ja.md      | 12 ++++---
+ 4 files changed, 61 insertions(+), 16 deletions(-)
+```
+
+<details>
+<summary>desktop-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/desktop-ja.md b/docs-ja/pages/desktop-ja.md
+index 0491e87..17195fa 100644
+--- a/docs-ja/pages/desktop-ja.md
++++ b/docs-ja/pages/desktop-ja.md
+@@ -142,6 +142,6 @@ Browser の保存データをクリアするには、Browser ペインの **⋮*
+ [SSH](#ssh-sessions) または [WSL](https://code.claude.com/docs/ja/desktop-wsl.md) セッションでは、チャットで HTML ファイルのパスをクリックすると、Browser ペインでそのファイルをプレビューできます。プレビュー内のグラフや表が空のままの場合は、その上に表示される通知で理由を確認できます：
+ 
+-* **`This preview doesn't load anything from the web`**：ファイルに記述されたスクリプトは実行されますが、ライブラリを Web から読み込むグラフは空のままです。通知に **Export** ボタンがある場合は、それを選択し、保存したファイルをブラウザで開きます。ブラウザでは Web からのコンテンツが読み込まれます。
+-* **`This preview doesn't run scripts or load anything from the web`**：Claude Desktop v4.23118.0 より前のバージョンでは、これらのプレビューでスクリプトが実行されなかったため、Desktop を更新してファイルを再度開きます。Desktop が最新であっても通知が表示されたままの場合は、Desktop を再起動します。それでも表示される場合は、[組織でスクリプトがオフになっている](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)可能性があるため、管理者に問い合わせてください。
++* **通知にスクリプトが実行されないと書かれている場合**：Claude Desktop v4.23118.0 より前のバージョンでは、これらのプレビューでスクリプトが実行されなかったため、Desktop を更新してファイルを再度開きます。Desktop が最新であっても通知が表示されたままの場合は、Desktop を再起動します。それでも表示される場合は、[組織でスクリプトがオフになっている](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)可能性があるため、管理者に問い合わせてください。
++* **通知にスクリプトについて何も書かれていない場合**：たとえば `Parts may be missing here` です。ファイルに記述されたスクリプトは実行されますが、ライブラリを Web から読み込むグラフは空のままです。通知に **Export** ボタンがある場合は、それを選択し、保存したファイルをブラウザで開きます。ブラウザでは Web からのコンテンツが読み込まれます。
+ 
+ 通知を閉じた場合は、ファイルを再度開くと通知が再び表示されます。
+@@ -149,9 +149,9 @@ Browser の保存データをクリアするには、Browser ペインの **⋮*
+ #### 組織の SSH および WSL プレビューでスクリプトをオフにする
+ 
+-Browser ペインの [SSH および WSL セッションでの HTML プレビュー](#preview-html-files-in-ssh-and-wsl-sessions)でスクリプトが実行されないようにするには、[`disableRemotePreviewScripts` 管理設定](#managed-settings)を `true` に設定します。ユーザーは引き続き外部サイトを閲覧できます。Claude Desktop v5.1231.0 以降が必要です。
++Browser ペインと [**Files** ペイン](#open-and-edit-files)で [SSH および WSL セッションでの HTML プレビュー](#preview-html-files-in-ssh-and-wsl-sessions)がスクリプトを実行しないようにするには、[`disableRemotePreviewScripts` 管理設定](#managed-settings)を `true` に設定します。ユーザーは引き続き外部サイトを閲覧できます。Browser ペインには Claude Desktop v5.1231.0 以降、ファイルペインには v7.37095.0 以降が必要です。
+ 
+ > [!NOTE]
+ >
+-> 以前のバージョンは `disableRemotePreviewScripts` を無視します。それらのバージョンでスクリプトを停止するには、Desktop を更新するか、`disableBrowserExternalNavigation` も `true` に設定します。その場合、`disableBrowserExternalNavigation` を受け取るすべてのコンピューターで、ユーザーは[外部サイトを閲覧できなくなります](#restrict-external-browsing-for-your-organization)。
++> v5.1231.0 より前のバージョンで Browser ペインの HTML プレビューのスクリプトを停止するには、Desktop を更新するか、`disableBrowserExternalNavigation` も `true` に設定します。その場合、`disableBrowserExternalNavigation` を受け取るすべてのコンピューターで、ユーザーは[外部サイトを閲覧できなくなります](#restrict-external-browsing-for-your-organization)。ファイルペインについては、どちらのキーも v7.37095.0 以降が必要なため、Desktop を更新してください。
+ 
+ 各キーは、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)で設定するか、Desktop を実行するコンピューター上の [Claude Code MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)で設定します。Desktop は、リモートマシン、WSL ディストリビューション、[`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper)、または [Desktop 独自のポリシー](#device-management-policies)からこれらのキーを読み取りません。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する場合は、MDM ポリシーまたはファイルを使用します。
+@@ -166,10 +166,13 @@ Browser ペインの [SSH および WSL セッションでの HTML プレビュ
+ 
+ * **ユーザーが Browser ペインで開く SSH および WSL ファイル**：プレビューでスクリプトが実行されないため、スクリプトで描画されるグラフや表は空のままになります
+-* **スクリプトを実行中のプレビュー**：再起動前に Desktop が設定を取得した場合、プレビューは閉じます。ユーザーには `This preview closed because scripts are turned off for previews. Open the file again to view it without scripts.` と表示されます
++* **スクリプトを実行中の Browser ペインのプレビュー**：再起動前に Desktop が設定を取得した場合、プレビューは閉じます。ユーザーには `This preview closed because scripts are turned off for previews. Open the file again to view it without scripts.` と表示されます
+```
+
+</details>
+
+<details>
+<summary>desktop-scheduled-tasks-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/desktop-scheduled-tasks-ja.md b/docs-ja/pages/desktop-scheduled-tasks-ja.md
+index 1a5bcc8..68d2e71 100644
+--- a/docs-ja/pages/desktop-scheduled-tasks-ja.md
++++ b/docs-ja/pages/desktop-scheduled-tasks-ja.md
+@@ -87,5 +87,7 @@ Claude Code は、定期的または 1 回限りの作業をスケジュール
+ 
+ * **権限モード**：変更しない場合、実行には Claude Code の設定が使用されます。
+-* **モデル**：モデルメニューに **Default · Set by admin** と表示されていて、別のモデルを選択しない場合、実行には組織が[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で設定したモデルが使用されます。アプリの起動時に開始される[キャッチアップ実行](#missed-runs)では、代わりに[アカウントのランタイムデフォルト](https://code.claude.com/docs/ja/model-config.md#default-model-setting)が使用される場合があります。
++* **モデル**：**Only on this computer** がオンで、組織が[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で設定したモデルをアカウントで使用できる場合、メニューボタンには **Default** とそのモデル名が表示されます。たとえば、組織が Sonnet 4.6 を設定している場合は **Default · Sonnet 4.6** と表示されます。Desktop がモデル名を特定できない場合は、代わりにボタンに **Default · Set by admin** と表示されます。
++
++  その後 **Default** のままにすると、Desktop は組織のモデルで実行を開始します。アプリの起動時に開始される[キャッチアップ実行](#missed-runs)では、代わりに[アカウントのランタイムデフォルト](https://code.claude.com/docs/ja/model-config.md#default-model-setting)が使用される場合があります。
+ 
+ **9. タスクを作成する**
+@@ -93,5 +95,5 @@ Claude Code は、定期的または 1 回限りの作業をスケジュール
+ **Create** をクリックします。まだフォルダを信頼していない場合は、この時点で Desktop がフォルダを信頼するよう求めます。タスクの詳細ページが開きます。
+ 
+-**Default · Set by admin** がどのモデルを表しているかを確認するには、詳細ページで **Run now** をクリックしてタスクをすぐに実行します。次に[その実行のセッションを開く](#find-a-runs-session)と、プロンプトボックスの下の行にモデル名が表示されます。
++モデルメニューに **Default · Set by admin** と表示されていて、モデル名を確認したい場合は、詳細ページで **Run now** をクリックしてタスクをすぐに実行します。次に[その実行のセッションを開く](#find-a-runs-session)と、プロンプトボックスの下の行にモデル名が表示されます。
+ 
+ 詳細ページで鉛筆アイコンをクリックすると、[**Edit** フォーム](#manage-scheduled-tasks)が開きます。そこでは、Desktop が指示から自動入力した **Description** を変更したり、**Worktree** を選択したり、スケジュールを **Manual** または **Custom** に切り替えたりできます。
+```
+
+</details>
+
+<details>
+<summary>errors-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/errors-ja.md b/docs-ja/pages/errors-ja.md
+index 9a28ae2..39b23a1 100644
+--- a/docs-ja/pages/errors-ja.md
++++ b/docs-ja/pages/errors-ja.md
+@@ -520,4 +520,11 @@
+ | `Couldn’t load the diff view or code colors`（VS Code） | 差分をクリックして再試行するか、ウィンドウを再読み込みしてください。 |
+ | `Settings file is empty, and another program may still be writing it: <path>`（VS Code） | 1 分ほど待ってから再試行してください。メッセージが繰り返し表示される場合は、ファイルに `{}` を記述してください。 |
++| Desktop アプリの SSH セッションでの `Session was interrupted` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
++| Desktop アプリの SSH セッションでの `Claude Code on <host> stopped when its sign-in expired` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
++| Desktop アプリの SSH セッションでの `Folder not found on <host>` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
++| Desktop アプリの SSH セッションでの `<host> doesn’t have this conversation` / `<host> doesn’t have this conversation right now` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
++| Desktop アプリの SSH セッションでの `Claude no longer has the earlier messages` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
++| Desktop アプリの SSH セッションでの `Couldn’t create a worktree on <host>` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
++| Desktop アプリの SSH セッションでの `Couldn’t start Claude Code on the remote host` / `Claude Code is missing on the remote host` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
+ | `Could not locate the Claude CLI on PATH` | [ラッパーと IDE のエラー](#could-not-locate-the-claude-cli-on-path) |
+ | `Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build` | [`claudeCode.claudeProcessWrapper`](https://code.claude.com/docs/ja/vs-code#extension-settings) を設定している場合は、`<build>` 向けにビルドされたプログラムを指すように設定してください。それ以外の場合は、`<build>` 向けの VS Code 拡張機能パッケージをインストールしてください。 |
+```
+
+</details>
+
+<details>
+<summary>settings-reference-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/settings-reference-ja.md b/docs-ja/pages/settings-reference-ja.md
+index 92df34f..ac8d6d3 100644
+--- a/docs-ja/pages/settings-reference-ja.md
++++ b/docs-ja/pages/settings-reference-ja.md
+@@ -88,5 +88,5 @@
+ | [`disableMobileSimulatorTools`](#disablemobilesimulatortools) | [デスクトップ](https://code.claude.com/docs/ja/desktop.md)の iOS Simulator ペインで Claude のツールをブロックします | ツール | Managed |
+ | [`disableRemoteControl`](#disableremotecontrol) | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を、起動可能なすべての場所でオフにします | リモート、デスクトップ、通知 | Any file |
+-| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | [デスクトップ](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)アプリの SSH および WSL セッションで、Browser ペインの HTML プレビュー内のスクリプトをオフにします | リモート、デスクトップ、通知 | Managed |
++| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | [デスクトップ](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)アプリの SSH および WSL セッションでユーザーが開く HTML ファイル内のスクリプトをオフにします | リモート、デスクトップ、通知 | Managed |
+ | [`disableSideloadFlags`](#disablesideloadflags) | [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)をサイドロードする CLI フラグを拒否します | エンタープライズと管理設定 | Managed |
+ | [`disableSkillShellExecution`](#disableskillshellexecution) | [スキル](https://code.claude.com/docs/ja/skills.md)とカスタムコマンドがインラインシェルを実行しないようにします | プラグインとスキル | Any file |
+@@ -5017,11 +5017,11 @@ Claude Desktop は、デスクトップ設定から派生したポリシー（
+ ### `disableRemotePreviewScripts`
+ 
+-SSH または WSL セッションからデスクトップアプリの Browser ペインで [HTML ファイルをプレビュー](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) するときに、スクリプトが実行されないようにします。そのペインでの外部ブラウジングには影響しません。
++SSH または WSL セッションで、デスクトップアプリの Browser ペインまたは [**Files** ペイン](https://code.claude.com/docs/ja/desktop.md#open-and-edit-files) で [HTML ファイルを開く](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) ときに、スクリプトが実行されないようにします。キーを `true` に設定すると、ファイルペインはファイルをコードとして表示します。Browser ペインでの外部ブラウジングには影響しません。
+ 
+-デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。Claude Desktop v5.1231.0 以降が必要です。それより前のバージョンはこのキーを無視します。それらのバージョンでスクリプトを停止するには、[`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation) も設定してください。これにより外部ブラウジングもオフになります。
++デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。Browser ペインには Claude Desktop v5.1231.0 以降、ファイルペインには v7.37095.0 以降が必要です。v5.1231.0 より前のバージョンで Browser ペインの HTML プレビューのスクリプトを停止するには、[`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation) も設定してください。これにより外部ブラウジングもオフになります。
+ 
+ * **Scope**: [`Managed`](#scopes)。デスクトップアプリは、リモートマシンや WSL ディストリビューションからはこのキーを読み取りません。
+ * **Type**: Boolean。JSON Boolean `true` のみが有効です
+-  * `true`: SSH および WSL セッションでは、Browser ペインの HTML プレビューでスクリプトが実行されません
++  * `true`: SSH および WSL セッションでは、Browser ペインの HTML プレビューでスクリプトが実行されません。ファイルペインは、それらのセッションの HTML ファイルをコードとして開きます。
+   * `false`: このキーはスクリプトをオフにしません
+ * **Default**: 未設定なので、このキーは効果がありません
+@@ -5337,5 +5337,5 @@ Anthropic の API での claude.ai ログイン、または [Enterprise Admin Co
+ * **タイプ**: 文字列、以下のいずれか：
+   * `"claudeai"`: claude.ai サインイン
+-  * `"console"`: Claude Console サインイン
+```
+
+</details>
+
+</details>
+
+
+<details>
 <summary>2026-11-29</summary>
 
 **変更ファイル:**
@@ -2664,139 +2808,6 @@ index 6107835..def4645 100644
 +- Fixed a paste or a terminal's reply being typed into the prompt when a slow connection cut it in two
 +- Fixed saving a scheduled task erasing the project's other saved tasks when the scheduled tasks file can't be read, on third-party providers or with telemetry or feature flags turned off
 +- Fixed a scheduled task with a typo in the project's scheduled tasks file being deleted the next time that file was saved
-```
-
-</details>
-
-<details>
-<summary>chrome-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/chrome-ja.md b/docs-ja/pages/chrome-ja.md
-index 6fa7ae0..5c6c78e 100644
---- a/docs-ja/pages/chrome-ja.md
-+++ b/docs-ja/pages/chrome-ja.md
-@@ -81,5 +81,5 @@ type "hooks", and tell me what results appear
- いつでも `/chrome` を実行して、接続ステータスの確認、権限の管理、拡張機能の再接続、または使用する接続済みブラウザの選択を行えます。ステータスパネルに「ステータス: 有効」と「拡張機能: インストール済み」が表示されていれば、統合は正常に動作しています。
- 
--複数のブラウザが接続されている場合は、Claude が使用するブラウザを選択します。選択する前にブラウザアクションが開始されると、Claude はいずれかを選択するよう促します。後でブラウザを切り替えるには、`/chrome` を実行して **Select browser…** を選びます。別のブラウザが接続された場合でも、Claude は選択したブラウザを使い続けます。
-+複数のブラウザが接続されている場合は、Claude が使用するブラウザを選択します。選択する前にブラウザアクションが開始されると、Claude はいずれかを選択するよう促します。後でブラウザを切り替えるには、`/chrome` を実行して別のブラウザを選択します。別のブラウザが接続された場合でも、Claude は選択したブラウザを使い続けます。
- 
- VS Code については、[VS Code でのブラウザ自動化](https://code.claude.com/docs/ja/vs-code.md#automate-browser-tasks-with-chrome) を参照してください。
-@@ -102,5 +102,5 @@ VS Code については、[VS Code でのブラウザ自動化](https://code.cla
- ### Chrome をデフォルトで有効にする
- 
--毎回 `--chrome` を渡さずに Chrome に接続するには、CLI セッションで `/chrome` を実行して **デフォルトで有効** を選択します。[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md#automate-browser-tasks-with-chrome)では、プロンプトボックスに `/chrome` と入力して **デフォルトで有効** スイッチをオンにします。両者は 1 つの設定を共有しているため、どちらかでオンにすると CLI と VS Code の両方でオンになります。
-+毎回 `--chrome` を渡さずに Chrome に接続するには、CLI セッションで `/chrome` を実行し、Chrome をデフォルトでオンにするオプションを選択します。[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md#automate-browser-tasks-with-chrome)では、プロンプトボックスに `/chrome` と入力して **Enabled by default** スイッチをオンにします。CLI と VS Code は 1 つの設定を共有しているため、どちらかでオンにすると両方でオンになります。
- 
- この設定がオンで Claude Code v2.1.287 以降を使用している場合、各 VS Code セッションは開始時にブラウザに接続するため、`@browser` と入力する前から Claude がブラウザを使用できます。それより前のバージョン、または設定がオフの場合、VS Code セッションは `@browser` と入力したときに接続します。
-@@ -296,5 +296,5 @@ Claude Code がこの設定をスキップするのは、これらのファイ
- 
- * **今すぐブラウザツールを使用するには**：終了し、シェルで `claude --chrome` を使用して再度起動します。
--* **以降のセッションでブラウザツールを使用するには**：Claude Code のプロンプトで `/chrome` を実行し、[**Enabled by default**](#enable-chrome-by-default) を選択します。これはその後に開始するセッションに適用され、実行中のセッションには適用されません。
-+* **以降のセッションでブラウザツールを使用するには**：Claude Code のプロンプトで `/chrome` を実行し、[Chrome をデフォルトでオンにします](#enable-chrome-by-default)。
- * **ブラウザツールなしで警告を止めるには**：プロジェクトの設定ファイルから `CLAUDE_CODE_ENABLE_CFC` の行を削除します。
- 
-```
-
-</details>
-
-<details>
-<summary>claude-apps-gateway-deploy-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/claude-apps-gateway-deploy-ja.md b/docs-ja/pages/claude-apps-gateway-deploy-ja.md
-index 047158c..02c1a9f 100644
---- a/docs-ja/pages/claude-apps-gateway-deploy-ja.md
-+++ b/docs-ja/pages/claude-apps-gateway-deploy-ja.md
-@@ -89,5 +89,5 @@ Claude Code は、次の 2 つの方法のいずれかでゲートウェイの
- 3. ビルドコンテキストにコピーします。
- 
--ビルドからリリースホストに到達できない場合は、リリースを内部レジストリにミラーリングし、組織内の各マシンで実行するバージョンを固定してください。
-+ビルドからリリースホストに到達できない場合は、リリースを内部レジストリにミラーリングしてください。また、フリートで実行するバージョンを固定してください。
- 
- バイナリを超えて、イメージは以下が必要です：
-```
-
-</details>
-
-<details>
-<summary>claude-apps-gateway-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/claude-apps-gateway-ja.md b/docs-ja/pages/claude-apps-gateway-ja.md
-index 5e187ee..58cfebc 100644
---- a/docs-ja/pages/claude-apps-gateway-ja.md
-+++ b/docs-ja/pages/claude-apps-gateway-ja.md
-@@ -290,5 +290,5 @@ MDM で、またはディスクに直接配置する OS ごとの[管理設定
- 開発者は Enter を押して接続します。[初回接続時の TLS フィンガープリントのプロンプト](#connect-developers)は引き続き表示されます。このファイルがマシンに配置されると、ゲートウェイへのサインインを完了していない開発者には、[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) で説明されているメッセージのいずれかが表示されます。`CLAUDE_CODE_USE_BEDROCK` などの環境変数でクラウドプロバイダーを選択している開発者は、ゲートウェイへのサインインを必要としません。
- 
--ログインピッカーにはゲートウェイの選択肢がありません。また、管理設定で URL なしに `forceLoginMethod` だけを設定すると、開発者には「Contact your IT administrator」というメッセージが表示されたままになります。ログイン用のキーは、マシンに配布するファイルに記述してください。ゲートウェイの `managed.policies[].cli` ブロックはすでに接続済みのクライアントにしか届かないため、そこには記述しないでください。
-+ターミナルのログインピッカーにはゲートウェイの選択肢がありません。また、管理設定で URL なしに `forceLoginMethod` だけを設定すると、開発者には「Contact your IT administrator」というメッセージが表示されたままになります。ログイン用のキーは、マシンに配布するファイルに記述してください。ゲートウェイの `managed.policies[].cli` ブロックはすでに接続済みのクライアントにしか届かないため、そこには記述しないでください。
- 
- #### ユーザー設定でゲートウェイの URL を設定する
-```
-
-</details>
-
-*...以降省略*
-
-</details>
-
-
-<details>
-<summary>2026-11-18</summary>
-
-**変更ファイル:**
-
-```
- docs-ja/pages/admin-setup-ja.md             |   2 +-
- docs-ja/pages/agent-teams-ja.md             |   2 +-
- docs-ja/pages/authentication-ja.md          |  15 ++-
- docs-ja/pages/auto-mode-config-ja.md        |  52 +++++---
- docs-ja/pages/best-practices-ja.md          |   2 +-
- docs-ja/pages/changelog.md                  | 176 ++++++++++++++++++++++++++++
- docs-ja/pages/channels-ja.md                |   1 +
- docs-ja/pages/cli-reference-ja.md           |   4 +-
- docs-ja/pages/common-workflows-ja.md        |   4 +-
- docs-ja/pages/data-usage-ja.md              |   2 +-
- docs-ja/pages/desktop-ja.md                 |   4 +
- docs-ja/pages/desktop-scheduled-tasks-ja.md |   2 +
- docs-ja/pages/env-vars-ja.md                |   2 +-
- docs-ja/pages/errors-ja.md                  |  25 ++--
- docs-ja/pages/glossary-ja.md                |   2 +-
- docs-ja/pages/headless-ja.md                |   4 +-
- docs-ja/pages/hooks-ja.md                   |  14 ++-
- docs-ja/pages/keybindings-ja.md             |   3 +-
- docs-ja/pages/managed-mcp-ja.md             |   3 +-
- docs-ja/pages/mcp-ja.md                     |   6 +-
- docs-ja/pages/memory-ja.md                  |   4 +-
- docs-ja/pages/monitoring-usage-ja.md        |  10 +-
- docs-ja/pages/permission-modes-ja.md        |  34 +++---
- docs-ja/pages/permissions-ja.md             |   9 +-
- docs-ja/pages/settings-reference-ja.md      |  18 +--
- docs-ja/pages/setup-ja.md                   |  12 +-
- docs-ja/pages/sub-agents-ja.md              |  12 +-
- docs-ja/pages/tools-reference-ja.md         |   4 +-
- docs-ja/pages/troubleshooting-ja.md         |   2 +-
- 29 files changed, 322 insertions(+), 108 deletions(-)
-```
-
-<details>
-<summary>admin-setup-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/admin-setup-ja.md b/docs-ja/pages/admin-setup-ja.md
-index f1c1f96..705fed6 100644
---- a/docs-ja/pages/admin-setup-ja.md
-+++ b/docs-ja/pages/admin-setup-ja.md
-@@ -60,5 +60,5 @@ plist と HKLM レジストリの場所は任意のプロバイダーで機能
- デフォルトでは WSL は `/etc/claude-code` の Linux ファイルパスのみを読み取ります。同じマシン上の WSL に Windows レジストリと `C:\Program Files\ClaudeCode` ポリシーを拡張するには、これらの管理者のみが使用できる Windows ソースのいずれかで [`wslInheritsWindowsSettings: true`](https://code.claude.com/docs/ja/settings-reference#wslinheritswindowssettings) を設定してください。
- 
--どのメカニズムを選択しても、マネージド値はユーザーおよびプロジェクト設定よりも優先されます。ただし、セキュリティに関する [例外](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)がいくつかあります。`permissions.allow` や `permissions.deny` などの配列設定は、すべてのソースからのエントリをマージするため、開発者はマネージドリストを拡張できますが、削除することはできません。`fallbackModel`、`availableModels`、および [`modelPicker`](https://code.claude.com/docs/ja/settings-reference#modelpicker) の場合、マネージド値は下位レイヤーとマージするのではなく、置き換えます。
-+どのメカニズムを選択しても、マネージド値はユーザーおよびプロジェクト設定よりも優先されます。ただし、セキュリティに関する [例外](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)がいくつかあります。`permissions.allow` や `permissions.deny` などの配列設定は、[優先順位の低い設定](https://code.claude.com/docs/ja/settings.md#lists-merge-instead-of-overriding)のエントリを[適用される管理設定](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)にマージするため、開発者はマネージドリストを拡張できますが、削除することはできません。`fallbackModel`、`availableModels`、および [`modelPicker`](https://code.claude.com/docs/ja/settings-reference#modelpicker) の場合、マネージド値は下位レイヤーとマージするのではなく、置き換えます。
- 
- ### Claude Code Desktop の WSL セッション
 ```
 
 </details>

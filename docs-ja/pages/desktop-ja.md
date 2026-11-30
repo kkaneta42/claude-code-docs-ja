@@ -141,18 +141,18 @@ Browser の保存データをクリアするには、Browser ペインの **⋮*
 
 [SSH](#ssh-sessions) または [WSL](https://code.claude.com/docs/ja/desktop-wsl.md) セッションでは、チャットで HTML ファイルのパスをクリックすると、Browser ペインでそのファイルをプレビューできます。プレビュー内のグラフや表が空のままの場合は、その上に表示される通知で理由を確認できます：
 
-* **`This preview doesn't load anything from the web`**：ファイルに記述されたスクリプトは実行されますが、ライブラリを Web から読み込むグラフは空のままです。通知に **Export** ボタンがある場合は、それを選択し、保存したファイルをブラウザで開きます。ブラウザでは Web からのコンテンツが読み込まれます。
-* **`This preview doesn't run scripts or load anything from the web`**：Claude Desktop v4.23118.0 より前のバージョンでは、これらのプレビューでスクリプトが実行されなかったため、Desktop を更新してファイルを再度開きます。Desktop が最新であっても通知が表示されたままの場合は、Desktop を再起動します。それでも表示される場合は、[組織でスクリプトがオフになっている](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)可能性があるため、管理者に問い合わせてください。
+* **通知にスクリプトが実行されないと書かれている場合**：Claude Desktop v4.23118.0 より前のバージョンでは、これらのプレビューでスクリプトが実行されなかったため、Desktop を更新してファイルを再度開きます。Desktop が最新であっても通知が表示されたままの場合は、Desktop を再起動します。それでも表示される場合は、[組織でスクリプトがオフになっている](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)可能性があるため、管理者に問い合わせてください。
+* **通知にスクリプトについて何も書かれていない場合**：たとえば `Parts may be missing here` です。ファイルに記述されたスクリプトは実行されますが、ライブラリを Web から読み込むグラフは空のままです。通知に **Export** ボタンがある場合は、それを選択し、保存したファイルをブラウザで開きます。ブラウザでは Web からのコンテンツが読み込まれます。
 
 通知を閉じた場合は、ファイルを再度開くと通知が再び表示されます。
 
 #### 組織の SSH および WSL プレビューでスクリプトをオフにする
 
-Browser ペインの [SSH および WSL セッションでの HTML プレビュー](#preview-html-files-in-ssh-and-wsl-sessions)でスクリプトが実行されないようにするには、[`disableRemotePreviewScripts` 管理設定](#managed-settings)を `true` に設定します。ユーザーは引き続き外部サイトを閲覧できます。Claude Desktop v5.1231.0 以降が必要です。
+Browser ペインと [**Files** ペイン](#open-and-edit-files)で [SSH および WSL セッションでの HTML プレビュー](#preview-html-files-in-ssh-and-wsl-sessions)がスクリプトを実行しないようにするには、[`disableRemotePreviewScripts` 管理設定](#managed-settings)を `true` に設定します。ユーザーは引き続き外部サイトを閲覧できます。Browser ペインには Claude Desktop v5.1231.0 以降、ファイルペインには v7.37095.0 以降が必要です。
 
 > [!NOTE]
 >
-> 以前のバージョンは `disableRemotePreviewScripts` を無視します。それらのバージョンでスクリプトを停止するには、Desktop を更新するか、`disableBrowserExternalNavigation` も `true` に設定します。その場合、`disableBrowserExternalNavigation` を受け取るすべてのコンピューターで、ユーザーは[外部サイトを閲覧できなくなります](#restrict-external-browsing-for-your-organization)。
+> v5.1231.0 より前のバージョンで Browser ペインの HTML プレビューのスクリプトを停止するには、Desktop を更新するか、`disableBrowserExternalNavigation` も `true` に設定します。その場合、`disableBrowserExternalNavigation` を受け取るすべてのコンピューターで、ユーザーは[外部サイトを閲覧できなくなります](#restrict-external-browsing-for-your-organization)。ファイルペインについては、どちらのキーも v7.37095.0 以降が必要なため、Desktop を更新してください。
 
 各キーは、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)で設定するか、Desktop を実行するコンピューター上の [Claude Code MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)で設定します。Desktop は、リモートマシン、WSL ディストリビューション、[`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper)、または [Desktop 独自のポリシー](#device-management-policies)からこれらのキーを読み取りません。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する場合は、MDM ポリシーまたはファイルを使用します。
 
@@ -165,12 +165,15 @@ Browser ペインの [SSH および WSL セッションでの HTML プレビュ�
 その後、設定が確実に適用されるようにユーザーに Desktop を再起動してもらい、次の動作について伝えます：
 
 * **ユーザーが Browser ペインで開く SSH および WSL ファイル**：プレビューでスクリプトが実行されないため、スクリプトで描画されるグラフや表は空のままになります
-* **スクリプトを実行中のプレビュー**：再起動前に Desktop が設定を取得した場合、プレビューは閉じます。ユーザーには `This preview closed because scripts are turned off for previews. Open the file again to view it without scripts.` と表示されます
+* **スクリプトを実行中の Browser ペインのプレビュー**：再起動前に Desktop が設定を取得した場合、プレビューは閉じます。ユーザーには `This preview closed because scripts are turned off for previews. Open the file again to view it without scripts.` と表示されます
+* **ユーザーがファイルペインで開く SSH および WSL ファイル**：HTML ファイルはプレビューの代わりにコードとして表示されます。ユーザーには `HTML preview isn’t available here, so this file is shown as code.` と表示されます
 * **ユーザーがエクスポートするファイル**：ユーザーが[ファイルをエクスポート](#preview-html-files-in-ssh-and-wsl-sessions)してブラウザで開いた場合、この設定の有無にかかわらず、そのファイルのスクリプトはブラウザで実行されます
 
 ##### スクリプトがまだ実行されるコンピューターを確認する
 
-再起動後、そのコンピューターで SSH または WSL セッションから HTML ファイルを開きます。プレビューの上の通知が `This preview doesn't load anything from the web` で始まる場合、そのコンピューターではまだスクリプトが実行されています。[Desktop のバージョン](#check-your-version)、キーを配置した場所、およびその値が JSON のブール値 `true` であることを確認してください。
+再起動後、そのコンピューターの SSH または WSL セッションから、[任意の HTML ファイルを Browser ペインで開きます](#preview-html-files-in-ssh-and-wsl-sessions)。プレビューの上の通知にスクリプトについて何も書かれていない場合、そのコンピューターではまだスクリプトが実行されています。[Desktop のバージョン](#check-your-version)、キーを配置した場所、およびその値が JSON のブール値 `true` であることを確認してください。
+
+次に、[**Files** を選択](#arrange-your-workspace)し、ファイルツリーから同じファイルを開きます。スクリプトがオフの場合、数秒後もペインにはそのファイルの **Preview**（目のアイコン）が表示されません。ペインにページが表示される場合、または **Preview** が引き続き表示される場合は、そのコンピューターではまだスクリプトが実行されています。同じ確認を行ってください。ファイルペインの場合、[Desktop のバージョン](#check-your-version)は v7.37095.0 以降である必要があります。
 
 ### 外部サイトを閲覧する
 
@@ -2078,8 +2081,8 @@ HIPAA が有効になっている Enterprise 組織では、**Desktop** トグ�
 | `model` | [新しいローカルセッションの開始時に使用される](#set-the-model-that-new-sessions-start-on)モデル ID を設定します |
 | `browserExternalPageTools` | Claude が[Browser ペイン](#browse-external-sites)の外部ページを読み取るまたは操作するためのツールを使用するのを防ぐには`"disabled"`に設定します。ユーザーは引き続き外部サイトに自分でナビゲートできます。ローカル開発サーバープレビューは影響を受けません。 |
 | `disableMobileSimulatorTools` | Claude の[iOS Simulator ペイン](https://code.claude.com/docs/ja/desktop-ios-simulator.md#turn-off-simulator-access)でデバイスを制御およびキャプチャするためのツールをブロックするには`true`に設定します。ペインはユーザー自身のタップに対して使用可能なままです。Claude のアクセスのみが削除されます。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。 |
-| `disableBrowserExternalNavigation` | [Browser ペイン](#browse-external-sites)の外部ブラウジングを完全にオフにするには`true`に設定します。ユーザーも Claude も外部サイトにナビゲートできません。localhost 開発サーバープレビューは影響を受けません。SSH および WSL セッションでの Browser ペインの HTML プレビューでは[スクリプトは実行されません](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。 |
-| `disableRemotePreviewScripts` | 外部ブラウジングをオフにせずに、SSH および WSL セッションで[Browser ペインの HTML プレビューのスクリプトをオフにする](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)には`true`に設定します。Desktop はこれをリモートマシンや WSL ディストリビューションからは読み取りません。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。Claude Desktop v5.1231.0 以降が必要です。 |
+| `disableBrowserExternalNavigation` | [Browser ペイン](#browse-external-sites)の外部ブラウジングを完全にオフにするには`true`に設定します。ユーザーも Claude も外部サイトにナビゲートできません。localhost 開発サーバープレビューは影響を受けません。ユーザーが Desktop の SSH および WSL セッションで開く HTML ファイルでは[スクリプトは実行されません](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。ファイルペインでは、これに Claude Desktop v7.37095.0 以降が必要です。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。 |
+| `disableRemotePreviewScripts` | 外部ブラウジングをオフにせずに、ユーザーが Desktop の SSH および WSL セッションで開く[HTML ファイルのスクリプトをオフにする](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)には`true`に設定します。Desktop はこれをリモートマシンや WSL ディストリビューションからは読み取りません。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。Browser ペインには Claude Desktop v5.1231.0 以降、ファイルペインには v7.37095.0 以降が必要です。 |
 | `sshConfigs` | 環境セレクタに表示される[SSH 接続](#pre-configure-ssh-connections-for-your-team)を事前設定します。ユーザーは管理接続を削除できず、自分の **Worktree folder** 以外は編集できません。 |
 | `sshHostCommands` | ユーザー自身の接続に加えて、[ホストがコマンドから取得される SSH 接続](#distribute-commands-to-your-team)をユーザーに提供します。Desktop はこれをコンピューター上の管理設定ファイルまたは MDM ポリシーから読み取り、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)では無視します。macOS または Linux では Claude Desktop v3.6556.0 以降、Windows では v4.16336.0 以降が必要で、Claude アカウントでサインインしている必要があります。Windows では、Desktop が[OpenSSH クライアントを通じて接続する](#use-your-ssh-configuration)必要もあります。 |
 | `sshHostAllowlist` | [SSH セッション](#restrict-which-ssh-hosts-users-can-connect-to)を、解決されたホスト名がこれらのパターンのいずれかと一致するホストに制限します。管理設定からのみ読み取られます。サーバー管理設定を使用する場合は、[両方の場所で同じリストを設定してください](#which-ssh-host-allowlists-apply)。 |
@@ -2090,7 +2093,7 @@ HIPAA が有効になっている Enterprise 組織では、**Desktop** トグ�
 コンピューターの[最上位の MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)でこれら 4 つのキーのいずれかを使用して機能をオフにすると、そのコンピューターではその機能がオフのままになります：
 
 * **`browserExternalPageTools`、`disableMobileSimulatorTools`、`disableBrowserExternalNavigation`**：Claude Desktop v4.4212.0 以降が必要です
-* **`disableRemotePreviewScripts`**：Claude Desktop v5.1231.0 以降が必要です
+* **`disableRemotePreviewScripts`**：Browser ペインには Claude Desktop v5.1231.0 以降が必要です
 
 [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)でそのキーが未設定の場合や、その機能が許可されている場合でも、オフのままです。この目的でユーザーレベルの`HKCU`レジストリ値を使用しないでください。機能をオンに戻すには、値を設定した場所からその値を削除してください。
 
@@ -2221,6 +2224,20 @@ Claude Code の[管理設定](https://code.claude.com/docs/ja/managed-settings.m
 * **Claude Console 組織**：Claude Console 組織の ID を指定して`forceLoginOrgUUID`を単独でデプロイしないでください。そうすると、組織のメンバーが Claude Desktop を使用できなくなります。代わりに[Which devices offer the Claude API account sign-in](https://claude.com/docs/third-party/claude-desktop/claude-api#which-devices-offer-the-claude-api-account-sign-in)を参照してください。
 * **Enterprise Admin Console**：これがコンピューターの Claude Desktop 設定を配信している場合は、先にそれらのコンピューターを Claude Desktop v2.37337.0 以降に更新してください。それより前のバージョンでは、このキーが設定されるとその設定が無視されるためです。[Keep a device on its managed profile](https://claude.com/docs/third-party/claude-desktop/admin-console#keep-a-device-on-its-managed-profile)を参照してください。
 * **サードパーティプロバイダー**：ユーザーがアプリ内で独自の[サードパーティ推論設定](https://claude.com/docs/third-party/claude-desktop/in-app-configuration)を行っている場合、このキーをデプロイした後の次回起動時から、Claude Desktop はその設定を無視します。ユーザーが Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、または LLM ゲートウェイを引き続き使用できるようにするには、同じ Claude Desktop ポリシーで、ユーザーのコンピューターに[設定をデプロイ](https://claude.com/docs/third-party/claude-desktop/configuration)してください。
+
+#### Claude Console へのサインインを制限する
+
+Claude Code の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で`forceLoginMethod`を`"console"`に設定しても、ユーザーは引き続き claude.ai アカウントでローカルの Code タブセッションを実行できます。そこで`forceLoginOrgUUID`を Console 組織 ID のみに設定すると、それらのセッションは開始されませんが、ユーザーはそのアカウントで Chat を引き続き使用できます。両方を防ぐには、アプリ全体を Claude Console サインインを使用するサードパーティ（3P）デプロイに移行してください。
+
+Claude Desktop v4.16336.0 以降では、Claude Desktop ポリシーで次のキーを設定します：
+
+* **`inferenceProvider`**：[`anthropic`に設定します](https://claude.com/docs/third-party/claude-desktop/claude-api)
+* **`deploymentMode`**：[`3p`に設定します](https://claude.com/docs/third-party/claude-desktop/mdm#restrict-a-device-to-one-deployment-mode)
+* **`disableDeploymentModeChooser`**：それより前のバージョンは`deploymentMode`を無視するため、それより前のバージョンを実行しているデバイスがある間は`true`に設定します
+
+デプロイする前に、[機能比較](https://claude.com/docs/third-party/claude-desktop/feature-matrix)の 3P 列を確認し、[3P での Claude Code 設定の適用方法](https://claude.com/docs/third-party/claude-desktop/code#interaction-with-claude-code%E2%80%99s-own-managed-settings)を読んでください。`forceLoginMethod`は`"console"`に設定したままでかまいません。ポリシーは、Windows では`HKLM`に、macOS では[マシンプロファイル](https://claude.com/docs/third-party/claude-desktop/mdm#4-deploy-the-configuration)としてデプロイしてください。
+
+アプリの次回起動時から、ユーザーは[Claude Console でサインイン](https://claude.com/docs/third-party/claude-desktop/claude-api#choose-an-authentication-approach)し、アプリを claude.ai アカウントに切り替えることはできなくなります。Claude Code の`forceLoginOrgUUID`が設定されていても、ユーザーは個人の組織を含む任意の Console 組織を選択できます。この選択を制限するには、[Keep a device on its managed profile](https://claude.com/docs/third-party/claude-desktop/admin-console#keep-a-device-on-its-managed-profile)に従ってください。Code タブには、ユーザーが claude.ai アカウントで開始したセッションは[一覧表示されません](https://claude.com/docs/third-party/claude-desktop/data-storage#data-shared-with-standard-claude-desktop)。
 
 ### ネットワークアクセス要件
 
@@ -2538,6 +2555,23 @@ zip ファイルには、Desktop がリモートマシンにインストール�
 * **`remote-server.log.old`**（存在する場合）：その前の実行のログです。Desktop が次回接続してヘルパーを再起動する必要が生じると失われるため、できるだけ早くコピーしてください。
 
 これらのファイルも送信する前に内容を確認してください。
+
+### SSH セッションが停止する、または開始しない
+
+SSH セッションが停止する、または開始せずにエラーカードが表示される場合は、カードのタイトルをこの表で探し、最後の列の指示に従ってください。
+
+| カードのタイトル | 意味 | 対処方法 |
+| - | - | - |
+| `Session was interrupted` | Claude Code はリモートマシン上のプロセスとして実行されており、そのプロセスへの Desktop の接続が終了しました | カードにメッセージを再送信するよう表示されている場合は、その指示に従います。それ以外の場合は、**Try again** を選択するか、`continue` などのメッセージを送信します。 |
+| `Claude Code on <host> stopped when its sign-in expired` | リモートマシン上の Claude Code は Claude アカウントへのサインインを Desktop から取得しており、そのサインインの有効期限が切れました。[そのサインインの有効期限が切れる場合](#keep-a-task-running-while-desktop-is-disconnected)を参照してください。 | 続行するには、**Try again** を選択するか、メッセージを送信します |
+| `Sign in again to continue` | Desktop はセッションのために新しいサインインを必要としていますが、Claude アカウントへの最後のサインインがそのためには古すぎます。[Claude Code needs a recent sign-in](https://code.claude.com/docs/ja/errors.md#claude-code-needs-a-recent-sign-in) を参照してください。 | **Sign in again** を選択してから、サインインします。セッションが自動的に続行しない場合は、メッセージを送信します。 |
+| `Folder not found on <host>` | セッションが作業するフォルダまたは [worktree](#run-a-session-in-its-own-worktree) がリモートマシン上に存在しません | カードが提示する操作を行います：セッションをフォークする、別のフォルダを選択する、同じパスにフォルダを作成し直してメッセージを送信する、または新しいセッションを開始する。**Fork session** が失敗した場合は、新しいセッションを開始します。 |
+| `<host> doesn’t have this conversation` または `<host> doesn’t have this conversation right now` | Claude Code が会話の[保存済み履歴](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)を見つけられませんでした。これはリモートマシン上のファイルで、デフォルトでは `~/.claude/projects/` 配下にあります | 接続に使用するユーザーで `~/.claude/projects/` が見つからない場合は、ホームディレクトリをマウントするなどして、まずそれを復元してから、**Try again** を選択するかメッセージを送信します。履歴が失われている場合は、新しいセッションを開始します。カードが提示することのある **Start fresh** を選択すると、セッションは以前の会話に戻れなくなります。 |
+| `Claude no longer has the earlier messages` | Claude Code がリモートマシン上でこの会話の[保存済み履歴](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)を見つけられず、Desktop はその会話の再開を試みなくなりました | **Start fresh** を選択するか、メッセージを送信します。Claude は以前のメッセージなしで、セッション内で新しい会話を開始します。 |
+| `Couldn’t create a worktree on <host>` | セッションは[独自の worktree](#run-a-session-in-its-own-worktree) で実行するよう設定されていますが、Desktop はリモートマシン上にその worktree を作成できませんでした | カードの詳細に表示される原因を修正してから、**Try again** を選択するかメッセージを送信します。worktree なしで作業するには、カードに表示されている場合に **Start without a worktree** を選択します。 |
+| `Couldn’t start Claude Code on the remote host`（その下に `Claude Code is missing on the remote host` で始まる行があるもの） | Desktop が[リモートマシンにインストールする](#files-and-processes-on-the-remote-machine) Claude Code のコピーが存在しません | Desktop に Claude Code を再インストールさせるには、**Try again** を選択するか、メッセージを再送信します |
+
+タイトルまたはテキストがこの表にないカードについては、[ログイン後に SSH 接続が失敗する](#ssh-connection-fails-after-you-log-in)と [SSH host key verification failed](#ssh-host-key-verification-failed) を参照してください。そこにもカードが記載されていない場合、またはこれらの手順の後も同じカードが再び表示される場合は、[SSH の問題について Desktop のログを取得する](#get-desktops-logs-for-an-ssh-problem)と[まだ立ち往生していますか？](#still-stuck)を参照してください。
 
 ### アプリが終了しない
 

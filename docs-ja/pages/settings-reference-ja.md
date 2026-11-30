@@ -87,7 +87,7 @@
 | [`disabledMcpjsonServers`](#disabledmcpjsonservers) | プロジェクトの [`.mcp.json`](https://code.claude.com/docs/ja/mcp#project-scope) から特定のサーバーを拒否します | MCP | Any file |
 | [`disableMobileSimulatorTools`](#disablemobilesimulatortools) | [デスクトップ](https://code.claude.com/docs/ja/desktop.md)の iOS Simulator ペインで Claude のツールをブロックします | ツール | Managed |
 | [`disableRemoteControl`](#disableremotecontrol) | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を、起動可能なすべての場所でオフにします | リモート、デスクトップ、通知 | Any file |
-| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | [デスクトップ](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)アプリの SSH および WSL セッションで、Browser ペインの HTML プレビュー内のスクリプトをオフにします | リモート、デスクトップ、通知 | Managed |
+| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | [デスクトップ](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)アプリの SSH および WSL セッションでユーザーが開く HTML ファイル内のスクリプトをオフにします | リモート、デスクトップ、通知 | Managed |
 | [`disableSideloadFlags`](#disablesideloadflags) | [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)をサイドロードする CLI フラグを拒否します | エンタープライズと管理設定 | Managed |
 | [`disableSkillShellExecution`](#disableskillshellexecution) | [スキル](https://code.claude.com/docs/ja/skills.md)とカスタムコマンドがインラインシェルを実行しないようにします | プラグインとスキル | Any file |
 | [`disableWorkflows`](#disableworkflows) | 全員に対して[動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)をオフにします。自分だけに適用するには `enableWorkflows` を使用します | フックと自動化 | Any file |
@@ -5016,13 +5016,13 @@ Claude Desktop は、デスクトップ設定から派生したポリシー（�
 
 ### `disableRemotePreviewScripts`
 
-SSH または WSL セッションからデスクトップアプリの Browser ペインで [HTML ファイルをプレビュー](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) するときに、スクリプトが実行されないようにします。そのペインでの外部ブラウジングには影響しません。
+SSH または WSL セッションで、デスクトップアプリの Browser ペインまたは [**Files** ペイン](https://code.claude.com/docs/ja/desktop.md#open-and-edit-files) で [HTML ファイルを開く](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) ときに、スクリプトが実行されないようにします。キーを `true` に設定すると、ファイルペインはファイルをコードとして表示します。Browser ペインでの外部ブラウジングには影響しません。
 
-デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。Claude Desktop v5.1231.0 以降が必要です。それより前のバージョンはこのキーを無視します。それらのバージョンでスクリプトを停止するには、[`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation) も設定してください。これにより外部ブラウジングもオフになります。
+デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。Browser ペインには Claude Desktop v5.1231.0 以降、ファイルペインには v7.37095.0 以降が必要です。v5.1231.0 より前のバージョンで Browser ペインの HTML プレビューのスクリプトを停止するには、[`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation) も設定してください。これにより外部ブラウジングもオフになります。
 
 * **Scope**: [`Managed`](#scopes)。デスクトップアプリは、リモートマシンや WSL ディストリビューションからはこのキーを読み取りません。
 * **Type**: Boolean。JSON Boolean `true` のみが有効です
-  * `true`: SSH および WSL セッションでは、Browser ペインの HTML プレビューでスクリプトが実行されません
+  * `true`: SSH および WSL セッションでは、Browser ペインの HTML プレビューでスクリプトが実行されません。ファイルペインは、それらのセッションの HTML ファイルをコードとして開きます。
   * `false`: このキーはスクリプトをオフにしません
 * **Default**: 未設定なので、このキーは効果がありません
 
@@ -5336,7 +5336,7 @@ Anthropic の API での claude.ai ログイン、または [Enterprise Admin Co
 * **スコープ**: [`Any file`](#scopes)。Claude Code は `"gateway"` を [`forceLoginGatewayUrl`](#forcelogingatewayurl) と同じソースからのみ受け入れ、それ以外の場所では未設定として扱います。
 * **タイプ**: 文字列、以下のいずれか：
   * `"claudeai"`: claude.ai サインイン
-  * `"console"`: Claude Console サインイン
+  * `"console"`: Claude Console サインイン。Claude Desktop 自体のサインインについては、[サインインを Claude Console に制限する](https://code.claude.com/docs/ja/desktop.md#restrict-sign-in-to-claude-console)を参照してください。
   * `"gateway"`: Claude Code はユーザーをファーストパーティログインの代わりにクラウドゲートウェイに送信します
 * **デフォルト**: 未設定。ユーザーはログイン方法を選択します
 
@@ -5542,6 +5542,8 @@ Claude Code は `/config` の **Auto-update channel** で選択すると、ユ�
 ### `disableBrowserExternalNavigation`
 
 デスクトップアプリの[ブラウザペイン](https://code.claude.com/docs/ja/desktop.md#browse-external-sites)で、ユーザーと Claude の両方に対して外部ブラウジングをオフにします。Localhost 開発サーバープレビューは引き続き機能します。SSH および WSL セッションでのブラウザペインの HTML プレビューは引き続き開きますが、[スクリプトは実行されません](https://code.claude.com/docs/ja/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。
+
+キーを `true` に設定すると、SSH および WSL セッションでは [**Files** ペイン](https://code.claude.com/docs/ja/desktop.md#open-and-edit-files)が HTML ファイルをコードとして開きます。これには Claude Desktop v7.37095.0 以降が必要です。
 
 * **スコープ**: [`Managed`](#scopes)
 * **タイプ**: ブール値。JSON ブール値`true`のみが有効です
