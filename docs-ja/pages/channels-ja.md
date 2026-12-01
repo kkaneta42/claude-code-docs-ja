@@ -272,7 +272,7 @@ what's in my working directory?
 
 メッセージが Claude Code セッションに到着します。ターミナルは `← fakechat · web: what's in my working directory?` のようなインバウンドチャネル行として表示し、モデルはプラグインのスコープ付きサーバー名を使用して `<channel source="plugin:fakechat:fakechat">` イベントとして受け取ります。Claude がそれを読み、作業を実行し、Fakechat の `reply` ツールを呼び出します。Claude Code が最初の返信の権限を求める場合、それを承認してください。答えがチャット UI に表示されます。
 
-Claude がターミナルから離れている間に権限プロンプトに達した場合、セッションは応答するまで一時停止します。[権限リレー機能](https://code.claude.com/docs/ja/channels-reference.md#relay-permission-prompts)を宣言するチャネルサーバーは、これらのプロンプトをあなたに転送して、リモートで承認または拒否できるようにします。無人使用の場合、[`--dangerously-skip-permissions`](https://code.claude.com/docs/ja/permission-modes#skip-all-checks-with-bypasspermissions-mode) はほとんどのプロンプトをバイパスしますが、信頼できる環境でのみ使用してください。それでも、[どのモードも自動承認しないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)は引き続き適用されます。
+ユーザーがターミナルから離れている間に Claude が権限プロンプトに達した場合、セッションは応答があるまで一時停止します。[権限リレー機能](https://code.claude.com/docs/ja/channels-reference.md#relay-permission-prompts)を宣言するチャネルサーバーは、これらのプロンプトをユーザーに転送して、リモートで承認または拒否できるようにします。無人使用の場合、[`--dangerously-skip-permissions`](https://code.claude.com/docs/ja/permission-modes#skip-all-checks-with-bypasspermissions-mode) はほとんどのプロンプトをバイパスしますが、信頼できる環境でのみ使用してください。それでも、[どのモードも自動承認しないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)は引き続き適用されます。
 
 チャネルを `-p` で非対話モードで実行する場合、複数選択質問やプランモード承認など、ターミナル入力が必要なツールは無効になり、セッションは入力を待つために停止することはありません。
 
@@ -338,7 +338,7 @@ iMessage は異なります。自分自身にテキストを送信するとゲ�
 
 ## リサーチプレビュー
 
-チャネルはリサーチプレビュー機能です。可用性は段階的にロールアウトされており、`--channels` フラグの構文とプロトコルコントラクトはフィードバックに基づいて変更される可能性があります。
+チャネルはリサーチプレビュー機能です。`--channels` フラグの構文とプロトコルコントラクトはフィードバックに基づいて変更される可能性があります。
 
 プレビュー中、`--channels` と `--dangerously-load-development-channels` は `claude --help` に表示されません。フラグは表示されていなくても機能します。
 

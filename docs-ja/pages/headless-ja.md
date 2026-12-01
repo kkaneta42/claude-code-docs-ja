@@ -46,7 +46,7 @@ bare モードでも、Claude Code は設定ファイルとその [権限ルー�
 claude --bare -p "Summarize README.md" --allowedTools "Read"
 ```
 
-bare モードでは、Claude Code は OAuth 認証情報またはシステムキーチェーンを読み込みません。Anthropic API の場合、環境で `ANTHROPIC_API_KEY` を設定します。[Claude Console](https://platform.claude.com) で作成されたキーを使用するか、`--settings` JSON で `apiKeyHelper` を指定します。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry は、通常どおり独自のプロバイダー認証情報を読み込み続けます。
+bare モードでは、Claude Code は OAuth 認証情報またはシステムキーチェーンを読み込みません。Anthropic API の場合、[Claude Console](https://platform.claude.com) で作成したキーを環境の `ANTHROPIC_API_KEY` に設定するか、`--settings` JSON で `apiKeyHelper` を指定します。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry は、通常どおり独自のプロバイダー認証情報を読み込み続けます。
 
 bare モードでは、Claude は Bash、ファイル読み取り、ファイル編集のツールにアクセスできます。必要なコンテキストはフラグで渡します：
 
@@ -225,7 +225,7 @@ claude -p "Write a poem" --output-format stream-json --verbose --include-partial
 
 [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)からのメッセージと、[サブエージェントで実行される](https://code.claude.com/docs/ja/skills.md#run-skills-in-a-subagent)スキルからのメッセージは、ストリームに `assistant` および `user` メッセージとして表示されます。その `parent_tool_use_id` フィールドは、各メッセージがどの実行に属するかを示します。メインの会話からのメッセージは、このフィールドに `null` を持ちます。
 
-フォークされたスキル、または[フォアグラウンド](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)で実行されているサブエージェントからの最初のメッセージは、その実行を駆動するプロンプトまたはスキルコンテンツを含む `user` メッセージです。その最初のメッセージの後、Claude Code は以下を発行します。
+フォークされたスキル、または[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)以外の[フォアグラウンド](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)サブエージェントからの最初のメッセージは、サブエージェントのプロンプトまたはスキルのコンテンツを含む `user` メッセージです。その最初のメッセージの後、Claude Code は以下を発行します。
 
 * **デフォルト**：その実行の `tool_use` および `tool_result` ブロック。
 * **[`--forward-subagent-text`](https://code.claude.com/docs/ja/cli-reference#cli-flags) または [`CLAUDE_CODE_FORWARD_SUBAGENT_TEXT`](https://code.claude.com/docs/ja/env-vars) を使用した場合**：その実行のテキストブロックと思考ブロックも発行されるため、各実行のトランスクリプトを再構築できます。

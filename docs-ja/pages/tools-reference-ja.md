@@ -56,7 +56,7 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | `SendFeedback` | Claude Code に関するフィードバックレポートを作成します。製品の問題またはセッション内での Claude 自身の動作をカバーします。ユーザーがレビューできるよう、お使いのマシン上のキューに入れます。Claude Code は、ドラフトを送信することを選択するまで何も送信しません。[SendFeedback ツールの動作](#sendfeedback-tool-behavior)を参照してください。Claude Code v2.1.238 以降が必要です | いいえ |
 | `SendMessage` | 別のエージェントにメッセージを送信します。[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)チームメイト、[エージェント ID または名前で再開するサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#resume-subagents)、またはこのマシン上またはその外にある他の Claude Code セッションのいずれか。他のセッションへのメッセージングには Claude Code v2.1.224 以降が必要です。[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)は、Claude が到達できるセッション、[メッセージが到着したときの外観](https://code.claude.com/docs/ja/cross-session-messaging.md#what-a-message-looks-like)、および[別のセッションがアイドル状態になったときに Claude が通知を受け取る方法](https://code.claude.com/docs/ja/cross-session-messaging.md#get-a-notice-when-another-session-goes-idle)をカバーしています。Claude はオプションの `summary` 入力を含めることができます。通常は 5～10 語で、Claude Code は 1 行のプレビューとして表示します。Claude が[プレーンテキストメッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md#limitations)で省略した場合、Claude Code はメッセージの最初の行を概要として使用します。Claude Code は 200 文字を超える概要を省略記号で切り詰めます | いいえ |
 | `SendUserFile` | セッションからファイルをオプションのキャプション付きでユーザーに送信します。生成されたレポート、図、スクリーンショット、または構築されたアーティファクトがトランスクリプトで言及されるだけでなく、デバイスに届くようにします。オプションの `display` 入力は表示方法を制御します。`render` はファイルをクライアントにインラインで開き、`attach` はダウンロードカードのみを表示し、設定されていない場合、クライアントはファイルタイプで決定します。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) クライアントが接続されている場合、または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)で利用可能です。配信は Anthropic ホスト型インフラストラクチャを通じて実行されるため、このツールは Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry では利用できません | いいえ |
-| `ShareOnboardingGuide` | `ONBOARDING.md` をアップロードし、チームメイトが Claude Code で開くことができる共有リンクを返します。ガイドが作成された後、`/team-onboarding` から呼び出されます。Team および Enterprise プランの claude.ai サブスクライバーが利用できます | はい |
+| `ShareOnboardingGuide` | `ONBOARDING.md` をアップロードし、チームメイトが Claude Code で開くことができる共有リンクを返します。ガイドが作成された後、`/team-onboarding` から呼び出されます。Team および Enterprise プランの claude.ai サブスクライバーが利用できます | いいえ |
 | `Skill` | メイン会話内で[スキル](https://code.claude.com/docs/ja/skills.md#control-who-invokes-a-skill)を実行します。`allowed-tools`、`disallowed-tools`、または `hooks` を設定するスキル、および[MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#approvals-for-mcp-skills)ではプロンプトを表示する場合があります | 一部のスキル |
 | `SubagentHandback` | サブエージェントの最終レポートを、そのサブエージェントの結果を受け取る会話に配信します。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でのみ提供され、Agent ツールがローカルで実行するサブエージェント（[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)以外）に提供され、ターミナル CLI、IDE 拡張機能、クラウドセッション、および Agent SDK で利用可能です。分類器はレポートが配信される前にレビューします。Claude Code v2.1.271 以降が必要です | いいえ |
 | `SuggestPluginInstall` | 追加できる[推奨プラグインのカード](https://code.claude.com/docs/ja/claude-code-on-the-web.md#plugin-suggestions-in-the-conversation)を表示します。`ListPlugins` と同じセッションで利用できます | いいえ |
@@ -83,7 +83,6 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 * [CLI フラグ](https://code.claude.com/docs/ja/cli-reference.md)の `--allowedTools` と `--disallowedTools`
 * Agent SDK の [`allowedTools` と `disallowedTools`](https://code.claude.com/docs/ja/agent-sdk/permissions#allow-and-deny-rules) オプション内
 * [スキルの `allowed-tools`](https://code.claude.com/docs/ja/skills#frontmatter-reference) frontmatter 内
-* フックの [`if` 条件](https://code.claude.com/docs/ja/hooks-guide#filter-by-tool-name-and-arguments-with-the-if-field)内
 
 これらはすべて同じルール形式 `ToolName(specifier)` を受け入れます。指定子はツールによって異なり、複数のツールが形式を共有しています。
 
@@ -98,7 +97,7 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | `WebFetch(domain:example.com)` | WebFetch | [ドメインマッチング](https://code.claude.com/docs/ja/permissions.md#webfetch) |
 | `WebSearch` | WebSearch | 指定子なし。ツール全体を許可または拒否 |
 
-ここに記載されていないツール（`ExitPlanMode` や `ShareOnboardingGuide` など）は、指定子なしの裸のツール名のみを受け入れます。
+`ExitPlanMode` や `ShareOnboardingGuide` など、その他のツールの[すべての使用に一致させる](https://code.claude.com/docs/ja/permissions.md#match-all-uses-of-a-tool)には、括弧を付けずにツール名を記述します。より限定的な拒否ルールと確認ルールについては、[入力パラメータによるマッチング](https://code.claude.com/docs/ja/permissions.md#match-by-input-parameter)を参照してください。フックの `if` 条件については、[パターンを受け入れるツール](https://code.claude.com/docs/ja/hooks-guide.md#filter-by-tool-name-and-arguments-with-the-if-field)を参照してください。
 
 `Edit(...)` 許可ルールは同じパスへの読み取りアクセスも付与するため、一致する `Read(...)` ルールは必要ありません。`Read(...)` 拒否ルールは同じパス上の Edit および Write ツールもブロックします。これには新しいファイルの作成も含まれます。両方のツールが Claude が読み戻す必要があるコンテンツを変更するためです。Write ツールについては、`Read` 拒否チェックに Claude Code v2.1.228 以降が必要です。
 
@@ -122,7 +121,7 @@ Agent ツールは、別のコンテキストウィンドウでサブエージ�
 
 すべての場合において、解決されたセットは [subagent で利用可能なツール](https://code.claude.com/docs/ja/sub-agents.md#available-tools) に制限されます。subagent で利用可能でないツールは、`tools` にリストされている場合でも付与されることはありません。`SubagentHandback` ツールテーブルエントリの条件が成立する場合、Claude Code は `tools` から除外されているか `disallowedTools` にリストされている場合でも、subagent にそのツールを付与します。
 
-subagent の `tools` リスト内のすべてのエントリが使用可能なツールと一致しない場合、Agent ツールは通常、subagent を起動する代わりにエントリを名前で指定するエラーを返します。[Agent would be spawned with zero tools](https://code.claude.com/docs/ja/errors.md#agent-would-be-spawned-with-zero-tools) でメッセージと各エントリの修正方法を参照してください。
+`tools` 内のどのエントリも使用可能なツールと一致しない場合は、[Agent would be spawned with zero tools](https://code.claude.com/docs/ja/errors.md#agent-would-be-spawned-with-zero-tools) を参照してください。
 
 subagent を起動すること自体は権限の確認を促しません。Claude Code は実行時に subagent 自身のツール呼び出しを権限ルールに対してチェックします。
 
@@ -143,7 +142,9 @@ Claude は `AskUserQuestion` を使用して、決定や確認が必要な場合
 
 質問がその期間入力なしで放置された後、ダイアログは自動的に閉じます。既に選択したオプションを送信し、ユーザーがキーボードから離れている可能性があることを Claude に伝えるため、Claude は独自の判断で進行し、後で再度質問できます。最後の 20 秒間はカウントダウンが表示されます。任意のキーを押してタイマーを再開します。ターミナルがウィンドウにフォーカスがあると報告している間は、タイマーはカウントダウンしません。
 
-Claude が[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)で行った質問、[スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md)での質問、またはセッションが [Remote Control](https://code.claude.com/docs/ja/remote-control.md) に接続されている間の質問では、タイマーは開始されません。これらの質問は回答するまで待機します。タイムアウトは `AskUserQuestion` の複数選択肢の質問にのみ適用されます。権限プロンプト（計画承認を含む）は、アイドル時に自動解決されることはありません。
+> [!NOTE]
+>
+> Claude が[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)で行った質問、[スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md)で行った質問、またはセッションが [Remote Control](https://code.claude.com/docs/ja/remote-control.md) に接続されている間に行った質問は、回答するまで待機します。タイムアウトは `AskUserQuestion` の複数選択肢の質問にのみ適用されます。
 
 ## Bash ツールの動作
 
@@ -347,7 +348,7 @@ null バイトを含む `pattern` または `path` 値はエラーを返し、Cl
 
 ## Grep ツールの動作
 
-Grep ツールはファイルの内容からパターンを検索します。[Glob](#glob-tool-behavior) がファイル名でファイルを検索するのに対し、Grep はそれらの内部の行を検索します。macOS、Linux、WSL では、Grep は Glob と同じ条件下ではデフォルトで存在しません。両方のツールが利用可能な場合については、[Glob ツールの動作](#glob-tool-behavior) を参照してください。
+Grep ツールはファイルの内容からパターンを検索します。macOS、Linux、WSL では、Grep は Glob と同じ条件下ではデフォルトで存在しません。両方のツールが利用可能な場合については、[Glob ツールの動作](#glob-tool-behavior) を参照してください。
 
 Grep は [ripgrep](https://github.com/BurntSushi/ripgrep) に基づいており、POSIX grep ではなく ripgrep の正規表現構文を使用します。正規表現のメタ文字を含むパターンはエスケープが必要です。例えば、Go コードで `interface{}` を検索する場合、パターン `interface\{\}` が必要です。
 

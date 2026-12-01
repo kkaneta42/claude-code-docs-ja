@@ -8,7 +8,7 @@
 
 > [!NOTE]
 >
-> コンピュータ使用は macOS 上のリサーチプレビューであり、Pro、Max、または Ultra プランが必要です。Team または Enterprise プランでは利用できません。対話セッションが必要なため、`-p` フラグを使用した非対話モードでは利用できません。
+> コンピュータ使用は macOS 上のリサーチプレビューであり、Pro、Max、Ultra プランで利用できます。対象となる Team および Enterprise の組織にも順次展開されており、これらの組織では Claude Code v2.1.332 以降が必要で、Owner がこの機能をオンにする必要があります。対話セッションが必要です。
 
 コンピュータ使用により、Claude はアプリを開き、スクリーンを制御し、あなたが行うのと同じ方法でマシンで作業できます。CLI から、Claude は Swift アプリをコンパイルし、起動し、すべてのボタンをクリックして、結果をスクリーンショットできます。これらはすべて、コードを書いた同じ会話内で行われます。
 
@@ -86,7 +86,7 @@ sure nothing crashes. Screenshot any error states you find.
 | 任意のファイルを開く、変更する、または削除することができ、アプリやスクリプトを実行できます | Finder |
 | システム設定を変更できます | System Settings |
 
-これらのアプリはブロックされていません。警告により、タスクがそのレベルのアクセスを必要とするかどうかを判断できます。Finder を承認すると、Claude がデスクトップ、Dock、または Finder ウィンドウをクリックできるようになります。
+Finder を承認すると、Claude がデスクトップ、Dock、または Finder ウィンドウをクリックできるようになります。
 
 Claude の制御レベルはアプリカテゴリによっても異なります。ブラウザと取引プラットフォームはビューのみ、ターミナルと IDE はクリックのみ、その他のほとんどのアプリはフルアクセスです。各レベルで Claude が何を行えるかについては、[Desktop でのアプリの権限](https://code.claude.com/docs/ja/desktop.md#app-permissions)を参照してください。
 
@@ -177,7 +177,7 @@ CLI と Desktop の各サーフェスは同じコンピューター操作エン�
 | :- | :- | :- |
 | プラットフォーム | macOS および Windows | macOS のみ |
 | 有効化 | [設定](https://code.claude.com/docs/ja/desktop.md#enable-computer-use)で切り替え | `/mcp` で `computer-use` を有効化 |
-| 拒否アプリリスト | 設定で構成可能 | まだ利用不可 |
+| 個人用の拒否アプリリスト | 設定で構成可能 | 利用不可 |
 | 非表示アプリの自動再表示の切り替え | 任意 | 常にオン |
 | Dispatch 連携 | Dispatch から起動されたセッションでコンピューター操作を使用可能 | 該当なし |
 
@@ -196,7 +196,7 @@ macOS は、Screen Recording を付与した後、リクエストプロセスの
 サーバーは適格なセットアップにのみ表示されます。以下を確認してください。
 
 * macOS を使用しています。コンピュータ使用は Linux または Windows では利用できません。Windows では、代わりに [Desktop でのコンピュータ使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer)を使用してください。
-* Pro、Max、または Ultra プランを使用しています。`/status` を実行してサブスクリプションを確認します。
+* ご利用のプランに[コンピュータ使用が含まれています](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)。`/status` を実行してサブスクリプションを確認します。Team または Enterprise では、v2.1.332 以降が必要です。それでも表示されない場合は、組織とロールでこの機能が利用可能かどうかを Owner に確認してください。
 * claude.ai を通じて認証されています。コンピュータ使用は Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry などのサードパーティプロバイダーでは利用できません。サードパーティプロバイダーのみを通じて Claude にアクセスする場合、この機能を使用するには別の claude.ai アカウントが必要です。
 * インタラクティブセッションを使用しています。コンピュータ使用は `-p` フラグを使用した非インタラクティブモードでは利用できません。
 

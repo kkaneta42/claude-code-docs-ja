@@ -145,9 +145,15 @@ Enterprise プランでは、組織全体で 1 つの設定を使う代わりに
 
 ページ上部のバナーで **Switch to group-based configurations** をクリックして確定します。[次回の起動時にのみ適用されるキー](#fetch-and-caching-behavior)を除き、メンバーは約 1 時間以内に設定を受け取ります。元に戻すには、同じバナーから組織全体モードに切り替えます。組織全体の設定がある場合はそれが再び適用され、グループ設定は保持されます。
 
-グループのモデル制限はローカルセッションでのみ有効です。クラウドおよびリモートの Cowork セッションでは、キャッチオールの [`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection) リストが使用されます。キャッチオールを設定していない場合は、グループベースモードに切り替えた後でも、組織全体の設定のリストが使用されます。キャッチオールでこのキーを省略した場合、これらのセッションではメンバーはこのリストによる制限を受けません。
+グループのモデル制限は、ローカルの Claude Code セッションで有効です。クラウドセッションには、キャッチオールの [`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection) リストが適用されます。claude.ai は、Anthropic が[これをオフにする](https://code.claude.com/docs/ja/model-config.md#when-the-allowlist-limits-cowork)まで、Cowork と統合された会話にもこのリストを適用します。
+
+キャッチオールがない場合、グループベースモードに切り替えた後でも、このリストは組織全体の設定から取得されます。キャッチオールで `availableModels` を省略した場合、クラウドセッション、Cowork、統合された会話では、メンバーはこのリストによる制限を受けません。
 
 グループの設定を使用して API リクエストの送信先を設定した場合、それは Claude Code にのみ適用され、API を呼び出す他のツールには適用されません。
+
+#### スクリプトからグループ設定に設定項目をコピーする
+
+スクリプトからすべてのグループ設定とキャッチオールに設定項目をコピーするには、ベータ版の [Claude Code Managed Settings API](https://platform.claude.com/docs/en/api/beta/organization/claude_code/managed_settings) を使用します。この API に必要な [Admin API キー](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)を作成できるのは Primary Owner のみです。API は保存されている設定を置き換えるため、コピーした設定項目を含め、各設定の完全な設定内容をそれぞれ個別のリクエストで送信してください。
 
 ### アクセス制御
 
@@ -244,7 +250,7 @@ Claude Code は起動時に Anthropic のサーバーから設定をフェッチ
 * セッションのプロバイダーがキャッシュされた [`allowedProviders`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) リストにない場合、Claude Code は拒否する前にそのフェッチを待機して再度確認することがあります。フェッチが失敗した場合、セッションは拒否されます
 * キャッシュされた設定は、最後に成功したフェッチから 24 時間後に有効期限が切れるものとして計画してください
 * キャッシュされた設定の有効期限が切れる前に起動時のフェッチが失敗した場合、Claude Code は対話型セッションと Code タブで、キャッシュされたポリシーが有効であることを警告します
-* キャッシュされた設定の有効期限が切れた後に起動時のフェッチが失敗した場合、保存された Team または Enterprise の claude.ai ログインを使用している開発者は、通常セッションを開始できません。開始されたセッションはサーバー管理設定なしで実行されることがあり、その場合、警告にはリモートポリシーが適用されていないことが示されます。代わりに Claude Code を終了させるには、[`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup) を設定します
+* キャッシュされた設定の有効期限が切れた後に起動時のフェッチが失敗した場合、保存された Team または Enterprise の claude.ai ログインを使用している開発者は、通常、セッションを開始できません。開始されたセッションはサーバー管理設定なしで実行されることがあり、その場合、警告にはリモートポリシーが適用されていないことが示されます。代わりに Claude Code を終了させるには、[`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup) を設定します
 * フェッチが成功するまで、起動時に保留された値は保留されたままです
 
 Claude Code は、サーバーがセッションのペイロードを確認するまで、キャッシュされた `env` ブロック内のいくつかのカテゴリの変数を保留します。これにより、キャッシュされたプロキシ、認証局、エンドポイント、または認証情報の値によって、ペイロードを確認する設定フェッチがリダイレクト、傍受、または再認証されることを防ぎます。この強化策はサーバーからフェッチされた設定のキャッシュにのみ適用されます。MDM や `managed-settings.json` を通じてデプロイされた[エンドポイント管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)は影響を受けません。保留されるカテゴリには以下が含まれます。
@@ -294,7 +300,7 @@ Claude Code は、ほとんどの設定の更新を再起動なしで実行中�
 
 デフォルトでは、起動時にリモート設定のフェッチが失敗した場合、CLI は有効期限内のキャッシュされた設定で続行します。ただし[例外](#fetch-and-caching-behavior)があります。[Claude Code が保留する値](#fetch-and-caching-behavior)は、フェッチが成功するまで保留されたままです。
 
-キャッシュされた設定の有効期限が切れている状態、またはキャッシュされた設定がない状態でフェッチが失敗した場合、保存された Team または Enterprise の claude.ai ログインを使用している開発者は[通常セッションを開始できません](#fetch-and-caching-behavior)。開始されたセッションはサーバー管理設定なしで実行されることがあり、その場合もデバイス上の[エンドポイント管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)は引き続き適用されます。クライアントがキャッシュされたサーバー管理設定で、またはサーバー管理設定がない状態で起動しないようにするには、管理設定で `forceRemoteSettingsRefresh: true` を設定します。
+キャッシュされた設定の有効期限が切れている状態、またはキャッシュされた設定がない状態でフェッチが失敗した場合、保存された Team または Enterprise の claude.ai ログインを使用している開発者は[通常、セッションを開始できません](#fetch-and-caching-behavior)。開始されたセッションはサーバー管理設定なしで実行されることがあり、その場合もデバイス上の[エンドポイント管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)は引き続き適用されます。クライアントがキャッシュされたサーバー管理設定で、またはサーバー管理設定がない状態で起動しないようにするには、管理設定で `forceRemoteSettingsRefresh: true` を設定します。
 
 [Claude apps ゲートウェイ](#platform-availability)経由でサインインしたクライアントは、この設定の有無にかかわらず起動時のフェッチを待機し、フェッチの失敗を次のように処理します。
 

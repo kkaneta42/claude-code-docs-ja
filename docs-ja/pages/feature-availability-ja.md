@@ -55,7 +55,7 @@ Claude Code CLI とローカルで実行されるすべてのものは、すべ�
 * [Claude Approvals](https://code.claude.com/docs/ja/approvals.md)：Team および Enterprise プラン
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md)
 * [Chrome 拡張機能](https://code.claude.com/docs/ja/chrome.md)
-* [コンピューター操作](https://code.claude.com/docs/ja/computer-use.md)：Pro、Max、Ultra プラン
+* [コンピューター操作](https://code.claude.com/docs/ja/computer-use.md)
 * [アーティファクト](https://code.claude.com/docs/ja/artifacts.md)：Pro、Max、Ultra、Team、Enterprise プラン
 * [音声入力](https://code.claude.com/docs/ja/voice-dictation.md)
 
@@ -94,7 +94,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
     <tr>
       <td>[fast mode](https://code.claude.com/docs/ja/fast-mode.md)</td>
       <td>✓（Team および Enterprise では [Owner による有効化](https://code.claude.com/docs/ja/fast-mode.md#enable-fast-mode-for-your-organization)が必要）</td>
-      <td>✓（Opus 5 および 4.8 ではプロビジョニングが必要）</td>
+      <td>✓（Opus 5 ではプロビジョニングが必要）</td>
       <td>✗</td>
       <td>✗</td>
       <td>✗</td>
@@ -327,7 +327,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 >
 > \*\*利用不可：\*\*すべての [Claude サブスクリプションが必要な機能](#features-that-require-a-claude-subscription)。
 >
-> [プロバイダーによって異なる CLI の機能](#cli-capabilities-that-vary-by-provider)はすべて利用できますが、Claude Opus 5 または Claude Opus 4.8 で [fast mode](https://code.claude.com/docs/ja/fast-mode.md) を使用するには[プロビジョニングされたアクセス](https://code.claude.com/docs/ja/fast-mode.md#enable-fast-mode-for-your-organization)が必要です。claude.ai の Team または Enterprise 組織で構成した[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)は、Console の API キーで認証するセッションには適用されません。それらのセッションにも適用する方法については、[プラットフォームの利用可能性](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)を参照してください。
+> [プロバイダーによって異なる CLI の機能](#cli-capabilities-that-vary-by-provider)はすべて利用できますが、Claude Opus 5 で [fast mode](https://code.claude.com/docs/ja/fast-mode.md) を使用するには[プロビジョニングされたアクセス](https://code.claude.com/docs/ja/fast-mode.md#enable-fast-mode-for-your-organization)が必要です。claude.ai の Team または Enterprise 組織で構成した[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)は、Console の API キーで認証するセッションには適用されません。それらのセッションにも適用する方法については、[プラットフォームの利用可能性](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)を参照してください。
 >
 > **部分的なサポート：**
 >
@@ -346,8 +346,8 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Channels](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| [Computer use](https://code.claude.com/docs/ja/computer-use.md) | ✓ | ✓ | ✓ | ✗ | ✗ |
-| Dispatch（[Desktop](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)） | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | ✗ | ✗ |
+| Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | Owner-enabled、順次展開中 | Owner-enabled、順次展開中 |
+| Dispatch（[Desktop](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)） | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 |
 | [Code Review](https://code.claude.com/docs/ja/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [Claude Approvals](https://code.claude.com/docs/ja/approvals.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

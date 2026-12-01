@@ -668,7 +668,7 @@ worktree が原因で Claude Code がセッションの削除を拒否した場�
 
 * **モデル**: `/model <name>`。例: `/model opus`
 * **[effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)**: `/effort` に `low`、`medium`、`high`、`xhigh`、`max` のいずれかを指定します。例: `/effort high`。[ultracode](https://code.claude.com/docs/ja/workflows.md#let-claude-decide-with-ultracode) でセッションを開始するには、代わりにシェルから [`claude agents --effort ultracode`](#dispatch-defaults) でエージェントビューを開いてください。ディスパッチ入力は `/effort ultracode` を受け付けません
-* **fast mode**: `/fast on` または `/fast off`。セッションが fast mode で開始されるのは、fast mode が [利用可能](https://code.claude.com/docs/ja/fast-mode.md#requirements) で、かつそのモデルが fast mode をサポートしている場合のみです。サポートしていないモデルでは、セッションは fast mode がオフの状態で開始されるため、まず `/model` で [fast mode をサポートするモデル](https://code.claude.com/docs/ja/fast-mode.md) のいずれかを選択してください。新しいセッションが fast mode で開始されるかどうかは、ヘッダーではなく入力の下のヒントで確認できます。
+* **fast mode**: `/fast on` または `/fast off`。まず `/model` で [fast mode をサポートするモデル](https://code.claude.com/docs/ja/fast-mode.md) のいずれかを選択してください。セッションが fast mode で開始されるのは、fast mode が [利用可能](https://code.claude.com/docs/ja/fast-mode.md#requirements) な場合のみです。新しいセッションが fast mode で開始されるかどうかは、ヘッダーではなく入力の下のヒントで確認できます。
 
 選択を取り消すには、値として `default` を指定します（例: `/effort default`）。
 

@@ -626,7 +626,7 @@ Claude Code は次の障害を再試行しません。
 
 * TLS を検査するプロキシ、`NODE_EXTRA_CA_CERTS` バンドルの欠落、期限切れの証明書などによる TLS 証明書の検証失敗。Claude Code は最初の試行でエラーを報告するため、すぐに証明書の設定を修正できます。[SSL certificate errors](#ssl-certificate-errors) を参照してください。ハンドシェイクのタイムアウトなど、一時的な TLS の状態については引き続き再試行します。v2.1.199 より前は、Claude Code は証明書の失敗について、再試行回数をすべて使い切るまで再試行してからエラーを表示していました。
 * Claude がテキストのブロックまたはツール呼び出しを完了した後、または思考を終えた後にそれらを開始した後、応答を終える前に発生したサーバーエラー、切断された接続、または停止したストリーム。同じツール呼び出しが 2 回実行される可能性があるため、Claude Code はリクエストを再実行しません。Claude が完了した内容を保持し、Claude が完了したツール呼び出しを実行して、その結果からターンを継続します。対話型セッションおよび非対話型セッションで表示される内容については、[The response above may be incomplete](#the-response-above-may-be-incomplete) を参照してください。v2.1.199 より前は、ストリームの途中でサーバーエラーが発生すると、Claude Code は部分的な出力を破棄し、ターン全体をエラーとして報告していました。
-* Claude が応答を終えた後に発生した障害。再試行する必要があるものはないため、Claude Code は完全な応答を保持し、ターンを通常どおり終了します。
+* Claude が応答を終えた後に発生したサーバーエラー、切断された接続、または停止したストリーム。Claude Code は完全な応答を保持し、ターンを通常どおり終了します。
 * [予期しない content-type を持つ Amazon Bedrock のストリーミングレスポンス](#bedrock-streaming-response-has-an-unexpected-content-type)。レスポンスを書き換えているゲートウェイやプロキシは、再試行も同じように書き換えるためです。Claude Code v2.1.208 以降が必要です。
 * 失敗したストリーミングリクエストの非ストリーミング再試行で、成功ステータスが返されたものの[本文に Claude API メッセージが含まれていない](#api-returned-an-empty-or-malformed-response)もの。Claude Code はそのエラーでターンを終了します。
 * 組織のポリシーチェックによって拒否されたリクエスト。これは拒否メッセージを含む `API Error:` の行として表示されます。組織の管理者は Claude Enterprise の機能である [Inference hooks](https://platform.claude.com/docs/en/manage-claude/inference-hooks) を使用してこのチェックを設定しており、メッセージの末尾には管理者が設定した指示が表示されるか、デフォルトでは管理者に連絡するよう案内が表示されます。拒否はモデルではなくリクエストの内容に関するものであるため、Claude Code は拒否されたリクエストを同じモデルにも[フォールバックモデル](https://code.claude.com/docs/ja/model-config.md#fallback-model-chains)にも再送信しません。v2.1.239 より前は、Claude Code は拒否を表示する前に、ストリーミングなしで、または設定されたフォールバックモデルで、拒否されたリクエストを再送信することがありました。
@@ -814,7 +814,7 @@ Claude がテキストまたはツール呼び出しを開始する前にドロ�
 4 つのケースでは、Claude Code はこの通知をすぐに表示せずに障害を処理します。
 
 * レスポンスの前半で、Claude Code は障害を再試行するか、別のエラーでターンを終了します。[Automatic retries](#automatic-retries) を参照してください。
-* これらの障害の 1 つが Claude がレスポンスを完了した後に到着した場合、Claude Code は完全なレスポンスを保持し、この通知なしでターンを正常に終了します。v2.1.222 より前では、Claude Code はレスポンスが完了した後に接続が切断またはストールした場合、この通知を表示し、レスポンスが完全であったにもかかわらずターンをエラーとして報告していました。
+* Claude が応答を完了した後にサーバーエラー、接続の切断、またはストールが発生した場合、Claude Code は完全なレスポンスを保持し、ターンを正常に終了します。v2.1.222 より前では、Claude Code はレスポンスの完了後に接続が切断またはストールした場合、この通知を表示し、ターンをエラーとして報告していました。
 * [非対話セッション](https://code.claude.com/docs/ja/headless.md)（`-p` 実行、[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) 実行、または [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) など）では、途中で切れたレスポンスがメイン会話にあり、テキストを含むがツール呼び出しを含まない場合、`continue` を自分で送信する必要はありません。Claude Code は部分的な出力を保持し、Claude に停止した場所から続行するよう促します（最大 3 回連続）。この通知は、Claude Code がこれらの継続を使い果たした後にのみ、そのようなレスポンスに対して表示されます。v2.1.246 より前では、Claude Code は最初の途切れでこの通知とともに非対話ターンを終了していました。
 * [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#api-errors-in-subagents)では（セッションが対話かどうかに関わらず）、途中で切れたレスポンスがテキストを含むがツール呼び出しを含まない場合、Claude Code はサブエージェントに続行するよう促します。通知は、これらの継続が使い果たされた後にのみ、サブエージェントの最後のメッセージになります。v2.1.257 より前では、サブエージェントは最初の途切れでこの通知を表示していました。
 
@@ -2831,7 +2831,7 @@ There's an issue with the selected model (claude-...). It may not exist or you m
 * **対話 CLI**：`/model` を実行して、アカウントで利用可能なモデルから選択してください。
 * **非対話モード（`-p`）**：有効なエイリアスまたは ID で `--model` を渡すか、[`ANTHROPIC_MODEL`](https://code.claude.com/docs/ja/env-vars) を設定してください。このサーフェスではエラーテキストに `Run --model` が表示されます。
 * **Agent SDK**：モデルはプログラムで設定されるため、エラーテキストはヒントを省略します。TypeScript で [`Options` の `model`](https://code.claude.com/docs/ja/agent-sdk/typescript#options) を設定するか、Python で [`ClaudeAgentOptions(model=...)`](https://code.claude.com/docs/ja/agent-sdk/python#claudeagentoptions) を設定し、構造化された `model_not_found` エラーを処理して、独自の再試行またはモデルピッカーを表示してください。
-* Anthropic API では、完全なバージョン付き ID の代わりに、`sonnet` や `opus` などのエイリアスを使用します。エイリアスはデフォルトモデルに解決され、そのモデルは時間とともに変わる可能性があります。サードパーティプロバイダーでは、[現在のモデルバージョンを固定](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments)してください。
+* Anthropic API では、完全なバージョン付き ID の代わりに、`sonnet` や `opus` などのエイリアスを使用します。エイリアスはデフォルトモデルに解決され、そのモデルは時間とともに変わる可能性があります。サードパーティプロバイダーでは、[現在提供されているモデルバージョンを固定](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments)してください。
 * 間違ったモデルが CLI で戻り続ける場合は、古い ID がどこかに設定されています。[優先順位順](https://code.claude.com/docs/ja/model-config.md#setting-your-model)でモデルを設定できる場所を確認し、古い値を削除してください。
 * v2.1.206 より前は、更新できなくなった期限切れの claude.ai ログインにより、すべてのモデルがこのエラーで失敗していました。これらのバージョンでは `/login` を実行してください。
 * [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/env-vars) が [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を指していて、すべてのモデルがこのように失敗する場合は、ゲートウェイとそのアップストリームが[ツール検索](https://code.claude.com/docs/ja/mcp.md#tool-search-through-a-gateway)フィールドを受け付けることを確認してください。デフォルトでは、Claude Code は `defer_loading` ツールフィールドと `tool_reference` ブロックを、それらを有効にする `anthropic-beta` ヘッダーとともに送信します。v2.1.304 より前は、`ENABLE_TOOL_SEARCH` でオンにしない限り、ゲートウェイ経由ではツール検索はオフでした。
@@ -3545,9 +3545,9 @@ Temp directory /tmp/claude-501 is not readable (its mode may have been altered, 
 **対処方法:**
 
 * `could not be created` に続いて `is full (ENOSPC)` が表示される場合は、メッセージに示されているボリュームのディスク容量を空けてください。代わりに `your disk quota on the volume holding /tmp is used up (EDQUOT)` と表示される場合は、そのボリューム上にある不要になった自分のファイルを削除してください
-* `Refusing to use it` の形式の場合は、リンク先ではなく示されているエントリ自体を削除してから、Claude Code を再起動してください。`owned by uid` の形式の場合、削除できるのは管理者またはそのユーザーのみです
+* `is not a directory` の場合は、エラーに示されたシンボリックリンク（リンク先ではなくリンク自体）を削除して、Claude Code を再起動します
 * `is not readable` の場合は、示されているディレクトリに対して `chmod 0700` を実行するか、ディレクトリを削除してから再起動してください
-* いずれの場合も、[`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/ja/env-vars) を自分が管理するディレクトリに設定して Claude Code を再起動し、拒否されたパスはそのままにしておくこともできます
+* `owned by uid` の場合、またはこれらのいずれの場合でも、[`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/ja/env-vars) を自分が管理するディレクトリに設定して Claude Code を再起動し、拒否されたパスはそのままにしておきます
 
 v2.1.309 より前は、ボリュームがいっぱいの場合やクォータを使い切った場合、Claude Code はオペレーティングシステムのエラーテキストのみを出力していました。たとえば `ENOSPC: no space left on device, mkdir '/tmp/claude-501'` のようなもので、同じ手順で対処できます。
 
@@ -3911,7 +3911,7 @@ Error: MCP tool mcp__permissions__approve (passed via --permission-prompt-tool) 
 
 **対処方法:**
 
-* サーバーが起動して接続を維持していることを確認してください。同じディレクトリで `claude mcp list` を実行し、サーバーが接続済みとして表示されることを確認してください
+* Claude Code がサーバーに接続していることを確認します。`--output-format stream-json --verbose` を付けて `claude -p` コマンドを再実行します。[`"subtype":"init"` を含む行](https://code.claude.com/docs/ja/headless#read-session-metadata)で、`mcp_servers` フィールドにサーバーが `connected` として示されていることを確認します。示されていない場合は、[考えられるステータスと確認すべき点](https://code.claude.com/docs/ja/agent-sdk/mcp.md#error-handling)を参照してください。
 * ツール名が、サーバーが公開する `mcp__<server>__<tool>` の名前と一致していることを確認してください
 * サーバーの起動に 30 秒を超える時間が必要な場合は、[`MCP_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) を引き上げてください
 

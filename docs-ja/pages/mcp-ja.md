@@ -1202,7 +1202,7 @@ Claude Code で `/mcp` を実行し、ブラウザーログインフローに従
 >
 > * クライアントシークレットは、設定ではなく、システムキーチェーン（macOS）または認証情報ファイルに安全に保存されます
 > * クライアントシークレットはサーバーを追加するときにのみ設定できます。`claude mcp login` または `/mcp` から認証するとき、Claude Code は保存されたシークレットを使用し、入力を求めたり `MCP_CLIENT_SECRET` を読み込んだりしません
-> * 後でシークレットを追加または変更するには、`claude mcp remove <name>` でサーバーを削除してから、`--client-secret` と同じ `--scope` で再度追加してください
+> * 後でシークレットを追加または変更するには、`claude mcp remove <name>` でサーバーを削除してから、`--client-secret` を指定し、以前と同じ `--scope` で再度追加してください
 > * サーバーがシークレットのないパブリック OAuth クライアントを使用する場合は、`--client-secret` なしで `--client-id` のみを使用してください
 > * これらのフラグは HTTP および SSE トランスポートにのみ適用されます
 > * `claude mcp get <name>` を使用して、OAuth 認証情報がサーバーに対して設定されていることを確認してください
@@ -1441,7 +1441,7 @@ claude mcp list
 
 **1. claude.ai で MCP サーバーを設定する**
 
-[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でサーバーを追加します。Team および Enterprise プランでは、管理者のみがサーバーを追加できます。
+[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でサーバーを追加します。Team および Enterprise プランでは、[オーナーが組織用にサーバーを追加できます](https://claude.com/docs/connectors/custom/add-unlisted)。ターミナルから始めるには、[ターミナルからコネクタを追加する](#add-a-connector-from-your-terminal)を参照してください。
 
 **2. MCP サーバーを認証する**
 
@@ -1457,7 +1457,7 @@ Claude Code で、次のコマンドを使用します。
 
 claude.ai からのサーバーはリストに表示され、claude.ai から来たことを示すインジケーターが付きます。
 
-Anthropic は、ユーザーや管理者が追加しなくても、いくつかのコネクタを自ら提供しています。[Claude Docs](https://code.claude.com/docs/ja/artifacts.md#write-a-document-with-claude-docs) が利用可能なアカウントでは、`/mcp` にセットアップなしで `claude.ai Claude Docs` が表示され、他の人向けのドキュメントを依頼すると Claude がそれを使用します。このコネクタだけをオフにするには、[claude.ai コネクタを無効にする](#disable-claude-ai-connectors)を参照してください。
+Anthropic は、ユーザーやオーナーが追加しなくても、いくつかのコネクタを自ら提供しています。[Claude Docs](https://code.claude.com/docs/ja/artifacts.md#write-a-document-with-claude-docs) が利用可能なアカウントでは、`/mcp` にセットアップなしで `claude.ai Claude Docs` が表示され、他の人向けのドキュメントを依頼すると Claude がそれを使用します。このコネクタだけをオフにするには、[claude.ai コネクタを無効にする](#disable-claude-ai-connectors)を参照してください。
 
 Claude Code は、組織が claude.ai で認証を管理している場合、`/mcp` および [`/plugin`](https://code.claude.com/docs/ja/plugins/install) マネージャーで connector を `managed` としてマークします。Managed ステータスは、Claude Code が connector に接続する方法や、組織の [tool controls](#organization-controls-on-connector-tools) を適用する方法を変更しません。
 
@@ -1486,6 +1486,87 @@ Claude Code で追加したサーバーは、同じ URL を指す claude.ai conn
 Microsoft 365、Gmail、Google Calendar などの一部の Anthropic ホスト connector は、アップストリーム ID プロバイダーが claude.ai が登録したリダイレクト URL のみを受け入れるため、Claude Code からのローカル OAuth をサポートしていません。`claude mcp add` または `.mcp.json` で追加したサーバーがこれらのホストの 1 つを指し、`/mcp` から、または `claude mcp login` でサインインすると、Claude Code は [`is Anthropic-hosted and doesn't support local OAuth`](https://code.claude.com/docs/ja/errors#anthropic-hosted-and-doesnt-support-local-oauth) を表示し、代わりに [claude.ai/customize/connectors](https://claude.ai/customize/connectors) でサービスを接続するよう指示します。
 
 `claude mcp remove <name>` でエントリを削除し、claude.ai でサービスを接続した後、connector は Claude Code に自動的に表示されます。
+
+### ターミナルからコネクタを追加する
+
+リモート MCP サーバーをコネクタとして claude.ai アカウントに追加するには、任意の名前とサーバーの `https://` アドレスを指定して `claude mcp add --web` を実行します。これには Claude Code v2.1.330 以降と、Pro、Max、または Ultra プランでの claude.ai ログインが必要です。
+
+コネクタは claude.ai アカウント上に存在するため、Claude Code の設定は変更されません。代わりにサーバーを Claude Code の設定に追加する場合や、スコープ、ヘッダー、OAuth オプションを設定する場合は、[`claude mcp add --transport http`](#option-1-add-a-remote-http-server) を使用します。
+
+> [!NOTE]
+>
+> Team または Enterprise プランでは、`claude mcp add --web` は `--web isn't available yet` で停止します。[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で、サーバーの名前またはアドレスを持つコネクタを探してください。見つかった場合は、**Connect** をクリックしてステップ 4 に進みます。見つからない場合は、claude.ai の [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で追加するようオーナーに依頼し、その後 **Connect** をクリックしてステップ 4 に進みます。
+
+**1. コマンドを実行する**
+
+コマンドを実行します。アドレスに `?` または `&` が含まれる場合は、シェルがアドレス全体を渡せるように引用符で囲みます。
+
+たとえば、Notion サーバーを追加するには次のようにします。
+
+```bash theme={null}
+claude mcp add --web notion https://mcp.notion.com/mcp
+```
+
+通常、Claude Code はブラウザで claude.ai を開きます。SSH 経由の場合など、ブラウザが開かない場合は、コマンドが出力するリンクにアクセスします。claude.ai では、Claude Code がサインインしているのと同じアカウントと組織を使用してください。コマンドは、それらの情報がある場合に出力します。
+
+次の 2 つのケースでは、コマンドは待機せずに終了しますが、どちらも正常な動作です。
+
+* **コマンドが `already connected` または `needs no sign-in from you` と表示する場合**: ブラウザは開きません。ステップ 4 に進みます。
+* **Claude がコマンドを実行した場合、コマンドの入力または出力をパイプした場合、または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)内にいる場合**: コマンドはリンクとクリックすべき項目を出力して終了します。ステップ 2 を実行してから、ステップ 4 に進みます。
+
+**2. claude.ai で完了する**
+
+コマンドは、claude.ai で次のどれを行うべきかを出力します。
+
+* **Connect をクリックする**: アドレスが [Anthropic Directory](https://claude.ai/directory) の[検証済みリスティング](https://claude.com/docs/connectors/verification)と一致しています。コネクタには、入力した名前ではなくリスティングの名前が付けられます。
+* **コネクタを追加してから接続する**: Claude Code はアドレスを検証済みリスティングと一致させられませんでした。開いたフォームで名前とアドレスを確認し、追加する前にそのサーバーが信頼できることを確認してください。
+* **接続を完了する**: そのアドレスのコネクタがすでにアカウントに存在します。開いたページでサインインするか、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で接続します。ページに Connect が表示されず、コマンドがまだ待機している場合は、Enter を押して、サインインなしでサーバーが動作するかどうかを確認します。
+
+**3. コマンドの完了を待つ**
+
+コマンドは作業中に claude.ai を確認し、コネクタが接続されると自動的に終了します。すぐに確認するには、Enter を押します。
+
+待機時間は最大 10 分です。それ以上かかる場合は、claude.ai で完了してからコマンドを再度実行します。
+
+**4. コネクタのツールを読み込む**
+
+開いているセッションで `/reload-plugins` を実行します。これによりコネクタも再読み込みされます。または、新しいセッションを開始します。その後、`/mcp` を実行してコネクタが表示されていることを確認します。
+
+Claude Code でコネクタの使用を停止するには、[claude.ai コネクタを無効にする](#disable-claude-ai-connectors)を参照してください。アカウントから削除するには、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) にアクセスします。`claude mcp remove` でコネクタを削除することはできません。
+
+#### `claude mcp add --web` のメッセージ
+
+各行はメッセージの一部を引用しています。
+
+行に続行すると記載されている場合を除き、コマンドはそのメッセージで停止します。
+
+| メッセージ | 対処方法 |
+| :- | :- |
+| `--web isn't available with` または `--web is off here` | `--web` には[フィーチャーフラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)が必要です。取得をオフにしている場合は、オンに戻してください。それ以外の場合（[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)や [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) を使用している場合など）は、`--transport http` でサーバーを Claude Code の設定に追加します。 |
+| `--web isn't available yet` | Team または Enterprise プランでは、[ターミナルからコネクタを追加する](#add-a-connector-from-your-terminal)の注記に従ってください。Pro、Max、または Ultra プランでは、再試行してください。プランの確認が完了していない可能性があります。メッセージが消えない場合は、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタを追加するか、`--transport http` でサーバーを Claude Code の設定に追加します。 |
+| `--web takes only a name and an https address` | メッセージに示されたオプションを削除するか、`--web` を外して `--transport http` を使用します |
+| `The name must be 1 to 128 characters` | メッセージに示された制限を満たすように名前を変更します |
+| `--web needs a name, then an https:// address` | 最初に名前を指定し、次に `https://` を含む完全なアドレスを指定します: `claude mcp add --web <name> <url>` |
+| `--web needs an https:// address` | アドレスを変更します。`http://` サーバーの場合は `--transport http` を使用します。 |
+| `--web needs the host name in ASCII` | メッセージに表示されたホスト名を使用するようにアドレスを変更します |
+| `claude.ai connectors connect from Anthropic's servers` | `--transport http` でサーバーを Claude Code の設定に追加します |
+| `That address looks like it has a secret` | シークレットを削除して再試行するか、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタを自分で追加します |
+| `Claude Code couldn't reach claude.ai` | 再試行してください。失敗が続く場合は、ネットワーク接続を確認します。 |
+| `Claude Code couldn't read your claude.ai connectors` | [claude.ai ログインがアクティブであること](#use-mcp-servers-from-claude-ai)、[コネクタがオフになっていないこと](#disable-claude-ai-connectors)、[`CLAUDE_CODE_SAFE_MODE`](https://code.claude.com/docs/ja/env-vars#variables) が設定されていないこと、ネットワークが claude.ai を許可していることを確認します |
+| `Your organization manages this computer's MCP servers` | [マネージド設定](https://code.claude.com/docs/ja/managed-mcp.md)にサーバーを追加するよう管理者に依頼します |
+| `Your MCP settings or your organization's policy don't allow` | [`deniedMcpServers` と `allowedMcpServers`](https://code.claude.com/docs/ja/managed-mcp#policy-based-control-with-allowlists-and-denylists) を確認するか、管理者に問い合わせます |
+| `A connector at that address is on your claude.ai account, but Claude Code can't use it` | コマンドを実行したプロジェクトで `/mcp` を実行し、コネクタをオンにします。MCP 設定または組織のポリシーによってブロックされている場合は、`deniedMcpServers` と `allowedMcpServers` を確認するか、管理者に問い合わせます。 |
+| `Stopped waiting after 10 minutes` | メッセージの残りの部分の指示に従います |
+| `works without a sign-in, but claude.ai hasn't marked it as connected` | Claude Code はコネクタのツールを読み込みません。`--transport http` でサーバーを Claude Code の設定に追加します。 |
+| `claude.ai didn't say whether` | [claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタが接続されていることを確認してから、`/reload-plugins` を実行します |
+| `Claude Code can't tell if` | [claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタが接続されていることを確認してから、`/reload-plugins` を実行します |
+| `Claude Code couldn't check the claude.ai connector directory` | コマンドは続行されます。コマンドが出力するリンクは、ディレクトリに掲載されているサーバーであってもカスタムコネクタのフォームを開きます。追加する前に名前とアドレスを確認してください。 |
+| `Your claude.ai account already has a connector` | コマンドは続行されます。claude.ai でアドレスがすでに追加済みと表示された場合は、代わりにそのコネクタを接続します。 |
+| `MCP server has the same address` | コマンドは続行されます。対話型セッションでは引き続き Claude Code の設定にあるサーバーが使用されるため、コネクタを使用するには、そのサーバーを削除するか[オフにします](#disable-a-server-without-removing-it)。 |
+| `isn't connected yet` | メッセージが `Stopped waiting` で始まる場合を除き、コマンドは続行されます。Claude Code がサインインしているアカウントと組織で claude.ai での操作を完了します。 |
+| `Couldn't check with claude.ai` | メッセージが `Stopped waiting` で始まる場合を除き、コマンドは続行され、試行を続けます。失敗が続く場合は、ネットワークを確認するか `claude auth login` を実行してから、コマンドを再度実行します。 |
+| `Claude Code can't read your claude.ai connectors, so it won't check again` | コマンドは続行されますが、確認は停止します。Enter を押して再試行します。それも失敗する場合は、`claude auth login` を実行してから、コマンドを再度実行します。 |
+| `Claude Code can't tell yet whether` | コマンドは続行されます。claude.ai での操作が完了したら、Enter を押します。 |
 
 ### Connector が Claude Code に到達する方法
 

@@ -99,13 +99,11 @@ claude --cloud "Fix the authentication bug in src/auth/login.ts"
 
 `--cloud` は一度に 1 つのリポジトリで動作します。タスクはクラウドで実行され、その間もローカルで作業を続けられます。以前の `--remote` という表記も、`--cloud` の非推奨のエイリアスとして引き続き使用できます。
 
-クラウドコンテナの起動中、CLI にはリポジトリのクローンや[セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts)の実行など、セットアップ手順のライブチェックリストが表示されます。プロビジョニング中に入力したメッセージはキューに追加され、セッションの準備ができると送信されます。
-
 > [!NOTE]
 >
 > `--cloud` はクラウドセッションを作成します。`--remote-control` はこれとは無関係で、claude.ai または Claude アプリからローカルの CLI セッションを監視・操作できるようにするものです。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を参照してください。
 
-claude.ai または Claude モバイルアプリでセッションを開くと、進行状況を確認したり、直接操作したりできます。そこから、他の会話と同じように Claude を誘導したり、フィードバックを送ったり、質問に答えたりできます。
+claude.ai または Claude モバイルアプリでセッションを開くと、進行状況を確認したり、直接操作したりできます。
 
 Claude が質問をしてセッションがアイドル状態になっても、[環境の有効期限](#environment-expired)までであれば戻ってきたときに回答でき、セッションはその回答から続行されます。
 
@@ -274,7 +272,7 @@ Claude Code はこれらの差分を raw git blob コンテンツから計算す
 
 #### 差分ビューで見つからないファイルのトラブルシューティング
 
-差分ビューがベースブランチと比較する際、セッションが変更をプッシュしたかどうかにかかわらず、期待したファイルが差分ビューのファイルリストに表示されないことがあります：
+差分ビューがベースブランチと比較する際、期待したファイルが差分ビューのファイルリストに表示されないことがあります：
 
 * **まだ変更がプッシュされていない場合**：リストには Claude 自身の編集が含まれますが、Claude が実行したコマンド（フォーマッターなど）による変更は含まれません
 * **変更がプッシュされている場合**：リストにはプッシュされたコミットが含まれますが、最後のプッシュ以降に行われた変更は含まれません
@@ -297,9 +295,12 @@ Claude Code はこれらの差分を raw git blob コンテンツから計算す
 | `/context` | はい | 現在コンテキストウィンドウにあるものを表示します |
 | `/clear` | はい | 同じクラウドセッション内で、空のコンテキストで新しい会話を開始します |
 
-自動圧縮はコンテキストウィンドウが容量に近づくと自動的に実行されます。クラウドセッションは [`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`](https://code.claude.com/docs/ja/env-vars) をセッション自身で設定するため、圧縮はウィンドウが満杯になるのではなく、[自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window)の途中でトリガーされます。その値は[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)に追加するものをオーバーライドするため、そこに変数を追加しても圧縮がトリガーされるタイミングは変わりません。
+次のモデルでは、クラウドセッションが圧縮される前にコンテキストの上限に達することがあります：
 
-自動圧縮ウィンドウを変更するには、環境変数で [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/ja/env-vars) を設定するか、変数が設定されていないセッションで [`/autocompact`](https://code.claude.com/docs/ja/commands#all-commands) をトークン数で実行します。
+* Claude Haiku 4.5、Claude Sonnet 4.5、Claude Opus 4.5、およびそれ以前のモデル
+* [拡張コンテキスト](https://code.claude.com/docs/ja/model-config.md#extended-context)を使用する Sonnet 4.6 と Opus 4.6
+
+その他のモデルでは、会話が[自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window)を満たす前に、クラウドセッションが自動的に圧縮されます。どのモデルでもより早く圧縮するには、[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)で [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/ja/env-vars) を使用して、`150000` などのより小さいウィンドウを設定します。
 
 #### サブエージェントとエージェントチームを使用する
 
@@ -359,7 +360,7 @@ Claude がすでにメッセージを読んでいる場合、それは会話に�
 
 ## プルリクエストの自動修正
 
-Claude はプルリクエストを監視し、CI 失敗とレビューコメントに自動的に応答できます。Claude は PR の GitHub アクティビティをサブスクライブし、チェックが失敗するかレビュアーがコメントを残すと、Claude は調査し、明確な場合は修正をプッシュします。
+Claude はプルリクエストを監視し、CI 失敗とレビューコメントに自動的に応答できます。
 
 > [!NOTE]
 >
@@ -402,7 +403,7 @@ Claude は PR を解決する際に GitHub のレビューコメントスレッ�
 
 ## トラブルシューティング
 
-`API Error: 500`、`529 Overloaded`、`429`、または `Prompt is too long` などの会話に表示される実行時 API エラーについては、[エラーリファレンス](https://code.claude.com/docs/ja/errors.md)を参照してください。これらのエラーとその修正は CLI および Desktop アプリと共有されます。以下のセクションはクラウドセッションに固有の問題をカバーしています。
+`API Error: 500`、`529 Overloaded`、`429`、または `Prompt is too long` などの会話に表示される実行時 API エラーについては、[エラーリファレンス](https://code.claude.com/docs/ja/errors.md)を参照してください。
 
 ### セッション作成に失敗
 
@@ -473,7 +474,7 @@ Claude は PR を解決する際に GitHub のレビューコメントスレッ�
 * **復元されないもの**: VM が回収されたときにまだ実行中または保留中だったその他のバックグラウンド作業。以下が含まれます。
   * **シェルコマンド**: Claude Code は、どのコマンドが停止したかを Claude に伝えます。まだ必要なコマンドを再実行するよう Claude に依頼してください。
   * **サブエージェント**: Claude Code は、どのサブエージェントが停止したか、そしてそのうちどれを最初からやり直す代わりに[再開](https://code.claude.com/docs/ja/sub-agents.md#resume-subagents)できるかを Claude に伝えます。作業を続けるよう Claude に依頼してください。
-  * **セッションスコープのスケジュールタスク**: [セッション内でスケジュールした](https://code.claude.com/docs/ja/scheduled-tasks.md)タスクや、次の反復を待っている `/loop` は、再度開いたセッションには引き継がれません。タスクを再度スケジュールするよう Claude に依頼するか、`/loop` を再度実行してループを再開してください。
+  * **セッションスコープのスケジュールタスク**: [タスクを再度スケジュール](https://code.claude.com/docs/ja/scheduled-tasks.md)するよう Claude に依頼するか、同じ `/loop` コマンドを再実行してください。
 
 ## 制限事項
 

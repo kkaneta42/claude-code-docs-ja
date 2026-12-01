@@ -192,7 +192,7 @@ claude --model opus
 }
 ```
 
-起動時のアクティブなモデルが自分の選択ではなくプロジェクト設定または管理設定に由来する場合、起動時のヘッダーにどの設定ファイルで設定されたかが表示されます。上書きするには `/model` を実行します。プロジェクト設定または管理設定は新しいセッションで再適用されます。
+プロジェクト設定または管理設定で設定されたモデルを上書きするには、`/model` を実行します。プロジェクト設定または管理設定は新しいセッションで再適用されます。
 
 Claude Code を組み込み、[`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/ja/env-vars) を設定しているプラットフォームでは、ホストのモデル設定が管理設定のモデル設定より優先されます。管理設定の `availableModels` 許可リストは、ホストが独自のものを提供しない限り有効なままです。ホストがどのキーと変数を上書きするかについては、[管理設定の優先順位の例外](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)を参照してください。
 
@@ -249,7 +249,7 @@ Claude Code が新しいセッションをこの変数のモデルで開始す�
 `/model` でモデルを選択したのに次のセッションが別のモデルで開始される場合、通常は次のような原因があります。
 
 * **1 つのセッションのみを対象に選択した。** ピッカーで `s` を押す、`--model` で起動する、非対話モードで `/model` を実行する、のいずれも現在のセッションにのみ適用され、保存されたデフォルトは変更されません。
-* **より優先順位の高いものがモデルを設定している。** プロジェクト設定や管理設定にある `model` の値、シェルの `ANTHROPIC_MODEL`、またはユーザーの選択を上書きするように設定された[組織のデフォルト](#organization-default-model)は、新しいセッションを起動するたびに再適用されます。`/model` での選択は保存されていますが、優先順位で負けています。プロジェクト設定または管理設定がモデルを設定している場合、起動時のヘッダーにそのファイル名が表示されます。
+* **より優先順位の高いものがモデルを設定している。** プロジェクト設定や管理設定にある `model` の値、シェルの `ANTHROPIC_MODEL`、またはユーザーの選択を上書きするように設定された[組織のデフォルト](#organization-default-model)は、新しいセッションを起動するたびに再適用されます。`/model` での選択は保存されたままです。
 * **Claude Code が選択を保存できなかった。** `/model` は `~/.claude/settings.json` に `model` を書き込みます。別のツールがそのファイルを生成している、または読み取り専用のコピーにリンクしているなどの理由でそのファイルに書き込めない場合、選択したモデルはそのセッションの間だけ有効で、次回の起動時には古い値が読み込まれます。ファイルを生成しているツールで `model` を設定するか、ファイルを書き込み可能にしてください。[Claude Code で行った変更が新しいセッションで失われる](https://code.claude.com/docs/ja/settings.md#a-change-you-made-in-claude-code-is-lost-in-new-sessions)を参照してください。
 * **セッションを再開した。** `claude --resume` または `--continue` で再開したセッションは、通常、現在のデフォルトではなく[使用していたモデルを維持](#which-model-a-resumed-session-uses)します。
 
@@ -322,16 +322,32 @@ Claude Code がユーザーに代わってモデルを変更する場合、次�
 
 | 配信メカニズム | CLI と IDE | Desktop のローカルセッション | Web、モバイル、クラウドセッション | Agent SDK と非インタラクティブ | Cowork |
 | :- | :- | :- | :- | :- | :- |
-| 管理コンソールからの[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) | 適用される | 適用される | 適用される。ただし、[Claude Tag](https://claude.com/docs/claude-tag/overview) セッション、および [Amazon Bedrock または Google Cloud の Agent Platform を使用する](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#what-differs-from-sessions-on-the-anthropic-api)セルフホストランナー上のセッションには配信されません | 適用される | リモート Cowork セッション: サーバーがモデルをチェックします。ユーザーのマシン上: 配信されません。 |
+| 管理コンソールからの[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) | 適用される | 適用される | 適用される。ただし、[Claude Tag](https://claude.com/docs/claude-tag/overview) セッション、および [Amazon Bedrock または Google Cloud の Agent Platform を使用する](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#what-differs-from-sessions-on-the-anthropic-api)セルフホストランナー上のセッションには配信されません | 適用される | 配信されません。[許可リストが Cowork を制限する場合](#when-the-allowlist-limits-cowork)を参照してください。 |
 | [MDM または管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms) | 適用される | 適用される | Anthropic がホストする環境には配信されません。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)に従ってランナーイメージから適用されます | 適用される | デプロイされている場所で適用される |
 
 * Desktop アプリから開始したものを含む[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は、デフォルトで Anthropic が管理する VM 上で実行されます。デバイスにデプロイされた設定はこれらに届かないため、許可リストはサーバー管理設定を通じて配信してください。組織が[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングするセッションは独自のコンピューティング上で実行され、ランナーイメージ内の管理設定ファイルも読み取ります。そのファイルがいつ適用されるかについては、[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を参照してください。クラウドセッションでのセッション途中のモデル切り替えは、要求されたモデルが許可リストによって除外されている場合は拒否されます。サーバー管理設定の `availableModels` リストが空でない場合、サーバーは、リストが除外するモデルで claude.ai/code または Desktop アプリからクラウドセッションを開始するリクエストを拒否します。
 * [Claude Tag](https://claude.com/docs/claude-tag/overview) セッションはクラウド環境で実行されますが、サーバー管理設定を受け取りません。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、引き続きランナーイメージ内の管理設定ファイルを読み取ります。これらのセッションのモデルを設定するには、Claude Tag 管理者ガイドの[スコープのモデルを選択する](https://claude.com/docs/claude-tag/admins/customize#choose-the-model-for-a-scope)を参照してください。
-* Claude Desktop アプリのエージェント型作業タブである Cowork は、セッションを Claude Code 上で実行しますが、設計上、claude.ai 管理コンソールからサーバー管理設定を受け取りません。サーバー管理設定の `availableModels` リストが空でなく、ユーザーがリスト外のモデルを選択した場合、サーバーはリモート Cowork セッションでそのモデルを拒否します。管理設定ファイルは、セッションが実行される場所に存在する場合に Cowork セッションに適用されます。リモート Cowork セッションは Anthropic が管理する VM 上で実行され、そこにはデバイスにデプロイされたファイルは存在しません。
+* Claude Desktop アプリのエージェント型作業タブである Cowork は、セッションを Claude Code 上で実行しますが、設計上、claude.ai 管理コンソールからサーバー管理設定を受け取りません。claude.ai は、[これらの設定の `availableModels` リストを Cowork に適用](#when-the-allowlist-limits-cowork)できます。
+* 管理設定ファイルは、セッションが実行される場所に存在する場合に Cowork セッションに適用されます。リモート Cowork セッションは Anthropic が管理する VM 上で実行され、そこにはデバイスにデプロイされたファイルは存在しません。
 * Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) などの[サードパーティプロバイダー](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)上のセッションでは、MDM または管理設定ファイルを通じて許可リストを配信してください。
 * 管理コンソールからの配信では、セッションが組織への[対象となるログイン](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)、または組織向けに発行された OAuth トークンを使用して取得を行う必要があります。API キーで認証するフリートでは、キーが直接設定されたものか [`apiKeyHelper`](https://code.claude.com/docs/ja/settings-reference#apikeyhelper) スクリプトによって生成されたものかにかかわらず、MDM または管理設定ファイルを通じて許可リストを配信してください。
 * Desktop の Code タブは [SSH セッション](https://code.claude.com/docs/ja/desktop.md#ssh-sessions)もホストしており、これらは実行先のリモートホストから管理設定ファイルを読み取ります。[Desktop の管理設定](https://code.claude.com/docs/ja/desktop.md#managed-settings)を参照してください。
-* claude.ai および Desktop アプリのモデルピッカーは、組織の許可リストによって除外されたモデルを非表示にするかグレーアウトします。ピッカーの状態はユーザーの利便性のためのものであり、許可リストを適用するものではありません。
+* claude.ai および Desktop アプリにある Claude Code のモデルピッカーは、組織の許可リストによって除外されたモデルを非表示にするかグレーアウトします。ピッカーの状態はユーザーの利便性のためのものであり、許可リストを適用するものではありません。
+
+#### 許可リストが Cowork を制限する場合
+
+Team プランでは、claude.ai は[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の空でない `availableModels` リストを Cowork に適用します。Enterprise プランでも、Anthropic が組織に対してこれをオフにするまでは同様に適用します。
+
+リストが適用されている場合:
+
+* **モデルピッカー**: Cowork のピッカーは通常、セッションがどこで実行されるかにかかわらず、リスト外のモデルを非表示にするかグレーアウトします
+* **リモート Cowork セッション**: サーバーはユーザーが選択したモデルもチェックし、リスト外のモデルを拒否します
+* **統合された会話**: [新しい統合 Claude エクスペリエンス](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)の会話は、コードの実行やファイルの操作などのためにリモート Cowork セッションで実行されるまでチェックされません。リスト外のモデルでそこに移行した会話は、通常、通知なしにリスト内のモデルに切り替わります。そこでリスト外のモデルを選択すると失敗し、通常は `Your organization's settings don't allow this model here` で始まるメッセージが表示されます。
+* **ユーザーのマシン上のセッション**: リストはピッカー以外では適用されません。どのデバイスポリシーがこれらのセッションに届くかについては、[ポリシーが適用される場所とタイミング](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)を参照してください。
+
+Anthropic がこれをオフにした後は、claude.ai はメンバーの Cowork セッションや統合された会話にリストを適用しません。Cowork 以外の Claude Code は引き続きリストに従います。その場合、リスト外のモデルが Cowork のピッカーに表示されることがあり、Cowork でのデフォルトモデルがリスト外であるメンバーは、そのモデルを選択しなくてもそのモデルで開始できます。そのようなモデルで保存されたスケジュール済みの Cowork タスクは、そのモデルで実行されることがあります。
+
+Enterprise プランでは、Cowork や統合された会話からモデルを締め出す手段としてリストに頼らないでください。Anthropic がこれをオフにしたかどうかを示す設定はありません。Haiku 以外のモデルについては、[**Organization settings > Models**](https://claude.ai/admin-settings/models) で無効にしてください。これにより[組織のモデル制限](#organization-model-restrictions)が設定されます。そこでは 1 つの製品だけを対象にモデルを無効にすることはできないため、メンバーは Cowork だけでなく Claude Code とチャットでもそのモデルを使えなくなります。
 
 ### デフォルトモデルの動作
 
@@ -921,11 +937,11 @@ Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超え�
 
 自動圧縮ウィンドウを設定していない場合、Claude Code は会話がモデルのコンテキスト上限に達した時点で圧縮します。ただし、次のセッションは例外です。
 
-* [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は、会話がモデルの上限に近づいた時点で圧縮します
 * [拡張コンテキスト](#extended-context)を使用しない Sonnet 4.6 と Opus 4.6 は 200K の境界で圧縮します
 * [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/ja/env-vars) を設定すると、Sonnet 5 や Fable モデルなど、ネイティブで 1M のウィンドウを持つモデルは 200K の境界で圧縮します
 * ネイティブの 1M ウィンドウで実行されるモデルは、ウィンドウが埋まる前に、デフォルトで約 967K トークンの時点で圧縮します。これには、Fable モデル、Sonnet 5 以降、Haiku 5.5、Opus 4.7 以降が含まれます。カスタムの `ANTHROPIC_BASE_URL` を使用している場合は、[ゲートウェイ経由のコンテキストウィンドウ](#context-window-behind-a-gateway)を参照してください
 * [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)のエイリアスなど、Claude Code が認識できないモデル ID を使用するセッションは、Claude Code がその ID に対して想定するコンテキストウィンドウで圧縮します。[ゲートウェイまたはカスタムモデル ID のウィンドウを修正する](#correct-the-window-for-a-gateway-or-custom-model-id)を参照してください
+* ほとんどのモデルでは、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#manage-context)はこれらのしきい値よりも前に圧縮します
 
 会話をアイドル状態のまま放置した場合にも Claude Code が圧縮するタイミングについては、[`idleCompaction`](https://code.claude.com/docs/ja/settings-reference#idlecompaction) 設定を参照してください。
 
@@ -1016,7 +1032,7 @@ Claude Code は `ANTHROPIC_CUSTOM_MODEL_OPTION` に設定されたモデル ID �
 
 ### サードパーティデプロイ向けのモデルの固定
 
-[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md)、または [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) を通じて Claude Code をデプロイする場合は、ユーザーに配布する前にモデルバージョンを固定してください。
+[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md)、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、または [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md) で Claude Code を導入する前に、モデルバージョンを固定してください。
 
 固定しない場合、Claude Code は `fable`、`opus`、`sonnet`、`haiku` などのモデルエイリアスを使用し、これらは各プロバイダーの組み込みのデフォルトモデル ID に解決されます。このデフォルトは最新の Anthropic リリースより遅れている場合があり、参照先のモデルがユーザーのアカウントでまだ有効になっていないこともあります。デフォルトが利用できない場合:
 
@@ -1029,13 +1045,13 @@ Amazon Bedrock と Google Cloud's Agent Platform では、ユーザーが `--mod
 >
 > 初期セットアップの一環として、モデルの環境変数を特定のバージョン ID に設定してください。固定することで、ユーザーが新しいモデルに移行するタイミングを制御できます。
 >
-> [Google Cloud's Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-4-5) と [Microsoft Foundry](https://platform.claude.com/docs/en/about-claude/model-deprecations) では、2026 年 11 月 30 日に Sonnet 4.5 が提供終了となる前に、Sonnet 4.5 から移行してください。
+> [Google Cloud's Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-4-5)、[Microsoft Foundry、Claude Platform on AWS、または Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations) を使用している場合は、Sonnet 4.5 から移行してください。これらのプラットフォームでのこのモデルの提供終了日は 2026 年 11 月 30 日であるため、設定を更新してください。
 >
-> * **v2.1.332 より前の Claude Code**: `sonnet` エイリアスは Sonnet 4.5 に解決され、Microsoft Foundry のデフォルトモデルも同様です。`ANTHROPIC_DEFAULT_SONNET_MODEL` を `claude-sonnet-5` などの新しいモデルに設定するか、Microsoft Foundry ではデプロイの名前に設定してください。`ANTHROPIC_DEFAULT_OPUS_MODEL` も設定してください。設定しないと、Agent Platform のデフォルトモデルが設定した Sonnet モデルになる場合があります。
+> * **すべての Claude Code バージョン**: `ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_MODEL`、`--model`、`availableModels` など、設定で Sonnet 4.5 を指定している箇所をすべて置き換えてください。
+> * **Claude Code v2.1.332 より前で、Agent Platform または Microsoft Foundry を使用している場合**: `sonnet` エイリアスは Sonnet 4.5 に解決され、Microsoft Foundry のデフォルトモデルも同様です。`ANTHROPIC_DEFAULT_SONNET_MODEL` を `claude-sonnet-5` などの新しいモデルに設定するか、Microsoft Foundry ではデプロイの名前に設定してください。`ANTHROPIC_DEFAULT_OPUS_MODEL` も設定してください。設定しないと、Agent Platform のデフォルトモデルが設定した Sonnet モデルになる場合があります。
 >   * 強制される `availableModels` リストに `sonnet` が含まれ、Opus が含まれていない場合は、`sonnet` の代わりに新しいモデルの ID をそこに記載してください。
-> * **すべてのバージョン**: `ANTHROPIC_MODEL`、`--model`、`availableModels` など、設定で Sonnet 4.5 を指定している箇所をすべて置き換えてください。
 >
-> この日付以降、これらのプラットフォームでの Sonnet 4.5 へのリクエストは、バックグラウンドタスクを含めて機能しなくなります。
+> ご利用のプラットフォームで Sonnet 4.5 が提供終了になると、バックグラウンドタスクを含め、Sonnet 4.5 へのリクエストは機能しなくなります。
 
 プロバイダーに応じたバージョン固有のモデル ID を指定して、次の環境変数を使用します。
 

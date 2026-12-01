@@ -451,7 +451,7 @@ Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable モデルなど、常に思考する�
 
 利用可能なセッションで [fast mode](https://code.claude.com/docs/ja/fast-mode.md) をオンにします。トークンあたりのコストが高くても速度を優先したい、迅速な反復作業やライブデバッグなどの対話的な作業向けです。通常、このキーを手動で編集することはありません。`/fast` を実行すると `~/.claude/settings.json` に `fastMode: true` が書き込まれ、もう一度実行して fast mode をオフにするとキーが削除されます。
 
-Anthropic API で fast mode をサポートしているのは Fable 5.2、Opus 5.5、Opus 5、Opus 4.8 のみです。他のモデルで `/fast` を実行すると Opus に切り替わり、サポートされていないモデルに切り替えると fast mode はオフになります。[fast mode がオンの状態でモデルを切り替える](https://code.claude.com/docs/ja/fast-mode.md#switch-models-while-fast-mode-is-on)を参照してください。Google Cloud's Agent Platform では、代わりに [`/fast` によって Fable 5.2 に切り替わり](https://code.claude.com/docs/ja/fast-mode#use-fast-mode-on-agent-platform)、このキーは書き込まれません。また、Claude Code は保存された `true` を無視します。
+Anthropic API で fast mode をサポートしているのは Fable 5.2、Opus 5.5、Opus 5 のみです。Opus 4.8 以外のサポートされていないモデルで `/fast` を実行すると Opus に切り替わります。[fast mode がオンの状態でモデルを切り替える](https://code.claude.com/docs/ja/fast-mode.md#switch-models-while-fast-mode-is-on)を参照してください。Google Cloud's Agent Platform では、代わりに [`/fast` によって Fable 5.2 に切り替わり](https://code.claude.com/docs/ja/fast-mode#use-fast-mode-on-agent-platform)、このキーは書き込まれません。また、Claude Code は保存された `true` を無視します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: Boolean
@@ -1191,7 +1191,7 @@ Claude Code 自身の一部のファイルは書き込み可能なままです�
 }
 ```
 
-このキーは、`-p` 実行、対話型ターミナルセッション、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)、[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)のローカルセッション、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)に適用されます。代わりに単一の[非対話型](https://code.claude.com/docs/ja/headless.md)実行でプロンプトを表示するものを拒否するには、`-p` とともに [`--permission-prompts none`](https://code.claude.com/docs/ja/headless#turn-off-permission-prompts-in-unattended-runs) を渡します。
+このキーは、`-p` 実行、対話型ターミナルセッション、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)、[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)のローカルセッションと [SSH セッション](https://code.claude.com/docs/ja/desktop.md#why-a-task-waits-in-auto-mode-or-bypass-permissions)、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)に適用されます。代わりに単一の[非対話型](https://code.claude.com/docs/ja/headless.md)実行でプロンプトを表示するものを拒否するには、`-p` とともに [`--permission-prompts none`](https://code.claude.com/docs/ja/headless#turn-off-permission-prompts-in-unattended-runs) を渡します。
 
 #### `denyInsteadOfPrompting` が他に停止するもの
 
@@ -3047,7 +3047,7 @@ Claude の応答に含まれる文章の幅に上限を設け、幅の広いタ�
 
 ### `spellcheck`
 
-インストールしたスペルチェッカーを使用して、入力中にプロンプト入力内のスペルミスに下線を引きます。Claude Code は入力ボックス内のテキストのみをチェックします。aspell、hunspell、ispell のインストール方法とチェッカーの対象範囲については、[入力中のスペルチェック](https://code.claude.com/docs/ja/interactive-mode.md#check-spelling-as-you-type)で説明しています。Claude Code v2.1.235 以降が必要です。
+インストールしたスペルチェッカーを使用して、入力中にプロンプト入力内のスペルミスに下線を引きます。Claude Code は入力ボックス内のテキストのみをチェックします。aspell、hunspell、ispell のインストール方法とチェッカーの対象範囲については、[入力中のスペルチェック](https://code.claude.com/docs/ja/interactive-mode.md#check-spelling-as-you-type)で説明しています。
 
 * **スコープ**: [`User or managed`](#scopes)。これを設定している最上位の階層のブロックが全体として適用されます。
 * **型**: `enabled`（Boolean）、`checker`（`"aspell"`、`"hunspell"`、`"ispell"`、または `"auto"`）、`language`（文字列。辞書名としてチェッカーに渡されます）、`color`（文字列。ターミナルのカラー名、`#rrggbb`、`rgb(r,g,b)`、`ansi256(n)`、または `ansi:<name>`）を持つオブジェクト

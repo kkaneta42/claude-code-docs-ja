@@ -8,7 +8,9 @@
 
 > [!NOTE]
 >
-> スケジュールタスクはリサーチプレビュー段階です。動作、制限、API サーフェスは変更される可能性があります。
+> このページで説明する Claude Code のクラウドスケジュールタスクは、Enterprise プランを含めリサーチプレビュー段階です。動作、制限、API サーフェスは変更される可能性があります。[Chat と Cowork の統合](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)がオンになっている Enterprise プランでは、claude.ai チャットと Claude Cowork のクラウドスケジュールタスクは一般提供されています。
+>
+> Team および Enterprise プランでは、どちらの種類のタスクを使用する場合も、[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) にある単一のスケジュールタスクのトグルがオンになっている必要があります。Owner がこのトグルを使用して、一般提供されている種類を許可し、プレビューの種類をブロックすることはできません。
 
 クラウドスケジュールタスク（旧称ルーティン）は、保存された Claude Code の設定です。プロンプト、1 つ以上のリポジトリ、一連の[コネクタ](https://code.claude.com/docs/ja/mcp.md)を一度パッケージ化し、自動的に実行します。スケジュールタスクは Anthropic が管理するクラウドインフラストラクチャ上で実行されるか、ルーティングされた場合は組織の[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)で実行されるため、ラップトップを閉じても動作し続けます。
 

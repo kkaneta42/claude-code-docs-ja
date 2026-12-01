@@ -86,7 +86,7 @@ Windows では、worktree を削除しても worktree 外のファイルは削�
 
 ### `--worktree` なしで再開する
 
-worktree 内で[分離](#how-claude-code-enforces-isolation)された状態で終了し、まだ[退出](#clean-up-worktrees)していないセッションを再開すると、Claude Code はそのセッションを元の worktree に戻し、分離された状態を維持します。これは対話的な再開、`-p` を使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)での `--continue` と `--resume`、および Agent SDK に当てはまります。worktree 内に戻った後、[セッションに `ExitWorktree` ツールがある場合](#claude-has-no-enterworktree-tool)、Claude はその [`ExitWorktree`](https://code.claude.com/docs/ja/tools-reference) ツールを使って worktree から退出できます。
+worktree 内で[分離](#how-claude-code-enforces-isolation)された状態のまま終わり、ユーザーが[終了](#clean-up-worktrees)していないセッションを再開すると、Claude Code はそのセッションを元の worktree に戻し、分離された状態を維持します。これは対話的な再開、`-p` を使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)での `--continue` と `--resume`、および Agent SDK に当てはまります。worktree 内に戻った後、[`ExitWorktree`](https://code.claude.com/docs/ja/tools-reference) ツールが[セッションにある場合](#claude-has-no-enterworktree-tool)、Claude はそのツールを使って worktree から退出できます。
 
 セッションを worktree に戻す前に、Claude Code は worktree がメインのチェックアウトとは別のチェックアウトのままであることを検証し、チェックに失敗した worktree への再入を拒否します。git worktree の場合、チェックはその git メタデータを読み取ります。[`WorktreeCreate` フック](#non-git-version-control)が作成したものなど、git メタデータを持たない worktree はチェックに合格する場合があります。Claude Code が引き続き拒否するケースは、その回復方法とともに [Claude Code が worktree の使用を拒否する](#claude-code-refuses-to-use-a-worktree) に記載されています。メッセージとそれぞれからの回復方法については、[セッションが worktree の外で再開される](#the-session-resumes-outside-its-worktree) を参照してください。
 
@@ -126,9 +126,9 @@ Claude は各拒否を、worktree の名前と続行方法を示すツールエ�
 
 ## worktree でサブエージェントを分離する
 
-サブエージェントは独自の worktree で実行できるため、並列編集が競合しません。Claude に「エージェントに worktree を使用する」と指示するか、[カスタムサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#supported-frontmatter-fields)のフロントマターに `isolation: worktree` を追加して分離を永続化します。
+サブエージェントは独自の worktree で実行できるため、並列編集が競合しません。Claude に「エージェントに worktree を使用する」と指示するか、[カスタムサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#supported-frontmatter-fields)のフロントマターに `isolation: worktree` を追加します。
 
-`.claude/agents/` 内のこのサブエージェントは、常に独自の worktree で実行されます。
+`.claude/agents/` 内のこのサブエージェントは、このフィールドを設定しています。
 
 ```markdown theme={null}
 ---
@@ -156,7 +156,7 @@ Claude Code は定期的なスイープを実行し、Claude がサブエージ�
 
 `--worktree` セッションを[バックグラウンドに送る](https://code.claude.com/docs/ja/agent-view.md#send-the-session-to-the-background)と、その worktree はスイープで削除可能なバックグラウンドセッションの worktree になります。スイープは次のような場合に worktree をそのまま残します。
 
-* worktree にまだ作業が含まれている: 変更されたファイルや追跡されていないファイル、またはプッシュされていないコミット。gitignore されたファイルはこれに含まれないため、必要なものはコピーしておいてください。
+* worktree にまだ作業が含まれている: 変更されたファイルや追跡されていないファイル、またはプッシュされていないコミット。gitignore されたファイルはこれに含まれないため、必要なものは別の場所へコピーしておいてください。
 * worktree 内のチェックアウトされたサブモジュールに変更されたファイルや追跡されていないファイルがある、または Claude Code が worktree のサブモジュールを検査できない。このチェックには Claude Code v2.1.274 以降が必要です。
 * [worktree の作成をブロックする git 設定エラー](#git-lfs-content-is-missing-from-a-worktree-claude-code-created)のいずれかに該当する。
 * worktree が、バックグラウンドに送っていない `--worktree` セッションに属している（経過時間に関係なく）。

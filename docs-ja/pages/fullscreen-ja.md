@@ -43,7 +43,7 @@ Claude Code を起動する前に `CLAUDE_CODE_NO_FLICKER` 環境変数を設定
 CLAUDE_CODE_NO_FLICKER=1 claude
 ```
 
-[`tui`](https://code.claude.com/docs/ja/settings-reference#tui)設定と変数の両方が設定されている場合にそれらがどのように組み合わされるかについては、設定のエントリを参照してください。[フルスクリーン開始に失敗した](#fullscreen-renderer-didnt-finish-starting)後、Claude Code は変数を引き続き尊重しますが、設定は尊重しません。`/tui` コマンドは再起動されたプロセスから `CLAUDE_CODE_NO_FLICKER` をクリアして、書き込まれた設定が有効になるようにします。
+[`tui`](https://code.claude.com/docs/ja/settings-reference#tui)設定と変数の両方が設定されている場合にそれらがどのように組み合わされるかについては、設定のエントリを参照してください。[フルスクリーン開始に失敗した](#fullscreen-renderer-didnt-finish-starting)後、Claude Code は変数を引き続き尊重しますが、設定は尊重しません。シェルで変数を設定している場合でも、`/tui default` を実行してクラシックレンダラーに切り替えることができます。
 
 ### デフォルトでフルスクリーン
 

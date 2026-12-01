@@ -143,7 +143,7 @@ set -as terminal-features 'xterm*:extkeys'
 
 Shift+Enter を使うには、最後の 2 行を残したまま、tmux からデタッチして再度アタッチし、Claude Code を再起動してください。表示中のペインから Ghostty、Kitty、または iTerm2 に通知を送るには、`allow-passthrough` 行を残したまま、Claude Code を再起動してください。このサンプルでは、表示していないウィンドウ内のペインからは通知が送られません。v2.1.326 より前のバージョン、または `allow-passthrough` がない 3.3 より古い tmux 内では、[`preferredNotifChannel`](https://code.claude.com/docs/ja/settings-reference#preferrednotifchannel) を `"iterm2"`、`"kitty"`、または `"ghostty"` に設定してください。
 
-[mod の `Image`](https://code.claude.com/docs/ja/plugins/mods/reference#elements) には、`allow-passthrough` 行と `focus-events` 行に加えて、その他の [tmux 内で描画するための要件](https://code.claude.com/docs/ja/plugins/mods/gallery.md#draw-an-image-inside-tmux)が必要です。これらの行を追加した後は、tmux からデタッチして再度アタッチし、Claude Code を再起動してください。
+[mod の `Image`](https://code.claude.com/docs/ja/plugins/mods/gallery#image-and-client) には、`allow-passthrough` 行と `focus-events` 行に加えて、その他の [tmux 内で描画するための要件](https://code.claude.com/docs/ja/plugins/mods/gallery.md#draw-an-image-inside-tmux)が必要です。これらの行を追加した後も、tmux からデタッチして再度アタッチし、Claude Code を再起動してください。
 
 ## Windows で Backspace がワード全体を削除する問題を修正する
 

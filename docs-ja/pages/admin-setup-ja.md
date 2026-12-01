@@ -126,6 +126,7 @@ WSL 2 ユーティリティ VM 内のプロセスは、Windows 側のエンド�
 * **クラウド環境ページ**：Owner は、メンバーのクラウドセッションの[ネットワークアクセスレベル](https://code.claude.com/docs/ja/cloud-environments.md#network-access)、環境変数、セットアップスクリプトを設定する[組織共有環境](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)を作成します。
 * **デフォルト環境**：Owner は、組織のデフォルト環境を [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) で別途選択します。
 * **Git プロバイダーページ**：組織にリンクされた GitHub アカウントについては、[接続された GitHub アカウント](#connected-github-accounts)を参照してください。
+* **Projects ページ**：Owner は組織の [Projects をオンまたはオフにします](https://code.claude.com/docs/ja/claude-projects.md#turn-projects-on-for-your-organization)。
 
 権限ルールとサンドボックス化は異なるレイヤーを対象とします。WebFetch を拒否すると Claude のフェッチツールはブロックされますが、Bash が許可されている場合、`curl` や `wget` は引き続き任意の URL にアクセスできます。サンドボックス化は、OS レベルで強制されるネットワークドメインの許可リストによってこのギャップを埋めます。
 

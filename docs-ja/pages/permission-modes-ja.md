@@ -328,7 +328,7 @@ claude --permission-mode plan
 
 auto モードを使用すると、Claude は日常的な権限プロンプトなしで実行できます。別の分類器モデルが実行前にアクションをレビューし、[リスクがあると判断した](#what-the-classifier-blocks-by-default)ものをブロックします。分類器は、リクエストの範囲を超えるアクション、認識されていないインフラストラクチャを対象とするアクション、または Claude が読んだ悪意のあるコンテンツに従うアクションを探します。
 
-Claude Code v2.1.283 以降では、auto モードはすべてのプランとプロバイダーにおいて、インタラクティブなターミナルセッションと VS Code セッションの[組み込みの開始権限モード](#which-mode-a-session-starts-in)です。それより前のバージョンでは、Pro、Max、Ultra、Team プランでのみ組み込みの開始権限モードです。
+Claude Code v2.1.283 以降では、auto モードはすべてのプランとプロバイダーにおいて、インタラクティブなターミナルセッションと VS Code セッションの[組み込みの開始権限モード](#which-mode-a-session-starts-in)です。
 
 デフォルトでは、分類器は `rm -rf /` や `rm -rf ~` など、認識された `rm` および `rmdir` によるクリティカルパスの削除をレビューしません。各権限モードでこれらがどのように扱われるかについては、[クリティカルパス](#critical-paths)を参照してください。
 
@@ -573,6 +573,15 @@ auto モードがセッションのアクションを承認できない場合、
 
 ブロックが繰り返される場合、通常は分類器がインフラストラクチャに関するコンテキストを欠いていることを意味します。`/feedback` を使用して誤検知を報告するか、管理者に[信頼できるインフラストラクチャを設定](https://code.claude.com/docs/ja/auto-mode-config.md)してもらってください。
 
+#### 3 回連続のブロック後のカウントダウン
+
+3 回連続でブロックされた後に `Claude Code will automatically block this request` と表示された場合、2 分以内に回答する必要があります。
+
+* **プロンプトを待機させたままにするには**: 上矢印キーまたは下矢印キーを押します
+* **時間切れになった場合**: Claude Code はアクションをブロックし、Claude は作業を続けます。Claude に再試行させるには、`/permissions` の **Recently blocked** タブで[アクションを承認](https://code.claude.com/docs/ja/auto-mode-config.md#review-denials)します。[Code Mode](https://code.claude.com/docs/ja/code-mode.md) 以外では、その一連のブロックにおける次のプロンプトは、回答するまで待機します
+
+カウントダウンがあるターミナルセッションでは、その間に Claude がファイルを読み取ったり、許可ルールでカバーされるコマンドを実行したりした場合でも、ブロックは連続としてカウントされます。
+
 ### auto モードがアクションを評価する方法
 
 以下のセクションでは、Claude Code がアクションを評価する順序、分類器がサブエージェントの作業をレビューする方法、および分類器の呼び出しによって追加されるコストとレイテンシーについて説明します。
@@ -643,9 +652,7 @@ auto モードがセッションのアクションを承認できない場合、
 >
 > Claude Code の分類器リクエストは、`/model` での選択とは異なるモデルで実行される場合があります。[どのモデルで実行されるか](#default-classifier-model)を参照してください。
 >
-> Enterprise プランでは、分類器の呼び出しはトークン使用量にカウントされます。Claude API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry を使用するアカウントでもカウントされます。各チェックではトランスクリプトの一部と保留中のアクションが送信され、実行前に往復の通信が 1 回加わります。
->
-> サーバーがセッションのモデルリクエストの一部としてアクションをレビューする場合は、カウントされる個別の分類器呼び出しはありません。[サーバー側の分類器レビュー](#server-side-classifier-review)を参照してください。
+> [Claude Code 独自の分類器リクエスト](#server-side-classifier-review)は、Enterprise プランではトークン使用量にカウントされます。Claude API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry を使用するアカウントでもカウントされます。各リクエストではトランスクリプトの一部と保留中のアクションが送信され、実行前に往復の通信が 1 回加わります。
 >
 > サンドボックス化されたネットワークアクセスによって、接続ごとの分類器リクエストが追加されることはありません。分類器は[コマンドが明示するホスト](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)をコマンドと一緒に 1 回のレビューで判断し、Claude Code は分類器を再度呼び出すことなく、各接続を承認済みのリストと照合します。
 

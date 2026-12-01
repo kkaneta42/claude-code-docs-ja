@@ -8,21 +8,29 @@
 
 > [!NOTE]
 >
-> Projects は Pro、Max、Ultra プランでパブリックベータ版として提供されており、段階的にロールアウト中です。ロールアウトは、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) を使用したことがあり、claude.ai チャットまたは Cowork に既存のプロジェクトがないアカウントから開始されました。Team または Enterprise プランではまだ利用できません。
+> Projects は Pro、Max、Ultra、Team、Enterprise プランでパブリックベータとして提供されています。[claude.ai/code](https://claude.ai/code) のサイドバー、または[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)の Code タブで **Projects** 項目を探してください。そこに表示されない場合は、**More** メニューを開いてください。
 >
-> [claude.ai/code](https://claude.ai/code) のサイドバーまたは [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md) の Code タブに **Projects** が表示されない場合は、そこにある **More** の下を確認してください。そこにもない場合は、ロールアウトがまだアカウントに到達していません。[ウェイトリストに参加](https://claude.com/form/projects) できます。また、その間に利用できるものについては [エージェントを並列実行する](https://code.claude.com/docs/ja/agents.md) を参照してください。
+> * **Pro、Max、Ultra**: Projects は段階的に展開されています。**Projects** 項目が表示されない場合は、[ウェイトリストに登録してください](https://claude.com/form/projects)。
+> * **Team および Enterprise**: **Projects** 項目が表示されない場合は、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) に [Projects をオンにする](#turn-projects-on-for-your-organization)よう依頼してください。「Project coordinator is off for your organization」または「Projects aren't available to you right now」と表示される場合も同様です。カスタムロールを使用している場合は、[ロールに必要な権限](#give-custom-roles-access-to-projects)を確認するよう Owner に依頼してください。
+> * **Enterprise の Standard シートおよび Chat シート**: [claude.ai](https://claude.ai) のサイドバーで **Projects** を選択してください。このシートには Claude Code が含まれていないため、Code タブは利用できません。
+>
+> Projects を使わずに作業を並列で実行するには、[エージェントを並列で実行する](https://code.claude.com/docs/ja/agents.md)を参照してください。
 
 プロジェクトは、Claude が関連する作業のストリームを調整する 1 つの進行中の会話です。実行する必要があることを Claude に伝えると、各タスクのスレッドを開始します。
 
-各スレッドは通常、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) です。Claude Code がマシンではなくクラウドで実行されます。タスクがコンピュータにしかないものが必要な場合は、Claude に [リモートコントロール](https://code.claude.com/docs/ja/remote-control.md) を通じて [そのスレッドをコンピュータで実行](#run-a-thread-on-your-own-computer) するよう依頼できます。スレッドは並列実行され、スマートフォンからスレッドをチェックして操舵することができます。クラウドスレッドはラップトップを閉じた後も実行を続けます。コンピュータ上のスレッドは、そのコンピュータが起動している間のみ実行されます。
+スレッドは並列で実行され、スマートフォンから状況を確認したり方向を指示したりできます。各スレッドは、Claude に[自分のコンピューターで実行](#run-a-thread-on-your-own-computer)させない限り、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)として実行されます。クラウドスレッドは、ノートパソコンを閉じた後も実行を続けます。
 
-プロジェクトなしで複数のセッションを実行する場合、調整は自分で行う必要があります。各セッションが何に取り組むかを決定し、各セッションの開始時に同じバックグラウンド情報を繰り返し、どのセッションが完了したか、または回答が必要かを確認します。プロジェクトを使用すると、代わりに以下のことができます。
+## プロジェクトでできること
 
-* **作業を 1 つの場所に送信する**: バグレポート、スタックトレース、またはタスクのリストが発生するたびに会話に貼り付けます。Claude は各作業のスレッドを開始するか、その領域で既に作業しているスレッドに渡し、その場で簡単な質問に答えます。
+プロジェクトで実行したい作業がすでに決まっている場合は、[プロジェクトを作成する](#create-a-project)に直接進んでください。
+
+プロジェクトを使うと、作業が発生するたびに Claude に送り、後で結果を確認できます。
+
+* **作業を 1 か所に送る**：バグレポート、スタックトレース、タスクのリストなどが発生したら、いつでもプロジェクトの会話に貼り付けます。Claude は作業ごとにスレッドを開始するか、その領域ですでに作業しているスレッドに引き渡し、簡単な質問にはその場で回答します。
 * **コンテキストを 1 回設定する**: すべての新しいスレッドはプロジェクトの指示で開始されるため、対象ブランチなどの 1 回述べたルールがすべてのスレッドに到達します。
-* **立ち去って完了した作業に戻る**: Overview ペインに、完了したスレッド、レビューの準備ができたプルリクエスト、回答を待っているスレッドが表示されます。
+* **その場を離れ、戻ってきたら作業が完了している**：[Overview ペイン](#see-what-needs-you-in-overview)には、完了したスレッド、レビューの準備ができたプルリクエスト、ユーザーの回答を待っているスレッドが表示されます。
 
-プロジェクトで実行する作業が既にわかっている場合は、[プロジェクトを作成する](#create-a-project) に直接進んでください。
+claude.ai のチャットや Cowork ですでに使用しているプロジェクトは[クラシックプロジェクト](#classic-projects)です。これは以前の種類のプロジェクトで、会話や参照ファイルをまとめることはできますが、スレッドはありません。
 
 ## プロジェクトを使用する場合
 
@@ -50,7 +58,7 @@
 
 プロジェクトは Claude との 1 つの調整会話と、それが作業を行うために開始するスレッドです。これらはその部分です。
 
-* **プロジェクト会話**: Claude がコーディネーターとして機能する 1 つの長時間実行セッション。送信したものを取得し、何がスレッドになるかを決定し、開始したすべてのスレッドを追跡します。スレッドが報告する内容を確認し、実行するすべてのステップは確認しません。
+* **プロジェクトの会話**: Claude が Project コーディネーターとして機能する、1 つの長時間実行セッションです。この役割において、Claude は送信された内容を受け取り、何をスレッドにするかを決定し、開始したすべてのスレッドを追跡します。Claude が確認するのはスレッドから報告される内容であり、スレッドが実行するすべてのステップではありません。
 * **スレッド**: ワーカー。各スレッドは独自のコンテキストウィンドウを持つ個別のセッションで、1 つの作業を実行し、完了時に会話に報告します。クラウドスレッドは独自のブランチで作業し、作業が必要な場合はプルリクエストを開きます。
 * **すべてのクラウドスレッドが開始時に持つもの**:
   * プロジェクトのリポジトリとファイル、およびその [指示とメモリ](#give-a-project-standing-context)
@@ -70,16 +78,18 @@
 プロジェクトは [claude.ai/code](https://claude.ai/code)、デスクトップアプリの Code タブ、または [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) と [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) 向けの Claude モバイルアプリで作成および使用します。ブラウザとデスクトップアプリでは、プロジェクトを開始する 2 つの方法があります。
 
 * **ゼロから開始**：Claude に実行させたい作業の流れが決まっている場合は、**New project** ダイアログを開いて名前を付けます。[ゼロからプロジェクトを開始する](#start-a-new-project-from-scratch)でダイアログの手順を説明しています。
-* **既に作業を行っているクラウドセッションから開始**：そのセッションのサイドバーメニューで **Continue in project** を選択し、次に **Continue as new project** を選択します。Claude がセッションで行っていた内容からプロジェクトのセットアップを提案します。[既存のクラウドセッションから開始する](#start-from-an-existing-cloud-session)を参照してください。
+* **すでに作業を行っているクラウドセッションから作成する**：Pro、Max、または Ultra プランの場合は、そのセッションのサイドバーメニューを開いて **Continue in project** を選択し、次に **Continue as new project** を選択します。Claude は、セッションで行われていた内容をもとにプロジェクトの設定を提案します。[既存のクラウドセッションから開始する](#start-from-an-existing-cloud-session)を参照してください。
 
 どちらの方法でも、まず [前提条件を確認](#check-the-prerequisites)してください。
 
-### 前提条件を確認する
+### 前提条件
 
 プロジェクトを作成する前に、プランと GitHub のセットアップ、および作業が到達する必要があるものを確認してください。
 
-* **プラン**：Pro、Max、または Ultra プランを利用しており、サイドバーに **Projects** が直接または **More** の下に表示されている。**Projects** を選択し、**New project** が表示されることを確認してください。
-* **GitHub（プロジェクトがコードで作業する場合）**：コードが GitHub Enterprise Server、GitLab、または Bitbucket ではなく github.com にあり、接続された GitHub アカウントがそれへのプッシュアクセス権を持っており、Claude GitHub App がインストールされている。[`/web-setup`](https://code.claude.com/docs/ja/web-quickstart#connect-from-your-terminal)で GitHub を接続した場合、そのトークンは他のクラウドセッションがリポジトリに到達することを許可しますが、Claude GitHub App が必要なプロジェクトのクラウドスレッドには十分ではありません。[GitHub アクセスをセットアップする](#set-up-github-access)に手順があります。
+* **プラン**：Pro、Max、Ultra、または Team プランを利用しているか、**Lite** 以外の Enterprise シートを持っている必要があります。そのうえで、**New project** ボタンが表示されることを確認します。
+  * **Pro、Max、Ultra**：claude.ai/code またはデスクトップアプリの Code タブで、サイドバーの **Projects** を選択し、ボタンを探します。サイドバーにも、サイドバーの **More** メニューにも **Projects** 項目が表示されない場合は、[ウェイトリストに登録](https://claude.com/form/projects)してください。
+  * **Team と Enterprise**：まず Owner が[組織で Projects をオンにする](#turn-projects-on-for-your-organization)必要があります。claude.ai のチャットまたは Cowork の **Projects** ページに **New project** ボタンがあっても、Projects がオンになっている証拠にはなりません。このボタンは[クラシックプロジェクト](#classic-projects)も作成するためです。確認するには、ブラウザで [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) を開いてください。このページは Enterprise の **Standard** シートと **Chat** シートでも開きます。そこに **New project** ボタンが表示されない場合は、Owner に問い合わせてください。
+* **GitHub（プロジェクトでコードを扱う場合）**：コードが GitHub Enterprise Server、GitLab、Bitbucket ではなく github.com 上にある必要があります。接続した GitHub アカウントがリポジトリへのプッシュ権限を持ち、そのリポジトリに Claude GitHub App がインストールされている必要があります。手順については、[GitHub アクセスを設定する](#set-up-github-access)を参照してください。
 * **ネットワークアクセス、シークレット、ツール**：クラウドスレッドの場合、これらはプロジェクトの [クラウド環境](#choose-an-environment-for-threads)から取得されます。デフォルト環境は既に [一般的なパッケージレジストリ](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)に到達しているため、作業が他のドメイン、シークレット、またはプリインストールされていないツールを必要とする場合のみ確認してください。作業が MCP サーバーを必要とする場合は、[claude.ai connectors](https://claude.ai/customize/connectors)で接続済みとして表示されていることを確認してください。
 
 ### ゼロからプロジェクトを開始する
@@ -88,15 +98,16 @@
 
 **1. Projects を開く**
 
-[claude.ai/code](https://claude.ai/code) またはデスクトップアプリの Code タブで、左側のサイドバー、またはその **More** の下から **Projects** を選択します。ブラウザでは [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) に直接移動することもできます。次に **New project** を選択します。
+[claude.ai/code](https://claude.ai/code) またはデスクトップアプリの Code タブで、左サイドバーの **Projects** を選択します。そこに表示されない場合は、**More** メニューを開いて **Projects** を選択します。ブラウザでは、[claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) に直接アクセスすることもできます。次に **New project** を選択します。
 
 **2. New project ダイアログに入力する**
 
-プロジェクトを 1 つの作業の流れにスコープします。これは、1 つの API をレイテンシ目標の下に保つために必要なすべてのことなど、継続的に追加していくものです。[プロジェクトを使用する場合](#when-to-use-a-project)にさらに多くの例があります。次に、ダイアログのフィールドに入力します。
+プロジェクトの範囲は、継続的に追加していく 1 つの作業の流れに絞ります。たとえば、1 つの API をレイテンシ目標内に保つために必要なすべての作業などです。その他の例については、[プロジェクトを使用する場面](#when-to-use-a-project)を参照してください。続いて、ダイアログの各フィールドに入力します。
 
-* **Name**：**Projects** リストでプロジェクトがどのように表示されるか。
-* **What do you want to work on?**（オプション）：プロジェクトのゴールになる 1 行の説明。「p95 API レイテンシを 200 ms 以下に保つ」など。会話内の Claude はそれに向かって作業します。ゴールがない場合、Claude は送信したタスクから作業し、後で **Project settings > General** でゴールを追加できます。
-* **Context**（オプション）：このプロジェクトが作業する GitHub リポジトリ、およびスレッドが読むべきファイル、フォルダ、または Google Drive フォルダ。各項目に対して **+** をクリックします。作業が触れる可能性のあるすべてのリポジトリではなく、ほとんどのタスクが必要とするリポジトリを追加します。[追加するリポジトリを決定する](#decide-which-repositories-to-add)で選択について説明しており、後で **Project settings > Environment** でさらに追加できます。
+* **Name**：**Projects** リストでのプロジェクトの表示名です。
+* **What do you want to work on?**（任意）：プロジェクトの目標となる 1 行です。たとえば「Hold p95 API latency under 200 ms」などです。会話内の Claude はこの目標に向けて作業します。目標がない場合、Claude は送信されたタスクに基づいて作業します。目標は後から **Project settings > General** で追加できます。
+* **Context**（任意）：このプロジェクトで扱う GitHub リポジトリと、スレッドが読み取るべきファイル、フォルダ、または Google Drive フォルダです。それぞれ **+** をクリックして追加します。作業で触れる可能性のあるすべてのリポジトリではなく、ほとんどのタスクで必要なリポジトリを追加してください。選び方については[追加するリポジトリを決める](#decide-which-repositories-to-add)を参照してください。リポジトリは後から **Project settings > Environment** で追加できます。
+* **Project coordinator**：このトグルが表示される場合は、オンのままにしてください。オフにすると、[クラシックプロジェクト](#classic-projects)が作成されます。
 
 スレッドがどのように機能すべきかについての常設ルールは [プロジェクト指示](#give-a-project-standing-context)に記載されており、プロジェクトが存在した後に設定します。
 
@@ -106,26 +117,33 @@
 
 最初のプロジェクトでは、最初にメッセージを送信しない限り、プロジェクトが作成されるとすぐに Claude が独自のターンを実行します。そのターンはプランを使用します。その中で Claude は以下を実行する可能性があります。
 
-* プロジェクトが読み取り可能なリポジトリを持っている場合、何も変更せずにリポジトリを探索し、次のステップを提案する 1 つのスレッドを開始します。
-* 最近のクラウドセッションから取得した **Setup recommendations** を投稿します。追加するリポジトリ、作成するスケジュールタスク、開始できるスレッド。推奨されるすべてのリポジトリとスケジュールタスクはデフォルトでオンになっています。不要なものはオフに切り替えてから **Update setup** をクリックして残りを追加するか、推奨事項を無視して自分で作業を説明します。
+* プロジェクトに読み取り可能なリポジトリがある場合、リポジトリを調査して次のステップを提案するスレッドを 1 つ開始する。
+* **Setup recommendations** を投稿する：追加するリポジトリ、作成するスケジュールタスク、開始できるスレッドの提案です。推奨される各リポジトリとスケジュールタスクは、デフォルトでオンになっています。不要なものをオフにしてから **Update setup** をクリックして残りを追加するか、推奨事項を無視して自分で作業を記述してください。
 
 プロジェクトがサイドバーに表示され、その会話が開いています。[最初のバッチ](#your-first-batch)では、作業を送信する前に何をセットアップするかについて説明しています。
 
 ### 既存のセッションから開始する
+
+Team プランと Enterprise プランでは、セッションのサイドバーメニューに **Continue in project** オプションは表示されません。代わりに、[セッションの作業を自分でプロジェクトに取り込んで](#bring-work-into-a-project-yourself)ください。
 
 自分で開始したクラウドセッションがプロジェクトに属する作業を行っている場合は、そのセッションのサイドバーメニューを開いて **Continue in project** を選択し、サブメニューから選択します。
 
 * **Continue as new project** を選択すると、セッションから新しいプロジェクトを作成します。プロジェクトが開き、Claude がセッションを読み取って、確認用の **Setup recommendations** をプロジェクトの会話に投稿します。元のセッションはセッションリストに残ります。ターンの途中だった場合は実行を続けるため、両方が同時に作業するのを望まない場合は自分で停止してください。
 * 既存のプロジェクトのいずれかを選択すると、セッションの作業をそのプロジェクトに持ち込みます。そのプロジェクトが開き、ユーザーに代わって送信されたメッセージが、セッションを読み取って中断したところから再開するよう Claude に求めます。元のセッションはセッションリストに変更されずに残ります。
 
-クラウドセッションのメッセージボックスの上に **Set up project** バナーが表示されることもあります。**Continue as new project** の代わりにこれを使用した場合も結果は同じですが、プロジェクトが開くとセッションの実行中のターンが停止します。
-
-自分のマシン上のセッションも、[Remote Control](https://code.claude.com/docs/ja/remote-control.md#start-a-remote-control-session) で接続すると、claude.ai/code で同じサイドバーメニューが使えるようになります。ただし、アカウントで [**Require trusted devices**](https://code.claude.com/docs/ja/remote-control.md#trusted-devices) がオンになっている間に接続したセッションのトランスクリプトは、プロジェクトから Claude が読み取ることはできません。この設定がオフの場合は、次の手順に従います。
+自分のマシン上のセッションも、[Remote Control](https://code.claude.com/docs/ja/remote-control.md#start-a-remote-control-session) で接続すると、claude.ai/code で同じサイドバーメニューが使えるようになります。アカウントで [**Require trusted devices**](https://code.claude.com/docs/ja/remote-control.md#trusted-devices) 設定がオンの間に接続したセッションについては、Claude はプロジェクトからそのトランスクリプトを読み取れません。この設定がオフの場合は、次の手順を実行します。
 
 1. セッションがまだ接続されていない場合は、そのセッションで `/remote-control` を実行します。この設定がオンの間に接続した場合は、まず切断してから再接続してください。
 2. ブラウザで [claude.ai/code](https://claude.ai/code) のサイドバーにあるセッションの行を見つけ、そのメニューを開いて、同じサブメニューから選択します。
 
-**Require trusted devices** がオンの場合、または Remote Control を使用していない場合は、プロジェクトの会話で自分で作業を説明してください。または、セッションのブランチをプッシュし、そのリポジトリをプロジェクトに追加して、Claude にブランチ名を伝えます。
+#### セッションの作業を自分でプロジェクトに取り込む
+
+セッションのサイドバーメニューに **Continue in project** オプションが表示されない場合は、[プロジェクトをゼロから開始する](#start-a-new-project-from-scratch)か、既存のプロジェクトを開きます。そのうえで、プロジェクトの会話でセッションの作業内容を説明するか、セッションのブランチをプッシュしてそのリポジトリをプロジェクトに追加し、Claude にブランチ名を伝えます。
+
+自分のマシン上のセッションについても、次のいずれかに該当する場合は同じ操作を行ってください。
+
+* アカウントで [**Require trusted devices**](https://code.claude.com/docs/ja/remote-control.md#trusted-devices) 設定がオンになっている。
+* Remote Control を使用していない。
 
 ### GitHub アクセスをセットアップする
 
@@ -155,7 +173,7 @@ GitHub 組織が SAML SSO を強制する場合、GitHub を再接続し、そ�
 
 1. [プロジェクト指示を書く](#write-project-instructions)：すべてのスレッドが開始する簡潔な指示。対象とするブランチ、スレッドが作業をチェックする方法、あなたの承認が必要なものなどが含まれます。
 2. 実際の作業の小さな部分を 1 つ送信するか、Claude が提案したスレッドの 1 つを開始し、スレッドが完了したときにスレッドを開いて、どのように報告し、ブランチで何を実行したかを確認します。間違った仮定をしたか、必要なものに到達できなかった場合は、[スレッドが尋ねる代わりに推測または停止した](#threads-guessed-or-stalled-instead-of-asking)で修正する場所をカバーしています。
-3. **プロジェクト設定 > 一般**の**スレッド**を確認します。これは新しいスレッドのモデルと努力を設定します。新しいプロジェクトはすべてのスレッドを Opus で中程度の努力で実行します。[モデルを選択して Claude にコンテキストを管理させる](#choose-models-and-let-claude-manage-context)は代替案をカバーしています。
+3. **Project settings > General** の **Threads** 設定で、新しいスレッドのモデルと effort を確認します。1 つのタスクやスレッドで別のモデルを使うには、[モデルを選択し、コンテキストは Claude に管理させる](#choose-models-and-let-claude-manage-context)を参照してください。
 4. Claude に[スレッドを開始する前に提案し、一度に数個実行する](#tune-how-claude-runs-a-project)ことを求め、数個のスレッドが希望する方法で戻ってきたら、それらの制限を削除します。
 
 ### 作業を送信して結果を読む
@@ -195,7 +213,7 @@ Claude がメッセージを希望と異なる方法でルーティングした�
 | **レビュー準備完了** | プルリクエストが開いており、レビューを待っているスレッド |
 | **あなたを待機中** | あなたの返信または承認が必要、または失敗したスレッド |
 | **作業中** | まだ実行中のスレッド |
-| **ランディング** | プルリクエストが承認されたか、マージキューに入っているスレッド |
+| **Landing** | プルリクエストがマージのキューに入っているスレッド、または承認済みで自動マージがオンのスレッド |
 | **アイドル** | 完了し、何も待っていないスレッド |
 | **解決済み** | 完了としてマークされたスレッド。スレッドのメニューからあなたが、プルリクエストのマージなど最後のステップを実行した後に Claude が、または活動がない 1 週間後に自動的に。同じメニューから 1 つを再度開くことができます |
 
@@ -215,12 +233,12 @@ Claude がメッセージを希望と異なる方法でルーティングした�
 
 ### モデルを選択して Claude にコンテキストを管理させる
 
-**プロジェクト設定 > 一般**でモデルとスレッドの努力を設定します。新しいプロジェクトはすべての場所で Opus を実行し、スレッドには中程度の[努力](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)、会話には低い努力を使用します。
+新しいスレッドのモデルと [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)、およびプロジェクトの会話のモデルは、**Project settings > General** で設定します。
 
-* **スレッド**は新しいスレッドのモデルと努力を設定します。1 つのタスクに別のモデルを使用するには、タスクで要求します。既に実行中のスレッドの場合は、そのスレッドのモデルピッカーを使用します。
-* **コーディネーター**は、プロジェクト会話での Claude のモデルを設定します。
+* **Threads**: 新しいスレッドのモデルと effort。1 つのタスクで別のモデルを使うには、タスク内でそう依頼します。すでに実行中のスレッドでは、そのスレッドのモデルピッカーを使います。
+* **Coordinator**: プロジェクトの会話における Claude のモデル。
 
-プロジェクトではコンテキストウィンドウを管理しません。スレッドは自動的にコンパクトになり、会話は最近のメッセージ、最近のスレッド、およびプロジェクトメモリから機能し、完全な履歴ではなく、プロジェクトが実行される限り続きます。[プロジェクトメモリ](#give-a-project-standing-context)に決して削除されてはいけないものを入れてください。1 つのスレッドがそのコンテキストを超える場合、[Claude はこのターンでコンテキストを使い果たしました](#context-limit)が表示されます。
+プロジェクトでは、コンテキストウィンドウを管理する必要はありません。スレッドは自動的に圧縮され、会話は履歴全体ではなく、最近のメッセージ、最近のスレッド、プロジェクトのメモリをもとに動作します。Claude に覚えておいてほしいことは[プロジェクトのメモリ](#give-a-project-standing-context)に記録してください。1 つのスレッドがコンテキストを超えると、[Claude ran out of context on this turn](#context-limit) と表示されます。
 
 ### Claude がプロジェクトを実行する方法を調整する
 
@@ -239,34 +257,36 @@ Claude はこのような設定を[プロジェクトメモリ](#give-a-project-
 
 ### 承認を待機しているスレッドのブロックを解除する
 
-スレッドはスレッドのモデルがサポートしている場合、[自動モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で実行されるため、ほとんどのツール呼び出しはあなたに尋ねずに実行されます。スレッドがあなたの承認を必要とする場合、プロンプトはそのスレッド内にあり、スレッドはあなたがそこで答えるまで待機します。プロジェクト会話で Claude に先に進むように伝えることはそれに到達しません。
+スレッドがユーザーの承認を必要とする場合、プロンプトはそのスレッド内にあり、スレッドはそこでユーザーが応答するまで待機します。プロジェクトの会話で Claude に続行するよう伝えても、スレッドは待機したままです。
 
-各承認はそのプロンプト、またはより広いオプションを選択した場合はそのスレッドの残りをカバーします。クラウドスレッドはリポジトリの `.claude/settings.json` から[権限ルール](https://code.claude.com/docs/ja/permissions.md)を読み取らないため、auto モードと各スレッド内で与える承認に依存します。
+スレッドは、auto モードが利用可能な場合は [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で実行されるため、ほとんどのツール呼び出しはユーザーに確認せずに実行されます。クラウドスレッドはリポジトリの `.claude/settings.json` から[権限ルール](https://code.claude.com/docs/ja/permissions.md)を読み込まないため、auto モードと、各スレッド内でユーザーが行う承認に頼ることになります。
 
 ### コンピューターでスレッドを実行する
 
-タスクがローカルデータベース、デバイスエミュレーター、または VPN の背後にある API など、コンピューターのみが持つものを必要とする場合、Claude にクラウドではなくコンピューターでそのタスクのスレッドを実行するよう求めます。プロジェクト会話で要求すると、スレッドはマシン上のフォルダー内の Claude Code セッションであり、[Remote Control](https://code.claude.com/docs/ja/remote-control.md)を通じて接続されます。プロジェクトの他のスレッドはクラウドで実行し続けます。クラウドスレッドと比較して、コンピューター上のスレッドは以下のようになります。
+ローカルデータベース、デバイスエミュレーター、VPN の内側にある API など、自分のコンピューターにしかないものを必要とするタスクもあります。そのようなタスクでは、クラウドではなく自分のコンピューターでスレッドを実行するよう Claude に依頼します。そのスレッドは、コンピューター上のフォルダーで動作する Claude Code セッションで、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を介して接続されます。
+
+クラウドスレッドと比べて、自分のコンピューター上のスレッドは次のように動作します。
 
 * そのマシン上のファイル、ツール、MCP サーバー、および Claude Code 設定で機能し、プロジェクトのクラウド環境ではなく、hooks と権限ルールを含む
 * プロジェクトの指示で開始しますが、メモリファイルが読み込まれていない状態で
 * そのコンピューターが起動していて Remote Control がオンになっている間のみ実行
 
+Team プランと Enterprise プランでは、まず Owner が[組織の Remote Control をオンにする](https://code.claude.com/docs/ja/remote-control.md#requirements)必要があります。
+
 **1. フォルダーを接続する**
 
-タスクが必要とするフォルダーを持つコンピューター上で、次の 2 つの方法のいずれかで Remote Control を通じて利用可能にします。どちらも、そのコンピューター上の Claude Code v2.1.280 以降が必要です。
+タスクに必要なフォルダーがあるコンピューターで、次の 2 つの方法のいずれかでそのフォルダーを Remote Control で利用できるようにします。どちらの方法でも、そのコンピューターに Claude Code v2.1.302 以降が必要です。
 
-* **Claude デスクトップアプリで**：**設定 > Code** または **設定 > Claude Code** を開き、**このコンピューターを電話と claude.ai から使用する**をオンにします。そのスイッチの下のリストにフォルダーを追加します。アプリが開いている間、スレッドはこのコンピューター上で実行できます。
-* **ターミナルで**：フォルダーで `claude remote-control` を実行し、実行したままにします。Git リポジトリでは、`--spawn worktree` を追加すると、そこで実行される各スレッドにフォルダー自体ではなく独自の [worktree](https://code.claude.com/docs/ja/worktrees.md) を与えます。
+* **Claude デスクトップアプリの場合**: **Settings > Code** または **Settings > Claude Code** を開き、**Let your phone and claude.ai start sessions here** をオンにします。そのスイッチの下にあるリストにフォルダーを追加します。アプリが開いている間、このコンピューターでスレッドを実行できます。
+* **ターミナルの場合**: フォルダーで `claude remote-control` を実行し、実行したままにします。Git リポジトリでは、`--spawn worktree` を追加すると、フォルダー自体ではなく、そこで実行される各スレッドに専用の [worktree](https://code.claude.com/docs/ja/worktrees.md) が割り当てられます。
 
-**2. タスクを要求する**
+**2. タスクを依頼する**
 
-プロジェクト会話で、**+** メニューから**ローカルで作業**（デスクトップアプリでは**ローカルフォルダーで作業**）を選択し、実行したい内容を書きます。メッセージの中でタスクを自分のコンピューターで実行するよう伝えることもできます。
-
-**ローカルで作業**がグレー表示され、信頼できるデバイスに関する注記が表示されている場合は、アカウントで[**信頼できるデバイスが必要**](https://code.claude.com/docs/ja/remote-control.md#trusted-devices)がオンになっており、このプロジェクトはコンピューター上でスレッドを実行できません。そのフォルダーで作業するには、そのコンピューターで直接 Claude Code を実行してください。
+プロジェクトの会話で、**+** メニューから **Work locally**（デスクトップアプリでは **Work in a local folder**）を選択し、実行してほしい内容を書きます。メッセージ内でタスクを自分のコンピューターで実行するよう伝えることもできます。
 
 **3. Claude に求められたらフォルダーを許可する**
 
-**プロジェクト設定 > 環境**の **Claude が確認なしで使用できるフォルダー**に含まれていないフォルダーの場合、Claude は**コンピューター上のフォルダーで作業することを Claude に許可する**カードで応答します。カードに複数のフォルダーが表示されている場合は、1 つを選択します。
+**Project settings > Environment** の **Folders Claude can use without asking** に含まれていないフォルダーの場合、Claude は **Allow Claude to work in a folder on your computer** カードで応答します。カードに複数のフォルダーが表示されている場合は、1 つを選択します。
 
 1 つのフォルダーで同時に 2 つのスレッドが作業すると、互いの変更を上書きする可能性があります。フォルダーが Git リポジトリの場合は、代わりにフォルダーのオプションで **Worktree** をオンにして、このスレッドに独自の worktree を与えることができます。次にカードの**1 回許可する**をクリックします。
 
@@ -325,8 +345,6 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 プロジェクトはリポジトリをまったく必要としません。そのクラウドスレッドは、引き続き調査、ドキュメント作成、独自のサンドボックスでのコード作成と実行を行うことができます。ファイルはプロジェクトの **コンテキスト** タブに配信されます。そのクラウドスレッドはいずれも、タスクで必要な場合、引き続き自分自身にリポジトリを追加できます。
 
-プロジェクトにリポジトリがある場合、Claude はプロジェクトが既に使用している GitHub オーナーからのみリポジトリを追加できます。プロジェクトに追加するか、スレッドが自分自身に追加するかに関わらず同じです。別のオーナーからリポジトリを持ってくるには、**プロジェクト設定 > 環境** で自分でプロジェクトに追加してください。
-
 サーバー、ウェブ、モバイル、デスクトップコードを持つ機能など、多くのリポジトリにまたがるプロジェクトの場合、ほぼすべてのタスクが触れる 1 つまたは 2 つのリポジトリを追加し、[プロジェクト指示](#write-project-instructions) で他のリポジトリに名前を付けて、Claude が残りのコードがどこにあるかを知るようにします。クラウドスレッドは小さく開始し、それらが必要なタスクに対してのみ他のリポジトリを取得します。
 
 ### ファイルとフォルダを追加する
@@ -360,7 +378,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 ### スレッドの環境を選択する
 
-すべての新しいクラウドスレッドはプロジェクトの [クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md) で開始します。環境は、スレッドが到達できるドメイン、スレッドが持つ環境変数、リクエストに追加されるネットワークシークレット、Claude が開始する前にセットアップスクリプトがインストールするものを設定します。クラウドスレッドは、**プロジェクト設定 > 環境** で選択するまで、デフォルトの Anthropic ホスト環境を使用します。
+新しいクラウドスレッドはすべて、プロジェクトの[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)で開始します。環境では、スレッドがアクセスできるドメイン、スレッドが持つ環境変数、リクエストに追加されるネットワークシークレット、Claude の起動前にセットアップスクリプトがインストールするものを設定します。**Project settings > Environment** で環境を選択するまで、クラウドスレッドはデフォルトの環境を使用します。
 
 クラウドスレッドが内部 API またはプライベートパッケージレジストリに到達する必要がある場合、またはマシンが通常保持するトークンが必要な場合は、プロジェクトではなく環境を変更してください：[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)、[ネットワークシークレットを追加](https://code.claude.com/docs/ja/cloud-environments.md#add-network-secrets)、[セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts) を参照してください。
 
@@ -370,7 +388,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 * スキル：claude.ai アカウントで有効化すると、クラウドスレッドは [そこで有効化したスキル](https://code.claude.com/docs/ja/skills.md#skills-in-cowork-and-cloud-sessions) を読み込みます。ただし、[セルフホスト環境の一部のスレッド](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#how-each-session’s-config-is-assembled) は除きます。リポジトリにコミットされたスキルについては、[スレッドがリポジトリから取得するもの](#what-threads-pick-up-from-your-repositories) を参照してください。
 * プラグイン：[claude.ai/customize/plugins](https://claude.ai/customize/plugins) で claude.ai アカウントに対して有効化すると、Claude が開始するクラウドスレッドがそれらを読み込みます。
-* MCP サーバー：クラウドスレッドは、claude.ai アカウントのコネクタから MCP ツールを取得します。これは、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で 1 回接続する MCP サーバーです。すべてのクラウドスレッドは、プロジェクト固有のセットアップなしでそれらすべてを使用できます。プロジェクト会話自体にはコネクタがないため、コネクタが必要な作業をクラウドスレッドのタスクとして送信してください。[コネクタが Claude Code に到達する方法](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code) は、クラウドセッションのルールとコネクタをオフにする設定をリストしています。
+* MCP サーバー：クラウドスレッドは、claude.ai アカウントのコネクタから MCP ツールを取得します。コネクタとは、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で一度接続する MCP サーバーです。すべてのクラウドスレッドは、プロジェクトごとの設定なしにそれらすべてを使用できます。クラウドセッションに関するルールと、コネクタをオフにする設定については、[コネクタが Claude Code に届く仕組み](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)を参照してください。
 * コマンドラインツールとパッケージ：環境の [セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts) にインストールします。
 
 実行中のクラウドスレッドが claude.ai/code でどのコネクタを持っているかを確認するには、スレッドを開き、メッセージボックスの横の **+** メニューから **コネクタ** を選択します。コネクタをそこでオフにすると、そのスレッドから削除され、アカウントのデフォルトとして保存されます。そのため、新しいスレッドと claude.ai チャットは、再度オンにするまでそれなしで開始します。クラウドスレッドは、追加または再接続したコネクタを、次にそのスレッドへメッセージを送信した後に取得します。
@@ -400,31 +418,105 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 **Pause** は **Project settings > Advanced** にあります。**Archive** と **Delete** は **General** の下部にあります。
 
-* **Pause**: すべてを一度に停止します。実行中のすべてのスレッドと会話が中断され、新しいスレッドは開始されず、スケジュールタスクは実行されず、プロジェクトは再開するまでメッセージを受け入れません。同じ場所またはプロジェクトのメッセージボックスの上のバナーで **Resume** をクリックします。一時停止されたスレッドはその後メッセージを送信すると続きます。
-* **Archive**: プロジェクトをサイドバーから非表示にし、そのスレッドをアーカイブします。実行中またはプルリクエストを監視していたスレッドを停止します。プロジェクトがアーカイブされている間、プロジェクトのスケジュールタスクは実行されません。プロジェクトを戻すには、Projects ページから開き、**Unarchive** をクリックします。そのスレッドはセッションリストから個別にアーカイブ解除するまでアーカイブされたままです。
+* **Pause**: プロジェクトの会話と実行中のすべてのクラウドスレッドを中断し、再開するまで新しいスレッド、スケジュールタスクの実行、メッセージをブロックします。同じ場所、またはプロジェクトのメッセージボックスの代わりに表示されるバナーで **Resume** をクリックします。一時停止されたスレッドは、その後メッセージを送信すると続行されます。
+* **Archive**: プロジェクトをサイドバーから非表示にし、そのクラウドスレッドをアーカイブします。これにより、実行中またはプルリクエストを監視中だったスレッドは停止します。アーカイブされている間、プロジェクト内のスケジュールタスクは実行されません。プロジェクトを元に戻すには、Projects ページからプロジェクトを開いて **Unarchive** をクリックし、プロジェクトの会話でどの作業を再開するかを Claude に伝えます。
 * **Delete**: プロジェクト、そのスレッド、メモリ、ファイルを永続的に削除し、プロジェクトのスケジュールタスクをオフにします。これは取り消せません。スレッドが GitHub にプッシュしたブランチとプルリクエストは影響を受けません。
+
+プロジェクトを一時停止またはアーカイブした後も、[自分のコンピューター上のスレッド](#run-a-thread-on-your-own-computer)は実行を続けます。そのスレッドを停止するには、ヘッダーのノートパソコンアイコンをクリックし、**Disconnect** を選択します。
+
+## 組織で Projects をオンにする
+
+Team または Enterprise の組織で Projects をオンにするには、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が 3 つの設定を次の順序でオンにする必要があります：**Cloud sessions**、**Chat and Cowork unified**、**Project coordinator**。Projects を使用できない組織もあるため、始める前に[組織とシートの要件](#organization-and-seat-requirements)を確認してください。
+
+**1. Cloud sessions をオンにする**
+
+[**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) に移動し、**Cloud sessions** 設定をオンにします。
+
+**2. Chat and Cowork unified をオンにする**
+
+[**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) に移動し、[統合された Claude エクスペリエンス](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude)の設定である **Chat and Cowork unified** をオンにします。
+
+**3. Project coordinator をオンにする**
+
+[**Organization settings > Projects**](https://claude.ai/admin-settings/projects) に移動し、**Project coordinator** 設定をオンにします。[Project coordinator](#how-a-project-is-organized) は、プロジェクト内で Claude が担うロールです。
+
+![組織設定の Projects ページ。Beta と表示された Project coordinator 設定のトグルがオンになっています。](https://mintcdn.com/claude-code/L16X4BRRR8wh6IgM/images/projects-admin-coordinator-light.png?fit=max\&auto=format\&n=L16X4BRRR8wh6IgM\&q=85\&s=76c1761add8f61e59437226fbc1fc992)
+
+Projects がオンになっていることを確認するには、[claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) に移動し、**New project** ボタンがあることを確認します。
+
+### 組織とシートの要件
+
+次のいずれかに該当する組織など、一部の組織では Projects を利用できません：
+
+* [HIPAA が有効](https://code.claude.com/docs/ja/hipaa-setup.md)
+* [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md)
+* 顧客管理の暗号鍵（CMEK）
+* 一部の[カスタムデータ保持](https://support.claude.com/en/articles/10440198-configure-custom-data-retention-controls-for-enterprise-plans)設定。組織がこれに該当する場合、**Project coordinator** 設定をオンにすると「Projects isn't available for organizations with a custom data retention period」と表示されます。
+
+Enterprise では、メンバーには **Lite** 以外の[シートタイプ](https://support.claude.com/en/articles/13393991-purchase-and-manage-seats-on-enterprise-plans)（**Standard** や **Chat** など）が必要です。メンバーのシートタイプを変更するには、[**Organization settings > Members**](https://claude.ai/admin-settings/members) に移動します。
+
+### カスタムロールに Projects へのアクセス権を付与する
+
+Enterprise の組織で[カスタムロール](https://support.claude.com/en/articles/13930452)を使用している場合、カスタムロールのメンバーが Projects を使用するには 6 つの権限が必要です。[**Organization settings > Roles**](https://claude.ai/admin-settings/roles) で、ロールのこれらの権限をオンにします：
+
+* **Chat セクション**：**Chat**、**Code execution and file creation**、**Chat and Cowork unified**、**Projects**
+* **Claude Code セクション**：**Claude Code** と **Claude Code cloud sessions**。**Standard** または **Chat** シートのメンバーにも、この 2 つの権限が必要です。
+
+カスタムロールに 6 つの権限のいずれかが欠けている場合、[**Organization settings > Projects**](https://claude.ai/admin-settings/projects) の **Project coordinator** トグルの横に **On for some roles** というキャプションが表示されます。欠けている権限を追加するには、トグルの横にある **Edit role access** を選択します。
+
+ロールで **All generally available** オプションを使用している場合は、Projects がベータ版であるため、そのロールの **Projects** 権限もオンにしてください。
+
+### メンバーはクラシックプロジェクトを保持する
+
+Projects をオンにした後も、メンバーはクラシックプロジェクト（claude.ai のチャットや Cowork ですでに持っている種類のプロジェクト）を保持します。
+
+メンバーは、自分が作成したクラシックプロジェクトを、そのプロジェクトのページからアップグレードできます。共有プロジェクトやアーカイブ済みのプロジェクトなど、アップグレードできないプロジェクトもあります。
+
+アップグレード後、メンバーは新しいプロジェクトと元のプロジェクトの 2 つを持つことになります：
+
+* **新しいプロジェクト**：元のプロジェクトの指示、ファイル、メモリのコピーを持ちます。`UPGRADE-NOTES.md` ファイルには、スキップされたものが一覧表示されます。
+* **元のプロジェクト**：アーカイブされます。メンバーはそのページの **Restore** ボタンで復元できます。新しいプロジェクトはそのまま残り、新しいプロジェクトに追加した内容は元のプロジェクトにコピーされません。
+
+### Projects をオフにする
+
+Projects をオフにするには、[**Organization settings > Projects**](https://claude.ai/admin-settings/projects) に移動し、**Project coordinator** 設定をオフにします。オフの間も、メンバーはプロジェクトを開く、読む、一時停止する、アーカイブする、削除することはできますが、メッセージを送信したりスレッドを開始したりすることはできません。メッセージボックスの代わりに、「Project coordinator is off for your organization. Ask your admin to turn it on.」などのメッセージが表示されます。
+
+**Project coordinator** 設定がオフの間、プロジェクト内の[クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md)は実行をスキップします。
+
+#### すでに実行中のスレッドを停止する
+
+**Project coordinator** 設定をオフにしても、すでに実行中のスレッドは中断されません。それらを停止するには、メンバーに次の操作を依頼してください：
+
+* **クラウドスレッド**：[プロジェクトを一時停止](#pause-archive-or-delete-a-project)し、**Project coordinator** 設定を再びオンにした後で再開します。
+* **自分のコンピューター上のスレッド**：フォルダーの接続に使用した方の[デスクトップアプリまたは `claude remote-control` を終了](#run-a-thread-on-your-own-computer)します。
+
+#### Team プランで Projects をオフのままにする
+
+**Project coordinator** トグルの下に、チームで Projects がオンになるという通知が表示されている場合は、通知の下にある **Keep disabled** を選択すると、オフのままにできます。
 
 ## 使用状況とコスト
 
 プランの制限で停止したスレッドは待機し、デフォルトでは制限がリセットされると自動的に続行されます。その後の作業は次の使用期間にカウントされます。スレッドが続行しないようにするには、[スレッドが使用制限に達した](#usage-limit-reached)を参照してください。
 
-作業がプランの制限を超えるのは、アカウントで[使用クレジット](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription)をオンにしている場合のみです。
+プランに含まれる以上の使用量が必要な場合は、[サブスクリプションに使用クレジットを追加](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription)してください。Team または Enterprise の組織を管理している場合は、[組織のコストを管理する](https://code.claude.com/docs/ja/costs.md#manage-costs-for-your-organization)と [Claude Enterprise 消費ガイド](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide)を参照してください。
 
 ### プランに対して何が消費されるか
 
-プロジェクトは単一のセッションよりも速くプランの制限を消費し、特に Pro プランでは、プロジェクトを実行する日には制限に到達するのが早くなることが予想されます。プロジェクトのプランを使用する部分は以下の通りです。
+プロジェクトでは、単一のセッションよりも早く使用制限に達します。特に Pro プランではその傾向が顕著です。
 
-* **実行中のスレッド**: それぞれが完全なセッションであり、複数が同時に実行できます。固定数はなく、Claude は作業が必要とする数だけスレッドを開始し、[要求する](#tune-how-claude-runs-a-project)制限は上限ではなく希望です。実施される制限は、プロジェクト全体で 1 日あたり 500 個の新しいスレッドです。
+実行中のスレッド、プロジェクトの会話、プルリクエストを監視しているスレッドは、それぞれプランの使用量を消費します。
+
+* **実行中のスレッド**: それぞれが完全なセッションであり、複数を同時に実行できます。
 * **会話**: Claude はスレッドが報告する内容を読み、次に何をするかを決定するために独自のトークンを使用します。
 * **プルリクエストを監視しているスレッド**: CI が失敗するか、プルリクエストにレビューコメントが到着すると、アイドル状態のスレッドが起動し、プランを再度使用します。これを停止するには、スレッドでプルリクエストの監視を停止するよう要求してください。
 
-実行中のスレッドがなく、監視されているプルリクエストがなく、新しいメッセージがないプロジェクトは、アイドル状態で待機している間はプランを使用しません。アーカイブされたプロジェクトも同様です。
+アイドル状態のプロジェクトがプランの使用量を消費するのは、スケジュールタスク、監視中のプルリクエスト、[上限による待機中](#usage-limit-reached)のスレッドなど、何かがプロジェクトを起動した場合に限られます。
 
 ### プロジェクトの使用状況を確認して削減する
 
 **プロジェクト設定**で**使用状況**を開くと、スレッド別のトークン使用状況と、プロジェクト会話に使用された量を確認できます。削減するには、以下の方法があります。
 
-* Pro、Max、Ultra では、プランの制限内であれば[キャッシュ有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)は 1 時間です。それより長くアイドル状態にあったスレッドは、フォローアップが届くと、何かを実行する前に会話全体を再度読み込みます。新しい作業の場合、Claude に新しいスレッドを開始するよう要求すると、大きな古いスレッドを復活させるよりも少ないトークンを使用できます。
+* スレッドが[キャッシュの有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)より長くアイドル状態になっている場合は、新しい作業のために新しいスレッドを開始するよう Claude に依頼します。アイドル状態のスレッドは、フォローアップを受け取ると会話全体を読み直すため、新しいスレッドのほうが使用量を抑えられる場合があります。
 * 最大のモデルを必要としない作業の場合は、[より小さいモデルを選択](#choose-models-and-let-claude-manage-context)するか、スレッドの effort レベルを下げてください。
 * プロジェクト会話で Claude に、一度に実行するスレッド数を減らすか、スレッドを開始する代わりに小さな質問に自分で答えるよう要求してください。
 
@@ -434,25 +526,28 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 * **Claude Tag**: [Claude Tag](https://claude.com/docs/claude-tag/overview) は Team および Enterprise プランでチームの Slack チャンネルに存在する Claude です。チャンネル内の誰もが作業を割り当てることができ、チャンネル内の全員がそれを見て操作でき、管理者がそのチャンネル用に設定した接続を使用します。
 
-  プロジェクトは Pro、Max、Ultra で利用できます。プロジェクトは自分だけのものです。作業を送信したり、スレッドを見たりするのは自分だけで、自分の GitHub アクセスとコネクタを使用します。[Claude Tag が Cowork および Claude Code とどのように異なるか](https://claude.com/docs/claude-tag/concepts/how-it-works#how-claude-tag-differs-from-cowork-and-claude-code)に並べて比較があります。
-* **クラウドセッション**: すべてのスレッドは[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)です。ただし、Claude にマシン上で実行するよう要求する場合を除きます。どちらの場合でも、Claude がユーザーに代わってそれを開始して追跡します。自分で開始したクラウドセッションの作業をプロジェクトに取り込むこともできます。そのセッションのサイドバーメニューで [**Continue in project**](#start-from-an-existing-cloud-session) を選択します。
+  プロジェクトには自分で作業を与え、プロジェクトは自分自身の GitHub アクセスとコネクタを使用します。比較については [How Claude Tag differs from Cowork and Claude Code](https://claude.com/docs/claude-tag/concepts/how-it-works#how-claude-tag-differs-from-cowork-and-claude-code) を参照してください。
+* **クラウドセッション**：Claude に自分のマシン上で実行させる場合を除き、すべてのスレッドは[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)です。いずれの場合も、ユーザーの代わりに Claude がスレッドを開始して追跡します。また、[自分で開始したクラウドセッションの作業をプロジェクトに取り込む](#start-from-an-existing-cloud-session)こともできます。
 * **スケジュールタスク**: プロジェクトでスケジュールされた作業を要求すると、Claude はそのプロジェクト内のスレッドとして実行され、その **Scheduled tasks** ビューに表示される[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)を作成します。プロジェクト外で作成したスケジュールタスクは独立して動作し続けます。
-* **Remote Control**: [Remote Control](https://code.claude.com/docs/ja/remote-control.md) は claude.ai をマシン上で実行している Claude Code セッションに接続します。プロジェクトで Claude にコンピュータ上でスレッドを実行するよう要求すると、プロジェクトは [Remote Control を使用してそれを実行します](#run-a-thread-on-your-own-computer)。
+* **Remote Control**：[Remote Control](https://code.claude.com/docs/ja/remote-control.md) は、claude.ai を自分のマシン上で実行されている Claude Code セッションに接続します。プロジェクトは[自分のコンピューター上でスレッドを実行するために](#run-a-thread-on-your-own-computer)これを使用します。
 * **ローカルセッションと agent view**: ターミナル、IDE、またはデスクトップアプリのローカル環境で自分で開始したセッションはプロジェクトの外に留まりますが、[その作業をプロジェクトに取り込む](#start-from-an-existing-cloud-session)ことはできます。[Agent view](https://code.claude.com/docs/ja/agent-view.md) は複数のローカルセッションを並べて追跡するための画面であり、各セッションの開始とタスクの割り当ては引き続き自分で行います。
 * **worktree**: [worktree](https://code.claude.com/docs/ja/worktrees.md) は各ローカルセッションにリポジトリの独自の作業コピーを提供します。クラウドスレッドはそれらを必要としません。各スレッドはリポジトリを独自のクラウドサンドボックスにクローンし、独自のブランチで作業します。
 * **Agent teams**: [agent team](https://code.claude.com/docs/ja/agent-teams.md) は、マシン上またはクラウドセッション内で単一のタスク用にチームメイトセッションを開始し、そのタスクで終了する 1 つのセッションです。
 * **Subagents**: [subagent](https://code.claude.com/docs/ja/sub-agents.md) は 1 つのセッション内で実行され、独自のコンテキストウィンドウで副次的なタスクを実行し、そのセッションに概要を返します。プロジェクトのスレッドは Claude が開始し、プロジェクト会話に報告する完全なセッションであり、スレッドは独自の副次的なタスク用に subagents を使用することができます。
-* **Projects in claude.ai chat and Cowork**: [以前の Projects エクスペリエンス](https://support.claude.com/en/articles/9517075-what-are-projects)。これはスレッドやコーディネーターなしで会話と参照ファイルをグループ化します。これらのプロジェクトは、再設計されたエクスペリエンスがそれらに到達するまで、今日のように動作し続けます。
 
 [Run agents in parallel](https://code.claude.com/docs/ja/agents.md) はこれらのオプションを並べて比較します。
+
+### クラシックプロジェクト
+
+クラシックプロジェクトは、claude.ai のチャットと Cowork における以前の種類のプロジェクトです。会話と参照ファイルをまとめるもので、スレッドや [Project coordinator](#how-a-project-is-organized) はありません。クラシックプロジェクトの使用またはアップグレードについては、[What are projects?](https://support.claude.com/en/articles/9517075-what-are-projects) を参照してください。Owner の場合は、[メンバーはクラシックプロジェクトを保持する](#members-keep-classic-projects)を参照してください。
 
 ## 制限事項
 
 * プロジェクトは claude.ai/code、デスクトップアプリ、Claude モバイルアプリで利用可能です。ターミナル CLI、VS Code 拡張機能、JetBrains プラグイン、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry では利用できません。
-* プロジェクトスレッドは [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) です。または [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を通じてお客様のマシン上のセッションです。どちらの場合も Anthropic がモデルプロバイダーです。[セキュリティ](https://code.claude.com/docs/ja/security.md) および [データ使用](https://code.claude.com/docs/ja/data-usage.md) はクラウドセッションがどのように分離され、何が保持されるかをカバーしています。また [接続とセキュリティ](https://code.claude.com/docs/ja/remote-control.md#connection-and-security) はお客様のマシン上のスレッドがどのように接続され、何が保存されるかをカバーしています。
-* 自分のマシン上で自分で開始したセッションをプロジェクトに追加することはできませんが、[その作業をプロジェクトに持ち込む](#start-from-an-existing-cloud-session) ことはできます。プロジェクトを自分のマシン上で使用するには、[Remote Control を通じてそこでスレッドを実行](#run-a-thread-on-your-own-computer) します。必要なものはそのセクションに記載されています。
+* プロジェクトのスレッドは、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)、または [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を通じて接続された自分のマシン上のセッションです。クラウドセッションがどのように分離され、何が保持されるかについては [セキュリティ](https://code.claude.com/docs/ja/security.md) と [データの使用](https://code.claude.com/docs/ja/data-usage.md) を、自分のマシン上のスレッドがどのように接続し、何が保存されるかについては [接続とセキュリティ](https://code.claude.com/docs/ja/remote-control.md#connection-and-security) を参照してください。
+* 自分のマシンで自ら開始したセッションをプロジェクトに追加することはできませんが、[その作業をプロジェクトに取り込む](#start-from-an-existing-cloud-session)ことはできます。
 * クラウドスレッドのサンドボックスはターン間で一時停止し、スレッドが続くときに再開されます。サンドボックスを再開できない場合、スレッドは新しいクローンから続きます。コミットされていない変更は失われる可能性があります。長いタスクでは、Claude にコミットしてプログレス作業をプッシュするよう求めてください。
-* プロジェクトは 1 人のユーザーに属します。プロジェクトを別のユーザーと共有することはできません。ベータ中、プロジェクトの組織レベルコントロールはありません。
+* プロジェクトは 1 人のユーザーに属します。プロジェクトを他のユーザーと共有することはできません。
 * スレッドは、それを開始した 1 つのプロジェクトに属します。スレッドを別のプロジェクトに移動またはコピーしたり、プロジェクトから外して単独のスレッドにしたりすることはできません。[**Continue in project**](#start-from-an-existing-cloud-session) は逆方向のみに機能し、クラウドセッションの作業をプロジェクトに取り込みます。2 つのプロジェクトを 1 つにマージすることはできません。
 
 ## トラブルシューティング
@@ -477,13 +572,12 @@ Claude は、スレッドが実行する各ステップを投稿しないため�
 
 ### リポジトリ アクセス エラー
 
-3 つのメッセージは、スレッドまたはプロジェクトがそのリポジトリの 1 つに到達できないことを意味します。プロジェクトのクラウド スレッドは、他のクラウド セッションが同じリポジトリを問題なく複製する場合でも、[GitHub の前提条件](#check-the-prerequisites)が必要です。
+次のメッセージは、スレッドまたはプロジェクトがいずれかのリポジトリにアクセスできないことを意味します。
 
-* \*\*「セッションを開始できませんでした — Claude はこのプロジェクトのリポジトリへの GitHub アクセス権がありません」\*\*は、Claude GitHub App がそのリポジトリにインストールされていない場合、一時停止されている場合、または接続した GitHub アカウントにリンクされていない場合、スレッドが開始される前に報告されます。
-* \*\*「リポジトリにアクセスできません」\*\*は、複製が失敗したときにスレッドによって報告されます。GitHub が複製を拒否した場合、リポジトリがプロジェクトが持つ名前の下で見つからなかった場合、またはスレッドが開始するよう求められたブランチが存在しない場合です。
-* **「Claude がアクセスできません」**リポジトリは、**新規プロジェクト**ダイアログまたは**プロジェクト設定**でリポジトリを保存するときに表示されます。メッセージは、インストール リンクと再接続リンクで続きます。Claude GitHub App がそのリポジトリにない場合はインストール リンクを使用し、ある場合は再接続リンクを使用します。GitHub App は GitHub にインストールされていても、Claude に接続したアカウントにリンクされていない可能性があるためです。メッセージが GitHub App が一時停止されているか、このリポジトリを含まないと言っている場合は、そのリンクをたどって GitHub でそれを修正してください。
+* **「セッションを開始できませんでした — Claude はこのプロジェクトのリポジトリへの GitHub アクセス権がありません」**は、Claude GitHub App がそのリポジトリにインストールされていない場合、一時停止されている場合、または接続した GitHub アカウントにリンクされていない場合、スレッドが開始される前に報告されます。
+* **「リポジトリにアクセスできません」**は、複製が失敗したときにスレッドによって報告されます。GitHub が複製を拒否した場合、リポジトリがプロジェクトが持つ名前の下で見つからなかった場合、またはスレッドが開始するよう求められたブランチが存在しない場合です。
 
-「セッションを開始できませんでした」または「リポジトリにアクセスできません」の GitHub アクセスを修正するには、メッセージが提供するボタン（**GitHub にインストール**や**リポジトリを選択**など）をクリックします。ボタンがない場合は、[GitHub アクセスのセットアップ](#set-up-github-access)に従ってください。修正後、プロジェクト会話で Claude に同じ作業のための新しいスレッドを開始するよう求めてください。
+GitHub アクセスを修正するには、メッセージに表示される **Install on GitHub** や **Select repositories** などのボタンをクリックします。ボタンがない場合は、[GitHub アクセスを設定する](#set-up-github-access)に従ってください。修正後、プロジェクトの会話で Claude に同じ作業のための新しいスレッドを開始するよう依頼します。
 
 ### スレッドが使用制限に達した
 
@@ -493,13 +587,13 @@ Claude は、スレッドが実行する各ステップを投稿しないため�
 
 ### 追加の使用クレジットが必要です
 
-スレッドまたはプロジェクト会話が、プランが使用クレジットでのみカバーするリクエスト（プランに含まれていないモデルまたはコンテキスト サイズへのリクエストなど）を行い、使用クレジットがアカウントに対して有効になっていません。[サブスクリプションに使用クレジットを追加](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription)は、各プランでそれらを有効にするか購入できるユーザーをカバーしています。クレジットが利用可能になったら、別のメッセージを送信して再試行してください。
+スレッドまたはプロジェクトの会話が、プランでは使用クレジットがある場合にのみ対応するリクエストを行いましたが、使用クレジットがオンになっていません。たとえば、プランに含まれていないモデルやコンテキストサイズを要求した場合です。各プランで使用クレジットをオンにしたり購入したりできるユーザーについては、[サブスクリプションに使用クレジットを追加する](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription)で説明しています。クレジットが利用可能になったら、別のメッセージを送信して再試行してください。
 
 ### フォルダとの接続が失われました
 
 コンピュータで実行されているスレッドは、Claude Code セッションがそこで応答しなくなったときにこれを表示します。通常、コンピュータがスリープ状態になったか、デスクトップ アプリまたは `claude remote-control` が終了したためです。コンピュータをウェイクアップしてください。デスクトップ アプリまたは `claude remote-control` がそこで実行されなくなった場合は、再度開始してください。
 
-* **デスクトップ アプリ**: アプリを再度開き、**設定 > Code**または**設定 > Claude Code**の下で**携帯電話と claude.ai からここでセッションを開始できるようにする**がまだオンになっていることを確認します
+* **デスクトップ アプリ**: アプリを再度開き、**Settings > Code** または **Settings > Claude Code** の下で **Let your phone and claude.ai start sessions here** がまだオンになっていることを確認します
 * **ターミナル**: 同じフォルダで `claude remote-control` を再度実行します
 
 ### その他のメッセージ
@@ -514,8 +608,7 @@ Claude は、スレッドが実行する各ステップを投稿しないため�
 | 「プロジェクトの環境が削除されました」 | **プロジェクト設定 > 環境**で別の環境を選択します。変更は新しいスレッドに適用されます |
 | 「セットアップ スクリプトが失敗しました」 | [セットアップ スクリプトが失敗しました](https://code.claude.com/docs/ja/web-quickstart.md#setup-script-failed)は一般的な原因をリストアップしています。環境でスクリプトを修正してから、プロジェクト会話で Claude に新しいスレッドでタスクを実行するよう求めてください。これによりスクリプトが再度実行されます |
 | 「Claude ran out of context on this turn」 | スレッドがコンテキスト ウィンドウを満たしました。メッセージがスレッドが新しいセッションで続行されると言っている場合、それは自動的に続行されます。そうでない場合は、プロジェクト会話で Claude に残りの作業のための新しいスレッドを開始するよう求めてください |
-| 「Couldn't start in」の後にフォルダ名が続く | スレッドをコンピュータで実行することを許可しましたが、セッションをそこで開始できませんでした。メッセージの下の行が理由を示している場合は、それを修正してから、Claude にタスクを再度実行するよう求めてください |
-| 「Claude is out of date on your device」 | スレッドを実行するために選択したコンピュータは、v2.1.280 より古い Claude Code バージョンを持っています。そこで Claude Code を更新するか、フォルダを接続するものがデスクトップ アプリの場合はそれを更新してから、Claude にタスクを再度実行するよう求めてください |
+| 「Claude is out of date on your device」 | スレッドの実行先として選択したコンピューターには Claude Code v2.1.302 以降が必要です。そのコンピューターで Claude Code を更新するか、フォルダを接続しているのがデスクトップアプリであればデスクトップアプリを更新します。その後、Claude にタスクを再度実行するよう依頼します |
 | 「Reached the turn limit」 | スレッドは [`CLAUDE_CODE_MAX_TURNS`](https://code.claude.com/docs/ja/env-vars)が設定するエージェント ターンの上限に達しました。別のメッセージを送信して続行するか、その変数を設定されている場所で引き上げるか削除してください |
 
 ## 関連リソース

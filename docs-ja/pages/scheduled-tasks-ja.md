@@ -242,10 +242,10 @@ cancel the deploy check job
 * タスクは Claude Code が実行中でアイドル状態の場合にのみ実行されます。ターミナルを閉じるか、セッションを終了すると、タスクは実行を停止します。[セッションをバックグラウンドで実行する](https://code.claude.com/docs/ja/agent-view.md#from-inside-a-session)と、`/loop` タスクがバックグラウンドセッションに引き継がれ、ターミナルなしで実行を続けます。
 * 見落とされた実行のキャッチアップはありません。タスクのスケジュール済み時間が Claude が長時間実行されるリクエストでビジーの間に経過した場合、Claude がアイドル状態になったときに 1 回実行され、見落とされた間隔ごとに 1 回ではありません。
 * [バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#from-inside-a-session)では、クラッシュ後など、セッションのプロセスが実行されていない間に次のウェイクアップの時刻が来ると、[自分のペースで実行するループ](#let-claude-choose-the-interval)は停止します。プロセスが再び起動すると、トランスクリプトに[ウェイクアップが実行されないという通知](https://code.claude.com/docs/ja/errors.md#restarted-after-its-next-loop-wakeup-was-due)が表示されます。ループを続けるには、[セッションに返信](https://code.claude.com/docs/ja/agent-view.md#peek-and-reply)して、ループの実行を続けるよう Claude に依頼してください。
-* `claude --resume` または `claude --continue` でセッションを再開すると、Claude Code は `CronCreate` でスケジュールされたタスクを復元します。ただし、[有効期限切れ](#seven-day-expiry)になっている定期的なタスク、およびスケジュール済み時間がすでに経過している 1 回限りのタスクは除きます。また、ターンの間に `Exit and stop tasks` を選択して終了した場合も、セッションスコープのタスクは失われます。[自分のペースで実行する `/loop`](#let-claude-choose-the-interval) も復元されません。復元されなかったループを再開するには、再度 `/loop` を実行してください。
+* `claude --resume` または `claude --continue` でセッションを再開すると、Claude Code は `CronCreate` でスケジュールされたタスクを復元します。ただし、[有効期限切れ](#seven-day-expiry)になっている定期的なタスク、およびスケジュール済み時間がすでに経過している 1 回限りのタスクは除きます。また、ターンの間に `Exit and stop tasks` を選択して終了した場合も、セッションスコープのタスクは失われます。再開後、[自分のペースで実行するループ](#let-claude-choose-the-interval)や失われた他のループを再開するには、同じ `/loop` コマンドを再度実行してください。
 * 復元された定期的なタスクは、セッションが実行されていなかった間に見逃した実行分については実行されません。次の実行は再開後に最初に予定されている実行で、その実行には[ジッター](#jitter)が適用されます。
 * `claude --resume` または `claude --continue` で再開しても、Claude Code はセッション終了時に実行中だったバックグラウンドの Bash コマンドとモニターを再起動しません。引き続き必要な場合は、再度開始するよう Claude に依頼してください。
-* [フィーチャーフラグ取得がオフ](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)の場合、Claude Code はセッション間で保持するよう要求したタスクをプロジェクトの `.claude/scheduled_tasks.json` ファイルに保存します。`.claude` ディレクトリまたはそのファイルがシンボリックリンクの場合、Claude Code はタスクをスケジュールする代わりにエラーを返します。保存されたタスクは、それを作成したプロジェクトフォルダでのみ実行されます。ファイルを新しいワークツリーなど別のフォルダにコピーした場合、そこのセッションはコピーされたタスクをリストしますが実行しないため、そのフォルダで再度タスクを作成してください。
+* [フィーチャーフラグ取得がオフ](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)の場合、Claude Code はセッション間で保持するよう要求したタスクをプロジェクトの `.claude/scheduled_tasks.json` ファイルに保存します。`.claude` ディレクトリまたはそのファイルがシンボリックリンクの場合、Claude Code はエラーを返します。新しい worktree など別のフォルダで保存されたタスクを実行するには、そのフォルダで再度タスクを作成してください。
 
 無人で実行する必要がある cron 駆動オートメーションの場合は、以下を使用してください。
 

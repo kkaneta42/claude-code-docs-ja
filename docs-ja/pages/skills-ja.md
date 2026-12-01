@@ -213,7 +213,7 @@ Claude Code は、起動したディレクトリと、そこからリポジト�
 | 同じ名前がある場所 | 実行されるもの |
 | :- | :- |
 | エンタープライズ、個人、プロジェクトのうち 2 つ | 個人よりエンタープライズ、プロジェクトより個人が優先されます。`~/.claude/skills/` とプロジェクトの `.claude/skills/` の両方に `deploy` がある場合、`/deploy` は個人のものを実行します |
-| これらのいずれかの場所と、`ship`、`ship-local`、`steward` 以外の名前の[バンドルスキル](#bundled-skills) | ユーザーのスキルがバンドルされたコマンドを置き換えますが、そのエイリアスは置き換えません。プロジェクトの `code-review` スキルは `/code-review` を置き換え、バンドルされたエイリアス `/review` がユーザーのスキルを実行することはありません |
+| これらのいずれかの場所と[バンドルスキル](#bundled-skills) | ユーザーのスキル。ただし、Claude Code がその名前を予約している場合を除きます。プロジェクトの `doctor` スキルは `/doctor` を置き換え、エイリアス `/checkup` は引き続きバンドルスキルを実行します。ローカルのターミナルセッションでユーザーのスキルが読み込まれたことを確認するには、バンドルスキルが表示されない `/skills` でそのスキルを探してください |
 | これらのいずれかの場所と[組み込みコマンド](https://code.claude.com/docs/ja/commands.md) | ローカルのターミナルセッションでは、ユーザーのスキルが組み込みコマンドを置き換えますが、そのエイリアスは置き換えません。プロジェクトの `usage` スキルは `/usage` を置き換え、組み込みのエイリアス `/cost` は引き続き組み込みコマンドを実行します |
 | スキルと `.claude/commands/` 内のファイル | スキル |
 | `ship`、`ship-local`、または `steward` という名前のユーザーのスキルまたはコマンド | `/ship` が利用できる場合は、バンドルされた `/ship` または `/steward`。Claude Code は[ユーザーのものを読み込みません](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#a-custom-%2Fship-or-%2Fsteward-command-stopped-loading) |
@@ -426,7 +426,7 @@ Claude Code がフロントマターを読み取るのは、開始の `---` が�
 | `allowed-tools` | いいえ | このスキルを呼び出したターンの間、Claude が権限を求めずに使用できるツール。この付与は次のメッセージを送信するとクリアされます。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。[スキルのツールを事前承認する](#pre-approve-tools-for-a-skill)を参照してください。 |
 | `disallowed-tools` | いいえ | このスキルがアクティブな間、Claude が使用可能なツールから除外されるツール。バックグラウンドループにおける `AskUserQuestion` など、特定のツールを決して呼び出すべきではない自律型スキルに使用します。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。この制限は次のメッセージを送信するとクリアされます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) を除外することはできません。 |
 | `model` | いいえ | [`/name` でこのスキルを実行した](#where-you-write-the-skills-name)ときのターンのモデル。[`/model`](https://code.claude.com/docs/ja/model-config) の値、またはアクティブなモデルを使用する `inherit` を受け付けます。Claude がスキルを実行した場合、セッションは現在のモデルを維持します。plan モード、[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)、または[モデルの制限](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)の下でも同じことが起こる場合があります。`context: fork` の場合、この値はフォークされたサブエージェントの[呼び出しごとのモデル](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)になります。 |
-| `effort` | いいえ | 現在のターンの残りの間の [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。セッションの effort レベルを上書きしますが、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数は上書きしません。`context: fork` の場合、この値は代わりにフォークされたサブエージェントの effort レベルを設定します。省略した場合、レベルは [effort の解決順序](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)によって決まります。別のモデルでのフォークについては、[サブエージェントとチームメイトの effort レベル](https://code.claude.com/docs/ja/model-config.md#effort-level-of-subagents-and-teammates)を参照してください。オプション：`low`、`medium`、`high`、`xhigh`、`max`。使用可能なレベルはモデルによって異なります。 |
+| `effort` | いいえ | 現在のターンの残りの間の [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。セッションの effort レベルを上書きしますが、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数は上書きしません。`context: fork` の場合、この値は代わりにフォークされたサブエージェントの effort レベルを設定します。別のモデルでのフォークについては、[サブエージェントとチームメイトの effort レベル](https://code.claude.com/docs/ja/model-config.md#effort-level-of-subagents-and-teammates)を参照してください。オプション：`low`、`medium`、`high`、`xhigh`、`max`。使用可能なレベルはモデルによって異なります。 |
 | `context` | いいえ | `fork` に設定すると、フォークされたサブエージェントコンテキストで実行されます。[サブエージェントでスキルを実行する](#run-skills-in-a-subagent)を参照してください。 |
 | `agent` | いいえ | `context: fork` が設定されている場合に使用するサブエージェントの種類。 |
 | `background` | いいえ | `context: fork` の場合にのみ適用されます。`false` に設定すると、[バックグラウンドで実行する](#run-skills-in-a-subagent)代わりに、スキルを呼び出したターンでフォークされたサブエージェントの結果を待ちます。デフォルト：`true`。 |
@@ -519,10 +519,10 @@ Claude Code は、`${CLAUDE_SKILL_DIR}` と `${CLAUDE_PROJECT_DIR}` を 2 つの
 ---
 name: render-chart
 description: Render a chart from a CSV file
-allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/render.sh *)
+allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/render.sh" *)
 ---
 
-Run `${CLAUDE_SKILL_DIR}/scripts/render.sh <csv-file>` to render the chart.
+Run `"${CLAUDE_SKILL_DIR}/scripts/render.sh" <csv-file>` to render the chart.
 ```
 
 このスキルが `~/.claude/skills/render-chart/` にインストールされている場合、`${CLAUDE_SKILL_DIR}` の両方の出現箇所がそのディレクトリに展開されます。すると、`allowed-tools` ルールはスキル本文が Claude に実行するよう指示する正確なコマンドに一致するため、スクリプトはプロンプトなしで実行されます。
@@ -1030,197 +1030,6 @@ Claude Code は、`allow` ルールをスキル自身の名前と Claude の呼�
 * **プロジェクトスキル**: `.claude/skills/` をバージョン管理にコミットする
 * **プラグイン**: [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)に `skills/` ディレクトリを作成する
 * **マネージド**: [マネージド設定](https://code.claude.com/docs/ja/managed-settings.md)を通じて組織全体にデプロイする
-
-### ビジュアル出力を生成する
-
-スキルは任意の言語でスクリプトをバンドルして実行でき、Claude に単一のプロンプトでは不可能な機能を提供します。1 つのパターンはビジュアル出力を生成することです。つまり、ブラウザで開いてデータを探索したり、デバッグしたり、レポートを作成したりするためのインタラクティブな HTML ファイルです。
-
-この例は、コードベースエクスプローラーを作成します。これはインタラクティブなツリービューで、ディレクトリを展開・折りたたんだり、ファイルサイズを一目で確認したり、ファイルタイプを色で識別したりできます。
-
-スキルディレクトリを作成します。
-
-```bash theme={null}
-mkdir -p ~/.claude/skills/codebase-visualizer/scripts
-```
-
-これを `~/.claude/skills/codebase-visualizer/SKILL.md` に保存します。説明は Claude にこのスキルをいつ有効化するかを伝え、指示は Claude にバンドルされたスクリプトを実行するよう伝えます。スクリプトパスは [`${CLAUDE_SKILL_DIR}`](#available-string-substitutions) を使用するため、スキルが個人、プロジェクト、またはプラグインレベルでインストールされているかどうかに関わらず正しく解決されます。
-
-````yaml theme={null}
----
-name: codebase-visualizer
-description: Generate an interactive collapsible tree visualization of your codebase. Use when exploring a new repo, understanding project structure, or identifying large files.
-allowed-tools: Bash(python3 *)
----
-
-# Codebase Visualizer
-
-Generate an interactive HTML tree view that shows your project's file structure with collapsible directories.
-
-## Usage
-
-Run the visualization script from your project root:
-
-```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/visualize.py .
-```
-
-This creates `codebase-map.html` in the current directory and opens it in your default browser.
-
-## What the visualization shows
-
-- **Collapsible directories**: Click folders to expand/collapse
-- **File sizes**: Displayed next to each file
-- **Colors**: Different colors for different file types
-- **Directory totals**: Shows aggregate size of each folder
-````
-
-これを `~/.claude/skills/codebase-visualizer/scripts/visualize.py` に保存します。このスクリプトはディレクトリツリーをスキャンし、以下を含む自己完結型の HTML ファイルを生成します。
-
-* ファイル数、ディレクトリ数、合計サイズ、ファイルタイプ数を表示する**サマリーサイドバー**
-* コードベースをファイルタイプ別（サイズ上位 8 つ）に分類する**棒グラフ**
-* ディレクトリを展開・折りたたんだり、色分けされたファイルタイプインジケーターを表示したりできる**折りたたみ可能なツリー**
-
-スクリプトは Python 3 を必要としますが、組み込みライブラリのみを使用します。
-
-```python expandable theme={null}
-#!/usr/bin/env python3
-"""Generate an interactive collapsible tree visualization of a codebase."""
-
-import json
-import sys
-import webbrowser
-from html import escape
-from pathlib import Path
-from collections import Counter
-
-IGNORE = {'.git', 'node_modules', '__pycache__', '.venv', 'venv', 'dist', 'build'}
-
-def scan(path: Path, stats: dict) -> dict:
-    result = {"name": path.name, "children": [], "size": 0}
-    try:
-        for item in sorted(path.iterdir()):
-            if item.name in IGNORE or item.name.startswith('.'):
-                continue
-            if item.is_file():
-                size = item.stat().st_size
-                ext = item.suffix.lower() or '(no ext)'
-                result["children"].append({"name": item.name, "size": size, "ext": ext})
-                result["size"] += size
-                stats["files"] += 1
-                stats["extensions"][ext] += 1
-                stats["ext_sizes"][ext] += size
-            elif item.is_dir():
-                stats["dirs"] += 1
-                child = scan(item, stats)
-                if child["children"]:
-                    result["children"].append(child)
-                    result["size"] += child["size"]
-    except PermissionError:
-        pass
-    return result
-
-def generate_html(data: dict, stats: dict, output: Path) -> None:
-    ext_sizes = stats["ext_sizes"]
-    total_size = sum(ext_sizes.values()) or 1
-    sorted_exts = sorted(ext_sizes.items(), key=lambda x: -x[1])[:8]
-    colors = {
-        '.js': '#f7df1e', '.ts': '#3178c6', '.py': '#3776ab', '.go': '#00add8',
-        '.rs': '#dea584', '.rb': '#cc342d', '.css': '#264de4', '.html': '#e34c26',
-        '.json': '#6b7280', '.md': '#083fa1', '.yaml': '#cb171e', '.yml': '#cb171e',
-        '.mdx': '#083fa1', '.tsx': '#3178c6', '.jsx': '#61dafb', '.sh': '#4eaa25',
-    }
-    lang_bars = "".join(
-        f'<div class="bar-row"><span class="bar-label">{ext}</span>'
-        f'<div class="bar" style="width:{(size/total_size)*100}%;background:{colors.get(ext,"#6b7280")}"></div>'
-        f'<span class="bar-pct">{(size/total_size)*100:.1f}%</span></div>'
-        for ext, size in sorted_exts
-    )
-    def fmt(b):
-        if b < 1024: return f"{b} B"
-        if b < 1048576: return f"{b/1024:.1f} KB"
-        return f"{b/1048576:.1f} MB"
-
-    html = f'''<!DOCTYPE html>
-<html><head>
-  <meta charset="utf-8"><title>Codebase Explorer</title>
-  <style>
-    body {{ font: 14px/1.5 system-ui, sans-serif; margin: 0; background: #1a1a2e; color: #eee; }}
-    .container {{ display: flex; height: 100vh; }}
-    .sidebar {{ width: 280px; background: #252542; padding: 20px; border-right: 1px solid #3d3d5c; overflow-y: auto; flex-shrink: 0; }}
-    .main {{ flex: 1; padding: 20px; overflow-y: auto; }}
-    h1 {{ margin: 0 0 10px 0; font-size: 18px; }}
-    h2 {{ margin: 20px 0 10px 0; font-size: 14px; color: #888; text-transform: uppercase; }}
-    .stat {{ display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #3d3d5c; }}
-    .stat-value {{ font-weight: bold; }}
-    .bar-row {{ display: flex; align-items: center; margin: 6px 0; }}
-    .bar-label {{ width: 55px; font-size: 12px; color: #aaa; }}
-    .bar {{ height: 18px; border-radius: 3px; }}
-    .bar-pct {{ margin-left: 8px; font-size: 12px; color: #666; }}
-    .tree {{ list-style: none; padding-left: 20px; }}
-    details {{ cursor: pointer; }}
-    summary {{ padding: 4px 8px; border-radius: 4px; }}
-    summary:hover {{ background: #2d2d44; }}
-    .folder {{ color: #ffd700; }}
-    .file {{ display: flex; align-items: center; padding: 4px 8px; border-radius: 4px; }}
-    .file:hover {{ background: #2d2d44; }}
-    .size {{ color: #888; margin-left: auto; font-size: 12px; }}
-    .dot {{ width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }}
-  </style>
-</head><body>
-  <div class="container">
-    <div class="sidebar">
-      <h1>📊 Summary</h1>
-      <div class="stat"><span>Files</span><span class="stat-value">{stats["files"]:,}</span></div>
-      <div class="stat"><span>Directories</span><span class="stat-value">{stats["dirs"]:,}</span></div>
-      <div class="stat"><span>Total size</span><span class="stat-value">{fmt(data["size"])}</span></div>
-      <div class="stat"><span>File types</span><span class="stat-value">{len(stats["extensions"])}</span></div>
-      <h2>By file type</h2>
-      {lang_bars}
-    </div>
-    <div class="main">
-      <h1>📁 {escape(data["name"])}</h1>
-      <ul class="tree" id="root"></ul>
-    </div>
-  </div>
-  <script>
-    const data = {json.dumps(data)};
-    const colors = {json.dumps(colors)};
-    function fmt(b) {{ if (b < 1024) return b + ' B'; if (b < 1048576) return (b/1024).toFixed(1) + ' KB'; return (b/1048576).toFixed(1) + ' MB'; }}
-    function esc(s) {{ return s.replace(/[&<>"']/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}}[c])); }}
-    function render(node, parent) {{
-      if (node.children) {{
-        const det = document.createElement('details');
-        det.open = parent === document.getElementById('root');
-        det.innerHTML = `<summary><span class="folder">📁 ${{esc(node.name)}}</span><span class="size">${{fmt(node.size)}}</span></summary>`;
-        const ul = document.createElement('ul'); ul.className = 'tree';
-        node.children.sort((a,b) => (b.children?1:0)-(a.children?1:0) || a.name.localeCompare(b.name));
-        node.children.forEach(c => render(c, ul));
-        det.appendChild(ul);
-        const li = document.createElement('li'); li.appendChild(det); parent.appendChild(li);
-      }} else {{
-        const li = document.createElement('li'); li.className = 'file';
-        li.innerHTML = `<span class="dot" style="background:${{colors[node.ext]||'#6b7280'}}"></span>${{esc(node.name)}}<span class="size">${{fmt(node.size)}}</span>`;
-        parent.appendChild(li);
-      }}
-    }}
-    data.children.forEach(c => render(c, document.getElementById('root')));
-  </script>
-</body></html>'''
-    output.write_text(html)
-
-if __name__ == '__main__':
-    target = Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
-    stats = {"files": 0, "dirs": 0, "extensions": Counter(), "ext_sizes": Counter()}
-    data = scan(target, stats)
-    out = Path('codebase-map.html')
-    generate_html(data, stats, out)
-    print(f'Generated {out.absolute()}')
-    webbrowser.open(f'file://{out.absolute()}')
-```
-
-テストするには、任意のプロジェクトで Claude Code を開き、「Visualize this codebase.」と尋ねます。Claude はスクリプトを実行し、生成されたファイルのパス（例：`Generated /path/to/codebase-map.html`）を出力し、ブラウザで開きます。ブラウザが開かないヘッドレス環境で作業している場合、出力されたパスはスクリプトが成功したことを確認します。
-
-このパターンはあらゆるビジュアル出力に対応します。依存関係グラフ、テストカバレッジレポート、API ドキュメント、またはデータベーススキーマの可視化です。バンドルされたスクリプトが作業を行い、Claude がオーケストレーションを処理します。
 
 ## トラブルシューティング
 

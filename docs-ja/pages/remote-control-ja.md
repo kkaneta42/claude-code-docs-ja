@@ -94,7 +94,7 @@ Remote Control セッションは、CLI、[Claude Desktop アプリ](https://cod
 > claude --remote-control "My Project"
 > ```
 >
-> これにより、claude.ai や Claude アプリからも操作できる完全なインタラクティブセッションがターミナル内で利用できます。`claude remote-control`（サーバーモード）とは異なり、セッションがリモートからも利用可能な状態のまま、ローカルでメッセージを入力できます。
+> セッションがリモートからも利用可能な状態のまま、ローカルでメッセージを入力できます。
 
 > [tab] 既存のセッションから
 >
@@ -318,11 +318,10 @@ Owner は claude.ai 組織設定から設定を有効にします。
 
 ローカル作業の途中で別のデバイスから続行したい場合は、リモートコントロールを使用してください。ローカルセットアップなしでタスクを開始したい場合、クローンしていないリポジトリで作業したい場合、または複数のタスクを並行して実行したい場合は、クラウドセッションを使用してください。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)は両者を組み合わせたもので、そのスレッドはクラウドで実行され、お客様がそこで要求した場合、リモートコントロールを使用して[スレッドをお客様のコンピュータで実行](https://code.claude.com/docs/ja/claude-projects.md#run-a-thread-on-your-own-computer)します。
 
-Claude Code は、ターミナルにいない時に作業するための複数の方法を提供しています。これらは、何が作業をトリガーするか、Claude がどこで実行されるか、そしてセットアップにどの程度の手間が必要かが異なります。[Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) は新規ユーザーには提供されていません。
+Claude Code は、ターミナルにいない時に作業するための複数の方法を提供しています。これらは、何が作業をトリガーするか、Claude がどこで実行されるか、そしてセットアップにどの程度の手間が必要かが異なります。[Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) は廃止予定であり、新規ユーザーには提供されていません。
 
 | | トリガー | Claude が実行される場所 | セットアップ | 最適な用途 |
 | :- | :- | :- | :- | :- |
-| [Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) | Claude モバイルアプリからタスクをメッセージで送信 | あなたのマシン（Desktop） | [モバイルアプリを Desktop とペアリング](https://support.claude.com/en/articles/13947068) | 外出中の作業委譲、最小限のセットアップ |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | [claude.ai/code](https://claude.ai/code) または Claude モバイルアプリから実行中のセッションを操作 | あなたのマシン（CLI、Desktop、または VS Code） | [`claude remote-control` または `/remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) を実行 | 別のデバイスから進行中の作業を操舵 |
 | [Channels](https://code.claude.com/docs/ja/channels.md) | Telegram や Discord などのチャットアプリ、またはあなた自身のサーバーからイベントをプッシュ | あなたのマシン（CLI） | [チャネルプラグインをインストール](https://code.claude.com/docs/ja/channels.md#quickstart)するか、[独自に構築](https://code.claude.com/docs/ja/channels-reference.md) | CI 失敗やチャットメッセージなどの外部イベントに対応 |
 | [Self-hosted environments](https://code.claude.com/docs/ja/self-hosted-environments) | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を開始し、組織の環境を選択 | あなたの組織のインフラストラクチャ | [ランナーをデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md)、Team および Enterprise プラン | ネットワーク内で実行する必要があるクラウドセッション |
@@ -358,7 +357,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 * iOS では、フォーカスモードと通知サマリーがプッシュを抑制または遅延させることができます。設定 → 通知 → Claude を確認してください。
 * Android では、積極的なバッテリー最適化により配信が遅延することがあります。システム設定で Claude アプリをバッテリー最適化から除外してください。
 
-Claude Code は、お客様がターミナルに入力中または接続されたターミナルにフォーカスしている間、モバイルプッシュ通知をスキップします。これをマシンにいるときはいつでも（別のウィンドウにいる場合でも）に拡張するには、[`CLAUDE_CLIENT_PRESENCE_FILE`](https://code.claude.com/docs/ja/env-vars) をマーカーファイルパスに設定してください。ファイルが存在する間は通知がスキップされます。スクリーンロックリスナーまたは同様のツールを設定して、スクリーンがロック解除されたときにファイルを作成し、スクリーンがロックされたときに削除してください。
+接続されたターミナルで入力している間、Claude Code はモバイルプッシュ通知をスキップします。サーバーモード以外では、[`CLAUDE_CLIENT_PRESENCE_FILE`](https://code.claude.com/docs/ja/env-vars) 変数をマーカーファイルのパスに設定すると、マシンの前にいるときはいつでも権限プロンプトと質問のプッシュをスキップできます。スクリーンロックリスナーまたは同様のツールを設定して、画面のロックが解除されたときにファイルを作成し、画面がロックされたときに削除してください。
 
 ## 制限事項
 
@@ -371,8 +370,8 @@ Claude Code は、お客様がターミナルに入力中または接続され�
   * **対話型セッション**: ローカルで作業を続けてください。ターミナルに Remote Control の失敗が表示されるまで、Claude Code は再試行を続け、ネットワークが復旧すると自動的に再接続します。ターミナルに失敗が表示された場合は、ネットワークが復旧するまで待ってから、[失敗後に再接続する手順](#session-ended-elsewhere)に従ってください。
 * **ダウンロードされない添付ファイル**: スマートフォンやブラウザから添付したファイルをマシンにダウンロードできない場合でも、Claude はメッセージとダウンロードできたファイルを受け取ります。欠けているファイルの代わりに、Claude Code は `[1 of 3 attachments did not arrive]` のような注記をメッセージに追加します。
 * **プレゼンスハートビートの失敗**: 対話型セッションが `could not reach the Remote Control server for about 30 minutes` で切断された場合は、`/remote-control` を実行して再接続してください。
-* **転送されたダイアログの有効期限**: Claude Code は、権限プロンプトと `AskUserQuestion` の質問を、回答するまで開いたままにします。安全性による拒否の後に表示されるモデル選択プロンプトなど、別の種類のダイアログを Claude Code がリモートセッションに転送した場合は、デフォルトで 5 分間待機した後、ダイアログを閉じて、そのダイアログの何もしないデフォルトで続行します。期限を調整または無効にするには、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) を設定してください。Claude Code v2.1.224 以降が必要です。
-* **回答されない Fable の使用クレジットプロンプトはターンを終了させることがある**: [同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)は、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限で閉じることがあります。その場合、Claude Code はリクエストを送信せずに[ターンを終了します](https://code.claude.com/docs/ja/errors.md#the-prompt-to-confirm-went-unanswered)。ターミナルの対話型セッションでは、このプロンプトは接続済みのデバイスにも表示されることがあり、そこで回答することもできます。Claude Code v2.1.323 以降が必要です。
+* **転送されたダイアログの有効期限**: Claude Code は、転送された権限プロンプトと `AskUserQuestion` の質問を、回答するまで開いたままにします。安全性による拒否の後に表示されるモデル選択プロンプトなど、その他の転送されたダイアログについては、デフォルトで 5 分間待機した後、ダイアログを閉じて、そのダイアログの何もしないデフォルトで続行します。期限を調整または無効にするには、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) を設定してください。Claude Code v2.1.224 以降が必要です。
+* **回答されない Fable の使用クレジットプロンプトはターンを終了させることがある**: [同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)は、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限で閉じることがあります。その場合、Claude Code はリクエストを送信せずに[ターンを終了します](https://code.claude.com/docs/ja/errors.md#the-prompt-to-confirm-went-unanswered)。
 * **一部のコマンドはローカル専用**: `/plugin` や `/resume` など、ターミナルインターフェースでのみ実行されるコマンドは、引数を渡すかどうかにかかわらず、ローカルの CLI からのみ動作します。`/claude-api` も、モバイルや Web から入力した場合は使用できません。ただし、そこでも Claude は[そのスキルを自ら読み込む](https://code.claude.com/docs/ja/skills.md#work-on-claude-api-projects)ことができます。以下はモバイルと Web から動作します。
   * テキスト出力コマンド: `/compact`、`/clear`、`/context`、`/usage`、`/exit`、`/usage-credits`、`/recap`、`/reload-plugins`。`/usage-credits` は、使用クレジットを管理する場所などをテキストで返します。`/reload-plugins` は、セッションが対話型ターミナルで実行されている場合にのみ動作します。対話型ターミナルのないセッションではこのコマンドは拒否されます。
   * `/model`、`/effort`、`/fast`、`/color`、`/rename`: 値を引数として渡します（例: `/model sonnet` や `/effort high`）。モバイルと Web からは、`/model` と `/effort` はターミナルのピッカーやスライダーの代わりに引数を受け取ります。
@@ -568,7 +567,6 @@ Remote Control サーバーはリクエストを受け入れましたが、リ�
 * [Web 上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md): マシン上ではなくクラウドでセッションを実行します。[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)を通じて設定します
 * [クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md): Claude が他のマシンまたは [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)上のセッションにメッセージを送信できるようにします
 * [チャネル](https://code.claude.com/docs/ja/channels.md): Telegram、Discord、または iMessage をセッションに転送して、Claude が離席中にメッセージに反応するようにします
-* [Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch): 電話からタスクをメッセージして、Desktop セッションを生成して処理できます
 * [認証](https://code.claude.com/docs/ja/authentication.md): `/login` をセットアップし、claude.ai の認証情報を管理します
 * [CLI リファレンス](https://code.claude.com/docs/ja/cli-reference.md): `claude remote-control` を含むフラグとコマンドの完全なリスト
 * [セキュリティ](https://code.claude.com/docs/ja/security.md): Remote Control セッションが Claude Code セキュリティモデルにどのように適合するか

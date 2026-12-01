@@ -875,7 +875,6 @@ Claude Code は、VS Code 拡張機能（グラフィカルパネル）と CLI�
 | MCP サーバーの設定 | はい | はい：チャットパネルで `/mcp` を使用して[サーバーを追加・管理](#connect-to-external-tools-with-mcp)できます |
 | チェックポイント | はい | はい |
 | `!` Bash ショートカット | はい | いいえ |
-| Tab 補完 | はい | いいえ |
 
 ### VS Code で CLI を実行する
 

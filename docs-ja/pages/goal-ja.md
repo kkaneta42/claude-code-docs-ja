@@ -101,7 +101,7 @@ Claude は `Goal cleared:` の後に条件を出力して確認するか、何�
 
 セッションを再開すると、Claude Code はセッションが終了したときにまだアクティブだったゴールを復元します。Claude Code はすべての再開ルートで復元します。`--continue`、セッション ID、名前、または[トランスクリプトファイルパス](https://code.claude.com/docs/ja/sessions.md#resume-a-session)を使用した `--resume`、および[セッションピッカー](https://code.claude.com/docs/ja/sessions.md#use-the-session-picker)です。v2.1.239 より前では、Claude Code は `claude --resume` ピッカーを除くすべてのルートでゴールを復元していました。
 
-Claude Code は条件を引き継ぎますが、ターン数、タイマー、トークン支出ベースラインをリセットします。既に達成またはクリアされたゴールは復元しません。
+ゴールのターン数とタイマーはリセットされます。
 
 ### 非対話的に実行する
 

@@ -799,7 +799,7 @@ claude --disallowedTools "Agent(Explore)"
 
 フォルダを信頼するまで、サブエージェントは引き続き実行されますが、Claude Code はそのフロントマターのフックをスキップし、フォルダを信頼する方法を説明するエラーをデバッグログに記録します。これは設定ファイル内のフックに対するルールよりも厳格なルールです。親フォルダを信頼するだけでは不十分で、`-p` セッションは信頼済みとして扱われません。[フォルダを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)で 2 つを比較しています。
 
-すべての[フックイベント](https://code.claude.com/docs/ja/hooks.md#hook-events)がサポートされています。サブエージェントで最も一般的なイベントは次のとおりです。
+サブエージェントで最も一般的なフックイベントは次のとおりです。
 
 | イベント | matcher の入力 | 発火するタイミング |
 | :- | :- | :- |

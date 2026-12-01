@@ -14,7 +14,7 @@ Claude Code は、どこでも同じ基盤となるエンジンを実行しま�
 
 | プラットフォーム | 最適な用途 | 提供される機能 |
 | :- | :- | :- |
-| [CLI](https://code.claude.com/docs/ja/quickstart.md) | ターミナルワークフロー、スクリプティング、リモートサーバー | 完全な機能セット、[Agent SDK](https://code.claude.com/docs/ja/headless.md)、[コンピューター使用](https://code.claude.com/docs/ja/computer-use.md)（macOS の Pro、Max、Ultra）、サードパーティプロバイダー |
+| [CLI](https://code.claude.com/docs/ja/quickstart.md) | ターミナルワークフロー、スクリプティング、リモートサーバー | 完全な機能セット、[Agent SDK](https://code.claude.com/docs/ja/headless.md)、[対応プラン](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)を利用している macOS での[コンピューター使用](https://code.claude.com/docs/ja/computer-use.md)、サードパーティプロバイダー |
 | [Desktop](https://code.claude.com/docs/ja/desktop.md) | ビジュアルレビュー、並列セッション、管理されたセットアップ | Diff ビューアー、アプリプレビュー、Pro、Max、Ultra での[コンピューター使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer) |
 | [VS Code](https://code.claude.com/docs/ja/vs-code.md) | ターミナルに切り替えずに VS Code 内で作業 | インラインの Diff、統合ターミナル、ファイルコンテキスト |
 | [JetBrains](https://code.claude.com/docs/ja/jetbrains.md) | IntelliJ、PyCharm、WebStorm、またはその他の JetBrains IDE 内で作業 | Diff ビューアー、選択共有、ターミナルセッション |
@@ -41,11 +41,10 @@ CLI はターミナルネイティブな作業に最も完全なサーフェス�
 
 ## ターミナルから離れているときに作業する
 
-Claude Code は、ターミナルにいない時に作業するための複数の方法を提供しています。これらは、何が作業をトリガーするか、Claude がどこで実行されるか、そしてセットアップにどの程度の手間が必要かが異なります。[Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) は新規ユーザーには提供されていません。
+Claude Code は、ターミナルにいない時に作業するための複数の方法を提供しています。これらは、何が作業をトリガーするか、Claude がどこで実行されるか、そしてセットアップにどの程度の手間が必要かが異なります。[Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) は廃止予定であり、新規ユーザーには提供されていません。
 
 | | トリガー | Claude が実行される場所 | セットアップ | 最適な用途 |
 | :- | :- | :- | :- | :- |
-| [Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) | Claude モバイルアプリからタスクをメッセージで送信 | あなたのマシン（Desktop） | [モバイルアプリを Desktop とペアリング](https://support.claude.com/en/articles/13947068) | 外出中の作業委譲、最小限のセットアップ |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | [claude.ai/code](https://claude.ai/code) または Claude モバイルアプリから実行中のセッションを操作 | あなたのマシン（CLI、Desktop、または VS Code） | [`claude remote-control` または `/remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) を実行 | 別のデバイスから進行中の作業を操舵 |
 | [Channels](https://code.claude.com/docs/ja/channels.md) | Telegram や Discord などのチャットアプリ、またはあなた自身のサーバーからイベントをプッシュ | あなたのマシン（CLI） | [チャネルプラグインをインストール](https://code.claude.com/docs/ja/channels.md#quickstart)するか、[独自に構築](https://code.claude.com/docs/ja/channels-reference.md) | CI 失敗やチャットメッセージなどの外部イベントに対応 |
 | [Self-hosted environments](https://code.claude.com/docs/ja/self-hosted-environments) | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を開始し、組織の環境を選択 | あなたの組織のインフラストラクチャ | [ランナーをデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md)、Team および Enterprise プラン | ネットワーク内で実行する必要があるクラウドセッション |
@@ -76,7 +75,6 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 
 ### リモートアクセス
 
-* [Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)：携帯電話からタスクをメッセージして Desktop セッションを生成
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md)：携帯電話またはブラウザから実行中のセッションを操作
 * [Channels](https://code.claude.com/docs/ja/channels.md)：チャットアプリまたは独自のサーバーからセッションにイベントをプッシュ
 * [スケジュールオプション](https://code.claude.com/docs/ja/scheduled-tasks.md#compare-scheduling-options)：定期的なスケジュールでプロンプトを実行

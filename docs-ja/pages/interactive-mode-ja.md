@@ -395,7 +395,7 @@ Claude Code は、キューに入れる代わりに、送信直後に実行す�
 
 * [`/model`](https://code.claude.com/docs/ja/model-config#setting-your-model)：Claude Code が[キャッシュ警告](https://code.claude.com/docs/ja/prompt-caching.md#switching-models)を表示する場合は、確認後、Claude Code はそのターン内で次に行うリクエストから新しいモデルを使用します。
 * `/effort`：次に送信するメッセージが新しいレベルで実行されます。[Claude が既に作業しているターンで新しいレベルを開始する](https://code.claude.com/docs/ja/model-config.md#when-a-new-effort-level-starts)には、Claude がツール呼び出しを実行している間にメッセージをキューに入れます。
-* [`/fast`](https://code.claude.com/docs/ja/fast-mode#toggle-fast-mode)：Claude Code はターンが開始されたときにアクティブだった fast mode 設定を保持するため、速度の変更は次のターンから適用されます。現在のモデルが fast mode をサポートしていない場合、それをオンにすると[モデルも切り替わり](https://code.claude.com/docs/ja/prompt-caching.md#turning-on-fast-mode)、Claude Code はそのターン内で次に行うリクエストから新しいモデルを使用します。
+* [`/fast`](https://code.claude.com/docs/ja/fast-mode#toggle-fast-mode)：Claude Code はターンが開始されたときにアクティブだった fast mode 設定を保持するため、速度の変更は次のターンから適用されます。fast mode をオンにすると[モデルも切り替わる](https://code.claude.com/docs/ja/prompt-caching.md#turning-on-fast-mode)場合、Claude Code はそのターン内で次に行うリクエストから新しいモデルを使用します。
 
 ### メッセージをキューに入れたままセッションをバックグラウンドに移動する
 
@@ -524,7 +524,7 @@ You should know をオフにするには、次のいずれかを使用します�
 
 Claude Code は、入力中にプロンプト入力のスペルミスのある単語に下線を引くことができます。入力ボックス内のテキストのみをチェックし、Claude の返信やファイルはチェックしません。また、入力ボックスが [シェルモード](#shell-mode-with-prefix)、`Ctrl+R` 履歴検索、または [音声入力](https://code.claude.com/docs/ja/voice-dictation.md) にある場合は何もチェックしません。
 
-スペルチェックはデフォルトでオフになっており、Claude Code は [スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md) では何もチェックしません。Claude Code v2.1.235 以降が必要です。
+スペルチェックはデフォルトでオフになっており、Claude Code は [スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md) では何もチェックしません。
 
 ### 前提条件
 
@@ -724,9 +724,9 @@ Claude は、会話にすでに含まれている内容（ユーザーのメッ�
 リストは、タスク追跡ツールを持つセッションにのみ入力されます。Claude Code は [Opus 4.7、Sonnet 4.6、Haiku 4.5、およびそれ以前のモデル](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability) でデフォルトでこれらのツールを提供します。他のモデル（Claude Code が認識しないモデル ID を含む）では、`CLAUDE_CODE_ENABLE_TODO_TOOLS=1` でオプトインするか、[タスクツールの利用可能性](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability) の下にある他の方法のいずれかを使用しない限り、リストは空のままです。セッションにツールがある場合、タスクリストは次のように機能します。
 
 * `Ctrl+T` を押してタスクリストビューを切り替えます。表示は一度に最大 5 つのタスクを表示します。Claude がまだチェックリストアイテムを作成していない場合、表示するものがないため、切り替えは目に見える効果がありません
-* リストを展開したままにしておくと、Claude Code は `--resume` や `--continue` などでタスクがまだある セッションを起動する次回、展開されたビューを復元します。タスクリストが空の場合、Claude Code はそれを折りたたまれた状態で開始します
+* リストを展開したままにしておくと、Claude Code は `--resume` や `--continue` などでタスクがまだあるセッションを次回起動したときに、展開されたビューを復元します。タスクリストが空の場合、Claude Code はそれを折りたたまれた状態で開始します
 * すべてのタスクを表示したり、クリアしたりするには、Claude に直接尋ねてください。「すべてのタスクを表示して」または「すべてのタスクをクリアして」
-* タスクはコンテキストコンパクション全体で保持され、Claude がより大規模なプロジェクトで整理された状態を保つのに役立ちます
+* タスクはコンテキスト圧縮後も保持され、Claude がより大規模なプロジェクトで整理された状態を保つのに役立ちます
 * タスクリストをセッション間で共有するには、`CLAUDE_CODE_TASK_LIST_ID` を `~/.claude/tasks/` 内の名前付きディレクトリを使用するように設定します。`CLAUDE_CODE_TASK_LIST_ID=my-project claude`
 
 ## セッションの要約

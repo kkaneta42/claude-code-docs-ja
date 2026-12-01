@@ -357,19 +357,25 @@ macOS と Linux では、インストールは次の場所に書き込みます�
 
 `XDG_DATA_HOME`、`XDG_STATE_HOME`、または `XDG_CACHE_HOME` を設定している場合、インストールは `~/.local/share`、`~/.local/state`、`~/.cache` の代わりにそれらを使用します。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) を設定している場合、グローバル設定ファイルはホームディレクトリではなくそのディレクトリの下に置かれます。
 
-ディレクトリが書き込み可能かどうかを確認してください：
+Bash または Zsh で、不足しているディレクトリを作成し、それぞれが書き込み可能かどうかを確認してください：
 
 ```bash theme={null}
-test -w ~/.local/bin && echo "writable" || echo "not writable"
-test -w ~/.claude && echo "writable" || echo "not writable"
+for dir in ~/.claude/downloads ~/.local/bin ~/.local/share/claude ~/.local/state/claude ~/.cache/claude; do
+  mkdir -p "$dir" && test -w "$dir" && echo "writable: $dir" || echo "not writable: $dir"
+done
 ```
 
-いずれかのディレクトリが書き込み可能でない場合は、インストールディレクトリを作成し、ユーザーを所有者として設定してください：
+書き込み可能でないディレクトリがある場合、またはインストールエラーにそのいずれかの中のパスが表示される場合は、これらすべてのディレクトリの所有権を取得してください。
+
+最初の `chown` は `~/.local/bin` とその親ディレクトリ用、2 つ目はインストールディレクトリとその中身用です：
 
 ```bash theme={null}
-sudo mkdir -p ~/.local/bin
-sudo chown -R $(whoami) ~/.local
+sudo mkdir -p ~/.claude/downloads ~/.local/bin ~/.local/share/claude ~/.local/state/claude ~/.cache/claude
+sudo chown -h $(whoami) ~/.claude ~/.local ~/.local/bin ~/.local/share ~/.local/state ~/.cache
+sudo chown -R $(whoami) ~/.claude/downloads ~/.local/share/claude ~/.local/state/claude ~/.cache/claude
 ```
+
+その後、[インストールコマンド](https://code.claude.com/docs/ja/setup.md#install-claude-code)を再度実行してください。
 
 ### バイナリが機能することを確認する
 

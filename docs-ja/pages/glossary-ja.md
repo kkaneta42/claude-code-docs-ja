@@ -143,7 +143,7 @@ Claude Code で設定するのではなく、claude.ai アカウントに追加�
 
 ### Dispatch
 
-電話で開始されたタスクルーター。Claude モバイルアプリからコーディングタスクを送信すると、Desktop アプリで Claude Code セッションを生成します。プロンプトは自動的に正しいツールにルーティングされます。新規ユーザーは利用できません。
+電話で開始されたタスクルーター。Claude モバイルアプリからコーディングタスクを送信すると、Desktop アプリで Claude Code セッションを生成します。プロンプトは自動的に正しいツールにルーティングされます。提供終了予定のため、新規ユーザーは利用できません。
 
 詳細情報: [Sessions from Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)
 
