@@ -8,7 +8,7 @@
 
 サブエージェントは、特定の種類のタスクを処理する特化した AI アシスタントです。サイドタスクがメイン会話に検索結果、ログ、または再度参照しないファイルコンテンツで溢れかえる場合に使用します。サブエージェントはそのタスクを独自のコンテキストで実行し、概要のみを返します。同じ種類のワーカーを同じ指示で繰り返し生成する場合は、カスタムサブエージェントを定義します。
 
-各サブエージェントは、カスタムシステムプロンプト、特定のツールアクセス、および独立した権限を備えた独自のコンテキストウィンドウで実行されます。また、独自のリクエストを送信し、これはメイン会話と同じ [使用制限](https://code.claude.com/docs/ja/costs.md#plan-usage-breakdown) にカウントされます。Claude がサブエージェントの説明に一致するタスクに遭遇すると、そのサブエージェントに委譲し、サブエージェントは独立して動作して結果を返します。実際にコンテキスト節約を確認するには、[コンテキストウィンドウの可視化](https://code.claude.com/docs/ja/context-window.md)で、サブエージェントが独自の別のウィンドウで研究を処理するセッションを説明しています。
+各サブエージェントは、カスタムシステムプロンプト、特定のツールアクセス、およびユーザーの[権限ルール](https://code.claude.com/docs/ja/permissions.md)を備えた独自のコンテキストウィンドウで実行されます。また、独自のリクエストを送信し、これはメイン会話と同じ [使用制限](https://code.claude.com/docs/ja/costs.md#plan-usage-breakdown) にカウントされます。サブエージェントがどのようにコンテキストを節約するかを確認するには、[コンテキストウィンドウの可視化](https://code.claude.com/docs/ja/context-window.md)を開いてください。
 
 > [!NOTE]
 >
@@ -34,12 +34,12 @@ Explore と Plan は、調査を高速かつ低コストに保つために、CLA
 
 > [tab] Explore
 >
-> コードベースの検索と分析に最適化された高速な読み取り専用エージェント。
+> コードベースの検索と分析に最適化された高速なエージェント。
 >
 > * **モデル**: [親の会話](#which-model-a-nested-subagent-runs-on)のモデル。親の会話が Fable で実行されている場合、Explore は接続方法に応じて Opus で実行されるか、Fable のままになります。
 >   * Claude サブスクリプション、Anthropic Console アカウント、または `ANTHROPIC_BASE_URL` 経由で接続する [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を使用する場合、Explore は [`opus` エイリアス](https://code.claude.com/docs/ja/model-config#model-aliases)が解決される Opus モデルで実行されます。
 >   * Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、または [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)では、Explore は Fable のままです。
-> * **ツール**: 読み取り専用ツール。Write と Edit は拒否されます。
+> * **ツール**: Bash と MCP ツールを含みます。Edit、Write、NotebookEdit は含みません
 > * **目的**: ファイル検出、コード検索、コードベース探索
 >
 > `Explore` という名前の[ユーザーまたはプロジェクトサブエージェント](#choose-the-subagent-scope)は組み込みを上書きし、独自の `model` フィールドを保持します。そのため、`model: haiku` で定義すると、探索をより低コストのモデルで実行できます。Explore を含むすべてのサブエージェントに 1 つのモデルを強制するには、[すべてのサブエージェントを 1 つのモデルで実行](#run-every-subagent-on-one-model)を参照してください。
@@ -53,7 +53,7 @@ Explore と Plan は、調査を高速かつ低コストに保つために、CLA
 > [プランモード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)中にプランを提示する前にコンテキストを収集するために使用される研究エージェント。
 >
 > * **モデル**: [親の会話](#which-model-a-nested-subagent-runs-on)から継承されます。ただし、`CLAUDE_CODE_SUBAGENT_MODEL` を設定して[すべてのサブエージェントに強制](#run-every-subagent-on-one-model)する場合を除きます。
-> * **ツール**: 読み取り専用ツール。Write と Edit は拒否されます。
+> * **ツール**: Bash と MCP ツールを含みます。Edit、Write、NotebookEdit は含みません
 > * **目的**: 計画のためのコードベース研究
 >
 > プランモード中で Claude がコードベースを理解する必要がある場合、探索出力が別のコンテキストウィンドウに留まるように、Plan サブエージェントに研究を委譲し、メイン会話は読み取り専用のままです。
@@ -304,7 +304,7 @@ Bash コマンドについては、Claude Code はコマンド自体も 2 つの
 | `maxTurns` | いいえ | サブエージェントが停止するまでのエージェントターンの最大数。サブエージェントが上限に達すると、Claude Code はその出力を部分的なものとしてマークして返し、Claude はサブエージェントを[再開](#resume-subagents)して続行できます。部分的なマークには Claude Code v2.1.246 以降が必要です |
 | `autoCompactWindow` | いいえ | このサブエージェントの[自動圧縮ウィンドウ](#subagent-auto-compact-window)を、`100000` 以上のトークン数に引き下げます。Claude Code v2.1.296 以降が必要です |
 | `skills` | いいえ | 起動時にサブエージェントのコンテキストにプリロードする[スキル](https://code.claude.com/docs/ja/skills.md)。説明だけでなく、スキルの内容全体が注入されます。サブエージェントは、列挙されていないプロジェクト、ユーザー、プラグインのスキルも Skill ツールを通じて引き続き呼び出せます |
-| `mcpServers` | いいえ | このサブエージェントが利用できる [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)。各エントリは、設定済みのサーバーを参照するサーバー名（例: `"slack"`）、またはサーバー名をキーとし完全な [MCP サーバー設定](https://code.claude.com/docs/ja/mcp.md#installing-mcp-servers)を値とするインライン定義のいずれかです。[プラグインサブエージェント](#choose-the-subagent-scope)では無視されます |
+| `mcpServers` | いいえ | このサブエージェントが継承する MCP サーバーに追加する [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)。各エントリは、`"slack"` などの設定済みのサーバーの名前、またはサーバー名をキーとし完全な [MCP サーバー設定](https://code.claude.com/docs/ja/mcp.md#installing-mcp-servers)を値とするインライン定義のいずれかです。[プラグインサブエージェント](#choose-the-subagent-scope)では無視されます |
 | `hooks` | いいえ | このサブエージェントにスコープされた[ライフサイクルフック](#define-hooks-for-subagents)。[プラグインサブエージェント](#choose-the-subagent-scope)では無視されます |
 | `memory` | いいえ | [永続メモリのスコープ](#enable-persistent-memory): `user`、`project`、または `local`。セッションをまたいだ学習を有効にします |
 | `background` | いいえ | `true` に設定すると、Claude が待機を求めた場合でもこのサブエージェントをバックグラウンドに維持します。デフォルトでは、Claude がメインの会話から生成するカスタムサブエージェントはすでに[バックグラウンドで開始します](#run-subagents-in-foreground-or-background) |
@@ -476,7 +476,7 @@ v2.1.280 より前は、バックグラウンドのサブエージェントは `
 
 ツールを制限するには、`tools` フィールドを許可リストとして、または `disallowedTools` フィールドを拒否リストとして使用します。両方が設定されている場合、まず `disallowedTools` が適用され、次に残りのプールに対して `tools` が解決されます。両方に列挙されたツールは削除されます。
 
-この例では、`tools` を使用して Read、Grep、Glob、Bash のみを許可しています。サブエージェントには Edit、Write、MCP ツールはありませんが、Bash を通じてファイルを変更することは引き続き可能です。
+この例では、`tools` を使用して Read、Grep、Glob、Bash のみを許可しています。サブエージェントは、Bash を通じてファイルを変更することは引き続き可能です。
 
 ```yaml theme={null}
 ---
@@ -694,7 +694,7 @@ the review preferences and corrections you're given.
 
 * サブエージェントのシステムプロンプトに、メモリディレクトリの読み書きに関する指示が含まれます。
 * サブエージェントのシステムプロンプトには、メモリディレクトリ内の `MEMORY.md` の最初の 200 行または 25KB のいずれか先に達したほうも含まれ、その上限を超えた場合に `MEMORY.md` を整理するよう指示されます。
-* サブエージェントがメモリファイルを管理できるように、Read、Write、Edit ツールが自動的に有効になります。
+* Claude Code はサブエージェントのツールに Read、Write、Edit を追加します。これらはメモリディレクトリの外でも機能します。いずれかを削除するには、`disallowedTools` に列挙します。
 
 ##### 永続メモリのヒント
 
@@ -714,7 +714,7 @@ the review preferences and corrections you're given.
 
 ツールの使用をより動的に制御するには、`PreToolUse` フックを使用して操作の実行前に検証します。これは、あるツールの一部の操作を許可しつつ他の操作をブロックする必要がある場合に便利です。
 
-この例では、読み取り専用のデータベースクエリのみを許可するサブエージェントを作成します。`PreToolUse` フックは、各 Bash ツール呼び出しの実行前に `command` で指定されたスクリプトを実行します。
+この例では、一般的な SQL の書き込みキーワードを含むコマンドをフックがブロックするサブエージェントを作成します。このフックはそれ以外の書き込みを通過させるため、読み取り専用のデータベースユーザーで接続してください。`PreToolUse` フックは、各 Bash ツール呼び出しの実行前に `command` で指定されたスクリプトを実行します。
 
 ```yaml theme={null}
 ---
@@ -897,7 +897,7 @@ Have the code-reviewer subagent look at my recent changes
 
 メッセージ全体は引き続き Claude に送られ、Claude はユーザーの依頼内容に基づいてサブエージェントのタスクプロンプトを作成します。
 
-有効化された[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)が提供するサブエージェントは、`my-plugin:code-reviewer` のようなスコープ付きの名前で入力候補に表示されます。プラグインが[エージェントをサブフォルダーに整理している](#choose-the-subagent-scope)場合は、`my-plugin:review:security` のようになります。セッション内で現在実行中の名前付きバックグラウンドサブエージェントも入力候補に表示され、名前の横にステータスが示されます。
+有効化された[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)が提供するサブエージェントは、`my-plugin:code-reviewer` のようなスコープ付きの名前で入力候補に表示されます。プラグインが[エージェントをサブフォルダーに整理している](#choose-the-subagent-scope)場合は、`my-plugin:review:security` のようになります。
 
 ピッカーを使わずにメンションを手動で入力することもできます。ローカルのサブエージェントには `@agent-<name>`、プラグインのサブエージェントには `@agent-` の後にスコープ付きの名前を続けます（例: `@agent-my-plugin:code-reviewer`）。この形式を入力している間、入力候補にはエージェントではなく一致するファイルが表示されますが、送信時にはエージェントのメンションとして解決されます。
 
@@ -1110,7 +1110,9 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 
 ### 同時実行サブエージェントの上限
 
-デフォルトでは、セッション内で 20 個のサブエージェントが実行中のとき、Agent ツールでさらに生成しようとすると `Concurrent subagent limit reached` で失敗し、そのエラーは Claude に再試行しないよう伝えます。実行中の数が上限を下回ると、再び生成できるようになります。上限を変更するには、[`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/ja/env-vars) に任意の正の整数を設定します。[ultracode](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) が有効なセッションは対象外で、そこでは上限が適用されません。Claude Code v2.1.217 以降が必要です。
+デフォルトでは、セッション内で少なくとも 20 個のサブエージェントを同時に実行できます。上限に達すると、Agent ツールでさらに生成しようとしても `Concurrent subagent limit reached` で失敗し、そのエラーは Claude に再試行しないよう伝えます。実行中の数が上限を下回ると、再び生成できるようになります。
+
+上限を変更するには、[`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/ja/env-vars) に任意の正の整数を設定します。Claude Code v2.1.217 以降が必要です。[ultracode](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) が有効なセッションは、この上限の対象外です。
 
 この上限がブロックするのは Claude が Agent ツールで生成するサブエージェントだけですが、他の実行も同じ枠を占有します。
 
@@ -1206,7 +1208,7 @@ ID で一度メッセージを送ると、より新しいエージェントが�
 
 #### 自動圧縮
 
-サブエージェントは自動圧縮をサポートしています。コンテキスト圧縮は、サブエージェント自身のコンテキストウィンドウが埋まるにつれてトリガーされ、`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` はサブエージェントにも適用されます。この上書きがいつ有効になるかについては、[環境変数](https://code.claude.com/docs/ja/env-vars.md)を参照してください。
+サブエージェントは自動圧縮をサポートしています。コンテキスト圧縮は、サブエージェント自身のコンテキストが[自動圧縮のウィンドウ](https://code.claude.com/docs/ja/model-config.md#context-window-and-auto-compaction)に近づくとトリガーされ、`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` はサブエージェントにも適用されます。この上書きがいつ有効になるかについては、[環境変数](https://code.claude.com/docs/ja/env-vars.md)を参照してください。
 
 圧縮イベントは、サブエージェントのトランスクリプトファイルに記録されます。
 
@@ -1326,7 +1328,7 @@ Claude が Agent ツール経由でフォークをスポーンするときに、
 
 ### コードレビュアー
 
-Edit ツールと Write ツールを使わずにコードをレビューするサブエージェント。ただし、Bash を通じてファイルを変更することは引き続き可能です。
+コードをレビューするサブエージェント。Bash を通じてファイルを変更できます。
 
 ```markdown theme={null}
 ---
@@ -1437,7 +1439,7 @@ Always ensure queries are efficient and cost-effective.
 
 ### データベースクエリバリデーター
 
-Bash アクセスを許可しますが、読み取り専用 SQL クエリのみを許可するようにコマンドを検証するサブエージェント。この例は、`tools` フィールドが提供するよりも細かい制御が必要な場合に、`PreToolUse` hooks を使用して条件付き検証を行う方法を示しています。
+Bash アクセスを持ち、一般的な SQL 書き込みキーワードを含むコマンドをフックでブロックするサブエージェント。このフックはそれ以外の書き込みは通過させるため、読み取り専用のデータベースユーザーで接続してください。`tools` フィールドが提供するよりも細かい制御が必要な場合は、このような `PreToolUse` フックを使用します。
 
 ```markdown theme={null}
 ---
@@ -1499,7 +1501,9 @@ Windows では、検証スクリプトを PowerShell で記述し、hook エン�
 
 終了コードの詳細については[Hooks](https://code.claude.com/docs/ja/hooks.md#exit-code-output)を、完全な入力スキーマについては[フック入力](https://code.claude.com/docs/ja/hooks.md#pretooluse-input)を参照してください。
 
-システムプロンプトはサブエージェントに書き込みリクエストを拒否するよう指示するため、hook はバックストップです。サブエージェントが書き込みを試みた場合、Claude Code はコマンドをブロックし、サブエージェントは `Blocked: Write operations not allowed. Use SELECT queries only.` メッセージを表示します。
+> [!NOTE]
+>
+> システムプロンプトはサブエージェントに書き込みリクエストを拒否するよう指示するため、フックはバックストップです。コマンドにスクリプト内のキーワードのいずれかが含まれている場合、Claude Code はコマンドをブロックし、サブエージェントには `Blocked: Write operations not allowed. Use SELECT queries only.` メッセージが表示されます。
 
 ## 次のステップ
 

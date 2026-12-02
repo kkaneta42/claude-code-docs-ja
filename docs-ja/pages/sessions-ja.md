@@ -47,7 +47,6 @@
 Claude Code がトランスクリプトから会話を読み込むと、再開されたセッションは会話とそれに保存された状態を復元します。
 
 * 会話履歴：メッセージ、ツール呼び出し、および結果。セッションが [コンテキスト圧縮](https://code.claude.com/docs/ja/context-window.md#what-survives-compaction)されていた場合、会話は `Conversation compacted` 行から開きます。Claude は、最後の圧縮の要約、その圧縮で要約されずに残ったメッセージ、およびそれ以降のすべてのメッセージを使って続行します。最後の圧縮で要約されたメッセージは再度読み込まれません。
-* 中断されたツール呼び出し：前のプロセスが終了したとき（例えばクラッシュ時）に実行中だったツールは、再開時に再実行されません。
 * モデル：`claude --resume` または `--continue` では、セッションは使用していたモデルで続行されます。ただし、[再開されたセッションが使用するモデル](https://code.claude.com/docs/ja/model-config.md#which-model-a-resumed-session-uses)に記載されている場合は除きます。
 * 権限モード：`claude --continue`、`claude --resume <session-id>`、または `claude --resume <name>`（名前が 1 つのセッションと一致する場合）で `-p` なしでターミナルから再開する場合、Claude Code はセッションが使用していた権限モードを復元します。ただし、[再開時の権限モード](#permission-mode-on-resume)に記載されている場合は除きます。このセクションでは、セッションピッカー、`/resume`、および `claude -p` で再開する場合も扱います。復元されたモードを上書きするには、`--permission-mode` または `--dangerously-skip-permissions` を渡します。
 * アクティブなゴール：セッションが終了したときにまだアクティブだった [ゴール](https://code.claude.com/docs/ja/goal.md#resume-with-an-active-goal)は引き継がれます。

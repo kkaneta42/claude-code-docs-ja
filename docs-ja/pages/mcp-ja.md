@@ -116,8 +116,6 @@ stdio サーバーは、マシン上のローカルプロセスとして実行�
 
 Claude Code は、起動したサーバーの環境で `CLAUDE_PROJECT_DIR` をプロジェクトルートに設定するため、サーバーは作業ディレクトリに依存せずにプロジェクト相対パスを解決できます。これは、フックが `CLAUDE_PROJECT_DIR` 変数で受け取るディレクトリと同じです。サーバープロセス内から読み取ってください。たとえば Node では `process.env.CLAUDE_PROJECT_DIR`、Python では `os.environ["CLAUDE_PROJECT_DIR"]` を使用します。
 
-`CLAUDE_PROJECT_DIR` は安定したプロジェクトルートであり、セッション中に作業ディレクトリを追加または削除しても変わりません。自身のファイルシステムアクセスを許可されたディレクトリのセットに制限するサーバーは、代わりに MCP の `roots/list` リクエストを実装する必要があります。Claude Code は `roots/list` に対して、セッションの起動ディレクトリと、`--add-dir`、`/add-dir`、または `additionalDirectories` 設定で付与したすべての[追加の作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)を返します。そのセットが変わると、Claude Code は `notifications/roots/list_changed` を送信します。
-
 この変数は Claude Code 自身の環境ではなくサーバーの環境で設定されるため、プロジェクトスコープの `.mcp.json` エントリ、または `~/.claude.json` 内のローカルスコープもしくはユーザースコープのサーバーエントリの `command` や `args` で `${VAR}` 展開を使って参照するには、`${CLAUDE_PROJECT_DIR:-.}` のようなデフォルト値が必要です。プラグインが提供する MCP 設定は `${CLAUDE_PROJECT_DIR}` を直接置換するため、デフォルト値は不要です。
 
 ```bash theme={null}
@@ -572,7 +570,9 @@ MCP タスクは、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-cod
 
 * **デスクトップアプリの claude.ai コネクタ**: ローカルセッションではタスクを利用できません
 * **`claude_desktop_config.json` のサーバー**: こちらもタスクを利用できないため、先に [CLI に追加](#installing-mcp-servers)してください
-* **質問をするタスク**: どちらのアプリもタスクの質問を表示せず、[`Elicitation` フック](https://code.claude.com/docs/ja/hooks#elicitation)がリクエストを受け入れた場合を除き、Claude Code はサーバーにタスクのキャンセルを求めます
+* **質問するタスク**：リクエストを受け入れる [`Elicitation` フック](https://code.claude.com/docs/ja/hooks#elicitation)を設定している場合を除き、タスクは質問した時点で終了する可能性があります：
+  * **VS Code**：回答できないため、Claude Code はサーバーにタスクのキャンセルを要求します
+  * **デスクトップアプリ**：Claude がまだメッセージに応答している間にタスクが質問した場合、回答を求めるプロンプトが開くことがあります。プロンプトが開かない場合、または拒否した場合、Claude Code はサーバーにタスクのキャンセルを要求します。
 
 サーバーがジョブを受け付けると、VS Code の [`/tasks`](https://code.claude.com/docs/ja/vs-code#monitor-background-processes) またはデスクトップアプリの [**Background tasks** ペイン](https://code.claude.com/docs/ja/desktop.md#watch-background-tasks)で、タスクを確認または停止できます。Claude が呼び出しを待っている間に行が表示されない場合、またはツールが失敗した場合は、次の原因を確認してください。
 
@@ -1066,9 +1066,9 @@ Claude Code は、サーバーが `401 Unauthorized` または `403 Forbidden` �
 * **保存されたログインにリフレッシュトークンがある場合**：トークンをリフレッシュし、再接続して、リクエストを 1 回再試行します。その再試行も失敗した場合にのみ、`/mcp` でサーバーが警告表示されます。
 * **保存されたログインにリフレッシュトークンがない場合**：トークンなしで 1 回接続します。サーバーが応答した場合、サインアウトした状態でもそのサーバーのツールが機能し、拒否されたトークンは削除されます。サーバーがその接続も拒否した場合は、`/mcp` にそのサーバーが認証を必要としていることが表示されます。
 
-macOS 上の `claude -p` または Agent SDK の実行では、Claude Code が保存されたトークンを読み取れない間に送信したリクエストは、[保存された認証情報のエラー](https://code.claude.com/docs/ja/errors.md#couldnt-read-the-stored-credentials-for-mcp-server)で失敗します。
+再度サインインするには、`/mcp` を実行し、サーバーを選択して、そのメニューからサインインしてください。
 
-サーバーが保存されたリフレッシュトークンを拒否するとき、Claude Code は直ちに `/mcp` を指す通知を表示します。`/mcp` を開き、サーバーで **Re-authenticate** を選択して、次のツール呼び出しが失敗する前に再度サインインしてください。
+macOS 上の `claude -p` または Agent SDK の実行では、Claude Code が保存されたトークンを読み取れない間に送信したリクエストは、[保存された認証情報のエラー](https://code.claude.com/docs/ja/errors.md#couldnt-read-the-stored-credentials-for-mcp-server)で失敗します。
 
 認可サーバーを指す `WWW-Authenticate` ヘッダーを返すカスタムサーバーも、他のリモートサーバーと同じ自動検出の対象になります。
 
@@ -1150,6 +1150,8 @@ claude mcp add --transport http \
 v2.1.229 では、Claude Code は代わりに `http://127.0.0.1:PORT/callback` を送信していました。登録されたリダイレクト URI と完全に一致するサーバーは、リダイレクト URI の不一致でサインインを拒否していました。Claude Code v2.1.231 は `localhost` 形式を復元しました。v2.1.229 で復旧するには、Claude Code をアップグレードするか、一時的にサーバーの登録されたリダイレクト URI に `http://127.0.0.1:PORT/callback` 形式を追加してください。
 
 **2. 認証情報を使用してサーバーを追加する**
+
+既にサーバーを追加している場合は、最初に `claude mcp remove <name>` を実行してください。
 
 以下のタブは両方のコマンドをカバーしています。`claude mcp add` はクライアント ID とコールバックポートをフラグとして受け取り、`claude mcp add-json` は `oauth` オブジェクトで受け取ります。リダイレクト URI を登録した場合は、コールバックポートをその URI のポートに設定してください。
 
@@ -1489,13 +1491,13 @@ Microsoft 365、Gmail、Google Calendar などの一部の Anthropic ホスト c
 
 ### ターミナルからコネクタを追加する
 
-リモート MCP サーバーをコネクタとして claude.ai アカウントに追加するには、任意の名前とサーバーの `https://` アドレスを指定して `claude mcp add --web` を実行します。これには Claude Code v2.1.330 以降と、Pro、Max、または Ultra プランでの claude.ai ログインが必要です。
+リモート MCP サーバーをコネクタとして claude.ai アカウントに追加するには、任意の名前とサーバーの `https://` アドレスを指定して `claude mcp add --web` を実行します。これには、Pro、Max、または Ultra プランでの claude.ai ログインと Claude Code v2.1.330 以降が必要です。Team または Enterprise プランでは、v2.1.332 以降が必要です。
 
 コネクタは claude.ai アカウント上に存在するため、Claude Code の設定は変更されません。代わりにサーバーを Claude Code の設定に追加する場合や、スコープ、ヘッダー、OAuth オプションを設定する場合は、[`claude mcp add --transport http`](#option-1-add-a-remote-http-server) を使用します。
 
 > [!NOTE]
 >
-> Team または Enterprise プランでは、`claude mcp add --web` は `--web isn't available yet` で停止します。[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で、サーバーの名前またはアドレスを持つコネクタを探してください。見つかった場合は、**Connect** をクリックしてステップ 4 に進みます。見つからない場合は、claude.ai の [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で追加するようオーナーに依頼し、その後 **Connect** をクリックしてステップ 4 に進みます。
+> Team または Enterprise プランでは、ステップ 1 のコマンドを実行してから、ステップ 2 の代わりに [Team または Enterprise プランでコネクタを追加する](#add-a-connector-on-a-team-or-enterprise-plan)の手順に従ってください。
 
 **1. コマンドを実行する**
 
@@ -1534,6 +1536,14 @@ claude mcp add --web notion https://mcp.notion.com/mcp
 
 Claude Code でコネクタの使用を停止するには、[claude.ai コネクタを無効にする](#disable-claude-ai-connectors)を参照してください。アカウントから削除するには、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) にアクセスします。`claude mcp remove` でコネクタを削除することはできません。
 
+#### Team または Enterprise プランでコネクタを追加する
+
+Team または Enterprise プランでは、オーナーが組織用にコネクタを追加し、メンバーがそれを接続します。`claude mcp add --web` を実行すると、Claude Code はアドレスを組織のコネクタおよびコネクタディレクトリと照合します。[ステップ 2](#add-a-connector-from-your-terminal) の代わりに、該当するケースに従ってください。
+
+* **組織がそのアドレスで追加したコネクタの場合**: 開いたページでサインインするか、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で接続します。その後、[ステップ 3](#add-a-connector-from-your-terminal) から続行します。
+* **組織が追加していない検証済みリスティングの場合**: claude.ai に **Request** ボタン、または誰が追加できるかについての注記が表示されます。コネクタを追加できる場合は、リスティングから追加して接続し、[ステップ 3](#add-a-connector-from-your-terminal) から続行します。それ以外の場合は、**Request** をクリックするか、オーナーに依頼します。コマンドがまだ待機している場合は Enter を押すと、`claude.ai doesn't list` で終了します。組織が追加した後に、コマンドを再度実行します。
+* **その他のアドレスの場合、または `Claude Code couldn't check this address` というメッセージが表示された場合**: コマンドは停止します。[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタを探してください。見つかった場合は接続し、開いているセッションで `/reload-plugins` を実行するか、新しいセッションを開始します。見つからない場合は、claude.ai の [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で追加するようオーナーに依頼するか、可能であれば自分でそこで追加します。その後、コマンドを再度実行します。
+
 #### `claude mcp add --web` のメッセージ
 
 各行はメッセージの一部を引用しています。
@@ -1543,20 +1553,23 @@ Claude Code でコネクタの使用を停止するには、[claude.ai コネク
 | メッセージ | 対処方法 |
 | :- | :- |
 | `--web isn't available with` または `--web is off here` | `--web` には[フィーチャーフラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)が必要です。取得をオフにしている場合は、オンに戻してください。それ以外の場合（[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)や [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) を使用している場合など）は、`--transport http` でサーバーを Claude Code の設定に追加します。 |
-| `--web isn't available yet` | Team または Enterprise プランでは、[ターミナルからコネクタを追加する](#add-a-connector-from-your-terminal)の注記に従ってください。Pro、Max、または Ultra プランでは、再試行してください。プランの確認が完了していない可能性があります。メッセージが消えない場合は、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタを追加するか、`--transport http` でサーバーを Claude Code の設定に追加します。 |
+| `--web isn't available yet` | バージョンとプランが[このコマンドをサポートしている](#add-a-connector-from-your-terminal)ことを確認してから、再試行してください。プランの確認が完了していない可能性があります。メッセージが消えない場合は、`--transport http` でサーバーを Claude Code の設定に追加します。Team または Enterprise プランでは、代わりに [Team または Enterprise プランでコネクタを追加する](#add-a-connector-on-a-team-or-enterprise-plan)の **その他のアドレス** のケースに従うこともできます。 |
 | `--web takes only a name and an https address` | メッセージに示されたオプションを削除するか、`--web` を外して `--transport http` を使用します |
 | `The name must be 1 to 128 characters` | メッセージに示された制限を満たすように名前を変更します |
 | `--web needs a name, then an https:// address` | 最初に名前を指定し、次に `https://` を含む完全なアドレスを指定します: `claude mcp add --web <name> <url>` |
 | `--web needs an https:// address` | アドレスを変更します。`http://` サーバーの場合は `--transport http` を使用します。 |
 | `--web needs the host name in ASCII` | メッセージに表示されたホスト名を使用するようにアドレスを変更します |
 | `claude.ai connectors connect from Anthropic's servers` | `--transport http` でサーバーを Claude Code の設定に追加します |
-| `That address looks like it has a secret` | シークレットを削除して再試行するか、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタを自分で追加します |
+| `That address looks like it has a secret` | シークレットを削除して再試行するか、メッセージの指示どおり [claude.ai/customize/connectors](https://claude.ai/customize/connectors) を使用します |
+| `Claude Code didn't find that address` または `Claude Code couldn't check this address` | [Team または Enterprise プランでコネクタを追加する](#add-a-connector-on-a-team-or-enterprise-plan)の **その他のアドレス** のケースに従います |
 | `Claude Code couldn't reach claude.ai` | 再試行してください。失敗が続く場合は、ネットワーク接続を確認します。 |
 | `Claude Code couldn't read your claude.ai connectors` | [claude.ai ログインがアクティブであること](#use-mcp-servers-from-claude-ai)、[コネクタがオフになっていないこと](#disable-claude-ai-connectors)、[`CLAUDE_CODE_SAFE_MODE`](https://code.claude.com/docs/ja/env-vars#variables) が設定されていないこと、ネットワークが claude.ai を許可していることを確認します |
 | `Your organization manages this computer's MCP servers` | [マネージド設定](https://code.claude.com/docs/ja/managed-mcp.md)にサーバーを追加するよう管理者に依頼します |
 | `Your MCP settings or your organization's policy don't allow` | [`deniedMcpServers` と `allowedMcpServers`](https://code.claude.com/docs/ja/managed-mcp#policy-based-control-with-allowlists-and-denylists) を確認するか、管理者に問い合わせます |
 | `A connector at that address is on your claude.ai account, but Claude Code can't use it` | コマンドを実行したプロジェクトで `/mcp` を実行し、コネクタをオンにします。MCP 設定または組織のポリシーによってブロックされている場合は、`deniedMcpServers` と `allowedMcpServers` を確認するか、管理者に問い合わせます。 |
+| `turned off by your organization's connector settings` | コネクタへのアクセスをオーナーに依頼します |
 | `Stopped waiting after 10 minutes` | メッセージの残りの部分の指示に従います |
+| `claude.ai doesn't list` | 組織がコネクタを追加した後に、コマンドを再度実行します |
 | `works without a sign-in, but claude.ai hasn't marked it as connected` | Claude Code はコネクタのツールを読み込みません。`--transport http` でサーバーを Claude Code の設定に追加します。 |
 | `claude.ai didn't say whether` | [claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタが接続されていることを確認してから、`/reload-plugins` を実行します |
 | `Claude Code can't tell if` | [claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタが接続されていることを確認してから、`/reload-plugins` を実行します |

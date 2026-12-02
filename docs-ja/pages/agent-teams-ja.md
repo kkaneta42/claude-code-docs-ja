@@ -290,7 +290,7 @@ Spawn a teammate using the security-reviewer agent type to audit the auth module
 
 Claude Code は指定されたサブエージェント定義を読み込み、その次の部分をチームメイトに適用します。ある部分がチームメイトの[表示モード](#choose-a-display-mode)に依存する場合は、その項目に記載しています。
 
-* **`tools`**: Claude Code は、チームメイトが使用できるツールを定義の `tools` リストにあるツールに限定します。インプロセスのチームメイトの場合、Claude Code はそのリストに `SendMessage` を追加し、[Task ツールを持つセッション](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)では `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` も追加します。
+* **`tools`**: Claude Code は、チームメイトが使用できるツールを定義の `tools` リストにあるツールに限定します。定義で[永続メモリ](https://code.claude.com/docs/ja/sub-agents.md#enable-persistent-memory)が有効になっている場合は、これに Read、Write、Edit が加わります。インプロセスのチームメイトの場合、Claude Code はそのリストに `SendMessage` を追加し、[Task ツールを持つセッション](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)では `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` も追加します。
 * **`model`**: 生成プロンプトでモデルが指定されていない場合、Claude Code はどちらの表示モードでも定義の `model` を使用します。[Claude Code がチームメイトのモデルを選択する方法](#specify-teammates-and-models)を参照してください。
 * **`disallowedTools`**: インプロセスのチームメイトの場合、Claude Code は定義の `disallowedTools` にあるツールをチームメイトのツールセットから削除します。`SendMessage` と Claude Code が追加する Task ツールは、リストに含まれていても引き続き使用できます。
 * **`effort`**: インプロセスのチームメイトの場合、Claude Code は[フロントマターの effort ルール](https://code.claude.com/docs/ja/model-config.md#set-the-effort-level)に従って定義の [`effort`](https://code.claude.com/docs/ja/sub-agents#supported-frontmatter-fields) を適用します。
@@ -324,7 +324,7 @@ Claude がすでに実行されていないインプロセスのチームメイ�
 
 #### エージェント間のメッセージ
 
-あるエージェントが `SendMessage` を介して別のエージェントにメッセージを送ると、Claude Code は受信側のエージェントに、そのメッセージがユーザーからではなく別の Claude セッションから来たものであることを伝えます。チームメイトはユーザーに代わって権限プロンプトを承認したり同意を与えたりすることはできず、アクションを拒否されたチームメイトがチェックを回避するためにそのアクションを別のチームメイトに中継することもできません。チームの外部にある[ユーザーの他の Claude Code セッションのいずれか](https://code.claude.com/docs/ja/cross-session-messaging.md#how-a-session-treats-an-incoming-message)から届いたメッセージにも、同じルールが適用されます。
+チームメイトまたは[ユーザーの他の Claude Code セッションのいずれか](https://code.claude.com/docs/ja/cross-session-messaging.md#how-a-session-treats-an-incoming-message)が `SendMessage` で送信したメッセージは、ユーザーに代わって権限プロンプトに応答することはできません。
 
 [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、分類器はエージェント間のメッセージに 2 つのチェックを適用します。
 

@@ -44,7 +44,7 @@ Claude GitHub App をルールセットのバイパスリストに含めない�
 
 **4. ほかのブランチを保護する**
 
-PR Steward にプッシュさせたくないほかのブランチにもルールを追加し、フォースプッシュを許可したくない場所ではブロックしてください。
+PR Steward によるプッシュから保護したいほかのブランチにもルールを追加します。履歴を保持したいブランチでは、フォースプッシュをブロックしてください。
 
 > [!NOTE]
 >
@@ -97,7 +97,7 @@ GitHub Enterprise Server では、**All eligible authors** を選択してくだ
 
 ## PR Steward をより多くのプルリクエストに展開する
 
-PR Steward の修正がレビュアーの行う修正と一致するようになったら、リポジトリを **On** に設定します。後から追加する各リポジトリでは、まずそのリポジトリで[レビューを必須に](#require-reviews-with-branch-rules)してください。その後、[PR Steward をオンにしてリポジトリを追加する](#turn-on-pr-steward-and-add-repositories)の手順のうち、リポジトリの追加、そのリポジトリでの PR Steward のオン、PR Steward のテストを繰り返します。PR Steward は最大 256 個のリポジトリでオンにできます。
+PR Steward の修正がレビュアーの対応と一致するようになったら、リポジトリを **On** に設定します。後から追加する各リポジトリについては、まずそのリポジトリで[レビューを必須にします](#require-reviews-with-branch-rules)。その後、[PR Steward をオンにしてリポジトリを追加する](#turn-on-pr-steward-and-add-repositories)の手順を繰り返します。リポジトリを追加し、そのリポジトリで PR Steward をオンにして、PR Steward をテストします。PR Steward は最大 256 個のリポジトリでオンにできます。
 
 ### 各リポジトリで PR Steward が開始するタイミングを選択する
 
@@ -110,13 +110,13 @@ PR Steward を開始するタイミングを選択します。
 | オプション | PR Steward が開始するタイミング |
 | :- | :- |
 | **Manual (@claude steward)** | 書き込みアクセス権を持つ人が `@claude steward` とコメントするか、`claude-pr-steward-watching` ラベルを追加したとき |
-| **On** | [PR Steward がスキップしない](https://code.claude.com/docs/ja/pr-steward.md#when-pr-steward-starts)プルリクエストが作成されたとき、再オープンされたとき、またはレビュー準備完了としてマークされたとき。また、まだ開始していないオープン中のプルリクエストへの次回のプッシュ時 |
+| **On** | [対象となるプルリクエスト](https://code.claude.com/docs/ja/pr-steward.md#when-pr-steward-starts)が作成されたとき、再オープンされたとき、またはレビュー準備完了としてマークされたとき。また、まだ開始していないオープン中のプルリクエストへの次回のプッシュ時 |
 | **On (including drafts)** | **On** と同じで、ドラフトのプルリクエストも対象 |
 | **Off** | このリポジトリでは PR Steward は開始しない |
 
 **Manual** のリポジトリでは、コメントまたはラベルによって[ドラフト](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#choose-what-pr-steward-works-on)で PR Steward を開始できます。[PR Steward がスキップする](https://code.claude.com/docs/ja/pr-steward.md#when-pr-steward-starts)その他のプルリクエストでは、コメントやラベルで PR Steward は開始しません。
 
-また、[**Act on its own**](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#turn-off-or-limit-pr-steward-on-all-your-pull-requests) を選択した開発者のプルリクエストでも、そのリポジトリで PR Steward が開始します。
+開発者が [**Act on its own**](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#turn-off-or-limit-pr-steward-on-all-your-pull-requests) を選択した場合、**Manual** のリポジトリでもその開発者のプルリクエストで PR Steward が開始します。
 
 ### PR Steward の対象とする作成者を制限する
 
@@ -169,6 +169,8 @@ PR Steward を実行する環境として、[セルフホスト環境](https://c
 >
 > PR Steward は無人で動作し、[他の人が書いたプルリクエストのテキストを読み取る](https://code.claude.com/docs/ja/pr-steward-security.md#pr-steward’s-session-environment)ため、そのテキストによって認証情報の使い方が誘導される可能性があります。[各認証情報を制限](https://claude.com/docs/claude-tag/admins/add-connections#limit-access-to-specific-resources)し、コードのビルドとテストに必要なホストと権限のみに絞ってください。
 
+PR Steward に対してバンドルをオンにすると、そのスイッチはバンドル内のすべての認証情報に適用され、組織内で PR Steward が作業するすべてのプルリクエストが対象になります。
+
 PR Steward に対してバンドルをオンにするには:
 
 **1. バンドルを開く**
@@ -178,8 +180,6 @@ PR Steward に対してバンドルをオンにするには:
 **2. バンドルで PR Steward をオンにする**
 
 **Where it applies** で、**PR Steward** 行のスイッチをオンにし、**Save changes** をクリックします。
-
-これで、組織全体で PR Steward に対してバンドルがオンになります。このスイッチはバンドル内のすべての認証情報に適用されます。
 
 PR Steward セッション内のインストールやテストが、次のテキストで始まる 403 で失敗することがあります:
 

@@ -159,7 +159,6 @@ Claude Code は定期的なスイープを実行し、Claude がサブエージ�
 * worktree にまだ作業が含まれている: 変更されたファイルや追跡されていないファイル、またはプッシュされていないコミット。gitignore されたファイルはこれに含まれないため、必要なものは別の場所へコピーしておいてください。
 * worktree 内のチェックアウトされたサブモジュールに変更されたファイルや追跡されていないファイルがある、または Claude Code が worktree のサブモジュールを検査できない。このチェックには Claude Code v2.1.274 以降が必要です。
 * [worktree の作成をブロックする git 設定エラー](#git-lfs-content-is-missing-from-a-worktree-claude-code-created)のいずれかに該当する。
-* worktree が、バックグラウンドに送っていない `--worktree` セッションに属している（経過時間に関係なく）。
 * `.claude/worktrees/` の外で `git worktree add` を使って worktree を自分で作成した。
 
 #### worktree のロックと手動削除
@@ -237,21 +236,14 @@ config/secrets.json
 
 `--worktree` に渡した名前の worktree が既に存在する場合、Claude Code は新しい worktree を作成する代わりにその worktree を開きます。Claude Code が `belongs to a different repository` または `is a leftover worktree` を含むエラーで停止した場合は、[worktree ディレクトリが `belongs to a different repository` となる](#belongs-to-a-different-repository)を参照してください。
 
-デフォルトの `"fresh"` [ベース](#choose-the-base-branch)では、以下のすべてが当てはまる場合、再度開かれた worktree は古いチップで続行する代わりにリポジトリのデフォルトブランチにリセットされます。
+Claude Code は worktree を古いチップで再度開くか、リポジトリのデフォルトブランチにリセットします。リセットには、デフォルトの `"fresh"` [ベース](#choose-the-base-branch)であることに加え、以下のすべての条件が必要です。
 
 * [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#filesystem-isolation)がセッション内のファイル書き込みを制限しておらず、worktree とメインチェックアウトのどちらの `.claude` 設定ファイルもサンドボックスを有効にしていない。
-* コミットされていない変更または追跡されていないファイルがない。
+* worktree に、git が報告するコミットされていない変更や追跡されていないファイルがない。gitignore されたファイルは対象外です。
 * Claude Code が作成したブランチ上にまだある。
-* 独自のコミットがない、またはプルリクエストやマージリクエストがマージされ、リモートブランチが削除されている。
+* 独自のコミットがない、またはその作業がマージされている。つまり、リモートブランチが削除され、マージ以外のコミットが既にデフォルトブランチ上にある。
 
-Claude Code はマージされたケースを git の状態のみから検出します。具体的には、worktree がプッシュしたリモートブランチがもう存在せず、worktree 内のすべてのコミットが既にデフォルトブランチ上にある場合です。
-
-その他のすべての場合、Claude Code は worktree を古いチップで再度開きます。
-
-* worktree またはセッションがいずれかの条件を満たさない。
-* Claude Code が worktree の状態を検証できない。
-* `worktree.baseRef` が `"head"` である。
-* 名前がプルリクエストまたはマージリクエストの参照である。
+Claude Code は、worktree の状態を検証できない場合や、名前がプルリクエストまたはマージリクエストの参照である場合など、その他のケースでもリセットをスキップします。
 
 `"fresh"` ベースでサンドボックスを使用する場合は、`git fetch origin` を実行してから、`--worktree` に新しい名前を渡して最新のデフォルトブランチから開始してください。
 

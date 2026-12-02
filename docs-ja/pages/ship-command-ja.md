@@ -8,11 +8,11 @@
 
 `/ship` は、ブランチにプルリクエストがない場合に、変更の GitHub プルリクエストを開く Claude Code コマンドです。Claude は変更をレビューし、フィードバックと失敗したチェックに対応して、マージできる状態に仕上げる手助けをします。
 
-プルリクエストがすでに開いていてレビューが不要な場合は、[`/steward`](#start-a-watch-with-%2Fsteward) と入力します。レビューは省略され、Claude はフィードバックと失敗したチェックに対して同じ作業を行います。
+プルリクエストがすでに開いていてレビューを省略したい場合は、[`/steward`](#start-a-watch-with-%2Fsteward) と入力します。
 
 > [!NOTE]
 >
-> どちらのコマンドも、ターミナルの Claude Code CLI から、リポジトリのローカルクローン内で実行してください。クラウドセッションではこれらのコマンドは使用できません。
+> どちらのコマンドも、ターミナルの Claude Code CLI から、リポジトリのローカルクローン内で実行してください。
 
 `/ship` と入力すると、変更は次の手順を経ます。
 
@@ -30,7 +30,7 @@
 どちらのコマンドでも、Claude はプルリクエストのフィードバックと失敗したチェックに対応します。変更がどの段階にあるかによって、`/ship` と `/steward` を使い分けます。
 
 * **`/ship`**: 変更が完成しており、Claude にレビューしてもらった後、その後のフィードバックと失敗したチェックに対応してもらいたい場合
-* **`/steward`**: プルリクエストがすでに開いていて、先にレビューを受ける必要がない場合、またはウォッチが終了して再開したい場合
+* **`/steward`**: プルリクエストがすでに開いていて、レビューをスキップしたい場合、または[ウォッチ](#what-claude-does-during-a-watch)が終了して再開したい場合
 
 どちらのコマンドもセッション内で実行されるため、その作業は使用量にカウントされます。
 
@@ -74,7 +74,7 @@ Claude と一緒に変更を行った場合は、同じセッションを使用�
 
 > [!NOTE]
 >
-> `/ship` は確認プロンプトなしで進行します。Enter を押すと、ユーザーとして[作業をコミットし、ブランチをプッシュし、プルリクエストを開く](#what-%2Fship-commits-and-pushes)ことができます。コミットの前と、プッシュの前にもう一度、`Esc to cancel` で終わる行がこれから何が起こるかを示します。何もしなければ、数秒後に `/ship` は続行します。
+> Enter を押すと、`/ship` はユーザーとして[作業をコミットし、ブランチをプッシュし、プルリクエストを開く](#what-%2Fship-commits-and-pushes)ことができます。コミットの前と、プッシュの前にもう一度、`Esc to cancel` で終わる行がこれから何が起こるかを示します。キャンセルするには、`/ship` が自動的に続行する前に、数秒以内に `Esc` を押します。
 
 プッシュの前にキャンセルした場合でも、`/ship` が作成したコミットは残ります。ファイルを保持したままコミットを取り消すには、シェルで `git reset HEAD~1` を実行します。
 
@@ -97,11 +97,11 @@ Claude と一緒に変更を行った場合は、同じセッションを使用�
 * リポジトリのプルリクエストテンプレート
 * [GitHub Enterprise 上またはフォークからの](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#github-enterprise-and-forks)プルリクエスト
 
-`/ship` が何もコミットまたはプッシュせず、上記のケースでその理由が説明されない場合は、[/ship が何もコミットまたはプッシュしなかった](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#%2Fship-committed-or-pushed-nothing)を参照してください。
+`/ship` がコミットまたはプッシュをユーザーに任せるその他のケースについては、[/ship が何もコミットまたはプッシュしなかった](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#%2Fship-committed-or-pushed-nothing)を参照してください。
 
 ### /steward でウォッチを開始する
 
-事前のレビューなしでウォッチを開始するには、Claude Code のプロンプトで `/steward` と入力します。自分の開いているプルリクエストに対して使用するか、ウォッチが終了した後に再開するために使用します。ウォッチを放置する前に、[ウォッチがコンピューター上で実行するコード](#code-that-a-watch-runs-on-your-computer)を確認してください。
+レビューを省略してウォッチを開始するには、Claude Code のプロンプトで `/steward` と入力します。自分の開いているプルリクエストに対して使用するか、ウォッチが終了した後に再開するために使用します。ウォッチを放置する前に、[ウォッチがコンピューター上で実行するコード](#code-that-a-watch-runs-on-your-computer)を確認してください。
 
 `/steward` は、組織が設定するエージェントである [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) とは別のものです。PR Steward がすでにプルリクエストの作業をしている場合、ウォッチは開始されません。
 
@@ -189,7 +189,7 @@ From now on, don't push code changes or reply to reviewers without asking me fir
 ウォッチ中、Claude はチェックアウト内のコピーを読み、たとえばどのチェックが重要か、テストをどう実行するかについての指示として、次の制限の範囲内で従います。
 
 * **インストールとダウンロード**: Claude は、その例の `npm install` 行など、何かをインストールまたはダウンロードする行をスキップすることがあります
-* **ブロックされるコマンド**: このファイルによって[ウォッチ中に Claude Code がブロックするもの](#what-claude-code-blocks-during-a-watch)が変わることはありません
+* **ブロックされるコマンド**: [監視中に Claude Code がブロックするもの](#what-claude-code-blocks-during-a-watch)は変わりません
 * **ファイルへの変更**: ウォッチの実行中にユーザー自身がファイルを追加または編集すると、ウォッチは終了します。他の誰の変更がこのファイルに反映されうるかについては、[ウォッチがコンピューター上で実行するコード](#code-that-a-watch-runs-on-your-computer)を参照してください
 
 ## ウォッチを確認、停止、再開する
@@ -198,7 +198,7 @@ From now on, don't push code changes or reply to reviewers without asking me fir
 
 ### ウォッチが実行中かどうかを確認する
 
-Claude Code のプロンプトで `/tasks` と入力します。レビューが完了した後、Claude が作業していない間は、実行中のウォッチが、名前が `/steward --tend` で始まるスケジュールタスクとして一覧に表示されます。
+Claude Code のプロンプトで `/tasks` と入力します。レビューが完了し、Claude がアイドル状態の間、実行中の watch は名前が `/steward --tend` で始まるスケジュールタスクとして一覧に表示されます。
 
 ### ウォッチが終了する条件
 
@@ -231,7 +231,7 @@ Claude がユーザーからのメッセージなしで動作する場合、Clau
 
 > [!WARNING]
 >
-> ウォッチの制限がすべてを網羅しているわけではありません。ウォッチはユーザーの `gh` と `git` のサインインを使用するため、リポジトリのブランチルールで他者の承認なしにユーザーがマージできるプルリクエストであれば、マージしてしまう可能性があります。[ウォッチがマージにつながる場合](#when-a-watch-can-lead-to-a-merge)を参照してください。権限ルールやフックなど、セッション内の設定によって、[コマンドが制限をすり抜ける](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#messages-during-a-watch)ことがあります。
+> ウォッチはユーザーの `gh` と `git` のサインインを使用するため、リポジトリのブランチルールで他者の承認なしにユーザーがマージできるプルリクエストであれば、マージしてしまう可能性があります。[ウォッチがマージにつながる場合](#when-a-watch-can-lead-to-a-merge)を参照してください。権限ルールやフックなど、セッション内の設定によって、[コマンドが制限をすり抜ける](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#messages-during-a-watch)ことがあります。
 
 ### ウォッチがコンピューター上で実行するコード
 

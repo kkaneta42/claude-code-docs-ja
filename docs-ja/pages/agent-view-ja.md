@@ -245,8 +245,6 @@ Completed
 
 バックグラウンドセッションには追記先となるターミナルのスクロールバックがないため、アタッチされたセッションは `tui` 設定に関係なく、常に [フルスクリーンモード](https://code.claude.com/docs/ja/fullscreen.md) でレンダリングされます。`PgUp`、`PgDn`、またはマウスホイールでスクロールし、トランスクリプトモードには `Ctrl+O` を押します。ターミナルのネイティブスクロールと tmux のコピーモードは現在のビューポートのみを表示します。これはフルスクリーンアプリケーションを実行するときと同じです。
 
-アタッチされたセッションは [ターミナルにステータスを報告しません](https://code.claude.com/docs/ja/terminal-config.md#see-session-status-in-your-terminal)。
-
 空のプロンプトで `←` を押すか、`/exit` を実行してデタッチし、エージェントビューに戻ります。エージェントビューからセッションを開いたか、シェルから `claude attach <id>` を実行したかに関係なく機能します。
 
 `←` は [`/btw` オーバーレイ](https://code.claude.com/docs/ja/interactive-mode#side-questions-with-%2Fbtw) が開いている間もデタッチします。Claude Code v2.1.257 以降が必要です。回答中のサイド質問は、離れている間も実行を続けます。次にアタッチすると、オーバーレイがその質問、またはその回答とともに再び開きます。
@@ -668,7 +666,7 @@ worktree が原因で Claude Code がセッションの削除を拒否した場�
 
 * **モデル**: `/model <name>`。例: `/model opus`
 * **[effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)**: `/effort` に `low`、`medium`、`high`、`xhigh`、`max` のいずれかを指定します。例: `/effort high`。[ultracode](https://code.claude.com/docs/ja/workflows.md#let-claude-decide-with-ultracode) でセッションを開始するには、代わりにシェルから [`claude agents --effort ultracode`](#dispatch-defaults) でエージェントビューを開いてください。ディスパッチ入力は `/effort ultracode` を受け付けません
-* **fast mode**: `/fast on` または `/fast off`。まず `/model` で [fast mode をサポートするモデル](https://code.claude.com/docs/ja/fast-mode.md) のいずれかを選択してください。セッションが fast mode で開始されるのは、fast mode が [利用可能](https://code.claude.com/docs/ja/fast-mode.md#requirements) な場合のみです。新しいセッションが fast mode で開始されるかどうかは、ヘッダーではなく入力の下のヒントで確認できます。
+* **fast mode**: `/fast on` または `/fast off`。まず `/model` で [fast mode をサポートするモデル](https://code.claude.com/docs/ja/fast-mode.md) のいずれかを選択してください。ディスパッチするセッションが fast mode で開始されるのは、fast mode が [利用可能](https://code.claude.com/docs/ja/fast-mode.md#requirements) な場合のみです。新しいセッションが fast mode で開始されるかどうかを確認するには、エージェントビューのヘッダーではなく、ディスパッチ入力の下のヒントを確認してください。
 
 選択を取り消すには、値として `default` を指定します（例: `/effort default`）。
 

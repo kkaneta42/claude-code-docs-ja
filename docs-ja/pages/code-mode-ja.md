@@ -55,7 +55,7 @@ Code Mode をオンにする前に、次の制限を受け入れられるか確�
 * **サーフェス**: ターミナルでの対話型の `claude` セッション。Code Mode は VS Code パネル、Desktop アプリ、クラウドセッションでは動作しません
 * **エージェントチーム**: [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)をオンにした状態で Code Mode を使用するには、v2.1.326 以降が必要です。チームメイトは、デフォルトの[インプロセス表示モード](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)では Code Mode で実行され、分割ペインでは Code Mode なしで起動します
 * **mod**: ツール呼び出しをフックする [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) と組み合わせて Code Mode を使用するには、v2.1.327 以降が必要です。`stable` チャネルを使用していて、アップデートでそのバージョンに到達しない場合は、[`latest` に切り替えてください](https://code.claude.com/docs/ja/setup#configure-release-channel)
-* **テレメトリ設定**: [機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)をオフにした状態、または [OpenTelemetry](https://code.claude.com/docs/ja/monitoring-usage.md) のイベントとメトリクスをオンにした状態で Code Mode を使用するには、v2.1.329 以降が必要です。[トレース](https://code.claude.com/docs/ja/monitoring-usage.md#traces-beta)は、どのバージョンでもオフのままにしてください
+* **テレメトリ設定**: [機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)をオフにした状態、または [OpenTelemetry](https://code.claude.com/docs/ja/monitoring-usage.md) のイベントとメトリクスをオンにした状態で Code Mode を使用するには、v2.1.329 以降が必要です。[トレース](https://code.claude.com/docs/ja/monitoring-usage.md#traces-beta)をオンにした状態では、v2.1.333 以降が必要です
 * **インストール**: Claude Code の[ネイティブビルド](https://code.claude.com/docs/ja/setup.md)
 * **Windows**: [Git for Windows](https://git-scm.com/downloads/win) がインストールされていること
 
@@ -160,7 +160,13 @@ tools: Read, Bash, REPL
 }
 ```
 
-ユーザーがクラウドプロバイダー経由で接続できる場合は、[MDM または管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を通じてこの設定を配布してください。シェルまたはユーザー設定で `CLAUDE_CODE_USE_BEDROCK` などのプロバイダー変数を設定したユーザーは、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)を受信せずに Code Mode を開始できます。
+> [!WARNING]
+>
+> すでに MDM または管理設定ファイルを通じてポリシーを配布している場合は、その `env` ブロックに変数を追加し、すでにポリシーを配信している[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)にも追加してください。サーバー管理設定など、新しい[より上位のソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)に変数を配置すると、Claude Code は[デフォルトで](https://code.claude.com/docs/ja/managed-settings.md#compose-every-managed-source)既存のポリシーの権限ルールとその他のほとんどの設定を無視します。
+>
+> MDM ポリシーまたはファイルで[ポリシーヘルパー](https://code.claude.com/docs/ja/managed-settings.md#compute-the-policy-with-a-helper-program)を設定している場合は、ヘルパーがすでに出力している各 [`managedSettings` オブジェクト](https://code.claude.com/docs/ja/settings-reference#write-the-helper-output)の `env` ブロックにも変数を追加してください。
+
+ユーザーがクラウドプロバイダー経由で接続できる場合は、[MDM または管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を通じてこの変数を配布してください。シェルまたはユーザー設定で `CLAUDE_CODE_USE_BEDROCK` などのプロバイダー変数を設定したユーザーは、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)を受信せずに Code Mode を開始できます。
 
 Code Mode のセッション中のユーザーは、Claude Code を終了または再起動するまでそのセッションにとどまります。その後、ユーザーは Code Mode なしで起動し、`0` が設定されている間は Code Mode のセッションを再開できません。管理設定からユーザーに対して Code Mode をオンにすることはできません。
 
@@ -171,6 +177,13 @@ Code Mode のセッション中のユーザーは、Claude Code を終了また�
 * **コードからの呼び出しを見つける**: `repl_` または `toolu_cc_` で始まる `tool_use_id` の値でフィルタリングします。コードを実行する `REPL` ツールには、どちらのプレフィックスも付かない独自のイベントがあります
 * **分類器の判定を読む**: auto モードでは、分類器による[コードのレビュー](#permission-checks)の対象となる呼び出しには `classifier_verdict` がありません。判定は、その呼び出しの `request_id` を持つ `REPL` ツールの `tool_decision` イベントで確認してください。複数見つかった場合、どのコードがその呼び出しを行ったかはイベントからはわかりません
 * **シークレットをバックエンドに送らない**: コードは、ファイル内のトークンなどの値を読み取り、それを別の呼び出しに渡すことができます。バックエンドがそれらの値を受信すべきでない場合は、`OTEL_LOG_TOOL_DETAILS` を設定しないでください
+
+#### コードからの呼び出しをトレースする
+
+v2.1.333 以降では、コードを実行した `REPL` 呼び出しの `claude_code.tool.execution` スパンの下で、コードからの呼び出しを探します。Claude が直接行う呼び出しと同じ[スパンタイプ](https://code.claude.com/docs/ja/monitoring-usage.md#span-hierarchy)が得られます。ユーザーが Code Mode をオンにする前に、何をエクスポートし、何を基に監査するかを決めてください。
+
+* **ツールの出力をバックエンドに送らない**: コードは、Claude に示す量よりはるかに多くの内容を読み取ることができます。コードからの呼び出しが返す内容をバックエンドが受信すべきでない場合は、`OTEL_LOG_TOOL_CONTENT` を設定しないでください。その場合は、`OTEL_LOG_TOOL_DETAILS`、`OTEL_LOG_RAW_API_BODIES`、`OTEL_LOG_ASSISTANT_RESPONSES`、`OTEL_LOG_USER_PROMPTS` も設定しないでください。いずれもその出力の一部を送信する可能性があるためです
+* **イベントを基に監査する**: コードが多数の呼び出しを行った後、Claude Code がすぐに終了したり、コレクターの処理が追いつかなかったりすると、スパンが失われることがあります。[イベント](https://code.claude.com/docs/ja/monitoring-usage.md#events)もエクスポートし、それを基に監査してください。イベントも失わないようにするには、すばやく応答し、大きなリクエストを受け付けるコレクターを実行してください
 
 ## 権限と長時間実行されるコード
 
@@ -334,7 +347,7 @@ Claude が応答中またはコードを待機中にコードを停止するに�
 | `it only works with Opus 5.5, Sonnet 5.5 and later models` | アカウントで使用できる[サポートされているモデル](#requirements)の完全な名前を指定してください（例: `--model claude-opus-5-5`）。Microsoft Foundry では、そのモデルのデプロイの名前を指定してください。`sonnet` などのエイリアスは、[一部のプロバイダーでは古いモデルを選択する](https://code.claude.com/docs/ja/model-config.md#model-aliases)ため避けてください |
 | `it doesn't work in background jobs` | `--remote-control` なしでフォアグラウンドで起動してください。チームメイトの分割ペインに理由が表示される場合は、[in-process 表示モード](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)を使用して、チームメイトを Code Mode で実行してください |
 | `it needs settings that Claude Code downloads from Anthropic` | [Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)して、[テレメトリ設定の要件](#requirements)を満たしてください。現在のバージョンを使い続ける場合は、`DISABLE_TELEMETRY` など、[機能フラグの取得をオフにする](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)変数の設定を解除してください |
-| `OpenTelemetry tracing is on` | [トレース](https://code.claude.com/docs/ja/monitoring-usage.md#traces-beta)なしで作業できる場合は、`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA`、`ENABLE_ENHANCED_TELEMETRY_BETA`、`ENABLE_BETA_TRACING_DETAILED` の設定を解除してください |
+| `OpenTelemetry tracing is on` | [トレース](https://code.claude.com/docs/ja/monitoring-usage.md#traces-beta)をオンのままにするには、[Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)して、[テレメトリ設定の要件](#requirements)を満たしてください。現在のバージョンを使い続ける場合は、トレースなしで作業できるなら、`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA`、`ENABLE_ENHANCED_TELEMETRY_BETA`、`ENABLE_BETA_TRACING_DETAILED` の設定を解除してください |
 | `OpenTelemetry is on` | イベントとメトリクスをオンのままにするには、[Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)して、[テレメトリ設定の要件](#requirements)を満たしてください。現在のバージョンを使い続ける場合は、[OpenTelemetry エクスポート](https://code.claude.com/docs/ja/monitoring-usage.md)なしで作業できるなら、`CLAUDE_CODE_ENABLE_TELEMETRY` と `ENABLE_BETA_TRACING_DETAILED` の設定を解除してください |
 | `it doesn't yet work with the plugin` | [Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)して、[mod の要件](#requirements)を満たしてください。現在のバージョンを使い続ける場合は、`/plugin` を実行し、理由に名前が挙がっている各プラグインを無効にしてください。組織がプラグインをオンにしている場合は、管理者にオフにするよう依頼してください |
 | `it doesn't yet work with an installed mod` | [Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)して、[mod の要件](#requirements)を満たしてください。現在のバージョンを使い続ける場合は、`/plugin` を実行し、インストールした各 mod を無効にしてください |

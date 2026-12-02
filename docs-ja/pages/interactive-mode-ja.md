@@ -460,7 +460,7 @@ Print Mode では、Claude Code はデフォルトでは提案を生成しませ
 「You should know」は、Claude が明示せずに選んだトレードオフや、誤っている可能性のある結果など、知っておくべきなのに見落としているかもしれない事柄を 1 つ探します。見つかると、プロンプト入力欄の上に短いメモを表示します。
 
 ```text theme={null}
-✦ Heads up · There was a change to how folder sharing starts in June, which may have bumped usage metrics artificially.
+  Heads up · There was a change to how folder sharing starts in June, which may have bumped usage metrics artificially.
   1: Learn more   2: Knew this already   0: Dismiss
 ```
 
@@ -500,7 +500,7 @@ mod がオンの間、チェックはセッションで使用しているのと�
 
 **Chat in main session** で送信しない限り、メインエージェントはメモを見ることはありません。
 
-Claude Code は、最近のメモと既知としてマークしたトピックを、`~/.claude/plugins/store/` の下にある `cc-plugin-you-should-know` で始まる名前のファイルに保存します。このセッションおよび以降のセッションの各チェックでは、これらを繰り返さないものとしてサイドエージェントに伝えます。どのセッションからも読み書きされないまま [`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) が経過すると、Claude Code はこのファイルを削除します。それより早く消去するには、セッションが実行されていないときにそのファイルを削除してください。
+Claude Code は、最近のメモと既知としてマークしたトピックを、`~/.claude/plugins/store/` の下にある `cc-plugin-you-should-know` で始まる名前のファイルに保存します。どのセッションからも読み書きされないまま [`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) 設定の日数が経過すると、Claude Code はこのファイルを削除します。メモとトピックをそれより早く消去するには、セッションが実行されていないときにそのファイルを削除してください。
 
 ### You should know をオフにする
 
@@ -653,7 +653,7 @@ diff パネルは、変更されたファイルを追加行数と削除行数と
 パネルが開いている間、以下のことができます。
 
 * **ファイルにジャンプする**：リストの行をクリックします。マウスホイールでパネルをスクロールします。ファイルリスト自体が長すぎて収まらない場合は、`Alt+Up` と `Alt+Down`、または `Ctrl+Up` と `Ctrl+Down` でスクロールします。
-* **ファイルの変更について Claude に質問する**：ファイルの差分の上にあるファイル名の右側の `ask` をクリックします。Claude Code はそのファイルの差分を次のプロンプトに添付し、そのプロンプトを送信するまでボタンには `asked ✓` と表示されます。別のファイルで質問すると、最初のファイルが置き換えられます。
+* **ファイルの変更について Claude に質問する**：[`Current` ビュー](#diff-dialog)で、ファイルの差分の上にあるファイル名の右側の `ask` ボタンをクリックします。次のプロンプトにそのファイルの差分が含まれ、そのプロンプトを送信するまでボタンには `asked ✓` と表示されます。別のファイルについて質問すると、最初のファイルの差分がそのファイルの差分に置き換えられます。
 * **1 つのターンの編集を表示する**：パネルのヘッダーにある `source` ピッカーをクリックし、`Up` と `Down` でターンを選択して `Enter` を押します。ターンには `T1`、`T2` などのラベルが付きます。ピッカーは Claude がファイルを編集すると表示され、`Current` を選ぶとワーキングツリーに戻ります。
 * **パネルが除外するファイルを表示する**：リストはテストファイルと生成されたファイルをスキップし、このセッション前の変更を下部の 1 行に折りたたみます。いずれかのカウント行をクリックして展開します。
 * **パネルが比較する対象を変更する**：`Ctrl+X B` を押して、このセッションの変更から、コミットされていない変更を 1 つのリストとして、デフォルトブランチからの分岐以降のすべてに循環します。Claude Code は、各リポジトリの選択を記憶します。
@@ -673,7 +673,7 @@ Claude がファイルを編集すると、リストの上に `source` ピッカ
 * **上と下**：ファイルを選択します。
 * **Enter**：選択したファイルの差分を開きます。上下、または PageUp と PageDown でスクロールします。
 * **Esc**：ファイルの差分からリストに戻るか、リストからダイアログを閉じます。
-* **Tab**：`source` ピッカーに移動し、上下で `Current` またはターンビューを選択して Enter を押します。ファイルの差分では、Tab で `ask` ボタンに移動します。Enter を押すと、そのファイルの差分が次のプロンプトに添付されます。
+* **Tab**：`source` ピッカーに移動し、上下で `Current` ビューまたはターンビューを選択して Enter を押します。`Current` ビューのファイルの差分では、`ask` ボタンがハイライトされるまで Tab を押します。Enter を押すと、そのファイルの差分が次のプロンプトに添付されます。
 
 ## /btw で補足質問をする
 

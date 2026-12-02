@@ -94,6 +94,8 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 
 3 語のしきい値は、スペースなしで書かれた言語の単語をカウントします。日本語、中国語、タイ語の文字起こしは個々の単語をカウントするため、タップモードおよび `autoSubmit` を使用したホールドモードで自動送信されます。
 
+[シェルモード](https://code.claude.com/docs/ja/interactive-mode.md#shell-mode-with-prefix)では、タップモードでも `autoSubmit` 設定がオンの場合でも、Claude Code はトランスクリプトを挿入し、`Enter` が押されるのを待ちます。Claude Code v2.1.333 以降が必要です。
+
 録音の開始または再開は 1 回のタップで行い、録音は 2 回目のタップなしで停止することもあります。
 
 * **開始**: 最初のタップはプロンプト入力が空の場合に録音を開始するため、メッセージを作成しながら通常どおりスペースを入力できます。自動的に停止した録音に追加するには、[録音を再開します](#resume-a-recording-that-stopped-by-itself)。

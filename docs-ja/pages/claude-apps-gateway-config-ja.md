@@ -1258,7 +1258,7 @@ managed:
 | `hooks` | CLI | 組織全体の [フック](https://code.claude.com/docs/ja/hooks.md) |
 | `managedMcpServers` | CLI | デベロッパーが自分で追加するサーバーとともに [マッチするすべてのデベロッパーに提供される](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings) リモート MCP サーバー（`http` と `sse` のみ）。[ポリシー内の MCP サーバー](#mcp-servers-in-a-policy) を参照してください。ゲートウェイサーバーとクライアントの両方で Claude Code v2.1.259 以降が必要です。以前のクライアントはキーを無視します。 |
 
-これらの設定はネットワーク経由で届くため、CLI は以下の設定を適用する前に、各デベロッパーにセキュリティ承認ダイアログを表示します：
+これらの設定はネットワーク経由で届くため、CLI は次のような設定を適用する前に、各開発者にセキュリティ承認ダイアログを表示します。
 
 * `hooks`
 * プロキシやベース URL の変数など、デベロッパーの承認が必要な `env` 変数
@@ -1284,7 +1284,12 @@ Claude Code は、モデル選択の設定や数値の上限など、配信さ�
 
 #### ターミナルセッションのコンテキストウィンドウ
 
-`/login` でサインインしたターミナルセッションは、Opus 4.7 以降、Sonnet 5 以降、および Fable モデルで 1M のコンテキストウィンドウを使用します。モデル ID に `[1m]` サフィックスは不要で、セッションは約 967K トークンで圧縮されます。デベロッパーのマシン上の Claude Code v2.1.287 より前では、Claude Code はモデル ID が `[1m]` で終わらない限り、Opus と Fable モデルのウィンドウを 200K として扱っていました。
+`/login` でサインインしたターミナルセッションでは、Opus 4.7 以降、Sonnet 5 以降、Fable モデルで 1M のコンテキストウィンドウが使用されます。デフォルトでは、セッションは [モデルに合わせて調整された自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#compaction-near-400k-on-a-1m-model) の付近で圧縮され、現在のモデルでは 400K トークンです。古い Claude Code バージョンのマシンでこれらのデフォルトを得るには、開発者にアップデートしてもらってください。
+
+* **v2.1.334 より前**: 1M ウィンドウのセッションは約 967K トークンで圧縮されていました
+* **v2.1.287 より前**: Claude Code は、モデル ID が `[1m]` で終わっている場合を除き、Opus と Fable のモデルを 200K ウィンドウを持つものとして扱っていました
+
+これらのセッションでウィンドウ全体を維持するには、[組織向けの `modelSettings` エントリ](https://code.claude.com/docs/ja/model-config#compaction-near-400k-on-a-1m-model) をポリシーの `cli` ブロックに記述してください。
 
 代わりにターミナルセッションを 200K の境界で圧縮させるには、ポリシーの `env` で [自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window) を設定します：
 

@@ -318,7 +318,7 @@ Claude Code は、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings
 | `tasks/` | タスクツールで書き込まれたタスクリスト。リストごとに 1 つのディレクトリ |
 | `shell-snapshots/` | [Bash ツール](https://code.claude.com/docs/ja/tools-reference.md#bash-tool-behavior)によって各コマンドに適用されるエイリアス、関数、シェルオプション。クリーンな終了時に削除されます。スイープはクラッシュ後に残されたものをクリアします |
 | `backups/` | `~/.claude.json` の以前のバージョン。Claude Code がファイルを書き直すときにコピーされます。Claude Code は最新の 5 つと、解析できなかったバージョンのコピーを保持します。経過日数の閾値を過ぎると、設定を保持している最後のコピーも削除されます。現在のファイルが解析可能で、設定を保持しており、8 MiB 未満の場合は、その新しいコピーが残ります |
-| `feedback-bundles/` | サードパーティプロバイダー上で、または Anthropic 認証情報が設定されていない場合に `/feedback` によって書き込まれた、編集済みトランスクリプトアーカイブ。Anthropic アカウントチームに送信するため |
+| `feedback-bundles/` | サードパーティプロバイダー上で、または Anthropic 認証情報が設定されていない場合に `/feedback` によって書き込まれた、秘匿化済みトランスクリプトアーカイブ。Anthropic アカウントチームに送信するため |
 | `feedback/drafts/` | キューに入った [Claude が作成したフィードバック](https://code.claude.com/docs/ja/tools-reference.md#sendfeedback-tool-behavior)。`/feedback` でのレビューを待機中です。`cleanupPeriodDays` または 30 日のいずれか短い方の後にスイープされます。キューが 10 ドラフトの上限に達すると、Claude Code は最も古いドラフトを削除して空き容量を作ります |
 | `usage-data/` | `report.html` と [`/insights`](https://code.claude.com/docs/ja/costs#analyze-your-usage-patterns)で書き込まれたタイムスタンプ付きレポートコピー。それらを構築するために使用されるキャッシュされたセッションごとの分析データ |
 | `skills/.trash/`、`plugins/.trash/` | claude.ai 同期で削除された[スキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)と[プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)。例えば、claude.ai でオフにした後、または同期を停止した後。ここから復元できます。フォルダが 7 日を超えて古く、より新しいコピーが 3 つある場合、または `.trash/` に 1,024 を超えるフォルダがある場合、Claude Code は経過日数の閾値より前にフォルダを削除することがあります |
@@ -377,6 +377,7 @@ Claude Code は、以下の場合に年齢ベースのスイープをスキッ�
 | `history.jsonl` | 入力したプロンプトが、タイムスタンプとプロジェクトパスとともに記録されます。上矢印キーによる呼び出し、`Ctrl+R` による履歴検索、`!` によるシェルコマンドの補完に使用されます。[HIPAA 設定がセッションに適用される](https://code.claude.com/docs/ja/hipaa-setup.md#check-how-developers-sign-in-and-connect)場合、各クリーンアップ処理で `cleanupPeriodDays` より古いエントリが削除されます。 |
 | `stats-cache.json` | `/usage` で表示される集計トークンとコスト数 |
 | `remote-settings.json` | 組織の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)のキャッシュコピー。組織が何も設定していない場合は `{}`。セッションが[それらを取得](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)する場合にのみ存在します。Claude Code は起動時と、セッション中は 1 時間ごとに更新を確認します。ログアウト時に削除されます |
+| `remote-settings-consent.json` | 承認が必要なサーバー管理設定（フックなど）のうち、ユーザーが[承認した](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory)もの、または Claude Code が[確認なしで適用した](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)もののハッシュ。組織ごとまたはゲートウェイごとに記録されます |
 | `cache/changelog.md` | Claude Code チェンジログのキャッシュコピー。`/release-notes` で表示されます。バックグラウンドで更新されます |
 | `policy-limits.json` | 組織のキャッシュされた機能ポリシー設定。一部のアカウントタイプにのみ存在します。自動的に更新されます。`policy-limits.json.stamp.json` サイドカーは、キャッシュが属するアカウントまたは API キーを記録します。Claude Code はログアウト時に両方のファイルを削除します |
 

@@ -23,11 +23,11 @@
 
 ## /ship または /steward が見つからない、または開始しない
 
-コマンドが候補に表示されない場合や、メッセージが表示される場合は、ここから始めてください。
+コマンドが見つからない場合や、コマンドがメッセージを表示する場合は、ここから始めてください。
 
 ### セッションで /ship を使用できない
 
-`/ship` が `/` メニューにない、入力すると `/code-review` が開始される、または `Unknown command: /ship` と表示される場合です。クラウドセッションには `/ship` がありません。
+`/ship` が `/` メニューにない、入力すると `/code-review` が開始される、または `Unknown command: /ship` と表示される場合です。クラウドセッションを使用している場合は、代わりにローカルクローンで Claude Code CLI から `/ship` を実行してください。
 
 自分のマシンでは、次の手順を実行してください。
 
@@ -39,7 +39,7 @@
 
 ### skillOverrides エントリが /ship または /steward をオフにしている
 
-`Skill "ship-local" is disabled via skillOverrides`、または `steward` について同じメッセージが表示される場合は、設定内の [`skillOverrides`](https://code.claude.com/docs/ja/skills#override-skill-visibility-from-settings) エントリがコマンドをオフにしています。そのエントリを削除してください。管理設定内のエントリを変更するには、管理者に依頼してください。
+`Skill "ship-local" is disabled via skillOverrides`、または `steward` について同じメッセージが表示される場合は、設定からそのコマンドの [`skillOverrides`](https://code.claude.com/docs/ja/skills#override-skill-visibility-from-settings) エントリを削除してください。管理設定内のエントリを変更するには、管理者に依頼してください。
 
 ### /ship または /steward がメッセージを表示して開始しなかった
 
@@ -72,7 +72,7 @@
 
 場合によっては、`/ship` はコミットやプッシュをユーザーに任せ、その理由を示します。メッセージは `Nothing committed or pushed`、`Nothing pushed`、`I didn't push anything`、`There is no pull request to watch`、`This branch has no open pull request` のいずれかで始まることがあります。GitHub 以外のホストでは、`/ship` は開始時にコミットもプッシュも行わないため、[別のホスト上のブランチをウォッチする](https://code.claude.com/docs/ja/ship-command.md#watch-a-branch-on-another-host)を参照してください。
 
-該当するケースを探し、その行の手順を実行してから、`/ship` を再度実行してください。これらのケースでは、何もプッシュされず、ブランチにプルリクエストがない場合、Claude は変更をレビューしますが、[ウォッチは開始しません](#no-watch-started)。
+該当するケースを探し、その行の手順を実行してから、`/ship` を再度実行してください。
 
 ### パブリックリポジトリと /ship がコミットしないファイル
 
@@ -82,7 +82,7 @@
 | :- | :- |
 | `For a public repository /ship doesn't commit anything for you` | デフォルトブランチ以外のブランチで、自分で作業をコミットします |
 | `.env` や `password.txt` などの変更されたファイルについて、`By its name, this file may hold secrets` または `By their names, these files may hold secrets` | シークレットが含まれていない場合は、デフォルトブランチ以外のブランチで、自分で作業をコミットします。含まれている場合は、たとえばシェルで `git stash push -u -- <file>` を実行して退避させます |
-| `.bashrc` や `.gitconfig` など、自分で作成していない空のファイルがメッセージに示されている | Linux と WSL2 では、サンドボックス化されたコマンドの実行中、[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がチェックアウト内に空のファイルを保持します。サンドボックスはコマンドが終了するまでそれらを必要とするため、それまではスタッシュ、コミット、削除をしないでください。たとえば [`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) からコマンドを停止するか、終了するまで待つと、サンドボックスがそれらを削除します。サンドボックス化されたコマンドが実行されていないのにファイルが残っている場合は、[残ったファイルを削除します](https://code.claude.com/docs/ja/errors.md#stale-sandbox-mask-files-left-by-a-killed-session) |
+| `.bashrc` や `.gitconfig` など、自分で作成していない空のファイルがメッセージに示されている | Linux と WSL2 では、サンドボックス化されたコマンドの実行中、[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がチェックアウト内に空のファイルを保持します。サンドボックスはコマンドが終了するまでそれらを必要とするため、それまではスタッシュ、コミット、削除をしないでください。たとえば [`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) からコマンドを停止するか、終了するまで待つと、サンドボックスがそれらを削除します。サンドボックス化されたすべてのコマンドが終了した後もファイルが残っている場合は、[残ったファイルを削除します](https://code.claude.com/docs/ja/errors.md#stale-sandbox-mask-files-left-by-a-killed-session) |
 | `.gitignore`、`CLAUDE.md`、`.github/` 配下のファイルなど、git、CI、またはコーディングエージェントを設定するファイルを変更した | デフォルトブランチ以外のブランチで、自分で作業をコミットします |
 
 ### /ship がコミットまたはプッシュできないブランチ
@@ -154,7 +154,7 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 | `gh` がインストールされていない、またはサインインしていない | [GitHub CLI の準備ができていない](#the-github-cli-isn’t-ready)を参照してください |
 | `this gh is too old for a watch` | GitHub CLI を 2.63 以降に更新してから、`/steward` を入力します |
 | 拒否ルールが、`git push` などウォッチに必要なコマンドを禁止している | Claude のメッセージに、そのコマンドとルールを含む設定が示されます。ルールを設定した人が同意する場合は、そこからルールを削除します。管理設定内のルールを変更するには、管理者に依頼してください |
-| プロジェクトが、コマンドを承認できるフックを設定している。たとえば、チェックアウトの `.claude/settings.json` にあるシェルコマンドに対する `PreToolUse` または `PermissionRequest` [フック](https://code.claude.com/docs/ja/hooks.md)です | メッセージにファイル名と変更すべき内容が示されます |
+| プロジェクトが、コマンドを承認できるフックを設定している。たとえば、チェックアウトの `.claude/settings.json` にあるシェルコマンドに対する `PreToolUse` または `PermissionRequest` [フック](https://code.claude.com/docs/ja/hooks.md)です | ファイル名と変更すべき内容が示されるメッセージに従います |
 
 ### ウォッチを開始できないケース
 

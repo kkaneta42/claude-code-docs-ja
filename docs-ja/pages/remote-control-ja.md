@@ -66,7 +66,7 @@ Remote Control セッションは、CLI、[Claude Desktop アプリ](https://cod
 > | `--spawn <mode>` | サーバーがセッションを作成する方法です。 • `same-dir`（モードが保存されていない場合のデフォルト）：すべてのセッションが現在の作業ディレクトリを共有するため、同じファイルを編集すると競合する可能性があります。 • `worktree`：オンデマンドの各セッションが独自の [git worktree](https://code.claude.com/docs/ja/worktrees.md) を取得します。git リポジトリまたは [`WorktreeCreate` フック](https://code.claude.com/docs/ja/hooks#worktreecreate)が必要です。 • `session`：シングルセッションモード。ちょうど 1 つのセッションのみを提供し、追加の接続を拒否します。起動時にのみ設定できます。 実行中に `w` を押すと `same-dir` と `worktree` を切り替えられます。切り替えたモードは[このプロジェクトのデフォルト](#set-the-default-spawn-mode-for-a-project)になります。 |
 > | `--capacity <N>` | 同時セッションの最大数です。デフォルトは 32 です。`--spawn=session` とは併用できません。 |
 > | `--[no-]create-session-in-dir` | サーバー起動時に現在のディレクトリにセッションを 1 つ事前作成し、すぐに入力できるようにします。`worktree` モードでは、このセッションは現在のディレクトリに留まり、オンデマンドのセッションは分離された worktree を取得します。デフォルトでオンです。`--no-create-session-in-dir` を渡してセッションなしで起動した場合、Claude Code はサーバーを停止したときにそのセッションをアーカイブするため、[再開](#resume-sessions-after-stopping-the-server)できるものは残りません。 |
-> | `--permission-mode <mode>` | 開始時の[権限モード](https://code.claude.com/docs/ja/permission-modes.md)（`acceptEdits` など）を設定します。`default` のエイリアスとして `manual` も指定できます。認識されないモードを指定すると、サーバーは起動時に停止し、有効なモードの一覧を表示します。 |
+> | `--permission-mode <mode>` | 開始時の[権限モード](https://code.claude.com/docs/ja/permission-modes.md)（`acceptEdits` など）を設定します。`default` のエイリアスとして `manual` も指定できます。認識されないモードを指定すると、サーバーは起動時に停止し、有効なモードの一覧を表示します。プロジェクトのスレッドの権限モードを設定するには、[自分のコンピューターでスレッドを実行する](https://code.claude.com/docs/ja/claude-projects.md#run-a-thread-on-your-own-computer)を参照してください。 |
 > | `--settings <file>` | `claude --settings` と同じ[優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence)で、JSON 設定ファイルをサーバーのセッションに適用します。JSON 文字列ではなく、ファイルパスを指定してください。Claude Code v2.1.321 以降が必要です。 |
 > | `--chrome` / `--no-chrome` | サーバーが作成するセッションで [Chrome 統合](https://code.claude.com/docs/ja/chrome.md)をオンまたはオフにし、別のデバイスから作業している間に Claude がマシン上の Chrome を使用できるようにします。どちらのフラグも指定しない場合、サーバーが事前作成するセッションと、claude.ai/code または Claude アプリから自分で開始したセッションは、[Chrome をデフォルトで有効にした](https://code.claude.com/docs/ja/chrome.md#enable-chrome-by-default)場合でも Chrome がオフの状態で開始されます。サーバーが[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)のスレッドのために開始するセッションは、代わりにその設定に従います（`bypassPermissions` モードを除く）。Claude Code v2.1.273 以降が必要です。 |
 > | `-d`, `--debug[=<filter>]` | サーバーのデバッグログをオンにします。必要に応じてカテゴリでフィルタリングできます。フィルターは `--debug=api,hooks` のように `=` 形式でのみ渡します。Claude Code v2.1.282 以降が必要です。 |
@@ -357,7 +357,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 * iOS では、フォーカスモードと通知サマリーがプッシュを抑制または遅延させることができます。設定 → 通知 → Claude を確認してください。
 * Android では、積極的なバッテリー最適化により配信が遅延することがあります。システム設定で Claude アプリをバッテリー最適化から除外してください。
 
-接続されたターミナルで入力している間、Claude Code はモバイルプッシュ通知をスキップします。サーバーモード以外では、[`CLAUDE_CLIENT_PRESENCE_FILE`](https://code.claude.com/docs/ja/env-vars) 変数をマーカーファイルのパスに設定すると、マシンの前にいるときはいつでも権限プロンプトと質問のプッシュをスキップできます。スクリーンロックリスナーまたは同様のツールを設定して、画面のロックが解除されたときにファイルを作成し、画面がロックされたときに削除してください。
+接続されたターミナルで入力している間、Claude Code はモバイルプッシュ通知をスキップします。サーバーモード以外では、[`CLAUDE_CLIENT_PRESENCE_FILE`](https://code.claude.com/docs/ja/env-vars) 変数をマーカーファイルのパスに設定すると、マシンの前にいるときはいつでも権限プロンプトと質問に関するプッシュをスキップできます。スクリーンロックリスナーまたは同様のツールを設定して、画面のロックが解除されたときにファイルを作成し、画面がロックされたときに削除してください。
 
 ## 制限事項
 
@@ -370,7 +370,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
   * **対話型セッション**: ローカルで作業を続けてください。ターミナルに Remote Control の失敗が表示されるまで、Claude Code は再試行を続け、ネットワークが復旧すると自動的に再接続します。ターミナルに失敗が表示された場合は、ネットワークが復旧するまで待ってから、[失敗後に再接続する手順](#session-ended-elsewhere)に従ってください。
 * **ダウンロードされない添付ファイル**: スマートフォンやブラウザから添付したファイルをマシンにダウンロードできない場合でも、Claude はメッセージとダウンロードできたファイルを受け取ります。欠けているファイルの代わりに、Claude Code は `[1 of 3 attachments did not arrive]` のような注記をメッセージに追加します。
 * **プレゼンスハートビートの失敗**: 対話型セッションが `could not reach the Remote Control server for about 30 minutes` で切断された場合は、`/remote-control` を実行して再接続してください。
-* **転送されたダイアログの有効期限**: Claude Code は、転送された権限プロンプトと `AskUserQuestion` の質問を、回答するまで開いたままにします。安全性による拒否の後に表示されるモデル選択プロンプトなど、その他の転送されたダイアログについては、デフォルトで 5 分間待機した後、ダイアログを閉じて、そのダイアログの何もしないデフォルトで続行します。期限を調整または無効にするには、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) を設定してください。Claude Code v2.1.224 以降が必要です。
+* **転送されたダイアログの有効期限**: Claude Code は、転送された権限プロンプトと `AskUserQuestion` の質問を、回答するまで開いたままにします。安全性による拒否の後に表示されるモデル選択プロンプトなど、その他の一部の転送されたダイアログは、デフォルトでは 5 分後に閉じ、Claude Code はそのダイアログの何もしないデフォルトで続行します。期限を調整または無効にするには、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) を設定します。Claude Code v2.1.224 以降が必要です。
 * **回答されない Fable の使用クレジットプロンプトはターンを終了させることがある**: [同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)は、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限で閉じることがあります。その場合、Claude Code はリクエストを送信せずに[ターンを終了します](https://code.claude.com/docs/ja/errors.md#the-prompt-to-confirm-went-unanswered)。
 * **一部のコマンドはローカル専用**: `/plugin` や `/resume` など、ターミナルインターフェースでのみ実行されるコマンドは、引数を渡すかどうかにかかわらず、ローカルの CLI からのみ動作します。`/claude-api` も、モバイルや Web から入力した場合は使用できません。ただし、そこでも Claude は[そのスキルを自ら読み込む](https://code.claude.com/docs/ja/skills.md#work-on-claude-api-projects)ことができます。以下はモバイルと Web から動作します。
   * テキスト出力コマンド: `/compact`、`/clear`、`/context`、`/usage`、`/exit`、`/usage-credits`、`/recap`、`/reload-plugins`。`/usage-credits` は、使用クレジットを管理する場所などをテキストで返します。`/reload-plugins` は、セッションが対話型ターミナルで実行されている場合にのみ動作します。対話型ターミナルのないセッションではこのコマンドは拒否されます。

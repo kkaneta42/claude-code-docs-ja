@@ -55,9 +55,10 @@ Claude Code CLI とローカルで実行されるすべてのものは、すべ�
 * [Claude Approvals](https://code.claude.com/docs/ja/approvals.md)：Team および Enterprise プラン
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md)
 * [Chrome 拡張機能](https://code.claude.com/docs/ja/chrome.md)
-* [コンピューター操作](https://code.claude.com/docs/ja/computer-use.md)
+* [コンピューター操作](https://code.claude.com/docs/ja/computer-use.md)：Pro、Max、Ultra プラン
 * [アーティファクト](https://code.claude.com/docs/ja/artifacts.md)：Pro、Max、Ultra、Team、Enterprise プラン
 * [音声入力](https://code.claude.com/docs/ja/voice-dictation.md)
+* [`/access` コマンド](https://code.claude.com/docs/ja/commands#all-commands)
 
 Desktop は部分的な例外です。[ゲートウェイのルーティングはアプリ内で、または管理者が設定できます](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) でも、Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry、またはセルフホストの LLM ゲートウェイ上で Code タブを実行できます。また、Anthropic Console の API キーを使用して [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api) 上で Code タブを実行することもできます。これらの機能のプラン別の利用可能性については、[サブスクリプションプラン別の利用可能性](#availability-by-subscription-plan)を参照してください。
 
@@ -346,7 +347,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Channels](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | Owner-enabled、順次展開中 | Owner-enabled、順次展開中 |
+| Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | ✗ | ✗ |
 | Dispatch（[Desktop](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)） | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 |
 | [Code Review](https://code.claude.com/docs/ja/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

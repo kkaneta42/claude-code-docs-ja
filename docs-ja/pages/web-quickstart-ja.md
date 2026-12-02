@@ -57,7 +57,7 @@ GitHub への接続は 1 回限りのステップです。既に GitHub CLI を�
 
 > [!NOTE]
 >
-> Team および Enterprise プランでは、**Sign in with GitHub** ステップは、Claude 組織の [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で GitHub コネクタをオンにした後にのみ機能します。それまでは、そのステップはサインインボタンの代わりに「GitHub access is required for Claude Code cloud sessions」と表示されます。コネクタがオンになった後、[claude.ai/code](https://claude.ai/code) をリロードして、最初のステップから再度開始します。[**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) の [Quick setup](https://code.claude.com/docs/ja/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise) という 2 番目のトグルはオプションです。オンにすると、`/web-setup` が機能し、オンボーディングはメンバーの環境を作成します。
+> Team および Enterprise プランでは、ブラウザでの github.com の接続は、Claude 組織の [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で GitHub コネクタをオンにした後にのみ機能します。それまでは、サインインボタンの代わりに「GitHub access is required for Claude Code cloud sessions」と表示される場合があります。コネクタがオンになった後、[claude.ai/code](https://claude.ai/code) をリロードしてください。
 
 **1. claude.ai/code にアクセス**
 
@@ -78,7 +78,7 @@ GitHub への接続は 1 回限りのステップです。既に GitHub CLI を�
 [cloud environment](https://code.claude.com/docs/ja/cloud-environments.md) は、セッション中に Claude が持つネットワークアクセスと、セッション開始時に実行される内容を制御する保存された設定です。GitHub を接続した後の動作はプランによって異なります。
 
 * **Pro、Max、および Ultra**：**Default** という名前の環境が自動的に用意されます。
-* **Team および Enterprise**：オンボーディングは **Create your first cloud environment** フォームを表示します。事前入力された名前とネットワークアクセスを変更せず、**Create & finish** をクリックして **Default** 環境を作成します。Owner が [Quick setup](https://code.claude.com/docs/ja/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise) をオンにしている場合、オンボーディングは代わりに **Default** を作成します。
+* **Team および Enterprise**：一部の組織では、claude.ai/code が **Default** を作成します。代わりに **Create your first cloud environment** フォームが表示された場合は、事前入力された名前とネットワークアクセスを変更せず、**Create & finish** ボタンをクリックして **Default** 環境を作成します。
 
 **Default** は [**Limited** ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#access-levels) を使用します。セッションは [一般的なパッケージレジストリ](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains) およびその他の許可リストに登録されたドメインに到達できます。設定なしで利用可能な内容については、[Installed tools](https://code.claude.com/docs/ja/cloud-environments.md#installed-tools) を参照してください。
 

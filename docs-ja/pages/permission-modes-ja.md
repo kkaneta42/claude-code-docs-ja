@@ -381,7 +381,9 @@ auto モードでは、Claude Code は独自の分類器リクエストを送信
 
 サーバーがアクションをレビューする場合、その判定によってアクションの扱いが決まります。それ以外に 2 つの結果があり得ます。
 
-* **サーバーがセッションをレビューしない**: レスポンスがレビュー結果なしで完了するか、サーバーがこのセッションをレビューしないと応答します。最も一般的な原因は、レビューの依頼や結果を破棄する LLM ゲートウェイまたはプロキシと、まだサーバー側チェックに対応していないプラットフォーム、リージョン、または認証情報です。Claude Code は独自の分類器リクエストにフォールバックします。そのフォールバックがセッションの残りの期間にわたって維持されることになると、分類器リクエストが課金対象となるアカウントでは、[分類器リクエストの料金に関する通知](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md)が表示されます。
+* **サーバーがセッションをレビューしない**: レスポンスがレビュー結果なしで完了するか、サーバーがこのセッションをレビューしないと応答します。最も一般的な原因は、レビューの依頼や結果を破棄する LLM ゲートウェイまたはプロキシと、まだサーバー側チェックに対応していないプラットフォーム、リージョン、または認証情報です。
+
+  Claude Code は独自の分類器リクエストにフォールバックできます。それらのリクエストが課金対象となるアカウントについては、[auto モードの分類器リクエストの料金](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md)を参照してください。
 * **サーバーがアクションの判定を返さない**: Claude Code は、レビューなしで実行するのではなく、アクションを拒否します。どの接続でも、レビュー結果が届く前にレスポンスが終了した場合や、結果が Claude Code の読み取れない形式で届いた場合に発生します。レスポンスを途中で切ったり結果を書き換えたりする LLM ゲートウェイやプロキシは、どちらの原因にもなり得ます。Anthropic API への直接接続では、タイムアウトなどでサーバーのチェックがそのアクションについて失敗した場合にも発生します。拒否メッセージ、拒否が繰り返された場合の動作、および対処方法については、[サーバーが安全性の判定を返さなかった](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict)を参照してください。
 
   サーバーのレビュー後に[フック](https://code.claude.com/docs/ja/hooks.md#pretooluse-updatedinput-in-auto-mode)または [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) がアクションの入力を変更した場合、Claude Code は判定なしでそのアクションを拒否することがあります。Anthropic API への直接接続でのインタラクティブなターミナルセッションと VS Code セッションでは、拒否のテキストに `a hook changed this call's input after auto mode reviewed it` が含まれます。対処方法については、[該当するエラー項目](https://code.claude.com/docs/ja/errors.md#hook-changed-input-after-review)を参照してください。
@@ -590,24 +592,24 @@ auto モードがセッションのアクションを承認できない場合、
 >
 > 各アクションは決まった決定順序で処理され、最初に該当したステップが適用されます。
 >
-> 1. [許可、確認、または拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)に一致するアクションは即座に解決されます。ただし、次の例外があります。
->    * [保護されたパス](#protected-paths)への書き込みは、許可ルールに一致する場合でも分類器に回されます。保護されたパスが、シンボリックリンクされた設定ファイルの指す先のファイルである場合は、[保護されたパス](#protected-paths)の一覧に記載されているとおり、代わりに書き込みの際にプロンプトが表示されることがあります
->    * 認識された `rm` および `rmdir` による[重要なパスの削除](#critical-paths)は、どの許可ルールでも承認されません
->    * [`requiresUserInteraction`](https://code.claude.com/docs/ja/mcp#require-approval-for-a-specific-tool) が指定された MCP ツールは、許可ルールに一致する場合でも直接プロンプトを表示します。[組織が `ask` に設定した](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools)コネクタツールも、その設定が Claude Code に適用されるセッションでは同様です
->    * [コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)を伴うシェルコマンドも、許可ルールに一致する場合でも分類器に回されます。ルールが承認するのはコマンドであり、そのホストではないためです
+> 1. [許可ルール、確認ルール、拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)に一致するアクションは、次のようなケースを除き、即座に解決されます。
+>    * [保護されたパス](#protected-paths)への書き込みは、許可ルールに一致する場合でも分類器に回されます。保護されたパスが、シンボリックリンクされた設定ファイルの指し示すファイルである場合は、[保護されたパス](#protected-paths)の一覧で説明しているとおり、書き込み時に代わりに確認を求められることがあります
+>    * 認識された `rm` および `rmdir` による[クリティカルパスの削除](#critical-paths)は、どの許可ルールでも承認されません
+>    * [`requiresUserInteraction`](https://code.claude.com/docs/ja/mcp#require-approval-for-a-specific-tool) が指定された MCP ツールは、許可ルールに一致する場合でも直接確認を求めます。その設定が Claude Code に適用されるセッションでは、[組織が `ask` に設定した](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools)コネクタツールも同様です
+>    * [コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)を持つシェルコマンドも、許可ルールに一致する場合でも分類器に回されます。ルールが承認するのはコマンドであり、そのホストではないためです
 >    * Manual、`acceptEdits`、`dontAsk` モードであっても、許可ルールに一致する [Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) のアクションを分類器がレビューすることがあります
 >    * `Bash(git push *)` のようにコマンドの内容に一致する確認ルールは、権限プロンプトにフォールバックします
->    * [シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって保護されたパスに解決される書き込みは、Claude が要求したパス自体が保護されていない場合にプロンプトを表示します
->    * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取りは、許可ルールに一致する場合でもプロンプトを表示します
-> 2. 読み取り専用のアクションと作業ディレクトリ内のファイル編集は自動承認されます。ただし、[保護されたパス](#protected-paths)への書き込みと、[最初の読み取りのプロンプト](#first-read-outside-the-working-directories)が表示される読み取りは除きます。
->    * [サーバー側の分類器レビュー](#server-side-classifier-review)があるセッションでは、ファイル編集、読み取り専用のシェルコマンド、および[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)シェルコマンドはそのレビューを待ち、レビューで警告された場合はブロックされます
->    * 作業ディレクトリ内への書き込みのうち、[シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって作業ディレクトリ外の場所に解決されるものはプロンプトを表示します
+>    * [シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって保護されたパスに解決される書き込みは、Claude が要求したパス自体が保護されていない場合に確認を求めます
+>    * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取りは、許可ルールに一致する場合でも確認を求めます
+> 2. 読み取り専用のアクションと、作業ディレクトリ内のファイル編集は自動承認されます。ただし、[保護されたパス](#protected-paths)への書き込みと、[初回読み取りプロンプト](#first-read-outside-the-working-directories)が表示される読み取りは除きます。
+>    * [サーバー側の分類器レビュー](#server-side-classifier-review)があるセッションでは、ファイル編集、読み取り専用のシェルコマンド、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)シェルコマンドはそのレビューを待ち、レビューで警告された場合はブロックされます
+>    * 作業ディレクトリ内への書き込みのうち、[シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって作業ディレクトリ外の場所に解決されるものは確認を求めます
 >    * Claude が[他のユーザーが作成したアーティファクト](https://code.claude.com/docs/ja/artifacts.md#read-an-artifact-shared-with-you)を読み取る場合は、そのセクションに記載されている承認のケースが適用されます
->    * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取りはプロンプトを表示します
-> 3. それ以外はすべて分類器に回されます。ただし、デフォルトの処理下にある[重要なパスの削除](#critical-paths)は除きます。ステップ 1 で直接プロンプトを表示するコネクタツールと `requiresUserInteraction` の MCP ツールも分類器には到達しないため、組織が必須とする承認も同意のステップも自動承認されることはありません
->    * [Code Mode](https://code.claude.com/docs/ja/code-mode.md#permission-checks) がオンの場合、Claude が書くコードは実行前に 1 回だけ分類器に回され、その中のツール呼び出しは回されません。`deny` ルールで呼び出しをブロックしたり、`ask` ルールでプロンプトを必須にしたりすることは引き続きできますが、Claude は[ルールが一致しない形式](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)で Bash コマンドを実行できます
->    * Code Mode 以外では、分類器は Claude が [`SendMessage`](https://code.claude.com/docs/ja/tools-reference) で別のエージェントに送信するメッセージを、Claude Code が配信する前にレビューします。許可ルールが `SendMessage` に一致する場合、または `PreToolUse` フックが `"allow"` を返す場合、メッセージはこのレビューをスキップできます。このレビューは [plan モードで分類器がコマンドをレビューしている間](#analyze-before-you-edit-with-plan-mode)も実行されます。Claude Code v2.1.222 以降が必要です。
-> 4. 分類器がブロックした場合、Claude はその理由を受け取ります。ほとんどのセッションでは、理由は `[Destructive or Unwanted Actions]` のように分類器が一致した[ポリシー](https://code.claude.com/docs/ja/auto-mode-config.md#fix-a-policy-denial)またはルールの名前です。[拒否の確認](https://code.claude.com/docs/ja/auto-mode-config.md#review-denials)を参照してください
+>    * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取りは確認を求めます
+> 3. それ以外はすべて分類器に回されます。ただし、デフォルトの処理下にある[クリティカルパスの削除](#critical-paths)は除きます。ステップ 1 で直接確認を求めるコネクタツールと `requiresUserInteraction` の MCP ツールも分類器には到達しないため、組織が必須とする承認も同意ステップも自動承認されることはありません
+>    * [Code Mode](https://code.claude.com/docs/ja/code-mode.md#permission-checks) がオンの場合、Claude が書いたコードは実行前に一度分類器に回され、その中のツール呼び出しは回されません。`deny` ルールで呼び出しをブロックしたり、`ask` ルールで確認を必須にしたりすることは引き続き可能ですが、Claude は[ルールが一致しない形式](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)で Bash コマンドを実行できます
+>    * Code Mode 以外では、Claude が [`SendMessage`](https://code.claude.com/docs/ja/tools-reference) で別のエージェントに送信するメッセージを、Claude Code が配信する前に分類器がレビューします。許可ルールが `SendMessage` に一致する場合、または `PreToolUse` フックが `"allow"` を返す場合、メッセージはこのレビューをスキップできます。このレビューは、[分類器がコマンドをレビューしている間の plan モード](#analyze-before-you-edit-with-plan-mode)でも実行されます。Claude Code v2.1.222 以降が必要です。
+> 4. 分類器がブロックした場合、Claude はその理由を受け取ります。ほとんどのセッションでは、理由は `[Destructive or Unwanted Actions]` のように、分類器が一致した[ポリシー](https://code.claude.com/docs/ja/auto-mode-config.md#fix-a-policy-denial)またはルールの名前です。[拒否のレビュー](https://code.claude.com/docs/ja/auto-mode-config.md#review-denials)を参照してください
 >
 > インストールした [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) もアクションを承認できます。その承認がルールやフックを上書きしないケースについては、[フックで権限を拡張する](https://code.claude.com/docs/ja/permissions.md#precedence-among-rules-hooks-and-mods)を参照してください。
 >
@@ -630,7 +632,7 @@ auto モードがセッションのアクションを承認できない場合、
 >
 > [サーバー側の分類器レビュー](#server-side-classifier-review)では、クリーンな作業ツリーでも `git reset --hard` がブロックされることがあります。ブロックの後は、分類器がクリーンな状態を確認でき、Claude の再試行を許可できます。
 >
-> Claude Code 自体が送信する分類器リクエストでは、分類器はユーザーメッセージ、ファイルの読み取りや検索などの読み取り専用の参照以外のツール呼び出し、および CLAUDE.md の内容を確認します。ツールの結果はこれらのリクエストから除去されるため、ファイルやウェブページ内の悪意のあるコンテンツが分類器を直接操作することはできません。
+> Claude Code 自体の分類器リクエストでは、分類器が参照する入力には、ユーザーメッセージ、CLAUDE.md の内容、およびファイルの読み取りなど一部の読み取り専用の参照を除くツール呼び出しが含まれます。
 >
 > [PostToolUse フックの `classifierContext` フィールド](https://code.claude.com/docs/ja/hooks#annotate-a-result-for-the-auto-mode-classifier)を使って呼び出しの結果に注釈を付けることができ、分類器はこれをアプリケーションが提供するコンテキストとして読み取ります。このフィールドには Claude Code v2.1.236 以降が必要です。
 >
@@ -1041,7 +1043,7 @@ Claude Code が重要なパスの削除に対して行うことは、権限モ�
 `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS` が機能しているかどうかを確認するには、Claude Code が起動時に出力する行を読みます。`-p` 実行では、この行は stderr に出力されます。Agent SDK アプリでは、[`stderr` オプション](https://code.claude.com/docs/ja/agent-sdk/typescript#options)を渡して読み取ります。行には次のいずれかが表示されます。
 
 * **`is set, so dangerous rm commands can run without a prompt`**: 管理設定とプラグインのフックが読み込まれると、削除はプロンプトなしで実行できます。削除に対して引き続きプロンプトまたは拒否が発生する場合は、[重要なパスの削除のプロンプトがオンのままになる理由](#why-the-critical-path-removal-prompt-stays-on)を参照してください
-* **`has no effect in this session`**: セッション全体を通じて、削除には通常のプロンプトまたは拒否が発生します。これを変更するには、[重要なパスの削除のプロンプトがオンのままになる理由](#why-the-critical-path-removal-prompt-stays-on)で該当するケースを見つけてください
+* **`has no effect in this session`** または **`has no effect on dangerous rm commands in this session`**: セッション全体を通じて、削除には通常のプロンプトまたは拒否が発生します。これを変更するには、[重要なパスの削除のプロンプトがオンのままになる理由](#why-the-critical-path-removal-prompt-stays-on)で該当するケースを見つけてください
 * **`has no effect while the Windows registry cannot be read for managed settings`**: 削除には通常のプロンプトまたは拒否が発生します。後でレジストリの読み取りに成功すれば、再起動なしで変数が有効になります。削除に対して引き続きプロンプトまたは拒否が発生する場合は、[重要なパスの削除のプロンプトがオンのままになる理由](#why-the-critical-path-removal-prompt-stays-on)を参照してください
 
 行が表示されないからといって、プロンプトがオンになっているとは限りません。`stderr` オプションのない Agent SDK アプリでは行は表示されませんが、削除はプロンプトなしで実行される可能性があります。それ以外の場合は、起動環境で変数を設定したこと、セッションが [`bypassPermissions` モードに入れる](#skip-all-checks-with-bypasspermissions-mode)こと、`claude` が別のセッション内で実行されていないことを確認してください。一部のセッションは[変数なしで起動します](#why-the-critical-path-removal-prompt-stays-on)。

@@ -82,17 +82,17 @@ Claude Code のコンテキストウィンドウには、セッションにつ�
 
 ## コンテキストがいっぱいになったとき
 
-Claude Code は上限に近づくと自動的にコンテキスト圧縮を行うため、コンテキストウィンドウがいっぱいになってもセッションが終了することはありません。自動圧縮は、タイムラインの `/compact` ステップと同じように動作します。何が保持されるかについては、[コンテキストがいっぱいになったとき](https://code.claude.com/docs/ja/how-claude-code-works.md#when-context-fills-up)を参照してください。放置された会話を Claude Code が圧縮する場合については、[アイドル時の圧縮](https://code.claude.com/docs/ja/settings-reference.md#idlecompaction)を参照してください。
+Claude Code は[自動圧縮のウィンドウ](https://code.claude.com/docs/ja/model-config.md#context-window-and-auto-compaction)に近づくと自動的にコンテキスト圧縮を行うため、長い会話によってセッションが終了することはありません。自動圧縮は、タイムラインの `/compact` ステップと同じように動作します。何が保持されるかについては、[コンテキストがいっぱいになったとき](https://code.claude.com/docs/ja/how-claude-code-works.md#when-context-fills-up)を参照してください。放置された会話を Claude Code が圧縮する場合については、[アイドル時の圧縮](https://code.claude.com/docs/ja/settings-reference.md#idlecompaction)を参照してください。
 
 自動圧縮が実行される前に、自分で対処することもできます。
 
 * **焦点を指定して圧縮する**: 長い新しいタスクを始める前に、`/compact focus on the auth bug fix` のように指示を付けて `/compact` を実行します。要約には、自動圧縮が重要だと推測する内容ではなく、ユーザーが選んだ内容が残ります。
 * **会話の一部を圧縮する**: `/rewind` を実行してメッセージを選択し、**Summarize from here** または **Summarize up to here** を選びます。各オプションで何が保持されるか、また要約をどのように誘導するかについては、[巻き戻しと要約](https://code.claude.com/docs/ja/checkpointing.md#rewind-and-summarize)を参照してください。
-* **早めに圧縮する**: `/autocompact 500k` のようにトークン数を指定して [`/autocompact`](https://code.claude.com/docs/ja/commands#all-commands) を実行し、自動圧縮が実行されるまでにコンテキストウィンドウがどれだけ埋まるかを設定します。指定できる値と上書きについては、[自動圧縮のウィンドウを設定する](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window)を参照してください。
+* **圧縮のタイミングを早める・遅らせる**: `/autocompact 500k` のようにトークン数を指定して [`/autocompact`](https://code.claude.com/docs/ja/commands#all-commands) を実行し、自動圧縮が実行されるまでにコンテキストウィンドウがどれだけ埋まるかを設定します。指定できる値と上書きについては、[自動圧縮のウィンドウを設定する](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window)を参照してください。
 * **タスクの合間にクリアする**: 関係のない作業に切り替えるときは `/clear` を実行します。古い会話は次に必要なファイルを押し出し、メッセージごとにトークンを消費します。
 * **大量の読み込みを委任する**: 調査を[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)に任せると、ファイルの内容はユーザーのコンテキストウィンドウではなく、サブエージェントのコンテキストウィンドウにとどまります。
 
-会話を小さくするのではなく、より大きなウィンドウが必要な場合は、Fable モデル、Sonnet 5 以降、Haiku 5.5、Opus 4.6 以降、Sonnet 4.6 が 100 万トークンのコンテキストウィンドウに対応しています。プランごとの利用可否と `[1m]` モデルバリアントの選択方法については、[拡張コンテキスト](https://code.claude.com/docs/ja/model-config.md#extended-context)を参照してください。上限が大きくなっても、圧縮は同じように動作します。
+会話を小さくするのではなく、より大きなウィンドウが必要な場合は、100 万トークンのコンテキストウィンドウを持つモデルを選択してください。Fable モデル、Sonnet 5 以降、Haiku 5.5、Opus 4.6 以降、Sonnet 4.6 がこれに対応しています。プランごとの利用可否と `[1m]` モデルバリアントの選択方法については、[拡張コンテキスト](https://code.claude.com/docs/ja/model-config.md#extended-context)を参照してください。100 万トークンよりかなり手前でセッションが圧縮されないようにするには、[1M モデルで 400K 付近で圧縮される場合](https://code.claude.com/docs/ja/model-config.md#compaction-near-400k-on-a-1m-model)を参照してください。
 
 自動圧縮が実行されるタイミングは、モデルと設定によって異なります。モデルごとの境界については[デフォルトの自動圧縮のしきい値](https://code.claude.com/docs/ja/model-config.md#default-auto-compact-thresholds)を参照してください。また、[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)のエイリアスなど、Claude Code がモデル ID に対して誤ったウィンドウを想定している場合は、[ゲートウェイまたはカスタムモデル ID のウィンドウを修正する](https://code.claude.com/docs/ja/model-config.md#correct-the-window-for-a-gateway-or-custom-model-id)を参照してください。
 

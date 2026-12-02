@@ -148,6 +148,7 @@
 | `Couldn't read the stored credentials for MCP server "<name>", so the request didn't run` | [認証](#couldnt-read-the-stored-credentials-for-mcp-server) |
 | `A request to MCP server "<name>" was sent without your stored credentials` | [認証](#couldnt-read-the-stored-credentials-for-mcp-server) |
 | `This server's URL is missing or not a valid URL, so sign-in can't start` | [認証](#mcp-server-url-is-missing-or-not-a-valid-url) |
+| `This service doesn't accept sign-ins from Claude Code` / `Incompatible auth server: does not support dynamic client registration` | [事前設定された OAuth 認証情報を使用する](https://code.claude.com/docs/ja/mcp.md#use-pre-configured-oauth-credentials) |
 | `Issuer mismatch in authorization response (RFC 9207)` | [認証](#issuer-mismatch-in-authorization-response) |
 | `Stopped an OAuth request` | [認証](#stopped-an-oauth-request) |
 | `Refusing to send credentials to non-https token endpoint` / `<short-name> from the MCP SDK for <server-url>` | [認証](#refusing-to-send-credentials-to-non-https-token-endpoint) |
@@ -241,6 +242,7 @@
 | `API Error: 400 orphaned tool_result in conversation history` | [リクエストエラー](#tool-use-or-thinking-block-mismatch) |
 | `API Error: 400 duplicate tool_use ID in conversation history` | [リクエストエラー](#tool-use-or-thinking-block-mismatch) |
 | `Invalid data in redacted_thinking block` | [リクエストエラー](#invalid-data-in-redacted-thinking-block) |
+| `If other sessions work and this one keeps failing, start a new session` | LLM ゲートウェイプロトコルのページの [変更せずに再試行し、次に以前の思考なしで再試行する](https://code.claude.com/docs/ja/llm-gateway-protocol.md#retry-unchanged-then-without-earlier-thinking) |
 | `[Unsupported tool content removed]` | [リクエストエラー](#unsupported-tool-content-removed) |
 | `role 'system' must precede an 'assistant' message` | [リクエストエラー](#role-system-must-precede-an-assistant-message) |
 | `Invalid encrypted_content in search_result block` / `Invalid encrypted_index in text block` / `Failed to decrypt web search result content` | [リクエストエラー](#invalid-encrypted-content-in-search-result-block) |
@@ -461,7 +463,9 @@
 | `The sandbox could not create <dir>, a folder it must protect from the command, because the temp disk is full` | 一時ディスクの空き容量を確保するか一時ディスクを修復してから、Claude にコマンドを再度実行させてください。 |
 | `Your disk quota is full on the filesystem with Claude Code's temp directory <dir> (EDQUOT)` / `The filesystem with Claude Code's temp directory <dir>, or your disk quota on it, is full (ENOSPC)` | [ツールエラー](#disk-quota-or-temp-filesystem-is-full) |
 | `Command output was lost: the temp filesystem at <dir> is full` / `is out of inodes` | [ツールエラー](#disk-quota-or-temp-filesystem-is-full) |
-| `File is not valid UTF-8. It may use a legacy encoding such as Windows-1252, Shift-JIS or GBK, or be binary` | [ツールエラー](#file-is-not-valid-utf-8) |
+| `File is not valid UTF-8` | [ツールエラー](#file-is-not-valid-utf-8) |
+| `File has NUL bytes in its first 8 KB` / `File is UTF-16 big-endian (it starts FE FF), which these tools cannot write` | ファイルのエンコーディングを維持するシェルコマンドで変更を行うよう Claude に依頼してください。 |
+| `File starts with the UTF-16LE byte-order mark (FF FE) but has an odd number of bytes` | シェルコマンドでファイルの長さを修正するよう Claude に依頼してください。 |
 | `git is not installed on this Mac. To install it, run xcode-select --install, then try again.` | [ツールエラー](#git-is-not-installed-on-this-mac) |
 | `Refusing to apply edits to <path>: a hook is configured for file edits in this session` | [ツールエラー](#a-hook-is-configured-for-file-edits) |
 | `no longer leads where it did` / `Could not confirm that working directory "<cwd>" is the directory that this command was permission-checked in` | Claude に再試行を依頼してください。 |
@@ -559,6 +563,7 @@
 | `Your Claude session has expired. Sign in again to continue (claude auth login).` | [設定の警告](#couldnt-load-your-organizations-settings) |
 | `Managed settings were not approved; exiting without applying them.` | [設定の警告](#managed-settings-were-not-approved) |
 | `Your organization's managed settings need your approval, which couldn't be asked for here.` | [設定の警告](#managed-settings-need-your-approval) |
+| `Your organization may apply global configuration to Claude Code` | [セキュリティ承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs) |
 | `Claude Code can't start: your organization's managed settings block the default model` / `Claude Code can't start: your organization allows only the models listed in "availableModels"` | [設定の警告](#managed-settings-block-the-default-model) |
 | `Your organization's managed settings allow Claude Code to use: <providers>` | [設定の警告](#managed-settings-dont-allow-this-api-provider) |
 | `Your organization's managed settings allow Claude Code to use no API provider at all` | [設定の警告](#managed-settings-dont-allow-this-api-provider) |
@@ -815,7 +820,9 @@ Claude がテキストまたはツール呼び出しを開始する前にドロ�
 
 * レスポンスの前半で、Claude Code は障害を再試行するか、別のエラーでターンを終了します。[Automatic retries](#automatic-retries) を参照してください。
 * Claude が応答を完了した後にサーバーエラー、接続の切断、またはストールが発生した場合、Claude Code は完全なレスポンスを保持し、ターンを正常に終了します。v2.1.222 より前では、Claude Code はレスポンスの完了後に接続が切断またはストールした場合、この通知を表示し、ターンをエラーとして報告していました。
-* [非対話セッション](https://code.claude.com/docs/ja/headless.md)（`-p` 実行、[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) 実行、または [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) など）では、途中で切れたレスポンスがメイン会話にあり、テキストを含むがツール呼び出しを含まない場合、`continue` を自分で送信する必要はありません。Claude Code は部分的な出力を保持し、Claude に停止した場所から続行するよう促します（最大 3 回連続）。この通知は、Claude Code がこれらの継続を使い果たした後にのみ、そのようなレスポンスに対して表示されます。v2.1.246 より前では、Claude Code は最初の途切れでこの通知とともに非対話ターンを終了していました。
+* [非対話セッション](https://code.claude.com/docs/ja/headless.md)では、メイン会話の途中で切れたレスポンスがテキストを含むがツール呼び出しを含まない場合、ターンは部分的な出力から続行されます。この通知は、Claude Code がこれらの継続を使い果たした後にのみ、そのようなレスポンスに対して表示されます。
+
+  非対話セッションには、`-p` 実行、[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) 実行、および [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) が含まれます。v2.1.246 より前では、Claude Code は最初の途切れでこの通知とともに非対話ターンを終了していました。
 * [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#api-errors-in-subagents)では（セッションが対話かどうかに関わらず）、途中で切れたレスポンスがテキストを含むがツール呼び出しを含まない場合、Claude Code はサブエージェントに続行するよう促します。通知は、これらの継続が使い果たされた後にのみ、サブエージェントの最後のメッセージになります。v2.1.257 より前では、サブエージェントは最初の途切れでこの通知を表示していました。
 
 **対応方法：**
@@ -1051,16 +1058,12 @@ Claude stopped here because Fable 5.1 now requires usage credits.
 
 メッセージにはセッションの Fable モデル名が含まれるため、Fable 5.2 では `continuing on Fable 5.2` および `Fable 5.2 now uses usage credits` と表示されます。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) が接続されている場合、最初の 2 つのメッセージの末尾は代わりに `Claude stopped here · send a message to be asked again, or switch models` になることがあります。v2.1.257 より前では、最初のメッセージは `Fable 5 limit reached` で始まっていました。
 
-Claude Code がプロンプトを閉じるタイミングについては、[Fable と使用クレジット](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)を参照してください。
-
 **対処方法:**
 
 * セッションが実行されている場所（ターミナル、またはセッションをホストしているアプリケーション）で別のプロンプトを送信し、同意プロンプトが再表示されたら応答します。バックグラウンドセッションの場合は、まず[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)からアタッチします。
 * Remote Control がターミナルセッションに接続されている場合は、デバイスから返信し、そこにプロンプトが表示されたら応答することもできます
 * `/model` を実行して、使用クレジットが課金されないモデルに切り替えます
 * より長い時間を確保するには、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) をより長い値または `"never"` に設定します
-
-v2.1.236 より前は、これらのメッセージは表示されませんでした。Remote Control クライアントが接続されている間、Claude Code は回答を 60 秒間待機し、その後デフォルトのモデルでターンを続行していました。
 
 ### Server is temporarily limiting requests
 
@@ -2381,7 +2384,7 @@ the proxy refused the connection to the artifact's content host (HTTP 502)
 * `HTTP 407`: プロキシが必要とする認証情報を受け取っていません。[Basic 認証](https://code.claude.com/docs/ja/network-config.md#basic-authentication)に示すように、認証情報をプロキシ URL に含めてください。
 * `HTTP 403`: プロキシが `*.frame.claudeusercontent.com` へのトンネリングを拒否しています。[ネットワークアクセス要件](https://code.claude.com/docs/ja/network-config.md#network-access-requirements)に記載されているそのホストを許可するよう、プロキシの運用担当者に依頼してください。
 * `HTTP 502` などその他のステータス: ホストに到達できなかったなど、プロキシ自身の理由でトンネルが開かれませんでした。プロキシのログでそのステータスを調べてください。
-* ステータスの代わりに `unreadable reply`: プロキシのアドレスにあるものが HTTP ステータス行で応答しませんでした。そのアドレスが HTTP プロキシであることを確認してください。
+* ステータスの代わりに `unreadable reply`、または `readable reply` で終わるその他のテキスト: プロキシのアドレスにあるサーバーが HTTP ステータス行で応答しませんでした。そのアドレスが HTTP プロキシであること、およびプロキシが実行中であることを確認してください。
 
 **対処方法:**
 
@@ -3668,7 +3671,6 @@ Claude Code は、破棄しても問題ないとまだ認識していないグ�
 **対処方法:**
 
 * 動詞の前からフラグを削除し、[Remote Control 独自のオプション](https://code.claude.com/docs/ja/remote-control.md#start-a-remote-control-session)を動詞の後に渡してください。`claude remote-control --help` でそれらのオプションを確認できます
-* 拒否されたフラグが `--permission-mode` の場合は、`claude remote-control --permission-mode <mode>` を実行して、Remote Control が開始するセッションの権限モードを設定してください
 
 v2.1.248 より前は、グローバルフラグが先にあると `claude remote-control` は独自のフラグを受け付けず、コマンドは `unknown option` エラーで失敗していました。
 
@@ -5377,10 +5379,12 @@ git is not installed on this Mac. To install it, run xcode-select --install, the
 
 ### File is not valid UTF-8
 
-Claude が、バイトを UTF-8 としてデコードできないファイルに対して Edit または NotebookEdit ツールを使用したため、Claude Code は変更を拒否しました。何も書き込まれていないため、ファイルは元のままです。これらのツールはファイル全体を UTF-8 として保存し直すため、デコードできなかったすべてのバイトが置換文字 `U+FFFD` に変わってしまうところでした。メッセージはツール結果に表示されます。
+Claude が、バイトを UTF-8 としてデコードできないファイルに対して Edit、Write、または NotebookEdit ツールを使用しました。Claude Code は変更を拒否しました。何も書き込まれていないため、ファイルは元のままです。
+
+メッセージはツール結果に表示されます。
 
 ```text wrap theme={null}
-File is not valid UTF-8. It may use a legacy encoding such as Windows-1252, Shift-JIS or GBK, or be binary. This tool saves the whole file as UTF-8, which would replace every byte it cannot decode with U+FFFD. Nothing was written. Make the change with a shell command that reads and writes the file in its own encoding, or ask the user whether to convert the file to UTF-8 first.
+File is not valid UTF-8: it uses a legacy encoding such as Windows-1252, Shift-JIS or GBK, or it is binary. These tools write UTF-8 (or UTF-16LE behind its byte-order mark) and never convert a file's encoding on their own, so nothing was written. If the file is text, make the change with a shell command that reads and writes it in its own encoding (iconv, or PowerShell Get-Content/Set-Content -Encoding), or ask the user whether to convert it to UTF-8 first. To replace the whole file with new UTF-8 text anyway, delete it first, then Write it.
 ```
 
 UTF-8 であるはずのファイルでも、無効なバイトシーケンスが 1 つでも含まれていればこのメッセージが表示されます。チェックはファイルのバイト全体を対象とするためです。
@@ -5390,7 +5394,7 @@ UTF-8 であるはずのファイルでも、無効なバイトシーケンス�
 * ファイルを現在のエンコーディングのまま保持するには、メッセージが指示するとおり、そのエンコーディングでファイルを読み書きするシェルコマンドで Claude に変更を行わせます
 * Edit ツールでファイルの編集を続けるには、ファイルを UTF-8 に変換するか、UTF-8 であるはずのファイルの場合は無効なバイトを修正してから、Claude に再度編集を依頼します
 
-v2.1.296 より前は、Edit と NotebookEdit はこのような編集を適用し、デコードできなかったすべてのバイトを `U+FFFD` として保存していました。これらのバージョンを使用している場合は、Claude Code をアップデートしてください。
+v2.1.299 より前は、Write はこのようなファイルを置き換えて UTF-8 として保存できました。v2.1.296 より前は、Edit と NotebookEdit はこのような編集を適用し、デコードできなかったすべてのバイトを置換文字 `U+FFFD` として保存していました。これらのバージョンを使用している場合は、Claude Code をアップデートしてください。
 
 ### Refusing to apply edits: a hook is configured for file edits in this session
 
@@ -5934,7 +5938,7 @@ v2.1.286 より前は、Windows では、信頼レコードがパスの大文字
 このエラーは、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md) または Agent SDK アプリケーションが起動した Claude Code プロセスが、準備完了を時間内に報告しなかったことを意味します。拡張機能またはアプリケーションはその後、そのプロセスを停止しました。VS Code の会話では、このエラーは `Claude Code did not finish starting` で始まります。例：
 
 ```text theme={null}
-Claude Code did not finish starting: it did not answer in time. The output logs ("View output logs") show how far it got. Slow plugins, MCP servers, hooks, disks or network can each cause this.
+Claude Code did not finish starting: it did not answer in time. The output logs ("Show logs") show how far it got. Slow plugins, MCP servers, hooks, disks or network can each cause this.
 ```
 
 拡張機能の出力ログ、サインイン画面、および Agent SDK アプリケーションでは、エラーの文面が異なります。`Subprocess initialization did not complete within` と制限時間で始まり、続いて Claude Code が報告した内容が示されます。例：
@@ -5946,10 +5950,12 @@ Subprocess initialization did not complete within 60000ms. Claude Code did not a
 **対応方法：**
 
 * VS Code でもう一度試すには、メッセージを送信してください。サインイン中にエラーが表示された場合は、代わりにサインイン方法をもう一度選択してください。
-* Claude Code がどこまで進んだかを確認するには、会話のエラーの下にある **View output logs** をクリックするか、コマンドパレットから **Claude Code: Show Logs** を実行してください。[問題を報告する](https://github.com/anthropics/claude-code/issues)際は、`Subprocess initialization` の行の前後のエントリを含めてください。
+* Claude Code がどこまで進んだかを確認するには、会話のエラーの下にある **Show logs** をクリックするか、コマンドパレットから **Claude Code: Show Logs** を実行してください。[問題を報告する](https://github.com/anthropics/claude-code/issues)際は、`Subprocess initialization` の行の前後のエントリを含めてください。
 * ネットワークを確認するには、[ネットワーク設定](https://code.claude.com/docs/ja/network-config.md)を参照してください。メッセージにサインインまたは認証を確認するよう書かれている場合は、[ログインと認証](https://code.claude.com/docs/ja/troubleshoot-install.md#login-and-authentication)を参照してください。
 * メッセージに [SessionStart](https://code.claude.com/docs/ja/hooks.md#sessionstart) フックまたは [Setup](https://code.claude.com/docs/ja/hooks.md#setup) フックが完了していなかったと書かれている場合は、[フックの実行時間を確認](https://code.claude.com/docs/ja/hooks.md#debug-hooks)してください。VS Code では、Claude Code がこれらのフックの実行を報告している最初の 10 分間は、60 秒の制限時間にカウントされません。遅いフックがより早く完了するようにするか、非同期でないフックの [`timeout`](https://code.claude.com/docs/ja/hooks#common-fields) を下げるか、[フックを削除](https://code.claude.com/docs/ja/hooks.md#disable-or-remove-hooks)してください。
 * Agent SDK アプリケーションが [`startup()`](https://code.claude.com/docs/ja/agent-sdk/typescript#startup) を呼び出す場合は、起動全体に十分な長さの `initializeTimeoutMs` を設定するか、未設定のままにして、報告されたフックの実行時間のうち最大 10 分間がカウントされないようにしてください。
+
+VS Code 拡張機能 v2.1.334 より前では、会話のエラーの下にある **View output logs** をクリックしてログを開きます。
 
 VS Code 拡張機能 v2.1.304 および TypeScript Agent SDK v0.3.304 より前では、すべてのフックの実行時間が制限時間にカウントされていました。デフォルトの制限時間では、メッセージに `Subprocess initialization did not complete within 60000ms — check authentication and network connectivity` が含まれていました。この文面が表示される場合は、拡張機能または SDK を更新してください。
 
@@ -5967,7 +5973,7 @@ v2.1.273 より前では、拡張機能は何も失われていないにもか�
 
 **対応方法：**
 
-* VS Code では、エラーと共に表示される **View output logs** リンクをクリックして、基盤となるエラーを確認してください
+* VS Code では、エラーと共に表示される **Show logs** リンクをクリックして、基盤となるエラーを確認してください。VS Code 拡張機能 v2.1.334 より前では、このリンクのラベルは **View output logs** でした。
 * Agent SDK アプリケーションでは、メッセージループの周りでエラーをキャッチしてください。[CLI プロセス終了](https://code.claude.com/docs/ja/agent-sdk/troubleshooting.md#cli-process-exit) の下のエントリは、各 SDK 言語でコードが受け取るものをカバーしています。
 * 同じプロジェクトのターミナルで `claude` を実行してください。通常、失敗はそこで実際のエラーメッセージと共に再現され、このページで検索できます。
 * ターミナルで `claude doctor` を実行して、インストールと設定を確認してください
@@ -6366,7 +6372,7 @@ Your organization's managed settings need your approval, which couldn't be asked
 
 **対処方法:**
 
-* ターミナルで `claude` を実行し、ダイアログが表示されたら設定を承認してから、同じ `claude plugin` コマンドを再度実行します。Claude Code は承認と承認済みの設定を[設定ディレクトリ](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory)に保持します。停止したコマンドが別のユーザーとして実行された場合や `CLAUDE_CONFIG_DIR` が設定された状態で実行された場合は、両方が同じディレクトリを使用するように、`claude` も同じ方法で実行してください。
+* ターミナルで `claude` を実行し、ダイアログが表示された場合は設定を承認してから、同じ `claude plugin` コマンドを再度実行します。Claude Code は、承認と承認済みの設定を[設定ディレクトリ](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory)に保持します。停止したコマンドが別のユーザーとして実行されていた場合や `CLAUDE_CONFIG_DIR` が設定された状態で実行されていた場合は、両方が同じディレクトリを使用するように、`claude` も同じ方法で実行してください。
 
 ### Managed settings block the default model
 

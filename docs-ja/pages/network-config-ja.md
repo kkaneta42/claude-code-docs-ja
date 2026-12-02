@@ -120,7 +120,7 @@ Claude Code は起動時に証明書とキーファイルを読み込み、[管�
 Claude Code はファイルの変更を監視するのではなく、失敗したリクエストに応答してファイルを再度読み込みます：
 
 * **タイミング**：Claude Code はファイルを置き換えた時点では何もしません。適格な失敗後の再試行時、または設定を適用した後の次のリクエスト時のいずれか早い方で新しいペアを提示します。
-* **ゲートウェイの拒否**：Claude Code は、ゲートウェイが古いペアの受け入れを停止した後に接続をリセットするか TLS ハンドシェイクを拒否した場合に再度読み込みます。ゲートウェイがハンドシェイクを完了して HTTP エラーで応答した場合は再度読み込みません。その場合、Claude Code は次に設定を適用するか再起動するときに新しいペアを読み込みます。
+* **ゲートウェイの拒否**：ゲートウェイが接続のリセットまたは TLS ハンドシェイクの拒否によって古い証明書を拒否した場合、Claude Code は証明書とキーファイルを再度読み込みます。ファイルを置き換えた後も HTTP エラーでリクエストが失敗し続ける場合は、Claude Code を再起動して新しい証明書とキーを読み込んでください。
 * **半分書き込まれたローテーション**：Claude Code がローテーション中に再度読み込む場合（証明書とキーが互いに一致しないなど）、前のペアを保持し、次の失敗時に再度読み込みます。
 * **OTLP テレメトリエクスポーター**：Claude Code は[エクスポーター](https://code.claude.com/docs/ja/monitoring-usage.md#mtls-authentication)が最初に使用したときに読み込んだ証明書を保持するため、ローテーションされた証明書がテレメトリコレクターに到達するには Claude Code を再起動してください。
 * **リロードをオフにする**：[`CLAUDE_CODE_DISABLE_MTLS_RELOAD_ON_STALE_CONNECTION=1`](https://code.claude.com/docs/ja/env-vars#variables)を設定して接続エラー時の再度読み込みをオフにします。Claude Code はその後、次に設定を適用するか次の起動時にのみローテーションされたファイルを検出します。
@@ -236,6 +236,7 @@ Claude Code は以下の URL へのアクセスが必要です。プロキシ設
 | `claude.com` | claude.ai アカウントサインインがブラウザで `claude.com` ページを開き、`claude.ai` にリダイレクトされます。事前承認された WebFetch ドキュメント検索も CLI からこのホストに到達します |
 | `platform.claude.com` | Anthropic Console アカウント認証。OAuth トークン交換、更新、失効も claude.ai アカウントではこのホストに送信されるため、Console と claude.ai の両方のサインインに必要です |
 | `sso.claude.com` | シングルサインオン（SSO）を使用する組織向けのブラウザサインインフローの一部。プロキシがこのホストをブロックすると、それらのサインインが失敗する可能性があります |
+| `hcaptcha.com`、`*.hcaptcha.com` | claude.ai および Anthropic Console アカウントで、サインインに使用するブラウザ内で実行される hCaptcha チェック。プロキシがこれらのホストをブロックすると、「couldn't verify your browser」というメッセージでサインインが失敗する可能性があります |
 | `mcp-proxy.anthropic.com` | [claude.ai からの MCP コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)（組織管理者が設定するコネクタを含む）。コネクタトラフィックはこのプロキシを経由してルーティングされます。コネクタは claude.ai 認証ユーザーではデフォルトで有効です。Claude Code がそれらを取得するのを停止するには、[`ENABLE_CLAUDEAI_MCP_SERVERS=false`](https://code.claude.com/docs/ja/env-vars) または [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/settings-reference#disableclaudeaiconnectors) 設定を設定してください |
 | `downloads.claude.ai` | プラグイン実行ファイルダウンロード、ネイティブインストーラー、ネイティブ自動更新プログラム、更新バージョンチェック |
 | `storage.googleapis.com` | `/plugin` に表示されるプラグインインストール数とメタデータ |

@@ -833,7 +833,7 @@ Claude Code が Bash の入力をサブコマンドに分割できない場合�
 | [スキル](https://code.claude.com/docs/ja/skills.md) のフロントマター | [スキルとエージェントにおけるフック](https://code.claude.com/docs/ja/hooks.md#hooks-in-skills-and-agents) を参照 | はい、スキルファイル内で定義 |
 | [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) のフロントマター | そのサブエージェントの実行中 | はい、サブエージェントファイル内で定義 |
 
-Claude Code で [`/hooks`](https://code.claude.com/docs/ja/hooks#the-%2Fhooks-menu) を実行すると、設定済みのすべてのフックをイベントごとにグループ化して参照できます。
+Claude Code で [`/hooks`](https://code.claude.com/docs/ja/hooks#the-%2Fhooks-menu) を実行すると、設定済みのフックをイベントごとにグループ化して確認できます。
 
 フックを無効にするには、設定ファイルで `"disableAllHooks": true` を設定します。Claude Code は [設定の優先順位](https://code.claude.com/docs/ja/hooks.md#disable-or-remove-hooks) が適用された後に残った値を読み取るため、プロジェクトの設定ファイルがユーザーの設定を上書きすることがあります。管理設定で構成されたフックは、そこでも `disableAllHooks` が設定されていない限り実行され続けます。各レベルの影響範囲の詳細については、[`disableAllHooks`](https://code.claude.com/docs/ja/settings-reference#disableallhooks) を参照してください。
 
@@ -845,14 +845,14 @@ Claude Code の実行中に設定ファイルを直接編集した場合、通�
 
 モデルの唯一の仕事は、その決定を JSON として返すことです：
 
-* `"ok": true`：アクションはこのフックを通過します
+* `"ok": true`：Claude Code はこのフックがない場合と同じようにアクションを処理するため、権限プロンプトは引き続き適用されます
 * `"ok": false`：何が起こるかはイベントによって異なります：
   * `Stop` および `SubagentStop`：`reason` は Claude にフィードバックとして返されるため、作業を続けます。ただし、応答が `"impossible": true` も設定している場合は、その条件が決して満たされることのない条件として印付けられ、その場合 Claude Code は停止を許可してターンが終了します
   * `PreToolUse`：ツール呼び出しが拒否されます。デフォルトではターンが終了し、拒否の `reason` は警告行としてチャットに表示されます。フックに `continueOnBlock: true` を設定すると、代わりに `reason` を Claude にツールエラーとして返すため、調整して続行できます
   * `PostToolUse`：デフォルトではターンが終了し、`reason` は警告行としてチャットに表示されます。`continueOnBlock: true` を設定すると、`reason` を Claude にフィードバックとして返し、代わりにターンを続行します
   * `PostToolBatch`、`UserPromptSubmit`、および `UserPromptExpansion`：ターンが終了し、`reason` は警告行としてチャットに表示されます
 
-この例は `Stop` hook を使用して、要求されたすべてのタスクが完了しているかどうかをモデルに尋ねます。モデルが条件がまだ満たされていないため `"ok": false` を返す場合、Claude は作業を続け、`reason` を次の指示として使用します：
+この例は `Stop` フックを使用して、要求されたすべてのタスクが完了しているかどうかをモデルに尋ねます。要求されたタスクの一部がまだ完了していないためにモデルが `"ok": false` を返した場合、Claude は `reason` を受け取り、作業を続けます：
 
 ```json theme={null}
 {
@@ -881,9 +881,9 @@ Claude Code の実行中に設定ファイルを直接編集した場合、通�
 
 検証がファイルの検査またはコマンドの実行を必要とする場合、`type: "agent"` hooks を使用します。プロンプト hooks は単一の LLM 呼び出しを行いますが、エージェント hooks は条件を返す前にファイルを読み取り、コードを検索し、他のツールを使用できる subagent を生成します。
 
-エージェント hooks は `"ok"` / `"reason"` 応答形式を使用し、デフォルトのタイムアウトが 60 秒で、最大 50 ツール使用ターンです。プロンプト hooks の `impossible` フィールドはサポートされていません。`ok: false` の場合、Claude Code はエージェント hooks を同じイベント上で `continueOnBlock: true` を持つプロンプト hooks と同じ方法で処理するため、`PreToolUse` と `PostToolUse` ではターンが続行されます。エージェント hooks には `continueOnBlock` フィールドがありません。フィールドを含む [エージェント hooks の設定](https://code.claude.com/docs/ja/hooks.md#agent-hook-configuration) を参照してください。これには Claude Code が hooks の JSON 入力に置き換える `$ARGUMENTS` プレースホルダーが含まれます。
+エージェント hooks は `"ok"` / `"reason"` 応答形式を使用し、最大 50 ツール使用ターンまで実行されます。プロンプト hooks の `impossible` フィールドはサポートされていません。`ok: false` の場合、Claude Code はエージェント hooks を同じイベント上で `continueOnBlock: true` を持つプロンプト hooks と同じ方法で処理するため、`PreToolUse` と `PostToolUse` ではターンが続行されます。エージェント hooks には `continueOnBlock` フィールドがありません。
 
-この例は Claude が停止することを許可する前にテストが合格することを検証します：
+この例は Claude が停止することを許可する前にテストが合格することを検証し、`$ARGUMENTS` プレースホルダーを使用して hooks の JSON 入力をプロンプトに挿入します：
 
 ```json theme={null}
 {
@@ -955,7 +955,7 @@ HTTP hooks は、チームの共有監査サービスなど、Web サーバー�
 * フックのタイムアウトはタイプによって異なります。フックごとに `timeout` フィールド（秒単位）で上書きできます。
   * `command`、`http`、`mcp_tool`：10 分。Claude Code は、`UserPromptSubmit`、`PreModelSwitch`、`PostModelSwitch` フックではこのデフォルトを 30 秒に、`MessageDisplay` では 10 秒に引き下げます。
   * `prompt`：30 秒。
-  * `agent`：60 秒。
+  * `agent`：60 秒、`UserPromptSubmit` では 30 秒。
   * [`SessionEnd`](https://code.claude.com/docs/ja/hooks#sessionend) フックは、タイプを問わず 1.5 秒の割り当て時間を共有します。設定でフックごとにより長い `timeout` を指定している場合、Claude Code は最大 60 秒までそれに合わせて割り当て時間を引き上げます。
 * `PostToolUse` フックは、ツールがすでに実行されているため、アクションを元に戻すことはできません。
 * [`PermissionRequest`](https://code.claude.com/docs/ja/hooks#permissionrequest) フックは、Claude Code がユーザーに権限を求めようとするときに発火します。[権限ホスト](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs)のない [`-p` 実行](https://code.claude.com/docs/ja/headless)では、[`dontAsk` モード](https://code.claude.com/docs/ja/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)以外において、ユーザーにプロンプトを表示するはずの呼び出しは、これらのフックのいずれかなど、何かが承認しない限り拒否されます。

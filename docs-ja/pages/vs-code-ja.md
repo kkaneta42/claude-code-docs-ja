@@ -132,7 +132,7 @@ Claude Code でできることのその他のアイデアについては、[一�
     * `/plan fix the auth bug` のようにタスクを付けた `/plan`: plan モードに切り替え、そのタスクの計画を開始します。
     * `/plan open`: すでに plan モードの場合、エディターでプランファイルを開きます。
   * **Edit automatically**: Claude は確認せずに編集を行います。
-* **モデル**: コマンドメニューから **Switch model…** を選択すると、セッションの途中でモデルを変更できます。プロンプトボックス下部のモデル名をクリックしても、同じピッカーを開けます。Claude Code v2.1.284 以降では、プロンプトボックスに `/model` のみを入力してもピッカーが開きます。
+* **モデル**: コマンドメニューから **Switch model** を選択すると、セッションの途中でモデルを変更できます。プロンプトボックス下部のモデル名をクリックしても、同じピッカーを開けます。Claude Code v2.1.284 以降では、プロンプトボックスに `/model` のみを入力してもピッカーが開きます。
 
   現在のモデルが [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)をサポートしている場合、ピッカーには **Effort** 行も表示され、モデル名ボタンには選択したレベルが表示されます。`max` 以外のレベルを選択すると、Claude Code はそれを現在のモデルのデフォルトとして、ユーザー設定の [`modelSettings`](https://code.claude.com/docs/ja/settings-reference#modelsettings) に保存します。`max` は現在のセッションにのみ適用されます。モデル名ボタンと **Effort** 行には Claude Code v2.1.257 以降が必要です。
 
@@ -156,11 +156,11 @@ Claude Code でできることのその他のアイデアについては、[一�
   * Customize セクションで **Status** を選択するか `/status` と入力すると、セッションの Claude Code のバージョン、アカウント、モデル、MCP サーバーの詳細を確認できます。Claude Code v2.1.280 以降が必要です。
   * Customize セクションで **Sandbox** を選択するか `/sandbox` と入力すると、Claude の Bash コマンドが[サンドボックス内](https://code.claude.com/docs/ja/sandboxing.md)で実行されるかどうかを確認できます。そこでサンドボックスモードを切り替えたり、[除外コマンド](https://code.claude.com/docs/ja/settings-reference.md#sandbox-excludedcommands)を追加したりできます。Claude Code v2.1.280 以降が必要です。
   * Customize セクションで **Claude in Chrome** を選択するか `/chrome` と入力すると、[Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) の接続を確認および管理できます。いずれも claude.ai アカウントでのサインインが必要です。Claude Code v2.1.280 以降が必要です。
-  * Context セクションで **Export conversation** を選択するか `/export` と入力すると、会話をプレーンテキストとしてコピーしたり、ファイルに保存したりできます。`/export notes.txt` のようにファイル名を付けると、ダイアログを省略してファイルの保存先を選択できます。Claude Code v2.1.280 以降が必要です。
+  * Context セクションで **Export session** を選択するか `/export` と入力すると、会話をプレーンテキストとしてコピーしたり、ファイルに保存したりできます。`/export notes.txt` のようにファイル名を付けると、ダイアログを省略してファイルの保存先を選択できます。Claude Code v2.1.280 以降が必要です。
   * Settings セクションには **Enable Remote Control for all sessions** があり、[`remoteControlAtStartup`](https://code.claude.com/docs/ja/settings-reference#remotecontrolatstartup) を設定して、[新しい対話型セッションが自動的に Remote Control に接続するか](https://code.claude.com/docs/ja/remote-control.md#enable-remote-control-for-all-sessions)どうかを制御します。Claude Code v2.1.203 以降が必要です。
 
     VS Code ウィンドウでこのトグルをオンまたはオフにすると、その変更は以降に開始するセッションだけに限定されません。その VS Code ウィンドウですでに開いているセッションにも適用されます。オフにすると、開いているセッションは切断されます。Claude Code v2.1.261 以降では、この変更は他の VS Code ウィンドウで開いているセッションにも反映されます。
-  * Settings セクションには **Focus view** もあり、ツール呼び出し、ツールの結果、思考を展開可能な行の中に隠し、ユーザーのプロンプトと Claude の応答だけを表示します。そこで切り替えるか、`Ctrl+Option+F`（Mac）/ `Ctrl+Alt+F`（Windows/Linux）を使うか、コマンドパレットから **Claude Code: Toggle Focus view** を実行して切り替えます。変更は開いているすべてのセッションに適用され、セッションをまたいで保持されます。Claude Code v2.1.221 以降が必要です。
+  * Settings セクションには **Focus view** もあり、ツール呼び出し、ツールの結果、思考を展開可能な行の中に隠し、ユーザーのプロンプトと Claude の応答だけを表示します。そこで切り替えるか、`Ctrl+Option+F`（Mac）/ `Ctrl+Alt+F`（Windows/Linux）を使うか、コマンドパレットから **Claude Code: Toggle Focus View** を実行して切り替えます。変更は開いているすべてのセッションに適用され、セッションをまたいで保持されます。Claude Code v2.1.221 以降が必要です。
 
     Claude の最新の To-Do リストは表示されたままになり、Claude からの保留中の質問が対象としているテキストも表示されたままになります。これには Claude Code v2.1.225 以降が必要です。Claude が[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)を実行している間は、それらを開始したツール呼び出しグループの下に、最新のアクティビティを示すライブ進捗行が表示されます。これには Claude Code v2.1.269 以降が必要です。
   * Anthropic アカウントからサインアウトするには、Settings セクションで **Sign out** を選択するか、`/logout` と入力します。[サードパーティプロバイダー](#use-third-party-providers)を使用している場合、メニューにはどちらも表示されません。Claude Code v2.1.277 以降が必要です。
@@ -286,7 +286,7 @@ Attach Selection がオフの状態でテキストを @メンションとして�
 
 Claude Code パネル上部の **Session history** ボタンをクリックすると、会話履歴にアクセスできます。キーワードで検索したり、時系列で参照したりできます。
 
-任意の会話をクリックすると、その会話を再開できます。その会話が現在のウィンドウの別のタブですでに開いている場合は、クリックするとそのタブに切り替わります。会話がまだ別の場所で開かれているという通知が表示された場合は、[このウィンドウで続行する方法](#the-conversation-is-still-open-somewhere-else)を参照してください。会話を開いたときにメッセージが表示されない場合は、[再開した会話が最初は空白になる理由](#a-resumed-conversation-is-blank-at-first)を参照してください。セッションの再開について詳しくは、[セッションを管理する](https://code.claude.com/docs/ja/sessions.md)を参照してください。
+任意の会話をクリックすると、その会話を再開できます。その会話が現在のウィンドウの別のタブですでに開いている場合は、クリックするとそのタブに切り替わります。セッションがまだ別の場所で開かれているという通知が表示された場合は、[このウィンドウで続行する方法](#the-conversation-is-still-open-somewhere-else)を参照してください。会話を開いたときにメッセージが表示されない場合は、[再開した会話が最初は空白になる理由](#a-resumed-conversation-is-blank-at-first)を参照してください。セッションの再開について詳しくは、[セッションを管理する](https://code.claude.com/docs/ja/sessions.md)を参照してください。
 
 * **セッションタイトル**: 新しいセッションには、最初のメッセージに基づいて AI が生成したタイトルが付けられます。
 * **名前の変更とアーカイブ**: セッションにカーソルを合わせると、これらのアクションが表示されます。名前を変更してわかりやすいタイトルを付けたり、アーカイブしてリスト下部の **Archived sessions** グループに移動したりできます。
@@ -310,7 +310,7 @@ v2.1.257 より前は、このアクションは **Delete session** で、セッ
 
 #### 会話がまだ別の場所で開かれている場合
 
-会話がまだ別の場所で開かれているという通知が表示されたときにこのウィンドウで続行するには、該当するケースの手順を行った後に **Open here anyway** をクリックします。
+セッションがまだ別の場所で開かれているという通知が表示されたときにこのウィンドウで続行するには、該当するケースの手順を行った後に **Open here anyway** をクリックします。
 
 * **他に何も開いていない場合**: 拡張機能の再起動前の Claude プロセスが、まだ会話を開いたままになっている可能性があります。そのプロセスは通常約 10 分以内に自動的に終了するため、それだけ待ってからクリックしてください。終了する前にクリックすると、終了するまでの間、会話は 2 か所で開かれた状態になります。
 * **会話を別の場所で開いている場合**: まずそちらで閉じます。たとえば、ターミナルで `claude` を終了するか、別の VS Code ウィンドウでそのタブを閉じます
@@ -318,7 +318,7 @@ v2.1.257 より前は、このアクションは **Delete session** で、セッ
 会話がまだ別の Claude Code プロセスで開かれている場合、プロンプトボックスの代わりに次の通知が表示されます。
 
 ```text theme={null}
-This conversation is still open somewhere else. Using it in two places at once can mix up its messages. If the extension restarted recently, a Claude process from before the restart may still be finishing. It usually ends on its own within about 10 minutes. This notice stays until you choose Open here anyway.
+This session is still open somewhere else. Using it in two places at once can mix up its messages. If the extension restarted recently, a Claude process from before the restart may still be finishing. It usually ends on its own within about 10 minutes. This notice stays until you choose Open here anyway.
 ```
 
 [`claudeProcessWrapper`](#extension-settings) が設定されている場合、拡張機能はこのチェックをスキップして会話を直接開きます。
@@ -372,9 +372,9 @@ Web タブには [Remote Control](https://code.claude.com/docs/ja/remote-control
 
 VS Code 拡張機能はチェックポイントをサポートしています。チェックポイントは Claude によるファイル編集を追跡し、以前の状態に巻き戻せるようにします。任意のメッセージにカーソルを合わせると巻き戻しボタンが表示されるので、次の 3 つのオプションから選択します。
 
-* **Fork conversation from here**: すべてのコード変更をそのまま保持しつつ、このメッセージから新しい会話の分岐を開始します
+* **Fork session from here**: すべてのコード変更をそのまま保持しつつ、このメッセージから新しい会話の分岐を開始します
 * **Rewind code to here**: 会話履歴全体を保持しつつ、ファイルの変更を会話のこの時点まで元に戻します
-* **Fork conversation and rewind code**: 新しい会話の分岐を開始し、ファイルの変更をこの時点まで元に戻します
+* **Fork session and rewind code**: 新しい会話の分岐を開始し、ファイルの変更をこの時点まで元に戻します
 
 最新のメッセージからフォークするには、Claude の応答が完了した後にプロンプトボックスに `/fork` と入力します。`/fork try the other approach` のように追加したテキストは、送信されずにフォーク先のプロンプトボックスに入った状態で待機します。Claude Code v2.1.330 以降が必要です。
 
@@ -420,7 +420,7 @@ Claude パネルとともに VS Code 全体を拡大縮小するには、Mac で
 * **エディタータブ**：会話はそのタブとともに復元されます。
 * **サイドバー**：過去 10 分以内にその会話でメッセージを送信したか Claude が応答した場合、会話は復元されます。復元されない場合は、[セッション履歴](#resume-past-conversations)から会話を再開してください。
 
-プロンプトボックスの代わりに、会話がまだ別の場所で開かれていることを示す通知が表示された場合は、[ここで会話を続ける方法](#the-conversation-is-still-open-somewhere-else)を参照してください。最初にメッセージが空白のままの場合は、[空白になる理由と表示されるタイミング](#a-resumed-conversation-is-blank-at-first)を参照してください。
+プロンプトボックスの代わりに、セッションがまだ別の場所で開いているという通知が表示される場合は、[ここで会話を続ける方法](#the-conversation-is-still-open-somewhere-else)を参照してください。メッセージが最初は空白のままの場合は、[空白である理由と表示されるタイミング](#a-resumed-conversation-is-blank-at-first)を参照してください。
 
 #### リロード後に中断されたステップ
 
@@ -511,10 +511,7 @@ Plugins タブでは次の操作ができます。
 
 インストール済みの各行には、インストールされている[スコープ](https://code.claude.com/docs/ja/plugins/install.md#choose-an-install-scope)が表示されます。そのインストールをアンインストールするには、行のゴミ箱アイコンをクリックします。ゴミ箱アイコンが薄く表示されている行は、このワークスペースからアンインストールできないことを示します。たとえば、組織が管理しているプラグインや、別のプロジェクト用にインストールされたプラグインなどです。
 
-拡張機能は、次の 2 つの場合に事前に確認します。
-
-* **プロジェクトの共有 `.claude/settings.json` でオンになっているプラグイン**: **Disable for me** を選択すると、共同作業者のためにプラグインはインストールされたままになります。**Uninstall for everyone** を選択すると、[`--keep-data`](https://code.claude.com/docs/ja/plugins/cli-reference#what-an-uninstall-deletes-and-keeps) を指定してプロジェクトのインストールが削除されるため、プラグインの保存データディレクトリは残ります。すでに自分に対してプラグインをオフにしている場合は、ゴミ箱アイコンをクリックすると、確認なしで自分のインストールが削除されます。
-* **それ以外で、保存データを持つプラグインの最後のインストール**: データを保持するか削除するかを選択します。デフォルトは **Keep** です
+プロジェクトでオンになっているプラグインに対して **Uninstall for everyone** を選択した場合、プラグインの[データディレクトリ](https://code.claude.com/docs/ja/plugins/cli-reference.md#what-an-uninstall-deletes-and-keeps)はディスク上に残ります。
 
 ### プラグインのインストールリンクを共有する
 
@@ -680,19 +677,19 @@ VS Code では、デフォルトでほとんどのサブエージェントにこ
 | コマンド | ショートカット | 説明 |
 | - | - | - |
 | Focus Input | `Cmd+Esc`（Mac）/ `Ctrl+Esc`（Windows/Linux） | エディターと Claude の間でフォーカスを切り替えます |
-| Focus last message | - | キーボードフォーカスを会話内の最新のメッセージ、または待機中の権限プロンプトに移動し、そこからキーボードやスクリーンリーダーで読めるようにします。[ターミナルモード](#switch-to-terminal-mode)では使用できません。Claude Code v2.1.268 以降が必要です |
+| Focus Last Message | - | キーボードフォーカスを会話内の最新のメッセージ、または待機中の権限プロンプトに移動し、そこからキーボードやスクリーンリーダーで読めるようにします。[ターミナルモード](#switch-to-terminal-mode)では使用できません。Claude Code v2.1.268 以降が必要です |
 | Open in Side Bar | - | Claude をサイドバーで開きます。Claude Code v2.1.330 以降で新しい会話に事前入力するには、`"args": { "prompt": "Review this file" }` を指定して `claude-vscode.sidebar.open` にキーをバインドします |
 | Open in Terminal | - | Claude をターミナルモードで開きます |
 | Open in New Tab | `Cmd+Shift+Esc`（Mac）/ `Ctrl+Shift+Esc`（Windows/Linux） | 新しい会話をエディタータブとして開きます |
 | Open in New Window | - | 新しい会話を別のウィンドウで開きます |
-| New Conversation | `Cmd+N`（Mac）/ `Ctrl+N`（Windows/Linux） | 新しい会話を開始します。Claude がフォーカスされており、`enableNewConversationShortcut` が `true` に設定されている必要があります |
+| New Session | `Cmd+N`（Mac）/ `Ctrl+N`（Windows/Linux） | 新しい会話を開始します。Claude がフォーカスされており、`enableNewConversationShortcut` が `true` に設定されている必要があります |
 | Reopen Closed Session | `Cmd+Shift+T`（Mac）/ `Ctrl+Shift+T`（Windows/Linux） | 最後に閉じた Claude セッションタブを再度開きます。最後に閉じたタブが Claude セッションでなかった場合は、VS Code の通常の「閉じたエディターを再度開く」動作になります。`enableReopenClosedSessionShortcut` で無効にできます |
 | Insert @-Mention Reference | `Option+K`（Mac）/ `Alt+K`（Windows/Linux） | 現在のファイルと選択範囲への参照を挿入します（エディターがフォーカスされている必要があります） |
 | Add Cell to Chat | - | ノートブックのセル、そのテキスト出力またはエラー、およびノートブックへの @-メンションをプロンプトボックスに追加します。Claude Code v2.1.331 以降が必要です |
 | Resolve Merge Conflicts | - | コンフリクト解決のリクエストをプロンプトボックスに入力します。コンフリクトのあるファイルの **Editor Toolbar**、またはソース管理の **Merge Changes** にあるこのコマンドのボタンをクリックします。Claude Code v2.1.331 以降が必要です |
 | Accept Change at Cursor | - | [提案された編集を変更ごとにレビュー](#get-started)しているときに、カーソル位置の変更を承認します。Claude Code v2.1.275 以降が必要です |
 | Reject Change at Cursor | - | 提案された編集を変更ごとにレビューしているときに、カーソル位置の変更を元に戻します。Claude Code v2.1.275 以降が必要です |
-| Toggle Focus view | `Ctrl+Option+F`（Mac）/ `Ctrl+Alt+F`（Windows/Linux） | 会話内のツールのアクティビティを非表示または表示にします。Claude パネルまたはサイドバーが表示されている間に機能します。Windows/Linux では、フォーカスがデバッグコンソールまたはエクスプローラーなどの検索可能なリストにある間は、`Ctrl+Alt+F` を押すと代わりに VS Code の検索が開きます。エディターまたは Claude パネルにフォーカスしてから、もう一度押してください。Claude Code v2.1.221 以降が必要です |
+| Toggle Focus View | `Ctrl+Option+F`（Mac）/ `Ctrl+Alt+F`（Windows/Linux） | 会話内のツールのアクティビティを非表示または表示にします。Claude パネルまたはサイドバーが表示されている間に機能します。Windows/Linux では、フォーカスがデバッグコンソールまたはエクスプローラーなどの検索可能なリストにある間は、`Ctrl+Alt+F` を押すと代わりに VS Code の検索が開きます。エディターまたは Claude パネルにフォーカスしてから、もう一度押してください。Claude Code v2.1.221 以降が必要です |
 | Rename Session Tab | - | アクティブな Claude タブのセッション名を変更します。Claude Code v2.1.257 以降が必要です |
 | Add Session Tab to Group | - | アクティブな Claude タブのセッションを、選択または作成した[セッショングループ](#organize-sessions-into-groups)に追加します。Claude Code v2.1.257 以降が必要です |
 | Mark Session as Unread | - | アクティブな Claude タブのセッションを、セッション一覧で未読としてマークします。Claude Code v2.1.257 以降が必要です |
@@ -753,7 +750,7 @@ vscode://anthropic.claude-code/open?prompt=review%20my%20changes
 
 拡張機能は、VS Code の拡張機能設定と Claude Code の設定ファイルで構成します：
 
-* VS Code の**拡張機能設定**：VS Code 内での拡張機能の動作を制御します。`Cmd+,`（Mac）または `Ctrl+,`（Windows/Linux）で開き、**Extensions > Claude Code** に移動します。`/` と入力して **General config…** を選択して設定を開くこともできます。
+* VS Code の**拡張機能設定**：VS Code 内での拡張機能の動作を制御します。`Cmd+,`（Mac）または `Ctrl+,`（Windows/Linux）で開き、**Extensions > Claude Code** に移動します。`/` と入力して **General config** を選択して設定を開くこともできます。
 * `~/.claude/settings.json` の **Claude Code 設定**：拡張機能と CLI の間で共有されます。許可するコマンド、環境変数、フック、MCP サーバーに使用します。Claude Code v2.1.283 以降では、会話が開始される権限モードを決める入力の 1 つにもなります。それより前のバージョンでは、Pro、Max、Ultra、Team プランでのみ該当します。順序については[権限モードを切り替える](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を参照してください。詳細は[設定](https://code.claude.com/docs/ja/settings.md)を参照してください。
 
 > [!TIP]
@@ -778,6 +775,7 @@ VS Code は `initialPermissionMode` をユーザー設定から読み取り、�
 | `scrollToBottomOnSend` | `true` | メッセージを送信したときに会話を最下部までスクロールします。オフにすると、会話は表示していた位置のままになります。Claude Code v2.1.275 以降が必要です |
 | `pinPrompt` | `true` | Claude の応答をスクロールしている間、自分のメッセージを上部に固定したままにします。Claude Code v2.1.330 以降が必要です |
 | `showMessageTimestamps` | `true` | 各メッセージの送信日時を表示します。日付が変わる箇所には日付行が表示されます。Claude Code v2.1.284 以降が必要です。v2.1.290 より前はデフォルトが `false` でした |
+| `promptSuggestions` | `true` | Claude が応答した後、チャットパネルのプロンプトボックスに[次のプロンプトの提案](#use-or-turn-off-suggested-prompts)を表示します。Claude Code v2.1.326 以降が必要です |
 | `spinnerVerbs` | `{"mode": "append", "verbs": []}` | ターンの実行中に会話のスピナーが順番に表示する動詞を設定します。CLI の [`spinnerVerbs`](https://code.claude.com/docs/ja/settings-reference#spinnerverbs) と同じ `mode` および `verbs` フィールドを使用します。 |
 | `escapeStopsClaude` | `true` | `Esc` でターンの途中の Claude を停止します。オフにすると、代わりに **Stop** をクリックします。`Esc` は引き続きメニューを閉じ、権限リクエストや質問を拒否します。Claude Code v2.1.330 以降が必要です |
 | `contextUsageThreshold` | `50` | コンテキスト使用量がこのパーセンテージを超えたときに、コンテキストインジケーターを表示します。Claude Code v2.1.330 以降が必要です |
@@ -812,7 +810,7 @@ Mac では `Cmd+,`、Windows/Linux では `Ctrl+,` を押して VS Code の設�
 * [Google Cloud の Agent Platform での Claude Code](https://code.claude.com/docs/ja/google-vertex-ai.md)
 * [Microsoft Foundry での Claude Code](https://code.claude.com/docs/ja/microsoft-foundry.md)
 
-これらのガイドでは、`~/.claude/settings.json` でプロバイダーを設定する方法を説明しています。これにより、設定が VS Code 拡張機能と CLI の間で共有されます。
+`CLAUDE_CODE_USE_FOUNDRY` などのプロバイダー変数は `~/.claude/settings.json` の [`env`](https://code.claude.com/docs/ja/settings-reference#env) ブロックで設定してください。これにより、VS Code 拡張機能と CLI の間でそれらが共有されます。
 
 サードパーティプロバイダーを使用している場合、プランの使用量バー、[音声入力](https://code.claude.com/docs/ja/voice-dictation.md)、[クラウドセッション](#resume-cloud-sessions-from-claude-ai)用の Web タブなど、claude.ai アカウントを必要とする機能は拡張機能で提供されません。これらのサインイン方法で Account & usage ダイアログに何が表示されるかについては、[アカウントと使用量を確認する](#check-account-and-usage)を参照してください。
 
@@ -858,7 +856,7 @@ Claude の作業中は、スクリーンリーダーが進行状況スピナー�
 * **ツールのステップ**: 「Claude」とツール名（例: 「Claude, Bash」）
 * **思考ブロック**: 「Claude, thinking」
 
-拡張機能はトランスクリプトをラベル付きのリージョンとして公開しているため、`Tab` でトランスクリプト自体にフォーカスを移動し、自分のペースで読むこともできます。代わりに最新のメッセージや待機中の権限プロンプトにフォーカスを移動するには、[コマンドパレット](#vs-code-commands-and-shortcuts)から **Claude Code: Focus last message** を実行します。
+拡張機能はトランスクリプトをラベル付きのリージョンとして公開しているため、`Tab` でトランスクリプト自体にフォーカスを移動し、自分のペースで読むこともできます。代わりに最新のメッセージや待機中の権限プロンプトにフォーカスを移動するには、[コマンドパレット](#vs-code-commands-and-shortcuts)から **Claude Code: Focus Last Message** を実行します。
 
 権限プロンプトの選択肢が権限ルールやディレクトリアクセスを保存するものである場合、そのラベルには「all projects」や「this session」など、承認の保存先が示されます。保存先を変更するには、次のいずれかを行います。
 
@@ -996,7 +994,7 @@ claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
 | `Could not locate the Claude CLI on PATH` | [Could not locate the Claude CLI on PATH](https://code.claude.com/docs/ja/errors.md#could-not-locate-the-claude-cli-on-path) |
 | `The connection to Claude Code ended before this message completed` | [The connection to Claude Code ended before this message completed](https://code.claude.com/docs/ja/errors.md#the-connection-to-claude-code-ended-before-this-message-completed) |
 | `The Claude Code program for this computer, the <build> build, could not be found` | [The Claude Code program for this computer could not be found](https://code.claude.com/docs/ja/errors.md#the-claude-code-program-for-this-computer-could-not-be-found) |
-| `Failed to set model: Settings file is not valid JSON` | [壊れた設定ファイルを修正する](https://code.claude.com/docs/ja/settings.md#fix-a-broken-settings-file) |
+| `Couldn’t set the model: Settings file is not valid JSON` / `Failed to set model: Settings file is not valid JSON` | [壊れた設定ファイルを修正する](https://code.claude.com/docs/ja/settings.md#fix-a-broken-settings-file) |
 | VS Code の統合ターミナルで `claude` が見つからない | [VS Code で CLI を実行する](#run-cli-in-vs-code) |
 
 ### 拡張機能をインストールできない
@@ -1025,7 +1023,7 @@ macOS Tahoe 以降では、システムの Game Overlay ショートカットが
 2. キーボード、キーボードショートカット、ゲームコントローラの順に移動します
 3. Game Overlay のチェックボックスをオフにします
 
-または、拡張機能を別のキーに割り当て直すこともできます。VS Code の [Keyboard Shortcuts エディター](https://code.visualstudio.com/docs/configure/keybindings)（`Cmd+K Cmd+S`）を開き、`Claude Code: Focus input` を検索して、新しいキーボードショートカットを割り当ててください。
+または、拡張機能を別のキーに割り当て直すこともできます。VS Code の [Keyboard Shortcuts エディター](https://code.visualstudio.com/docs/configure/keybindings)（`Cmd+K Cmd+S`）を開き、`Claude Code: Focus Input` を検索して、新しいキーボードショートカットを割り当ててください。検索結果にこのコマンドが 2 回表示される場合は、エディターと VS Code の Welcome ページの両方で機能するように、両方の行に同じキーボードショートカットを割り当ててください。
 
 ### プロンプトボックスで Ctrl+J を押すと改行が追加される
 

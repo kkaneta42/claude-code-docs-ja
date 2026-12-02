@@ -108,8 +108,10 @@ Anthropic API では、[`availableModels`](#restrict-model-selection) または[
 
 セッション途中のプロンプトは、応答があるまで待機します。ただし、次のセッションでは、代わりに [`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限（デフォルトは 5 分）でプロンプトが閉じることがあります。
 
-* **Remote Control が接続されている場合、または[分割ペインのチームメイト](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)**: ターミナルで右矢印キーを押すと期限がキャンセルされます。
-* **[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)、または VS Code などの [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) アプリケーション**: Remote Control が接続されている場合でも、期限までに応答してください。
+* Remote Control が接続されているセッション
+* [分割ペインのチームメイト](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)のセッション
+* [バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)
+* VS Code などの [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) アプリケーション内のセッション
 
 期限が過ぎると、Claude Code はリクエストを送信せずにターンを終了し、モデルは変更されません。Fable での次のメッセージでプロンプトが再び表示されます。プロンプトが開いている間にメッセージを送信した場合も、同様にターンが終了することがあります。
 
@@ -336,18 +338,16 @@ Claude Code がユーザーに代わってモデルを変更する場合、次�
 
 #### 許可リストが Cowork を制限する場合
 
-Team プランでは、claude.ai は[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の空でない `availableModels` リストを Cowork に適用します。Enterprise プランでも、Anthropic が組織に対してこれをオフにするまでは同様に適用します。
+Team プランでは、claude.ai は[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の空でない `availableModels` リストを Cowork に適用します。Enterprise プランでは、このリストを使用して、メンバーの Cowork セッションや[新しい統合 Claude エクスペリエンス](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)での会話を制限することはできません。claude.ai は 2026 年 11 月 30 日に、これらへのリストの適用を停止しました。Cowork 以外の Claude Code は引き続きリストに従います。
 
-リストが適用されている場合:
+Enterprise プランで Cowork やこれらの会話からモデルを締め出すには、そのモデルを [**Organization settings > Models**](https://claude.ai/admin-settings/models) で無効にしてください。これにより[組織のモデル制限](#organization-model-restrictions)が設定されます。Models ページには、Haiku モデルや一般提供されていないモデルのスイッチはありません。そこでは 1 つの製品だけを対象にモデルを無効にすることはできないため、メンバーは Cowork だけでなく Claude Code とチャットでもそのモデルを使えなくなります。
+
+Team プランでは、メンバーは Cowork のピッカーとリモートで実行されるセッションでリストの制限を受けます。
 
 * **モデルピッカー**: Cowork のピッカーは通常、セッションがどこで実行されるかにかかわらず、リスト外のモデルを非表示にするかグレーアウトします
 * **リモート Cowork セッション**: サーバーはユーザーが選択したモデルもチェックし、リスト外のモデルを拒否します
-* **統合された会話**: [新しい統合 Claude エクスペリエンス](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)の会話は、コードの実行やファイルの操作などのためにリモート Cowork セッションで実行されるまでチェックされません。リスト外のモデルでそこに移行した会話は、通常、通知なしにリスト内のモデルに切り替わります。そこでリスト外のモデルを選択すると失敗し、通常は `Your organization's settings don't allow this model here` で始まるメッセージが表示されます。
+* **統合された会話**: 新しい統合 Claude エクスペリエンスの会話は、コードの実行やファイルの操作などのためにリモート Cowork セッションで実行されるまでチェックされません。リスト外のモデルでそこに移行した会話は、通常、通知なしにリスト内のモデルに切り替わります。そこでリスト外のモデルを選択すると失敗し、通常は `Your organization's settings don't allow this model here` で始まるメッセージが表示されます。
 * **ユーザーのマシン上のセッション**: リストはピッカー以外では適用されません。どのデバイスポリシーがこれらのセッションに届くかについては、[ポリシーが適用される場所とタイミング](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)を参照してください。
-
-Anthropic がこれをオフにした後は、claude.ai はメンバーの Cowork セッションや統合された会話にリストを適用しません。Cowork 以外の Claude Code は引き続きリストに従います。その場合、リスト外のモデルが Cowork のピッカーに表示されることがあり、Cowork でのデフォルトモデルがリスト外であるメンバーは、そのモデルを選択しなくてもそのモデルで開始できます。そのようなモデルで保存されたスケジュール済みの Cowork タスクは、そのモデルで実行されることがあります。
-
-Enterprise プランでは、Cowork や統合された会話からモデルを締め出す手段としてリストに頼らないでください。Anthropic がこれをオフにしたかどうかを示す設定はありません。Haiku 以外のモデルについては、[**Organization settings > Models**](https://claude.ai/admin-settings/models) で無効にしてください。これにより[組織のモデル制限](#organization-model-restrictions)が設定されます。そこでは 1 つの製品だけを対象にモデルを無効にすることはできないため、メンバーは Cowork だけでなく Claude Code とチャットでもそのモデルを使えなくなります。
 
 ### デフォルトモデルの動作
 
@@ -830,7 +830,7 @@ Opus 4.6 と Sonnet 4.6 では、`CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1` を�
 | グローバルのデフォルトを設定する | `/config` を実行して思考モードを切り替えます。`~/.claude/settings.json` に `alwaysThinkingEnabled` として保存されます |
 | 環境変数で無効にする | [`MAX_THINKING_TOKENS=0`](https://code.claude.com/docs/ja/env-vars) を設定します |
 
-Claude Code はデフォルトで思考の出力を折りたたみます。`Ctrl+O` を押して詳細モードを切り替えると、推論がグレーの斜体テキストで表示されます。Anthropic API 上の対話セッションはデフォルトで編集済みの思考ブロックを受け取るため、展開時に完全な要約を表示したい場合は、設定で [`showThinkingSummaries: true`](https://code.claude.com/docs/ja/settings-reference#showthinkingsummaries) を設定してください。折りたたまれていても編集済みであっても、生成されたすべての思考トークンに対して課金されます。
+Claude Code はデフォルトで思考の出力を折りたたみます。`Ctrl+O` を押して詳細モードを切り替えると、推論がグレーの斜体テキストで表示されます。Anthropic API 上の対話セッションはデフォルトで秘匿化された思考ブロックを受け取るため、展開時に完全な要約を表示したい場合は、設定で [`showThinkingSummaries: true`](https://code.claude.com/docs/ja/settings-reference#showthinkingsummaries) を設定してください。折りたたまれていても秘匿化されていても、生成されたすべての思考トークンに対して課金されます。
 
 #### 思考をオフにできない場合
 
@@ -889,9 +889,7 @@ Claude Code は、ゲートウェイやその背後のサーバーが強制す�
 
 Anthropic API では、Haiku 5.5 はすべてのプランで 1M コンテキストウィンドウで動作し、選択する `[1m]` サフィックスはありません。モデル ID は `claude-haiku-5-5` です。使用するには、セッション内で `/model claude-haiku-5-5` を実行するか、シェルから `claude --model claude-haiku-5-5` で Claude Code を起動します。
 
-Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超えるとトークンあたりのコストが高くなります。両方の料金については、[Anthropic の料金](https://platform.claude.com/docs/en/about-claude/pricing)を参照してください。
-
-セッションはデフォルトで約 967K トークンで自動圧縮されます。より早く圧縮するには、モデルに[より小さい自動圧縮ウィンドウを設定](#set-the-auto-compact-window)してください。
+Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超えるとトークンあたりのコストが高くなります。両方の料金については、[Anthropic の料金](https://platform.claude.com/docs/en/about-claude/pricing)を参照してください。デフォルトでは、Haiku 5.5 のセッションは[約 400K トークン](#compaction-near-400k-on-a-1m-model)で圧縮されますが、[場合によってはそれより後](#sessions-that-run-past-400k-on-auto)になることもあります。より早く圧縮するには、モデルに[より小さい自動圧縮ウィンドウを設定](#set-the-auto-compact-window)してください。
 
 ## コンテキストウィンドウと自動圧縮
 
@@ -907,7 +905,7 @@ Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超え�
 
 * **現在のモデルについて、現在のセッションとそれ以降のセッション**：`/autocompact 500k` のように、値を指定して `/autocompact` を実行します。Claude Code はこの値をユーザー設定の [`modelSettings`](https://code.claude.com/docs/ja/settings-reference#modelsettings) に現在のモデル用として保存し、現在のセッションに適用します。管理設定など、より優先順位の高い[設定スコープ](https://code.claude.com/docs/ja/settings.md#settings-precedence)がそのモデルまたはすべてのモデルに対して独自のウィンドウを設定している場合、コマンドは値を保存しますが、セッションではそのスコープのウィンドウが維持され、コマンドはその旨を表示します。使用中のモデル向けに調整されたウィンドウに戻すには、`/autocompact auto` を実行します。v2.1.288 より前は、このコマンドはすべてのモデルに共通の 1 つのウィンドウを、トップレベルの `autoCompactWindow` として保存していました。
 * **すべてのモデル**：設定ファイルで [`autoCompactWindow`](https://code.claude.com/docs/ja/settings-reference#autocompactwindow) を設定します（例：`~/.claude/settings.json` に `"autoCompactWindow": 200000` を記述）。`/autocompact` でモデルごとに保存したウィンドウは、そのモデルについては同じファイル内のこのキーよりも優先されます。
-* **1 回の起動のみ**：Claude Code の起動時に [`--autocompact`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を渡します。このフラグは、保存済みの設定を変更することなく、その起動に限って設定を上書きします。また、`claude --autocompact auto` を実行すると、保存済みの設定に値があっても、調整済みのウィンドウでセッションが実行されます。`/autocompact` とは異なり、このフラグは管理設定など、より優先順位の高い設定スコープによって無効化されることはありません。
+* **1 回の起動のみ**：[`--autocompact`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグを付けて Claude Code を起動します（例：`claude --autocompact 500k`）。このフラグは、保存済みの設定を変更することなく、管理設定を含むあらゆる設定スコープで設定されたウィンドウを上書きします。
 * **スクリプトおよびクラウド環境**：[`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/ja/env-vars) に `200000` などのトークン数を設定します。Claude Code が[値を無視する](#claude_code_auto_compact_window-values)場合を除き、この変数はコマンド、フラグ、`autoCompactWindow` 設定よりも優先されます。その場合、`/autocompact` は値を保存せずに上書きされていることを報告します。ステータスラインの `used_percentage` はモデルのコンテキストウィンドウ全体を基準に計測されるため、この変数が設定されている間は、その割合はコンテキスト圧縮が実行されるタイミングを示しません。
 * **1 つのサブエージェントのみ**：[1 つのサブエージェントの自動圧縮ウィンドウを設定する](https://code.claude.com/docs/ja/sub-agents.md#subagent-auto-compact-window)を参照してください。
 
@@ -939,11 +937,66 @@ Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超え�
 
 * [拡張コンテキスト](#extended-context)を使用しない Sonnet 4.6 と Opus 4.6 は 200K の境界で圧縮します
 * [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/ja/env-vars) を設定すると、Sonnet 5 や Fable モデルなど、ネイティブで 1M のウィンドウを持つモデルは 200K の境界で圧縮します
-* ネイティブの 1M ウィンドウで実行されるモデルは、ウィンドウが埋まる前に、デフォルトで約 967K トークンの時点で圧縮します。これには、Fable モデル、Sonnet 5 以降、Haiku 5.5、Opus 4.7 以降が含まれます。カスタムの `ANTHROPIC_BASE_URL` を使用している場合は、[ゲートウェイ経由のコンテキストウィンドウ](#context-window-behind-a-gateway)を参照してください
+* ネイティブで 1M のウィンドウを持つ現行モデルは、デフォルトで[約 400K トークン付近](#compaction-near-400k-on-a-1m-model)で圧縮するか、[場合によってはそれより後](#sessions-that-run-past-400k-on-auto)に圧縮します。これらのモデルには、Fable モデル、Sonnet 5 以降、Haiku 5.5、Opus 4.7 以降が含まれます。カスタムの `ANTHROPIC_BASE_URL` を使用している場合は、[ゲートウェイ経由のコンテキストウィンドウ](#context-window-behind-a-gateway)を参照してください
 * [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)のエイリアスなど、Claude Code が認識できないモデル ID を使用するセッションは、Claude Code がその ID に対して想定するコンテキストウィンドウで圧縮します。[ゲートウェイまたはカスタムモデル ID のウィンドウを修正する](#correct-the-window-for-a-gateway-or-custom-model-id)を参照してください
-* ほとんどのモデルでは、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#manage-context)はこれらのしきい値よりも前に圧縮します
+* [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#manage-context)は、これらのしきい値よりも前に圧縮することがあります
 
 会話をアイドル状態のまま放置した場合にも Claude Code が圧縮するタイミングについては、[`idleCompaction`](https://code.claude.com/docs/ja/settings-reference#idlecompaction) 設定を参照してください。
+
+#### 1M モデルで 400K 付近で行われるコンテキスト圧縮
+
+デフォルトでは、セッションは `auto` を使用します。これは、Anthropic がコストとパフォーマンスが最適になるようにモデルごとに調整した自動圧縮ウィンドウです。[ネイティブで 1M のコンテキストウィンドウを持つ現行モデル](#default-auto-compact-thresholds)では `auto` は 400K であるため、セッションは約 400K トークン付近、または[場合によってはそれより後](#sessions-that-run-past-400k-on-auto)に圧縮します。コンテキスト圧縮が早く実行されるほど以降のリクエストが小さくなるため、長いセッションで使用するトークンが少なくなります。
+
+次のような通知は、セッションが 400K の `auto` で実行されていることを意味します。
+
+```text theme={null}
+This session is on auto, which now autocompacts near 400k tokens instead of 1m to lower the cost of long sessions. To opt out, run /autocompact 1m.
+```
+
+400K の `auto` では、コンテキスト圧縮は約 367K トークンで実行されます。このとき [ステータスライン](https://code.claude.com/docs/ja/statusline.md#context-window-fields)の `used_percentage` は約 37% を示します。これは 1M 全体を基準に計算されるためです。
+
+`auto` は推奨設定であるため、そのまま作業を続けることができます。1M 全体を使用するには、ウィンドウを自分で設定してください。
+
+* **現在のモデルで 1M 全体を使用する**：セッションで `/autocompact 1M` を実行します。自分のマシンでは、このサイズはそのモデルバージョンの以降のセッション用に保存され、コンテキスト圧縮は約 967K トークンで実行されます。
+
+* **組織で 1M を維持する**：[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で、1M の各モデルバージョンに対して [`modelSettings`](https://code.claude.com/docs/ja/settings-reference#modelsettings) エントリを追加します（例：`"claude-opus-5-5": { "autoCompactWindow": 1000000 }`）。管理設定のエントリは、開発者がそのモデル用に保存したサイズを置き換えます。開発者は引き続き `--autocompact` または `CLAUDE_CODE_AUTO_COMPACT_WINDOW` でこれを上書きできます。
+
+  Desktop アプリを実行するコンピューターにまだ管理設定がない場合は、[Desktop 独自のポリシー](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が引き続き適用されるように、[`parentSettingsBehavior`](https://code.claude.com/docs/ja/settings-reference#parentsettingsbehavior) も `"merge"` に設定してください。Windows の Desktop ユーザーが WSL で作業している場合は、[WSL セッションも許可](https://code.claude.com/docs/ja/admin-setup.md#wsl-sessions-in-claude-code-desktop)してください。Desktop は管理対象デバイスで WSL セッションをオフにします。
+
+* **クラウドセッションで 1M 全体を使用する**：現在の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#manage-context)で `/autocompact 1M` を実行します。1 つのリポジトリでの以降のセッションについては、同じ `modelSettings` エントリをそのリポジトリの `.claude/settings.json` にコミットします。または、クラウド環境の[変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)に `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` を追加します。これはすべてのモデルに適用されます。[プロジェクトのスレッド](https://code.claude.com/docs/ja/claude-projects.md#choose-models-and-let-claude-manage-context)は独自のウィンドウを維持します。
+
+* **すべてのモデルまたはスクリプトでサイズを設定する**：[自動圧縮ウィンドウを設定する](#set-the-auto-compact-window)を参照してください。
+
+アイドル状態のまま放置した会話は、設定したサイズを下回っていても圧縮されることがあります。これを防ぐには、[アイドル時のコンテキスト圧縮](https://code.claude.com/docs/ja/settings-reference.md#idlecompaction)をオフにしてください。
+
+セッションの自動圧縮ウィンドウを確認するには、値を指定せずに `/autocompact` を実行します。再開した会話では、まず Claude からの返信を待ってください。Anthropic は今後のモデルについても `auto` の評価を続けており、異なるウィンドウを設定する可能性があるため、新しいモデルに切り替えた後は再度確認してください。
+
+#### 1 回限りの 400K プロンプトに回答する
+
+**Autocompact now defaults to 400k tokens** というタイトルのプロンプトが表示された場合は、ネイティブ 1M モデルのうちどれで [400K の `auto`](#compaction-near-400k-on-a-1m-model) を使用するかを選択します。
+
+| 選択した項目 | 対象モデルへの影響 |
+| :- | :- |
+| **Apply (all models)** | `auto` に移行し、それらのモデル用に保存したサイズは失われます |
+| 現在のモデルのみ **Apply** | そのモデルは `auto` に移行します。その他のモデルは保存済みのサイズを維持するか、`auto` だった場合は 1M が保存されます。 |
+| **Keep** | 保存済みのサイズは維持され、`/model` ピッカー内で `auto` だったモデルには 1M が保存されます。後からリリースされたモデルバージョンに切り替えた場合、そのモデルには保存済みのサイズがありません。 |
+
+プロンプトを閉じた場合は設定が変更されないため、`auto` のモデルは 400K 付近で圧縮します。クラウドセッションでは、回答はそのセッションの間のみ有効です。後で回答を変更するには、使用中のモデルで `/autocompact 1M` または `/autocompact auto` を実行します。
+
+#### デフォルトで 400K を超えて実行されるセッション
+
+次のようなケースでは、ネイティブ 1M の現行モデルにおけるセッションの自動圧縮ウィンドウが 400K より大きくなるため、セッションは圧縮される前に 400K トークンを超えて実行されることがあります。
+
+| ケース | セッションが使用する自動圧縮ウィンドウ |
+| :- | :- |
+| 各リクエストで、システムプロンプト、ツール、指示ファイルを合わせて約 180K トークンを超えて送信している | その会話に対して引き上げられます |
+| `claude --resume` などで、すでに 400K トークンを超えている会話を再開してセッションを開始した | 会話が圧縮されるまで 1M |
+| [Desktop のスケジュールタスク](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)、[クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md)、または[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)のセッションを実行している | 1M |
+| v2.1.334 より前の Claude Code バージョンを実行している。ローカルの Desktop セッションの場合は、[Code タブの Claude Code バージョン](https://code.claude.com/docs/ja/desktop.md#claude-code-version-in-the-code-tab)を確認してください。これはターミナルのバージョンと異なる場合があります。 | 1M |
+
+より早く圧縮するには、[より小さいウィンドウを設定](#set-the-auto-compact-window)するか、古いバージョンを実行している場合は Claude Code を更新してください。
+
+`Raised this conversation's auto-compact window` という通知が表示された場合は、代わりにツールを減らすか、指示ファイルを短くしてください。ウィンドウを小さくすると、コンテキスト圧縮のたびにすぐにまた埋まってしまう可能性があるためです。ターミナルセッションでは、`/autocompact` を実行すると引き上げられたサイズを確認できます。
 
 ### ゲートウェイまたはカスタムモデル ID のウィンドウを修正する
 
@@ -1047,8 +1100,8 @@ Amazon Bedrock と Google Cloud's Agent Platform では、ユーザーが `--mod
 >
 > [Google Cloud's Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-4-5)、[Microsoft Foundry、Claude Platform on AWS、または Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations) を使用している場合は、Sonnet 4.5 から移行してください。これらのプラットフォームでのこのモデルの提供終了日は 2026 年 11 月 30 日であるため、設定を更新してください。
 >
-> * **すべての Claude Code バージョン**: `ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_MODEL`、`--model`、`availableModels` など、設定で Sonnet 4.5 を指定している箇所をすべて置き換えてください。
-> * **Claude Code v2.1.332 より前で、Agent Platform または Microsoft Foundry を使用している場合**: `sonnet` エイリアスは Sonnet 4.5 に解決され、Microsoft Foundry のデフォルトモデルも同様です。`ANTHROPIC_DEFAULT_SONNET_MODEL` を `claude-sonnet-5` などの新しいモデルに設定するか、Microsoft Foundry ではデプロイの名前に設定してください。`ANTHROPIC_DEFAULT_OPUS_MODEL` も設定してください。設定しないと、Agent Platform のデフォルトモデルが設定した Sonnet モデルになる場合があります。
+> * **すべての Claude Code バージョン**: `ANTHROPIC_DEFAULT_SONNET_MODEL` や `ANTHROPIC_MODEL` 環境変数、`--model` フラグ、`availableModels` 許可リストなど、設定で Sonnet 4.5 を指定している箇所をすべて置き換えてください。
+> * **Claude Code v2.1.332 より前で、Agent Platform または Microsoft Foundry を使用している場合**: `sonnet` エイリアスは Sonnet 4.5 に解決され、Microsoft Foundry のデフォルトモデルも同様です。`ANTHROPIC_DEFAULT_SONNET_MODEL` 環境変数を `claude-sonnet-5` などの新しいモデルに設定するか、Microsoft Foundry では新しいモデルのデプロイ名に設定してください。`ANTHROPIC_DEFAULT_OPUS_MODEL` 環境変数も設定してください。設定しないと、Agent Platform のデフォルトモデルが設定した Sonnet モデルになる場合があります。
 >   * 強制される `availableModels` リストに `sonnet` が含まれ、Opus が含まれていない場合は、`sonnet` の代わりに新しいモデルの ID をそこに記載してください。
 >
 > ご利用のプラットフォームで Sonnet 4.5 が提供終了になると、バックグラウンドタスクを含め、Sonnet 4.5 へのリクエストは機能しなくなります。

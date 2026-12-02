@@ -116,7 +116,7 @@ Claude Code はリクエストを送信する前にペアリングを検証し�
 
 一部のプランでは、Fable の使用は使用クレジットに請求され、アドバイザーとしての Fable も同じ方法で請求されます。アカウントで [Fable の使用を使用クレジットに請求するための同意](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits) が必要な場合は、Fable をアドバイザーとして使用する前にその同意を受け入れてください。
 
-それを受け入れる前に、Claude Code は `/advisor fable` を入力するか `/advisor` ピッカーで Fable を選択するときに Fable をアドバイザーとして保存しません。代わりに `/model fable` を指します。`claude --advisor fable` を使用すると、Claude Code は起動時に `/model fable` を指すメッセージで終了します。[バックグラウンドセッション](#use-the-advisor-flag) では、終了する代わりにアドバイザーなしでセッションを開始します。Fable が既に `advisorModel` として保存されている場合、Claude Code はアドバイザーなしでリクエストを送信します。メインモデルがアドバイザーをサポートする対話型セッションでは、`/model fable` を指す通知も表示されます。
+同意を受け入れる前は、`/advisor fable` を入力するか `/advisor` ピッカーで Fable を選択しても、Claude Code は Fable をアドバイザーとして保存しません。ピッカーは代わりに `/model fable` を案内します。Fable が既に `advisorModel` として保存されている場合、Claude Code はアドバイザーなしでリクエストを送信します。
 
 同意を受け入れるには、`/model fable` を実行し、Fable で続行することを選択します。Claude Code は同意を記録し、[Fable を選択したモデルとして保存します](https://code.claude.com/docs/ja/model-config.md#default-model-setting)。その後、Fable をアドバイザーとして選択します。
 

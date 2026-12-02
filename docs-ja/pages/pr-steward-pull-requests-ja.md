@@ -28,7 +28,7 @@ PR Steward はそれぞれを次のタイミングで追加します。
 | 進捗コメント | 作業の前後 |
 | 作成者とコミッターが `Claude <noreply@anthropic.com>` のコミット | 修正をプッシュしたとき |
 
-プッシュ後の進捗コメントには、[プッシュを元に戻す](#undo-a-fix-that-pr-steward-pushed)場合に revert するコミットが記載されます。
+[プッシュを元に戻す](#undo-a-fix-that-pr-steward-pushed)には、そのプッシュ後の進捗コメントで revert するコミットを確認します。
 
 ### 失敗したチェックの修正例
 
@@ -116,7 +116,7 @@ PR Steward はプルリクエストで開始するときにユーザーの設定
 
 ### PR Steward の作業対象を選択する
 
-自分が作成するすべてのプルリクエストについて PR Steward の作業対象を指定するには、設定のトグルを使用します。リポジトリの `.claude/skills/steward/SKILL.md` が異なる内容を指定している場合があるため、[どの指示が優先されるか](#which-pr-steward-instructions-take-priority)を確認してください。
+設定のトグルを使用して、PR Steward の作業対象を選択します。リポジトリの `.claude/skills/steward/SKILL.md` が異なる内容を指定している場合があるため、[どの指示が優先されるか](#which-pr-steward-instructions-take-priority)を確認してください。
 
 1. claude.ai の **Settings > Code** にある [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) に移動します
 2. **How much should Steward do on its own?** で [**Customize**](#turn-off-or-limit-pr-steward-on-all-your-pull-requests) を選択します
@@ -135,7 +135,7 @@ PR Steward はプルリクエストで開始するときにユーザーの設定
 >
 > **Customize** は PR Steward の開始タイミングも変更します。各リポジトリの設定に従うようになります。以前に **Off** または **Only when tagged** を選択していた場合、PR Steward が自動的に開始するようになることがあります。
 
-**Include my draft PRs** がオンの間、PR Steward は Owner がドラフトを含めるように設定したリポジトリで、ユーザーのドラフトを処理します。また、Owner が **Manual** に設定したリポジトリでも、誰かがドラフト上で依頼した場合は、ユーザーのドラフトを処理します。オフの間、PR Steward はユーザーのドラフトでは開始しません。
+Owner がドラフトを含めるように設定したリポジトリで PR Steward にユーザーのドラフトを処理させるには、**Include my draft PRs** トグルをオンのままにします。PR Steward は、Owner が **Manual** に設定したリポジトリでも、誰かがドラフト上で依頼した場合はユーザーのドラフトを処理します。どちらの場合も PR Steward がユーザーのドラフトで開始しないようにするには、トグルをオフにします。
 
 **Failing CI and merge conflicts** がオンの間は、PR Steward がベースブランチをユーザーのブランチにマージするタイミングも指定できます。**Updating my branch from the base branch** を **Whenever my branch falls behind**、**Only when there is a conflict**、または **Never, I update it myself** に設定します。
 
@@ -143,7 +143,7 @@ PR Steward はプルリクエストで開始するときにユーザーの設定
 
 自分が作成するすべてのプルリクエストで PR Steward に同じ指示を与えるには、claude.ai の **Settings > Code** にある [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) に移動します。**My instructions for Steward** に最大 1,000 文字を入力します。
 
-次の指示は、小さなコミットを求め、レビュアーへの返信をしないよう求めています。
+これらの指示は、PR Steward にコミットを小さく保つよう求め、レビュアーへの返答はユーザーに任せるようにします：
 
 ```text theme={null}
 Keep commits small.
@@ -208,16 +208,16 @@ PR Steward は、リポジトリのルートにある `CLAUDE.md`、`.claude/CLA
 | `@claude steward` | PR Steward を開始します |
 | `@claude babysit`、`@claude watch`、`@claude babysit stop`、`@claude watch stop` | 開始コマンドと停止コマンドの別の表記 |
 
-停止コマンドの後、PR Steward はラベルを削除し、コメントで停止を確認します。ユーザーがラベルを削除した場合は、コメントなしで停止します。
+停止コマンドを投稿すると、PR Steward はラベルを削除し、コメントで停止を確認します。
 
 その後にプッシュやコメントをしても、PR Steward は停止したままです。再開するには、`@claude steward` とコメントするか、ラベルを再度追加します。開始しない場合は、[PR Steward がプルリクエストで開始しなかった](https://code.claude.com/docs/ja/pr-steward-troubleshooting.md#pr-steward-didn’t-start-on-a-pull-request)を参照してください。
 
 ### PR Steward がプッシュした修正を元に戻す
 
-revert した後、PR Steward が同じ修正を再度行う可能性があるため、次の手順を順番に実行してください。
+修正を元に戻した後、PR Steward が同じ修正を再び行う可能性があるため、次の手順を順番に実行してください:
 
 1. **PR Steward を止める**：[停止します](#start-or-stop-pr-steward-on-one-pull-request)。
-2. **コミットを revert する**：`Claude <noreply@anthropic.com>` による不要なコミットを revert します。
+2. **コミットを元に戻す**：`Claude <noreply@anthropic.com>` によるコミットのうち、取り消したいものを revert します。
 
 ### 最初から PR Steward をプルリクエストで動作させない
 
@@ -231,7 +231,7 @@ revert した後、PR Steward が同じ修正を再度行う可能性がある�
 
 ### PR Steward を開始および停止できるユーザー
 
-PR Steward を開始または停止するには、リポジトリに対する次のアクセス権が必要です。
+PR Steward を開始または停止するには、リポジトリに対する次のアクセス権が必要です：
 
 | 操作 | 実行できるユーザー |
 | :- | :- |

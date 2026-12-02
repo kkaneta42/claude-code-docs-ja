@@ -47,6 +47,12 @@ claude
 
 ## 管理者設定
 
+> [!NOTE]
+>
+> [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) の **Telemetry & updates** で **OTLP endpoint** を設定した場合、そこにエクスポートするターミナルセッションは、エンドポイント、プロトコル、gRPC 証明書の変数に従いません。データを別の場所に送信するには、コンソールでそのフィールドを変更してください。`OTEL_EXPORTER_OTLP_ENDPOINT` を設定しても、たとえ管理設定で設定した場合でも、それらのセッションは引き続きコンソールのコレクターにエクスポートします。
+>
+> Claude Code v2.1.331 以降のセッションを確認するには、`/status` を実行します。コンソールからコレクターを取得するターミナルセッションのみが **Telemetry** 行を表示し、その行にはそのコレクターのホストが表示されます。行が `not sent to` で始まる場合、そのセッションはエクスポートしていません。[どのコンピューターがコンソールに従うか](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)、[ほかに何を置き換えるか](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#managed-settings-beside-the-console)、[どの証明書変数を設定するか](#mtls-authentication)を参照してください。
+
 管理者は、[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を通じてすべてのユーザーの OpenTelemetry 設定を設定できます。設定がどのように適用されるかについては、[設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence)を参照してください。
 
 管理設定の設定例：
@@ -71,6 +77,8 @@ Claude Code は、リポジトリの `.claude/settings.json` と `.claude/settin
 Claude Code は、Bash ツール、フック、MCP サーバー、言語サーバーを含む、生成するサブプロセスに `OTEL_*` 環境変数を渡しません。OpenTelemetry でインストルメント化されたアプリケーションを Bash ツール経由で実行する場合、Claude Code のエクスポーターエンドポイントまたはヘッダーを継承しないため、そのアプリケーションが独自のテレメトリをエクスポートする必要がある場合は、コマンド内でこれらの変数を直接設定してください。
 
 ### 管理設定が OTLP 宛先をロックする方法
+
+[Enterprise Admin Console のコレクター](#administrator-configuration)にエクスポートするセッションについては、このセクションをスキップしてください。
 
 管理設定で `OTEL_EXPORTER_OTLP_*` 変数を設定すると、Claude Code は起動時に競合する開発者設定の変数を削除し、デバッグログに警告をログに記録します。削除される内容は、設定する変数によって異なります：
 
@@ -122,11 +130,11 @@ v2.1.217 より前では、すべての変数は独立してキーごとの設�
 | `OTEL_METRIC_EXPORT_INTERVAL` | エクスポート間隔（ミリ秒、デフォルト: 60000） | `5000`, `60000` |
 | `OTEL_LOGS_EXPORT_INTERVAL` | ログのエクスポート間隔（ミリ秒、デフォルト: 5000） | `1000`, `10000` |
 | `OTEL_LOG_USER_PROMPTS` | ユーザープロンプトの内容のログ記録を有効にします（デフォルト: 無効） | 有効にするには `1` |
-| `OTEL_LOG_ASSISTANT_RESPONSES` | `assistant_response` イベントでのアシスタント応答テキストのログ記録を有効にします（デフォルト: 無効）。未設定の場合は `OTEL_LOG_USER_PROMPTS` の値にフォールバックします | 有効にするには `1`、編集済みのままにするには `0` |
+| `OTEL_LOG_ASSISTANT_RESPONSES` | `assistant_response` イベントでのアシスタント応答テキストのログ記録を有効にします（デフォルト: 無効）。未設定の場合は `OTEL_LOG_USER_PROMPTS` の値にフォールバックします | 有効にするには `1`、秘匿化したままにするには `0` |
 | `OTEL_LOG_TOOL_DETAILS` | ツールイベントとトレーススパン属性におけるツールパラメーターと入力引数のログ記録を有効にします。対象は Bash コマンド、MCP サーバー名とツール名、スキル名、ユーザーが作成したワークフロー名、ツール入力です。また、`user_prompt` イベントでのカスタムコマンド、プラグインコマンド、MCP コマンドの名前と、[コストおよびトークンのカウンター](#cost-counter)での実際のエージェント名、スキル名、プラグイン名、MCP サーバー名とツール名も有効にします（デフォルト: 無効）。Claude Desktop の組み込みサーバーについては、Claude Desktop が所有するセッションでは、このフラグがオフでも `tool_decision`/`tool_result` で `mcp_server_name`/`mcp_tool_name` が出力されます。この例外には Claude Code v2.1.214 以降が必要です | 有効にするには `1` |
 | `OTEL_LOG_TOOL_CONTENT` | [`tool.output` スパンイベント](#tool-output-span-event)でのツールコンテンツのログ記録を有効にします（デフォルト: 無効）。スパン属性は[独自のゲート](#new-context-gates)のもとでツールコンテンツを保持します。[トレース](#traces-beta)が必要です。コンテンツはコンテンツ上限（デフォルトで 60 KB）で切り詰められます | 有効にするには `1` |
 | `OTEL_LOG_MANAGED_SETTINGS` | 秘匿化された管理設定と、秘匿化前の設定の SHA-256 ダイジェストを[管理設定の解決](#managed-settings-resolved-event)イベントに追加します（デフォルト: 無効）。プロジェクト設定またはローカル設定の値ではオンになりません。Claude Code v2.1.274 以降が必要です | 有効にするには `1` |
-| `OTEL_LOG_RAW_API_BODIES` | Anthropic Messages API のリクエストとレスポンスの完全な JSON を `api_request_body` / `api_response_body` ログイベントとして出力します（デフォルト: 無効）。ボディには会話履歴全体が含まれる場合があります。これを有効にすることは、`OTEL_LOG_USER_PROMPTS`、`OTEL_LOG_TOOL_DETAILS`、`OTEL_LOG_TOOL_CONTENT` によって公開されるすべての内容への同意を意味します | コンテンツ上限（デフォルトで 60 KB）で切り詰められたインラインのボディには `1`、切り詰められていないボディをディスクに保存し、イベントに `body_ref` ポインターを含めるには `file:<dir>` |
+| `OTEL_LOG_RAW_API_BODIES` | Anthropic Messages API のリクエストとレスポンスの完全な JSON を `api_request_body` / `api_response_body` ログイベントとして出力します（デフォルト: 無効）。ボディには会話履歴全体が含まれる場合があります。これを有効にすることは、`OTEL_LOG_USER_PROMPTS`、`OTEL_LOG_TOOL_DETAILS`、`OTEL_LOG_TOOL_CONTENT` によって公開されるすべての内容への同意を意味します。[Code Mode](https://code.claude.com/docs/ja/code-mode.md#trace-calls-from-code) では、ボディには含まれない出力を、後者 2 つの変数を通じてバックエンドが受け取ることがあります | コンテンツ上限（デフォルトで 60 KB）で切り詰められたインラインのボディには `1`、切り詰められていないボディをディスクに保存し、イベントに `body_ref` ポインターを含めるには `file:<dir>` |
 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` | コンテンツ上限: モデルの応答、ツールコンテンツ、システムプロンプト、生の API ボディなど、コンテンツを保持する属性の最大長（切り詰めマーカーを含む、UTF-16 コード単位、デフォルト: 61440、つまり 60 KB）。デフォルト値は属性値を 64 KB に制限するバックエンドに合わせたサイズです。バックエンドがより大きな値を受け付ける場合にのみ引き上げるか、テレメトリ量を削減するために引き下げてください。OpenTelemetry SDK の属性上限である `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT` またはその logrecord 版や span 版のいずれかがより小さく設定されている場合、Claude Code はその小さい値で切り詰め、`[TRUNCATED ...]` マーカーが SDK の上限内に収まるようにします | `262144` |
 | `OTEL_RESOURCE_INCLUDE_HOST` | メトリクス、イベント、トレースのリソース属性にマシンの名前と ID を追加します（デフォルト: 無効）。[セッションが実行されたマシンを特定する](#identify-the-machine-a-session-ran-on)を参照してください。Claude Code v2.1.326 以降が必要です | 有効にするには `1` |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | メトリクスのテンポラリティ設定（デフォルト: `delta`）。バックエンドが累積テンポラリティを想定している場合は `cumulative` に設定します | `delta`, `cumulative` |
@@ -144,6 +152,8 @@ OTLP エクスポーターのクライアント証明書の設定方法は、そ
 | `grpc` | `OTEL_EXPORTER_OTLP_CLIENT_KEY` と `OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE`、またはシグナルごとに異なる証明書を使用する場合は `OTEL_EXPORTER_OTLP_METRICS_CLIENT_KEY` などのシグナルごとのバリアント | `OTEL_EXPORTER_OTLP_CERTIFICATE` |
 
 `grpc` の場合、OpenTelemetry SDK が標準の OTLP 変数を直接読み取るため、シグナルごとのメトリクス変数を設定している既存の設定はそのまま動作します。管理設定があるマシンでは、Claude Code は起動時に[開発者が設定したシグナルごとの認証情報とエンドポイントを削除する場合があります](#how-managed-settings-lock-the-otlp-destination)。
+
+[Enterprise 管理コンソールのコレクター](#administrator-configuration)にエクスポートするセッションでは、コンソールでどちらのプロトコルを選択したかにかかわらず、`http/protobuf`, `http/json` の行の変数を使用してください。Claude Code は、そのコレクターについては `OTEL_EXPORTER_OTLP_CERTIFICATE` を含め、`grpc` の行の変数を無視します。コレクターがプライベート CA を使用している場合は、その CA を信頼するように [`NODE_EXTRA_CA_CERTS` を設定してください](https://code.claude.com/docs/ja/network-config#custom-ca-certificates)。
 
 ### メトリクスのカーディナリティ制御
 
@@ -210,7 +220,7 @@ OTLP エクスポーターのクライアント証明書の設定方法は、そ
 | `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | トレースの認証ヘッダー。`OTEL_EXPORTER_OTLP_HEADERS` とマージされます | `Authorization=Bearer token` |
 | `OTEL_TRACES_EXPORT_INTERVAL` | スパンのバッチエクスポート間隔（ミリ秒、デフォルト: 5000） | `1000`, `10000` |
 
-スパンでは、ユーザープロンプトのテキスト、ツール入力の詳細、ツールコンテンツがデフォルトで編集（秘匿）されます。これらを含めるには、`OTEL_LOG_USER_PROMPTS=1`、`OTEL_LOG_TOOL_DETAILS=1`、`OTEL_LOG_TOOL_CONTENT=1` を設定します。
+スパンでは、ユーザープロンプトのテキスト、ツール入力の詳細、ツールコンテンツがデフォルトで秘匿化されます。これらを含めるには、`OTEL_LOG_USER_PROMPTS=1`、`OTEL_LOG_TOOL_DETAILS=1`、`OTEL_LOG_TOOL_CONTENT=1` を設定します。
 
 トレースが有効な場合、Bash と PowerShell のサブプロセスは、アクティブなツール実行スパンの W3C トレースコンテキストを含む `TRACEPARENT` 環境変数を自動的に継承します。これにより、`TRACEPARENT` を読み取るサブプロセスは自身のスパンを同じトレースの下に親付けでき、Claude が実行するスクリプトやコマンドを通じたエンドツーエンドの分散トレースが可能になります。
 
@@ -227,6 +237,8 @@ Agent SDK および `-p` で開始した非対話型セッションでは、Clau
 #### スパンの階層
 
 各ユーザープロンプトは `claude_code.interaction` ルートスパンを開始します。API 呼び出し、ツール呼び出し、フックの実行は、その子として記録されます。ツールスパンには独自の子スパンが 2 つあります。1 つは権限の決定を待つ時間、もう 1 つは実行自体の時間です。Agent ツールまたはレガシーの Task ツールがサブエージェントを起動すると、サブエージェントの API スパンとツールスパンは親の `claude_code.tool` スパンの下にネストされます。
+
+Code Mode では、[コードからの呼び出し](https://code.claude.com/docs/ja/code-mode.md#trace-calls-from-code)は `REPL` ツールの `claude_code.tool.execution` スパンの下にネストされます。
 
 ```text theme={null}
 claude_code.interaction
@@ -307,7 +319,7 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `parent_agent_id` | このエージェントを起動したエージェントの識別子。メインセッションと、メインセッションから直接起動されたエージェントでは付与されません | |
 | `workflow.run_id` | このエージェントを起動した Workflow ツール実行の実行識別子（接頭辞 `wf_`）。ワークフローによって起動されていないエージェントでは付与されません | |
 | `workflow.name` | このエージェントを起動したワークフローの名前。ゲートが設定されていない限り、ユーザーが作成した名前は `custom` に置き換えられます | `OTEL_LOG_TOOL_DETAILS` |
-| `tool_use_id` | この呼び出しに対するモデルの `tool_use` ブロック ID。[tool\_result](#tool-result-event) イベントと [tool\_decision](#tool-decision-event) イベント、およびフックのペイロードにある `tool_use_id` と一致するため、スパンをそれらのレコードと結合できます | |
+| `tool_use_id` | この呼び出しに対するモデルの `tool_use` ブロック ID、または Code Mode での[コードからの呼び出し](https://code.claude.com/docs/ja/code-mode.md#monitor-code-mode-with-opentelemetry)に対して Claude Code が生成する ID。[tool\_result](#tool-result-event) イベントと [tool\_decision](#tool-decision-event) イベント、およびフックのペイロードにある `tool_use_id` と一致するため、スパンをそれらのレコードと結合できます | |
 | `gen_ai.tool.call.id` | `tool_use_id` と同じ値。OpenTelemetry GenAI セマンティック規約 | |
 | `file_path` | Read、Edit、Write ツールの対象ファイルパス | `OTEL_LOG_TOOL_DETAILS` |
 | `full_command` | Bash ツールのコマンド文字列 | `OTEL_LOG_TOOL_DETAILS` |
@@ -398,7 +410,7 @@ Claude Code はツール呼び出しが正常に戻ったときにこのイベ�
 | `system_prompt_preview` | `claude_code.llm_request` | リクエストとともに送信された完全なシステムプロンプトの最初の 500 文字 | `OTEL_LOG_USER_PROMPTS` |
 | `user_system_prompt` | `claude_code.llm_request` | `systemPrompt` SDK オプションまたは `--system-prompt` フラグと `--append-system-prompt` フラグで指定したシステムプロンプトのテキストのみ。リクエストごとではなくセッションごとに 1 回出力されます | `OTEL_LOG_USER_PROMPTS` |
 | `response.model_output` | `claude_code.llm_request` | リクエストに対するモデルの応答のテキスト | `OTEL_LOG_USER_PROMPTS` |
-| `new_context` | `claude_code.tool` | ツールにかかわらず、そのツール呼び出しの結果 | `OTEL_LOG_TOOL_CONTENT` |
+| `new_context` | `claude_code.tool` | ツール呼び出しの結果。[Code Mode](https://code.claude.com/docs/ja/code-mode.md#trace-calls-from-code) のコードを実行してその出力を返すツールである `REPL` と `Poll` では付与されません | `OTEL_LOG_TOOL_CONTENT` |
 | `tool_input` | `claude_code.tool` | ツール呼び出しのシリアライズされた入力 | `OTEL_LOG_TOOL_DETAILS` |
 
 詳細ベータトレースで `OTEL_LOG_USER_PROMPTS=1` を設定している場合、Claude Code は完全なシステムプロンプトを保持する `claude_code.system_prompt` イベントも出力します。このシステムプロンプトはコンテンツ上限で切り詰められます。このイベントは、セッションが個々の異なるシステムプロンプトを初めて送信したときに届き、コンテキスト圧縮の後にも再度届きます。
@@ -601,6 +613,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 
 * **セッションがコレクターに到達できるようにする**: Claude Code はセッションのネットワークを通じてエクスポートを送信するため、`OTEL_EXPORTER_OTLP_ENDPOINT` のホストに到達できるかどうかは、環境の [ネットワークアクセスレベル](https://code.claude.com/docs/ja/cloud-environments.md#access-levels) によって異なります。セッションが選択したレベルでコレクターのドメインに到達できない場合は、[ドメインを環境のアローリストに追加してください](https://code.claude.com/docs/ja/cloud-environments.md#allow-specific-domains)。サーバー管理設定はドメインを環境のネットワークアローリストに追加しないためです。
 * **Claude Tag チャネル**: 組織のデフォルトとして設定されている、またはチャネルにピン留めされている [共有環境](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) で、許可リストと環境変数の変更を行ってください。
+* **許可リストを変更した後は新しいセッションを開始する**: テレメトリエクスポートは、すでに実行中のセッションでは [許可リストの変更](https://code.claude.com/docs/ja/cloud-environments.md#network-access) を反映しません。Claude Tag チャネルでは、[`@Claude !restart`](https://claude.com/docs/claude-tag/users/commands#restart-a-stuck-or-wrong-context-session) を送信してください。
 * **Cowork は個別に設定されます**: [サーフェスカバレッジテーブル](https://code.claude.com/docs/ja/model-config.md#surface-coverage) に示されているように、Cowork セッションはサーバー管理設定を受け取らないため、サーバー管理 `env` ブロックはそれらのテレメトリを設定しません。
 
 ### クラウドセッションにテレメトリを属性付けする
@@ -1306,7 +1319,7 @@ Claude Code が予期しない内部エラーを捕捉したときにログに�
 * `skill_path_count`: プラグインが宣言するスキルディレクトリの数
 * `command_path_count`: プラグインが宣言するコマンドディレクトリの数
 * `agent_path_count`: プラグインが宣言するエージェントディレクトリの数
-* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。セーフモードでは、このイベントは設定されたインベントリのみを報告し、プラグインのコマンド、スキル、フック、MCP サーバーは読み込まれません。Claude Code v2.1.169 以降が必要です
+* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。セーフモードでは、読み込まれないプラグインに対してもこのイベントが発生します。Claude Code v2.1.169 以降が必要です
 
 #### スキル起動イベント
 
@@ -1716,9 +1729,9 @@ export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_i
 
 `OTEL_LOG_TOOL_DETAILS` がない場合、これらのイベントは識別詳細を削除します：
 
-* `tool_result`：`mcp_server_scope` と、ユーザー設定サーバーの場合はリテラル `"mcp_tool"` に編集された `tool_name` を保持し、引数コンテンツを省略します。Claude Desktop の組み込みサーバーの場合、Claude Desktop が所有するセッションでは、`tool_parameters` 内の `mcp_server_name`/`mcp_tool_name` ペアも保持します。これは `tool_decision` と同じホスト作成例外です
-* `tool_decision`：`tool_source` と、ユーザー設定サーバーの場合はリテラル `"mcp_tool"` に編集された `tool_name` を保持し、引数コンテンツを省略します。Claude Desktop の組み込みサーバーの場合、Claude Desktop が所有するセッションでは、`tool_parameters` 内の `mcp_server_name`/`mcp_tool_name` ペアも保持します
-* `mcp_server_connection`：`server_name` とエラーメッセージを省略しますが、`is_plugin`、`plugin_id_hash`、および `plugin.name` を保持し、Anthropic 以外のプラグイン名はリテラル `"third-party"` に編集されるため、プラグイン提供サーバーは詳細ログなしで区別可能なままです
+* `tool_result`：`mcp_server_scope` と、ユーザー設定サーバーの場合はリテラル `"mcp_tool"` に秘匿化された `tool_name` を保持し、引数コンテンツを省略します。Claude Desktop の組み込みサーバーの場合、Claude Desktop が所有するセッションでは、`tool_parameters` 内の `mcp_server_name`/`mcp_tool_name` ペアも保持します。これは `tool_decision` と同じホスト作成例外です
+* `tool_decision`：`tool_source` と、ユーザー設定サーバーの場合はリテラル `"mcp_tool"` に秘匿化された `tool_name` を保持し、引数コンテンツを省略します。Claude Desktop の組み込みサーバーの場合、Claude Desktop が所有するセッションでは、`tool_parameters` 内の `mcp_server_name`/`mcp_tool_name` ペアも保持します
+* `mcp_server_connection`：`server_name` とエラーメッセージを省略しますが、`is_plugin`、`plugin_id_hash`、および `plugin.name` を保持し、Anthropic 以外のプラグイン名はリテラル `"third-party"` に秘匿化されるため、プラグイン提供サーバーは詳細ログなしで区別可能なままです
 
 ### セキュリティの質問をイベントにマップする
 
@@ -1790,6 +1803,8 @@ Claude Code は生のイベントストリームのみを出力します。異�
 
 ### SIEM にイベントを送信する
 
+[Enterprise Admin Console のコレクター](#administrator-configuration) にエクスポートするセッションでは、これらの手順をスキップし、そのコレクターから SIEM にイベントをフォワードしてください。
+
 `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` を SIEM の OTLP レシーバーに、または SIEM のネイティブ取り込み API にフォワードする OpenTelemetry Collector に指定します。以下の管理設定の例は、MCP および Bash 監査のための完全なツール詳細を有効にして、イベントのみをエクスポートします：
 
 ```json theme={null}
@@ -1855,7 +1870,7 @@ Claude Code は生のイベントストリームのみを出力します。異�
 
 * バックエンドへの OpenTelemetry エクスポートはオプトイン方式で、明示的な設定が必要です。Anthropic が別途収集する運用テレメトリとその無効化方法については、[データの使用](https://code.claude.com/docs/ja/data-usage.md#telemetry-services)を参照してください
 * デフォルトでは、生のファイル内容やコードスニペットはメトリクスやイベントに含まれません。`OTEL_LOG_TOOL_DETAILS` や `OTEL_LOG_RAW_API_BODIES` などの変数を設定すると、イベントにそれらが含まれる場合があります。トレーススパンは別のデータ経路です。後述の `OTEL_LOG_TOOL_CONTENT` の項目を参照してください
-* OAuth で認証している場合、`user.email` がテレメトリ属性に含まれます。これは設定した OTel エンドポイントにのみ送信され、Anthropic に送信されることはありません。組織にとってこれが懸念事項となる場合は、テレメトリバックエンドと連携してこのフィールドをフィルタリングまたは編集してください
+* OAuth で認証している場合、`user.email` がテレメトリ属性に含まれます。これは設定した OTel エンドポイントにのみ送信され、Anthropic に送信されることはありません。組織にとってこれが懸念事項となる場合は、テレメトリバックエンドと連携してこのフィールドをフィルタリングまたは秘匿化してください
 * ユーザーのプロンプト内容はデフォルトでは収集されません。記録されるのはプロンプトの長さのみです。プロンプト内容を含めるには、`OTEL_LOG_USER_PROMPTS=1` を設定します。有効にすると、次のようになります。
   * `user_prompt` イベントは、プロンプトテキストを `prompt` と [`prompt_text`](#user-prompt-event) の 2 つの属性で保持します。コレクターで属性名によってイベントのプロンプトテキストを削除またはマスクする場合は、ルールで両方の属性を指定してください
 
@@ -1875,13 +1890,13 @@ Claude Code は生のイベントストリームのみを出力します。異�
 
   * 詳細なベータトレースでは、スパンは各リクエストとともに送信される新しいユーザーメッセージ、ツール結果、システムリマインダー、システムプロンプトのテキスト、およびモデルの出力も保持します。各属性の一覧は[詳細なベータトレースにおけるコンテンツ属性](#new-context-gates)を参照してください。`claude_code.system_prompt` イベントは完全なシステムプロンプトを保持します
 * アシスタントの応答テキストはデフォルトでは収集されません。記録されるのは応答の長さのみです。応答テキストを含めるには、`OTEL_LOG_ASSISTANT_RESPONSES=1` を設定します。Claude Code からのすべての OpenTelemetry データと同様に、応答テキストは設定した OTel エンドポイントにのみ送信され、Anthropic に送信されることはありません。この変数が未設定の場合は `OTEL_LOG_USER_PROMPTS` がフォールバックとして使用されるため、イベントにプロンプト内容を含め、応答内容を含めたくない場合は `OTEL_LOG_ASSISTANT_RESPONSES=0` を設定してください。詳細なベータトレースでは、`claude_code.llm_request` スパンは引き続き [`response.model_output`](#new-context-gates) でモデルの出力を保持し、これはこの変数ではなく `OTEL_LOG_USER_PROMPTS` に従います
-* ツールの入力引数とパラメーターはデフォルトではログに記録されません。これらを含めるには、`OTEL_LOG_TOOL_DETAILS=1` を設定します。Claude Desktop の組み込みサーバーについては、Claude Desktop が所有するセッションにおいて、このフラグがオフの場合でも、`tool_decision` と `tool_result` は `mcp_server_name`/`mcp_tool_name` のペアを保持します。これらは引数の内容ではなく、ホストが定めた名前です。このデータは設定した OTEL エンドポイントにのみ送信され、Anthropic に送信されることはありません。引数には機密性の高い値が含まれる可能性があるため、必要に応じてテレメトリバックエンドでこれらの属性をフィルタリングまたは編集するよう設定してください。有効にすると、次のようになります。
+* ツールの入力引数とパラメーターはデフォルトではログに記録されません。これらを含めるには、`OTEL_LOG_TOOL_DETAILS=1` を設定します。Claude Desktop の組み込みサーバーについては、Claude Desktop が所有するセッションにおいて、このフラグがオフの場合でも、`tool_decision` と `tool_result` は `mcp_server_name`/`mcp_tool_name` のペアを保持します。これらは引数の内容ではなく、ホストが定めた名前です。このデータは設定した OTEL エンドポイントにのみ送信され、Anthropic に送信されることはありません。引数には機密性の高い値が含まれる可能性があるため、必要に応じてテレメトリバックエンドでこれらの属性をフィルタリングまたは秘匿化するよう設定してください。有効にすると、次のようになります。
   * `tool_result` および `tool_decision` イベントには、Bash コマンド、MCP サーバー名とツール名、スキル名を含む `tool_parameters` 属性が含まれます。`full_command` などのフィールドは切り詰められずに出力されます
   * `tool_result` イベントには、さらにファイルパス、URL、検索パターン、その他の引数を含む `tool_input` 属性が含まれます。512 文字を超える個々の値は切り詰められ、合計は約 4 K 文字に制限されます
   * `user_prompt` イベントには、カスタムコマンド、プラグインコマンド、MCP コマンドの `command_name` がそのまま含まれます
   * [コストとトークンのカウンター](#cost-counter)、および `api_request`、`api_error`、`api_refusal` イベントは、その帰属属性に実際のエージェント名、スキル名、プラグイン名、MCP サーバー名とツール名を保持します
   * `claude_code.tool` スパンは、`file_path` などの入力から派生した属性を保持します。詳細なベータトレースでは、[`tool_input`](#new-context-gates) 属性も保持します
-* ツールのコンテンツは、デフォルトではトレーススパンに記録されません。これを含めるには、`OTEL_LOG_TOOL_CONTENT=1` を設定します。すると、`claude_code.tool` スパンは、生のファイル内容、Bash コマンドの出力、および MCP ツール、WebFetch、WebSearch が返す内容を含む [`tool.output` スパンイベント](#tool-output-span-event)を保持します。これらは属性ごとにコンテンツ制限（デフォルトは 60 KB）で切り詰められます。MCP ツール、WebFetch、WebSearch の結果には Claude Code v2.1.283 以降が必要です。ツールのコンテンツは、[スパンごとにゲートが異なる `new_context`](#new-context-gates) を通じてもスパンに含まれます。必要に応じてテレメトリバックエンドでこれらの属性をフィルタリングまたは編集するよう設定してください
+* ツールのコンテンツは、デフォルトではトレーススパンに記録されません。これを含めるには、`OTEL_LOG_TOOL_CONTENT=1` を設定します。すると、`claude_code.tool` スパンは、生のファイル内容、Bash コマンドの出力、および MCP ツール、WebFetch、WebSearch が返す内容を含む [`tool.output` スパンイベント](#tool-output-span-event)を保持します。これらは属性ごとにコンテンツ制限（デフォルトは 60 KB）で切り詰められます。MCP ツール、WebFetch、WebSearch の結果には Claude Code v2.1.283 以降が必要です。ツールのコンテンツは、[スパンごとにゲートが異なる `new_context`](#new-context-gates) を通じてもスパンに含まれます。必要に応じてテレメトリバックエンドでこれらの属性をフィルタリングまたは秘匿化するよう設定してください
 * 生の Anthropic Messages API のリクエストボディとレスポンスボディは、デフォルトではログに記録されません。これらを含めるには、シェル、ユーザー設定、または管理設定で `OTEL_LOG_RAW_API_BODIES` を設定します。[プロジェクト設定とローカル設定](https://code.claude.com/docs/ja/settings-reference.md#variables-claude-code-ignores-in-env)では無視されます。
 
   ボディには、システムプロンプト、これまでのすべてのユーザーとアシスタントのターン、ツール結果を含む会話履歴全体が含まれる可能性があります。これを有効にすることは、他の `OTEL_LOG_*` コンテンツフラグで明らかになるすべての内容に同意することを意味します。Claude Code は、他の設定にかかわらず、これらのボディから Claude の拡張思考の内容を常に秘匿化します。設定する値によって、Claude Code がボディを配信する方法が決まります。
@@ -1890,6 +1905,7 @@ Claude Code は生のイベントストリームのみを出力します。異�
   * `=file:<dir>` の場合、Claude Code は切り詰められていないボディをそのディレクトリ配下の `.request.json` ファイルと `.response.json` ファイルに書き込み、イベントはインラインのボディの代わりに `body_ref` パスを保持します。このディレクトリは、テレメトリストリーム経由ではなく、ログコレクターまたはサイドカーで送信してください。
 
     成功したレスポンスごとに、Claude Code はそのディレクトリ内の `index.jsonl` にも 1 行を追記し、レスポンスファイルを、それを生成したリクエストファイルおよびそれが変換されたトランスクリプトのメッセージと関連付けます。各行にメッセージの内容は含まれず、そのフィールドは [API レスポンスボディイベント](#api-response-body-event)のセクションに記載されています。インデックスファイルには Claude Code v2.1.274 以降が必要です
+* [Code Mode](https://code.claude.com/docs/ja/code-mode.md#trace-calls-from-code) では、`OTEL_LOG_TOOL_CONTENT` と `OTEL_LOG_TOOL_DETAILS` を生のボディとは別に確認してください。いずれかを設定すると、コードが読み取ったものの Claude に返さなかった出力をバックエンドが受信する可能性があり、そうした出力はボディに含まれない場合があります
 * マシンの名前と ID はデフォルトでは含まれません。これらを `host.name` および `host.id` として含めるには、[`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on) を設定します。ホスト名には個人の名前が含まれることが多く、`host.id` はマシンの永続的な識別子です。この変数を管理設定で設定する場合は、Claude Code が通知を表示しないため、それらのマシンを使用する人にその旨を伝えてください。
 
 ## Amazon Bedrock での Claude Code の監視

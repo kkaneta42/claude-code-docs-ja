@@ -33,7 +33,7 @@
 
 * **`/web-setup` などの CLI フロー**：**Default** を作成します
 * **Pro、Max、および Ultra での Web オンボーディング**：**Default** が自動的に用意されます
-* **Team および Enterprise での Web オンボーディング**：オーナーが [Quick setup](https://code.claude.com/docs/ja/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise) をオンにしていない限り、**最初のクラウド環境を作成** フォームを表示します。フォームのデフォルトを保持して **作成して完了** をクリックして、同じ **Default** 環境を取得します
+* **Team および Enterprise での Web オンボーディング**：一部の組織では、claude.ai/code が **Default** を作成します。代わりに **最初のクラウド環境を作成** フォームが表示された場合は、フォームのデフォルトを保持したまま **作成して完了** ボタンをクリックすると、同じ **Default** 環境が作成されます
 
 **Default** は独自の設定を持ちません。
 
@@ -202,11 +202,11 @@ Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-setting
 
 環境のネットワークアクセスを変更するには、[編集用に開き](#configure-your-environment)、ダイアログの **Network access** セレクターを使用します。[共有環境](#organization-shared-environments) はそこで読み取り専用で開くため、Owner は [admin settings](https://claude.ai/admin-settings) の **Cloud environments** ページからネットワークアクセスを変更します。セレクターを開くコントロールは、[The Default environment](#the-default-environment) に記載されているアプリサーフェスと [クラウドスケジュールタスクエディター](https://code.claude.com/docs/ja/routines.md#environments-and-network-access) に表示されます。
 
-Anthropic ホスト環境のネットワークアクセスを変更すると、既存のセッションはセッションの [network allowlist](#access-levels) を通じて行くリクエストについて、約 1 分以内に新しい設定に従います。新しいセッションを開始する必要はありません。
-
 > [!NOTE]
 >
 > セッションまたはスケジュールタスクで有効にした MCP コネクタは、**Allowed domains** にホストを追加しなくても機能します。コネクタのトラフィックはセッションのネットワークではなく Anthropic のサーバーを通じて移動するためです。これは [Security and isolation](https://code.claude.com/docs/ja/claude-code-on-the-web.md#security-and-isolation) に記載されている同じ Anthropic バウンドチャネルに依存しています。不要なコネクタをオフにして、Claude が到達できるツールを制限します。
+
+Anthropic ホスト環境のネットワークアクセスを変更すると、`curl` などのコマンドが [agent proxy](#add-network-secrets) を通じて送信するリクエストについて、既存のセッションは約 1 分以内に新しい設定に従います。その後もリクエストがブロックされる場合は、新しいセッションを開始してください。
 
 ### アクセスレベル
 
@@ -284,7 +284,7 @@ Anthropic ホスト環境では、各セッションは独自のオペレーテ�
 >
 > [PR Steward](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository) セッションと [Approvals 分類器の実行](https://code.claude.com/docs/ja/approvals-classifiers.md#what-a-classifier-run-can-read-and-change)も、読み込むのはその一部のみです。
 
-クラウドセッションはリポジトリの新しいクローンから開始されます。リポジトリにコミットしたものはすべて利用可能です。独自のマシンにのみインストールまたは構成したものはセッションでは利用できません。組織のポリシーは[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を通じて別途到着します。
+クラウドセッションはリポジトリの新しいクローンから開始されます。組織のポリシーは[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を通じて別途到着します。
 
 | | クラウドセッションで利用可能 | 理由 |
 | :- | :- | :- |

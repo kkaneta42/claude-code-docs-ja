@@ -178,9 +178,9 @@ Claude のコンテンツ検索はデフォルトで `.gitignore` を尊重す�
 }
 ```
 
-拒否ルールは Claude の組み込みファイルツールをカバーします。Bash では、拒否されたパスが引数として表示される場合、Claude Code が認識するファイルコマンド（`cat`、`head`、`grep`、`find` など）をカバーします。また、`< file` などの[リダイレクション](https://code.claude.com/docs/ja/permissions.md#redirections)のターゲットもカバーします。Claude Code は、組み込みの Grep および Glob ツールの結果から拒否されたパスを除外するために最善の努力を行います。`grep -r` または `find` などの Bash 検索を拒否されたファイルを含むディレクトリに対して実行すると、その出力にそれらが含まれます。
+拒否ルールは Claude の組み込みファイルツールをカバーします。Bash では、拒否されたパスが引数として現れる場合に、Claude Code が認識するファイルコマンド（`cat` や `head` など）を[カバーできます](https://code.claude.com/docs/ja/permissions.md#what-read-and-edit-rules-cover)。また、`< file` などの[リダイレクション](https://code.claude.com/docs/ja/permissions.md#redirections)のターゲットもカバーできます。
 
-拒否ルールは、ファイルを自分で開くサブプロセスをカバーしません。完全なパターン構文については、[Read および Edit 権限ルール](https://code.claude.com/docs/ja/permissions.md#read-and-edit)を参照してください。
+Claude Code は、組み込みの Grep および Glob ツールの結果から拒否されたパスを除外するために最善の努力も行います。`grep -r` や `find` などの Bash 検索を拒否されたファイルを含むディレクトリに対して実行すると、その出力にそれらが含まれます。完全なパターン構文については、[Read および Edit 権限ルール](https://code.claude.com/docs/ja/permissions.md#read-and-edit)を参照してください。
 
 ### コード インテリジェンスでファイル読み取りを削減する
 
@@ -209,7 +209,7 @@ Claude のコンテンツ検索はデフォルトで `.gitignore` を尊重す�
 
 ### 必要なディレクトリのみをチェックアウトする
 
-`--worktree` フラグは新しい git ワークツリーでセッションを開始して、変更がメインチェックアウトから分離されたままになるようにします。デフォルトではリポジトリ全体をチェックアウトします。大規模リポジトリでは、`worktree.sparsePaths` 設定は git sparse-checkout を使用して、リストされたディレクトリとルートレベルのファイルのみをディスクに書き込むため、ワークツリーはより速く開始し、より少ないスペースを使用します。
+`--worktree` フラグは新しい git worktree でセッションを開始して、変更がメインチェックアウトから分離されたままになるようにします。デフォルトではリポジトリ全体をチェックアウトします。大規模リポジトリでは、`worktree.sparsePaths` 設定は git sparse-checkout を使用して、リストされたディレクトリとルートレベルのファイルのみをディスクに書き込むため、worktree はより速く開始し、より少ないスペースを使用します。
 
 このディレクトリで作業するすべての人が同じパスを必要とする場合は、設定を `.claude/settings.json` にコミットします。自分用にパスを追加するには、`.claude/settings.local.json` を使用します。リストはスコープ全体でマージされるため、ローカルファイルはコミットされたリストにパスを追加できますが、削除することはできません。
 
@@ -229,7 +229,7 @@ Claude のコンテンツ検索はデフォルトで `.gitignore` を尊重す�
 }
 ```
 
-Claude がワークツリーを作成するとき、フルツリーの代わりに `.claude/`、`packages/api/`、`packages/shared/` のみをチェックアウトします。`sparsePaths` のパスはリポジトリルートに相対的で、Claude を開始するサブディレクトリに関係なく。任意のディレクトリパスがここで機能し、パッケージルートのみではありません。
+Claude が worktree を作成するとき、フルツリーの代わりに `.claude/`、`packages/api/`、`packages/shared/` をチェックアウトします。`sparsePaths` のパスはリポジトリルートからの相対パスです。
 
 これは特に[サブエージェント ワークツリー分離](https://code.claude.com/docs/ja/worktrees.md#isolate-subagents-with-worktrees)に役立ちます。サブエージェントはサブタスク用に生成される並列 Claude インスタンスで、ワークツリーで実行されるそれぞれは、フルツリーの代わりに軽量チェックアウトを取得します。セッション内のすべてのワークツリーは同じ `sparsePaths` を共有するため、1 つのサブエージェントが `packages/api/` を必要とし、別のサブエージェントが `packages/web/` を必要とする場合は、両方をリストします。
 
@@ -371,7 +371,7 @@ Each route file has a corresponding `.test.ts` file.
 
 PR 規約やデプロイチェックリストなど、多くのディレクトリが共有するスキルの場合、リポジトリルートの `.claude/skills/` に配置して、任意の開始ディレクトリから読み込まれるようにします。共有スキルが独自のバージョン履歴を必要とするか、リポジトリ間で機能する必要がある場合は、代わりに[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)としてパッケージ化します。プラグインスキルは `plugin-name:skill-name` 名前空間を使用するため、ディレクトリごとのスキルと衝突することはありません。プラットフォームチームは 1 つの場所でそれらをバージョン管理および更新できます。
 
-使用されていないスキルを見つけるには、OpenTelemetry [ログエクスポーター](https://code.claude.com/docs/ja/monitoring-usage.md)を有効にして `OTEL_LOG_TOOL_DETAILS=1` を設定し、スキル名が編集されずに逐語的に記録されるようにします。[`skill_activated` イベント](https://code.claude.com/docs/ja/monitoring-usage#skill-activated-event)はその `skill.name` 属性のすべての呼び出しを記録し、`invocation_trigger` はコマンド、Claude、またはネストされたスキルが呼び出したかどうかを記録します。これにより、統合または廃止するものを判断できます。
+使用されていないスキルを見つけるには、OpenTelemetry [ログエクスポーター](https://code.claude.com/docs/ja/monitoring-usage.md)を有効にして `OTEL_LOG_TOOL_DETAILS=1` を設定し、スキル名が秘匿化されずに逐語的に記録されるようにします。[`skill_activated` イベント](https://code.claude.com/docs/ja/monitoring-usage#skill-activated-event)はその `skill.name` 属性のすべての呼び出しを記録し、`invocation_trigger` はコマンド、Claude、またはネストされたスキルが呼び出したかどうかを記録します。これにより、統合または廃止するものを判断できます。
 
 ## レイアリングが拡張を停止したときに規約を一元化する
 

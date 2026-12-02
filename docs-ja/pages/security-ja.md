@@ -96,14 +96,14 @@ IDE で Claude Code を実行する場合の詳細については、[組み込�
 
 [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) を使用する場合、追加のセキュリティ制御が実施されます。デフォルトでは、セッションはシェルコマンドとファイル編集を、分離された Anthropic 管理 VM で実行します。組織が [self-hosted environment](https://code.claude.com/docs/ja/self-hosted-environments) にルーティングするセッションは独自のインフラストラクチャで実行され、分離、ネットワーク出力、および Git 認証情報はデプロイ側の責任です。Anthropic ホスト環境では：
 
-* **ネットワークアクセス制御**: ネットワークアクセスはデフォルトで制限され、無効にするか特定のドメインのみを許可するように設定できます
+* **ネットワークアクセス制御**: セッション VM のネットワークアクセスはデフォルトで制限され、無効にするか特定のドメインのみを許可するように設定できます。各レベルでセッションがアクセスできる範囲については、[アクセスレベル](https://code.claude.com/docs/ja/cloud-environments.md#access-levels) を参照してください
 * **認証情報保護**: GitHub 認証情報は Anthropic のサーバーに暗号化されて保存され、セッション VM に入ることはありません。VM はそのセッションにスコープされた短命の認証情報を保持し、GitHub トラフィックは GitHub 認証情報をサーバー側で付与する [Anthropic プロキシ](https://code.claude.com/docs/ja/cloud-environments.md#github-proxy) を通じて流れます。アクセスを付与する方法については、[GitHub 認証オプション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#github-authentication-options) を参照してください
 * **プッシュ制限**: [GitHub プロキシ](https://code.claude.com/docs/ja/cloud-environments.md#github-proxy) は、ブランチの削除と、タグなどブランチ以外のもののプッシュを拒否します。セッションがどのブランチを更新できるかは、接続した GitHub アクセスに対してリポジトリのブランチ保護ルールとルールセットを適用することで GitHub が決定します。そのアクセスがバイパスできるルールでは、セッションのプッシュはブロックされません
 * **監査ログ**: クラウドセッション内のすべての操作はコンプライアンスと監査目的でログされます
 * **自動クリーンアップ**: セッション VM は非アクティブ期間後に回収されます
 * **削除**: [セッションを削除](https://code.claude.com/docs/ja/claude-code-on-the-web.md#delete-sessions) することはいつでも可能です。クラウドセッションについて Anthropic が保存する内容については、[クラウド実行データフロー](https://code.claude.com/docs/ja/data-usage.md#cloud-execution-data-flow-and-dependencies) を参照してください
 
-クラウド実行の詳細については、[Claude Code をクラウドで使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md) を参照してください。クラウドセッションのネットワークアクセスを設定するには、[クラウド環境を設定する](https://code.claude.com/docs/ja/cloud-environments.md#network-access) を参照してください。
+クラウド実行の詳細については、[Claude Code をクラウドで使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md) を参照してください。
 
 [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションは異なる方法で動作します：Web インターフェースはローカルマシンで実行されている Claude Code プロセスに接続します。すべてのコード実行とファイルアクセスはローカルに留まり、セッショントラフィックは TLS 経由で Anthropic API を通じて流れます。接続中、セッショントランスクリプトはデバイス間で会話を同期するために Anthropic サーバーに保存されます。これは [Connection and security](https://code.claude.com/docs/ja/remote-control.md#connection-and-security) で説明されています。クラウド VM またはサンドボックスは関与しません。接続は複数の短命で狭くスコープされた認証情報を使用し、各認証情報は特定の目的に限定され、独立して有効期限が切れ、単一の侵害された認証情報のブラストラディウスを制限します。
 

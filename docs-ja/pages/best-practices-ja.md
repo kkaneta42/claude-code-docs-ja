@@ -341,12 +341,12 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 }
 ```
 
-これを保存すると、`.env` の中身を Claude に尋ねても、`Read` ツール経由でも `cat .env` 経由でも失敗します。
+`deny` ルールを確認するには、`Read` ツールで `.env` を開くよう Claude に依頼します。Claude Code はその呼び出しをブロックします。
 
 ルールは意図ではなくツール呼び出しに一致するため、どこに境界があるかを知っておく価値があります：
 
-* `Read` ルールは `cat .env` を*捕捉します*。Claude Code が[一般的なファイル読み取りコマンド](https://code.claude.com/docs/ja/permissions.md#read-and-edit)を認識するためです。
-* ファイルを開くスクリプトは捕捉しません。
+* Claude Code は、`cat .env` などの[一部の Bash コマンド](https://code.claude.com/docs/ja/permissions.md#what-read-and-edit-rules-cover)にも `Read` ルールを適用します。
+* ファイルを開くスクリプトにはこのルールは適用されません。
 * ドメインに対する `WebFetch` の拒否ルールは、サンドボックスがオンでない限り、同じドメインへの `curl` には何の効果もありません。
 
 ファイルシステムやネットワークアクセスに OS レベルの制限をかけるには、セッション内で `/sandbox` を使って[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)をオンにします。これは macOS、Linux、WSL2 で Claude のシェルコマンドを制限し、[`Read` の拒否ルールと `WebFetch(domain:...)` ルールも取り込む](https://code.claude.com/docs/ja/sandboxing#permission-rules)ため、セキュリティに関わるものには両方を使うのが望ましいです。
@@ -487,7 +487,7 @@ Claude に `have the reviewer compare the rate limiter against SPEC.md` と依�
 
 ### コストとコンテキストを抑える
 
-現在のほとんどのモデルは 1M トークンのウィンドウを持ち、その上限近くでコンテキスト圧縮が行われるため、コンテキストが足りなくなることはまれです。それでも、不要なコンテキストに*支払う*ことはあり得ます。すべてのリクエストは会話全体を送信するため、無関係な 3 つのタスクを抱えたセッションでは、4 つ目のタスクのターンごとに 3 つすべてを再読み込みします。これは[キャッシュが有効な間は割引され](https://code.claude.com/docs/ja/costs.md#why-usage-climbs-in-a-long-session)、期限が切れると正規料金になります。
+現在のほとんどのモデルは 1M トークンのウィンドウを持ち、いっぱいになる前に[自動圧縮](https://code.claude.com/docs/ja/model-config.md#default-auto-compact-thresholds)が行われるため、コンテキストが足りなくなることはまれです。それでも、不要なコンテキストに*支払う*ことはあり得ます。すべてのリクエストは会話全体を送信するため、無関係な 3 つのタスクを抱えたセッションでは、4 つ目のタスクのターンごとに 3 つすべてを再読み込みします。これは[キャッシュが有効な間は割引され](https://code.claude.com/docs/ja/costs.md#why-usage-climbs-in-a-long-session)、期限が切れると正規料金になります。
 
 まず確認すべきは [`/usage`](https://code.claude.com/docs/ja/costs) です。Pro、Max、Ultra、Team、Enterprise では、使用量をスキル、サブエージェント、プラグイン、MCP サーバーごとに分類して表示します。また、長いコンテキストや頻繁なキャッシュミスなどのパターンが使用量の 10% を超えると、それを指摘します。そこからの一般的な対処法は次のとおりです：
 

@@ -123,7 +123,7 @@ CLAUDE.md は、プロジェクトスコープでは `./CLAUDE.md` または `./
 
 ### Compaction
 
-[コンテキストウィンドウ](#context-window)が上限に近づいたときに、会話を自動的に要約する処理です。プロジェクトルートの CLAUDE.md と自動メモリは圧縮後も保持されますが、会話の中でのみ与えられた指示は失われる可能性があります。手動で実行するには `/compact` を実行します。`/compact focus on the API changes` のように重点を指定することもできます。
+会話が[自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#context-window-and-auto-compaction)に近づいたときに、会話を自動的に要約する処理です。プロジェクトルートの CLAUDE.md と自動メモリは圧縮後も保持されますが、会話の中でのみ与えられた指示は失われる可能性があります。手動で実行するには `/compact` を実行します。`/compact focus on the API changes` のように重点を指定することもできます。
 
 詳細: [コンテキスト圧縮後も保持されるもの](https://code.claude.com/docs/ja/context-window.md#what-survives-compaction) · [コンテキストがいっぱいになったとき](https://code.claude.com/docs/ja/how-claude-code-works.md#when-context-fills-up) · [アイドル状態のままにした会話を Claude Code が圧縮するタイミング](https://code.claude.com/docs/ja/settings-reference.md#idlecompaction)
 
@@ -309,7 +309,7 @@ Skills は custom commands の推奨される後継者です。`.claude/commands
 
 ### Subagent
 
-独自のコンテキストウィンドウ、カスタムシステムプロンプト、特定のツールアクセス、独立した権限で実行される特化した AI アシスタント。委任されたタスクで機能し、メイン会話に要約を返します。大規模な探索をプライマリコンテキストから除外するか、並列研究を実行するために subagents を使用します。subagent は、それを生成したセッション内に留まります。別々のセッション間で調査結果を渡すには、自分で実行する場合は [cross-session messaging](https://code.claude.com/docs/ja/cross-session-messaging.md) を使用してください。
+独自のコンテキストウィンドウで、カスタムシステムプロンプト、特定のツールアクセス、およびユーザーの権限ルールを使用して実行される特化した AI アシスタント。委任されたタスクで機能し、メイン会話に要約を返します。大規模な探索をプライマリコンテキストから除外するか、並列研究を実行するためにサブエージェントを使用します。サブエージェントは、それを生成したセッション内に留まります。別々のセッション間で調査結果を渡すには、[cross-session messaging](https://code.claude.com/docs/ja/cross-session-messaging.md) を使用してください。
 
 組み込み subagents には Explore、Plan、汎用があります。
 
@@ -395,6 +395,6 @@ Claude を `.claude/worktrees/` の別の git worktree で実行する分離モ�
 | 古い用語 | 現在の呼び方 | 注記 |
 | - | - | - |
 | Headless mode | [Non-interactive mode](#non-interactive-mode) | 同じ `-p` フラグ、同じ動作 |
-| Web session; "Claude Code on the web" as the name for any cloud session | [Cloud session](#cloud-session) | 「Claude Code on the web」は現在、claude.ai/code のブラウザサーフェスのみを指します |
+| Web session、およびクラウドセッション全般の名称としての「Claude Code on the web」 | [Cloud session](#cloud-session) | 「Claude Code on the web」は現在、claude.ai/code のブラウザサーフェスのみを指します |
 | Custom commands | [Skills](#skill) | `.claude/commands/` ファイルは引き続き機能 |
-| Slash commands | Commands | 製品コピーから「Slash」を削除 |
+| Slash commands | Commands | 製品内の文言から「Slash」を削除 |

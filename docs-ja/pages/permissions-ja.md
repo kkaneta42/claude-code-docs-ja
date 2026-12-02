@@ -373,7 +373,12 @@ Claude Code は v2.1.290 以降で、貼り付けられた画像パスとディ�
 >
 > Read と Edit の拒否ルールは、Claude の組み込みファイルツールに適用されます。Claude Code が[解析できる](#read-only-commands) Bash コマンドでは、[リダイレクト](#redirections)の対象や、`cat`、`head`、`tail`、`sed`、`tee` など Claude Code が認識するファイルコマンドにも適用されます。
 >
-> ファイルを含むディレクトリから実行される `grep -r pattern .` のように、ファイル名を指定せずにファイルを読み取るコマンドには適用されません。また、ファイル自体を開く Python や Node のスクリプトのように、間接的にファイルを読み書きする任意のサブプロセスにも適用されません。サンドボックス化されたシェルコマンドに対する OS レベルの強制には、[サンドボックスを有効にし](https://code.claude.com/docs/ja/sandboxing.md)、[サンドボックス外での再試行をオフにしてください](https://code.claude.com/docs/ja/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)。
+> Bash では、一部のコマンドが拒否されたファイルを依然として読み取ったり変更したりできます。たとえば次のようなものです。
+>
+> * ファイルを含むディレクトリから実行される `grep -r pattern .` のように、ファイル名を指定せずにファイルを読み取るコマンド
+> * ファイル自体を開く Python や Node のスクリプトのように、間接的にファイルを読み書きするサブプロセス
+>
+> サンドボックス化されたシェルコマンドにオペレーティングシステムによる制限を追加するには、[サンドボックスを有効にし](https://code.claude.com/docs/ja/sandboxing.md)、[サンドボックス外での再試行をオフにしてください](https://code.claude.com/docs/ja/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)。
 
 #### `Write(path)`、`Glob(path)`、`Grep(path)` ルールはマッチしない
 

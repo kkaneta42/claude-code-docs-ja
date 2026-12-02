@@ -73,7 +73,7 @@ Claude は、失敗したコマンドや欠落したステップなど、実行�
 
 `verify` または `simplify` という名前のスキルが存在する状態でセッションが開始されると、Claude Code のコミット指示により、Claude はドキュメントやテストへの変更を除き、各コミットの直前にそのスキルを実行します。これには Claude Code v2.1.286 以降が必要です。セッション開始時に次の条件を満たしている場合、Claude はその指示を受け取ります。
 
-* **場所**: スキルがエンタープライズ、個人、プロジェクト、または追加ディレクトリの[場所](#where-skills-live)から読み込まれるか、その名前の `.claude/commands/` ファイルから読み込まれること。`/verify` がリポジトリルートに記録するレシピはプロジェクトスキルであるため、対象になります。バンドルされた `/verify` と `/simplify`、プラグインスキル、claude.ai アカウントのスキルは対象外です。
+* **場所**: スキル、または同じ名前の `.claude/commands/` ファイルが、エンタープライズ、個人、またはプロジェクトの[場所](#where-skills-live)から読み込まれること。バンドルスキル、プラグインスキル、claude.ai アカウントのスキルは対象外です。
 * **呼び出し**: Claude がスキルを呼び出せること。たとえば `disable-model-invocation: true` などで [Claude による呼び出しを停止した](#control-who-invokes-a-skill) 場合、Claude はこの指示を受け取りません。
 * **Git の指示**: [`includeGitInstructions`](https://code.claude.com/docs/ja/settings-reference#includegitinstructions) をオフにしていないこと。オフにすると、組み込みのコミットおよび PR に関するその他の指示とともに、この指示も削除されます。
 
@@ -424,14 +424,14 @@ Claude Code がフロントマターを読み取るのは、開始の `---` が�
 | `disable-model-invocation` | いいえ | `true` に設定すると、Claude がこのスキルを自動的に読み込まなくなります。`/name` で手動でトリガーしたいワークフローに使用します。また、スキルが[サブエージェントにプリロード](https://code.claude.com/docs/ja/sub-agents.md#preload-skills-into-subagents)されることや、このスキルをプロンプトとする[セッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks.md)が起動したときに実行されることも防ぎます。デフォルト：`false`。 |
 | `user-invocable` | いいえ | Claude だけがスキルを呼び出すべき場合は `false` に設定します。Claude Code は `/` メニューからスキルを非表示にし、`/name` と入力しても実行しません。ユーザーが直接呼び出すべきではない背景知識に使用します。デフォルト：`true`。 |
 | `allowed-tools` | いいえ | このスキルを呼び出したターンの間、Claude が権限を求めずに使用できるツール。この付与は次のメッセージを送信するとクリアされます。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。[スキルのツールを事前承認する](#pre-approve-tools-for-a-skill)を参照してください。 |
-| `disallowed-tools` | いいえ | このスキルがアクティブな間、Claude が使用可能なツールから除外されるツール。バックグラウンドループにおける `AskUserQuestion` など、特定のツールを決して呼び出すべきではない自律型スキルに使用します。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。この制限は次のメッセージを送信するとクリアされます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) を除外することはできません。 |
+| `disallowed-tools` | いいえ | このスキルがアクティブな間、Claude が使用可能なツールから除外されるツール（バックグラウンドループにおける `AskUserQuestion` ツールなど）。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。メインの会話では、この制限は、スキルを呼び出したターンが終了した後にメッセージを送信するとクリアされます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) ツールを除外することはできません。 |
 | `model` | いいえ | [`/name` でこのスキルを実行した](#where-you-write-the-skills-name)ときのターンのモデル。[`/model`](https://code.claude.com/docs/ja/model-config) の値、またはアクティブなモデルを使用する `inherit` を受け付けます。Claude がスキルを実行した場合、セッションは現在のモデルを維持します。plan モード、[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)、または[モデルの制限](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)の下でも同じことが起こる場合があります。`context: fork` の場合、この値はフォークされたサブエージェントの[呼び出しごとのモデル](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)になります。 |
 | `effort` | いいえ | 現在のターンの残りの間の [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。セッションの effort レベルを上書きしますが、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数は上書きしません。`context: fork` の場合、この値は代わりにフォークされたサブエージェントの effort レベルを設定します。別のモデルでのフォークについては、[サブエージェントとチームメイトの effort レベル](https://code.claude.com/docs/ja/model-config.md#effort-level-of-subagents-and-teammates)を参照してください。オプション：`low`、`medium`、`high`、`xhigh`、`max`。使用可能なレベルはモデルによって異なります。 |
 | `context` | いいえ | `fork` に設定すると、フォークされたサブエージェントコンテキストで実行されます。[サブエージェントでスキルを実行する](#run-skills-in-a-subagent)を参照してください。 |
 | `agent` | いいえ | `context: fork` が設定されている場合に使用するサブエージェントの種類。 |
 | `background` | いいえ | `context: fork` の場合にのみ適用されます。`false` に設定すると、[バックグラウンドで実行する](#run-skills-in-a-subagent)代わりに、スキルを呼び出したターンでフォークされたサブエージェントの結果を待ちます。デフォルト：`true`。 |
-| `hooks` | いいえ | スキルが呼び出されたときに Claude Code が登録し、セッションの残りの間実行し続けるフック。設定形式、`once` オプション、および[スキルフックの制限](https://code.claude.com/docs/ja/hooks.md#limits-on-skill-hooks)については、[スキルとエージェントのフック](https://code.claude.com/docs/ja/hooks.md#hooks-in-skills-and-agents)を参照してください。 |
-| `paths` | いいえ | このスキルをアクティブにするファイルの glob パターン。カンマ区切りの文字列または YAML リストを受け付けます。パターンは Claude の現在の作業ディレクトリからの相対パスです。メインの会話では、同じ Git worktree 内で[プライマリ作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)のサブディレクトリのいずれかに `cd` した後も、パターンはプライマリ作業ディレクトリからの相対パスのままです。パターンは、基準となるディレクトリ内のファイルにのみ一致します。[パス固有のルール](https://code.claude.com/docs/ja/memory.md#path-specific-rules)と同じ glob 形式を使用します。 |
+| `hooks` | いいえ | `PreToolUse` などのイベント名をキーとする YAML マップとして記述するフック定義。設定形式、`once` オプション、および[スキルフックの制限](https://code.claude.com/docs/ja/hooks.md#limits-on-skill-hooks)については、[スキルとエージェントのフック](https://code.claude.com/docs/ja/hooks.md#hooks-in-skills-and-agents)を参照してください。 |
+| `paths` | いいえ | このスキルをアクティブにするファイルの glob パターン。カンマ区切りの文字列または YAML リストで指定します。[パス固有のルール](https://code.claude.com/docs/ja/memory.md#path-specific-rules)と同じ形式で、[プライマリ作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)からの相対パスとして記述します。[一部のケース](#skill-paths-dont-match)では、代わりに Claude の現在のディレクトリが使用されます。 |
 | `shell` | いいえ | このスキル内の `` !`command` `` および ` ```! ` ブロックに使用するシェル。`bash`（デフォルト）または `powershell` を受け付けます。`powershell` を設定すると、[PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)が有効な場合にインラインのシェルコマンドが PowerShell 経由で実行されます。このツールは、Git Bash のない Windows ではデフォルトでオン、Git Bash のある環境では claude.ai および Console アカウントでデフォルトでオンであり、Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry のセッション、および macOS、Linux、WSL では `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` が必要です。ツールをオフにするには `0` に設定します。 |
 | `metadata` | いいえ | エンタイトルメントやカタログのフィールドなど、独自のツールが `SKILL.md` から読み取る独自のキーと値のデータのための自由形式の YAML マップ。Claude Code はその内容に基づいて動作せず、マップではない値は破棄します。`paths` などのフロントマターのフィールド名をキーとして再利用しないでください。 |
 | `license` | いいえ | スキルに適用されるライセンス。[Agent Skills](https://agentskills.io) 仕様の一部です。[Claude Code 以外でスキルのフロントマターを使用する](#using-skill-frontmatter-outside-claude-code)を参照してください。Claude Code はこのフィールドを受け付けますが、それに基づいて動作はしません。 |
@@ -651,7 +651,7 @@ allowed-tools: Bash(git add *) Bash(git commit *) Bash(git status *)
 ---
 ```
 
-スキルがアクティブな間、Claude が使用可能なツールからツールを除外するには、スキルのフロントマターの `disallowed-tools` にそれらをリストします。この制限は次のメッセージを送信するとクリアされます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) を除外することはできません。すべてのスキルとプロンプトにわたってツールをブロックするには、[権限設定](https://code.claude.com/docs/ja/permissions.md)に拒否ルールを追加してください。
+スキルがアクティブな間、Claude が使用可能なツールからツールを除外するには、スキルの `disallowed-tools` フィールドにそれらをリストします。メインの会話では、この制限は、スキルを呼び出したターンが終了した後にメッセージを送信するとクリアされます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) ツールを除外することはできません。すべてのスキルとプロンプトにわたってツールをブロックするには、[権限設定](https://code.claude.com/docs/ja/permissions.md)に拒否ルールを追加してください。
 
 #### 管理設定によってフックがプラグインに限定される場合
 
@@ -863,7 +863,7 @@ auto モードでは、本来ユーザーの承認が必要なコマンドでも
 
 #### 例: Explore エージェントを使用するリサーチスキル
 
-このスキルは、フォークされた Explore エージェントでリサーチを実行します。スキルの内容がタスクとなり、エージェントはコードベースの探索に最適化された読み取り専用ツールを提供します。
+このスキルは、フォークされた Explore エージェントでリサーチを実行します。スキルの内容がタスクとなり、エージェントはコードベースの探索に最適化されたツールを提供します。
 
 ```yaml theme={null}
 ---
@@ -1042,13 +1042,23 @@ Claude がスキルを期待通りに使用しない場合：
 3. 説明により密接に一致するようにリクエストを言い換えてみてください
 4. スキルがユーザー呼び出し可能な場合は、`/skill-name` で直接呼び出してください
 5. `/skill-name` も認識されない場合は、Claude Code が[スキルの名前を拒否した](#characters-a-skill-name-cant-hold)かどうかを確認してください
-6. スキルが `paths` を設定している場合は、Claude が読み取り、編集、または書き込むファイルが[パターンの基準となるディレクトリ](#frontmatter-reference)内にあることを確認してください。スキルはその外にあるファイル（兄弟関係にある git worktree 内のファイルなど。`/add-dir` で追加したものであっても同様です）に対してはアクティブになりません。それらのファイルでスキルをアクティブにするには、その worktree で Claude Code を起動するか、[`/cd` でセッションをそこに移動](https://code.claude.com/docs/ja/permissions#move-the-session-to-another-directory)してください。
+6. スキルが `paths` フィールドを設定している場合は、[スキルのパスが一致しない](#skill-paths-dont-match)を参照してください
 
 frontmatter YAML が不正な形式の場合、Claude Code はスキル本体を空のメタデータで読み込むため、`/skill-name` は機能しますが Claude は `description` と照合できません。`--debug` で実行してパースエラーを確認してください。
 
 スキルがプラグインに含まれている場合、1 つずつ確認するのではなく、現実的なプロンプト全体でスキルがどのくらいの頻度でトリガーされるかを測定できます。[`tool_used: Skill` グレーダー](https://code.claude.com/docs/ja/plugin-evals#create-your-first-eval-suite)を使用して eval ケースを作成し、説明を変更するたびに `claude plugin eval` で実行してください。
 
 frontmatter がパースされない `SKILL.md` ファイルを見つけるには、スキルディレクトリで [`claude plugin validate`](https://code.claude.com/docs/ja/plugins/cli-reference#validate-a-directory) を実行してください。例えば、プロジェクトスキルの場合は `claude plugin validate .claude/skills`、個人スキルの場合は `claude plugin validate ~/.claude/skills` です。Claude Code v2.1.233 以降が必要です。
+
+### スキルのパスが一致しない
+
+`paths` フィールドを設定したスキルがアクティブにならない場合は、そのパターンが[プライマリ作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)からの相対パスになっているか確認してください。また、Claude が読み取り、編集、または書き込むファイルがそのディレクトリ内にあることも確認してください。次の場合は、代わりに Claude の現在のディレクトリを基準に確認してください：
+
+* Agent ツールまたはワークフローから起動されたサブエージェントがファイルを操作している
+* Git リポジトリの外にいる
+* Claude が、プライマリディレクトリの外に追加したディレクトリ、またはネストされたリポジトリや worktree に `cd` した
+
+兄弟関係にある git worktree 内のファイルでスキルをアクティブにするには、その worktree で Claude Code を起動するか、[`/cd` でセッションをそこに移動](https://code.claude.com/docs/ja/permissions#move-the-session-to-another-directory)してください。`/add-dir` で worktree を追加する場合は、Claude にそこへ `cd` するよう依頼することも必要です。
 
 ### スキルが頻繁にトリガーされる
 

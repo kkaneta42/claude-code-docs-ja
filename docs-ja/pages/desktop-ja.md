@@ -114,7 +114,7 @@ Desktop を Google Cloud の Agent Platform にルーティングする Enterpri
 
 ### アプリをプレビューする
 
-Claude は dev サーバーを起動し、Browser ペインで開いて変更を確認できます。これはフロントエンド Web アプリとバックエンドサーバーの両方で機能します：Claude は API エンドポイントをテストし、サーバーログを表示し、見つけた問題を反復処理できます。ほとんどの場合、Claude はプロジェクトファイルを編集した後、サーバーを自動的に起動します。いつでも Claude にプレビューを要求することもできます。デフォルトでは、Claude は編集後に[変更を自動検証](#auto-verify-changes)します。
+Claude は dev サーバーを起動し、Browser ペインで開いて変更を確認できます。これはフロントエンド Web アプリとバックエンドサーバーの両方で機能します：Claude は API エンドポイントをテストし、サーバーログを表示し、見つけた問題を反復処理できます。いつでも Claude にプレビューを要求できます。
 
 ローカルセッションでは、チャットで HTML、PDF、またはビデオのパスをクリックすると、Browser ペインで開きます。SSH または WSL セッションでは、[HTML ファイルをプレビュー](#preview-html-files-in-ssh-and-wsl-sessions)できます。
 
@@ -301,7 +301,7 @@ Claude が言及したファイルを開くには、チャット内のそのパ�
 
 デフォルトでは、ファイルペインでの編集は自動的に保存されるため、ペインに**Save**ボタンは表示されません。編集内容を自分で保存するには、ペインの**⋮**メニューで**Auto save**のチェックを外します。**Auto save**がオフの場合は、ファイルを変更した後に**Save**をクリックして編集内容を書き込むか、**Cancel**をクリックして元に戻します。
 
-ファイルがディスク上で変更されたことをペインが警告した場合は、**Override**をクリックしてディスク上のバージョンを編集内容で上書きするか、**Discard**をクリックして編集内容を破棄します。
+ファイルがディスク上で変更されたことをペインが警告した場合は、その警告の中で、ディスク上のバージョンを編集内容で上書き保存するか、編集内容を破棄するかを選択します。
 
 ### ファイルを他のアプリで開く
 
@@ -462,6 +462,29 @@ Claude が初めてアプリを使う必要があるとき、セッション内�
 
 分割表示では、最後に開いたペインまたは最後にクリックしたペインにフォーカスがあり、もう一方のペインは暗く表示されます。ペインに表示するセッションを変更するには、そのペイン内をクリックしてフォーカスを移してから、サイドバーのセッションをクリックします。フォーカスされたセッションを分割表示から外すには、macOS で **Cmd+Ctrl+W** を、Windows で **Ctrl+Alt+W** を押します。
 
+#### Claude に別のセッションを開くよう依頼する
+
+ローカルセッションから、別のローカルセッションまたは SSH セッションを分割表示で表示するよう Claude に依頼します。たとえば、「auth-fix を分割表示で開いて」と入力します。Claude Desktop v8.23656.0 以降が必要です。
+
+まず承認カードが表示されます。ただし、このセッションから開始されたセッションの場合、またはこのセッションが特定の[権限モード](#choose-a-permission-mode)にある場合は除きます：
+
+* **このセッションから開始されたセッション**（[提案されたタスク](#start-a-task-that-claude-suggests)など）：このセッションが Plan の場合を除き、通常カードは表示されません。
+* **その他のセッション**：このセッションが Auto または Bypass permissions の場合、Claude は通常カードなしでセッションを開きます。一部のケースでは引き続きカードが表示されます（たとえば、Auto で、もう一方のセッションが Bypass permissions の場合など）。
+
+自分でセッションを開いたときに再開される作業は、Claude がセッションを開いたときにも、そのセッションの権限モードで再開されます。その一例は、Desktop の終了によって中断されたターンです。
+
+ローカルセッションの Claude が画面上にセッションを開かないようにするには、この[拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)を `~/.claude/settings.json` または組織の[管理設定](#managed-settings)に追加します：
+
+```json theme={null}
+{
+  "permissions": {
+    "deny": ["mcp__ccd_window__open_session_in"]
+  }
+}
+```
+
+組織で [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) が設定されている場合は、管理者にこのルールを管理設定に追加するよう依頼してください。
+
 #### セッションを独自の worktree で実行する
 
 Git リポジトリであるプロジェクトでは、セッションを開始する前に **Worktree** をオンにすると、プロジェクトの分離されたコピーである独自の [Git worktree](https://code.claude.com/docs/ja/worktrees.md) でセッションを実行できます。デフォルトでは **Worktree** はオフで、Claude はプロジェクトフォルダ自体で作業します。[現在のレイアウト](#check-which-layout-you-have)では、[プロンプトボックスの下の行](#start-a-session)で **Worktree** をオンにします。
@@ -492,17 +515,18 @@ gitignored ファイル（`.env`など）を新しい worktrees に含めるに�
 
 ### セッションをアーカイブする
 
-worktree にコミットされていない変更があるセッションをアーカイブする前に、[セッションのアーカイブ時にコミットされていない変更を保持する](#keep-uncommitted-changes-when-a-session-is-archived)を参照してください。セッションをアーカイブするには、サイドバーでセッションにマウスを合わせてメニューを開き、**Archive** を選択します。セッションは[アーカイブ済みセッション](#organize-and-find-sessions)に移動します。
+worktree があるセッションをアーカイブする前に、[セッションのアーカイブ時にコミットされていない変更を保持する](#keep-uncommitted-changes-when-a-session-is-archived)を参照してください。セッションをアーカイブするには、サイドバーでセッションにマウスを合わせてメニューを開き、**Archive** を選択します。セッションは[アーカイブ済みセッション](#organize-and-find-sessions)に移動します。
 
 プルリクエストがマージまたはクローズされたときにセッションを自動的にアーカイブするには、**Settings > Code** または **Settings > Claude Code** で **Auto-archive after PR merge or close** をオンにします。クラウドセッションとまだ実行中のセッションは自動的にアーカイブされません。
 
 #### セッションのアーカイブ時にコミットされていない変更を保持する
 
-セッションがアーカイブされると、セッションの worktree にあるコミットされていない変更が失われる可能性があるため、保持したいものは先にコミットしてください：
+セッションがアーカイブされると、セッションの worktree 内の作業が失われる可能性があるため、保持したいものは先に保存してください：
 
+* **`.env` など Git が無視するファイルが必要な場合**：セッションがアーカイブされる前に、worktree の外にあるフォルダにコピーします。これらは変更として扱われないため、Desktop が worktree を削除できます
 * **Desktop が変更について確認してきた場合**：**Archive anyway** を選択して変更を破棄するか、キャンセルしてコミットします
 * **変更が追跡されていないファイルのみの場合**：セッション内で Claude が作成したプルリクエストがマージされる前に、保持したいファイルをコミットします。マージ後は Desktop が確認なしにそれらを削除できるためです
-* **それ以外の場合**：worktree は変更とともにディスク上に残ります。ローカルセッションの場合、Desktop はセッションがアーカイブされた時点または最後にセッションを開いた時点のいずれか遅いほうから約 30 日後に、その両方を削除します。変更を保持するには、[**Archived** タブ](#organize-and-find-sessions)からセッションを開き、**Unarchive** を選択します
+* **コミットされていない変更があるその他の場合**：worktree は変更とともにディスク上に残ります。ローカルセッションの場合、Desktop はセッションがアーカイブされた時点または最後にセッションを開いた時点のいずれか遅いほうから約 30 日後に、その両方を削除します。変更を保持するには、[**Archived** タブ](#organize-and-find-sessions)からセッションを開き、**Unarchive** を選択します
 
 ### セッションを整理して見つける
 
@@ -553,14 +577,15 @@ Claude Code はセッション間で 3 つの安全動作を適用します：
 
 ### Claude が提案するタスクを開始する
 
-現在のタスクの範囲外で修正する価値があるものに気付くと、Claude はその作業をタスクとして提案します。[現在のレイアウト](#check-which-layout-you-have)のローカルセッションと SSH セッションでは、提案はチャット内のカードとして表示され、そのボタンでタスクを開始するか、このセッション内で行うかを選べます：
+作業中の内容の範囲外で修正する価値があるものに気付くと、Claude はその作業をチャット内で提案します。その作業を行いたい場合は、別のセッションで実行するか、このセッションで実行するかを選択します。
 
-* **Start**：別のセッションでタスクを開始します。デフォルトでは、タスクは現在のセッションの環境で実行されます。その後、カードには開始されたセッションの状態が表示され、[サイドバー](#work-in-parallel-with-sessions)では開始されたセッションが現在のセッションの下に表示されます。
-* **Do it here**：タスクをメッセージとして現在のセッションに送信します
-* **Options**：**Start** をクリックする前に、環境、モデル、[worktree](#run-a-session-in-its-own-worktree)、権限などの設定を確認または変更します
-* **Start all**：カードに複数のタスクが表示されている場合、1 つのタスクの完了を待たずに、各タスクをそれぞれ独自のセッションで開始します
+[現在のレイアウト](#check-which-layout-you-have)のローカルセッション、SSH セッション、クラウドセッションでは、提案から開始します：
 
-クラウドセッション、および以前のレイアウトのローカルセッションと SSH セッションでは、提案は **Suggested task** カードとして表示されます。カードのメインボタンに示された方法（たとえば **Send to cloud** や **Start with worktree**）でタスクを開始するには、そのボタンをクリックします。**Do it here** を含む、タスクを開始する他の方法を選ぶには、メインボタンの横のキャレットをクリックします。
+* **別のセッションで実行する**：**Start session** ボタンをクリックします。環境、モデル、[worktree](#run-a-session-in-its-own-worktree)、または権限を変更するには、先に **Options** ボタンをクリックします。ローカルセッションまたは SSH セッションから開始した場合、新しいセッションはデフォルトでこのセッションの環境を使用し、[サイドバー](#work-in-parallel-with-sessions)ではこのセッションの下に表示されます。
+* **複数を並列で実行する**：Claude が複数のタスクをまとめて提案した場合、**Start all** ボタンをクリックすると、各タスクをそれぞれ独自のセッションで実行します。
+* **このセッションで対応する**：**Do it here** ボタンをクリックすると、作業をメッセージとして Claude に送信します。
+
+以前のレイアウトでは、**Suggested task** カードのメインボタン（**Send to cloud** や **Start with worktree** など）をクリックすると、ラベルに示された場所で作業を実行します。**Do it here** を含む他の選択肢については、そのボタンの横のキャレットをクリックします。
 
 ### 長時間実行されるタスクをクラウドで実行する
 
@@ -721,7 +746,7 @@ Claude は開発サーバーのセットアップを自動的に検出し、セ�
 }
 ```
 
-無効にした場合でもプレビューツールは引き続き利用でき、いつでも Claude に検証を依頼できます。自動検証は、編集のたびにこれを自動的に行います。
+無効にした場合でもプレビューツールは引き続き利用でき、いつでも Claude に検証を依頼できます。
 
 #### 設定フィールド
 
@@ -1381,7 +1406,7 @@ Windows リモートマシンは、Linux リモートマシンに比べてテス
 
 Windows リモートマシンでは、特に次のような制限があります：
 
-* **ターミナル**：フォルダが `C:/projects/app` のような Windows パスであるセッションでは、[ターミナル](#run-commands-in-the-terminal)は開きません
+* **ターミナル**：`C:/projects/app` などの Windows パスをフォルダーとするセッションで[ターミナル](#run-commands-in-the-terminal)が開かない場合は、Claude にコマンドの実行を依頼するか、自分のターミナルで `ssh` を使用してください
 * **サンドボックス**：Claude Code はそこではネイティブ Windows 上で実行され、コマンドはサンドボックス化されずに実行されます。[サンドボックスが実行される場所](https://code.claude.com/docs/ja/sandboxing.md)を参照してください。
 * **プラグイン**：Desktop は、`:` を含む名前など、Windows で保存できないファイル名またはフォルダ名を含むプラグインをコピーしません。セッションには、Desktop が除外したプラグインが一覧表示されます。
 * **切断中の MCP サーバー**: [Desktop が切断されている間](#limits-while-desktop-is-disconnected)にコンピューターの `claude_desktop_config.json` の MCP サーバーを使用するには、Claude Desktop v6.6395.0 以降で [OpenSSH クライアント経由で接続](#use-your-ssh-configuration)してください。それ以外の場合は、タスクがそれらのサーバーを使用している間、Desktop を接続したままにしてください。
@@ -1619,7 +1644,7 @@ Desktop は、ユーザーの SSH 接続を通じて、`~/.claude/remote/run/` �
 
 1 つのセッションの Claude Code プロセスを終了するには、Desktop がリモートマシンに接続されている間に、Desktop で[セッションをアーカイブ](#archive-a-session)します。プロセスは、タスクの完了後も Desktop の終了後も実行を続けます。
 
-worktree にコミットされていない変更があるセッションをアーカイブする前に、[セッションのアーカイブ時にコミットされていない変更を保持する](#keep-uncommitted-changes-when-a-session-is-archived)を参照してください。
+worktree があるセッションをアーカイブする前に、[セッションのアーカイブ時にコミットされていない変更を保持する](#keep-uncommitted-changes-when-a-session-is-archived)を参照してください。
 
 ##### プロセスを実行するユーザーを確認する
 
@@ -1716,9 +1741,9 @@ SSH セッションで `~/.claude.json` またはプロジェクトの `.mcp.jso
 
 #### SSH セッションで実行されないプラグインフック
 
-Desktop は、リモートマシンに配置するプラグインのコピーに、そのプラグインの[フック](https://code.claude.com/docs/ja/hooks.md)を常に含めるとは限らず、除外されたフックは実行されません。コンピューターまたはリモートマシンが Windows を実行している場合、Desktop はフックを除外します。両方が macOS または Linux を実行している場合でも、フックが含まれないことがあります。
+Desktop がプラグインをリモートマシンにコピーする際、プラグインの[フック](https://code.claude.com/docs/ja/hooks.md)が省略されることがあり、その場合それらのフックは実行されません。コンピューターまたはリモートマシンが Windows を実行している場合、Desktop はフックを省略します。両方が macOS または Linux を実行している場合でも、フックが含まれないことがあります：
 
-* **Claude アカウントの場合**: Anthropic はフックの送信を一部のユーザーのアカウントでのみ有効にしており、どのアカウントが対象かは確認できないため、ガードレールとしてフックに頼らないでください。
+* **Claude アカウントを使用している場合**：Desktop がフックを送信するのは一部のアカウントのみで、どのアカウントかを調べる方法はないため、ガードレールとしてフックに頼らないでください。
 * **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)の場合**: Desktop がフックを送信する条件については、[Plugin hooks on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions#plugin-hooks-on-the-remote-host) を参照してください。
 
 プラグインが「runs without its hooks」というメッセージがセッションに表示された場合、Desktop がフックを除外したことが確認できますが、すべてのセッションでこのメッセージが表示されるわけではありません。代わりに、フックが「gave no usable answer」というメッセージが表示された場合は、[使用可能な応答を返さなかったフックを修正する](#fix-a-hook-that-gave-no-usable-answer)に進んでください。
@@ -1727,11 +1752,11 @@ Desktop は、リモートマシンに配置するプラグインのコピーに
 
 * **リモートマシンにプラグインをインストールするよう求めるメッセージが表示される**: [リモートマシンにプラグインをインストールする](#install-a-plugin-on-the-remote-machine)を参照してください
 * **「runs without its hooks」メッセージが手順を示している**: その手順を実行してから、新しいセッションを開始します。手順が管理者への依頼である場合は、このセクションの残りの作業は管理者に任せてください。
-* **そのメッセージが手順を示していない、または再び表示される、あるいはフックが実行されずセッションにメッセージが表示されない**: リモートマシン上でフックを定義します
+* **そのメッセージが再び表示される、またはその他の場合**：リモートマシン上でフックを定義します
 
 ##### リモートマシン上でプラグインのフックを定義する
 
-Desktop がフックを送信するかどうかにかかわらず SSH セッションでプラグインのフックを実行するには、リモートマシン上の[設定](https://code.claude.com/docs/ja/hooks.md#hook-locations)で同じフックを定義します。ユーザーが接続する各マシンでこれを行ってください。
+Desktop がプラグインのフックを送信するかどうかにかかわらず SSH セッションでそのフックを実行させるには、ユーザーが接続する各リモートマシン上の[設定](https://code.claude.com/docs/ja/hooks.md#hook-locations)で同じフックを定義します。
 
 **1. フックのスクリプトをコピーする**
 
@@ -1748,7 +1773,7 @@ Desktop がフックを送信するかどうかにかかわらず SSH セッシ�
 ガードレールの場合は、そのファイルと呼び出すプログラムを保護します。
 
 * **フォルダー**: そのフォルダー、その中のすべてのもの、およびその上位フォルダーへの書き込みを管理者のみに許可します
-* **プログラム**: スクリプト内、スクリプトの 1 行目、およびフックのコマンド内で、ユーザーのフォルダー外にある各プログラムをフルパスで指定します
+* **プログラム**: スクリプト内、スクリプトの 1 行目、およびフックのコマンド内で、各プログラムを、ユーザーのフォルダー外を指すフルパスで指定します
 * **`$HOME` 内のファイル**: ユーザーが変更できるため、判定をそれらに依存させないでください
 
 **2. マシン上の設定にフックを追加する**
@@ -1758,7 +1783,7 @@ Desktop がフックを送信するかどうかにかかわらず SSH セッシ�
 ガードレールは管理設定に、自分用のフックはユーザー設定に配置します。
 
 * **ガードレール**: そのマシン上の[管理設定ファイルまたはポリシー](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)にフックを追加し、フックの適用対象となる全員がそのファイルを読み取れることを確認します。[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)にはフックを含めないでください。サーバー管理設定は、ユーザーが組織にサインインする他のコンピューターにも適用され、それらのコンピューターにはフックのスクリプトがないためです。
-* **自分用**: リモートマシン上の `~/.claude/settings.json` にフックを追加します。[`allowManagedHooksOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedhooksonly) や [`strictPluginOnlyCustomization.hooks`](https://code.claude.com/docs/ja/settings-reference#strictpluginonlycustomization-hooks) のように組織がフックを制限している場合は、代わりに管理設定に追加するよう管理者に依頼してください。制限がコンピューター、リモートマシン、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)のどこで設定されていても、管理者に依頼してください。
+* **自分用**：リモートマシン上の `~/.claude/settings.json` にフックを追加します。[`allowManagedHooksOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedhooksonly) や [`strictPluginOnlyCustomization.hooks`](https://code.claude.com/docs/ja/settings-reference#strictpluginonlycustomization-hooks) のように組織がフックを制限している場合は、代わりに管理設定にフックを追加するよう管理者に依頼してください。
 
 たとえば、プラグインの `hooks/hooks.json` が各 Bash コマンドの前に `"${CLAUDE_PLUGIN_ROOT}/scripts/guard.sh"` を実行し、プラグインの `scripts` フォルダーを `/opt/claude-hooks/` にコピーしたとします。
 
@@ -1802,13 +1827,13 @@ Desktop がフックを送信するかどうかにかかわらず SSH セッシ�
 2. 新しいフックがブロックまたは変更する無害なアクションと、影響を与えないアクションを試します
 3. 両方の結果を確認し、ファイルが存在することを確認します
 
-テストに合格したら、スクリプトへの変更を元に戻し、ファイルを削除します。新しいフックが動作しない場合は、最初の 2 つの手順の変数、権限、プログラムを再確認してください。Claude Code が管理設定ファイルをスキップする場合については、[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を参照してください。その他の原因については、[フックが起動しない](https://code.claude.com/docs/ja/hooks-guide.md#hook-not-firing)を参照してください。
+テストに合格したら、スクリプトへの変更を元に戻し、ファイルを削除します。新しいフックが動作しない場合は、最初の 2 つの手順の変数、権限、プログラムを再確認してください。その他の原因については、[フックが実行されない](https://code.claude.com/docs/ja/hooks-guide.md#hook-not-firing)を参照してください。
 
 後でサーバー管理設定や Claude Code 用の MDM ポリシーの配信を開始した場合は、前の手順を再度実行し、フックを再テストしてください。
 
 **5. フックが失敗したときにアクションをブロックする**
 
-ガードレールの場合は、新しいフックの `"command"` の横に `"onFailure": "block"` を追加して、フック自体が失敗したときに Claude Code がアクションをブロックするようにします。これを追加すると壊れたフックもアクションをブロックするため、テストに合格してから追加してください。この設定をテストするには、[フックが失敗したときにアクションをブロックする](https://code.claude.com/docs/ja/hooks.md#block-the-action-when-a-hook-fails)に従ってください。
+ガードレールの場合、テストに合格したら `"command"` の横に `"onFailure": "block"` を追加し、フック自体が失敗したときに Claude Code がアクションをブロックするようにします。その後、[設定をテストします](https://code.claude.com/docs/ja/hooks.md#block-the-action-when-a-hook-fails)。
 
 Desktop がプラグインのフックも送信する場合、両方のコピーが実行されることがあります。ガードレールでないフックが 2 回動作する場合は、設定内のコピーを削除してください。
 
@@ -1823,6 +1848,15 @@ Desktop がプラグインのフックも送信する場合、両方のコピー
 セッションに `A hook of the "<plugin>" plugin gave no usable answer, so it didn't check this action` と表示された場合、リモートマシン上でフックが失敗しています。`python3` や `jq` など、フックのコマンドが呼び出すプログラムがそのマシンにインストールされていることを確認してください。その他の原因については、[出力内のフックエラー](https://code.claude.com/docs/ja/hooks-guide.md#hook-error-in-output)を参照してください。
 
 フックが失敗したときにアクションをブロックするには、フックに [`onFailure: "block"`](https://code.claude.com/docs/ja/hooks#block-the-action-when-a-hook-fails) を設定します。
+
+#### SSH セッションでフックを制限する
+
+SSH セッションで実行されるフックを制限するには、コンピューターではなくリモートマシン上の[管理設定](#managed-settings)で、次のいずれかのキーを `true` に設定します：
+
+* **[`allowManagedHooksOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedhooksonly)**：[組織がデプロイしたフック](https://code.claude.com/docs/ja/settings-reference.md#what-runs-under-allowmanagedhooksonly)のみが実行されます。Desktop がコピーするプラグインのフックは実行されません
+* **[`disableAllHooks`](https://code.claude.com/docs/ja/settings-reference#disableallhooks)**：管理フックを含め、設定されたすべてのフックが無効になります
+
+以前管理設定がなかったマシンでは、[`parentSettingsBehavior`](https://code.claude.com/docs/ja/settings-reference#parentsettingsbehavior) も `"merge"` に設定してください。サーバー管理設定または Claude Code の MDM ポリシーを配信している場合は、[管理設定の組み合わせ方を確認する](#define-a-plugins-hook-on-the-remote-machine)を参照してください。その後、新しいセッションを開始し、キーによって無効になるフックが実行されないことを確認します。
 
 #### リンクから SSH セッションを開く
 
@@ -2452,8 +2486,6 @@ claude.app
 ```text theme={null}
 anthropic.com
 api.anthropic.com
-a-api.anthropic.com
-a-cdn.anthropic.com
 s-cdn.anthropic.com
 assets-proxy.anthropic.com
 claude.ai
@@ -2468,6 +2500,8 @@ sso.claude.com
 *.claudeusercontent.com
 *.claudemcpcontent.com
 ```
+
+どちらのリストを使用する場合も、サインイン時の[hCaptcha](https://www.hcaptcha.com)チェックのために`hcaptcha.com`と`*.hcaptcha.com`も許可してください。hCaptcha ホストをブロックすると、「couldn't verify your browser」というメッセージでサインインが失敗することがあります。
 
 組織で Claude に対して[IP 許可リスト](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)が有効になっている場合は、`bridge.claudeusercontent.com`を`claude.ai`および`api.anthropic.com`と同じプロキシ出口を通じてルーティングしてください。そのようにルーティングできない場合は、プロキシがそのホストに使用する出口アドレスを組織の IP 許可リストに追加してください。ただし、そのアドレスが組織に専用されている場合のみです。共有プロキシ出口範囲は、プロキシベンダーの他の顧客も許可します。
 
@@ -2495,6 +2529,23 @@ Desktop はエンタープライズデプロイツールを通じて配布でき
 ファイアウォールで許可リストに登録するドメインについては、上記の[ネットワークアクセス要件](#network-access-requirements)を参照してください。プロキシ設定、カスタム認証局、および LLM ゲートウェイについては、[ネットワーク設定](https://code.claude.com/docs/ja/network-config.md)を参照してください。
 
 完全なエンタープライズ設定リファレンスについては、[エンタープライズ設定ガイド](https://support.claude.com/en/articles/12622667-enterprise-configuration)を参照してください。
+
+#### Windows 仮想デスクトップ（VDI）で Code タブを実行する
+
+Code タブの[ローカル、クラウド、SSH セッション](#environment-configuration)は、Windows 仮想デスクトップ上でネストされた仮想化を必要としません。[Cowork](https://claude.com/docs/cowork/overview)と[WSL セッション](https://code.claude.com/docs/ja/desktop-wsl.md)は、それぞれが仮想デスクトップ内で使用する仮想マシンのために、ネストされた仮想化を必要とします。Desktop 自体は、ネストされた仮想化なしでインストールして起動できます。
+
+Desktop をデプロイするには、ベースイメージに追加し、そのデータを永続化します：
+
+* **ベースイメージ**：管理者権限で[プロビジョニングコマンド](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows)を実行し、MSIX パッケージをイメージに追加します
+* **ユーザーデータ**：非永続型の仮想デスクトップでは、各ユーザーの Windows プロファイルを永続化します。移動プロファイルを使用する場合は、プロファイルコンテナーまたは`%LOCALAPPDATA%`を永続化する別のツールを追加してください。移動プロファイルはデフォルトでこのフォルダを除外するためです。使用するツールが`%LOCALAPPDATA%`の下にある次のフォルダをすべて永続化することを確認してください：`Claude-Data`、`Claude-3p`、`Packages\Claude_pzs8sxrjxfjjc`。FSLogix を使用する場合は、[保持される内容](https://claude.com/docs/third-party/claude-desktop/data-storage#virtual-desktops)を確認してください。
+
+これらのフォルダがないと、ユーザーは Windows にサインインするたびに Desktop のデータを失います。たとえば、Claude アカウントに再度サインインし、ローカルセッションと SSH セッションの一覧を失い、自分の SSH 接続を追加し直すことになります。また、Desktop はリモートマシンでまだ実行中の[タスクに再参加する](#reopen-a-session-after-you-quit-desktop)こともできません。
+
+仮想デスクトップではなくリモートマシンで Code タブセッションを実行するには、[ローカルセッションをオフにして SSH 接続を配布します](#turn-off-local-sessions-and-distribute-ssh-connections)。
+
+> [!NOTE]
+>
+> ネストされた仮想化がない場合に Cowork に何が表示されるかについては、[Deploy Claude Desktop for Windows](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows)を参照してください。
 
 ## CLI から移行する場合
 
@@ -2668,6 +2719,56 @@ Claude が`npm`、`node`、またはその他の CLI コマンドなどのツー
 ### Windows で MCP サーバーが機能しない
 
 MCP サーバートグルが応答しない場合、または Windows でサーバーが接続に失敗する場合、サーバーが設定で正しく設定されていることを確認し、アプリを再起動し、Task Manager でサーバープロセスが実行されていることを確認し、接続エラーについてサーバーログを確認します。
+
+### SSH ホスト上の MCP サーバーにサインインする
+
+Linux のリモートマシン上で MCP サーバーがブラウザでのサインインを待機している場合は、そのサインインリンクをコンピューター上で開き、その結果をリモートマシンに戻します。
+
+SSH セッション内の行に、サーバーがリモートマシン上で `didn’t start in time on` と表示される場合は、この原因に該当するかどうかを確認します。プロンプトボックスに `/mcp` と入力し、**MCP servers** ダイアログでサーバーを選択して、**View details** を選択します。サーバーの出力に `Authentication required. Waiting for authorization...` や `Another instance is running the sign-in for this server` などの行があれば、この原因であることが確認できます。
+
+#### ターミナルから `mcp-remote` のサインインを完了する
+
+リモートマシンが Linux を実行しており、コンピューター上の `claude_desktop_config.json` にあるサーバーのエントリが `env` ブロックなしで [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) を実行している場合（例：`npx mcp-remote https://mcp.example.com/mcp`）は、以下の手順を使用します：
+
+**1. 同じサインインを待機しているプロセスを停止する**
+
+リモートマシンのターミナルで、自分の `mcp-remote` プロセスを一覧表示します：
+
+```bash theme={null}
+pgrep -u "$(id -un)" -af '^[^ ]*node [^ ]*/mcp-remote '
+```
+
+コマンドが何も出力しない場合は、次の手順に進みます。サーバーの URL を含む各行について `kill <pid>` を実行します。`<pid>` は行頭にあるプロセス ID です。そのマシン上の自分のユーザーアカウントの別のセッションが同じサーバーを使用している場合、そのセッションでは [Claude Code がサーバーを再び起動する](https://code.claude.com/docs/ja/mcp.md#stdio-servers-that-exit-or-fail-to-start)までサーバーが停止します。
+
+これらのプロセスのいずれかを実行したままにすると、次の手順のコマンドがサインインリンクを表示せずに `Another instance is running the sign-in for this server` と出力することがあります。
+
+**2. サーバーのコマンドを実行する**
+
+同じターミナルで、サーバーのエントリにあるコマンドと引数を実行し、コマンドを実行したままにします：
+
+```bash theme={null}
+npx mcp-remote https://mcp.example.com/mcp
+```
+
+コマンドは `Please authorize this client by visiting:` の下にサインインリンクを出力します。
+
+**3. コンピューター上でサインインを承認する**
+
+コンピューターのブラウザでリンクを開き、サインインを承認します。その後、ブラウザは `http://localhost:` で始まるアドレスに移動しますが、そのページは読み込みに失敗する場合があります。アドレスバーからアドレス全体をコピーします。
+
+**4. アドレスをリモートマシンに送信する**
+
+リモートマシンの 2 つ目のターミナルでこのコマンドを実行し、コピーしたアドレスを貼り付けて **Enter** を押します：
+
+```bash theme={null}
+read -r url && printf 'url = "%s"\n' "$url" | curl --noproxy localhost -K -
+```
+
+出力に `Authorization successful!` が含まれ、1 つ目のターミナルに `Connected to remote server` と表示されます。
+
+**5. Desktop でサーバーを再接続する**
+
+1 つ目のターミナルで `Ctrl+C` を押して `mcp-remote` を停止します。`mcp-remote` はサインインをリモートマシン上の `~/.mcp-auth` 配下に保存しています。その後、プロンプトボックスに再度 `/mcp` と入力し、サーバーの行で **Reconnect** を選択します。サーバーが接続されると、ボタンの代わりにチェックマークが表示されます。
 
 ### SSH host key verification failed
 

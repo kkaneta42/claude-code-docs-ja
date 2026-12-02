@@ -8,7 +8,7 @@
 
 > [!NOTE]
 >
-> コンピュータ使用は macOS 上のリサーチプレビューであり、Pro、Max、Ultra プランで利用できます。対象となる Team および Enterprise の組織にも順次展開されており、これらの組織では Claude Code v2.1.332 以降が必要で、Owner がこの機能をオンにする必要があります。対話セッションが必要です。
+> コンピュータ使用は macOS 上のリサーチプレビューであり、Pro、Max、Ultra プランで利用できます。Team または Enterprise プランでは利用できません。対話セッションが必要です。
 
 コンピュータ使用により、Claude はアプリを開き、スクリーンを制御し、あなたが行うのと同じ方法でマシンで作業できます。CLI から、Claude は Swift アプリをコンパイルし、起動し、すべてのボタンをクリックして、結果をスクリーンショットできます。これらはすべて、コードを書いた同じ会話内で行われます。
 
@@ -196,7 +196,7 @@ macOS は、Screen Recording を付与した後、リクエストプロセスの
 サーバーは適格なセットアップにのみ表示されます。以下を確認してください。
 
 * macOS を使用しています。コンピュータ使用は Linux または Windows では利用できません。Windows では、代わりに [Desktop でのコンピュータ使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer)を使用してください。
-* ご利用のプランに[コンピュータ使用が含まれています](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)。`/status` を実行してサブスクリプションを確認します。Team または Enterprise では、v2.1.332 以降が必要です。それでも表示されない場合は、組織とロールでこの機能が利用可能かどうかを Owner に確認してください。
+* ご利用のプランに[コンピュータ使用が含まれています](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)。`/status` を実行してサブスクリプションを確認します。
 * claude.ai を通じて認証されています。コンピュータ使用は Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry などのサードパーティプロバイダーでは利用できません。サードパーティプロバイダーのみを通じて Claude にアクセスする場合、この機能を使用するには別の claude.ai アカウントが必要です。
 * インタラクティブセッションを使用しています。コンピュータ使用は `-p` フラグを使用した非インタラクティブモードでは利用できません。
 

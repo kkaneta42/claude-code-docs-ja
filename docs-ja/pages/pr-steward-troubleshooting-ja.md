@@ -28,7 +28,7 @@ github.com で `@claude steward` とコメントしたのに PR Steward が開�
 | 原因 | 対処方法 |
 | :- | :- |
 | プルリクエストがドラフトである | レビュー準備完了としてマークします。ドラフトでの作業については、[**Include my draft PRs**](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#choose-what-pr-steward-works-on) を参照してください |
-| プルリクエストがフォークからのものである、ボットが作成した、または作成者がリポジトリへの書き込み権限を持っていない | PR Steward はこれらでは開始しません |
+| プルリクエストがフォークからのものである、ボットが作成した、または作成者がリポジトリへの書き込み権限を持っていない | 失敗しているチェックの修正とレビューコメントへの対応を自分で行います |
 | 説明に `<!-- claude-pr-steward-disable -->` が含まれている | 説明からこのマーカーを削除し、`@claude steward` とコメントします |
 | 別の Claude セッションがすでにプルリクエストを監視している（たとえば [auto-fix](https://code.claude.com/docs/ja/claude-code-on-the-web.md#auto-fix-pull-requests) がオンになっているクラウドセッション） | そのセッションで auto-fix をオフにしてから、もう一度 `@claude steward` とコメントします |
 
@@ -76,7 +76,7 @@ PR Steward がコメントを投稿した後に停止または一時停止した
 | :- | :- | :- |
 | `PR Steward is paused on this pull request` | コメントに記載されているとおり、PR Steward の作業中に使用クレジットが尽きたか、請求のセットアップが完了していません | Owner に、使用クレジットを追加するか支出上限を引き上げるよう、またはコメントの説明に従って請求のセットアップを完了するよう依頼します。PR Steward は次のプッシュまたはコメント時に作業を再開します |
 | `Claude PR Steward stopped watching this pull request: this session's spend reached the repository's PR Steward budget` | このセッションが、リポジトリに設定された[支出上限](https://code.claude.com/docs/ja/pr-steward-setup.md#set-pr-steward’s-spend-limits)に達しました | 残りの作業を自分で完了するか、`claude-pr-steward-watching` ラベルを再度追加して新しいセッションを開始します |
-| `Claude PR Steward stopped watching this pull request because your organization's PR Steward settings no longer cover it` | Owner が PR Steward をオフにしたか、リポジトリまたは作成者を削除しました | 設定が再びプルリクエストを対象とするようになった後、ラベルを追加するか `@claude steward` とコメントします |
+| `Claude PR Steward stopped watching this pull request because your organization's PR Steward settings no longer cover it` | Owner が PR Steward をオフにしたか、リポジトリまたは作成者を削除しました | Owner に設定を元に戻すよう依頼します。設定が戻ったら、ラベルを追加するか `@claude steward` とコメントします |
 | `Claude PR Steward stopped watching this pull request because for <N> days no person has commented or reviewed here` | コメントに記載された日数の間、誰もコメントやレビューをしておらず、PR Steward 以外の誰もプッシュしていません | ラベルを追加するか `@claude steward` とコメントします |
 
 ## Auto-fix が利用できない

@@ -424,7 +424,7 @@ Monitor コマンドに対して実行されるフックは、そのコマンド
 | :- | :- | :- |
 | `type` | はい | `"command"`、`"http"`、`"mcp_tool"`、`"prompt"`、または `"agent"` |
 | `if` | いいえ | このフックが実行されるタイミングをフィルタリングする[権限ルール構文](https://code.claude.com/docs/ja/permissions.md#permission-rule-syntax)（`"Bash(git *)"` や `"Edit(*.ts)"` など）。[パターンを受け付けるツール](https://code.claude.com/docs/ja/hooks-guide.md#filter-by-tool-name-and-arguments-with-the-if-field)を参照してください。Bash パターンがサブコマンド、`$()`、バッククォートに対してどのように評価されるかについては、[Bash マッチング テーブル](#bash-if-matching)を参照してください。`PreToolUse`、`PostToolUse`、`PostToolUseFailure`、`PermissionRequest`、`PermissionDenied`、`PreSkillShellCommand` でのみ評価されます。他のイベントでは、`if` が設定されたフックは実行されません |
-| `timeout` | いいえ | キャンセルまでの秒数。[`async: true`](#run-hooks-in-the-background) で実行するコマンドフックには、Claude Code はこれを適用しません。デフォルト: `command`、`http`、`mcp_tool` は 600、`prompt` は 30、`agent` は 60。Claude Code は、[`UserPromptSubmit`](#userpromptsubmit)、[`PreModelSwitch`](#premodelswitch)、[`PostModelSwitch`](#postmodelswitch) では `command`、`http`、`mcp_tool` のデフォルトを 30 に、[`MessageDisplay`](#messagedisplay) では 10 に下げます。[`SessionEnd`](#sessionend) フックは 1.5 秒の予算を共有します。設定でフックごとにより長い `timeout` を指定している場合、Claude Code は最大 60 秒までそれに合わせて予算を引き上げます |
+| `timeout` | いいえ | キャンセルまでの秒数。[`async: true`](#run-hooks-in-the-background) で実行するコマンドフックには、Claude Code はこれを適用しません。デフォルト: `command`、`http`、`mcp_tool` は 600、`prompt` は 30、`agent` は 60。Claude Code は、[`UserPromptSubmit`](#userpromptsubmit)、[`PreModelSwitch`](#premodelswitch)、[`PostModelSwitch`](#postmodelswitch) ではデフォルトを 30 に、[`MessageDisplay`](#messagedisplay) では 10 に下げます。[`SessionEnd`](#sessionend) フックは 1.5 秒の予算を共有します。設定でフックごとにより長い `timeout` を指定している場合、Claude Code は最大 60 秒までそれに合わせて予算を引き上げます |
 | `statusMessage` | いいえ | フックの実行中に表示されるカスタム スピナー メッセージ |
 | `once` | いいえ | `true` の場合、Claude Code は最初の実行が成功した後にフックを削除します。失敗した実行、終了コード 2 でブロックした実行、またはタイムアウトした実行ではフックがそのまま残るため、次にマッチするイベントで再び実行されます。[スキルのフロントマター](#hooks-in-skills-and-agents)で宣言されたフックでのみ有効です。設定ファイルとエージェントのフロントマターでは無視されます |
 
@@ -1098,7 +1098,7 @@ stdout には JSON オブジェクト以外何も出力しないでください�
 フックの `additionalContext`、`systemMessage`、`initialUserMessage` の文字列、およびプレーン stdout は 10,000 文字に制限されています。
 
 * **スコープ**: 同じイベントに対して複数のフックが実行される場合でも、Claude Code は各文字列を個別に計測します。JSON 出力の場合、各フィールドは個別に計測されます。プレーン stdout は全体として計測されます。
-* **制限を超えた場合**: [PreCompact の stdout](#precompact-output) を除き、Claude Code は出力をセッション ディレクトリ内のファイルに保存し、ファイル パスと最初の最大 2,000 文字のプレビューに置き換えます。大きな有効な Bash 結果も同じ方法で処理されます（[出力制限](https://code.claude.com/docs/ja/tools-reference.md#output-limits)で説明）。その Bash の上限とは異なり、この上限を引き上げる設定や環境変数はありません。
+* **制限を超えた場合**: [PreCompact の stdout](#precompact-output) を除き、Claude Code は出力をセッション ディレクトリ内のファイルに保存し、出力をファイル パスと最初の最大 2,000 文字のプレビューに置き換えます。10,000 文字の上限を引き上げる設定や環境変数はありません。
 * **ファイルの読み取り**: Claude Code は Claude にファイルを読むよう求めないため、Claude が常に確認する必要があるものは上限内に収めてください。
 
 JSON オブジェクトは 3 種類のフィールドをサポートしています。
@@ -1533,7 +1533,7 @@ InstructionsLoaded フックには決定制御がありません。指示の読�
 * [別のセッションが送信したメッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md)がメインの会話に届くとき
 * v2.1.328 より前では、コードがバックグラウンドで実行できる場合、[Code Mode](https://code.claude.com/docs/ja/code-mode.md#code-output-withheld-by-a-hook) セッションで Claude が実行するコードの出力（`command`、`http`、`mcp_tool` フックの場合）
 
-`UserPromptSubmit` フックのデフォルトのタイムアウトは、`command`、`http`、`mcp_tool` タイプで 30 秒です。これは、他のほとんどのイベントにおけるこれらのタイプのデフォルトである 600 秒より短い値です。このフックはすべてのプロンプトの前に実行され、完了するまでモデルの処理をブロックするため、フックが停止するとセッションも停止します。フックにより多くの時間が必要な場合は、フックエントリで `timeout` フィールドを設定してください。
+`UserPromptSubmit` フックのデフォルトのタイムアウトは 30 秒です。このフックはすべてのプロンプトの前に実行され、完了するまでモデルの処理をブロックするため、停止したフックはセッションを停滞させます。フックにより多くの時間が必要な場合は、フックエントリの `timeout` フィールドを設定してください。
 
 [`async: true`](#run-hooks-in-the-background) で実行する command フックを除き、タイムアウトに達した `UserPromptSubmit` の command、HTTP、または MCP ツールフックはキャンセルされ、`additionalContext` を含むその出力は破棄されます。プロンプトはそのコンテキストなしで引き続き Claude に届きます。代わりにプロンプトをブロックするには、[`onFailure: "block"`](#block-the-action-when-a-hook-fails) を設定してください。トランスクリプトには、フック名、発生したタイムアウト、および出力が破棄されたことを示す通知が表示されます。
 
@@ -2459,7 +2459,7 @@ Claude Code は、メモを配信する際に次の制限を適用します。
 
 * **長さ**：Claude Code は 1 回のツール呼び出しに対するメモを 2,000 文字に制限し、残りを切り捨てます。この上限は、その呼び出しに応答するすべてのフックで共有されます
 * **同期応答のみ**：[バックグラウンドで実行される](#run-hooks-in-the-background)フックの応答では、Claude Code はこのフィールドを無視します。その応答は、Claude Code がツールの結果を記録した後に届くためです
-* **分類器が記録しない呼び出し**：分類器のトランスクリプトでは、ファイルの読み取りや検索などの読み取り専用の参照は省略されます。Claude Code は、そのような呼び出しに付けられたメモを破棄します
+* **読み取り専用ツール**：`Read`、`Grep`、`Glob` など、一部の読み取り専用ツールの呼び出しに付けられたメモは、Claude Code によって破棄されます
 * **書き換えとの相互作用**：`updatedToolOutput` で置き換える出力についてメモを記述する場合は、同じフックの応答で両方のフィールドを返してください。その書き換えが拒否された場合や、別のフックの書き換えによって置き換えられた場合、Claude Code はメモを破棄します。書き換えなしで返したメモは、別のフックが出力を書き換えた場合でも配信されます
 
 > [!WARNING]
@@ -2813,7 +2813,7 @@ SubagentStop フックは、[Stop の入力](#stop-input)で説明している `
 }
 ```
 
-SubagentStop フックは [Stop フック](#stop-decision-control)と同じ決定制御の形式を使用します。これには、サブエージェントの実行を継続させるエラーではないフィードバック用の、`hookEventName` を `"SubagentStop"` に設定した `hookSpecificOutput.additionalContext` も含まれます。`reason` とともに `decision: "block"` を返すと、サブエージェントの実行が継続され、`reason` が次の指示としてサブエージェントに配信されます。サブエージェントが戻った後に親セッションにコンテキストを注入するには、代わりに `Agent` ツールに対する [`PostToolUse`](#posttooluse) フックを使用してください。
+SubagentStop フックは [Stop フック](#stop-decision-control)と同じ決定制御形式を使用します。これには、サブエージェントの実行を継続させるエラーではないフィードバックのための、`hookEventName` フィールドを `"SubagentStop"` に設定した `hookSpecificOutput.additionalContext` フィールドも含まれます。`reason` とともに `decision: "block"` を返すと、サブエージェントの実行が継続され、`reason` がサブエージェントに届けられます。サブエージェントが返った後に親セッションにコンテキストを注入するには、代わりに `Agent` ツールに対する [`PostToolUse`](#posttooluse) フックを使用してください。
 
 ### TaskCreated
 
@@ -4173,13 +4173,13 @@ LLM は以下を含む JSON で応答する必要があります：
 
 | フィールド | 説明 |
 | :- | :- |
-| `ok` | `true` の場合、アクションはこのフックを通過しますが、権限プロンプトは引き続き適用されます。`false` の場合は、以下のイベント ごとの動作を参照してください |
+| `ok` | `true` の場合、Claude Code はこのフックがない場合と同じようにアクションを処理するため、権限プロンプトは引き続き適用されます。`false` の場合は、以下のイベント ごとの動作を参照してください |
 | `reason` | `ok` が `false` のときに必須 |
 | `impossible` | 省略可能。条件が決して満たされないとモデルが判断した場合に、`ok: false` とともに返します。`Stop` と `SubagentStop` では、Claude Code は理由をフィードバックする代わりにターンを終了させます。エージェント フックとその他のイベントはこれを無視します |
 
 `ok: false` で何が起こるかはイベントによって異なります：
 
-* `Stop` と `SubagentStop`：理由は Claude の次の指示としてフィードバックされ、ターンが続行されます。ただし、応答で `impossible: true` も設定されている場合は、Claude Code が停止を許可し、ターンが終了します
+* `Stop` と `SubagentStop`：理由は Claude にフィードバックされ、ターンが続行されます。ただし、応答で `impossible: true` も設定されている場合は、代わりに Claude Code が停止を許可し、ターンが終了します
 * `PreToolUse`：ツール呼び出しが拒否されます。デフォルトではターンが終了し、拒否理由は警告行としてチャットに表示されます。代わりに理由をツール エラーとして Claude に返し、Claude が調整して続行できるようにするには、`continueOnBlock: true` を設定します。これはコマンド フックの `permissionDecision: "deny"` と同等です
 * `PostToolUse`：デフォルトではターンが終了し、理由は警告行としてチャットに表示されます。`continueOnBlock: true` を設定して、理由を Claude にフィードバックし、ターンを終了せずに続行します
 * `PostToolBatch`、`UserPromptSubmit`、`UserPromptExpansion`：ターンが終了し、理由は警告行として表示されます。これらのイベントは `continue` に関係なく `decision: "block"` でターンを終了します
@@ -4193,7 +4193,7 @@ LLM は以下を含む JSON で応答する必要があります：
 
 ### 停止する前に複数の条件をチェック
 
-この `Stop` フックは詳細なプロンプトを使用して、Claude が停止することを許可する前に 3 つの条件をチェックします。`SubagentStop` フックは同じ形式を使用して、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)が停止すべきかどうかを評価します。条件がまだ満たされていないためにモデルが `"ok": false` を返した場合、Claude は提供された理由を次の指示として受け取り、作業を続行します：
+この `Stop` フックは詳細なプロンプトを使用して、Claude が停止することを許可する前に 3 つの条件をチェックします。`SubagentStop` フックは同じ形式を使用して、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)が停止すべきかどうかを評価します。Claude がまだ停止すべきでないためにモデルが `"ok": false` を返した場合、Claude はその理由を受け取り、作業を続行します：
 
 ```json theme={null}
 {
@@ -4234,9 +4234,9 @@ LLM は以下を含む JSON で応答する必要があります：
 
 ### エージェント フック設定
 
-`type` を `"agent"` に設定し、`prompt` 文字列を提供します。フック入力 JSON のプレースホルダーとして `$ARGUMENTS` を使用します。設定フィールドは[プロンプト フック](#prompt-hook-configuration)と同じですが、エージェント フックはデフォルト タイムアウトが 60 秒と長く、`continueOnBlock` フィールドがありません。
+`type` を `"agent"` に設定し、`prompt` 文字列を提供します。フック入力 JSON のプレースホルダーとして `$ARGUMENTS` を使用します。設定フィールドは[プロンプト フック](#prompt-hook-configuration)と同じですが、エージェント フックには独自の[デフォルト タイムアウト](#common-fields)があり、`continueOnBlock` フィールドはありません。
 
-レスポンス スキーマは、許可する場合は `{ "ok": true }`、ブロックする場合は `{ "ok": false, "reason": "..." }` です。`ok: false` の場合、Claude Code はエージェント フックを、同じイベントにおける[`continueOnBlock: true` を指定したプロンプト フック](#response-schema)と同じ方法で処理します。
+レスポンス スキーマは、アクションをブロックする場合は `{ "ok": false, "reason": "..." }`、それ以外の場合は `{ "ok": true }` です。`ok: false` の場合、Claude Code はエージェント フックを、同じイベントにおける[`continueOnBlock: true` を指定したプロンプト フック](#response-schema)と同じ方法で処理します。
 
 この `Stop` フックは、Claude が終了することを許可する前にすべてのユニット テストが合格することを検証します：
 

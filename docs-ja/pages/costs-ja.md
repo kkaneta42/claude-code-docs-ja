@@ -256,7 +256,7 @@ Amazon Bedrock、Google Cloud の Agent Platform、および Microsoft Foundry �
 
 ## トークン使用量を削減する
 
-トークンコストはコンテキストサイズに応じてスケールします。Claude が処理するコンテキストが大きいほど、より多くのトークンを使用します。Claude Code は [プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md) と自動圧縮を通じてコストを自動的に最適化します。プロンプトキャッシュはシステムプロンプトなどの繰り返されるコンテンツのコストを削減し、自動圧縮はコンテキスト制限に近づいたときに会話履歴を要約します。
+トークンコストはコンテキストサイズに応じてスケールします。Claude が処理するコンテキストが大きいほど、より多くのトークンを使用します。Claude Code は [プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md) と自動圧縮を通じてコストを自動的に最適化します。プロンプトキャッシュはシステムプロンプトなどの繰り返されるコンテンツのコストを削減し、自動圧縮は [自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window) に近づいたときに会話履歴を要約します。
 
 以下の戦略は、コンテキストを小さく保ち、メッセージあたりのコストを削減するのに役立ちます。
 

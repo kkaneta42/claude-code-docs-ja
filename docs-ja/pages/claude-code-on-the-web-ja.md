@@ -304,7 +304,7 @@ Claude Code はこれらの差分を raw git blob コンテンツから計算す
 
 #### サブエージェントとエージェントチームを使用する
 
-[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)はローカルと同じように機能します。Claude は Agent ツールでサブエージェントをスポーンして、調査や並列作業を別のコンテキストウィンドウにオフロードし、メインの会話を軽く保つことができます。リポジトリの `.claude/agents/` で定義されたサブエージェントは自動的に読み込まれます。プロジェクトの場合は、[どのスレッドがそれらを読み込むか](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)を確認してください。
+Claude は Agent ツールで[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)をスポーンして、調査や並列作業を別のコンテキストウィンドウにオフロードし、メインの会話を軽く保つことができます。リポジトリの `.claude/agents/` ディレクトリで定義されたサブエージェントは自動的に読み込まれます。プロジェクトの場合は、[どのスレッドがリポジトリのサブエージェントを読み込むか](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)を確認してください。
 
 [Agent teams](https://code.claude.com/docs/ja/agent-teams.md)はデフォルトでオフですが、[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)に `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` を追加することで有効にできます。
 
@@ -395,9 +395,9 @@ Claude は PR を解決する際に GitHub のレビューコメントスレッ�
 
 ## セキュリティと分離
 
-デフォルトでは、クラウドセッションはシェルコマンドとファイル編集を、分離された Anthropic 管理 VM で実行します。組織が[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングするセッションは、代わりに独自のインフラストラクチャで実行され、分離はユーザー側のデプロイの責任となります。
+デフォルトでは、クラウドセッションはシェルコマンドとファイル編集を、分離された Anthropic 管理 VM で実行します。組織が[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングするセッションは、代わりに独自のインフラストラクチャで実行され、分離とネットワークの送信はユーザー側のデプロイの責任となります。
 
-* **ネットワークアクセス制御**：Anthropic ホスト型環境では、ネットワークアクセスはデフォルトで制限され、無効にできます。[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)でアクセスレベル、[デフォルト許可ドメイン](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)、および許可リストを通過しないトラフィックを参照してください。セルフホスト型環境では、独自のネットワーク境界でセッション出力を制限します。ネットワークアクセスを無効にして実行する場合、Claude Code は Anthropic API と通信できます。これにより VM からデータが出ることを許可する可能性があります。
+* **ネットワークアクセス制御**：Anthropic ホスト型環境では、セッションの VM からのネットワークアクセスはデフォルトで制限され、無効にすることもできます。[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)でアクセスレベル、[デフォルト許可ドメイン](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)、および許可リストを通過しないトラフィックを参照してください。ネットワークアクセスを無効にしても、Claude Code は引き続き Anthropic API と通信できます。これにより VM からデータが出ることを許可する可能性があります。
 * **認証情報保護**：Anthropic ホスト型環境では、git 認証情報と署名キーはサンドボックスの外に留まり、プロキシはスコープ付き認証情報で認証します。セルフホスト型環境では、デプロイメントが git 認証情報を提供します；[git を設定](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git)を参照してください
 * **ネットワークシークレット**：Anthropic ホスト型環境では、[クラウド環境に追加](https://code.claude.com/docs/ja/cloud-environments.md#add-network-secrets)したキーも同様にサンドボックスの外に留まり、セッションを離れた後に一致するリクエストに添付されます。セルフホスト型環境にはネットワークシークレットはありません
 
@@ -474,7 +474,7 @@ Claude は PR を解決する際に GitHub のレビューコメントスレッ�
 * **復元されないもの**: VM が回収されたときにまだ実行中または保留中だったその他のバックグラウンド作業。以下が含まれます。
   * **シェルコマンド**: Claude Code は、どのコマンドが停止したかを Claude に伝えます。まだ必要なコマンドを再実行するよう Claude に依頼してください。
   * **サブエージェント**: Claude Code は、どのサブエージェントが停止したか、そしてそのうちどれを最初からやり直す代わりに[再開](https://code.claude.com/docs/ja/sub-agents.md#resume-subagents)できるかを Claude に伝えます。作業を続けるよう Claude に依頼してください。
-  * **セッションスコープのスケジュールタスク**: [タスクを再度スケジュール](https://code.claude.com/docs/ja/scheduled-tasks.md)するよう Claude に依頼するか、同じ `/loop` コマンドを再実行してください。
+  * **セッションスコープのスケジュールタスク**: [タスクを再度スケジュール](https://code.claude.com/docs/ja/scheduled-tasks.md)するよう Claude に依頼するか、以前実行した `/loop` コマンドを再実行してください。
 
 ## 制限事項
 

@@ -96,7 +96,7 @@ Code Review がオフになっていても、ポリシーによって課金対�
 2. [PR Steward をオフにする](https://code.claude.com/docs/ja/pr-steward-setup.md#turn-off-pr-steward)
 3. [Code Review をオフにする](https://code.claude.com/docs/ja/code-review-setup.md#turn-off-code-review-or-remove-a-repository)
 
-これらの手順を実行しても、`/ship` コマンドと `/steward` コマンドはオンのままです。[これらをオフにする方法](https://code.claude.com/docs/ja/ship-command.md#turn-off-%2Fship-and-%2Fsteward-for-your-organization)を参照してください。
+エージェントをオフにした後も、`/ship` コマンドと `/steward` コマンドはオンのままです。[これらをオフにする方法](https://code.claude.com/docs/ja/ship-command.md#turn-off-%2Fship-and-%2Fsteward-for-your-organization)を参照してください。
 
 ## 関連リソース
 

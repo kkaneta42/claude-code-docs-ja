@@ -12,7 +12,7 @@
 
 fast mode はサポートされているモデル向けの高速な設定で、モデルを最大 2.5 倍高速化しますが、トークンあたりのコストは高くなります。迅速な反復やライブデバッグなどのインタラクティブな作業で速度が必要な場合は `/fast` でオンにし、コストがレイテンシーより重要な場合はオフにします。
 
-fast mode は同じモデルを、コスト効率よりも速度を優先する異なる API 設定で使用するため、品質と機能は変わりません。Anthropic API では、fast mode は Fable 5.2、Opus 5.5、および Opus 5 でサポートされています。Sonnet、Haiku、または他のモデルでは利用できません。Google Cloud の Agent Platform 上のモデルについては、[Agent Platform で fast mode を使用する](#use-fast-mode-on-agent-platform)を参照してください。
+fast mode は同じモデルを、コスト効率よりも速度を優先する異なる API 設定で使用するため、品質と機能は変わりません。Anthropic API では、fast mode は Fable 5.2、Opus 5.5、および Opus 5 でサポートされています。Google Cloud の Agent Platform 上のモデルについては、[Agent Platform で fast mode を使用する](#use-fast-mode-on-agent-platform)を参照してください。
 
 > [!WARNING]
 >
@@ -67,7 +67,7 @@ fast mode はモデルの切り替えに追従します：
 
 * **切り替える**：Opus 4.7 など、Opus 4.8 以外のサポートされていないモデルに切り替えると、Claude Code は fast mode をオフにします。v2.1.221 より前では、fast mode は Opus 4.7 への切り替え後もオンのままで、API がリクエストを拒否していました。
 * **戻す**：保存された設定がオンの場合、サポートされている Opus モデルに戻すと fast mode が再度オンになります。[セッションごとのオプトイン](#require-per-session-opt-in)を使用している場合は、代わりに `/fast` を実行してください。
-* **Opus 4.8 に切り替える**：Anthropic API では、fast mode はサポートされている Opus モデルの場合と同様にオンのまま、または再度オンになりますが、API は fast mode のリクエストを拒否します。Opus 4.8 を標準速度で使用するには、`/fast off` を実行してください。
+* **Anthropic API で Opus 4.8 に切り替える**：fast mode がオンの間はリクエストが失敗します。fast mode は切り替え後もオンのままになるか、保存された設定がオンで[セッションごとのオプトイン](#require-per-session-opt-in)が設定されていない場合は再度オンになります。Opus 4.8 を標準速度で使用するには、`/fast off` を実行してください。
 * **Fable 5.2 に切り替える**：Fable 5.2 の使用中にオンにした場合を除き、fast mode はオフになります。オンにするには、Fable 5.2 で `/fast` を実行します。[セッションごとのオプトイン](#require-per-session-opt-in)を設定していない限り、オフにするか別のモデルでオンにするまで、その状態は Anthropic API 上でセッションをまたいで保持されます。
 
 モデル切り替えが高速モードをオンまたはオフにするたびに、Claude Code は `Fast mode ON` または `Fast mode OFF` の確認を表示し、高速モードがオンの間は `↯` アイコンが表示されます。これは `/model` で切り替える場合、[`/config model=<model>`](https://code.claude.com/docs/ja/settings)で切り替える場合、または [Remote Control](https://code.claude.com/docs/ja/remote-control.md)を通じて接続されたデバイスから切り替える場合に当てはまります。

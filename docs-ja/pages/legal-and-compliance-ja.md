@@ -72,4 +72,4 @@ Anthropic は HackerOne を通じてセキュリティプログラムを管理�
 
 ***
 
-© Anthropic PBC. All rights reserved. Use is subject to applicable Anthropic Terms of Service.
+© Anthropic PBC. All rights reserved. ご利用には、該当する Anthropic 利用規約が適用されます。

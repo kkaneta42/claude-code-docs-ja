@@ -47,7 +47,7 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | `PushNotification` | ローカルセッションからデスクトップ通知を送信し、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) の使用時または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では電話へのプッシュ通知を送信します。プッシュ配信は Anthropic ホスト型インフラストラクチャを通じて実行されます。これは Amazon Bedrock、AWS 上の Claude Platform、Google Cloud の Agent Platform、または Microsoft Foundry からはアクセスできません | いいえ |
 | `Read` | ファイルの内容を読み取ります。[Read ツールの動作](#read-tool-behavior)を参照してください | いいえ |
 | `ReadMcpResourceTool` | URI で特定の MCP リソースを読み取ります | いいえ |
-| `RemoteTrigger` | claude.ai で[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)（旧ルーティン）を作成、更新、実行、リストします。`/schedule` コマンドをサポートします。[`RemoteTrigger` 入力リファレンス](https://code.claude.com/docs/ja/agent-sdk/typescript#remotetrigger)は、すべてのアクションと、ツールを削除する組織ポリシーを文書化しています。クラウドスケジュールタスクは claude.ai に存在し、Pro、Max、Ultra、Team、または Enterprise プランが必要です。そのため、このツールは Amazon Bedrock、AWS 上の Claude Platform、Google Cloud の Agent Platform、または Microsoft Foundry からはアクセスできません | いいえ |
+| `RemoteTrigger` | claude.ai で[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)（旧ルーティン）を作成、更新、実行、リストします。`/schedule` コマンドをサポートします。タスクの作成、変更、実行には、Claude Code v2.1.317 以降では権限が必要です。[`RemoteTrigger` 入力リファレンス](https://code.claude.com/docs/ja/agent-sdk/typescript#remotetrigger)は、そのアクションと、ツールを削除する組織ポリシーを文書化しています。Pro、Max、Ultra、Team、または Enterprise プランが必要です。Amazon Bedrock、AWS 上の Claude Platform、Google Cloud の Agent Platform、または Microsoft Foundry では利用できません | 一部のアクション |
 | `REPL` | [Code Mode](https://code.claude.com/docs/ja/code-mode.md) で Claude が書いた JavaScript を実行します。Code Mode がオンの場合にのみ利用できます。そのコード内のツール呼び出しを Claude Code がどのようにチェックするかについては、[権限チェック](https://code.claude.com/docs/ja/code-mode.md#permission-checks)を参照してください | いいえ |
 | `ReportFindings` | コードレビューの検出結果を構造化リストとしてレポートします。検出結果ごとにファイル、概要、失敗シナリオがあり、Claude Code はテキストとして出力する代わりにレンダリングできます。Claude はアクティブなコードレビュー指示がこれを呼び出すように指示する場合に呼び出します。検出結果には、`correctness` や `test-coverage` などのオプションの `category` スラッグを含めることもでき、レンダリングされたリストのファイルの場所の横に表示されます | いいえ |
 | `ScheduleWakeup` | [自分のペースで進む `/loop`](https://code.claude.com/docs/ja/scheduled-tasks#let-claude-choose-the-interval) の次の反復をスケジュールし直します。Claude は各反復の終了時にこれを呼び出して、次の反復をいつ実行するかを 1 分後から 1 時間後の間で選択します。ユーザーが直接呼び出すことはありません。代わりにループを終了するには、Claude はこれを `stop: true` で呼び出します。これは保留中のウェイクアップをキャンセルします。保留中のウェイクアップは[Stop フックの入力](https://code.claude.com/docs/ja/hooks.md#stop-input)の `session_crons` に表示されます | いいえ |
@@ -178,7 +178,7 @@ Claude Code はコマンドの出力をコマンド実行中に作業ファイ�
 
 | 結果 | Claude が取得するもの |
 | :- | :- |
-| 有効 | デフォルトでは約 30,000 文字までインライン。それ以上の場合、セッションディレクトリに保存され 64 MiB を超える部分が切り詰められたファイルのパスと、先頭の最大 2,000 文字のプレビュー。残りが必要なときは、Claude がファイルを読み取るか検索します。 |
+| 有効 | デフォルトでは約 30,000 文字までインライン。それ以上の場合、セッションディレクトリに保存され 64 MiB を超える部分が切り詰められたファイルのパスと、最大 2,000 文字のプレビュー。プレビューには出力の先頭が表示されます。一部の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では先頭と末尾が表示されます。残りが必要なときは、Claude がファイルを読み取るか検索します。 |
 | 失敗 | 約 10,000 文字までインライン。それ以上の場合、読み戻しウィンドウから切り出された同じサイズの先頭と末尾の抜粋。ファイルパスはありません。 |
 
 終了コード 1 で終了するコマンドは、Claude Code がそのコマンドに対して終了コード 1 を良好な結果として認識する場合にのみ、Bash ツールの有効な結果としてカウントされます。`grep`、`rg`、`egrep`、`fgrep`、`find`、`diff`、`test`、`[`、および `git diff` と `git grep` です。終了コード 1 で終了する他のすべてのコマンドは失敗としてカウントされます。終了コード 1 が良好な情報結果である場合でも同様です。`pgrep` と `jq -e` の一致なし、`cmp` の異なるファイルなど。
@@ -278,11 +278,9 @@ Edit、Write、NotebookEdit が Perforce ワークスペース内の読み取り
 
 ### UTF-8 以外のファイル
 
-Claude は、有効な UTF-8 ではないファイルに対して [NotebookEdit](#notebookedit-tool-behavior) を使用できません。Edit も同様ですが、ファイルがリトルエンディアンの UTF-16 バイトオーダーマークで始まる場合は例外です。Claude が変更を試みると、ツールは変更を拒否し、ファイルには手を加えません。拒否されるファイルには、Windows-1252 や Shift-JIS などのレガシーエンコーディングで保存された非 ASCII テキスト、バイナリファイル、無効なバイトシーケンスを含む UTF-8 ファイルが含まれます。
+Edit、Write、[NotebookEdit](#notebookedit-tool-behavior) ツールは、有効な UTF-8 ではなく、かつリトルエンディアンの UTF-16 バイトオーダーマークもないファイルの変更を拒否します。拒否されるファイルには、Windows-1252 や Shift-JIS などのレガシーエンコーディングで保存された非 ASCII テキスト、バイナリファイル、無効なバイトシーケンスを含む UTF-8 ファイルが含まれます。
 
-これらのツールが拒否するのは、ファイル全体を UTF-8 として保存し直すため、デコードできないすべてのバイトが置換文字 `U+FFFD` に置き換わってしまうからです。代わりに、[Claude が受け取るエラー](https://code.claude.com/docs/ja/errors.md#file-is-not-valid-utf-8)は、ファイルのエンコーディングを維持するシェルコマンドを使って変更を行うか、先に UTF-8 への変換についてユーザーに確認するよう Claude に指示します。
-
-新しい内容に `U+FFFD`（Read がデコードできないバイトの代わりに Claude に表示する文字）が含まれている場合を除き、Claude は引き続き Write でそのようなファイルを置き換えることができます。このガードにより、Claude が読み取った文字化けしたテキストを書き戻すことが防止されます。Write がファイルを置き換える場合、新しい内容は UTF-8 として保存されるため、ファイルの元のエンコーディングは失われます。
+[エラーメッセージ](https://code.claude.com/docs/ja/errors.md#file-is-not-valid-utf-8)は、ファイルのエンコーディングを維持するシェルコマンドを使って変更を行うか、先に UTF-8 への変換についてユーザーに確認するよう Claude に指示します。Claude は、拒否されたファイルを削除して Write で作成し直すことで、引き続きそのファイルを置き換えることができます。新しいファイルは UTF-8 になるため、元のエンコーディングは失われます。
 
 ## EndConversation ツールの動作
 
@@ -456,7 +454,7 @@ NotebookEdit は、Jupyter ノートブックを 1 回に 1 セル、`cell_id` �
 * `insert`：ターゲットの後に新しいセルを追加します。`cell_id` がない場合、新しいセルはノートブックの開始に移動します。`cell_type` を `code` または `markdown` に設定する必要があります。
 * `delete`：ターゲット セルを削除します。
 
-NotebookEdit は、[Edit と同じルール](#non-utf-8-files)に従い、UTF-8 としてデコードできないノートブック ファイルを拒否し、何も書き込みません。
+NotebookEdit は、Windows-1252 のノートブックなど、一部の [UTF-8 以外のファイル](#non-utf-8-files)の変更を拒否します。
 
 権限ルールは `Edit(...)` パス形式を使用します。`Edit(notebooks/**)` のようなルールは、そのディレクトリ内のファイルに対する NotebookEdit 呼び出しをカバーします。
 
@@ -826,7 +824,7 @@ WebSearch 権限ルールは指定子を取りません。`allow` または `den
 
 ## Write ツールの動作
 
-Write ツールは新しいファイルを作成するか、既存のファイルを提供された完全なコンテンツで上書きします。追記やマージは行いません。また、[非 UTF-8 ファイル](#non-utf-8-files)で説明されているように、Write はバイトをデコードできない既存ファイルも上書きし、新しいコンテンツを UTF-8 として保存します。
+Write ツールは新しいファイルを作成するか、既存のファイルを提供された完全なコンテンツで上書きします。Write は、Shift-JIS テキストなど、一部の[非 UTF-8 ファイル](#non-utf-8-files)の上書きを拒否します。
 
 Claude が現在の会話で既存ファイルを上書きする前に読む必要があるかどうかは、モデルとファイルによって異なります。
 

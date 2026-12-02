@@ -91,11 +91,11 @@ tmux の外で SSH 経由で Ghostty、Kitty、または iTerm2 のデスクト�
 
 **1. Open iTerm2 notification settings**
 
-Go to Settings → Profiles → Terminal.
+Settings → Profiles → Terminal に移動します。
 
 **2. Enable alerts**
 
-Check "Notification Center Alerts", then click "Filter Alerts" and enable "Send escape sequence-generated alerts".
+「Notification Center Alerts」をチェックし、「Filter Alerts」をクリックして「Send escape sequence-generated alerts」を有効にします。
 
 通知がまだ表示されない場合は、ターミナルアプリケーションが OS 設定で通知権限を持っていることを確認し、tmux 内で実行している場合は[パススルーを有効にしてください](#configure-tmux)。
 
@@ -125,7 +125,7 @@ Check "Notification Center Alerts", then click "Filter Alerts" and enable "Send 
 
 * **Claude Code のバージョン**：ステータスの報告には Claude Code v2.1.295 以降が必要です。シェルで `claude --version` を実行して確認してください。
 * **tmux**：tmux 内では、Claude Code はターミナルではなく tmux に対してサポートの有無を確認します。また、[`allow-passthrough`](#configure-tmux) はこの確認には影響しません。tmux の外でセッションを開始してください。
-* **バックグラウンドセッション**：[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)は、アタッチしている間であっても、ターミナルにステータスを報告しません。代わりにエージェントビューにステータスが表示されます。
+* **バックグラウンドセッション**：ターミナルでステータスを確認するには[セッションにアタッチ](https://code.claude.com/docs/ja/agent-view.md#attach-to-a-session)するか、[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)でそのセッションの行を確認してください。アタッチ中のステータスの報告には Claude Code v2.1.326 以降が必要です。アップデート後もセッションが以前のバージョンで実行されている場合は、シェルで [`claude respawn <id>`](https://code.claude.com/docs/ja/agent-view#manage-sessions-from-the-shell) を実行してセッションを再起動してください。
 * **[`CLAUDE_CODE_DISABLE_TERMINAL_TITLE`](https://code.claude.com/docs/ja/env-vars#variables)**：この変数を `1` に設定している場合、Claude Code はサポートの有無を確認せず、ステータスも報告しません。この変数の設定を解除してください。
 
 プロトコルのサポートを報告するターミナルでは、タブのタイトルの先頭にステータスのグリフは付きません。ターミナル自体がセッションの状態を表示するため、Claude Code は他のターミナルでタイトルの前に付けるグリフを省略します。

@@ -91,7 +91,7 @@ Jamf、Iru、Intune、グループポリシー用のスターターテンプレ�
 * **実行中のセッション**: ほとんどの変更は、[配信メカニズムの表](#choose-a-delivery-mechanism)のスケジュールに従い、再起動なしで実行中のセッションに反映されます。
   * [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/ja/settings-reference#forceremotesettingsrefresh)、[`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion)、および[一部のユーザーが編集可能なキー](https://code.claude.com/docs/ja/settings.md#when-edits-take-effect)への変更は、次回のセッション開始時に有効になります。
   * 新規または変更された [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) エントリは、次回の起動時に有効になります。その起動時にサーバー管理設定がヘルパーを覆い隠している場合、取得によってそれらの設定の削除が報告されるとすぐにヘルパーが実行されます。
-* **承認が必要な変更**: [次回の起動まで待機する更新](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)を除き、フックや `env` 変数など[承認が必要な](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)設定に対するサーバー管理の変更は、対話型セッションでは開発者がダイアログを承認するまで待機し、IDE 拡張機能または Agent SDK がホストするセッションでは現在の実行に適用されます。その他のサーバー管理の変更は、次回のポーリングで適用されます。
+* **承認が必要な変更**: フックや `env` 変数など、[承認が必要な](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)サーバー管理の変更は、Claude Code が承認を求める場合、開発者の承認を待ちます。Claude Code がダイアログをスキップする対話型セッションでは確認なしで適用され、IDE 拡張機能または Agent SDK がホストするセッションでは現在の実行に対して適用されます。いずれの場合も、[一部の更新](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)は次回の起動まで待機します。
 * **長期間のセッション**: 数週間開いたままのセッションは、ロールアウトに遅れることがあります。[`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion) は古いバイナリの起動をブロックしますが、すでに実行中のセッションを終了させることはありません。
 
 ### 各メカニズムがポリシーを保存する場所

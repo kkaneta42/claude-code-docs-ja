@@ -58,10 +58,7 @@ Claude オーナーが [claude.ai/admin-settings/claude-code](https://claude.ai/
 
 GitHub 認証フローを完了し、分析に含める GitHub 組織を選択します。
 
-データは通常、有効化後 24 時間以内に表示され、毎日更新されます。データが表示されない場合は、以下のいずれかのメッセージが表示される可能性があります。
-
-* **「GitHub app required」**：貢献メトリクスを表示するには GitHub アプリをインストールしてください
-* **「Data processing in progress」**：数日後に確認し、データが表示されない場合は GitHub アプリがインストールされていることを確認してください
+データは通常、有効化後 24 時間以内に表示され、毎日更新されます。「Data processing in progress」というメッセージが表示された場合は、数日後にもう一度確認してください。それでもデータが表示されない場合は、Claude GitHub アプリがインストールされていることを確認するよう GitHub 管理者に依頼してください。
 
 貢献メトリクスは github.com でホストされているリポジトリを対象とします。[GitHub Enterprise Server](https://code.claude.com/docs/ja/github-enterprise-server.md) 上のリポジトリについては、分析ダッシュボードは使用メトリクスのみを表示します。
 

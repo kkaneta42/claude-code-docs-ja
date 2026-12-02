@@ -81,7 +81,7 @@ Team または Enterprise の組織で、このページにアクセス権がな
 }
 ```
 
-フックはシェルコマンドを実行するため、対話型セッションのユーザーには、Claude Code がフックを適用する前に[セキュリティ承認ダイアログ](#security-approval-dialogs)が表示されます。
+フックはシェルコマンドを実行するため、Claude Code が[承認を求める](#security-approval-dialogs)ときに、ユーザーはまずフックを承認します。
 
 組織が信頼するリポジトリ、バケット、ドメインを [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)の分類器が把握できるように設定するには、同じ方法で `autoMode` ブロックを配信します。`autoMode` のエントリが分類器のブロック対象にどのように影響するか、および `environment`、`allow`、`soft_deny`、`hard_deny` フィールドに関する重要な警告については、[auto モードを設定する](https://code.claude.com/docs/ja/auto-mode-config.md)を参照してください。
 
@@ -95,7 +95,7 @@ Team または Enterprise の組織で、このページにアクセス権がな
 
 ### 設定の配信を確認する
 
-設定が適用されていることを確認するには、ユーザーに Claude Code を再起動してもらいます。[セキュリティ承認ダイアログ](#security-approval-dialogs)をトリガーする設定が含まれている場合、Claude Code が次に管理設定を取得したとき（次回の起動時、または実行中の対話型セッションでは 1 時間以内）に、ユーザーには管理設定の内容を説明するプロンプトが表示されます。また、ユーザーに `/permissions` を実行してもらい、有効な権限ルールを表示することで、管理された権限ルールが有効になっていることを確認することもできます。
+管理された権限ルールが有効になっていることを確認するには、ユーザーに Claude Code を再起動してもらい、`/permissions` を実行して有効な権限ルールを表示してもらいます。
 
 セッション内で、ユーザーに `/status` を実行してもらいます。サーバー管理設定が適用されている場合、[`Setting sources` 行](https://code.claude.com/docs/ja/managed-settings#read-the-source-in-/status)には、括弧内に `remote` が付いた `Enterprise managed settings` が表示されます。
 
@@ -145,9 +145,9 @@ Enterprise プランでは、組織全体で 1 つの設定を使う代わりに
 
 ページ上部のバナーで **Switch to group-based configurations** をクリックして確定します。[次回の起動時にのみ適用されるキー](#fetch-and-caching-behavior)を除き、メンバーは約 1 時間以内に設定を受け取ります。元に戻すには、同じバナーから組織全体モードに切り替えます。組織全体の設定がある場合はそれが再び適用され、グループ設定は保持されます。
 
-グループのモデル制限は、ローカルの Claude Code セッションで有効です。クラウドセッションには、キャッチオールの [`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection) リストが適用されます。claude.ai は、Anthropic が[これをオフにする](https://code.claude.com/docs/ja/model-config.md#when-the-allowlist-limits-cowork)まで、Cowork と統合された会話にもこのリストを適用します。
+グループのモデル制限は、ローカルの Claude Code セッションで有効です。クラウドセッションには、キャッチオールの [`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection) リストが適用されます。キャッチオールがない場合、グループベースモードに切り替えた後でも、このリストは組織全体の設定から取得されます。キャッチオールで `availableModels` を省略した場合、クラウドセッションでは、メンバーはこのリストによる制限を受けません。
 
-キャッチオールがない場合、グループベースモードに切り替えた後でも、このリストは組織全体の設定から取得されます。キャッチオールで `availableModels` を省略した場合、クラウドセッション、Cowork、統合された会話では、メンバーはこのリストによる制限を受けません。
+Enterprise プランでは、どちらのモードを使用していても、claude.ai は[サーバー管理設定の `availableModels` リストを Cowork に適用しません](https://code.claude.com/docs/ja/model-config#when-the-allowlist-limits-cowork)。
 
 グループの設定を使用して API リクエストの送信先を設定した場合、それは Claude Code にのみ適用され、API を呼び出す他のツールには適用されません。
 
@@ -237,7 +237,7 @@ Claude Code は起動時に Anthropic のサーバーから設定をフェッチ
 
 * 初回実行時や `/logout` の後など、開発者が起動時にサインインする場合、Claude Code はセッションを開く前に最大 5 秒間フェッチを待機します。ポリシーが時間内に届いた場合、Claude Code は最初の画面からそれを適用し、その画面に [`companyAnnouncements`](https://code.claude.com/docs/ja/settings-reference#companyannouncements) を表示します。ペイロードが[セキュリティ承認](#security-approval-dialogs)を必要とする場合、Claude Code は待機を終了し、開発者が承認した時点でペイロードを適用します
 * その他の起動時、およびこの 5 秒間の待機がタイムアウトした場合、Claude Code はフェッチを続行したままセッションを開くため、設定が読み込まれて制限が有効になるまでに短い時間が生じます
-* フェッチが失敗した場合、開始されたセッションはサーバー管理設定なしで実行され、エンドポイント管理設定は引き続き適用されます。Claude Code は対話型セッションと [Claude Desktop の Code タブ](https://code.claude.com/docs/ja/desktop.md)で、リモートポリシーが適用されていないことを警告します。管理ソースが [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup) を設定している場合、Claude Code は終了します
+* フェッチが失敗した場合、開始されたセッションはサーバー管理設定なしで実行され、エンドポイント管理設定は引き続き適用されます。Claude Code は対話型セッションと [Claude Desktop の Code タブ](https://code.claude.com/docs/ja/desktop.md)で、リモートポリシーが適用されていないことを警告します。エンドポイント管理ソースが [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup) を設定している場合、Claude Code は終了します
 
 **キャッシュされた設定がある 2 回目以降の起動時:**
 
@@ -261,9 +261,7 @@ Claude Code は、サーバーがセッションのペイロードを確認す�
 * 設定ディレクトリのセレクターである `CLAUDE_CONFIG_DIR`
 * Claude Code v2.1.223 以降における、認証情報ソースおよび設定ディレクトリのセレクター: `ANTHROPIC_FEDERATION_RULE_ID` や `ANTHROPIC_IDENTITY_TOKEN` などの Workload Identity Federation 変数、プロファイルおよび設定ディレクトリのセレクターである `ANTHROPIC_PROFILE` と `ANTHROPIC_CONFIG_DIR`、オペレーティングシステムのディレクトリ変数である `HOME`、`XDG_CONFIG_HOME`、`APPDATA`、`USERPROFILE`
 
-Claude Code は Workload Identity Federation 変数と `ANTHROPIC_PROFILE` および `ANTHROPIC_CONFIG_DIR` セレクターを起動時にのみ読み取るため、これらに対してサーバーから配信された値は、フェッチが成功した後であってもセッションの認証情報ソースを切り替えません。Claude Code v2.1.223 以降でこれらのセレクターを配信するには、MDM や `managed-settings.json` などの[エンドポイント管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を使用してください。`CLAUDE_CONFIG_DIR` とオペレーティングシステムのディレクトリ変数については、保留そのものが保護となります。キャッシュされた値は、サーバーがペイロードを確認するまで環境に入りません。
-
-キャッシュされた `env` ブロック内のその他のキーはすべて起動時に適用されます。サーバーがペイロードを確認し、ペイロードが[セキュリティ承認](#security-approval-dialogs)を必要とする場合はユーザーが承認すると、保留されていた変数がセッションの残りの期間に適用されます。
+[対応しているセッション](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials)で Anthropic プロファイルまたはフェデレーション認証情報を使用するには、`claude` を起動するシェルまたはサービスで `ANTHROPIC_PROFILE`、`ANTHROPIC_CONFIG_DIR`、またはフェデレーション変数を設定してください。`api.anthropic.com` に直接接続するセッションは、どちらのブロックが適用されるよりも前にこれらの認証情報を使用するかどうかを決定するため、これらの変数はサーバー管理およびエンドポイント管理の `env` ブロックに含めないでください。フェデレーションは[設定フェッチでは使用されない](#platform-availability)ため、フェデレーションを使用する場合は、エンドポイント管理設定を通じてポリシーを配信してください。
 
 フェッチにプロキシが必要な場合は、次のいずれかで `HTTPS_PROXY` を設定します。
 
@@ -319,7 +317,7 @@ Claude Code は、ほとんどの設定の更新を再起動なしで実行中�
 
 サーバーペイロードが届く前の初回起動時にフェイルクローズ動作を強制するために、このキーを[エンドポイント管理](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)の MDM プロファイルやシステムの `managed-settings.json` ファイルで設定することもできます。このフラグは上記の[優先順位のルール](#settings-precedence)の例外です。キャッシュされたサーバー管理ペイロードが存在する場合でも、管理者が制御するいずれかの管理ソースがこれを設定していれば Claude Code はそれを尊重するため、サーバー管理設定が存在するときに MDM から配信された値が無視されることはありません。
 
-2 回目以降の起動では、Claude Code はサーバーから配信された値をキャッシュされた設定から読み取るため、新しいセッションの最初のフェッチより前にこの設定が有効になります。キャッシュされたコピーに頼らずにこの設定を有効な状態に保つには、エンドポイント管理のソースでもこのキーを設定してください。
+Claude Code は、サーバーから配信された値をキャッシュされた設定から読み取ります。キャッシュされたコピーに頼らずにこの設定を有効な状態に保つには、エンドポイント管理のソースでもこのキーを設定してください。
 
 設定フェッチでは `Cache-Control: no-cache` ヘッダーも送信されるため、中間の HTTP プロキシが古いレスポンスを返すことはありません。
 
@@ -329,17 +327,25 @@ Claude Code は、ほとんどの設定の更新を再起動なしで実行中�
 
 ### セキュリティ承認ダイアログ
 
-セキュリティリスクをもたらす可能性のある特定の設定は、Claude Code が対話型セッションでそれらを適用する前に、ユーザーの明示的な承認を必要とします。
+承認ダイアログを表示できる対話型セッションでは、次の両方が当てはまる場合、Claude Code v2.1.315 以降はダイアログをスキップし、確認せずに配信された設定を適用します。
+
+* Claude Code が、`/login` または `claude auth login` で保存された Team または Enterprise の claude.ai ログインを使用して `api.anthropic.com` から設定をフェッチする
+* マシンの [MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#which-managed-source-supplies-login-keys)にある [`forceLoginOrgUUID`](https://code.claude.com/docs/ja/settings-reference#forceloginorguuid) 設定が未設定であるか、ログインの組織を含んでいる
+
+ダイアログを表示できるその他の対話型セッションでは、Claude Code は承認が必要な設定を適用する前にユーザーに確認します。これには、API キー、`CLAUDE_CODE_OAUTH_TOKEN` 変数、または [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)のサインインを使用して設定をフェッチするセッションが含まれます。このドキュメントでダイアログが表示されると記載している箇所は、これらのセッションについて説明しています。
+
+これらのセッションでは、次のような設定にユーザーの承認が必要であり、ユーザーがそれらを拒否した場合、Claude Code は終了します。
 
 * **シェルコマンドの設定**: `apiKeyHelper`、`statusLine`、`otelHeadersHelper` など、シェルコマンドを実行する設定
 * **サンドボックスのバイナリ設定**: `sandbox.bwrapPath`、`sandbox.socatPath`、`sandbox.ripgrep`。これらの各設定は実行ファイルを指しており、Claude Code はその実行ファイルを実行します
 * **サンドボックスのネットワークおよび分離の設定**: サンドボックスのプロキシがトラフィックを読み取る、経路を変更する、または認証することを可能にする、あるいはサンドボックスの分離を弱める[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)設定です: `sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets`、`sandbox.network.allowMachLookup`。`deny` ルールのみを含む `sandbox.credentials` ブロックは、プロキシに認証情報を与えずにサンドボックスを制限するだけなので、承認は不要です。v2.1.251 より前では、Claude Code はこれらの設定を承認なしで適用していました
 * **カスタム環境変数**: プロキシやベース URL の変数など、ユーザーの承認を必要とする配信された `env` 変数。[環境変数と承認ダイアログ](#environment-variables-and-the-approval-dialog)を参照してください
 * **フックの設定**: すべてのフック定義
-
-これらの設定が存在する場合、ユーザーには何が設定されるかを説明するセキュリティダイアログが表示されます。続行するにはユーザーが承認する必要があります。ユーザーが設定を拒否した場合、Claude Code は終了します。
+* **プラグイン**: `prependPlugins` または `appendPlugins` 設定に列挙されたマーケットプレイスのプラグイン
 
 [`claudeMd`](https://code.claude.com/docs/ja/settings-reference#claudemd) キーを通じて配信される管理された CLAUDE.md は、Claude Code が実行するコマンドではなく Claude に対する指示テキストであるため、承認は不要です。Claude がそれらの指示に従う際に使用するツールについては、Claude Code は引き続き[権限](https://code.claude.com/docs/ja/permissions.md)をチェックします。v2.1.260 より前では、`claudeMd` の値も承認が必要でした。
+
+`Your organization may apply global configuration to Claude Code` と表示された場合は、そのまま作業を続けてください。これは Team および Enterprise ユーザー向けの通知です。
 
 #### 承認の記憶
 
@@ -355,10 +361,10 @@ Claude Code は承認を設定ディレクトリに記録します。[`CLAUDE_CO
 
 `sandbox.credentials` または `sandbox.network.tlsTerminate` の承認は、同じ配信された設定内の [`sandbox.network.allowedDomains`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-alloweddomains) エントリも対象とします。どちらの設定もその許可リストに作用するためです。`sandbox.network.allowedDomains` 自体は承認を必要としませんが、管理者がこれらのエントリのいずれかを追加または削除すると、ダイアログが再表示されます。
 
-保存された claude.ai ログインの場合:
+v2.1.315 より前のバージョンなど、Claude Code が承認を求めるセッションで保存された claude.ai ログインを使用している場合:
 
 * サインアウトして再度サインインした場合、または別の組織に切り替えて後で戻った場合、それらの設定が変更されていない間は、Claude Code はダイアログを再表示しません。ただし、その間に同じ設定ディレクトリで別のアカウントがその組織の設定を承認した場合は除きます。
-* 別のアカウントで同じ組織にサインインした場合、設定が変更されていなくても Claude Code はダイアログを再表示します。そのアカウントの承認が以前の承認に置き換わるため、元のアカウントに戻すと、Claude Code はもう一度ダイアログを表示します。
+* 別のアカウントで同じ組織にサインインした場合、設定が変更されていなくても Claude Code はダイアログを再表示します。以前の承認がそのアカウントの承認に置き換わるため、元のアカウントに戻すと、Claude Code はもう一度ダイアログを表示します。
 
 Claude Code は常にダイアログを表示できるとは限りません。以下の各ケースでは、ダイアログを表示できない場合にどの設定が適用されるか、および次にいつダイアログが表示されるかを説明します。
 
@@ -382,7 +388,7 @@ Claude Code は、配信された一部の `env` 変数を、ユーザーに承�
 * ターミナル UI とアクセシビリティのオプション
 * 数値の上限、予算、タイムアウト
 
-その他の配信された変数は、有効になる前にユーザーの承認を必要とする場合があります。たとえば、対話型セッションでは、以下の変数は空でない値であれば常に承認が必要です。
+その他の配信された変数は、有効になる前にユーザーの承認を必要とする場合があります。たとえば、Claude Code が承認を求めるセッションでは、以下の変数は空でない値であれば常に確認の対象になります。
 
 * プロキシまたはベース URL の変数
 * `OTEL_EXPORTER_OTLP_ENDPOINT`
