@@ -93,6 +93,7 @@ Claude は、失敗したコマンドや欠落したステップなど、実行�
 | `managed-agents-onboard <quickstart-name>` | `deep-researcher` など、Console のクイックスタートテンプレートの 1 つを構築する。テンプレート名ではない単語を 1 つ指定した場合、Claude は有効な名前を一覧表示します | v2.1.290 以降 |
 | `managed-agents-secure [<agent-id>]` | 1 つの Managed Agent の設定を読み取り、[Secure your Managed Agents deployment](https://platform.claude.com/docs/en/managed-agents/secure-deployment) ガイドと一致する点と異なる点を報告する。[`ant` CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) が必要です | v2.1.304 以降 |
 | `prompt-audit` | プロンプト、スキル、ツール説明に書かれた古いモデル向けの指示にフラグを立て、差分として修正を提案する | v2.1.221 以降 |
+| `harness-audit` | ループ制限、サブエージェント、コンテキスト管理など、古いモデル向けに書かれたエージェントハーネスのコードを指摘し、差分として修正を提案する | v2.1.335 以降 |
 | `cost-optimize` | プロジェクトの Claude API 支出がどこに行くかをプロファイルし、プロンプトキャッシング、不要な入出力トークンの削減、バッチ処理、努力、モデル選択などのオプションから節約を提案します。一度に 1 つの変更 | v2.1.247 以降 |
 | `latency-optimize` | 既存の Claude API コードのどこで時間がかかっているかを見つけ、待ち時間を短縮する変更を提案する | v2.1.319 以降 |
 | `build-eval` | Claude を搭載したアプリ用の eval セットをビルドする | v2.1.259 以降 |
@@ -184,6 +185,10 @@ Claude Code は、起動したディレクトリと、そこからリポジト�
 
 起動したディレクトリより下にある `.claude/skills/` ディレクトリのスキルは、起動時には読み込まれません。Claude がそのサブディレクトリ内のファイルを初めて読み取りまたは編集した時点で読み込まれ、セッションの残りの間は利用可能なままです。それまでは `/` メニューに表示されず、名前で呼び出すこともできません。より早く読み込むには、サブディレクトリのパスを指定して `/add-dir` を実行します。これには Claude Code v2.1.257 以降が必要です。デスクトップアプリから開始する worktree セッションについては、[worktree がメインチェックアウトと共有するもの](https://code.claude.com/docs/ja/worktrees.md#what-worktrees-share-with-the-main-checkout)を参照してください。
 
+> [!NOTE]
+>
+> [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がオンになっている間、およびオフにした後に再起動するまでの間は、Claude がサブディレクトリ内のファイルを扱っても、そのサブディレクトリのネストされたスキルは読み込まれません。これらを使用するには、そのサブディレクトリで Claude Code を起動するか、そのパスを指定して `/cd` を実行してください。
+
 ネストされたスキルのディレクトリ名が別のスキルの名前と一致する場合、両方とも利用可能なままです。リポジトリルートに `deploy` スキルがあり、`apps/web/.claude/skills/` にももう 1 つある場合は次のようになります。
 
 * `/deploy` はルートのスキルを実行します。Claude Code は、ディレクトリで修飾したバリアントも Claude に対して一覧表示し、作業中のファイルを含むディレクトリのものを呼び出すよう指示するため、`apps/web/` での作業にはネストされたスキルが引き続き適用されます。
@@ -227,7 +232,7 @@ Claude Code は、起動したディレクトリと、そこからリポジト�
 
 [Cowork](https://claude.com/product/cowork) セッションと、[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)を含む[クラウドセッション](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)は、マシン上の `~/.claude/skills/` を読み込みません。対話型とスケジュール型のどちらの Cowork セッションも、セッション開始時に同期された、claude.ai アカウントで有効なスキルを読み込みます。これらのスキルは [claude.ai/customize/skills/yours](https://claude.ai/customize/skills/yours) で管理します。
 
-スキルがマシン上の `~/.claude/skills/` にしか存在しない場合、[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)がそれを呼び出すと、Claude Code はスキルが見つからないと報告します。これは、各実行が新しいクラウドセッションとして開始されるためです。個人のスキルをこれらのセッションで利用できるようにするには、次のようにします。
+スキルがユーザーのマシン上の `~/.claude/skills/` にのみ存在する場合、[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)がそのスキルを呼び出すと、Claude Code はスキルが見つからないと報告します。これは、各実行が新しいクラウドセッションとして開始されるためです。個人用スキルは、claude.ai アカウントまたはリポジトリを通じてこれらのセッションで利用できるようにできます。
 
 * Cowork セッション、クラウドセッション、および[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)内のクラウドスレッドでは、claude.ai アカウントでスキルを有効にします。[セルフホスト環境の一部のセッション](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#how-each-session’s-config-is-assembled)は、アカウントのスキルを読み込みません。
 * クラウドセッションでは、代わりにスキルをリポジトリの `.claude/skills/` にコミットすることもできます。プロジェクトについては、[どのスレッドが読み込むか](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)を確認してください。ユーザー設定でのみ有効にしたプラグインは、[クラウドセッションでは読み込まれません](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)。
@@ -299,7 +304,7 @@ Claude Code は、由来が分かるように同期スキルにラベルを付�
 
 #### 同期スキル用に予約された名前
 
-Claude Code は、`anthropic-skills` という名前と、`anthropic-skills:pdf` のようなその名前空間内のすべての名前を claude.ai から同期されたスキル用に予約しているため、同期スキルの完全な名前が他のものを実行することはありません。この名前は、claude.ai アカウントでサインインしているかどうかにかかわらず、すべてのセッションで予約されています。
+Claude Code は、`anthropic-skills` という名前と、`anthropic-skills:pdf` のようなその名前空間内のすべての名前を、claude.ai から同期されたスキル用に予約しています。この名前はすべてのセッションで予約されています。
 
 * **スキルフォルダ、フロントマターの `name`、`.claude/commands/` 内のファイルやサブフォルダ、または[保存されたワークフロー](https://code.claude.com/docs/ja/workflows.md#save-the-workflow-for-reuse)**：読み込まれません。[起動時の通知](https://code.claude.com/docs/ja/errors.md#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved)で、名前の変更または編集が必要な最初の項目が示されます。
 * **`anthropic-skills` という名前のプラグイン**：読み込まれます。そのスキルの 1 つと同期スキルの両方が `<name>` という名前の場合、`/anthropic-skills:<name>` は同期スキルを実行します。
@@ -309,16 +314,18 @@ Claude Code は、`anthropic-skills` という名前と、`anthropic-skills:pdf`
 
 Claude Code は、同期スキルのフロントマターに 2 つのルールを適用します。
 
-* フロントマターはあらゆる種類のセッションで適用されるため、`allowed-tools` による許可は通常の[権限フロー](https://code.claude.com/docs/ja/permissions.md)を経由します。組織が `allowManagedPermissionRulesOnly` を設定している場合、その許可は[適用されません](#when-only-managed-permission-rules-apply)。
+* スキルの [`allowed-tools` フィールド](#pre-approve-tools-for-a-skill)は、マシン上のターミナル、VS Code、Agent SDK のセッションで適用されます。組織が `allowManagedPermissionRulesOnly` 設定をオンにしている場合、このフィールドは[適用されません](#when-only-managed-permission-rules-apply)。
 * Claude Code は、説明など、スキルが提供する表示テキストをサニタイズします。制御文字を削除し、説明など Claude に届くテキストでは、テキストが Claude Code の内部フォーマットを模倣できないように、山括弧もエスケープします。このサニタイズには Claude Code v2.1.228 以降が必要です。
 
 #### Claude Code が同期スキルの本文を扱う方法
 
 Claude Code が同期スキルの本文をどう扱うかは、セッションの実行場所によって異なります。
 
-* クラウドセッションでは、セッションが隔離されたコンテナで実行されるため、本文はローカルスキルと同じ動作を保ちます。
+* クラウドセッションでは、[`!` コマンド](#inject-dynamic-context)は通常の[権限チェック](#permission-checks-on-injected-commands)のもとで実行される場合があります。
 * デスクトップ上の Cowork セッションでは、本文はローカルスキルと同じ動作を保ちます。ただし、そこで提供するすべてのスキルと同様に、Claude Code はすべての `!` コマンド行を [`disableSkillShellExecution` のプレースホルダー](#inject-dynamic-context)に置き換えます。
-* ターミナルまたは VS Code のセッションでは、Claude Code は [`!` コマンド](#inject-dynamic-context)を実行せず、`@` 参照が指すファイルを添付せず、`${CLAUDE_PROJECT_DIR}` と `${CLAUDE_SESSION_ID}` のプレースホルダーも置換しません。`@` 参照と両方のプレースホルダーはリテラルテキストとして Claude に届きます。`!` コマンド行もリテラルテキストとして、またはその設定がオンの場合は `disableSkillShellExecution` のプレースホルダーとして Claude に届きます。この扱いには Claude Code v2.1.228 以降が必要です。
+* ターミナルまたは VS Code のセッションでは、[`!` コマンド](#inject-dynamic-context)は通常の[権限チェック](#permission-checks-on-injected-commands)のもとで実行される場合があります。これを停止するには、[`disableSkillShellExecution`](https://code.claude.com/docs/ja/settings-reference#disableskillshellexecution) 設定をオンにします。この設定は、ユーザー自身のスキルやプラグイン内の `!` コマンドも停止します。
+
+ターミナルまたは VS Code のセッションでは、同期スキルの `!` 行、`@` ファイル参照、`${CLAUDE_PROJECT_DIR}` と `${CLAUDE_SESSION_ID}` のプレースホルダーが、リテラルテキストとして Claude に届く場合もあります。
 
 ### MCP サーバーからのスキル
 
@@ -432,7 +439,7 @@ Claude Code がフロントマターを読み取るのは、開始の `---` が�
 | `background` | いいえ | `context: fork` の場合にのみ適用されます。`false` に設定すると、[バックグラウンドで実行する](#run-skills-in-a-subagent)代わりに、スキルを呼び出したターンでフォークされたサブエージェントの結果を待ちます。デフォルト：`true`。 |
 | `hooks` | いいえ | `PreToolUse` などのイベント名をキーとする YAML マップとして記述するフック定義。設定形式、`once` オプション、および[スキルフックの制限](https://code.claude.com/docs/ja/hooks.md#limits-on-skill-hooks)については、[スキルとエージェントのフック](https://code.claude.com/docs/ja/hooks.md#hooks-in-skills-and-agents)を参照してください。 |
 | `paths` | いいえ | このスキルをアクティブにするファイルの glob パターン。カンマ区切りの文字列または YAML リストで指定します。[パス固有のルール](https://code.claude.com/docs/ja/memory.md#path-specific-rules)と同じ形式で、[プライマリ作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)からの相対パスとして記述します。[一部のケース](#skill-paths-dont-match)では、代わりに Claude の現在のディレクトリが使用されます。 |
-| `shell` | いいえ | このスキル内の `` !`command` `` および ` ```! ` ブロックに使用するシェル。`bash`（デフォルト）または `powershell` を受け付けます。`powershell` を設定すると、[PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)が有効な場合にインラインのシェルコマンドが PowerShell 経由で実行されます。このツールは、Git Bash のない Windows ではデフォルトでオン、Git Bash のある環境では claude.ai および Console アカウントでデフォルトでオンであり、Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry のセッション、および macOS、Linux、WSL では `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` が必要です。ツールをオフにするには `0` に設定します。 |
+| `shell` | いいえ | このスキル内の `` !`command` `` および ` ```! ` ブロックに使用するシェル。`bash` または `powershell` を受け付けます。デフォルトは `bash` で、Git Bash のない Windows では `powershell` です。`powershell` を設定すると、[PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)が有効な場合にこれらのコマンドが PowerShell 経由で実行されます。[挿入されたコマンドの実行方法](#how-injected-commands-run)を参照してください。 |
 | `metadata` | いいえ | エンタイトルメントやカタログのフィールドなど、独自のツールが `SKILL.md` から読み取る独自のキーと値のデータのための自由形式の YAML マップ。Claude Code はその内容に基づいて動作せず、マップではない値は破棄します。`paths` などのフロントマターのフィールド名をキーとして再利用しないでください。 |
 | `license` | いいえ | スキルに適用されるライセンス。[Agent Skills](https://agentskills.io) 仕様の一部です。[Claude Code 以外でスキルのフロントマターを使用する](#using-skill-frontmatter-outside-claude-code)を参照してください。Claude Code はこのフィールドを受け付けますが、それに基づいて動作はしません。 |
 | `compatibility` | いいえ | [Agent Skills](https://agentskills.io) 仕様で定義されている、想定される製品やシステムの前提条件などのスキルの環境要件。[Claude Code 以外でスキルのフロントマターを使用する](#using-skill-frontmatter-outside-claude-code)を参照してください。最大 500 文字の文字列を受け付けます。Claude Code はこのフィールドを受け付けますが、それに基づいて動作はしません。 |
@@ -599,7 +606,7 @@ Deploy $ARGUMENTS to production:
 4. Verify the deployment succeeded
 ```
 
-メッセージに `/deploy` が[句読点が付かない独立した単語](#where-you-write-the-skills-name)として含まれていないときに Claude が実行しようとすると、Claude Code はその呼び出しをブロックします。その場合、Claude はユーザー自身で `/deploy` を実行するよう提案するはずです。
+メッセージに `/deploy` が[句読点が付かない独立した単語](#where-you-write-the-skills-name)として含まれていないときに Claude が実行しようとすると、Claude Code はその呼び出しをブロックします。デプロイするには、ユーザー自身で `/deploy` を実行してください。
 
 2 つのフィールドが呼び出しとコンテキストの読み込みに与える影響は次のとおりです。
 
@@ -662,7 +669,7 @@ allowed-tools: Bash(git add *) Bash(git commit *) Bash(git status *)
 
 #### 管理された権限ルールのみが適用される場合
 
-組織が管理設定で `allowManagedPermissionRulesOnly` を設定している場合、Claude Code はプロジェクトおよび個人のスキル、ならびに[この設定の項目に記載されているその他のソース](https://code.claude.com/docs/ja/settings-reference.md#allowmanagedpermissionrulesonly)にある `allowed-tools` を無視します。これには Claude Code v2.1.282 以降が必要です。
+組織が管理設定で `allowManagedPermissionRulesOnly` を設定している場合、Claude Code はプロジェクトおよび個人のスキル、ならびに[この設定の項目に記載されているその他のソース](https://code.claude.com/docs/ja/settings-reference.md#allowmanagedpermissionrulesonly)にある `allowed-tools` を無視します。プロジェクトおよび個人のスキルについては、これには Claude Code v2.1.282 以降が必要です。
 
 影響を受けるスキルがリストしているツールは、代わりに組織の管理ルールと通常の権限プロンプトを経由します。`/status` を実行すると、セッション内でこれまでに Claude Code が `allowed-tools` を無視した各スキルが一覧表示されます。スキル内の挿入されたコマンドのうち、どの管理ルールでも許可されていないものは、[挿入されたコマンドの権限チェック](#permission-checks-on-injected-commands)に従います。
 
@@ -767,9 +774,7 @@ git status --short
 ```
 ````
 
-ユーザー、プロジェクト、プラグイン、または[追加ディレクトリ](#skills-from-additional-directories)をソースとするスキルとカスタムコマンドでこの動作を無効にするには、[設定](https://code.claude.com/docs/ja/settings.md)で `"disableSkillShellExecution": true` を設定します。各コマンドは実行される代わりに `[shell command execution disabled by policy]` に置き換えられます。バンドルスキルと管理スキルは影響を受けません。この設定は、ユーザーが上書きできない[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で使用すると特に効果的です。
-
-ターミナルまたは VS Code のセッションでは、この設定に関係なく、[claude.ai アカウントから同期](#how-synced-skills-behave)されたスキル内のこれらのコマンドを Claude Code は実行しません。この制限には Claude Code v2.1.228 以降が必要です。
+ユーザー、プロジェクト、プラグイン、同期、または[追加ディレクトリ](#skills-from-additional-directories)をソースとするスキルとカスタムコマンドでこの動作を無効にするには、[設定](https://code.claude.com/docs/ja/settings.md)で `"disableSkillShellExecution": true` を設定します。各コマンドは実行される代わりに `[shell command execution disabled by policy]` に置き換えられます。バンドルスキルと管理スキルは影響を受けません。この設定は、ユーザーが上書きできない[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で使用すると特に効果的です。
 
 > [!TIP]
 >
@@ -932,7 +937,7 @@ v2.1.260 より前は、拒否ルールで修飾されていない名前のみ�
 Claude Code は、`allow` ルールをスキル自身の名前と Claude の呼び出しにおける名前とのみ照合します。[同期されたスキル](#how-synced-skills-behave)をプロンプトなしで承認するには、その[予約済み名前空間](#names-reserved-for-synced-skills)内で名前を指定します。
 
 * `Skill(anthropic-skills:pdf)` は同期された `pdf` スキルを承認します
-* `Skill(anthropic-skills *)` はすべての同期されたスキルを承認します
+* `Skill(anthropic-skills *)` はその名前空間内のすべての同期されたスキルを承認します
 * `Skill(anthropic *)` は `anthropic-skills:pdf` を対象としません。名前空間外のプレフィックスは、その内部の名前に一致しないためです
 
 [MCP サーバーのスキル](#skills-from-mcp-servers)の場合は、代わりに[そのサーバーに対するルールを設定](https://code.claude.com/docs/ja/mcp.md#block-a-servers-skills-or-ask-first)してください。スキルの名前に対する `allow` ルールでそのプロンプトをスキップすることはできません。
@@ -1069,7 +1074,7 @@ Claude がスキルを不要な時に使用する場合：
 
 ### Claude がスキルに従わなくなる
 
-Claude が最初の応答でスキルに従い、その後に従わなくなった場合は、以下のいずれかのケースに該当するもので始めてください：
+Claude が最初の応答でスキルに従い、その後に従わなくなった場合、対処法は Claude が何をスキップしたか、または会話が圧縮されたかどうかによって異なります：
 
 * **Claude が毎回守られるべきルールをスキップした**：ルールを[設定ファイル](https://code.claude.com/docs/ja/hooks.md#hook-locations)またはプラグインの `hooks/hooks.json` 内の[フック](https://code.claude.com/docs/ja/hooks-guide.md)に移動してください。Claude Code は、ファイル編集の前など、そのイベントが発生したときに、Claude がスキルに従っているかどうかに関わらずそのフックを実行します。
 * **Claude が判断を伴って適用すべきガイダンスをスキップした**：ガイダンスが全体的なタスクに適用されるように言い換えてください。例えば「すべての編集後にテストを実行する」ではなく「テストを実行する」ではなく、「すべての編集後にテストを実行する」と言ってください。Claude Code はスキルが呼び出された時点で会話にスキルのコンテンツを追加し、[後の段階ではファイルを再読み込みしません](#skill-content-lifecycle)。

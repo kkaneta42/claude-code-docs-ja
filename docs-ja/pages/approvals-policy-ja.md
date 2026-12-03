@@ -68,7 +68,7 @@ rules:
 
 ルートのポリシーファイルとは別に、あるディレクトリに独自のルールを与えるには、`services/billing/.claude/approvals.yml` のように、そのディレクトリ内に `.claude/approvals.yml` を追加します。
 
-変更された各ファイルについて、Approvals はそのファイルのディレクトリから上へたどります。変更されたファイルをカバーし、かつ `verdict` を持つルールが[適用される](#how-rules-combine-into-one-verdict)、最初の適用モードのポリシーファイルが、そのファイルについて判断します。上位のポリシーファイルにある `nested: inherit` ルールは、判断するポリシーファイルのルールの 1 つとしてカウントされます。
+変更された各ファイルについて、Approvals はそのファイルのディレクトリから上へたどります。変更されたファイルをカバーし、かつ `verdict` キーを持つルールがそのファイルに[適用される](#how-rules-combine-into-one-verdict)、最初の適用モードのポリシーファイルが、そのファイルについて判断します。上位のポリシーファイルにある `nested: inherit` ルールは、判断するポリシーファイルのルールの 1 つとしてカウントされます。
 
 * **最も近いポリシーファイルが判断する**: ルートのポリシーファイルより少ない要件にすることもできます。それより上位では、`nested: inherit` が指定されたルールのみが引き続きカウントされます。
 * **`paths` はそのディレクトリを起点とする**: `services/billing/.claude/approvals.yml` では、`services/billing/api/` 配下のファイルにマッチさせるには `api/**` と記述します
@@ -100,7 +100,7 @@ rules:
 
 ## ルールのキー
 
-各ルールには `purpose`、`paths`、および `verdict`、`advisory`、`findings`、`reuse` のうち少なくとも 1 つを指定します。この 4 つのうちルールが持つのが `reuse` だけの場合、`reuse` の値は `false` にするか、分類器を指定する必要があります。`verdict` のないルールは誰にも承認を求めず、どのファイルも[カバー](#how-rules-combine-into-one-verdict)しません。
+ポリシーファイルにルールを追加するには、ルールに `purpose` キーと `paths` キー、および `verdict`、`advisory`、`findings` キーのうち少なくとも 1 つを指定します。
 
 ルールには次のキーを記述できます。
 
@@ -115,7 +115,7 @@ rules:
 | [`reuse`](#reuse) | 条件またはマップ | 何も保持しない | 差分を変更するプッシュの後も引き続き有効なもの |
 | [`findings`](#findings) | マップ | リストなし | 分類器の指摘をクローズできる人 |
 | [`use`](#locals-and-use) | `"@name"` のリスト | | キーがルールにコピーされるローカル |
-| `mode` | `enforce`、`observe` | ファイルの値 | observe するルールは、ファイルを[適用もカバーも](#how-rules-combine-into-one-verdict)しない |
+| `mode` | `enforce`、`observe` | ファイルの値 | enforce モードのルールだけが、ファイルに[適用されるか、ファイルをカバーする](#how-rules-combine-into-one-verdict) |
 | `nested` | `overwrite`、`inherit` | ファイルの値 | `inherit` は、下位のポリシーファイルのもとでもルールを有効に保つ |
 | `run` | `sequential`、`parallel` | ファイルの値 | ルール自身の分類器を順番に開始するか、同時に開始するか |
 
@@ -160,8 +160,8 @@ rules:
 
 | フィールド | 値 | 説明 |
 | :- | :- | :- |
-| `claude` | `approves`、`comments`、`blocks` | `approves`: [適用されるすべてのルールがそう指定し、変更されたすべてのファイルがカバーされている](#how-rules-combine-into-one-verdict)場合、**Claude Approvals** チェックに合格すると Claude は承認レビューを投稿できます。このフィールドはレビューを開始しないため、ルールが分類器を読み取らない場合、Claude はどのレビューも読んでいない変更を承認できます。`comments`: Claude は承認しません。`blocks`: 誰が承認してもチェックは失敗します |
-| `seats` | `0` から `16`、または最大 8 個のセットのリスト | 承認する必要がある[人](#how-people’s-approvals-are-counted)の数。数値 `N` は `[{ count: N, from: humans }]` の省略形。`blocks` と併用すると拒否される |
+| `claude` | `approves`、`comments`、`blocks` | `approves`: [適用されるすべてのルールがそう指定し、変更されたすべてのファイルがカバーされている](#how-rules-combine-into-one-verdict)場合、**Claude Approvals** チェックに合格すると Claude は承認レビューを投稿できます。`comments`: Claude は承認しません。`blocks`: チェックは失敗します |
+| `seats` | `0` から `16`、または最大 8 個のセットのリスト | ルールが求める[アカウント](#how-people’s-approvals-are-counted)の数。作成者も[その 1 人になれる](#whether-a-pull-request’s-author-counts)。数値 `N` は `[{ count: N, from: humans }]` の省略形。`claude: blocks` と併用すると拒否される |
 | `max_age` | 整数と `s`、`m`、`h`、`d` のいずれか（`1m` から `83d` まで） | 評価結果が有効な期間。それを過ぎると、チェックは **Results are older than the policy allows** というタイトルで失敗する |
 
 `seats` の各セットには、`1` から `16` までの `count` と、[人のリスト](#people-lists)である `from` を指定します。すべてのセットが満たされる必要があり、1 人が複数のセットのシートを満たすこともできます。
@@ -182,7 +182,7 @@ rules:
 | `pr/authors`、`pr/opened_by` | そのファクトが保持するアカウント |
 | `"!pr/authors"` | アカウントを除外する。引用符で囲み（条件内では単一引用符）、`!` のない項目と並べて記述する |
 
-セットの `from` が Claude を含む場合（たとえば `bots`、`everyone`、`bot:claude` を通じて）、かつ適用されるすべてのルールが `approves` を指定している場合、Approvals は Claude が承認する前にそのセットのシートを満たされたものとしてカウントします。その結果、**Claude Approvals** チェックは人の承認なしに合格する可能性があります。
+セットの `from` リストが Claude を含む場合（たとえば `bots`、`everyone`、`bot:claude` を通じて）、かつ適用されるすべての verdict が `approves` を指定している場合、Approvals は Claude をそのセットにカウントできます。その結果、**Claude Approvals** チェックは人によるレビューなしに合格する可能性があります。
 
 ### `override`
 
@@ -234,9 +234,9 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 
 * **ファイルに一致するすべてのルール**: それぞれに `reuse` を記述します
 * **`claude/diff` が回答を返さない場合**: それを読み取る条件は何も保持しません
-* **却下または強制プッシュの後**: この例では、GitHub が却下した承認は保持されず、強制プッシュ前に与えられた承認も通常は保持されません。`reuse` では、`"claude/diff <= same_intent"` のように、`claude/diff` だけを読み取り他の分類器を読み取らない `seats` 条件のもとでそれらを保持できます。
-* **以前の作成者もカウントされる**: `reuse` が `seats` を保持する場合、以前のコミット時点で[作成者のシート](#whether-a-pull-request’s-author-counts)を占めていた人も引き続きカウントされることがあります。そのうち 2 人で、誰も承認しないまま `seats: 2` を満たせてしまいます。これを防ぐには、`"!pr/authors"` でセットから作成者を除外してください。
-* **プッシュで変更されなかったファイル**: `reuse` を記述したポリシーファイルでは、承認は他のファイルのみへのプッシュの後も有効なままになることがあります。それらは、どのルールにもカバーされていないファイル、またはそのルールではその人をカウントできなかったファイルである場合があります。GitHub が却下した承認は、通常は有効なままになりません
+* **却下または強制プッシュの後**: 変更されたファイルのルールがこの例を使用している場合、プッシュ時に GitHub が却下した承認はカウントされなくなります。また、リベース、amend、squash のように、差分を変更して承認済みのコミットを置き換える強制プッシュの後もカウントされなくなります。`"claude/diff <= same_intent"` のように、唯一の分類器が `claude/diff` である `seats` 条件を使えば、それらの承認を保持できます。
+* **以前の作成者もカウントされる**: `reuse` キーが承認を保持する場合、以前のコミット時点で[承認せずにカウントされた](#whether-a-pull-request’s-author-counts)人も引き続きカウントされることがあります。そのような作成者 2 人で、誰も承認しないまま `seats: 2` を満たせてしまいます。これを防ぐには、`seats: [{ count: 2, from: [humans, "!pr/authors"] }]` のように、ルールの verdict と上書きで作成者を除外してください。
+* **他のファイルへのプッシュ**: ポリシーファイルに `reuse` キーがあると、ある人の承認がカウントされ得なかったファイルだけを変更するプッシュの後も、その承認は引き続きカウントされることがあります。どのルールにもカバーされていないファイルはその一例です。
 
 ### `findings`
 
@@ -244,7 +244,7 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 
 ルールの `findings` で指摘をクローズできる人が列挙されるまでは、人による解決だけでは `.severity` は下がりません。分類器が自身の指摘をクローズするのにリストは不要です。たとえば Code Review は、後のレビューで修正済みであることが判明した場合に指摘をクローズできます。
 
-次の例では、`acme/leads` チーム（プルリクエストの作成者を除く）が Code Review の指摘をクローズできるようにします。
+この例では、`acme/leads` チームが Code Review の指摘事項をクローズできるようにし、プルリクエストの作成者は除外します：
 
 ```yaml theme={null}
 # in .claude/approvals.yml, on a rule with no if, beside verdict
@@ -259,8 +259,8 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 | :- | :- |
 | [人のリスト](#people-lists) | すべての分類器の指摘に対する 1 つのリスト。`resolution: humans` にすると、作成者を含め、書き込み権限を持つ人が指摘をクローズできる |
 | 分類器名からリストへのマップ | 分類器ごとのリスト |
-| それぞれ `{ if, from }` であるセットのリスト | 各 `if` は `{ if: "finding/severity >= high", from: acme/leads }` のように `finding/severity` を読み取れる。各 `if` が `finding/severity` だけを読み取る場合、`if` が true となる最初のセットが決定する。最後は `if` のないセットで終える |
-| `nobody` | 人による解決だけでは指摘はクローズされない。分類器は自身の指摘をクローズできる |
+| それぞれ `{ if, from }` であるセットのリスト | 各セットの `if` 条件は `{ if: "finding/severity >= high", from: acme/leads }` のように `finding/severity` を読み取れる。条件が `finding/severity` だけを読み取る場合、条件が true となる最初のセットが決定する。最後は `if` キーを省略したセットで終える |
+| `nobody` | 人による解決だけでは検出結果はオープンのままです。分類器は自身の検出結果をクローズできます |
 
 人が指摘をクローズできるようにするには、`if` がなく、指摘のファイルをカバーするルールにリストを記述します。そのルールは、そのファイルについて[決定を行うポリシーファイル](#policy-files-in-subdirectories)に置いてください。解決だけでカウントされるには、そのファイルに適用されるすべてのリストが、解決する人を含んでいる必要があります。
 
@@ -296,8 +296,8 @@ rules:
 ローカルが保持できるものと、それを使用できる場所を確認してください。
 
 * **ローカルが保持するもの**: テキスト、数値、`true` または `false`、リスト、または 1 つのマップ
-* **`"@name"` を置ける場所**: `paths`、人のリスト、`seats`、`verdict`、`override` の全体、および `paths`、人のリスト、`seats` の 1 つの項目。条件内では、`"pr/files_changed > @many"` のように独自の引用符を付けません。
-* **`use` がコピーするもの**: `verdict`、`override`、`if`、`paths`、`reuse`、`advisory`、`findings`。ルール自身が記述したものが優先されます。`verdict`、`findings`、`reuse` マップの中ではキーごとに、その他のキーでは全体として優先されます。
+* **`"@name"` を置ける場所**: `paths`、人のリスト、`seats`、`verdict`、`override` の全体、および `paths`、人のリスト、`seats` の 1 つの項目。条件内では、`"pr/files_changed > @many"` のように引用符を付けずに記述します。
+* **`use` キーがコピーするもの**: `verdict`、`override`、`if`、`paths`、`reuse`、`advisory`、`findings` キー。ルールに設定した値がコピーされた値を置き換えます。`verdict`、`findings`、`reuse` マップの中ではキーごとに、その他のキーでは全体として置き換えられます。
 
 ## ルールを 1 つの判定に組み合わせる方法
 
@@ -318,7 +318,7 @@ Approvals は、ポリシーファイル、ルール、判定の順に選択し�
 
 | ケース | 結果 |
 | :- | :- |
-| どのルールも変更ファイルをカバーしない | そのファイルのレビューは誰にも求められません。[保護されたファイル](#protected-files)では、それでも人が必要になることがあります。Claude はプルリクエストを承認しません |
+| どのルールも変更ファイルをカバーしない | Approvals はカバーされたファイルに対してのみ要件を設定しますが、[保護されたファイル](#protected-files)については引き続き 1 人を必要とすることがあります |
 | どのルールも、どの変更ファイルもカバーしない | 通常、チェックは表示されません。GitHub がデフォルトブランチでチェックを必須にしている場合、通常は **Nothing ran, not blocking: no file is covered** というタイトルで neutral として終了します。GitHub はこれをパスとしてカウントします |
 | ルールが変更ファイルをカバーしているが、どれも適用されない | チェックは失敗し、タイトルは **No rule applies to** で始まります |
 | ルールがカバーするパスとカバーしないパスの間でファイルが移動する | Claude は Approvals が実行されなかったことをコメントします。GitHub がチェックを必須にしている場合、マージするにはその要件をバイパスする権限が必要です |

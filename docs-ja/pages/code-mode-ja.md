@@ -180,7 +180,7 @@ Code Mode のセッション中のユーザーは、Claude Code を終了また�
 
 #### コードからの呼び出しをトレースする
 
-v2.1.333 以降では、コードを実行した `REPL` 呼び出しの `claude_code.tool.execution` スパンの下で、コードからの呼び出しを探します。Claude が直接行う呼び出しと同じ[スパンタイプ](https://code.claude.com/docs/ja/monitoring-usage.md#span-hierarchy)が得られます。ユーザーが Code Mode をオンにする前に、何をエクスポートし、何を基に監査するかを決めてください。
+v2.1.333 以降では、コードを実行した `REPL` 呼び出しの `claude_code.tool.execution` スパンの下で、コードからの呼び出しを探します。これらの呼び出しには、Claude が直接行う呼び出しと同じ[スパンタイプ](https://code.claude.com/docs/ja/monitoring-usage.md#span-hierarchy)があります。ユーザーが Code Mode をオンにする前に、何をエクスポートし、何を基に監査するかを決めてください。
 
 * **ツールの出力をバックエンドに送らない**: コードは、Claude に示す量よりはるかに多くの内容を読み取ることができます。コードからの呼び出しが返す内容をバックエンドが受信すべきでない場合は、`OTEL_LOG_TOOL_CONTENT` を設定しないでください。その場合は、`OTEL_LOG_TOOL_DETAILS`、`OTEL_LOG_RAW_API_BODIES`、`OTEL_LOG_ASSISTANT_RESPONSES`、`OTEL_LOG_USER_PROMPTS` も設定しないでください。いずれもその出力の一部を送信する可能性があるためです
 * **イベントを基に監査する**: コードが多数の呼び出しを行った後、Claude Code がすぐに終了したり、コレクターの処理が追いつかなかったりすると、スパンが失われることがあります。[イベント](https://code.claude.com/docs/ja/monitoring-usage.md#events)もエクスポートし、それを基に監査してください。イベントも失わないようにするには、すばやく応答し、大きなリクエストを受け付けるコレクターを実行してください
@@ -205,6 +205,14 @@ auto モードと `bypassPermissions` モードでは、コードは権限プロ
 > [!WARNING]
 >
 > Bash ルールはコマンドのテキストにマッチするため、Code Mode の有無にかかわらず、Claude は拒否されたコマンドを[ルールにマッチしない形式で](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)実行できます。コマンドのテキストに依存しない制限については、[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)を参照してください。
+
+#### コードからのファイル検索をチェックする
+
+`Bash` ルールやフックでファイル検索をチェックしている場合は、[`Grep` ツールと `Glob` ツール](https://code.claude.com/docs/ja/tools-reference#glob-tool-behavior)も対象にしてください。デフォルトでは、コードは `Bash` コマンドを実行せずにこれらのツールで検索できるためです。`Bash` に使用しているのと同じ種類のチェックを追加します。
+
+* **フック**: matcher `Grep|Glob` を使用し、`pattern` や省略可能な `path` など、[これらのツールの入力](https://code.claude.com/docs/ja/hooks.md#pretooluse-input)を読み取ります
+* **ツール全体に対するルール**: 承認を必須にするには `Grep` と `Glob` を `ask` ルールに追加し、両方のツールを削除するには `deny` ルールに追加します
+* **パスに対するルール**: [`Grep` または `Glob` のパスルール](https://code.claude.com/docs/ja/permissions#path-rules-that-never-match)の代わりに、`Read(./secrets/**)` のような `Read` 拒否ルールを書き、[`Read` ルールが対象とする範囲](https://code.claude.com/docs/ja/permissions#what-read-and-edit-rules-cover)を確認します
 
 #### コマンドの承認を必須にする
 
@@ -261,7 +269,7 @@ auto モードで承認すると、分類器がブロックしたはずの場合
 * **v2.1.328 より前のバージョンを使用していて、`claude --resume` のリストからセッションを選択した場合**: 終了して [Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)してから、Code Mode をオンにした状態で同じ `claude --resume` コマンドを実行します。現在のバージョンのままにするには、`--resume` を `--continue` に置き換えます。更新後も Claude が待機する場合は、auto モードで新しいセッションを開始します
 * **`--tools` にツール名を渡した場合**: Code Mode をオンにし、そのフラグを付けずに、auto モードで新しいセッションを開始します
 * **セッションを最初に auto モードまたは `bypassPermissions` モードで開始した場合**: そのモードに戻るまで `Shift+Tab` を押します。それで解決しない場合は、終了してから、Code Mode をオンにした状態で `claude --continue --permission-mode auto` を実行します
-* **セッションを最初に別のモードで開始した場合**: [auto モードが利用できる](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)場合は、終了してから、Code Mode をオンにした状態で `claude --permission-mode auto` を実行して新しいセッションを開始します。v2.1.331 以降では、代わりに古いセッションを再開すると、Claude は待機し続けるものと考えてください
+* **セッションを最初に別のモードで開始した場合**: [auto モードが利用できる](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)場合は、終了してから、Code Mode をオンにした状態で `claude --permission-mode auto` を実行して新しいセッションを開始します。v2.1.331 以降では、代わりに古いセッションを再開すると、Claude が待機し続けることがあります
 
 ### 実行中のコードを停止する
 
@@ -292,7 +300,7 @@ Claude が応答中またはコードを待機中にコードを停止するに�
 出力の一部を隠すには、`tool_response` を変更したコピーを [`updatedToolOutput`](https://code.claude.com/docs/ja/hooks#posttooluse-decision-control) として返します。コピーは次のように作成します。
 
 * **テキストを変更する**: `result`、`stdout`、`stderr`、`error` を秘匿化します。`result` が存在しない場合や `null` の場合にも対応し、`error` はコードが失敗した場合または停止された場合にのみ存在すると想定してください
-* **形式を維持する**: `code`、`stdout`、`stderr` は文字列として返し、`error` は文字列として返すか省略します。この形式を崩すと、Claude は元の出力を受け取ります
+* **形式を維持する**: `code`、`stdout`、`stderr` フィールドは文字列として返し、`error` フィールドは文字列として返すか省略します。この形式を崩すと、Claude が秘匿化されていない出力を受け取る可能性があります
 * **画像、PDF、ページエラーを削除する**: `images`、`documents`、または `imagePagesFailed` を隠すには、そのフィールドを `[]` に設定し、フックが実行されるたびにコピーを返します。`imagePagesFailed` フィールドには、表示できなかった PDF ページごとにファイルパスとエラーが記載されます
 * **長い出力へのパスを削除する**: v2.1.331 以降では、コピーから `uncutOutputNote` を省きます。このフィールドは、カットされていないテキストへのパスを Claude に渡します
 
@@ -361,7 +369,7 @@ Code Mode に関する行が何も表示されない場合は、`claude --versio
 
 ### カウントダウン付きの権限プロンプト
 
-auto モードで、[分類器によるブロックが繰り返された](https://code.claude.com/docs/ja/permission-modes.md#when-auto-mode-falls-back)後にユーザー自身がコードを承認すると、そのコード内、およびまだ実行中の以前のコード内のツール呼び出しについて確認を求められることがあります。[`ask` ルール](#approve-each-piece-of-code-first)または `REPL` に対する `PreToolUse` フックによってコードの承認を求められた後も、auto モードでは同様のことが起こります。
+auto モードでは、[分類器による繰り返しのブロック](https://code.claude.com/docs/ja/permission-modes.md#when-auto-mode-falls-back)の後にユーザー自身がコードを承認した場合、そのコード内のツール呼び出しや、まだ実行中の以前のコード内のツール呼び出しについて確認を求められることがあります。また、[`ask` ルール](#approve-each-piece-of-code-first)または `REPL` に対する `PreToolUse` フックによってコードを承認した場合も、auto モードでそれらの呼び出しについて確認を求められることがあります。
 
 IDE が接続されていない場合、プロンプトにカウントダウンが表示されることがあります。
 
@@ -378,13 +386,13 @@ v2.1.327 より前では、Claude が新しいコードを開始した後、分�
 Claude がツール呼び出しの拒否を報告した場合は、エラーテキストを尋ねてください。次のエラーは、[`PreToolUse` フック](https://code.claude.com/docs/ja/hooks#pretooluse)が判定を返さなかったことを意味します。
 
 * **`the hook did not finish`**: フックがタイムアウトしたか、エージェントフックが判定を返さずに終了しました。フックの [`timeout`](https://code.claude.com/docs/ja/hooks#common-fields) を引き上げるか、`command` または `http` フックに [`"onFailure": "continue"`](#tool-call-ran-after-a-hook-failed) を設定してください。それでもエージェントフックでこのエラーが発生する場合は、チェックを `command` フックに移動してください。Claude がコードを実行した後は、コード外の呼び出しでもこのエラーが表示されることがあります
-* **`the hook failed`**: コードからの呼び出しでフックが失敗しました（例: フックが開始できなかった場合）。[デバッグログ](https://code.claude.com/docs/ja/hooks.md#debug-hooks)で失敗を見つけて修正してください。v2.1.329 より前のバージョンでは、このエラーが発生することが想定されます。それ以降のバージョンでは、セッション中に[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)をオフにした後に表示されることがあります
+* **`the hook failed`**: コードからの呼び出しでフックが失敗しました（例: フックが開始できなかった場合）。[デバッグログ](https://code.claude.com/docs/ja/hooks.md#debug-hooks)で失敗を見つけて修正してください。v2.1.329 より前のバージョンでは、このエラーが表示されます。それ以降のバージョンでは、セッション中に[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)をオフにした後に表示されることがあります
 
 ### フックの失敗後にツール呼び出しが実行された
 
 `PreToolUse` フックが失敗したときにコードからの呼び出しを停止するには、`command` または `http` フックを使用し、[`"onFailure": "block"`](https://code.claude.com/docs/ja/hooks#block-the-action-when-a-hook-fails) を設定してください。複数の設定ファイルにそのフックがある場合は、それぞれで同じ `onFailure` 値を指定してください。
 
-v2.1.329 以降では、`command` および `http` フックについて次の結果になります。
+v2.1.329 以降では、`command` フックと `http` フックでこの呼び出しの結果は次のとおりです：
 
 | `onFailure` | フックがタイムアウトした場合 | フックがその他の理由で失敗した場合（スクリプトが見つからないなど） |
 | :- | :- | :- |

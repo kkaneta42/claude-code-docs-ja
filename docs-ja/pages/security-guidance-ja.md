@@ -10,7 +10,7 @@ security guidance プラグインは、Claude が作業中に自身のコード�
 
 インストール後、プラグインは自動的に実行されます。
 
-このプラグインは、プルリクエストで実行される [Code Review](https://code.claude.com/docs/ja/code-review.md) のセッション内コンパニオンです。このプラグインは PR に到達するものを削減します。Code Review はそれをキャッチします。プラグインがオンデマンドレビューと CI スキャンとどのように層状になるかについては、[これが他のセキュリティツールとどのように適合するか](#how-this-fits-with-other-security-tools) を参照してください。
+このプラグインは、プルリクエストで実行される [Code Review](https://code.claude.com/docs/ja/code-review.md) のセッション内コンパニオンです。このプラグインは PR に到達するものを削減します。Code Review は到達したものをキャッチします。プラグインがオンデマンドレビューと CI スキャンとどのように層状になるかについて、または Claude が書いている変更ではなく既存のコードをスキャンする方法については、[これが他のセキュリティツールとどのように適合するか](#how-this-fits-with-other-security-tools) を参照してください。
 
 ## 前提条件
 

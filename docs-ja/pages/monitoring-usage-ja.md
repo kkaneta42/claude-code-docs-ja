@@ -93,7 +93,7 @@ Claude Code は、Bash ツール、フック、MCP サーバー、言語サー�
   * `none`、`console`、または空に設定されたログまたはトレースエクスポーターセレクター。これらの値はシグナルをコレクターから外します
   * `CLAUDE_CODE_ENABLE_TELEMETRY` がオフ
 
-  メトリクスのみのエンドポイントまたは認証情報は削除しません。v2.1.251 より前では、開発者設定の `BETA_TRACING_ENDPOINT` は、管理設定がコレクターをピン留めしている場合でも、詳細ベータ版トレーシングがエクスポートするログとトレースをリダイレクトしていました。
+  メトリクスのみのエンドポイントまたは認証情報を設定しても、この変数は削除されません。v2.1.251 より前では、開発者設定の `BETA_TRACING_ENDPOINT` は、管理設定がコレクターをピン留めしている場合でも、詳細ベータ版トレーシングがエクスポートするログとトレースをリダイレクトしていました。
 
 Claude Code は管理設定自体で設定したシグナル別変数を削除しないため、その変数をそこに設定することで 1 つのシグナルを別のコレクターにルーティングできます。[SIEM の例](#send-events-to-a-siem)がこれを行っています。そこでシグナル別認証情報を設定する場合、Claude Code はそのシグナルの開発者設定エンドポイントを削除します。
 
@@ -101,7 +101,7 @@ Claude Code は管理設定自体で設定したシグナル別変数を削除�
 
 v2.1.217 より前では、すべての変数は独立してキーごとの設定優先順位に従っていたため、ユーザー設定またはシェルで設定されたシグナル固有のエンドポイントがそのシグナルを管理コレクターから離れた場所にリダイレクトしていました。
 
-デスクトップアプリまたは[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)ランナーが Claude Code を起動し、提供する環境で OTLP エンドポイントを指定する場合、Claude Code は同じ方法で宛先をピン留めします。ランナーのテレメトリ変数は、管理設定と同じように開発者設定の変数を削除します。Claude Code はランナー自体が設定した変数を削除しません。Claude Code v2.1.251 以降が必要です。
+デスクトップアプリまたは[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)ランナーが Claude Code を起動し、提供する環境で OTLP エンドポイントを指定する場合、Claude Code は同じ方法で宛先をピン留めします。起動元のテレメトリ変数は、管理設定と同じように開発者設定の変数を削除します。Claude Code は起動元自体が設定した変数を削除しません。Claude Code v2.1.251 以降が必要です。
 
 ## 設定の詳細
 
@@ -429,7 +429,7 @@ Claude Code はツール呼び出しが正常に戻ったときにこのイベ�
 }
 ```
 
-値には、実行可能ファイルへのパス（スペースを含むパスも可）、または引数付きのシェルコマンドラインを指定できます。Windows では値は常にシェルを介して実行されるため、スペースを含むパスは JSON 値内で引用符で囲んでください。
+`otelHeadersHelper` キーには、実行可能ファイルの絶対パス、または引数付きのシェルコマンドラインを設定します。Windows では、スペースを含むパスは JSON 値内で引用符で囲んでください。
 
 #### スクリプトの要件
 
@@ -1311,7 +1311,7 @@ Claude Code が予期しない内部エラーを捕捉したときにログに�
 * `marketplace.name`: 判明している場合、プラグインのインストール元のマーケットプレイス。`plugin.name` と同じ条件で `"third-party"` に秘匿化されます
 * `plugin.version`: プラグインマニフェストのバージョン。名前が秘匿化されておらず、かつマニフェストでバージョンが宣言されている場合にのみ含まれます
 * `plugin.scope`: プラグインの出所カテゴリ: `"official"`、`"community"`、`"org"`、`"user-local"`、または `"default-bundle"`
-* `enabled_via`: プラグインが有効になった経緯: `"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"`、または `"user-install"`。`"admin-install"` の値は、[**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) で、そのプラグインが組織に対して必須または自動インストールに設定されていることを意味します。v2.1.246 より前では、Claude Code はこれらのプラグインを `"user-install"` または `"seed-mount"` として報告していました
+* `enabled_via`: プラグインが有効化された方法: `"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"`、または `"user-install"`。`"admin-install"` の値は、プラグインが [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory)、または新しいレイアウトでは **Plugins** ページか **Marketplaces** ページで、必須または自動インストールに設定されていることを意味します。v2.1.246 より前では、Claude Code はこれらのプラグインを `"user-install"` または `"seed-mount"` として報告していました
 * `plugin_id_hash`: プラグイン名とマーケットプレイスの決定論的ハッシュ。設定したエクスポーターにのみ送信されます。名前を記録せずに、フリート全体で読み込まれた個別のサードパーティプラグインの数を数えることができます。[claude.ai から同期されたプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)の場合、Claude Code はプラグイン名を、claude.ai がそのプラグインについて報告するマーケットプレイス名と組み合わせてハッシュ化します。報告されない場合は `synced` と組み合わせます。v2.1.246 より前では、Claude Code はハッシュに claude.ai が報告するマーケットプレイス名を使用していませんでした
 * `has_hooks`: プラグインが[フック設定](https://code.claude.com/docs/ja/plugins/components.md#hooks)を通じて、または [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md#how-a-mod-works) としてフックを提供するかどうか
 * `has_mcp`: プラグインが MCP サーバーを提供するかどうか
@@ -1737,7 +1737,7 @@ export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_i
 
 `safety_event` の行は、v2.1.307 から v2.1.311 までのバージョンで、[このイベントをまだ送信する](#safety-event) セッションにのみ適用されます。
 
-検出ルールを構築する場合、監視したいシグナルを検索し、対応するイベントと属性についてバックエンドをクエリします：
+検出ルール向けに、次の表にシグナルと、クエリ対象のイベントおよび属性を示します：
 
 | シグナル | イベント | キー属性 |
 | - | - | - |

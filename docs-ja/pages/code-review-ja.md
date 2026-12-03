@@ -65,8 +65,8 @@ Code Review をセットアップする前に、以下の要件を確認して�
 
 各レビューはプルリクエストに以下を残します：
 
-* **結果**：該当する行へのインラインコメントと、レビュー本文の概要
-* **チェック実行**：**Claude Code Review** という名前で、結果はその[詳細](https://code.claude.com/docs/ja/code-review-pull-requests.md#check-run-output)に一覧表示されます。チェック実行が失敗として完了することはありません。
+* **検出結果**: 該当する行へのインラインコメントと、レビュー本文内のサマリー
+* **チェック実行**：**Claude Code Review** という名前で、結果はその[詳細](https://code.claude.com/docs/ja/code-review-pull-requests.md#check-run-output)に一覧表示されます
 * **結果の代わりのメモ**：チェック実行のタイトルが **Code review found no issues** となる場合に投稿されます
 
 Code Review はレビューを実行する Claude モデルを選択し、その管理設定にモデルの選択肢はありません。レビューの徹底度を上げたり下げたりするには、[レビューレベル](#review-levels)を変更します。
@@ -81,7 +81,7 @@ Code Review をオンにした後、Owner は各リポジトリの[レビュー�
 * **Standard**：深さ、速度、コストのバランスが取れています。デフォルトのレベルです。
 * **Deep**：最も徹底したチェックです。最も時間がかかり、コストも最も高くなります。
 
-Owner は[組織に 1 つのレベルを選択](https://code.claude.com/docs/ja/code-review-setup.md#set-the-default-review-level)し、個々のリポジトリに独自のレベルを設定できます。たとえば、日常的なコードベースには Quick、重要なコードベースには Deep を設定します。各レビューのコストに影響するその他の要因については、[Code Review のコストと使用状況](https://code.claude.com/docs/ja/code-review-costs.md)を参照してください。
+Owner は[組織に対して 1 つのレベルを選択](https://code.claude.com/docs/ja/code-review-setup.md#set-the-default-review-level)でき、個々のリポジトリについてはそれを上書きできます。たとえば、日常的なコードベースには Quick、重要なコードベースには Deep を設定できます。各レビューのコストを左右するその他の要因については、[Code Review のコストと使用量](https://code.claude.com/docs/ja/code-review-costs.md)を参照してください。
 
 ### レビューがアクセスできるもの
 
@@ -98,11 +98,11 @@ Owner は[組織に 1 つのレベルを選択](https://code.claude.com/docs/ja/
 
 ## レビューを受ける方法の比較
 
-利用できるオプションを見つけるには、**利用できるユーザー**列をプランとコードホストに照らし合わせて確認してください：
+次の表は、レビューを受ける方法を、レビューを開始するもの、実行場所、利用できるユーザーの観点で比較したものです：
 
 | オプション | レビューを開始するもの | 実行場所 | 利用できるユーザー |
 | :- | :- | :- | :- |
-| [Code Review](#how-reviews-work) | 各リポジトリの設定に応じたプルリクエストのアクティビティ、または `@claude review` コメント | Anthropic インフラストラクチャ | GitHub リポジトリを持つ Team または Enterprise プランの組織（Owner がオンにした後） |
+| [Code Review](#how-reviews-work) | リポジトリの設定に応じたプルリクエストのアクティビティ、または `@claude review` コメント | Anthropic インフラストラクチャ | GitHub リポジトリを持つ Team または Enterprise プランの組織（Owner がオンにした後） |
 | [`/code-review`](https://code.claude.com/docs/ja/code-review-local) | ユーザーがブランチでコマンドを実行 | ユーザーの Claude Code セッション | すべてのプランの誰でも |
 | [Ultrareview](https://code.claude.com/docs/ja/ultrareview.md) | ユーザーが Claude Code から開始 | クラウドサンドボックス | claude.ai アカウントでのサインインが必要です。利用可能な範囲については [Ultrareview](https://code.claude.com/docs/ja/ultrareview.md) を参照してください |
 | [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) または [GitLab CI/CD](https://code.claude.com/docs/ja/gitlab-ci-cd.md) を使用した独自の CI での Claude | すべてのプルリクエストやマージリクエストなど、パイプラインのイベント | 独自の CI ランナー | GitHub または GitLab 上で、Claude API キーまたはクラウドプロバイダーの認証情報を持つ誰でも |

@@ -366,10 +366,12 @@ Amazon Bedrock がセッションのモデルをアカウントで利用でき�
 
 [フォールバックモデルチェーン](https://code.claude.com/docs/ja/model-config.md#fallback-model-chains)を設定している場合、Claude Code は代わりに設定したフォールバックに切り替えます。チェーンがない場合、次のようなケースではリクエストが失敗します。
 
-* セッションが、ピン留めされたモデル、選択した特定のバージョン、または[アプリケーション推論プロファイル ARN](#map-each-model-version-to-an-inference-profile) で実行されている
+* セッションが[ピン留めされたモデル](#4-pin-model-versions)または[アプリケーション推論プロファイル ARN](#map-each-model-version-to-an-inference-profile) で実行されている
+* セッションが、`--model` フラグなどで[開始時に指定した特定の Sonnet または Opus バージョン](#start-a-session-on-a-specific-model)のまま実行されている
+* このセッションで、最後に `/model` を特定の[デフォルト以外の](#4-pin-model-versions) Sonnet または Opus バージョン（Opus 4.8 など）に設定した
 * [Claude Code が試すモデル](#startup-model-checks)がどれも利用できない。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)では、Claude Code は Amazon Bedrock で auto モードがサポートするモデルにのみ切り替えます。
 
-作業を続けるには、セッションで `/model` を実行し、アカウントで使用できるモデル上で `s` を押してください。この操作ではデフォルトは変更されません。`403` は [AWS authentication failed](https://code.claude.com/docs/ja/errors.md#aws-authentication-failed) として表示されます。
+モデルが利用できないためにリクエストが失敗した場合は、[`/model`](https://code.claude.com/docs/ja/model-config#setting-your-model) を実行し、アカウントで使用できるモデルをハイライトして `s` を押すと、このセッションのモデルを切り替えられます。`403` は [AWS authentication failed](https://code.claude.com/docs/ja/errors.md#aws-authentication-failed) として表示されます。
 
 拒否されたリクエストが切り替わるのではなく失敗するようにするには、[`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/ja/env-vars)を設定してください。フォールバックモデルチェーンを設定している場合は、Claude Code が引き続きそのフォールバックに移行するため、チェーンも削除してください。
 
@@ -639,7 +641,7 @@ Mantle エンドポイントからの `403` の意味は、エラーで IAM ア�
 
 モデル ID が示された `400` は、そのモデルが Mantle で提供されていないことを意味します。Mantle には標準の Amazon Bedrock カタログとは別の独自のモデルラインナップがあるため、`us.anthropic.claude-sonnet-4-6` などの推論プロファイル ID は機能しません。
 
-エラーを解消するには:
+解決方法は、ゲートウェイを経由して接続するかどうかによって異なります。
 
 * **ゲートウェイを使用しない場合**: Mantle が提供している [Mantle 形式の ID](#select-a-mantle-model) を使用するか、[Mantle を Invoke API と併用して実行](#run-mantle-alongside-the-invoke-api)し、他の形式の ID をその API に送信します。
 * **ゲートウェイを経由する場合**: 使用するモデル ID をゲートウェイの運用者に確認してください。

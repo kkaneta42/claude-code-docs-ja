@@ -310,7 +310,7 @@ CLI の [`--setting-sources`](https://code.claude.com/docs/ja/cli-reference) や
 }
 ```
 
-同じ設定を `~/.claude/settings.json` に配置した場合、`.` は代わりに `~/.claude` に解決され、プロジェクトファイルは `denyRead` ルールによってブロックされたままになります。
+この設定を `~/.claude/settings.json` に配置した場合、`.` エントリはプロジェクトルートではなく `~/.claude` に解決されます。
 
 作業ディレクトリを読み取り可能に保ちつつ、サンドボックス化されたコマンドによるホームディレクトリやマウントされたボリュームへの読み取りアクセスを拒否するには、パスルールを書く代わりに [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) を設定します。
 
@@ -368,7 +368,7 @@ Claude Code は、Bash と Monitor の各呼び出しに対してエントリを
 }
 ```
 
-サンドボックスには独立した 2 つのレイヤーがあります。[ファイルシステム分離](#filesystem-isolation)はサンドボックス化されたコマンドが読み書きできるパスを制御し、[ネットワーク分離](#network-isolation)はそれらが到達できるドメインを制御します。ファイルシステムレイヤーをオフにすると、サンドボックス化されたコマンドはホストのファイルシステムに対して無制限の読み書きアクセスを得ますが、ネットワークの送信先は許可したドメインに限定されたままです。コマンドが何を書き込むかではなく、どこに接続するかを制御する目的でサンドボックスを使う場合に、このレイヤーをオフにしてください。
+サンドボックスには独立した 2 つのレイヤーがあります。[ファイルシステム分離](#filesystem-isolation)はサンドボックス化されたコマンドが読み書きできるパスを制御し、[ネットワーク分離](#network-isolation)はそれらが到達できるドメインを制御します。ファイルシステムレイヤーをオフにすると、サンドボックス化されたコマンドはホストのファイルシステムに対して無制限の読み書きアクセスを得ます。
 
 `sandbox.filesystem.disabled` のデフォルトは `false` です。
 
@@ -694,7 +694,7 @@ Claude Code はサンドボックスの外、ユーザーのマシン上でサ�
 | `Edit` allow ルール | `sandbox.filesystem.allowWrite` と同じ方法で、特定のパスへの書き込みアクセスを許可します |
 | `Read` および `Edit` deny ルール | 特定のファイルまたはディレクトリへのアクセスをブロックします |
 | `WebFetch(domain:...)` allow および deny ルール | ドメインアクセスを制御します |
-| サンドボックス `allowedDomains` | Bash コマンドが到達できるドメインを制御します |
+| サンドボックス `allowedDomains` | サンドボックス化されたコマンドに対してドメインを事前に許可します |
 | サンドボックス `deniedDomains` | より広い `allowedDomains` ワイルドカードが許可する場合でも、特定のドメインをブロックします |
 
 サンドボックス設定と権限ルールの両方からのパスとドメインは、最終的なサンドボックス構成にマージされます。
@@ -763,7 +763,7 @@ Claude Code はサンドボックスの外、ユーザーのマシン上でサ�
 * [`allowAppleEvents`](https://code.claude.com/docs/ja/settings-reference#sandbox-allowappleevents)（リポジトリではオンにできません）
 * [`allowNestedUserNamespaces`](https://code.claude.com/docs/ja/settings-reference#sandbox-allownestedusernamespaces)（リポジトリではオンにできません）
 
-管理設定で `allowManagedReadPathsOnly` を `true` に設定して、管理設定からの `allowRead` エントリのみが尊重されるようにします。これにより、開発者が組織承認済みのパスを超えて読み取りアクセスを広げるのを防止します。ネットワークドメインを同じ方法で管理値にロックするには、[`allowManagedDomainsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowmanageddomainsonly) を設定します。`allowManagedDomainsOnly` がオンの場合、[プロキシポート](#custom-proxy-configuration)を設定できるのは管理設定のみです。
+管理設定で `allowManagedReadPathsOnly` を `true` に設定して、管理設定からの `allowRead` エントリのみが尊重されるようにします。ネットワークドメインを同じ方法で管理値にロックするには、[`allowManagedDomainsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowmanageddomainsonly) を設定します。`allowManagedDomainsOnly` がオンの場合、[プロキシポート](#custom-proxy-configuration)を設定できるのは管理設定のみです。
 
 管理設定が `sandbox.filesystem` を設定するか、`"mode": "deny"` を含む `sandbox.credentials.files` エントリをリストする場合、管理設定のみが [`filesystem.disabled`](#disable-filesystem-isolation) を設定できるため、開発者はそのキーでファイルシステム分離をオフにすることはできません。[有効な](https://code.claude.com/docs/ja/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` エントリはキーをロックしません。[どの設定がそれを無効にできるか](#which-settings-can-disable-it)を参照してください。
 
@@ -954,18 +954,18 @@ Linux と WSL2 では、このエラーまたは `bwrap: loopback: Failed RTM_NE
 
 v2.1.310 より前では、Claude Code は起動時にこの制限を確認していなかったため、`/sandbox` はこれを報告しませんでした。
 
-### 0 バイトの読み取り専用ファイルが `.claude` 設定パスに表示され、「はい、今後は聞かない」が保存されない
+### 0 バイトの読み取り専用ファイルがプロジェクトに表示される
 
 Linux と WSL2 では、サンドボックスはサンドボックス化されたコマンドが実行されている間に、まだ存在しないファイルに対する書き込み拒否を保持するために、そこに 0 バイトの読み取り専用プレースホルダーを作成します。サンドボックスはその後プレースホルダーを削除します。
 
 次のような場合、プレースホルダーが残ることがあります：
 
 * SIGKILL などによって、そのクリーンアップが実行される前にセッションが強制終了された場合
-* サンドボックス化されたコマンドがまだ実行中の間にセッションが終了した場合
+* サンドボックス化されたバックグラウンドコマンドがまだ実行中の間に、[セッションをバックグラウンドに移動](https://code.claude.com/docs/ja/agent-view.md#send-the-session-to-the-background)した場合
 
-後のセッションは毎回起動時にそれらを読み取り専用で再度バインドするため、プレースホルダーが残っている箇所では、権限の選択を保存するなどの設定書き込みが失敗します。
+残ったプレースホルダーを削除するまでは、同じ名前のファイルやフォルダの作成が、後のセッションであっても失敗することがあります。
 
-ターミナルで `claude doctor` を実行して、残されたプレースホルダーファイルをリストアップしてください。[`Sandbox mask files left behind at write-deny paths`](https://code.claude.com/docs/ja/errors#stale-sandbox-mask-files-left-by-a-killed-session) 警告はその一部の名前を表示し、残りをカウントします。そのプロジェクトで他の Claude Code セッションが実行されていない間に、`rm` で各ファイルを削除してください。v2.1.257 より前では、Claude Code はセッションが強制終了されたときに同じプレースホルダーを残していましたが、警告していませんでした。
+残ったプレースホルダーファイルを確認するには、セッションを開始したフォルダからターミナルで `claude doctor` を実行してください。それらを削除するには、[`Sandbox mask files left behind at write-deny paths`](https://code.claude.com/docs/ja/errors#stale-sandbox-mask-files-left-by-a-killed-session) 警告の手順に従ってください。v2.1.257 より前では、Claude Code はセッションが強制終了されたときに同じプレースホルダーを残していましたが、警告していませんでした。
 
 ### サンドボックスがオンの状態で SSH 経由の `git` が失敗する
 

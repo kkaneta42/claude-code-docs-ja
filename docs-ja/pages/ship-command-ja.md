@@ -103,7 +103,7 @@ Claude と一緒に変更を行った場合は、同じセッションを使用�
 
 レビューを省略してウォッチを開始するには、Claude Code のプロンプトで `/steward` と入力します。自分の開いているプルリクエストに対して使用するか、ウォッチが終了した後に再開するために使用します。ウォッチを放置する前に、[ウォッチがコンピューター上で実行するコード](#code-that-a-watch-runs-on-your-computer)を確認してください。
 
-`/steward` は、組織が設定するエージェントである [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) とは別のものです。PR Steward がすでにプルリクエストの作業をしている場合、ウォッチは開始されません。
+`/steward` は、組織が設定するエージェントである [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) とは別のものです。プルリクエストに PR Steward のラベルが付いている場合は、ウォッチを開始する前に [PR Steward から引き継いでください](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#your-pull-request-or-branch-isn’t-ready-for-a-watch)。
 
 ## ウォッチ中に Claude が行うこと
 

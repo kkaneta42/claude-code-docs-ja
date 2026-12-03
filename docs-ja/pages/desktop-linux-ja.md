@@ -143,7 +143,7 @@ sudo rm /etc/apt/sources.list.d/claude-desktop.list
 
 ### このデバイスではサインインが保存されません
 
-Claude Desktop はサインインをデスクトップのキーリング（GNOME Keyring や KDE Wallet など）に保存します。ロック解除されたキーリングに到達できない場合、サインインは保存されず、アプリを起動するたびに再度サインインします。システムに一致するケースを選択してください。
+Claude Desktop はサインインをデスクトップのキーリング（GNOME Keyring や KDE Wallet など）に保存します。ロック解除されたキーリングに到達できない場合、サインインは保存されず、アプリを起動するたびに再度サインインします。次のキーリングの問題は修正できます。
 
 * **キーリングがインストールされていない（KDE Plasma 以外のデスクトップ）**：`--no-install-recommends` でインストールした場合、または推奨パッケージをスキップする最小イメージの場合、apt はキーリングをインストールしませんでした。`sudo apt install gnome-keyring` で GNOME Keyring をインストールしてください。
 * **KDE Plasma に GNOME Keyring もインストールされている**：KDE Wallet は Plasma デスクトップに付属しています。2 つのキーリングが競合し、Claude Desktop は KDE Wallet が機能していても、このお知らせを表示することがあります。`sudo apt remove gnome-keyring` で余分なものを削除してから、コンピュータを再起動してください。

@@ -51,7 +51,7 @@ Claude 組織の Owner は、claude.ai の [**Organization settings > Claude Shi
 
 **5. Turn on をクリックする**
 
-**Choose what Claude does on these repositories** ダイアログでは、**Code review** を選択したままにします。**Steward** が選択されていて変更できる場合は、これらのリポジトリで [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) も使用したい場合を除き、選択を解除します。その後 **Turn on** をクリックします。このクリックによって Code Review がオンになります。
+**Choose what Claude does on these repositories** ダイアログでは、**Code review** チェックボックスを選択したままにします。**Steward** チェックボックスが選択されていて変更できる場合は、これらのリポジトリで [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) も使用したい場合を除き、選択を解除します。その後 **Turn on** をクリックします。
 
 それ以外の方法でダイアログを閉じた場合、リポジトリは追加されたままになります。その場合に Code Review をオンにするには、もう一度 **Review** の下のスイッチを使用します。
 
@@ -156,7 +156,7 @@ GitHub 組織内のすべてのリポジトリで Code Review をオンにする
 
 ### Code Review をオフにする、またはリポジトリを削除する
 
-[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) で、停止したい対象に応じたコントロールを選択します。
+[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) では、1 つのリポジトリ、GitHub 組織、またはすべてに対して Code Review をオフにしたり、リポジトリを削除したりできます。
 
 * **1 つのリポジトリ（一覧には残す）**：その行の **Edit** をクリックし、**Code review** をオフにします。テーブルではリポジトリが Off と表示されます。
 * **1 つのリポジトリ（削除する）**：その行の **Edit** をクリックし、ダイアログ下部の **Remove repository** をクリックします。その後、別の Claude 組織がそのリポジトリを設定できるようになります。リポジトリの GitHub 組織が組織全体として対象になっている間は削除できないため、代わりに **Code review** スイッチをオフにしてください。

@@ -219,7 +219,7 @@ Claude Code は `~/.claude/themes/` を監視しており、ファイルが追�
 > | `inactive` | ヒント、タイムスタンプ、無効な項目などの補助テキスト |
 > | `subtle` | 薄い枠線、区切り線、記号 |
 > | `suggestion` | オートコンプリートの候補とピッカー内の選択ハイライト |
-> | `permission` | 権限プロンプトやピッカーを含むダイアログの枠線 |
+> | `permission` | 権限プロンプトの枠線 |
 > | `remember` | メモリと `CLAUDE.md` のインジケーター |
 >
 > #### ステータスの色
@@ -240,7 +240,7 @@ Claude Code は `~/.claude/themes/` を監視しており、ファイルが追�
 > | トークン | 制御対象 |
 > | :- | :- |
 > | `promptBorder` | 入力ボックスの枠線 |
-> | `planMode` | plan モードのアクセント、plan メッセージ、plan モードのダイアログ |
+> | `planMode` | plan モードのアクセントと plan メッセージ |
 > | `autoAccept` | accept-edits モードのアクセント |
 > | `bashBorder` | `!` シェルコマンドを入力しているときの入力ボックスの枠線 |
 > | `ide` | IDE 接続インジケーター |

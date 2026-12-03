@@ -95,10 +95,10 @@
 1 つのチームの共有設定は、リポジトリにコミットされるため、それをクローンした全員が同じ権限、hooks、プラグインマーケットプレイスを取得します。リポジトリのトップレベルに `.claude/settings.json` のようなファイルを保存してください。コミットする前に知っておくべきことは以下の通りです。
 
 * **[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)のスレッド外のクラウドセッションもこれを読みます。** 1 つのリポジトリを持つ[クラウドセッション](https://code.claude.com/docs/ja/settings.md#settings-in-cloud-sessions)はクローン内で開始されるため、コミットされたファイルはそこにも適用されます。
-* **テレメトリは管理設定または個人設定に入ります。** Claude Code は、リポジトリの設定ファイルの [OpenTelemetry エクスポーター変数](https://code.claude.com/docs/ja/settings-reference.md#variables-claude-code-ignores-in-env)を無視します。ただし、テレメトリをオフにする値は除きます。組織の[管理設定](https://code.claude.com/docs/ja/monitoring-usage.md#administrator-configuration)、または各ユーザーの `~/.claude/settings.json` で設定してください。
+* **テレメトリは管理設定または個人設定に入ります。** Claude Code は、リポジトリの設定ファイルの [OpenTelemetry エクスポーター変数](https://code.claude.com/docs/ja/settings-reference.md#variables-claude-code-ignores-in-env)を無視します。ただし、テレメトリをオフにする一部の値は除きます。組織の[管理設定](https://code.claude.com/docs/ja/monitoring-usage.md#administrator-configuration)、または各ユーザーの `~/.claude/settings.json` で設定してください。
 * **許可ルールは信頼を待ちます。** 許可ルールと `extraKnownMarketplaces` エントリは、各ユーザーが[このフォルダ自体を信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)した後に有効になります。親フォルダだけではなく、このフォルダ自体を信頼する必要があります。拒否ルールと確認ルールは、信頼されているセッションでもそうでないセッションでも、すべてのセッションで適用されます。
 * **hook はリポジトリ内のスクリプトです。** このファイルの hook は `.claude/hooks/block-rm.sh` を実行します。[hook がどのように解決されるか](https://code.claude.com/docs/ja/hooks.md#how-a-hook-resolves)では、これを書く方法について説明しています。
-* **ルールはコマンドとパスを記述されたとおりにマッチします。** `Bash(git push *)` は [`git -C . push`](https://code.claude.com/docs/ja/permissions#bash-rule-limits) にはマッチしません。`Read(./.env)` 単独では、ファイルツールと `cat .env` のようにファイルを名前で指定するコマンドを停止しますが、[`grep -r` をディレクトリ上で実行](https://code.claude.com/docs/ja/permissions#read-and-edit)することは停止しません。このファイルの `sandbox` ブロックはそのギャップを埋めます。sandbox は[あなたの `Read` 拒否パス](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-denyread)をすべてのサンドボックス化されたコマンドが読み取れないものに追加するためです。
+* **ルールはコマンドとパスを記述されたとおりにマッチします。** `Bash(git push *)` は [`git -C . push`](https://code.claude.com/docs/ja/permissions#bash-rule-limits) にはマッチしません。サンドボックスの外では、一部の Bash コマンドが [`Read` 拒否ルールの対象となるファイルを引き続き読み取れます](https://code.claude.com/docs/ja/permissions#what-read-and-edit-rules-cover)。たとえば、そのファイルを含むディレクトリから実行した `grep -r` などです。
 
 > [tab] コピー可能な設定ファイル
 >
@@ -176,7 +176,7 @@
 >     "ask": [
 >       "Bash(git push *)"
 >     ],
->     // ファイルツールとファイル読み取りコマンドによる env ファイルと secrets フォルダの読み取りを拒否
+>     // ファイルツール、および Claude Code が認識する cat などのファイルコマンドによる env ファイルと secrets フォルダの読み取りを拒否
 >     "deny": [
 >       "Read(./.env)",
 >       "Read(./.env.*)",
@@ -321,7 +321,7 @@
 >   ],
 >   "enforceAvailableModels": true,
 >   "permissions": {
->     // すべてのマシンで、curl コマンドと、プロジェクトの .env ファイルおよび secrets フォルダの読み取りを拒否
+>     // すべてのマシンで、curl コマンドを拒否し、Claude Code が認識するファイルツールおよびファイルコマンドによる、プロジェクトの .env ファイルと secrets フォルダの読み取りを拒否
 >     "deny": [
 >       "Bash(curl *)",
 >       "Read(./.env)",

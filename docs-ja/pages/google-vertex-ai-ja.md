@@ -249,10 +249,12 @@ Agent Platform がセッションのモデルをプロジェクトまたはリ�
 
 [フォールバックモデルチェーン](https://code.claude.com/docs/ja/model-config.md#fallback-model-chains)を設定している場合、Claude Code は代わりに設定したフォールバックに切り替えます。チェーンがない場合、次のようなケースではリクエストが失敗します。
 
-* セッションがピン留めされたモデル、または選択した特定のバージョンを使用している
+* セッションが[ピン留めされたモデル](#5-pin-model-versions)を使用している
+* セッションが、`--model` フラグなどで[開始時に指定した特定の Sonnet または Opus バージョン](#start-a-session-on-a-specific-model)をまだ使用している
+* このセッションで、最後に `/model` を Opus 4.8 などの特定の[デフォルト以外](#5-pin-model-versions)の Sonnet または Opus バージョンに設定した
 * [Claude Code が試すモデル](#startup-model-checks)のいずれも利用できない。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)では、Claude Code は Agent Platform で auto モードがサポートするモデルにのみ切り替えます。
 
-作業を続けるには、セッションで `/model` を実行し、プロジェクトとリージョンで利用可能なモデル上で `s` を押してください。この操作ではデフォルトは変更されません。
+モデルが利用できないためにリクエストが失敗した場合は、[`/model`](https://code.claude.com/docs/ja/model-config#setting-your-model) を実行し、プロジェクトとリージョンで利用可能なモデルをハイライトして `s` を押し、このセッションのモデルを切り替えてください。
 
 拒否されたリクエストが切り替わらずに失敗するようにするには、[`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/ja/env-vars)を設定してください。フォールバックモデルチェーンを設定している場合は、それも削除してください。Claude Code はそのフォールバックには引き続き移行するためです。
 

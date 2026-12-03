@@ -29,7 +29,7 @@ Claude Code の `model` 設定には、次のいずれかを設定できます�
 
 | モデルエイリアス | 動作 |
 | - | - |
-| **`default`** | モデルの上書きをすべてクリアし、[アカウントのランタイムデフォルト](#default-model-setting)に戻す特別な値。それ自体はモデルエイリアスではありません |
+| **`default`** | `--model` フラグまたは `/model` コマンドで使用すると、[アカウントのランタイムデフォルト](#default-model-setting)に戻ります |
 | **`best`** | `opus` と同じモデルを使用します |
 | **`fable`** | 最も難しく長時間実行されるタスク向けに、[プロバイダーの Fable モデル](#fable-alias-resolution)を使用します |
 | **`sonnet`** | 日常的なコーディングタスク向けに最新の Sonnet モデルを使用します |
@@ -165,8 +165,6 @@ v2.1.144 から v2.1.152 では、`/model` は現在のセッションにのみ�
 
 `--model` フラグ、`ANTHROPIC_MODEL` 環境変数、または `model` 設定でモデルを設定した場合、Claude Code は誤入力された値を事前に拒否しません。セッションは開始され、最初のリクエストで [There's an issue with the selected model](https://code.claude.com/docs/ja/errors.md#theres-an-issue-with-the-selected-model) が発生します。Anthropic API では、`claude-` で始まらず、モデル名またはエイリアスに近いつづりの値の場合、[最も近い名前を提案する警告](#fix-a-mistyped-model-name)が表示されることがあります。
 
-要求されたモデルに廃止予定日が設定されている場合、または新しいバージョンに自動的に再マッピングされる場合、Claude Code は要求されたモデル名を示す警告を表示します。対話セッションでは、起動時の通知として表示されます。v2.1.182 以降、デフォルトのテキスト出力形式を使用している場合、[非対話モード](https://code.claude.com/docs/ja/headless.md)でも同じ警告が stderr に書き込まれます。このチェックは、[サブエージェントのフロントマター](https://code.claude.com/docs/ja/sub-agents.md)で設定された `model` も対象とします。`--output-format json` および `stream-json` では stderr への警告は抑制されます。代わりに、[結果メッセージ](https://code.claude.com/docs/ja/headless.md#get-structured-output)の `modelUsage` フィールドから実際のモデルを読み取ってください。
-
 たとえば、Opus でセッションを開始します。
 
 ```bash theme={null}
@@ -197,6 +195,15 @@ claude --model opus
 プロジェクト設定または管理設定で設定されたモデルを上書きするには、`/model` を実行します。プロジェクト設定または管理設定は新しいセッションで再適用されます。
 
 Claude Code を組み込み、[`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/ja/env-vars) を設定しているプラットフォームでは、ホストのモデル設定が管理設定のモデル設定より優先されます。管理設定の `availableModels` 許可リストは、ホストが独自のものを提供しない限り有効なままです。ホストがどのキーと変数を上書きするかについては、[管理設定の優先順位の例外](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)を参照してください。
+
+#### 廃止予定のモデルに関する警告
+
+使用している Claude Code のバージョンに、プロバイダー上の要求されたモデル ID の廃止予定日が記載されている場合、またはそのモデルが新しいモデルに再マッピングされる場合は、警告が表示されます。
+
+* 対話セッションでは、起動時の通知として表示されます。
+* v2.1.182 以降、[非対話モード](https://code.claude.com/docs/ja/headless.md)では、デフォルトのテキスト出力形式の場合に stderr に書き込まれます。`--output-format json` または `stream-json` では、代わりに[結果メッセージ](https://code.claude.com/docs/ja/headless.md#get-structured-output)の `modelUsage` フィールドから実際のモデルを読み取ってください。
+
+現在のスケジュールについては、[廃止予定日](https://platform.claude.com/docs/en/about-claude/model-deprecations)を確認してください。
 
 #### 再開したセッションで使用されるモデル
 
@@ -273,7 +280,7 @@ Claude Code を組み込み、[`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://c
 
 * **メインセッションのモデル**: `/model`、`--model` フラグ、`ANTHROPIC_MODEL` 環境変数、`model` 設定、[`ANTHROPIC_DEFAULT_MODEL`](#set-a-default-model-for-new-sessions)、および[セッションの再開](#setting-your-model)時に復元されるモデル
 * **エイリアスの解決**: `ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL`、`ANTHROPIC_DEFAULT_FABLE_MODEL` 環境変数を使って、許可されたエイリアスをリスト外のモデルにリダイレクトすることはできません
-* **fast mode**: リスト外の Opus モデルに暗黙的に切り替わる場合、`/fast` は "is not in your organization's allowed models" というメッセージを表示して切り替えを拒否します
+* **fast mode**: リスト外のモデルに切り替わることになる場合、`/fast` は "is not in your organization's allowed models" というメッセージを表示して fast mode をオンにすることを拒否します
 * **サブエージェントとチームメイトのモデル**: [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)のフロントマターの `model` フィールド、Agent ツールの `model` パラメータ、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md#specify-teammates-and-models)のチームメイトのモデル、`CLAUDE_CODE_SUBAGENT_MODEL`、および v2.1.197 以前では `/agents` ウィザードのモデルピッカー&#x20;
 * **スキルとコマンドのモデル**: [スキルとコマンド](https://code.claude.com/docs/ja/skills.md)の `model` フロントマター
 * **アドバイザーモデル**: 設定された [`advisorModel`](https://code.claude.com/docs/ja/advisor) 設定と `--advisor` フラグ
@@ -310,7 +317,9 @@ Claude Code がユーザーに代わってモデルを変更する場合、次�
 * **[自動モデルフォールバック](#automatic-model-fallback)**: フォールバック先が除外されている場合、フォールバックは実行されないため、警告されたリクエストは代わりに拒否で終了します
 * **[auto モードの分類器](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)**: 許可リストが[デフォルトの分類器モデル](https://code.claude.com/docs/ja/permission-modes.md#default-classifier-model)を除外している場合、そのモデルを使用するはずだった分類器リクエストは、セッションのモデルで実行されるか、[Fable](#work-with-fable) セッションでは Opus モデルで実行されます。Anthropic API 以外のプロバイダーでは、その Opus フォールバックは許可リストを参照せずに、`ANTHROPIC_DEFAULT_OPUS_MODEL` で設定したモデル、または設定していない場合は Opus 5 で実行されます。Claude Code v2.1.210 以降が必要です
 * **[fast mode](https://code.claude.com/docs/ja/fast-mode.md)**: 有効化後にセッションが実行されるモデルが許可リスト外である場合、fast mode の有効化は拒否されます
-* **Amazon Bedrock と Google Cloud の Agent Platform での可用性フォールバック**: セッションの途中でアカウントがモデルへのアクセスを失った場合、別のモデルへの切り替えでは除外されたモデルがスキップされます。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#when-your-organization-enforces-a-model-allowlist) および [Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#when-your-organization-enforces-a-model-allowlist) での起動時のモデルチェックが除外されたモデルをスキップするのは、管理設定で [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model) も設定されている場合のみです
+* **[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#when-your-organization-enforces-a-model-allowlist)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#when-your-organization-enforces-a-model-allowlist)、Microsoft Foundry での可用性フォールバック**: Claude Code は、[プレフィックス一致](https://code.claude.com/docs/ja/settings-reference.md#availablemodelsmatch)の許可リスト外にある代替モデルを選択することがあります。代替モデルを許可リスト内に保つには、管理設定で [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model) も設定してください。
+
+この例では、Sonnet と Haiku のファミリーを許可リストに追加します。
 
 ```json theme={null}
 {
@@ -379,7 +388,7 @@ Team プランでは、メンバーは Cowork のピッカーとリモートで�
 モデルの動作を完全に制御するには、次の設定を組み合わせます。
 
 * **`availableModels`**: ユーザーが切り替えられる名前付きモデルを制限します
-* **`enforceAvailableModels`**: `availableModels` 許可リストを Default オプションに拡張し、Default がリスト外のモデルに解決されないようにします
+* **`enforceAvailableModels`**: `availableModels` 許可リストを Default オプションに拡張します
 * **`deniedModels`** と **`availableModelsMatch`**: `availableModels` エントリがなければ許可されてしまう[特定のバージョンをブロック](#block-specific-models-or-versions)します
 * **`model`**: セッション開始時の初期モデル選択を設定します
 * **`ANTHROPIC_DEFAULT_SONNET_MODEL`** / **`ANTHROPIC_DEFAULT_OPUS_MODEL`** / **`ANTHROPIC_DEFAULT_HAIKU_MODEL`** / **`ANTHROPIC_DEFAULT_FABLE_MODEL`**: `sonnet`、`opus`、`haiku`、`fable` エイリアスが何に解決されるか、および[アカウントタイプのデフォルト](#default-model-setting)がどのバージョンを使用するかを制御します
@@ -397,7 +406,7 @@ Team プランでは、メンバーは Cowork のピッカーとリモートで�
 }
 ```
 
-`enforceAvailableModels` や `env` ブロックがない場合、ピッカーで Default を選択したユーザーには、`model` で固定されたバージョンではなく[ランタイムデフォルト](#default-model-setting)が適用されます。この 2 つの設定は異なる範囲をカバーします。`enforceAvailableModels` は Default を許可リストに従わせ、`env` ブロックは `sonnet` などの許可されたエイリアスがどのバージョンに解決されるかを固定します。モデルファミリーを制限するだけで十分な場合は `enforceAvailableModels` のみを使用し、特定のバージョンも固定する必要がある場合は `env` ブロックを追加してください。
+`enforceAvailableModels` や `env` ブロックがない場合、ピッカーで Default を選択したユーザーには、`model` で固定されたバージョンではなく[ランタイムデフォルト](#default-model-setting)が適用されます。モデルファミリーを制限するだけで十分な場合は `enforceAvailableModels` のみを使用し、`sonnet` などの許可されたエイリアスがどのバージョンに解決されるかも固定する必要がある場合は `env` ブロックを追加してください。
 
 ### マージの動作
 
@@ -685,7 +694,7 @@ Claude Code は、次の順序でセッションの effort レベルを解決し
 
 自動モデルフォールバックの後に適用されるレベルについては、[フォールバック後の effort レベル](#effort-level-after-a-fallback)を参照してください。サブエージェントとチームメイトについては、[サブエージェントとチームメイトの effort レベル](#effort-level-of-subagents-and-teammates)を参照してください。
 
-Opus 5.5 は、上記のいずれかのソースでレベルが設定されていない限り `medium` で開始され、ユーザー設定ファイルのトップレベルの `effortLevel` は Opus 5.5 には適用されません。このキーは、Claude Code がモデルごとにレベルを保存するようになる前に `/effort` が書き込んでいた古い形式です。Opus 5、Fable 5.1、およびそれ以前のモデルでは以前と同様に適用され続けますが、Opus 5.5 とそれ以降にリリースされたモデルは、`/effort` または `/model` ピッカーでレベルを選ぶまで、それぞれのデフォルトで開始されます。プロジェクト設定、ローカル設定、管理設定のトップレベルの `effortLevel`、または `--settings` で渡されたものは、すべてのモデルに適用されます。
+すべてのモデルにデフォルトの effort レベルを設定するには、プロジェクト設定、ローカル設定、管理設定、または `--settings` フラグで渡す設定に、トップレベルの `effortLevel` キーを追加します。ユーザー設定ファイルでは、Claude Code は Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2、およびそれ以降のモデルに対してトップレベルの `effortLevel` キーを無視します。
 
 自分のマシン上の対話セッションで `low`、`medium`、`high`、`xhigh` を設定する場合、確定の方法によって有効期間を選べます。
 
@@ -906,7 +915,7 @@ Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超え�
 * **現在のモデルについて、現在のセッションとそれ以降のセッション**：`/autocompact 500k` のように、値を指定して `/autocompact` を実行します。Claude Code はこの値をユーザー設定の [`modelSettings`](https://code.claude.com/docs/ja/settings-reference#modelsettings) に現在のモデル用として保存し、現在のセッションに適用します。管理設定など、より優先順位の高い[設定スコープ](https://code.claude.com/docs/ja/settings.md#settings-precedence)がそのモデルまたはすべてのモデルに対して独自のウィンドウを設定している場合、コマンドは値を保存しますが、セッションではそのスコープのウィンドウが維持され、コマンドはその旨を表示します。使用中のモデル向けに調整されたウィンドウに戻すには、`/autocompact auto` を実行します。v2.1.288 より前は、このコマンドはすべてのモデルに共通の 1 つのウィンドウを、トップレベルの `autoCompactWindow` として保存していました。
 * **すべてのモデル**：設定ファイルで [`autoCompactWindow`](https://code.claude.com/docs/ja/settings-reference#autocompactwindow) を設定します（例：`~/.claude/settings.json` に `"autoCompactWindow": 200000` を記述）。`/autocompact` でモデルごとに保存したウィンドウは、そのモデルについては同じファイル内のこのキーよりも優先されます。
 * **1 回の起動のみ**：[`--autocompact`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグを付けて Claude Code を起動します（例：`claude --autocompact 500k`）。このフラグは、保存済みの設定を変更することなく、管理設定を含むあらゆる設定スコープで設定されたウィンドウを上書きします。
-* **スクリプトおよびクラウド環境**：[`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/ja/env-vars) に `200000` などのトークン数を設定します。Claude Code が[値を無視する](#claude_code_auto_compact_window-values)場合を除き、この変数はコマンド、フラグ、`autoCompactWindow` 設定よりも優先されます。その場合、`/autocompact` は値を保存せずに上書きされていることを報告します。ステータスラインの `used_percentage` はモデルのコンテキストウィンドウ全体を基準に計測されるため、この変数が設定されている間は、その割合はコンテキスト圧縮が実行されるタイミングを示しません。
+* **スクリプトおよびクラウド環境**：[`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/ja/env-vars) に `200000` などのトークン数を設定します。Claude Code が[値を無視する](#claude_code_auto_compact_window-values)場合を除き、この変数はコマンド、フラグ、`autoCompactWindow` 設定よりも優先されます。その場合、`/autocompact` は値を保存せずに上書きされていることを報告します。
 * **1 つのサブエージェントのみ**：[1 つのサブエージェントの自動圧縮ウィンドウを設定する](https://code.claude.com/docs/ja/sub-agents.md#subagent-auto-compact-window)を参照してください。
 
 コマンドとフラグには、100K トークン以上のウィンドウサイズを次のいずれかの形式で指定できます。
@@ -926,7 +935,6 @@ Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超え�
 | 警告に含まれる文言 | セッションが使用するウィンドウ | 変更する内容 |
 | :- | :- | :- |
 | `reads as <N> tokens, so Claude Code treats it as the 100k minimum` | 100,000 トークンとモデルのコンテキストウィンドウのうち小さい方 | `200000` など `100000` 以上の値を設定します。`200` を千単位のつもりで指定した場合は `200k` を設定します |
-| `is too large, so Claude Code treats it as the 1M maximum` | 1,000,000 トークンとモデルのコンテキストウィンドウのうち小さい方 | すでに最大のウィンドウになっています。警告を止めるには、`1M` または `1000000` を設定します |
 | `isn't a usable size, so Claude Code ignores it` | `--autocompact`、`/autocompact`、`autoCompactWindow` で指定したウィンドウ。いずれも設定されていない場合は[デフォルト](#default-auto-compact-thresholds) | `200000` などの数値を設定するか、変数の設定を解除します |
 
 接尾辞のない数値はそのままのトークン数として読み取られるため、`/autocompact 200` は 200,000 を意味するのに対し、`CLAUDE_CODE_AUTO_COMPACT_WINDOW=200` は 200 トークンを意味します。
@@ -953,7 +961,7 @@ Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超え�
 This session is on auto, which now autocompacts near 400k tokens instead of 1m to lower the cost of long sessions. To opt out, run /autocompact 1m.
 ```
 
-400K の `auto` では、コンテキスト圧縮は約 367K トークンで実行されます。このとき [ステータスライン](https://code.claude.com/docs/ja/statusline.md#context-window-fields)の `used_percentage` は約 37% を示します。これは 1M 全体を基準に計算されるためです。
+400K の `auto` では、コンテキスト圧縮は約 367K トークンで実行されます。
 
 `auto` は推奨設定であるため、そのまま作業を続けることができます。1M 全体を使用するには、ウィンドウを自分で設定してください。
 

@@ -585,7 +585,7 @@ CLAUDE.md と自動メモリに関する最も一般的な問題と、それら�
 
 CLAUDE.md のコンテンツは、システムプロンプト自体の一部ではなく、システムプロンプトの後のユーザーメッセージとして配信されます。Claude はそれを読んで従おうとしますが、特に曖昧または矛盾した指示の場合、厳密な準拠を保証することはできません。
 
-デバッグするには：
+Claude が指示に従わない場合は、以下の手順が役立ちます：
 
 * `/context all` を実行し、**Memory files** の下のリストを確認して、起動時に読み込まれるはずの CLAUDE.md と CLAUDE.local.md ファイルを確認します。そこにないファイルがある場合、Claude はそれを見ることができません。`/memory` を使用してファイルを開いて編集します。
 * `Instruction file not loaded` という通知が表示された場合は、[その意味と対処方法](https://code.claude.com/docs/ja/errors.md#instruction-file-not-loaded) を参照してください。

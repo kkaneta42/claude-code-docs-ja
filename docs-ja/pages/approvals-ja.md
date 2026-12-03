@@ -16,7 +16,7 @@ Claude Approvals は、GitHub のプルリクエストに対するチェック�
 
 ![Claude Approvals がプルリクエストを評価する仕組みの図。Approvals はデフォルトブランチ上のポリシーを読み取り、適用されるルールを見つけて最も厳しいものを採用し、承認の数を数えます。プルリクエストにチェックとコメントが表示されます。ポリシーが許可する場合は、承認レビューも表示されます。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/approvals-flow.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=29bc7cd0a0a49c1986cab5afdf57ca3b)
 
-Approvals を使うと、変更を承認する必要がある人数を設定できます。リスクの高い変更にはより多くの人数を、日常的な変更にはより少ない人数を求めることができます。たとえば、請求関連のコードには 2 人を必要とし、テストフィクスチャには [Code Review](https://code.claude.com/docs/ja/code-review.md) をパスした後に 1 人を必要とする、といった設定ができます。
+Approvals を使用すると、変更の承認に必要な人数を設定できます。リスクの高い変更では人数を増やし、日常的な変更では減らせます。たとえば、請求関連のコードには 2 人の承認を必須にし、テストフィクスチャには [Code Review](https://code.claude.com/docs/ja/code-review.md) を通過した後に 1 人の承認を必須にできます。
 
 > [!NOTE]
 >
@@ -83,18 +83,18 @@ Approvals は、[Team および Enterprise](https://code.claude.com/docs/ja/feat
 
 ### 人によるレビューなしのマージ
 
-プルリクエストは、作成者以外の誰も確認していない状態でマージされることがあります。次のようなケースについて、ポリシーと GitHub のルールを確認してください。
+ポリシーまたは GitHub のルールで許可されている場合、プルリクエストは人によるレビューなしでマージできます。例：
 
-* **チェックが必須になっていない**：**Claude Approvals** チェックがマージをブロックするのは、GitHub でそれを必須チェックにしている場合のみです。また、observe モードでは通常ブロックしません
-* **ポリシーが他の人を求めていない**：作成者も 1 席を埋められるため、`seats: 1` では他の誰も確認する必要がありません。`seats: 0` では、ボットが作成したプルリクエストは、誰も確認していなくてもマージできます
-* **GitHub が Claude の承認をカウントする**：GitHub のブランチルールで 1 件の承認が必須とされている場合、Claude の承認レビューがその承認になり得ます
-* **Claude がレビューなしで承認する**：`claude: approves` を指定したルールはそれ自体では Code Review を開始しないため、Claude は何もレビューしていない変更を承認できます。先にレビューを行うには、[Code Review がパスした場合にのみ Claude に承認させます](https://code.claude.com/docs/ja/approvals-setup.md#let-claude-approve-when-code-review-passes)
+* **チェックを任意のままにしている**：**Claude Approvals** チェックでマージをブロックするには、GitHub でそれを必須チェックにし、ポリシーを enforce モードにします
+* **[`seats`](https://code.claude.com/docs/ja/approvals-policy#verdict) フィールドを `1` または `0` に設定している**：`seats: 1` では、作成者が 1 人で条件を満たせます。`seats: 0` では、人とボットのどちらが作成したかにかかわらず、プルリクエストは人によるレビューなしでマージできます。作成者以外の人による承認を必須にするには、[作成者を除外するポリシールールを追加します](https://code.claude.com/docs/ja/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)
+* **GitHub が Claude の承認をカウントする**：GitHub のブランチルールで 1 件の承認を必須にしている場合、Claude の承認レビューがその承認になり得ます。これを防ぐには、enforce モードのルートポリシーファイルに無条件の `claude: comments` ルールを追加します。[作成者を除外するルール](https://code.claude.com/docs/ja/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)と同様に、すべてのパスを対象として記述し、`nested: inherit` を設定します
+* **ルールに `claude: approves` を設定している**：Claude はレビューされていない変更を承認できます。先にレビューを行うには、[Code Review がパスした場合にのみ Claude に承認させます](https://code.claude.com/docs/ja/approvals-setup.md#let-claude-approve-when-code-review-passes)
 
-その他のケースや、作成者ではない人を求めるルールについては、[人によるレビューなしのマージ](https://code.claude.com/docs/ja/approvals-github-rules.md#merges-without-human-review)を参照してください。
+その他のケースについては、[人によるレビューなしのマージ](https://code.claude.com/docs/ja/approvals-github-rules.md#merges-without-human-review)を参照してください。
 
 ### 自動の Code Review を維持する
 
-Claude Ship のもう 1 つのエージェントである [Code Review](https://code.claude.com/docs/ja/code-review.md) は、各プルリクエストを自動的にレビューできます。ポリシーファイルを追加すると、これらのレビューが停止することがあります。プルリクエストが変更するすべてのファイルがポリシーファイルの対象範囲にある場合、それらのファイルに対するルールが `claude/code_review` を指定している場合を除き、自動レビューは通常停止します。これは [observe モード](#set-up-claude-approvals)でも、ポリシーが適用されている場合でも同じです。
+Claude Ship のもう 1 つのエージェントである [Code Review](https://code.claude.com/docs/ja/code-review.md) は、各プルリクエストを自動的にレビューできます。変更されたファイルがいずれもポリシーファイルのあるディレクトリの配下にあるプルリクエストでは、それらのファイルに対するルールが `claude/code_review` 分類器を指定している場合を除き、自動レビューは通常停止します。これは enforce モードのポリシーにも [observe モード](#set-up-claude-approvals)にも当てはまります。
 
 自動レビューを維持するには、[ポリシーの例](#example-policy)が `advisory` の下で行っているように、[ルールに `claude/code_review` を記載します](https://code.claude.com/docs/ja/approvals-policy#advisory)。
 

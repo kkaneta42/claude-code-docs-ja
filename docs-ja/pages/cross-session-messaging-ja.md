@@ -280,7 +280,7 @@ Claude Code はソケットに到着するメッセージを、1 つの例外と
 }
 ```
 
-これが設定されている場合、Claude Code は、`bypassPermissions` モード（通常の権限プロンプトをスキップする）でも、Claude のメッセージがこのマシンを超えたセッションに出発する前に承認を求めます。任意の設定スコープからの `true` が適用されるため、チェックインされたプロジェクトファイルは要件をオンにできますが、オフにはできません。Claude Code は同じマシン上のセッション間のメッセージをプロンプトしません。
+これが設定されている場合、Claude Code は、`bypassPermissions` モード（通常の権限プロンプトをスキップする）でも、Claude のメッセージがこのマシンを超えたセッションに出発する前に承認を求めます。任意の設定スコープからの `true` が適用されるため、チェックインされたプロジェクトファイルは要件をオンにできますが、オフにはできません。
 
 ### クロスセッションメッセージングをオフにする
 
@@ -312,7 +312,7 @@ Claude Code はソケットに到着するメッセージを、1 つの例外と
 
   セッションがメッセージを受け取らないようにするには、[`crossSessionInbound`](#turn-off-cross-session-messaging)を`refuse`に設定してください。
 
-* **このマシンを超えたセッション**: Claude は [ウェブ上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md)セッションと、Remote Control に接続されているセッションから他のマシン上のセッションを検出します。このセッションのアクティブな認証として claude.ai サインインが必要であり、他の [Remote Control 要件](https://code.claude.com/docs/ja/remote-control.md#requirements)も必要です。Claude は API キーまたは Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry ではこれらのセッションを検出できません。
+* **このマシンを超えたセッション**: Claude は、Remote Control に接続されているセッションから、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)と他のマシン上のセッションを検出します。このセッションのアクティブな認証として claude.ai サインインが必要であり、他の [Remote Control 要件](https://code.claude.com/docs/ja/remote-control.md#requirements)も必要です。Claude は API キーまたは Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry ではこれらのセッションを検出できません。
 
 セッションを確認するには、`/list-agents`を入力してください。`/peers`としても利用可能です。結果は、フィーチャーを持たないセッションと、`SendMessage`ツールの欠落や送信の拒否など、より狭い範囲でメッセージをブロックしたセッションを区別します。
 
@@ -345,7 +345,7 @@ Claude Code はソケットに到着するメッセージを、1 つの例外と
 
 * [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#resume-subagents)と[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md#messages-between-agents): 単一のセッションまたはチーム内のメッセージング
 * [バックグラウンドエージェント](https://code.claude.com/docs/ja/agent-view.md): メッセージを送信する可能性のある並列セッションをディスパッチおよび監視します
-* [リモートコントロール](https://code.claude.com/docs/ja/remote-control.md): このセッションを接続して、他のマシン上のセッションに到達します
+* [Remote Control](https://code.claude.com/docs/ja/remote-control.md): このセッションを接続して、他のマシン上のセッションに到達します
 * [チャネル](https://code.claude.com/docs/ja/channels.md): CI 結果やチャットメッセージなどの外部イベントをセッションにプッシュします
 * [設定](https://code.claude.com/docs/ja/settings-reference.md#all-settings): `crossSessionInbound`、`isolatePeerMachines`、`dialogExpiry`
 * [権限モード](https://code.claude.com/docs/ja/permission-modes.md): インバウンドデフォルトの 2 つのクラスの背後にあるモード

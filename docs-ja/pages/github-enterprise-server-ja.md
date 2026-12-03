@@ -67,7 +67,7 @@ GHES インスタンスの GitHub App ページから、Claude がアクセス�
 | Checks | 読み取りと書き込み | コードレビューチェック実行の投稿 |
 | Actions | 読み取り | 自動修正の CI ステータスの読み取り |
 | Commit statuses | 読み取り | チェック実行の代わりにコミットステータスを報告するプロバイダーから CI ステータスを読み取る |
-| Repository hooks | 読み取りと書き込み | [**組織設定 > プラグイン & スキル**](https://claude.ai/admin-settings/skills?tab=marketplaces) でマーケットプレイスの **自動同期** がオンになっている場合、プラグインマーケットプレイスリポジトリに webhook を作成する |
+| Repository hooks | 読み取りと書き込み | [**組織設定 > プラグイン & スキル**](https://claude.ai/admin-settings/skills?tab=marketplaces)（新しいレイアウトでは **マーケットプレイス** ページ）でマーケットプレイスの **自動同期** がオンになっている場合、プラグインマーケットプレイスリポジトリに webhook を作成する |
 | Metadata | 読み取り | すべてのアプリに GitHub が必須 |
 | Organization members | 読み取り | github.com の Claude GitHub App と一致させるため。インストールをリンクするときに接続ユーザーの組織ロールを確認するために使用します |
 
@@ -223,7 +223,7 @@ claude.ai の他のサーフェスで、GHES マーケットプレイスに対�
 
 ### 接続テストは成功するが 2 回目のテストが失敗する
 
-2 回目のテストは、Anthropic がホストするクラウドセッションと同じ方法で GHES インスタンスに接続します。表示されたメッセージを探し、ファイアウォールを確認すべきか再試行すべきかを確認してください。
+2 回目のテストは、Anthropic がホストするクラウドセッションと同じ方法で GHES インスタンスに接続します。ファイアウォールを確認すべきか再試行すべきかは、メッセージによって異なります。
 
 * **`Connection test passed, but a second test failed.`**：インスタンスがファイアウォールの内側にある場合は、Anthropic のすべての[送信元 IP アドレス](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)を許可してください。ファイアウォールがその一部をブロックしていても、接続テストが成功することがあるためです。数分後に再試行することもできます。
 * **`Connection test passed, but a second test could not run.`**：数分後に再試行してください。

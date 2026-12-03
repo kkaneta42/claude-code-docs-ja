@@ -34,7 +34,7 @@ Claude Code は成功時にコード 0 で終了し、実行が失敗した場�
 
 ### bare モードで高速に開始する
 
-`--bare` を追加すると、フック、スキル、カスタムコマンド、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、インストール済みのプラグイン、MCP サーバー、自動メモリ、CLAUDE.md の自動検出がスキップされ、起動時間を短縮できます。これを指定しない場合、`claude -p` はインタラクティブセッションと同様にこれらを検出して読み込みます。これには作業ディレクトリまたは `~/.claude` で設定されたものもすべて含まれます。
+`--bare` を追加すると、フック、スキル、カスタムコマンド、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、MCP サーバー、自動メモリ、CLAUDE.md の自動検出がスキップされ、起動時間を短縮できます。これを指定しない場合、`claude -p` はインタラクティブセッションと同様にこれらを検出して読み込みます。これには作業ディレクトリまたは `~/.claude` で設定されたものもすべて含まれます。
 
 bare モードでも、Claude Code は設定ファイルとその [権限ルール](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder) を読み込みますが、`~/.claude/settings.json` のフックやプロジェクトの `.mcp.json` の MCP サーバーは実行されません。`--add-dir` で指定するディレクトリは特殊なケースです。bare モードはその `.claude/skills/` フォルダからスキルを読み込みますが、その `.claude/commands/` と `.claude/agents/` フォルダは引き続きスキップします。[追加ディレクトリからのスキル](https://code.claude.com/docs/ja/skills.md#skills-from-additional-directories) は、何が読み込まれ、何が読み込まれないかについて説明しています。
 
@@ -121,7 +121,7 @@ SIGTERM では、Claude Code はまだ実行中の Bash コマンドのプロセ
 
 ## 例
 
-これらの例は、一般的な CLI パターンを紹介しています。`auth.py` や `build-error.txt` などのファイルを指定するコマンドの場合は、自分のプロジェクトのファイルに置き換えてください。CI やその他のスクリプト環境では、[`--bare`](#start-faster-with-bare-mode) を追加して、Claude Code がホストのフック、プラグイン、自動メモリ、または `CLAUDE.md` を読み込まずに起動するようにしてください。
+これらの例は、一般的な CLI パターンを紹介しています。`auth.py` や `build-error.txt` などのファイルを指定するコマンドの場合は、自分のプロジェクトのファイルに置き換えてください。CI やその他のスクリプト環境では、[`--bare`](#start-faster-with-bare-mode) を追加して、Claude Code がフック、自動メモリ、または `CLAUDE.md` を読み込まずに起動するようにしてください。
 
 ### Claude にデータをパイプする
 
@@ -232,7 +232,9 @@ claude -p "Write a poem" --output-format stream-json --verbose --include-partial
 
 いずれかのオプションを有効にすると、Claude Code は[あらゆるネストの深さのサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#let-subagents-spawn-their-own-subagents)からのメッセージを、Agent ツールで生成されたものかフォークされたスキルとして開始されたものかに関わらず転送します。`parent_tool_use_id` では、ネストされたサブエージェントのメッセージはそれを開始した Agent または Skill ツール呼び出しの ID を持つため、これらの ID をたどることで完全なネストツリーを再構築できます。
 
-Claude がツール呼び出しで開始した実行は、そのツール呼び出しの ID を持ちます。`/<skill-name>` をプロンプトとして渡して開始したフォークされたスキルにはツール呼び出しがないため、そのメッセージは代わりに `forked-command-` で始まる値を持ち、スキルの完了後に届きます。実行の開始方法は最初の列で確認してください。
+Claude がツール呼び出しで開始した実行は、そのツール呼び出しの ID を持ちます。`/<skill-name>` をプロンプトとして渡して開始したフォークされたスキルにはツール呼び出しがないため、そのメッセージは代わりに `forked-command-` で始まる値を持ち、スキルの完了後に届きます。
+
+次の表は、実行の開始方法ごとに、`parent_tool_use_id` の値とメッセージが届くタイミングを示します。
 
 | 実行の開始方法 | `parent_tool_use_id` | メッセージが届くタイミング |
 | :- | :- | :- |
@@ -420,6 +422,10 @@ claude -p "Continue that review" --resume "$session_id"
 2 つのコマンドは異なるディレクトリから実行できます。Claude Code はこのマシン上の任意のプロジェクトから[ID でセッションを検索します](https://code.claude.com/docs/ja/sessions.md#where-the-session-picker-looks)。
 
 セッション ID の代わりに、`--resume` にセッションの `.jsonl` [トランスクリプトファイル](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)への絶対パスを渡すこともでき、Claude Code はそのファイルに保存されている会話を続けます。
+
+### セッションがコンテキスト圧縮されるタイミングを変更する
+
+自動圧縮ウィンドウを設定していない場合、`claude -p` と Agent SDK のセッションは `auto` を使用します。これは Anthropic がモデルごとに調整するサイズです。現在のモデルでのサイズについては、[1M モデルにおける 400K 付近でのコンテキスト圧縮](https://code.claude.com/docs/ja/model-config.md#compaction-near-400k-on-a-1m-model)を参照してください。`auto` を使用しないようにするには、設定で[自動圧縮ウィンドウを設定](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window)してください。
 
 ## 次のステップ
 

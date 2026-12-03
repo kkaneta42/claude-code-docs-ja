@@ -206,7 +206,7 @@ View: https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ?from=cli&m=0
 * **`--teleport` を使用する**: コマンドラインから `claude --teleport` を実行すると対話型のセッション選択画面が開き、`claude --teleport <session-id>` を実行すると特定のセッションを直接再開できます。[`--resume`](https://code.claude.com/docs/ja/sessions#resume-a-session) はこのマシンのローカル履歴から会話を再開するもので、クラウドセッションは一覧に表示されません。
 * **`/teleport` を使用する**: 既存の CLI セッション内で `/teleport` または `/tp` を実行すると、Claude Code を再起動せずに同じセッション選択画面を開けます。
 * **`/tasks` から**: `/tasks` を実行してバックグラウンドセッションを表示し、`t` を押してセッションに teleport します。
-* **claude.ai/code から**: セッションメニューから **Open in > Terminal** を選択すると、ターミナルに貼り付けられるコマンドがコピーされます。
+* **claude.ai/code から**: セッションメニューから **Open in > Terminal (copy command)** を選択し、コマンドをターミナルに貼り付けます。
 * **クラウドセッション内から**: `/teleport` と入力すると、Claude Code がそのセッション用の正確な `claude --teleport <session-id>` コマンドを返します。このコマンドはリポジトリのチェックアウトからすぐに実行できます。
 
 セッションを teleport すると、Claude は正しいリポジトリにいることを確認し、会話をターミナルに読み込みます。セッションのブランチも取得するには、[要件](#teleport-requirements)を確認してから `claude --teleport` を実行してください。
@@ -250,6 +250,38 @@ Teleport には claude.ai のサブスクリプション認証が必要です。
 
 * Anthropic ホスト型の[環境が有効期限切れ](#environment-expired)になったセッションを再度開く
 * セルフホスト型ランナーが[アイドル中にリリース](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#runner-cli-flags)したセッションにメッセージを送信する
+
+### クラウドセッションからコンピューター上のフォルダを使用する
+
+Mac または Linux コンピューターをクラウドセッションに接続すると、Claude はそのコンピューターにしかないツールやファイルを使用できます。たとえば、クラウドマシンには Xcode がありませんが、Claude は Mac 上で Xcode ビルドを実行し、その結果を読み取って、クラウドで作業を続けることができます。
+
+セッションはクラウドで実行されますが、Claude Desktop を介してコンピューターにアクセスします。コンピューター上でアプリを開いたままにしてください。そうしないと、クラウドセッションはツールやファイルにアクセスできません。
+
+> [!NOTE]
+>
+> コンピューターの接続は、Pro、Max、Ultra プランで、[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)外で自分で開始したセッションにおいて利用できます。[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) v5.11492.5 以降が必要です。
+>
+> コンピューター上でセッションを実行し、他のデバイスからアクセスするには、代わりに [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を使用してください。
+
+#### Claude Desktop をセットアップする
+
+クラウドセッションがコンピューターに接続できるようにするには、Claude Desktop で **Settings > Code** または **Settings > Claude Code** を開き、**Remote Control** グループまでスクロールして、次の変更を行います：
+
+* **Let your phone and claude.ai start sessions here** トグルをオンにします。
+* **Let cloud sessions run commands here in auto mode** トグルをオンにしてから、**Allow** ボタンを選択します。このトグルは auto モード以外でも必要です。
+* Claude に作業させたいフォルダ（Xcode プロジェクトなど）が **Folders** リストにない場合は、**Add folder** ボタンを選択します。
+
+![サイドバーで Code が選択され、Remote Control グループまでスクロールされた Claude Desktop の Settings ウィンドウ。Let your phone and claude.ai start sessions here トグルと Let cloud sessions run commands here in auto mode トグルがオンになっています。その下の Folders リストには MyApp という 1 つのフォルダと Add folder ボタンが表示されています。](https://mintcdn.com/claude-code/bsjxVT29fUQSmPTt/images/cloud-session-computer-settings-light.png?fit=max\&auto=format\&n=bsjxVT29fUQSmPTt\&q=85\&s=0f7d4e540c1e3aafbc9b9e0eebfd9bee)
+
+#### セッションをコンピューターに接続する
+
+新しいクラウドセッションを開始し、「Mac で Xcode ビルドを実行して」のようなリクエストを送信します。セッションのリポジトリを信頼するかどうか Claude に尋ねられた場合は、リストを確認して承認します。その後、Claude はコンピューター上のフォルダを使用する許可を求めます。**Allow** ボタンを選択する前に、接続によって何が変わるかを把握しておいてください：
+
+* **Claude が使用するファイル**：Claude はそのフォルダ内のファイルを使用します。これは、セッションがクラウド上に持つリポジトリのコピーとは別のものです。フォルダが、セッションからプッシュできる GitHub リポジトリのクローンである場合は、Claude にクラウドでの変更をプッシュさせ、それをフォルダにプルするよう依頼してください。
+* **Claude がアクセスできる範囲**：コマンドはフォルダ内で開始されますが、Claude はフォルダ外のファイルにもアクセスできます。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では事前に確認せずにコマンドを実行してファイルを編集し、[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)では確認せずにコマンドを実行できます。Claude を制限するには、コンピューター上の `~/.claude/settings.json` に[拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)を追加し、シェルコマンドの[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)をオンにします。
+* **共有とサインイン**：このセッションは共有できず、[信頼済みデバイス](https://code.claude.com/docs/ja/remote-control.md#trusted-devices)でのみ開けるため、まだ信頼されていないブラウザや Desktop アプリでは再度サインインを求められます。どちらの制限も、接続を解除した後もセッションに残ります。
+
+claude.ai または Desktop でコンピューターの接続を解除するには、セッション上部にあるそのラベルを選択し、**Disconnect** ボタンを選択します。
 
 ### 変更を確認
 
@@ -482,7 +514,6 @@ Claude は PR を解決する際に GitHub のレビューコメントスレッ�
 
 * **レート制限**: クラウドセッションは、アカウント内のすべての Claude および Claude Code の使用状況とレート制限を共有します。複数のタスクを並行実行すると、レート制限がそれに応じてより多く消費されます。
 * **時間制限**: Claude が実行するコマンドと SessionStart フックにはデフォルトのタイムアウトがあり、変更できます。セットアップスクリプトはおよそ 5 分以内に完了した場合のみキャッシュされます。[時間制限](https://code.claude.com/docs/ja/cloud-environments.md#time-limits) を参照してください。
-* **リポジトリ認証**: クラウドセッションをターミナルに取り込むことができるのは、同じアカウントで認証されている場合のみです。
 * **プラットフォーム制限**: Anthropic ホスト環境でのリポジトリのクローンとプルリクエストの作成には GitHub が必要です。自己ホスト型の [GitHub Enterprise Server](https://code.claude.com/docs/ja/github-enterprise-server.md) インスタンスは Team および Enterprise プランでサポートされています。GitLab、Bitbucket、またはその他の非 GitHub リポジトリをクラウドセッションに [ローカルバンドル](#send-local-repositories-without-github) として送信できます。これは `CCR_FORCE_BUNDLE=1` を設定することで実現できますが、セッションはその結果をリモートにプッシュバックできません。
   * **自己ホスト環境**: 他の git ホスト上のリポジトリについては、[`--environment` でセッションを開始するための要件](https://code.claude.com/docs/ja/self-hosted-environments-deploy#start-a-session-on-a-repository-outside-github) を参照してください。
 

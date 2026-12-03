@@ -145,7 +145,9 @@ github.com 上のリポジトリについては、[`--use-anthropic-git-proxy`](
 
 v2.1.280 以降のランナーでは、`checkout` または `post-session` ライフサイクルフックから行ったコミットもセッションとして署名されます。ただし、`Co-authored-by:` トレーラーは付きません。[ライフサイクルフック内の git 設定](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#git-configuration-inside-lifecycle-hooks)では、ランナーがこれらのフック内で固定する git 設定について説明しています。
 
-`--configure-git` の有無にかかわらず、Claude Code は Claude に対して、コミットメッセージの末尾に `Claude-Session: <url>` トレーラーを付け、プルリクエストの説明の末尾にセッションの URL を付けるよう指示します。両方を省略するには、ランナーホストの [`~/.claude/settings.json`](https://code.claude.com/docs/ja/self-hosted-environments-configuration#how-each-session’s-config-is-assembled) で [`attribution.sessionUrl`](https://code.claude.com/docs/ja/settings-reference#attribution-sessionurl) を `false` に設定してから、ランナーを再起動してください。
+> [!NOTE]
+>
+> `--configure-git` の有無にかかわらず、Claude Code は Claude に対して、コミットメッセージの末尾に `Claude-Session: <url>` トレーラーを付けるよう指示します。このトレーラーの指示をオフにするには、ランナーホストの [`~/.claude/settings.json`](https://code.claude.com/docs/ja/self-hosted-environments-configuration#how-each-session’s-config-is-assembled) で [`attribution.sessionUrl`](https://code.claude.com/docs/ja/settings-reference#attribution-sessionurl) を `false` に設定してから、ランナーを再起動してください。
 
 ### イメージに git 設定を含める
 
@@ -353,6 +355,14 @@ Claude が Claude Tag チャンネルのセッションに github.com のリポ�
 * `--git-ssh-rewrite <host>`：SSH のみを受け入れる git ホストの場合、または SSH キーしか持たないランナーホストの場合。例えば、github.com のリポジトリを SSH でクローンするには、ランナーのコマンドに `--git-ssh-rewrite github.com` を追加します。するとランナーは `https://github.com/owner/repo` を `git@github.com:owner/repo` に書き直します。SSH は[プロンプトなしで接続](#git-must-work-without-a-prompt)できる必要があります。
 
 ホスト書き直しが最初に実行されるため、両方が必要な場合は `--git-ssh-rewrite` に内部ホスト名をリストします。チェックアウトを完全に制御するには、[`checkout` ライフサイクルフック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#checkout)を使用してください。
+
+Bitbucket Cloud のリポジトリを SSH でクローンするには、ランナーを v2.1.335 以降に更新してから、`ssh.bitbucket.org` を指すように設定します：
+
+1. ランナーのコマンドに `--git-ssh-rewrite ssh.bitbucket.org` を追加します。すでに `--git-ssh-rewrite bitbucket.org` を渡している場合は、そのフラグを削除します。
+2. ポート 22 で `ssh.bitbucket.org` へのエグレスを許可し、そのホストキーをランナーの `known_hosts` ファイルに追加します。
+3. ランナーの SSH 設定に `Host bitbucket.org` ブロックがある場合は、`HostName bitbucket.org` 以外の設定を `Host ssh.bitbucket.org` ブロックにコピーします。
+
+すでに `bitbucket.org` を含めずに `ssh.bitbucket.org` または `altssh.bitbucket.org` をランナーの `--git-ssh-rewrite` フラグに渡している場合は、ランナーを更新し、フラグはそのままにしてください。
 
 ### GitHub 以外のリポジトリでセッションを開始する
 

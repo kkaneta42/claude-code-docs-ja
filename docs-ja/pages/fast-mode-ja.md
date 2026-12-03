@@ -219,7 +219,7 @@ fast mode を復元するには、`api.anthropic.com` への直接エグレス�
 
 > [!NOTE]
 >
-> スキップ変数はクライアント側のチェックのみを変更します。組織で fast mode が無効化されている場合、これらが設定されているかどうかに関わらず、API は fast mode リクエストを拒否します。その場合、Claude Code はリクエストを標準速度で再試行し、fast mode をオフにして、`/fast` は組織が fast mode を無効化したことを報告します。
+> `CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK` および `CLAUDE_CODE_SKIP_FAST_MODE_NETWORK_ERRORS` 変数は、クライアント側の利用可否チェックのみを変更します。組織で fast mode が無効化されているために API が fast mode リクエストを拒否した場合、Claude Code はリクエストを標準速度で再試行し、fast mode をオフにします。その後、`/fast` は組織が fast mode を無効化したことを報告します。
 
 ### セッションごとのオプトインが必要
 

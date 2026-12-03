@@ -6,7 +6,7 @@
 
 > Claude Code を組織の LLM ゲートウェイに指定します。管理者がすでに設定しているかどうかを確認するか、基本 URL と認証情報を自分で設定してから、接続を確認し、ゲートウェイエラーを修正します。
 
-[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)は、Claude Code とモデルプロバイダーの間に組織が実行するプロキシです。組織がゲートウェイを使用する場合、Claude Code は個人の claude.ai ログインではなく、組織が発行する認証情報を使用してゲートウェイに認証します。
+[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)は、Claude Code とモデルプロバイダーの間に組織が実行するプロキシです。組織の[ゲートウェイ認証情報](https://code.claude.com/docs/ja/llm-gateway#subscriptions-and-gateways)が有効な間、Claude Code は個人の claude.ai ログインではなく、その認証情報を使用します。
 
 このページは、組織が運用するゲートウェイを通じて Claude Code を実行している開発者向けです。2 つのパスをカバーしています。[管理者がすでに設定しているかどうかを確認する](#check-for-an-existing-configuration)場合と、[設定していない場合に自分で設定する](#configure-claude-code-yourself)場合です。
 
@@ -162,11 +162,11 @@ Claude Code が実行されるすべての場所で設定を適用し、[バッ�
 
 ## 各サーフェスを設定する
 
-CLI は上記の環境変数と設定ファイルを読み取ります。他のサーフェスは VS Code 拡張機能、デスクトップアプリ、GitHub Actions、Agent SDK、Claude Tag やウェブなどのクラウドサーフェスです。以下のセクションは、これらの設定が各サーフェスに到達するかどうかをカバーしています。
+CLI は、[シェルで](#set-as-shell-environment-variables)または[設定ファイルで](#set-in-a-settings-file)設定した変数を読み取ります。他のサーフェスは VS Code 拡張機能、デスクトップアプリ、GitHub Actions、Agent SDK、Claude Tag やウェブなどのクラウドサーフェスです。
 
 ### VS Code 拡張機能
 
-[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)のゲートウェイ変数を VS Code 独自のユーザー設定で `claudeCode.environmentVariables` に設定します。**Preferences: Open User Settings (JSON)** コマンドで開きます。拡張機能は起動前にこの設定から認証情報をチェックするため、ゲートウェイ認証情報の信頼できる場所です。`~/.claude/settings.json` の値は生成されたプロセスに到達しますが、拡張機能独自のログインチェックには到達しません。
+[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)のゲートウェイ変数を設定するには、**Preferences: Open User Settings (JSON)** コマンドを実行し、`claudeCode.environmentVariables` 設定に追加します：
 
 ```json theme={null}
 {

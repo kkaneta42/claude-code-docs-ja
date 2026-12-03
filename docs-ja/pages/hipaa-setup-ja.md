@@ -163,7 +163,7 @@ HIPAA 設定なしで実行されるセッションが BAA の対象となるか
 
 ### Claude Desktop のサインインを制限する
 
-開発者が Claude Desktop の Code タブを使用する場合は、[サインインを組織に制限する](https://code.claude.com/docs/ja/desktop.md#restrict-sign-in-to-your-organization)の説明に従って、Claude Desktop のポリシーにも `forceLoginOrgUUID` を設定してください。管理設定で `forceLoginMethod` と `forceLoginOrgUUID` をデプロイしても、Claude Desktop のサインイン画面は変わりません。
+開発者が Claude Desktop の Code タブを使用する場合は、[サインインを組織に制限する](https://code.claude.com/docs/ja/desktop.md#restrict-sign-in-to-your-organization)の説明に従って、Claude Desktop のポリシーにも `forceLoginOrgUUID` を設定してください。Claude Code の管理設定でのみ設定した場合、Claude Desktop ですでに Claude API キーまたは Claude Console アカウントを使用している開発者は、それを使って Code タブのセッションを引き続き実行できます。
 
 ## コンピューター上で設定を確認する
 

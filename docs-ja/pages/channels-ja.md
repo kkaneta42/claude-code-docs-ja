@@ -79,7 +79,7 @@ Team、Enterprise、または Console 組織を管理している場合は、[�
 > /telegram:access pair <code>
 > ```
 >
-> その後、アクセスをロックダウンして、アカウントだけがメッセージを送信できるようにします。
+> その後、アクセスをロックダウンして、自分のアカウントだけがダイレクトメッセージを送信できるようにします。
 >
 > ```
 > /telegram:access policy allowlist
@@ -158,7 +158,7 @@ Team、Enterprise、または Console 組織を管理している場合は、[�
 > /discord:access pair <code>
 > ```
 >
-> その後、アクセスをロックダウンして、アカウントだけがメッセージを送信できるようにします。
+> その後、アクセスをロックダウンして、自分のアカウントだけがダイレクトメッセージを送信できるようにします。
 >
 > ```
 > /discord:access policy allowlist

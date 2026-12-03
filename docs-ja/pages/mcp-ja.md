@@ -408,7 +408,7 @@ HTTP または SSE サーバーの最初の接続が、5xx レスポンス、接
 
 #### 終了した、または起動に失敗した stdio サーバー
 
-stdio サーバーを再び起動するには、サーバーに起きたことに対応する列を参照してください。行は、Claude Code の実行方法（対話型セッション、`claude -p` の実行、または Agent SDK セッション）で探します。
+次の表は、対話セッション、`claude -p` の実行、または Agent SDK セッションで、stdio サーバーが終了したり起動に失敗したりした場合の動作を示しています。
 
 | Claude Code の実行方法 | セッション中にサーバーのプロセスが終了した場合 | サーバーの最初の接続が失敗した場合 |
 | - | - | - |
@@ -481,7 +481,7 @@ MCP ツール呼び出しの実行時間を制限するには、次のように�
 
 呼び出しがバックグラウンドで実行されている間も、呼び出しごとの制限は引き続き適用されます。つまり、サーバーごとの `timeout` または [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) で設定された実時間制限と、[`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) で設定されたアイドルタイムアウトです。
 
-自動バックグラウンド化を変更またはオフにするには、次のようにします。
+次の環境変数で、自動バックグラウンド化を変更したりオフにしたりできます。
 
 * しきい値を変更するには [`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`](https://code.claude.com/docs/ja/env-vars) 環境変数をミリ秒単位で設定し、自動バックグラウンド化をオフにするには `0` に設定します。`0` の場合、対話型ターミナルセッションでは Claude は [MCP タスクも待機します](#make-claude-wait-for-the-result-of-an-mcp-task)
 * 自動バックグラウンド化と[バックグラウンドコマンド](https://code.claude.com/docs/ja/tools-reference.md#background-commands)をオフにするには、[`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/ja/env-vars) を `1` に設定します
@@ -607,7 +607,7 @@ MCP タスクは、[プロトコルリビジョン 2026-07-28](#mcp-client-runti
 * シークレットチャット
 * Claude Code の[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)
 
-タスクを利用できるクラウドセッションとチャットでは、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)の呼び出しもタスクになることがあります。これには、メイン会話が開始し、かつ[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)ではないサブエージェントが必要です。タスクが 2 分以内に終了した場合は、サブエージェントが結果を受け取ります。それより長いタスクの場合は、Claude がメイン会話で結果を受け取ると想定してください。
+タスクが利用できるクラウドセッションとチャットでは、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)の呼び出しもタスクになることがあります。これには、メイン会話が開始し、かつ[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)ではないサブエージェントである必要があります。タスクが 2 分以内に終了した場合は、サブエージェントが結果を受け取ります。それより長いタスクの場合、[結果](#mcp-task-results-in-the-cloud)はメイン会話に送られます。
 
 #### クラウドで MCP タスクの質問に回答する
 
@@ -625,7 +625,7 @@ MCP タスクは、[プロトコルリビジョン 2026-07-28](#mcp-client-runti
 
 クラウドセッションまたはチャットでタスクの結果が届かない場合は、メッセージを送信して Claude Code にタスクを再確認させてください。タスクの実行中に離れても構いません。タスクが完了または失敗すると、非アクティブのために停止したセッションであっても、通常は Claude が指示なしに結果を受け取ります。
 
-Claude がタスクについて次のいずれかの問題を報告した場合は、その報告に対応する手順を実行してください。
+Claude がタスクの問題を報告した場合の次の手順は次のとおりです。
 
 * **タスクが質問をしたためにキャンセルされた**: そのセッションやチャットでは[回答できない](#mcp-task-questions-in-the-cloud)ため、対話型ターミナルセッションからタスクを再度開始します
 * **ステータス確認の失敗後に追跡が停止した**: ジョブはまだ実行中の可能性があるため、再度確認するよう Claude に依頼します。結果が得られない場合は、サーバーの他のツールで結果を調べるよう Claude に依頼します
@@ -676,6 +676,8 @@ Claude が待機している間に `Esc` を押すか、[実時間の制限ま�
 
 MCP サーバーを作成する場合、長時間実行される `tools/call` にタスクで応答できます。送信するメッセージは [MCP tasks 拡張](https://modelcontextprotocol.io/extensions/tasks/overview)で定義されています。[プロトコルリビジョン 2026-07-28](#mcp-client-runtimes) の接続では、各リクエストの `params._meta["io.modelcontextprotocol/clientCapabilities"]` に Claude Code のクライアント機能が含まれ、`extensions` の下に `"io.modelcontextprotocol/tasks": {}` があります。[タスクにできない](#requirements-for-mcp-tasks) `tools/call` リクエストでは、この拡張は省略されます。
 
+`tools/list` のエントリですべてのクライアントに対して [MCP App](https://claude.com/docs/connectors/building/mcp-apps/getting-started) のビューを指定しているツールの場合、claude.ai チャットのメイン会話からの呼び出しでもこの拡張が省略されます。これらの呼び出しに応答するには、処理を完了し、`tools/call` のレスポンスでツールの出力を返してください。
+
 #### タスクで呼び出しに応答する
 
 タスクで応答するのは、リクエストにこの拡張が含まれている場合だけにしてください。そうでない場合、呼び出しはツールエラー `Unsupported result type 'task' for tools/call` で失敗します。応答に `taskId` がない場合や有効な `status` がない場合も、呼び出しは同じように失敗します。タスクオブジェクトは `tools/call` レスポンスの JSON-RPC `result` であり、`content` 配列は不要です。ここではオプションの `statusMessage` と `pollIntervalMs` を含めています。
@@ -696,13 +698,15 @@ MCP サーバーを作成する場合、長時間実行される `tools/call` �
 | フィールド | Claude Code での処理 |
 | - | - |
 | `resultType` | 応答をタスクとして示すには `"task"` に設定します。これがない場合、Claude Code は応答を通常の結果として読み取ります |
-| `taskId` | 必須。空白を含まない 128 文字以下の印字可能な ASCII 文字である必要があり、そうでない場合、Claude は `MCP server "<name>" returned a malformed task handle for tool "<tool>"` で始まるツールエラーを受け取ります。再開後、Claude Code は新しい接続でこの ID について問い合わせるため、接続をまたいで ID に応答できるようにしておいてください |
+| `taskId` | 必須。スペースを含まない印字可能な ASCII 文字で最大 1,024 文字です。これを満たさない場合、呼び出しは `MCP server "<name>" returned a malformed task handle for tool "<tool>"` で始まるツールエラーで失敗します。再開後に Claude Code は新しい接続でこの ID について問い合わせるため、接続をまたいでこの ID に応答できるようにしてください |
 | `status` | 必須。`working`、`input_required`、`completed`、`failed`、`cancelled` のいずれかです。それ以外の値では `Unsupported result type` エラーになります |
 | `createdAt`、`lastUpdatedAt`、`ttlMs` | tasks 拡張で必須とされており、`ttlMs` は `null` でもかまいません。Claude Code は `ttlMs` を過ぎたことを理由にタスクを破棄しません |
 | `pollIntervalMs` | オプション。`tasks/get` リクエストの間隔（ミリ秒）で、各 `tasks/get` レスポンスから改めて読み取られます。クラウド以外では、Claude Code は値を 250 から 30000 の範囲に制限し、フィールドがない場合や `null` の場合は 2000 を使用します。クラウドについては、[有効期間とポーリング間隔を選ぶ](#choose-a-time-to-live-and-a-poll-interval)を参照してください |
 | `statusMessage` | オプション。`/tasks` にはこの最初の応答ではなく、最新の `tasks/get` レスポンスの値が表示され、このフィールドを省略したレスポンスでは値がクリアされます。[Claude Code からのステータスメッセージ](#status-messages-on-an-mcp-task)が代わりに表示されることがあります |
 
 Claude Code は、`createdAt`、`lastUpdatedAt`、`ttlMs` のいずれかを省略したタスク応答や、`pollIntervalMs` を `null` に設定したタスク応答も受け付けます。v2.1.317 より前では、これらの場合、呼び出しは代わりに `Unsupported result type` エラーで失敗していました。それらのバージョンでも動作させるには、tasks 拡張が必須とする 3 つのフィールドを送信し、`pollIntervalMs` は数値として送信するか、まったく送信しないようにしてください。
+
+v2.1.332 より前では、`taskId` の上限は 128 文字でした。これらのバージョンにも対応するには、ID を 128 文字以内に収めてください。
 
 HTTP サーバーまたは claude.ai コネクタサーバーでは、タスク応答は[リクエストごとのタイマー](#time-limits-on-mcp-tool-calls)内に開始する必要があるため、まずジョブを受け付けて応答し、その後で処理を行ってください。
 
@@ -1615,7 +1619,7 @@ Claude Code は [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/se
 }
 ```
 
-この設定は any-source-true セマンティクスを使用します。任意の設定ソースの `true` が優先されます。チェックインされたプロジェクト `.claude/settings.json` は Claude Code が自体で取得する connector をリポジトリから除外できますが、プロジェクトレベルの `false` は、ユーザーまたはポリシーレベルの `true` が無効にした connector を再度有効にすることはできません。`--mcp-config` を通じて明示的に渡されたサーバーは影響を受けません。
+この設定は any-source-true セマンティクスを使用します。いずれかの設定ソースで `true` が指定されていればそれが優先されるため、ユーザーレベルまたはポリシーレベルの `true` で無効にしたコネクタを、プロジェクトレベルの `false` で再度有効にすることはできません。`--mcp-config` で明示的に渡されたサーバーは影響を受けません。
 
 `ENABLE_CLAUDEAI_MCP_SERVERS` 環境変数を `false` に設定することもできます。これは現在のシェルセッションに対して同じ効果があります。
 
@@ -1634,7 +1638,7 @@ Claude Code 自体を MCP サーバーとして使用して、他のアプリケ
 claude mcp serve
 ```
 
-コマンドは起動時に何も出力しません。stdio MCP サーバーは stdin と stdout を介して通信するため、サイレント状態でブロックされたターミナルはサーバーが実行中で、クライアントの接続を待機していることを意味します。
+このコマンドは、クライアントが stdin と stdout を介して接続するのを待機している間、ターミナルで実行され続けます。
 
 Claude Desktop でこれを使用するには、claude\_desktop\_config.json にこの設定を追加します。
 
@@ -1823,8 +1827,6 @@ Claude Code は、`acceptEdits`、`auto`、`bypassPermissions` [権限モード]
 
 [Remote Control](https://code.claude.com/docs/ja/remote-control.md) や [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) 上に構築されたアプリケーションなど、一部のサーフェスでは通常、1 タップでツール呼び出しを承認できます。このアノテーションでマークされたツールの場合、Claude Code は 1 タップアクションを保留し、代わりにツールの完全な権限プロンプトを表示するため、承認は依然として 1 タップではなく、プロンプトに答える人から得られます。
 
-Claude Code は、安全警告を含むものや、リモートサーフェスが表示できない常に許可オプションなど、ターミナルダイアログでのみ完全にレンダリングできる権限リクエストに対して、同じ方法で 1 タップ承認を保留します。そのリクエストには Remote Control からではなく、ターミナルダイアログで答えます。
-
 ## 2 回呼び出しても安全なツールをマークする
 
 MCP サーバーを構築する場合は、2 回呼び出しても安全なツールをマークしてください。これにより、接続が閉じたときに保留中だった呼び出しを Claude Code が繰り返せるようになります。Claude Code は、HTTP サーバーまたは [claude.ai コネクタ](#use-mcp-servers-from-claude-ai)へのそのような呼び出しを、新しい接続上で 1 回繰り返すことができます。Claude Code が繰り返さない呼び出しは、[`connection closed before the tool call was answered`](https://code.claude.com/docs/ja/errors#connection-closed-before-the-tool-call-was-answered) で失敗することがあります。
@@ -1972,7 +1974,7 @@ Skills over MCP を使用すると、サーバーはツールに加えて[スキ
 Anthropic は一部のコネクタのスキルをスキャンしますが、[例外と制限](#limitations-of-mcp-skills)があります。次のコネクタでは、バージョンはスキャンに合格した後にのみ読み込まれます。
 
 * claude.ai で追加したサードパーティの [Directory](https://claude.ai/directory) コネクタ
-* Enterprise 組織が [**Organization settings > Plugins & skills > Policy**](https://claude.ai/admin-settings/skills?tab=policy) で **Skill and plugin security scanning** をオンにしている間のカスタムコネクタ
+* Enterprise 組織が [**Organization settings > Plugins & skills > Policy**](https://claude.ai/admin-settings/skills?tab=policy) で **Skill and plugin security scanning** をオンにしている間のカスタムコネクタ。新しいレイアウトでは、この設定は **Organization settings > Policy** の **Plugin security scanning** です
 
 Anthropic は、`claude mcp add` で追加した Directory サーバーを含め、その他のコネクタやサーバーのスキルはスキャンしません。
 
@@ -2009,7 +2011,7 @@ MCP スキルは、JetBrains IDE を含むターミナル、および Desktop �
 
 `/login` でサインインする Team または Enterprise のメンバーに対して MCP スキルをオンにするには、次のようにします。
 
-* **コネクタ**: [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で **Skills over MCP** をオンにします。組織の [**Skills** 設定](https://claude.ai/admin-settings/skills?tab=policy)もオンになっている必要があります。
+* **コネクタ**: [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で **Skills over MCP** 設定をオンにします。組織の [**Skills** 設定](https://claude.ai/admin-settings/skills?tab=policy)もオンになっている必要があります。新しいレイアウトでは、**Skills** 設定は **Organization settings > Policy** の **Plugins** 設定です。
 * **その他のサーバー**: 使用している最上位の[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で、[`disableDirectMcpSkills`](https://code.claude.com/docs/ja/settings-reference#disabledirectmcpskills) を `false` に設定します
 
 > [!WARNING]

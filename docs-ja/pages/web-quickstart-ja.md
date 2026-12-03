@@ -141,7 +141,7 @@ claude.ai/code で、デフォルトではなくフィーチャーブランチ�
 [権限モードコントロール](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)には、セッションが実行される権限モードが表示されます。
 
 * **Auto**：ユーザーに確認する代わりに、分類器が Claude のアクションをレビューします。組織が [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)をオフにしていない限り表示されます。claude.ai/code でグレー表示になっている場合は、auto モードをサポートするモデルを選択してください
-* **Accept edits**：Claude は承認を待たずに変更を加え、ブランチをプッシュします
+* **Accept edits**：Claude はユーザーに確認せずに、ほとんどのシェルコマンドを実行し、ほとんどのファイル編集を行えます
 * **Plan**：Claude はアプローチを提案し、ファイルを編集する前にユーザーの承認を待ちます
 
 クラウドセッションでは Manual や Bypass permissions は提供されません。それぞれで何が許可されるかについては、[権限モードの一覧](https://code.claude.com/docs/ja/permission-modes.md#available-modes)を参照してください。

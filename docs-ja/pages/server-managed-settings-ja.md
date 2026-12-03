@@ -151,6 +151,26 @@ Enterprise プランでは、どちらのモードを使用していても、cla
 
 グループの設定を使用して API リクエストの送信先を設定した場合、それは Claude Code にのみ適用され、API を呼び出す他のツールには適用されません。
 
+#### グループ設定の以前のバージョンを復元する
+
+グループ設定またはキャッチオールの以前のバージョンを表示または復元するには、そのバージョンメニューを使用します。
+
+**1. 設定を開く**
+
+[**Organization settings > Claude Code > Managed settings**](https://claude.ai/admin-settings/claude-code) で設定を開き、**Advanced** タブを選択します。
+
+**2. バージョンを選択する**
+
+`settings.json` の横にあるバージョンメニューで、保存日時と保存者を基にバージョンを選択し、その設定内容を確認します。組織を離れたユーザーは **Unknown organization member** と表示されます。
+
+**3. バージョンを復元する**
+
+**Restore this version** をクリックすると、その設定内容が最新バージョンとして保存されます。その設定を受け取るメンバーは、[次回の起動時にのみ適用されるキー](#fetch-and-caching-behavior)を除き、約 1 時間以内に復元された設定を受け取ります。
+
+グループが組織全体の設定を使用していた時点の設定内容を取得するには、[組織全体の設定](https://claude.ai/admin-settings/claude-code/managed-settings/org-wide)を開きます。より古いバージョンが必要な場合は、そのページのバージョンメニューから選択します。その後、設定内容をグループの設定にコピーします。組織全体のページで **Restore this version** をクリックすると、組織全体の設定が変更されます。
+
+グループ設定またはキャッチオールは削除後に復元できないため、事前にその設定内容をコピーしてください。設定からシークレットを削除する前に、[以前のバージョンに残る内容](#security-considerations)を確認してください。
+
 #### スクリプトからグループ設定に設定項目をコピーする
 
 スクリプトからすべてのグループ設定とキャッチオールに設定項目をコピーするには、ベータ版の [Claude Code Managed Settings API](https://platform.claude.com/docs/en/api/beta/organization/claude_code/managed_settings) を使用します。この API に必要な [Admin API キー](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)を作成できるのは Primary Owner のみです。API は保存されている設定を置き換えるため、コピーした設定項目を含め、各設定の完全な設定内容をそれぞれ個別のリクエストで送信してください。
@@ -298,7 +318,7 @@ Claude Code は、ほとんどの設定の更新を再起動なしで実行中�
 
 デフォルトでは、起動時にリモート設定のフェッチが失敗した場合、CLI は有効期限内のキャッシュされた設定で続行します。ただし[例外](#fetch-and-caching-behavior)があります。[Claude Code が保留する値](#fetch-and-caching-behavior)は、フェッチが成功するまで保留されたままです。
 
-キャッシュされた設定の有効期限が切れている状態、またはキャッシュされた設定がない状態でフェッチが失敗した場合、保存された Team または Enterprise の claude.ai ログインを使用している開発者は[通常、セッションを開始できません](#fetch-and-caching-behavior)。開始されたセッションはサーバー管理設定なしで実行されることがあり、その場合もデバイス上の[エンドポイント管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)は引き続き適用されます。クライアントがキャッシュされたサーバー管理設定で、またはサーバー管理設定がない状態で起動しないようにするには、管理設定で `forceRemoteSettingsRefresh: true` を設定します。
+キャッシュされた設定の有効期限が切れている状態、またはキャッシュされた設定がない状態でフェッチが失敗した場合、保存された Team または Enterprise の claude.ai ログインを使用している開発者は[通常、セッションを開始できません](#fetch-and-caching-behavior)。開始されたセッションはサーバー管理設定なしで実行されることがあり、その場合もデバイス上の[エンドポイント管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)は引き続き適用されます。クライアントがキャッシュされたサーバー管理設定で、またはサーバー管理設定がない状態で起動しないようにするには、エンドポイント管理設定で `forceRemoteSettingsRefresh: true` を設定します。
 
 [Claude apps ゲートウェイ](#platform-availability)経由でサインインしたクライアントは、この設定の有無にかかわらず起動時のフェッチを待機し、フェッチの失敗を次のように処理します。
 
@@ -372,9 +392,9 @@ Claude Code は常にダイアログを表示できるとは限りません。�
 * **`claude install` または `claude update`**: Claude Code はどちらのコマンドの実行中もダイアログを表示しません。コマンドは最後に承認された設定で実行され、ダイアログは次の対話型セッションで表示されます。[`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup) が設定されている場合や [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)のデプロイなど、Claude Code が起動時に設定フェッチを待機する場合は、代わりにコマンドの実行中にダイアログを表示し、パイプから実行したインストールは失敗します。[インストール中の `Raw mode is not supported`](https://code.claude.com/docs/ja/troubleshoot-install#raw-mode-is-not-supported-during-install) を参照してください。v2.1.246 より前では、Claude Code はこれらのコマンドの実行中にもダイアログの表示を試みていました。
 * **ターミナルに出力するがキーボードから読み取れない `claude plugin` コマンド**: Claude Code が起動時に設定フェッチを待機しない場合、コマンドは配信された設定を適用しません。[キャッシュされた設定](#fetch-and-caching-behavior)がない場合、プラグインやマーケットプレイスを変更するコマンドは[エラーで停止します](https://code.claude.com/docs/ja/errors.md#managed-settings-need-your-approval)。キャッシュされた設定がある場合は、最後に承認された設定で実行されます。ダイアログは、次にターミナルで `claude` を実行したときに表示されます。
 
-  コマンドがキーボードから読み取れないのは、入力をパイプまたはリダイレクトしていて、かつ macOS と Linux では `/dev/tty` も開けない場合です。出力もパイプまたはリダイレクトしている場合、その実行は代わりに非対話型となり、配信された設定はその実行に限り適用されます。
+  コマンドがキーボードから読み取れないのは、Windows で入力をパイプまたはリダイレクトした場合、または macOS と Linux で入力をパイプまたはリダイレクトし、かつ `/dev/tty` も開けない場合です。出力もパイプまたはリダイレクトしている場合、その実行は代わりに非対話型となり、配信された設定はその実行に限り適用されます。
 * **ユーザーが応答する前にエラーによってダイアログが閉じられた場合**: Claude Code は配信された設定を適用せず、最後に承認された設定を維持します。ダイアログは、表示可能な次のセッションで再表示されます。
-* **非対話型の実行**（`claude -p`、Agent SDK セッション、VS Code 拡張機能のチャットパネルやデスクトップアプリの Code タブでのセッションなど）: Claude Code はダイアログを表示できません。配信された設定が承認を必要とする場合は、その実行に限りそれらが適用されます。
+* **非対話型の実行**（`claude -p`、Agent SDK セッション、VS Code 拡張機能のチャットパネルやデスクトップアプリの Code タブでのセッションなど）：Claude Code はダイアログを表示できません。配信された設定が承認を必要とする場合、その設定はその実行に適用されます。
 
   Claude Code は設定を承認済みとして記録したり、[ローカルキャッシュ](#fetch-and-caching-behavior)に書き込んだりはしないため、次の対話型セッションでダイアログが表示されます。ユーザーが対話型セッションで承認するまで、非対話型の実行はそれぞれ起動時に設定を再度フェッチします。
 
@@ -454,6 +474,10 @@ Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、および
 ローカル設定ファイル（`managed-settings.json` を含む）への編集をログに記録するには、[`ConfigChange` フック](https://code.claude.com/docs/ja/hooks#configchange)を使用してください。Claude Code は、サーバー管理設定が到着または更新されるとき、または MDM プロファイルまたはレジストリポリシーが変更されるときにこれらを実行しません。また、フックは `policy_settings` の変更をブロックできません。
 
 ユーザーがクライアントが提供する認証情報でアクセスできる組織を制限するには、Claude ヘルプセンターの[テナント制限を使用したネットワークレベルのアクセス制御の適用](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions)を参照してください。より強力な適用保証については、MDM ソリューションに登録されているデバイスで[エンドポイント管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を使用してください。
+
+> [!WARNING]
+>
+> サーバー管理設定からシークレットを削除しても、そのシークレットはその設定の以前のバージョンに残ります。シークレットのローテーションも行ってください。
 
 ## 関連項目
 

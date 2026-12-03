@@ -26,7 +26,7 @@ iOS シミュレータペインは、Claude Code Desktop の会話の横に Appl
 
 > [!NOTE]
 >
-> このページでは、「デバイス」はシミュレートされた iPhone または iPad を指し、Xcode の **Window → Devices and Simulators** で管理するのと同じシミュレータデバイスの 1 つであり、物理ハードウェアではありません。
+> このページでは、「デバイス」はシミュレートされた iPhone または iPad を指し、物理ハードウェアではありません。これらのシミュレータデバイスは、Xcode 27 では Device Hub で、Xcode 26 以前では **Window > Devices and Simulators** で管理します。
 
 シミュレータペインはローカルセッションでのみ利用可能です。[クラウド](https://code.claude.com/docs/ja/desktop.md#run-long-running-tasks-in-the-cloud)および [SSH](https://code.claude.com/docs/ja/desktop.md#ssh-sessions) セッションでは、Claude は Mac 上のシミュレータに到達できないマシン上で実行されます。
 
@@ -74,7 +74,7 @@ Claude が起動したデバイスは Apple の Simulator アプリにも表示�
 
 セッションにシミュレータが接続されるか、Claude Code が iOS アプリの作業を検出したら、セッションのタイトルバーまたは[サイドパネル](https://code.claude.com/docs/ja/desktop.md#arrange-your-workspace)で **iOS Simulator** を選択します。
 
-ペインがまだデバイスを表示していない場合は、**Attach simulator** をクリックするか、その横のデバイスメニューから特定のデバイスを選択します。シャットダウンしたデバイスを選択すると、それが起動します。Xcode またはそのシミュレータが見つからない場合、ペインは代わりにセットアップステップを表示し、完了するたびにそれらをチェックします。
+ペインがまだデバイスを表示していない場合は、**Attach simulator** をクリックするか、その横の矢印をクリックして特定のデバイスを選択します。シャットダウンしたデバイスを選択すると、それが起動します。Xcode またはそのシミュレータが見つからない場合、ペインは代わりにセットアップステップを表示し、完了するたびにそれらをチェックします。
 
 ## シミュレータを自分で制御する
 
@@ -83,11 +83,11 @@ Claude が起動したデバイスは Apple の Simulator アプリにも表示�
 * デバイス画面をクリックしてドラッグすることでタップとスワイプを実行する
 * Apple の Simulator アプリと同じショートカットでハードウェアボタンを押す。**Cmd+Shift+H** でホーム、**Cmd+L** でロック、**Cmd+Up Arrow** と **Cmd+Down Arrow** でボリューム
 * 回転ボタンまたは **Cmd+Right Arrow** でデバイスを時計回りに 4 分の 1 回転させる
-* デバイスメニューからペインが表示するデバイスを切り替える。このメニューには各シミュレータの OS バージョンと起動状態が表示されます
+* ペイン上部のデバイス名をクリックして別のデバイスを選択し、ペインが表示するデバイスを切り替える。一覧には各シミュレータの OS バージョンと起動状態が表示されます
 * **Cmd+S** でスクリーンショットを保存するか、**Cmd+R** でスクリーン録画を保存します。ペインのキャプチャボタンまたはショートカットを使用します。ファイルはデスクトップに保存されます
-* **Detach simulator** をクリックしてデバイスをシャットダウンせずにストリーミングを停止します。ペインは **Attach simulator** 状態に戻ります
+* ペイン上部のデバイス名をクリックして **Detach simulator** を選択し、デバイスをシャットダウンせずにストリーミングを停止します。ペインは **Attach simulator** 状態に戻ります
 
-ペインに **Display** メニューが表示されている場合は、それを使用してシミュレータからのビデオストリームを調整できます。Mac に負荷がかかっている場合は **Frame rate** または **Resolution** を下げます。どちらの設定も、ペインがデバイスを表示する方法を変更し、アプリの実行方法は変更しません。
+ペインの **View** メニューに **Frame rate** と **Resolution** が表示されている場合は、それらを使用してシミュレータからのビデオストリームを調整できます。ペインによって Mac に負荷がかかっている場合は、いずれかの設定を下げます。どちらの設定も、ペインがデバイスを表示する方法を変更し、アプリの実行方法は変更しません。
 
 あなたと Claude は同じデバイスを操作するため、あなたのタップは Claude が見るアプリの状態を変更します。Claude に特定の画面をチェックさせるには、タップして移動してから依頼します。Claude がデバイスを操作している間、ペインは画面の上に **Claude is using this device** バッジを表示します。バッジが消えるまでタップを控えて、結果があなたの入力ではなくアプリを反映するようにします。
 
@@ -102,7 +102,15 @@ Claude が起動したデバイスは Apple の Simulator アプリにも表示�
 
 プロンプトでシミュレータを指定しない場合、Claude はすでに実行中のシミュレータを使用します。これは、別の[並列セッション](https://code.claude.com/docs/ja/desktop.md#work-in-parallel-with-sessions)がそのシミュレータを開いた場合でも同様です。各セッションに専用のシミュレータを割り当てるには、セッションごとのプロンプトで異なるシミュレータを指定してください。
 
-Claude Code Desktop は、起動したシミュレータが使用されなくなると、それらをシャットダウンします。アプリを終了するとき、セッションをアーカイブするとき、またはペインからデバイスをデタッチしてから 10 分後です。Claude Code Desktop の外で起動したデバイス（Apple の Simulator アプリや Device Hub など）は、自動的にシャットダウンされることはありません。接続されたデバイスをすぐにシャットダウンするには、ペインのシャットダウンボタンを使用します。
+Claude Code Desktop は、起動したシミュレータが使用されなくなると、それらをシャットダウンします。
+
+* アプリを終了するとき
+* セッションをアーカイブするとき
+* ペインからデバイスをデタッチしてから 10 分後
+
+これらのいずれかの時点で Device Hub または Apple の Simulator アプリが実行中の場合、Claude Code Desktop は起動したデバイスを実行したままにします。実行中だったのが Device Hub のみで、Claude Code Desktop がまだ開いている場合は、Device Hub が終了した後にデバイスがシャットダウンされます。Apple の Simulator アプリが実行中だった場合、または Device Hub が終了する前に Claude Code Desktop を終了した場合、Claude Code Desktop はそれらのデバイスをシャットダウンしません。
+
+Claude Code Desktop の外で起動したデバイス（Apple の Simulator アプリや Device Hub など）は、自動的にシャットダウンされることはありません。接続されたデバイスをすぐにシャットダウンするには、ペイン上部のデバイス名をクリックし、**Shut down** 項目（例: **Shut down iPhone 17**）を選択します。
 
 ## Claude にデバイスへのアクセスを許可する
 
@@ -146,7 +154,7 @@ Claude はどちらが適用されるかを通知します。
 * Claude Desktop v4.29.0 以降。これはシミュレーターペイン自体に必要な v1.24012.0 よりも新しいバージョンです。アップデートするには、**Claude > Check for Updates…** を開き、アプリを再起動します。
 * Xcode 27.1 以降と、iPhone Duo シミュレーターを含むその iOS シミュレーターランタイム。Xcode 27.1 の場合、そのランタイムは iOS 27.1 です。ランタイムがない場合は、[Xcode の Components 設定からダウンロードしてください](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components)。複数の Xcode をインストールしている場合は、[Xcode 27.1 以降を選択してください](#choose-which-xcode-the-simulator-pane-uses)。
 
-ペインで iPhone Duo を開くには、リクエストの中でデバイス名を指定するか、[ペインを自分で切り替えます](#control-the-simulator-yourself)。デバイスメニューにまだ iPhone Duo が表示されていない場合は、デバイス一覧の最後にある **Add simulator…** を選択し、iPhone Duo のデバイスタイプを選びます。
+ペインで iPhone Duo を開くには、リクエストの中でデバイス名を指定するか、[ペインを自分で切り替えます](#control-the-simulator-yourself)。デバイス一覧にまだ iPhone Duo が含まれていない場合は、その一覧の最後にある **Add simulator…** を選択し、iPhone Duo のデバイスタイプを選びます。
 
 たとえば、アプリの 1 つの画面を各ポーズで Claude に確認させるには、次のようにします。
 
@@ -159,7 +167,7 @@ Run the app on the iPhone Duo simulator and check the settings screen closed, ha
 * **自分で折りたたむ**：回転ボタンの隣にある 3 つのポーズボタンのいずれかをクリックします。ボタンの上にポインターを置くと、その名前（**Closed**、**Half open**、**Open**）が表示されます。これらのポーズの中間の角度にするには、ポーズボタンの上にポインターを移動し、その上に表示されるスライダーをドラッグします。
 * **Claude に折りたたんでもらう**：3 つのポーズのいずれか、または 1～179 度の半開きのヒンジ角度を指定して依頼します。
 
-### Xcode のエージェントスキルのエクスポートを求めるプロンプトが表示される場合がある
+### Claude が Xcode のエージェントスキルのエクスポートを求めてきた場合
 
 iPhone Duo でレイアウトを確認する前に、Claude が Xcode のエージェントスキルを[個人用スキルフォルダー](https://code.claude.com/docs/ja/skills.md#where-skills-live)にエクスポートするかどうかを尋ねることがあります。これらのスキルはコーディングエージェントをガイドするために Xcode に付属しているもので、そのフォルダーに置かれると、Claude Code は他のプロジェクトでもそれらを読み込みます。これには、アプリのレイアウトを iPhone Duo に対応させるためのスキルが含まれています。
 

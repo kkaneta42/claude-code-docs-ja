@@ -59,7 +59,7 @@ Claude for Enterprise 上の Claude Code 組織に対して ZDR が有効化さ�
 
 | 機能 | 理由 |
 | - | - |
-| [Web 上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md)（[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md#cloud-sessions)から開始されたものを含む） | セッションデータのサーバー側ストレージが必要です。これには、プロンプトと完了を含む会話履歴が含まれます。 |
+| [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)（[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md#cloud-sessions)から開始されたものを含む） | セッションデータのサーバー側ストレージが必要です。これには、プロンプトと完了を含む会話履歴が含まれます。 |
 | [Chat と Cowork の統合](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization) | クラウドセッションが必要です。 |
 | [Claude Tag](https://claude.com/docs/claude-tag) | チャネルメモリとセッショントランスクリプトを保持します。 |
 | Claude Code の [Artifacts](https://code.claude.com/docs/ja/artifacts.md)（[Claude Docs](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) と [Claude Sheets](https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets) を含む） | Anthropic が運用するインフラストラクチャにそのコンテンツを保存する必要があります。 |

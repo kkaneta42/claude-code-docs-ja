@@ -226,7 +226,7 @@ Ask the researcher teammate to shut down
 
 リーダーはシャットダウンリクエストを送信します。チームメンバーは承認して適切に終了するか、説明付きで却下できます。
 
-チームの共有ディレクトリは、セッションが終了すると自動的にクリーンアップされるため、別のクリーンアップステップはありません。削除されるディレクトリと、ディスク上に残るディレクトリについては、[Architecture](#architecture) を参照してください。
+リーダーのセッションが正常に終了すると、Claude Code はチーム設定ディレクトリを削除します。削除されるディレクトリと、ディスク上に残るディレクトリについては、[Architecture](#architecture) を参照してください。
 
 ### hooks で品質ゲートを実施する
 
@@ -265,7 +265,7 @@ Claude Code はタスクの依存関係を自動的に管理します。他の�
 
 チームとタスクは、セッションから派生した名前でローカルに保存されます。名前は `session-` の後にセッション ID の最初の 8 文字が続く形式です。
 
-* **チーム設定**: `~/.claude/teams/{team-name}/config.json`。Claude Code はセッション終了時にチーム設定ディレクトリを削除します。
+* **チーム設定**: `~/.claude/teams/{team-name}/config.json`。Claude Code は、リーダーのセッションが正常に終了したときにチーム設定ディレクトリを削除します。
 * **タスクリスト**: `~/.claude/tasks/{team-name}/`。このディレクトリはセッション終了後もディスク上に残ります。[Claude Code がこれを保持する期間](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)を変更するには、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) を設定してください。
 
 Claude Code は、セッション開始時にこれらの両方を自動的に生成し、チームメイトの参加、アイドル状態への移行、離脱に応じて更新します。
@@ -495,12 +495,40 @@ Claude にチームメンバーを生成するよう指示した後、チーム�
 
 ### 孤立した tmux セッション
 
-チームが終了した後、tmux セッションが持続する場合、完全にクリーンアップされていない可能性があります。セッションをリストして、チームによって作成されたセッションを終了してください。
+リーダーのセッションが終了した後も tmux で実行中のチームメイトを停止する方法は、リーダーをどこで起動したかによって異なります。
+
+* **tmux 内**：自分の tmux ウィンドウでチームメイトのペインを閉じます
+* **tmux 外**：ペインは別の tmux サーバー上の `claude-swarm` という名前のセッションにあり、tmux の `-L` フラグを使用してアクセスします
+
+残っている `claude-swarm` セッションを終了するには、シェルで以下の手順に従ってください。
+
+**1. サーバーのソケットを見つける**
+
+tmux のソケットを一覧表示し、`claude-swarm-` の後にリーダーのプロセス ID が続く名前のものを探します。
 
 ```bash theme={null}
-tmux ls
-tmux kill-session -t <session-name>
+ls "${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)/"
 ```
+
+**2. リーダーが終了していることを確認する**
+
+`<lead-pid>` をソケット名のプロセス ID に置き換えます。
+
+```bash theme={null}
+ps -p <lead-pid>
+```
+
+出力にヘッダー行のみが表示される場合は続行します。プロセスが一覧表示される場合は、まだ実行中のチームを終了しないよう、このソケットはスキップしてください。
+
+**3. セッションを終了する**
+
+同じ `<lead-pid>` の値を使用して `claude-swarm` セッションを終了します。
+
+```bash theme={null}
+tmux -L claude-swarm-<lead-pid> kill-session -t claude-swarm
+```
+
+`no server running` と表示された場合、セッションはすでに終了しています。
 
 ## 制限事項
 

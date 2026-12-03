@@ -60,14 +60,14 @@
 
 * **プロジェクトの会話**: Claude が Project コーディネーターとして機能する、1 つの長時間実行セッションです。この役割において、Claude は送信された内容を受け取り、何をスレッドにするかを決定し、開始したすべてのスレッドを追跡します。Claude が確認するのはスレッドから報告される内容であり、スレッドが実行するすべてのステップではありません。
 * **スレッド**: ワーカー。各スレッドは独自のコンテキストウィンドウを持つ個別のセッションで、1 つの作業を実行し、完了時に会話に報告します。クラウドスレッドは独自のブランチで作業し、作業が必要な場合はプルリクエストを開きます。
-* **すべてのクラウドスレッドが開始時に持つもの**:
+* **クラウドスレッドが開始時に持つもの**:
   * プロジェクトのリポジトリとファイル、およびその [指示とメモリ](#give-a-project-standing-context)
   * [プロジェクトの各リポジトリ](#what-threads-pick-up-from-your-repositories) にある `CLAUDE.md`。ただし、リポジトリの `.mcp.json` のサーバーや、`.claude/settings.json` のフック、権限ルール、`env` は含まれません
-  * claude.ai アカウントの [コネクタ](#get-skills-plugins-connectors-and-tools-into-threads)
+  * claude.ai アカウントの [コネクタ](#get-skills-plugins-connectors-and-tools-into-threads) のうち、スレッドの環境の [ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access) で許可されているもの
   * ネットワークアクセス、環境変数、ネットワークシークレット、インストール済みツールを設定する [クラウド環境](#choose-an-environment-for-threads)
 * **Overview ペイン**: [すべてのスレッドを一度に確認](#see-what-needs-you-in-overview) でき、どのスレッドがユーザーの対応を必要としているかを確認できる場所。
 
-クラウドスレッドは、独自のマシンの Claude Code セットアップから何も取得しません。[スキル、プラグイン、コネクタ、ツールをスレッドに取得する](#get-skills-plugins-connectors-and-tools-into-threads) は、それらが不足しているものを提供する方法をカバーしています。
+クラウドスレッドは、ユーザー自身のマシン上の Claude Code の設定を一切引き継ぎません。不足するものをスレッドに与える方法については、[スキル、プラグイン、コネクタ、ツールをスレッドで使えるようにする](#get-skills-plugins-connectors-and-tools-into-threads)を参照してください。
 
 以下は、ユーザーから会話を経て作業を行うスレッドに至るまで、これらの部分がどのようにつながり、Overview がその状態をどのように追跡するかを示したものです。
 
@@ -126,6 +126,8 @@
 
 Team プランと Enterprise プランでは、セッションのサイドバーメニューに **Continue in project** オプションは表示されません。代わりに、[セッションの作業を自分でプロジェクトに取り込んで](#bring-work-into-a-project-yourself)ください。
 
+クラウドセッションのメニューに **Continue in project** ではなく **Move to project** が表示される場合は、[チャットまたはクラウドセッションをプロジェクトに移動する](#move-into-a-project)を参照してください。
+
 自分で開始したクラウドセッションがプロジェクトに属する作業を行っている場合は、そのセッションのサイドバーメニューを開いて **Continue in project** を選択し、サブメニューから選択します。
 
 * **Continue as new project** を選択すると、セッションから新しいプロジェクトを作成します。プロジェクトが開き、Claude がセッションを読み取って、確認用の **Setup recommendations** をプロジェクトの会話に投稿します。元のセッションはセッションリストに残ります。ターンの途中だった場合は実行を続けるため、両方が同時に作業するのを望まない場合は自分で停止してください。
@@ -144,6 +146,21 @@ Team プランと Enterprise プランでは、セッションのサイドバー
 
 * アカウントで [**Require trusted devices**](https://code.claude.com/docs/ja/remote-control.md#trusted-devices) 設定がオンになっている。
 * Remote Control を使用していない。
+
+### チャットまたはクラウドセッションをプロジェクトに移動する
+
+claude.ai のチャットまたはクラウドセッションをプロジェクトに移動できます。移動したものは、プロジェクト内でスレッドとして続行されます。チャットまたはセッションのメニューを開き、**Move to project** を選択してプロジェクトを選び、確定します。**Move to project** は Pro プランと Max プランで段階的に展開されています。
+
+#### 移動したチャットまたはセッションを見つける・削除する
+
+新しいスレッドはコピーから開始され、元のものはアーカイブされます。
+
+* **チャット**：スレッドにはチャットのメッセージとファイルが含まれます。元のチャットはチャットリストの **Archived** にあり、削除はできますが、アーカイブ解除はできません。
+* **クラウドセッション**：スレッドにはセッションのメッセージが含まれますが、添付ファイルは含まれません。元のセッションは[アーカイブされたセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#find-an-archived-session)にあり、削除またはアーカイブ解除ができます。
+
+プロジェクトを削除するか、スレッドのメニューで **Delete thread** を選択すると、アーカイブされた元のものも通常は削除されます。まだアーカイブに残っている場合は、そこで削除してください。元のものだけを削除した場合、スレッドとそのファイルはプロジェクトに残ります。
+
+スレッドを削除しても、プロジェクトの会話と他のスレッドは、Claude がすでにそのスレッドから読み取った内容を保持します。
 
 ### GitHub アクセスをセットアップする
 
@@ -290,7 +307,7 @@ Team プランと Enterprise プランでは、まず Owner が[組織の Remote
 
 1 つのフォルダーで同時に 2 つのスレッドが作業すると、互いの変更を上書きする可能性があります。フォルダーが Git リポジトリの場合は、代わりにフォルダーのオプションで **Worktree** をオンにして、このスレッドに独自の worktree を与えることができます。次にカードの**1 回許可する**をクリックします。
 
-スレッドは[自動モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で実行されるため、Claude はそのフォルダー内のコマンドを実行し、毎回あなたに尋ねることなくファイルを編集します。自動モードがそのコンピューターの Claude Code で利用できないか、オフになっている場合、スレッドはそれなしで実行され、発生するすべての権限プロンプトは、[承認を待機しているスレッドのブロックを解除する](#unblock-a-thread-waiting-on-approval)が説明するように、スレッドであなたの答えを待ちます。
+スレッドは[自動モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で実行されるため、Claude は毎回あなたに尋ねることなく、そのフォルダーでコマンドを実行し、ファイルを編集します。自動モードがそのコンピューターの Claude Code で利用できないか、オフになっている場合、スレッドはそれなしで実行され、発生するすべての権限プロンプトは、[承認を待機しているスレッドのブロックを解除する](#unblock-a-thread-waiting-on-approval)が説明するように、スレッドであなたの答えを待ちます。
 
 別のモードでスレッドを実行するには、[`disableAutoMode`](https://code.claude.com/docs/ja/settings-reference#disableautomode) を `"disable"` に設定したファイルを指定し、[`--settings`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) を付けて `claude remote-control` を開始します。そのうえで、そのファイルまたはそのコンピューターの設定にある [`permissions.defaultMode`](https://code.claude.com/docs/ja/permission-modes#start-in-a-different-mode) で、`default`、`plan`、`dontAsk` などの別のモードを選択できます。
 
@@ -305,7 +322,7 @@ Team プランと Enterprise プランでは、まず Owner が[組織の Remote
 
 | コンテキスト | 保持される内容 | 設定方法 |
 | :- | :- | :- |
-| プロジェクトメモリ | Claude がプロジェクトについて保持するメモ（要件、決定、落とし穴など）をファイルとして保存します。すべてのクラウドスレッドは開始時にインデックスファイル `MEMORY.md` を読み込み、必要に応じて他のファイルを開きます | プロジェクト会話またはクラウドスレッド内で Claude に要件、決定、落とし穴を記憶するよう依頼するか、忘れるよう依頼します。**プロジェクト設定 > メモリ** でファイルを読み込み、編集、削除します |
+| プロジェクトメモリ | Claude がプロジェクトについて保持するメモ（要件、決定、落とし穴など）をファイルとして保存します。すべてのクラウドスレッドは開始時にインデックスファイル `MEMORY.md` を読み込み、必要に応じて他のファイルを開きます | プロジェクト会話またはクラウドスレッド内で Claude に要件、決定、落とし穴を記憶するよう依頼するか、忘れるよう依頼します。**プロジェクト設定 > メモリ** でファイルを読んだり、`MEMORY.md` 以外のファイルを削除したりできます |
 | プロジェクト指示 | 各新しいスレッドおよびプロジェクト会話内の Claude に送信されるテキスト（最大 16,000 文字）。[プロジェクト指示を書く](#write-project-instructions) に記載内容を説明しています | **プロジェクト設定 > メモリ > プロジェクト指示**、または会話内で Claude に指示の変更を依頼します |
 | リポジトリ、ファイル、環境 | すべてのクラウドスレッドがクローンするリポジトリ、すべてのクラウドスレッドが `/mnt/project-files` の下で読み取ることができるフォルダとファイル、およびクラウドスレッドが実行されるクラウド環境 | リポジトリと環境は **プロジェクト設定 > 環境** で設定するか、会話内で Claude にリポジトリをプロジェクトに追加するよう依頼します。[ファイルとフォルダ](#add-files-and-folders) はプロジェクトの [**コンテキスト** タブ](#see-what-needs-you-in-overview) の **コンテキストを追加** から追加します |
 
@@ -384,11 +401,11 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 ### スキル、プラグイン、コネクタ、ツールをスレッドに取得する
 
-クラウドスレッドはマシンにのみインストールされているスキル、MCP サーバー、プラグイン、ツールを持っていません。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を通じてマシン上で Claude が実行するスレッドは、そこにインストールされているものを使用します。これらのそれぞれをクラウドスレッドで利用可能にするには：
+クラウドスレッドはマシンにのみインストールされているスキル、MCP サーバー、プラグイン、ツールを持っていません。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を通じてマシン上で Claude が実行するスレッドは、そこにインストールされているものを使用します。スキル、プラグイン、MCP サーバー、ツールをクラウドスレッドで利用できるようにするには、次のようにします：
 
 * スキル：claude.ai アカウントで有効化すると、クラウドスレッドは [そこで有効化したスキル](https://code.claude.com/docs/ja/skills.md#skills-in-cowork-and-cloud-sessions) を読み込みます。ただし、[セルフホスト環境の一部のスレッド](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#how-each-session’s-config-is-assembled) は除きます。リポジトリにコミットされたスキルについては、[スレッドがリポジトリから取得するもの](#what-threads-pick-up-from-your-repositories) を参照してください。
 * プラグイン：[claude.ai/customize/plugins](https://claude.ai/customize/plugins) で claude.ai アカウントに対して有効化すると、Claude が開始するクラウドスレッドがそれらを読み込みます。
-* MCP サーバー：クラウドスレッドは、claude.ai アカウントのコネクタから MCP ツールを取得します。コネクタとは、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で一度接続する MCP サーバーです。すべてのクラウドスレッドは、プロジェクトごとの設定なしにそれらすべてを使用できます。クラウドセッションに関するルールと、コネクタをオフにする設定については、[コネクタが Claude Code に届く仕組み](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)を参照してください。
+* MCP サーバー：クラウドスレッドは、claude.ai アカウントのコネクタから MCP ツールを取得します。コネクタとは、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で一度接続する MCP サーバーです。クラウドセッションに関するルールと、コネクタをオフにする設定については、[コネクタが Claude Code に届く仕組み](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)を参照してください。
 * コマンドラインツールとパッケージ：環境の [セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts) にインストールします。
 
 実行中のクラウドスレッドが claude.ai/code でどのコネクタを持っているかを確認するには、スレッドを開き、メッセージボックスの横の **+** メニューから **コネクタ** を選択します。コネクタをそこでオフにすると、そのスレッドから削除され、アカウントのデフォルトとして保存されます。そのため、新しいスレッドと claude.ai チャットは、再度オンにするまでそれなしで開始します。クラウドスレッドは、追加または再接続したコネクタを、次にそのスレッドへメッセージを送信した後に取得します。
@@ -515,7 +532,7 @@ Projects をオフにするには、[**Organization settings > Projects**](https
 
 ### プロジェクトの使用状況を確認して削減する
 
-**プロジェクト設定**で**使用状況**を開くと、スレッド別のトークン使用状況と、プロジェクト会話に使用された量を確認できます。削減するには、以下の方法があります。
+**Project settings** の **Usage** を開くと、スレッドごとのトークン使用量と、プロジェクトの会話に使われた量を確認できます。使用量は次の方法で削減できます。
 
 * スレッドが[キャッシュの有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)より長くアイドル状態になっている場合は、新しい作業のために新しいスレッドを開始するよう Claude に依頼します。アイドル状態のスレッドは、フォローアップを受け取ると会話全体を読み直すため、新しいスレッドのほうが使用量を抑えられる場合があります。
 * 最大のモデルを必要としない作業の場合は、[より小さいモデルを選択](#choose-models-and-let-claude-manage-context)するか、スレッドの effort レベルを下げてください。
@@ -549,7 +566,7 @@ Projects をオフにするには、[**Organization settings > Projects**](https
 * 自分のマシンで自ら開始したセッションをプロジェクトに追加することはできませんが、[その作業をプロジェクトに取り込む](#start-from-an-existing-cloud-session)ことはできます。
 * クラウドスレッドのサンドボックスはターン間で一時停止し、スレッドが続くときに再開されます。サンドボックスを再開できない場合、スレッドは新しいクローンから続きます。コミットされていない変更は失われる可能性があります。長いタスクでは、Claude にコミットしてプログレス作業をプッシュするよう求めてください。
 * プロジェクトは 1 人のユーザーに属します。プロジェクトを他のユーザーと共有することはできません。
-* スレッドは、それを開始した 1 つのプロジェクトに属します。スレッドを別のプロジェクトに移動またはコピーしたり、プロジェクトから外して単独のスレッドにしたりすることはできません。[**Continue in project**](#start-from-an-existing-cloud-session) は逆方向のみに機能し、クラウドセッションの作業をプロジェクトに取り込みます。2 つのプロジェクトを 1 つにマージすることはできません。
+* スレッドは 1 つのプロジェクトに属します。スレッドを別のプロジェクトに移動またはコピーしたり、プロジェクトから外して単独のスレッドにしたりすることはできません。作業を取り込むには、チャットまたはクラウドセッションの場合は [**Move to project**](#move-into-a-project) を選択し、セッションのメニューに代わりに [**Continue in project**](#start-from-an-existing-cloud-session) が表示される場合はそちらを選択してください。2 つのプロジェクトを 1 つにマージすることはできません。
 
 ## トラブルシューティング
 

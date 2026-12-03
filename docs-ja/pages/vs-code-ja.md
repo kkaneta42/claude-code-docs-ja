@@ -76,7 +76,9 @@ Claude パネルはドラッグして VS Code 内の任意の場所に移動で�
 
 **2. サインインする**
 
-初めてパネルを開くと、サインイン画面が表示されます。**Sign in** をクリックし、ブラウザーで認可を完了してください。
+初めてパネルを開くと、サインイン画面が表示されます。サインイン方法を選択し、ブラウザーで認可を完了してください。
+
+[API キーを作成せずに](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key) Console アカウントを使用するには、サインイン画面に **Anthropic Console (no API key)** ボタンが表示されている場合はそれを選択します。Claude Code v2.1.324 以降が必要です。
 
 後で **Not logged in · Please run /login** と表示された場合、拡張機能は自動的にサインイン画面を再度開きます。表示されない場合は、コマンドパレットから **Developer: Reload Window** を実行してウィンドウを再読み込みしてください。
 
@@ -100,7 +102,7 @@ Claude パネルはドラッグして VS Code 内の任意の場所に移動で�
 
 プロンプトボックスの下部に表示されている[権限モード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in)を確認してください。
 
-* Auto または Edit automatically モードでは、Claude はワークスペース内の[ほとんどのファイル](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)を確認なしで編集します。
+* Auto または Accept edits モードでは、Claude はワークスペース内の[ほとんどのファイル](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)を確認なしで編集します。
 * Manual モードでは、Claude がファイルを編集しようとすると、元の内容と提案された変更を並べて比較表示し、権限を求めます。承認、拒否、または代わりに何をすべきかを Claude に伝えることができます。承認する前に差分ビューで提案内容を直接編集した場合は、変更したことが Claude に伝えられるため、Claude はファイルが元の提案と一致しているとは想定しません。
 
   ![Claude が提案した変更の差分と、編集を行うかどうかを尋ねる権限プロンプトを表示している VS Code](https://mintcdn.com/claude-code/FVYz38sRY-VuoGHA/images/vs-code-edits.png?fit=max\&auto=format\&n=FVYz38sRY-VuoGHA\&q=85\&s=e005f9b41c541c5c7c59c082f7c4841c)
@@ -131,7 +133,7 @@ Claude Code でできることのその他のアイデアについては、[一�
     * `/plan`: plan モードに切り替えます。すでに plan モードの場合は、現在のプランを表示します。
     * `/plan fix the auth bug` のようにタスクを付けた `/plan`: plan モードに切り替え、そのタスクの計画を開始します。
     * `/plan open`: すでに plan モードの場合、エディターでプランファイルを開きます。
-  * **Edit automatically**: Claude は確認せずに編集を行います。
+  * **Accept edits**: Claude はワークスペース内の[ほとんどのファイル](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)を確認せずに編集します。
 * **モデル**: コマンドメニューから **Switch model** を選択すると、セッションの途中でモデルを変更できます。プロンプトボックス下部のモデル名をクリックしても、同じピッカーを開けます。Claude Code v2.1.284 以降では、プロンプトボックスに `/model` のみを入力してもピッカーが開きます。
 
   現在のモデルが [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)をサポートしている場合、ピッカーには **Effort** 行も表示され、モデル名ボタンには選択したレベルが表示されます。`max` 以外のレベルを選択すると、Claude Code はそれを現在のモデルのデフォルトとして、ユーザー設定の [`modelSettings`](https://code.claude.com/docs/ja/settings-reference#modelsettings) に保存します。`max` は現在のセッションにのみ適用されます。モデル名ボタンと **Effort** 行には Claude Code v2.1.257 以降が必要です。
@@ -184,7 +186,7 @@ Claude Code でできることのその他のアイデアについては、[一�
 * **コンテキストインジケーター**: 使用量が [`contextUsageThreshold`](#extension-settings)（デフォルトは 50%）を超えると、プロンプトボックスには Claude のコンテキストウィンドウをどれだけ使用しているかが表示されます。Claude は必要に応じて自動的に圧縮しますが、`/compact` を手動で実行することもできます。
 * **プロンプトキャッシュの時計**: プロンプトボックス内の時計アイコンは、会話の[プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)の有効期限が切れるまでの残り時間を推定して表示します。キャッシュの 5 分または 1 時間の[有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)からカウントダウンし、キャッシュを使用する応答があるたびにカウントダウンがリセットされます。コンテキスト圧縮を除き、[キャッシュを無効化するアクション](https://code.claude.com/docs/ja/prompt-caching.md#actions-that-invalidate-the-cache)では時計はリセットされないため、モデルを切り替えた後も残り時間が表示されることがあります。
   * カウントダウンが終わるまで、アイコンには **12m** のように残りの分数が表示されます。
-  * カウントダウンが終わると、次の応答まで分数が消え、アイコンが赤色（またはテーマのエラーカラー）に変わります。キャッシュは期限切れになっている可能性が高いため、キャッシュが再構築される間、次のメッセージへの応答は遅く、コストも高くなると考えてください。5 分の有効期間がメッセージの間に何度も切れてしまう場合は、[TTL を自分で選択する](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself)を参照してください。
+  * カウントダウンが終わると、次の応答まで分数が消え、アイコンが赤色（またはテーマのエラーカラー）に変わります。キャッシュは期限切れになっている可能性が高いため、キャッシュが再構築される間、次のメッセージへの応答は遅く、コストも高くなる可能性があります。5 分の有効期間がメッセージの間に何度も切れてしまう場合は、[TTL を自分で選択する](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself)を参照してください。
   * 会話が[圧縮](https://code.claude.com/docs/ja/prompt-caching.md#compacting-the-conversation)された直後も、キャッシュが圧縮後の会話をまだカバーしていないため、次の応答までアイコンは分数なしで赤色になります。
 * **エージェントマップ**: 会話に[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)が含まれている場合、プロンプトボックス下部に **2 agents** のようなエージェント数が表示されます。そのドットは、いずれかのサブエージェントが作業中か、ユーザーの権限を待っているかを示します。
 
@@ -282,6 +284,12 @@ Attach Selection がオフの状態でテキストを @メンションとして�
 
 組版された数式を含むテキストを選択してコピーすると、描画された記号ではなく、`$…$` または `$$…$$` の区切り文字で囲まれた数式の TeX ソースが得られます。[**Copy response**](#use-the-prompt-box) と `/copy` では、TeX ソースを含め、Claude が書いたとおりの応答が得られます。
 
+### 応答内の Mermaid 図
+
+Claude の応答内の `mermaid` コードブロックをチャットパネルで図として表示するには、デフォルトではオフになっている[新しい外観](#turn-the-new-look-on-or-off)をオンにします。図の表示には拡張機能のバージョン 2.1.334 以降が必要です。
+
+`This diagram couldn’t be drawn. Showing its source.` と表示された場合は、図を修正または短くするか、フローチャートなど別の種類の図を使用するよう Claude に依頼してください。VS Code のスクリーンリーダーモードでは、**Show diagram** をクリックするまで、`mermaid` コードブロックはそのソースを表示します。
+
 ### 過去の会話を再開する
 
 Claude Code パネル上部の **Session history** ボタンをクリックすると、会話履歴にアクセスできます。キーワードで検索したり、時系列で参照したりできます。
@@ -294,14 +302,14 @@ Claude Code パネル上部の **Session history** ボタンをクリックす�
 
 デフォルトでは、14 日間アクティビティのないセッションは、開いている、未読である、または[グループ](#organize-sessions-into-groups)に属している場合を除き、自動的に **Archived sessions** に移動します。自動アーカイブには Claude Code v2.1.265 以降が必要です。期間を変更したりオフにしたりするには、[Archive Inactive Sessions 設定](vscode://settings/claudeCode.archiveInactiveSessions)を開き、日数または **Never** を選択します。
 
-アーカイブしたセッションを復元するには、次のようにします。
+アーカイブしたセッションは、1 つずつ、またはすべてを一括で復元できます。
 
-* **1 つのセッション**: **Archived sessions** を展開し、**Unarchive session** をクリックします。
+* **1 つのセッション**: **Archived sessions** を展開し、**Unarchive session** をクリックします。Claude Code v2.1.336 以降では、アーカイブしたセッションを開いてプロンプトを送信することでも復元できます。
 * **アーカイブしたすべてのセッションを一括で**: アクティビティバーのセッションリストにある **Archived sessions** ヘッダーにカーソルを合わせ、そのアーカイブ解除アイコンをクリックします。Claude Code v2.1.277 以降が必要です。
 
 v2.1.257 より前は、このアクションは **Delete session** で、セッションを復元する手段のない形で非表示にしていました。その際に削除したセッションは、アップグレード後に **Archived sessions** の下に表示されます。
 
-再開した会話が plan モードで終了していた場合、Claude Code は plan モードを復元します。Claude Code v2.1.246 以降が必要です。次の場合、Claude Code は plan モードを復元しません。
+再開した会話が plan モードで終了していた場合、Claude Code は plan モードを復元します。Claude Code v2.1.246 以降が必要です。次の場合、Claude Code は、拡張機能のバージョン 2.1.335 以降で plan モードに切り替えていたときにのみ plan モードを復元します。
 
 * 拡張機能が `claudeCode.initialPermissionMode` から、または以前の会話から引き継がれた選択から[開始時の権限モードを選択する](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)場合
 * `claudeCode.claudeProcessWrapper` を設定している場合
@@ -413,6 +421,22 @@ Claude パネルは VS Code のチャットフォント設定を使用します�
 
 Claude パネルとともに VS Code 全体を拡大縮小するには、Mac では `Cmd+=`、Windows と Linux では `Ctrl+=` でウィンドウをズームします。
 
+### 新しい外観をオンまたはオフにする
+
+VS Code で Claude Code の新しい外観を使用するには、または以前の外観に戻すには、New Look 設定を変更してウィンドウをリロードします。Claude Code v2.1.333 以降が必要です。
+
+**1. User タブで設定を開く**
+
+[New Look 設定](vscode://settings/claudeCode.newLook)を開くか、VS Code の設定で `claudeCode.newLook` を検索します。拡張機能は **Workspace** タブの値を無視するため、**User** タブを選択してください。
+
+**2. 設定をオンまたはオフにする**
+
+新しい外観を使用するにはチェックボックスをオンにし、以前の外観に戻すにはチェックを外します。v2.1.335 より前では、設定のドロップダウンから **On**（`true`）または **Off**（`false`）を選択します。
+
+**3. ウィンドウをリロードする**
+
+開いている各ウィンドウで、コマンドパレットから **Developer: Reload Window** を実行します。その後、チャットパネルとセッションリストに選択した外観が表示されます。新しい外観が表示されない場合は、VS Code と拡張機能を更新してから、もう一度リロードしてください。
+
 ### リロード後に会話を続ける
 
 **Developer: Reload Window** を実行するか VS Code を再起動した後は、会話がどこで開かれていたかを確認してください。
@@ -426,7 +450,7 @@ Claude パネルとともに VS Code 全体を拡大縮小するには、Mac で
 
 リロードによって Claude がステップの途中で中断された場合、会話が復元されると Claude はそのステップを続行し、チャット内の通知で続行であることが示されます。Claude Code v2.1.274 以降が必要です。ステップが中断されてから 1 時間以上経過している場合や、セッションが別の場所で開かれている場合は、代わりに会話はアイドル状態で復元されます。
 
-チャット内の通知に `plan mode is now off, so Claude did not continue on its own` が含まれている場合、そのステップは plan モードで中断されています。計画を続けるには、次のメッセージを送信する前にモードインジケーターで **Plan** を選択してください。
+チャット内の通知に plan モードがオフになったと表示されている場合、Claude は中断されたステップを続行していません。計画を続けるには、次のメッセージを送信する前にモードインジケーターで **Plan** を選択してください。
 
 #### リロード後の続行をオフにする
 
@@ -676,11 +700,11 @@ VS Code では、デフォルトでほとんどのサブエージェントにこ
 
 | コマンド | ショートカット | 説明 |
 | - | - | - |
-| Focus Input | `Cmd+Esc`（Mac）/ `Ctrl+Esc`（Windows/Linux） | エディターと Claude の間でフォーカスを切り替えます |
+| Focus Input | `Cmd+Esc`（Mac）/ `Alt+Y`（Windows）/ `Ctrl+Esc`（Linux） | エディターと Claude の間でフォーカスを切り替えます。Windows では[バージョン要件](#toggle-focus-and-open-tabs-on-windows)を確認してください |
 | Focus Last Message | - | キーボードフォーカスを会話内の最新のメッセージ、または待機中の権限プロンプトに移動し、そこからキーボードやスクリーンリーダーで読めるようにします。[ターミナルモード](#switch-to-terminal-mode)では使用できません。Claude Code v2.1.268 以降が必要です |
 | Open in Side Bar | - | Claude をサイドバーで開きます。Claude Code v2.1.330 以降で新しい会話に事前入力するには、`"args": { "prompt": "Review this file" }` を指定して `claude-vscode.sidebar.open` にキーをバインドします |
 | Open in Terminal | - | Claude をターミナルモードで開きます |
-| Open in New Tab | `Cmd+Shift+Esc`（Mac）/ `Ctrl+Shift+Esc`（Windows/Linux） | 新しい会話をエディタータブとして開きます |
+| Open in New Tab | `Cmd+Shift+Esc`（Mac）/ `Shift+Alt+Y`（Windows）/ `Ctrl+Shift+Esc`（Linux） | 新しい会話をエディタータブとして開きます。Windows では[バージョン要件](#toggle-focus-and-open-tabs-on-windows)を確認してください |
 | Open in New Window | - | 新しい会話を別のウィンドウで開きます |
 | New Session | `Cmd+N`（Mac）/ `Ctrl+N`（Windows/Linux） | 新しい会話を開始します。Claude がフォーカスされており、`enableNewConversationShortcut` が `true` に設定されている必要があります |
 | Reopen Closed Session | `Cmd+Shift+T`（Mac）/ `Ctrl+Shift+T`（Windows/Linux） | 最後に閉じた Claude セッションタブを再度開きます。最後に閉じたタブが Claude セッションでなかった場合は、VS Code の通常の「閉じたエディターを再度開く」動作になります。`enableReopenClosedSessionShortcut` で無効にできます |
@@ -696,6 +720,12 @@ VS Code では、デフォルトでほとんどのサブエージェントにこ
 | `claude-vscode.toggleDictation` | `Cmd+D`（Mac）/ `Ctrl+D`（Windows/Linux） | [音声入力](https://code.claude.com/docs/ja/voice-dictation.md)を開始または停止します。ショートカットを使用するには Claude がフォーカスされている必要があります。このコマンドはコマンドパレットにはありません |
 | Show Logs | - | 拡張機能のデバッグログを表示します |
 | Logout | - | Anthropic アカウントからサインアウトします |
+
+### Windows でのフォーカスの切り替えとタブを開く操作
+
+`Alt+Y` でフォーカスを切り替えたり、`Shift+Alt+Y` で新しいタブを開いたりするには、Claude Code v2.1.335 以降が必要です。拡張機能ビューにそれより前の[拡張機能のバージョン](#install-the-extension)が表示されている場合は、そこで拡張機能を更新してください。
+
+Windows 上の VS Code が WSL、SSH ホスト、または dev container に接続している場合も、同じ 2 つのショートカットを使用します。
 
 ### 他のツールから VS Code タブを起動する
 
@@ -765,8 +795,9 @@ VS Code は `initialPermissionMode` をユーザー設定から読み取り、�
 | - | - | - |
 | `useTerminal` | `false` | グラフィカルパネルの代わりにターミナルモードで Claude を起動します |
 | `initialPermissionMode` | - | 新しい会話の承認プロンプトを制御します：`default`、`plan`、`acceptEdits`、または `bypassPermissions`。`manual` は `default` のエイリアスで、モードインジケーターで **Manual** と表示されるモードを選択します。未設定のままにすると、拡張機能は[権限モードを切り替える](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)で説明されているとおりに開始時の権限モードを選択します。 |
-| `preferredLocation` | `panel` | Claude を開く場所：`sidebar`（右側）または `panel`（新しいタブ） |
+| `preferredLocation` | `panel` | Claude を開く場所：`sidebar`（右側）または `panel`（エディタータブ） |
 | `lockEditorGroups` | `true` | [Claude がタブ用に開始したエディターグループをロック](#choose-where-claude-lives)し、Claude タブにフォーカスがある間に開いたファイルが別のグループで開くようにします。Claude Code v2.1.274 以降が必要です |
+| `openSessionsInActiveGroup` | `false` | Claude タブを持つエディターグループがない場合、セッションリストから開くタブにアクティブなグループを使用します。Claude Code v2.1.335 以降が必要です |
 | `autosave` | `true` | Read、Edit、Write ツールが実行される前にファイルを自動保存します |
 | `attachOpenFile` | `true` | エディターで開いているファイルをメッセージに追加し、プロンプトボックスに表示します。オフにすると、ファイルはテキストを選択した場合にのみ、そのテキストと一緒に追加されます。Claude Code v2.1.271 以降が必要です |
 | `attachSelection` | `true` | エディターで選択したテキストをメッセージに追加し、プロンプトボックスに表示します。オフにしても、[選択範囲を @-メンションとして追加](#automatic-context-from-your-selection-and-open-file)することはできます。Claude Code v2.1.300 以降が必要です |
@@ -785,6 +816,7 @@ VS Code は `initialPermissionMode` をユーザー設定から読み取り、�
 | `continueAfterReload` | `true` | ウィンドウの再読み込み後、Claude は復元されたセッションで[中断されたステップを続行](#continue-conversations-after-a-reload)します。Claude Code v2.1.274 以降が必要です |
 | `hideOnboarding` | `false` | オンボーディングチェックリスト（卒業帽アイコン）を非表示にします |
 | `focusView` | `false` | ツール呼び出し、ツールの結果、思考を展開可能な行の中に隠し、ユーザーのプロンプトと Claude の応答だけを残します。Claude の最新の To-Do リストは表示されたままになります。これには Claude Code v2.1.225 以降が必要です。コマンドメニューから Focus view を切り替えることもできます。Claude Code v2.1.221 以降が必要です |
+| `newLook` | `false` | [VS Code で Claude Code の新しい外観を使用します](#turn-the-new-look-on-or-off)。ウィンドウの再読み込みと Claude Code v2.1.333 以降が必要です |
 | `respectGitIgnore` | `true` | .gitignore のパターンをファイル検索および[選択コンテキスト](#selected-text-from-excluded-or-ignored-files)から除外します |
 | `usePythonEnvironment` | `true` | Claude の実行時にワークスペースの Python 環境をアクティブ化します。Python 拡張機能が必要です。 |
 | `environmentVariables` | `[]` | Claude プロセスの環境変数を設定します。共有する構成には、代わりに Claude Code 設定を使用してください。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) のエントリは、値が絶対パスの場合にのみ適用されます。拡張機能は `~` を展開せず、相対パスの値は無視します。 |
@@ -843,8 +875,6 @@ Mac では `Cmd+,`、Windows/Linux では `Ctrl+,` を押して VS Code の設�
 
 Claude の作業中は、スクリーンリーダーが進行状況スピナーのアニメーションの代わりにテキストラベルを読み上げます。
 
-セッションを再度開いたり別のセッションに切り替えたりしたときは、拡張機能は何も読み上げません。復元された履歴、保留中の権限プロンプト、進行中のステータスは、新しいことが起きるまで読み上げられません。
-
 ### キーボードからチャットパネルを使用する
 
 トランスクリプト内の各ターンは、そのターンを開始したプロンプトでラベル付けされた、視覚的に非表示の見出しで始まります。スクリーンリーダーの見出しナビゲーションを使用して、ターン間を移動できます。
@@ -858,7 +888,7 @@ Claude の作業中は、スクリーンリーダーが進行状況スピナー�
 
 拡張機能はトランスクリプトをラベル付きのリージョンとして公開しているため、`Tab` でトランスクリプト自体にフォーカスを移動し、自分のペースで読むこともできます。代わりに最新のメッセージや待機中の権限プロンプトにフォーカスを移動するには、[コマンドパレット](#vs-code-commands-and-shortcuts)から **Claude Code: Focus Last Message** を実行します。
 
-権限プロンプトの選択肢が権限ルールやディレクトリアクセスを保存するものである場合、そのラベルには「all projects」や「this session」など、承認の保存先が示されます。保存先を変更するには、次のいずれかを行います。
+権限プロンプトの選択肢が権限ルールやディレクトリアクセスを保存するものである場合、そのラベルには「all projects」や「this session」など、承認の保存先が示されます。保存先は、キーボードまたはクリックで変更できます。
 
 * その選択肢にフォーカスした状態で、`Left` または `Right` の矢印キーを押します。拡張機能は、移動先の保存先をそれぞれ読み上げます。矢印キーを使用するには、Claude Code v2.1.268 以降が必要です。
 * ラベル内の保存先をクリックします。
@@ -979,7 +1009,9 @@ claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
 
 ## よくある問題の解決
 
-サインイン、ネットワーク、起動時のエラーについては、インストールのトラブルシューティングページとエラーリファレンスページにそれぞれ専用の項目があります。表示された内容を表から探し、リンク先を参照してください。
+サインイン、ネットワーク、起動時のエラーについては、インストールのトラブルシューティングページとエラーリファレンスページにそれぞれ専用の項目があります。
+
+次の表は、メッセージと症状から該当する項目へのリンクをまとめたものです。
 
 | 表示される内容 | 参照先 |
 | - | - |
@@ -988,12 +1020,13 @@ claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
 | `Login is managed by your organization and must be completed in the terminal.` | [Claude apps ゲートウェイにサインインする](#sign-in-to-a-claude-apps-gateway) |
 | クラウドプロバイダーの認証情報がターミナルでは機能するが拡張機能では機能しない | [Bedrock、Agent Platform、または Foundry の認証情報が読み込まれない](https://code.claude.com/docs/ja/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `SSL certificate verification failed` または `Self-signed certificate detected` | [SSL 証明書エラー](https://code.claude.com/docs/ja/errors.md#ssl-certificate-errors) |
+| プロキシの背後で `Dictation error: Couldn’t connect to the speech service` が表示される | [TLS インスペクションを行うプロキシの背後で音声入力または Web タブが失敗する](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
 | `Dictation error: WebSocket error:` に続いて `unable to get local issuer certificate` などの証明書エラーが表示される、または Web タブに `Remote server is not connected` が表示される | [TLS インスペクションを行うプロキシの背後で音声入力または Web タブが失敗する](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
 | `Claude Code process exited with code 1` またはその他のコード | [Claude Code process exited with code N](https://code.claude.com/docs/ja/errors.md#claude-code-process-exited-with-code-n) |
-| `Claude Code did not finish starting` または `Subprocess initialization did not complete within 60000ms` | [Subprocess initialization did not complete within 60000ms](https://code.claude.com/docs/ja/errors.md#subprocess-initialization-did-not-complete-within-60000ms) |
+| `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting` / `Subprocess initialization did not complete within 60000ms` | [Subprocess initialization did not complete within 60000ms](https://code.claude.com/docs/ja/errors.md#subprocess-initialization-did-not-complete-within-60000ms) |
 | `Could not locate the Claude CLI on PATH` | [Could not locate the Claude CLI on PATH](https://code.claude.com/docs/ja/errors.md#could-not-locate-the-claude-cli-on-path) |
-| `The connection to Claude Code ended before this message completed` | [The connection to Claude Code ended before this message completed](https://code.claude.com/docs/ja/errors.md#the-connection-to-claude-code-ended-before-this-message-completed) |
-| `The Claude Code program for this computer, the <build> build, could not be found` | [The Claude Code program for this computer could not be found](https://code.claude.com/docs/ja/errors.md#the-claude-code-program-for-this-computer-could-not-be-found) |
+| `The connection to Claude Code ended. Your message may not have been processed` / `The connection to Claude Code ended before this message completed` | [The connection to Claude Code ended](https://code.claude.com/docs/ja/errors.md#the-connection-to-claude-code-ended-before-this-message-completed) |
+| `The Claude Code program for this computer, the <build> build, could not be found` / `Claude Code couldn’t start. The program for this computer, the <build> build, couldn’t be found` | [The Claude Code program for this computer could not be found](https://code.claude.com/docs/ja/errors.md#the-claude-code-program-for-this-computer-could-not-be-found) |
 | `Couldn’t set the model: Settings file is not valid JSON` / `Failed to set model: Settings file is not valid JSON` | [壊れた設定ファイルを修正する](https://code.claude.com/docs/ja/settings.md#fix-a-broken-settings-file) |
 | VS Code の統合ターミナルで `claude` が見つからない | [VS Code で CLI を実行する](#run-cli-in-vs-code) |
 
@@ -1044,7 +1077,7 @@ macOS Tahoe 以降では、システムの Game Overlay ショートカットが
 }
 ```
 
-このファイルは Claude Code の設定ディレクトリに配置します。`CLAUDE_CONFIG_DIR` で移動していない限り、このディレクトリは `~/.claude` です。そのディレクトリを確認し、見つかった内容に応じた手順を実行してください。
+このファイルは Claude Code の設定ディレクトリに配置します。`CLAUDE_CONFIG_DIR` で移動していない限り、このディレクトリは `~/.claude` です。そこにファイルを作成するか、既存のファイルを更新してください。
 
 * **`keybindings.json` がまだない**: 例とまったく同じ内容でファイルを作成します
 * **`keybindings.json` に `Chat` ブロックがない**: 例の `Chat` ブロックを最上位の `bindings` 配列の任意の位置に追加します
@@ -1101,12 +1134,14 @@ Claude の応答内の数式がまったく組版されない場合は、[数式
 
 音声入力または Web タブが `unable to get local issuer certificate` などの証明書エラーで失敗する場合は、`~/.claude/settings.json` の `env` ブロックに [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/ja/network-config#custom-ca-certificates) を設定してください。値には、プロキシのルート CA 証明書を含む PEM ファイルのパスを設定します。このファイルは IT チームから入手できます。この失敗は、マイクボタン、Web タブ、またはログに表示されます。
 
-* **音声入力**: マイクボタンに、`Dictation error: WebSocket error:` に続けてエラーテキストが表示されます。
+* **音声入力**: マイクボタンに `Dictation error: Couldn’t connect to the speech service` が表示されます。証明書エラーを探すには、コマンドパレットから **Claude Code: Show Logs** を実行し、出力内で `Speech-to-text error` を検索します。一致する最新の行で、`Speech-to-text error` の後にあるエラーテキストを確認してください。v2.1.336 より前は、ボタンに `Dictation error: WebSocket error:` に続けてエラーテキストが表示されていました。
 * **Web タブ**: [クラウドセッション](#resume-cloud-sessions-from-claude-ai)を一覧表示するタブには、エラーテキストなしで `Remote server is not connected` が表示されます。ログでエラーテキストを確認するには、次の手順を実行します。
   1. [コマンドパレット](#vs-code-commands-and-shortcuts)から **Claude Code: Show Logs** を実行して、`Claude VSCode` 出力チャネルを開きます。
   2. タブの **Reconnect** をクリックし、`Connecting…` が表示されなくなるまで待ちます。
   3. チャネル内で `Error fetching remote sessions:` または `Failed to fetch organization UUID:` を検索し、一致する最新の行でそのプレフィックスの後にあるエラーテキストを確認します。
 * **ログの警告**: `an authority that Claude Code does not trust` を含む警告は、証明書エラーを示しています。TLS インスペクションを行うプロキシの背後では、`~/.claude/settings.json` の `env` に `NODE_EXTRA_CA_CERTS` を設定してください。v2.1.309 より前のバージョンでは、この警告はログに記録されません。
+
+#### プロキシの CA 証明書を追加する
 
 この修正には拡張機能バージョン 2.1.307 以降が必要なため、まず拡張機能を更新してください。次に、`NODE_EXTRA_CA_CERTS` に証明書ファイルのフルパスを `~` を使わずに設定します。Windows のパスの場合、`settings.json` では `C:\\certs\\example-ca.pem` のように各バックスラッシュを 2 つずつ記述してください。
 
@@ -1124,7 +1159,9 @@ Claude の応答内の数式がまったく組版されない場合は、[数式
 }
 ```
 
-`settings.json` を保存してから、録音を開始するか、もう一度 **Reconnect** をクリックします。エラーが再発する場合は、**Claude Code: Show Logs** で出力チャネルを開き、`use the CA certificates file` を検索してください。この警告には、拡張機能がファイルを使用できない理由と、パスを読み取った場所が示されます。次に、`NODE_EXTRA_CA_CERTS` を設定した各場所をこの表で探し、その行の指示に従ってください。
+`settings.json` を保存してから、録音を開始するか、もう一度 **Reconnect** をクリックします。エラーが再発する場合は、**Claude Code: Show Logs** で出力チャネルを開き、`use the CA certificates file` を検索してください。この警告には、拡張機能がファイルを使用できない理由と、パスを読み取った場所が示されます。
+
+次の表は、`NODE_EXTRA_CA_CERTS` を設定した場所ごとの対処方法を示しています。
 
 | 設定した場所 | 対処方法 |
 | - | - |

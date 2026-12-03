@@ -6,7 +6,7 @@
 
 > Claude Approvals のルールを、Code Review の回答やユーザーが定義した質問に依存させます。分類器を追加し、その回答を読み取り、実行にかかるコストを制限します。
 
-[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) では、[ポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md)内のルールによって、プルリクエストを誰が承認する必要があるかが決まります。分類器を使うと、Code Review に合格したかどうかや変更のリスクの高さなど、変更についての判断にルールを依存させることができます。たとえば、ルールで 2 人を求めつつ、分類器が変更を低リスクと評価した場合には 1 人だけを求めることができます。
+[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) では、[ポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md)にルールを記述することで、プルリクエストを誰が承認する必要があるかを決めます。分類器は、Code Review に合格したかどうかや変更のリスクの高さなど、変更に関する質問に回答します。ルールをその回答に依存させることができます。たとえば、2 人を求めつつ、分類器が変更を低リスクと評価した場合には 1 人だけを求めることができます。
 
 ルールは、パス、ファクト、分類器に基づいて判断できます。
 
@@ -62,7 +62,7 @@ outputs:
 
 分類器の名前はフォルダー名から付けられます。この例は `.claude/classifiers/change_risk/def.yml` に保存されているため、ポリシーファイルのルールでは `repo/change_risk` と記述します。
 
-評価を使用するには、ルールの条件でそれを値と比較します。たとえば、`if: "repo/change_risk = low"` は、モデルが `low` と回答した場合に真になります。その条件下で求める人数を減らすルールについては、[ルールから分類器の回答を読み取る](#read-a-classifier’s-answer-from-a-rule)を参照してください。
+評価を使用するには、ルールの条件でそれを値と比較します。たとえば、`if: "repo/change_risk = low"` は、モデルが `low` と回答した場合に真になります。その条件下で求める人数を減らすには、[ルールから分類器の回答を読み取る](#read-a-classifier’s-answer-from-a-rule)を参照してください。
 
 ## Anthropic が提供する分類器
 
@@ -102,7 +102,7 @@ Claude Approvals には、事前構築済みの分類器 `claude/code_review` �
 
 ### 分類器の回答が表示されるタイミング
 
-分類器の定義と、その分類器を指定するルールをマージしたら、5 分待ちます。その後、ドラフトではなく、かつそのルールの `paths` に一致するファイルを変更するプルリクエストを開きます。次のいずれかの場所で、分類器の行を探します。
+分類器の定義と、その分類器を指定するルールをマージしたら、5 分待ちます。その後、ドラフトではなく、かつそのルールの `paths` パターンに一致するファイルを変更するプルリクエストを開きます。次のいずれかの場所で、分類器の行を探します。
 
 * **Claude のコメント**: **Classifier results** の下
 * **Claude Approvals チェックの概要**: **Advisory classifiers (not counted toward this verdict)** の下
@@ -116,11 +116,11 @@ Claude Approvals には、事前構築済みの分類器 `claude/code_review` �
 
 ## ルールから分類器の回答を読み取る
 
-ルールを分類器の回答に依存させるには、条件に分類器の名前を記述します。条件とは、ルール自体の `if`、または[上書き](https://code.claude.com/docs/ja/approvals-policy.md#override)の `if` です。`repo/change_risk` が `advisory` の下で適切に回答するようになったら、その名前を上書きの `if` に移します。
+ルールを分類器の回答に依存させるには、条件に分類器の名前を記述します。条件とは、ルール自体の `if`、または [`override`](https://code.claude.com/docs/ja/approvals-policy#override) の `if` です。`repo/change_risk` が `advisory` の下で適切に回答するようになったら、その名前を上書きの `if` に移します。
 
 厳格な判定はルール自体に残しておきます。[実行が回答を返さなかった場合](#what-a-rule-sees-when-a-classifier-run-gives-no-answer)には、ルールの判定が適用されるためです。
 
-このルールは 2 人を求め、`repo/change_risk` が `low` と回答している間は 1 人を求めます。
+2 人を必須とし、`repo/change_risk` 分類器が `low` と回答した場合は 1 人を必須とするには、次のようなルールを記述します。
 
 ```yaml theme={null}
 # .claude/approvals.yml
@@ -227,7 +227,7 @@ Approvals は推定支出額が `cost` に達した時点で実行を停止し�
 
 ## 分類器の実行の動作
 
-ルールの結果は、分類器がいつ実行されるか、実行で何を読み取れるか、回答が返されなかった場合に何が起こるかによって変わることがあります。
+ルールの結果は、分類器がいつ実行されるか、実行で何を読み取れるか、回答が返されるかどうかによって変わることがあります。
 
 ### 分類器が実行されるタイミング
 
@@ -257,8 +257,8 @@ Approvals は推定支出額が `cost` に達した時点で実行を停止し�
 
 | 条件が読み取る値 | タイミング |
 | :- | :- |
-| `incomplete` | 実行が開始され、回答なしで終了した |
-| `error` | 実行を開始できなかった、中断された、またはチェックの待機時間を超えた |
+| `incomplete` | 実行が使用可能な回答を得ないまま自ら終了した（[時間またはコストの上限](#budget)に達した場合など） |
+| `error` | 実行が開始できなかった、途中で中断された、またはチェックの待機時間を超えて実行された |
 
 どちらの場合も、回答を必要とする上書きは、ルール自体の `verdict` をそのまま適用します。回答を必要とするルール自体の `if` は、**A classifier had no result** というタイトルで **Claude Approvals** チェックを失敗させます。
 

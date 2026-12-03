@@ -429,7 +429,7 @@ auto モードがアクションをブロックすると通知が届き、その
 >
 > `autoMode` ブロックは、プロジェクトではなく `~/.claude/settings.json` に置く必要もあります。分類器はプロジェクト設定内の `autoMode` を無視するためです。
 
-すべての編集とコマンドを実行前に確認したい場合は、セッション内で `Shift+Tab` を押すと Manual を含む権限モードが切り替わります。またはシェルから `claude --permission-mode manual` で開始します。そして Manual で確認が多すぎる場合は、`/fewer-permission-prompts` が最近のトランスクリプトから一般的な読み取り専用の Bash および MCP 呼び出しを探し、`.claude/settings.json` の許可リストに追加します。
+編集やコマンドを実行前に確認したい場合は、セッション内で `Shift+Tab` を押すと Manual を含む権限モードが切り替わります。またはシェルから `claude --permission-mode manual` で開始します。そして Manual で確認が多すぎる場合は、`/fewer-permission-prompts` が最近のトランスクリプトから一般的な読み取り専用の Bash および MCP 呼び出しを探し、`.claude/settings.json` の許可リストに追加します。
 
 ### モデルと effort を変更する
 
@@ -543,7 +543,7 @@ Claude に `have the reviewer compare the rate limiter against SPEC.md` と依�
 
 スクリプトでは、ほぼ必ず追加のフラグがいくつか必要になります：
 
-* [`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) は、フック、スキル、プラグイン、MCP サーバー、およびリポジトリとホームディレクトリにある `CLAUDE.md` ファイルをスキップします。また、claude.ai のログインも使用しません。認証は `ANTHROPIC_API_KEY`、`--settings` で渡すファイル内の `apiKeyHelper`、またはクラウドプロバイダーの認証情報から取得します。
+* [`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) は、フック、スキル、MCP サーバー、およびリポジトリとホームディレクトリにある `CLAUDE.md` ファイルをスキップします。bare モードは claude.ai のログインを使用しないため、`ANTHROPIC_API_KEY` を設定するか、`--settings` で渡すファイル内で [`apiKeyHelper`](https://code.claude.com/docs/ja/settings-reference#apikeyhelper) を渡すか、クラウドプロバイダーの認証情報を使用してください。
 * `--append-system-prompt`、`--mcp-config`、`--settings` は、その実行で*実際に*必要なものを明示的に渡します。`--settings` で渡したフックは [`--bare` では実行されない](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode)ため、フックを必要とする実行では `--bare` を使わないでください。
 * `--allowedTools` はツールを事前承認し、[`--permission-mode dontAsk`](https://code.claude.com/docs/ja/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) はそれ以外で確認が必要になるものをすべて拒否します。
 * `--output-format json` は解析用の単一の結果オブジェクトを返し、`stream-json` を `--verbose` と組み合わせると、イベントが発生するたびにストリーミングされます。

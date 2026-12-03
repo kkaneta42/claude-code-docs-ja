@@ -321,7 +321,7 @@ Manual モードでは、このセットに含まれるコマンドでも、次�
 
 #### リダイレクト
 
-コマンドが出力または入力をリダイレクトする場合、Claude Code は、Claude がそのファイルを直接書き込んだり読み取ったりした場合と同様に、リダイレクト先をファイルルールと照合してチェックします。
+Claude Code が[解析できる](#read-only-commands)コマンドが出力または入力をリダイレクトする場合、Claude Code はリダイレクト先をチェックします。
 
 * **出力リダイレクト**: `> file`、`>> file`、`2> file` の場合、チェックは `Edit` の許可ルールと拒否ルール、[保護されたパス](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)、および[作業ディレクトリ](#working-directories)を対象とします。`Bash(git commit *)` のようなルールはコマンドを許可するものであり、リダイレクト先を許可するものではありません。`~` で始まる、または glob 文字を含むリダイレクト先には承認が必要です。
 * **入力リダイレクト**: `< file` の場合、チェックは `Read` の許可ルールと拒否ルール、および作業ディレクトリを対象とします。作業ディレクトリ外のリダイレクト先には、許可ルールでカバーされていない限り承認が必要です。glob パターンを含むリダイレクト先、または同じコマンド内の `cd` の後に続く相対パスは、許可ルールでカバーされていても承認が必要です。Claude Code は v2.1.257 以降で入力先をチェックします。
@@ -433,14 +433,14 @@ Windows では、パスはマッチング前に POSIX 形式に正規化され�
 
 ##### パターンがマッチする深さ
 
-ルールはその基準点の配下にあるファイルにのみマッチします。その範囲内では、マッチする深さはパターンの形と、単一セグメントのディレクトリパターンの場合はルールの種類に依存します。これについては以下で説明します。単独のファイル名は gitignore のセマンティクスに従い任意の深さでマッチするため、`Read(.env)` と `Read(**/.env)` は同等です。
+単独のファイル名は gitignore のセマンティクスに従い任意の深さでマッチするため、`Read(.env)` と `Read(**/.env)` は同等です。
 
 | 拒否ルール | ブロックするもの | ブロックしないもの |
 | - | - | - |
 | `Read(.env)` または `Read(**/.env)` | 現在のディレクトリ以下にある任意の `.env` | 親ディレクトリや別のプロジェクトにある `.env` |
 | `Read(//**/.env)` | ファイルシステム上のあらゆる場所にある任意の `.env` | なし。ルールはファイルシステムのルートを基準にしています |
 
-`src/**` のように単一のディレクトリセグメントを持つ相対パターンは、ルールの種類によって異なる深さでマッチします。
+`src/**` のように `/**` の前にディレクトリが 1 つある相対パターンは、許可ルールよりも拒否ルールや確認ルールの方が深くまでマッチします。
 
 * **許可ルール**: `Edit(src/**)` は `<cwd>/src` とその配下のファイルのみにマッチします。任意の深さのディレクトリ名を許可するには、`Edit(**/src/**)` と書いてください。
 * **拒否ルールと確認ルール**: `Read(secrets/**)` は現在のディレクトリ配下の任意の深さにある `secrets` という名前のディレクトリにマッチするため、ルールはネストされたコピーにも適用されます。
@@ -508,7 +508,7 @@ Grep と Glob は、`path` 引数の解決先のディレクトリを検索し�
 * **`@` メンション**: プロンプトでメンションしたファイルまたはディレクトリ。拒否されたファイルは会話に何も残さず、[ディレクトリの一覧](#read-and-edit)からはルールがカバーする名前が除外されます。
 * **貼り付けた画像**: ターミナルでプロンプトにパスを貼り付けたりドラッグしたりした画像
 * **変更されたファイル**: ディスク上で変更された後に Claude Code が再度読み取るファイル
-* **IDE コンテキスト**: 接続された IDE が共有する選択範囲や開いているファイルのコンテキスト
+* **IDE コンテキスト**: 接続された IDE がターミナルセッションと共有する選択範囲や開いているファイルのコンテキスト
 
 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) が有効な場合、または [`--restricted`](https://code.claude.com/docs/ja/cli-reference#cli-flags) セッションでは、その設定またはフラグが Claude のファイル読み取りを拒否するパスからの添付も除外されます。
 
@@ -627,7 +627,9 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 * `Agent(Plan)` は Plan サブエージェントにマッチします
 * `Agent(my-custom-agent)` は `my-custom-agent` という名前のカスタムサブエージェントにマッチします
 
-特定のエージェントを無効にするには、これらのルールを設定の `deny` 配列に追加するか、`--disallowedTools` CLI フラグを使用します。Explore エージェントを無効にするには、次のようにします。
+Claude が [Agent ツール](https://code.claude.com/docs/ja/tools-reference.md#agent-tool-behavior)でサブエージェントを起動するのを止めるには、そのサブエージェントのルールを設定の `deny` 配列に追加するか、`--disallowedTools` CLI フラグで渡してください。
+
+次の例は Explore サブエージェントを拒否します。
 
 ```json theme={null}
 {
@@ -847,12 +849,14 @@ Claude Code は git を実行して 2 つを区別し、フォルダを信頼し
 | `.mcp.json` 内のサーバー。リポジトリが[独自の設定で承認](https://code.claude.com/docs/ja/mcp.md#project-server-approvals-and-workspace-trust)するものを含む | Claude Code は接続する前にユーザーに確認します。リポジトリ独自の承認はカウントされません | 承認されているかどうかに関わらず接続されます。SDK は `settingSources` がプロジェクト設定を含む場合にのみそれらを読み込みます。同じフォルダの `claude mcp list` はそのようなサーバーを依然として保留中として報告します |
 | `.mcp.json` 内のサーバー上の [`headersHelper`](https://code.claude.com/docs/ja/mcp#trust-a-folder-before-its-headershelper-runs) | トラストダイアログを受け入れるまで実行されません。ダイアログは再度表示され、ヘルパーが宣言されている場所を名前で指定します。Claude Code はそれまでサーバーを静的 `headers` のみで接続します | 実行されません。Claude Code はサーバーを静的 `headers` のみで接続し、サーバーごとに stderr に [`headersHelper not run`](https://code.claude.com/docs/ja/errors#headershelper-not-run) 行を出力します |
 
+`claude remote-control` が提供するディレクトリのサブフォルダで [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションを開始した場合、そのサブフォルダまたはそのリポジトリを信頼した場合を除き、`claude -p` 列が適用されます。
+
 このフォルダを信頼する必要がある行については、手動で信頼してください。`~/.claude.json` で `projects["<path>"].hasTrustDialogAccepted` を `true` に設定します。`<path>` はリポジトリルート、またはリポジトリ外のフォルダ自体です。Claude Code はスキップされたサブエージェントフックまたはインライン MCP サーバーのデバッグログ行、スキップされた許可ルールの stderr 警告、およびスキップされたヘルパーの `headersHelper not run` 行に正確なキーを出力します。
 
 自分が書いていないリポジトリで `claude -p` を実行する前に、マシンで実行される可能性があるものを決定してください。
 
 * `--setting-sources user` を渡すか、SDK の `settingSources` をプロジェクト設定なしで設定して、Claude Code がプロジェクトの設定ファイルも `.mcp.json` も読み込まないようにします
-* [`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) で起動して、Claude Code がプロジェクトからフック、スキル、カスタムコマンド、サブエージェント、プラグイン、または `.mcp.json` サーバーを読み込まないようにします。プロジェクトの `env` ブロックと、その設定ファイル内の `awsAuthRefresh` などのヘルパーは依然として適用され、Claude Code は `apiKeyHelper` を `--settings` からのみ読み込みます
+* [`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) で起動して、Claude Code がプロジェクトのフック、スキル、カスタムコマンド、サブエージェント、`.mcp.json` サーバーをスキップするようにします。プロジェクトの `env` ブロックと、その設定ファイル内の `awsAuthRefresh` などのヘルパーは依然として適用され、Claude Code は `apiKeyHelper` を `--settings` からのみ読み込みます
 * `--settings '{"disableAllHooks": true}'` を渡して、その実行の[フックをオフにします](https://code.claude.com/docs/ja/hooks.md#disable-or-remove-hooks)。ユーザー設定のみで設定するのは十分ではありません。リポジトリのプロジェクト設定がユーザーの設定より優先され、それを `false` に戻すことができるためです
 * [`disabledMcpjsonServers`](https://code.claude.com/docs/ja/settings-reference#disabledmcpjsonservers) エントリを追加して、すべてのセッションタイプで `.mcp.json` サーバーを名前で拒否します
 

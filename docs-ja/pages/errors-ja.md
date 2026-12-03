@@ -16,7 +16,7 @@
 
 ## エラーを探す
 
-表示されたメッセージに対応するセクションを以下から見つけてください。
+次の表は、エラーメッセージと、それぞれに対応するセクションまたは手順を示しています。
 
 | メッセージ | セクション |
 | :- | :- |
@@ -51,6 +51,7 @@
 | `the prompt to confirm went unanswered · nothing was sent`（v2.1.324 以降） | [使用制限](#the-prompt-to-confirm-went-unanswered) |
 | `Claude stopped here · send a message to be asked again` | [使用制限](#the-prompt-to-confirm-went-unanswered) |
 | `Claude stopped here because <model> now requires usage credits` | [使用制限](#the-prompt-to-confirm-went-unanswered) |
+| `Usage limit reached · wrapping up` | [使用制限を超えて短時間作業を続ける](https://code.claude.com/docs/ja/interactive-mode.md#keep-working-briefly-past-a-usage-limit) |
 | `Server is temporarily limiting requests` | [使用制限](#server-is-temporarily-limiting-requests) |
 | `Request rejected (429)` | [使用制限](#request-rejected-429) |
 | `Credit balance is too low` | [使用制限](#credit-balance-is-too-low) |
@@ -76,6 +77,7 @@
 | `This organization has been disabled` | [認証](#this-organization-has-been-disabled) |
 | `Your organization has disabled API key authentication` | [認証](#your-organization-has-disabled-api-key-authentication) |
 | `Your organization has disabled Claude subscription access` | [認証](#your-organization-has-disabled-claude-subscription-access) |
+| `Claude Code can't use your Claude subscription, usually because a payment is past due` | メッセージ内の修正方法に従ってください。 |
 | `Scheduled tasks are off for your organization` | [認証](#routines-are-disabled-by-your-organizations-policy) |
 | `Routines are off for your organization` | [認証](#routines-are-disabled-by-your-organizations-policy) |
 | `Remote Control is only available when using Claude via api.anthropic.com` | [認証](#remote-control-requires-the-anthropic-api) |
@@ -98,7 +100,7 @@
 | `Session failed: program not found:` | [Remote Control のトラブルシューティング](https://code.claude.com/docs/ja/remote-control.md#program-file-is-gone) |
 | `Session failed: spawn error:` の後に `ENOENT` メッセージが続くもの | [Remote Control のトラブルシューティング](https://code.claude.com/docs/ja/remote-control.md#program-file-is-gone) |
 | `Remote Control disconnected:` の後に `share link` に言及する理由が続くもの | [Remote Control](https://code.claude.com/docs/ja/remote-control.md#what-connected-devices-see) |
-| `OAuth token revoked` / `OAuth token has expired` | [認証](#oauth-token-revoked-or-expired) |
+| `OAuth token revoked` / `API Error: 401 OAuth` の後に `token has expired` が続く | [認証](#oauth-token-revoked-or-expired) |
 | `Failed to authenticate: OAuth token revoked` | [認証](#oauth-token-revoked-or-expired) |
 | `Your account does not have access to Claude. Please login again or contact your administrator.` | [認証](#oauth-token-revoked-or-expired) |
 | `API Error: 401 Invalid authentication credentials` | [認証](#api-error-401-invalid-authentication-credentials) |
@@ -403,6 +405,7 @@
 | `Skipping connection (recent failure cached; retries automatically in 15 min, or edit the plugin config to retry now)` | [プラグインエラー](#skipping-connection-recent-failure-cached) |
 | `is not added on this machine, so your organization's marketplace policy keeps its plugins off` | [マーケットプレイスを追加する](https://code.claude.com/docs/ja/plugins/install.md#add-a-marketplace) |
 | `A mod's http.fetch hook stopped this request` | [mod をオンまたはオフにする](https://code.claude.com/docs/ja/plugins/mods/overview.md#turn-mods-on-or-off) |
+| `Subagent spawn denied by a plugin` / `Workflow agent spawn denied by a plugin` | [mod をオンまたはオフにする](https://code.claude.com/docs/ja/plugins/mods/overview.md#turn-mods-on-or-off) |
 | `hook was skipped. "<mod>" runs first and sent the event on past it.` | 引用符で示された mod をユーザー設定の [`prependPlugins`](https://code.claude.com/docs/ja/settings-reference#prependplugins) に記載している場合は、その mod を変更してください。それ以外の場合は、管理者に問い合わせてください。 |
 | `<file>: changed while it was read` | `claude plugin validate` がこれを出力した場合は、再実行してください。それ以外の場合は、セッションを再起動してください。 |
 | `installed mods are off for now` | [mod を読み込めるか確認する](https://code.claude.com/docs/ja/plugins/mods/troubleshoot.md#check-whether-mods-can-load) |
@@ -515,8 +518,8 @@
 | `Claude Code is being updated by npm on this machine (still not runnable after 2 min, ...)` | [バックグラウンドセッションのエラー](#eacces-when-starting-a-background-session) |
 | `Claude Code process exited with code N` | [ラッパーと IDE のエラー](#claude-code-process-exited-with-code-n) |
 | `Subprocess initialization did not complete within 60000ms` | [ラッパーと IDE のエラー](#subprocess-initialization-did-not-complete-within-60000ms) |
-| `Claude Code did not finish starting` | [ラッパーと IDE のエラー](#subprocess-initialization-did-not-complete-within-60000ms) |
-| `The connection to Claude Code ended before this message completed` | [ラッパーと IDE のエラー](#the-connection-to-claude-code-ended-before-this-message-completed) |
+| `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting` | [ラッパーと IDE のエラー](#subprocess-initialization-did-not-complete-within-60000ms) |
+| `The connection to Claude Code ended. Your message may not have been processed` / `The connection to Claude Code ended before this message completed` | [ラッパーと IDE のエラー](#the-connection-to-claude-code-ended-before-this-message-completed) |
 | `Dictation error: The speech service refused the connection` / `Dictation error: The connection to the speech service was lost` / `Dictation error: Couldn’t connect to the speech service`（VS Code） | コマンドパレットから **Claude Code: Show Logs** を実行し、`Speech-to-text` を検索してください。 |
 | `The last request was refused`（VS Code のサインイン画面） | **Cancel** を選択してから、会話のエラーをこの表で調べてください。 |
 | `Plan not copied: The new session starts without a plan file.`（VS Code） | プランが必要な場合は、新しいセッションで Claude にもう一度書くよう依頼してください。 |
@@ -532,7 +535,7 @@
 | Desktop アプリの SSH セッションでの `Couldn’t start Claude Code on the remote host` / `Claude Code is missing on the remote host` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
 | `Could not locate the Claude CLI on PATH` | [ラッパーと IDE のエラー](#could-not-locate-the-claude-cli-on-path) |
 | `Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build` | [`claudeCode.claudeProcessWrapper`](https://code.claude.com/docs/ja/vs-code#extension-settings) を設定している場合は、`<build>` 向けにビルドされたプログラムを指すように設定してください。それ以外の場合は、`<build>` 向けの VS Code 拡張機能パッケージをインストールしてください。 |
-| `The Claude Code program for this computer, the <build> build, could not be found` | [ラッパーと IDE のエラー](#the-claude-code-program-for-this-computer-could-not-be-found) |
+| `The Claude Code program for this computer, the <build> build, could not be found` / `Claude Code couldn’t start. The program for this computer, the <build> build, couldn’t be found` | [ラッパーと IDE のエラー](#the-claude-code-program-for-this-computer-could-not-be-found) |
 | `Restored the code, but skipped N files` | [巻き戻しの警告とエラー](#restored-the-code-but-skipped-files) |
 | `No files were restored: N files failed (backup missing, or the file could not be updated)` | [巻き戻しの警告とエラー](#no-files-were-restored) |
 | `Couldn't restore N files: the backup is missing or the file can't be written` | 失敗したファイルを書き込み可能にしてから、バージョン管理から復元してください。 |
@@ -591,7 +594,6 @@
 | `Denying Bash also turns off the PowerShell tool, so Claude has neither` | [設定の警告](#denying-bash-also-turns-off-the-powershell-tool) |
 | `CLAUDE_CODE_DISABLE_1M_CONTEXT is set, but the 200K limit isn't enforced` | [設定の警告](#the-200k-limit-isnt-enforced) |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW="<value>" reads as <N> tokens, so Claude Code treats it as the 100k minimum` | [`CLAUDE_CODE_AUTO_COMPACT_WINDOW` の値と警告](https://code.claude.com/docs/ja/model-config#claude_code_auto_compact_window-values) |
-| `CLAUDE_CODE_AUTO_COMPACT_WINDOW="<value>" is too large, so Claude Code treats it as the 1M maximum` | [`CLAUDE_CODE_AUTO_COMPACT_WINDOW` の値と警告](https://code.claude.com/docs/ja/model-config#claude_code_auto_compact_window-values) |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW="<value>" isn't a usable size, so Claude Code ignores it` | [`CLAUDE_CODE_AUTO_COMPACT_WINDOW` の値と警告](https://code.claude.com/docs/ja/model-config#claude_code_auto_compact_window-values) |
 | `Model "<model>" isn't recognized · context assumed to be <N> tokens` / `Claude Code doesn't recognize the model "<model>", so it assumes a context window of <N> tokens` | [ゲートウェイまたはカスタムモデル ID のウィンドウを修正する](https://code.claude.com/docs/ja/model-config.md#correct-the-window-for-a-gateway-or-custom-model-id) |
 | `Model "<model>" isn't recognized · did you mean "<suggestion>"?` / `Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?` | [入力ミスのあるモデル名を修正する](https://code.claude.com/docs/ja/model-config.md#fix-a-mistyped-model-name) |
@@ -1025,7 +1027,7 @@ claude.ai サブスクリプションでサインインしたインタラクテ�
 
 ### Usage credits required for 1M context
 
-選択したモデルが 100 万トークンの拡張コンテキストウィンドウを使用しており、ご利用のプランでは使用クレジットを通じてのみこれが利用可能です。
+リクエストには 100 万トークンの拡張コンテキストウィンドウが必要ですが、ご利用のプランでは使用クレジットを通じてのみこれが利用可能です。
 
 ```text theme={null}
 API Error: Usage credits required for 1M context · run /usage-credits to turn them on (they take effect after you restart Claude Code), or /model to switch to standard context
@@ -1035,9 +1037,9 @@ Claude デスクトップアプリが実行するセッションでは、ヒン�
 
 これはクォータの枯渇ではなく、利用資格のチェックです。セッション枠と週間枠に残りがある場合でも発生します。どのプランで 100 万コンテキストが直接含まれ、どのプランで使用クレジットが必要かについては、[拡張コンテキスト](https://code.claude.com/docs/ja/model-config.md#extended-context)を参照してください。
 
-コンテキストが 20 万トークンを超えたために会話の途中でこのエラーが表示された場合、Claude Code は会話を自動的にコンパクト化して標準のコンテキスト制限内に戻し、その後もセッションをその制限内に保つため、対処は不要です。v2.1.172 より前のバージョンでは、`/compact` を含む以降のすべてのリクエストでこのエラーが繰り返し発生していました。それらのバージョンで復旧するには `/clear` を実行してください。以下の手順は、明示的に `[1m]` モデルを選択した場合に適用されます。
-
 **対処方法:**
+
+以下の手順は、明示的に `[1m]` モデルを選択した場合に適用されます。
 
 * `/model` を実行し、`[1m]` サフィックスのないバリアントを選択して標準のコンテキストウィンドウに戻します
 * メッセージに `/usage-credits` が示されている場合は、それを実行して、Pro、Max、Ultra では 100 万バリアントの従量課金をオンにし、Team と Enterprise では管理者に使用クレジットを要求します。使用クレジットがオンになったら、メッセージの指示に従って Claude Code を再起動するか、新しいセッションを開始します。それまでは、セッションは標準のコンテキスト制限のままです。
@@ -1045,6 +1047,8 @@ Claude デスクトップアプリが実行するセッションでは、ヒン�
 * モデルピッカーから 100 万バリアントを完全に削除するには、[`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/ja/env-vars) を設定します
 
 v2.1.268 より前では、メッセージの末尾は `run /usage-credits to turn them on, or /model to switch to standard context` で、再起動については触れていませんでした。
+
+v2.1.172 より前のバージョンでは、`/compact` を含む以降のすべてのリクエストでこのエラーが繰り返し発生していました。それらのバージョンで復旧するには `/clear` を実行してください。
 
 ### The prompt to confirm went unanswered
 
@@ -1379,13 +1383,13 @@ Your organization has disabled API key authentication · Sign in again with your
 
 ### Your organization has disabled Claude subscription access
 
-Claude 組織では、サブスクリプションログインによる Claude Code へのサインインが許可されていません。同じアカウントで `/login` を再度実行しても、同じエラーが返されます。
+このメッセージは、API が Claude 組織のサブスクリプションログインを受け付けていないことを意味します。
 
 ```text theme={null}
 Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
 ```
 
-これはサーバー側の組織設定であるため、ローカル設定、環境変数、CLI フラグで上書きすることはできません。
+ローカル設定、環境変数、CLI フラグでサブスクリプションアクセスを再度オンにすることはできません。
 
 Agent SDK と `-p` 非対話モードでは、これは `oauth_org_not_allowed` エラーコードとして表示されます。
 
@@ -1524,14 +1528,14 @@ v2.1.238 より前では、どちらの場合も、Claude Code は [Remote Contr
 
 ```text theme={null}
 OAuth token revoked · Please run /login
-Please run /login · API Error: 401 OAuth token has expired ...
+Please run /login · API Error: 401 OAuth access token has expired ...
 ```
 
 [非対話モード](https://code.claude.com/docs/ja/headless.md)（`-p`）と [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) では、メッセージは次のようになり、構造化エラーコードは `authentication_failed` です：
 
 ```text theme={null}
 Failed to authenticate: OAuth token revoked. Please log in again or contact your administrator.
-Failed to authenticate. API Error: 401 OAuth token has expired ...
+Failed to authenticate. API Error: 401 OAuth access token has expired ...
 ```
 
 v2.1.287 より前では、非対話モードと Agent SDK で、取り消しのメッセージは `Your account does not have access to Claude. Please login again or contact your administrator.` と表示されていました。
@@ -2574,7 +2578,9 @@ Prompt is too long · automatic compaction failed: <the underlying error>
 
 引き継ぐコンテンツにモデルの応答が含まれず、ユーザー自身のテキストが約 1,000 トークン未満である場合（大きすぎる貼り付けの後に送信した短い再試行など）、Claude Code はこの復旧をスキップします。`/clear` を実行して新しく開始してください。v2.1.269 より前では、やり取り全体を要約できない場合は常に圧縮が失敗したため、その状態のセッションはすべてのターンでこのエラーに再度ヒットしました。
 
-単一のやり取りからなる会話には、要約する以前のターンがありません。そのような会話で自動圧縮が実行されるはずだった場合、Claude Code は試行をスキップし、代わりにリクエストを何が占めているかを説明します。API がエラーでトークン数を報告しない場合、メッセージは次のようになります：
+1 回のやり取りだけの会話には、要約すべき以前のターンがありません。そのような会話で自動圧縮が実行されるはずだった場合、代わりに以下のいずれかのメッセージが表示されます。
+
+API がエラー内でトークン数を報告しない場合、メッセージは `the provider said:` の後にプロバイダーのエラーを引用するか、次のように表示されます。
 
 ```text theme={null}
 Prompt is too long · this conversation is a single exchange and cannot be compacted — the request size comes mostly from system prompt, tool definitions, or attachments.
@@ -4382,7 +4388,7 @@ Claude Code couldn't restart. Your conversation is saved. Start Claude Code agai
 
 セッションで [`/desktop`](https://code.claude.com/docs/ja/desktop#coming-from-the-cli) またはそのエイリアス `/app` を実行したか、シェルで [`claude --desktop`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を実行しましたが、Claude Code が Claude Desktop を開くために使用するシステムコマンドが失敗しました。`/desktop` の場合、セッションはターミナルにとどまります。`claude --desktop` は `Error:` プレフィックスなしでメッセージを出力し、ステータス 1 で終了します。
 
-括弧内のテキストには失敗したコマンドが示され、終了ステータスとエラー出力の 1 行目が生成された場合は、それらも示されます。macOS では、この例のようにコマンドは `open` です。Windows では `rundll32` です。
+次の macOS の例のように、失敗したコマンドが括弧内に表示されます：
 
 ```text theme={null}
 Error: Couldn't open Claude Desktop (`open` exited 1: LSOpenURLsWithRole() failed for the URL claude://resume?session=<session-id> with error -10814). Open Claude Desktop and try again.
@@ -4391,7 +4397,9 @@ Error: Couldn't open Claude Desktop (`open` exited 1: LSOpenURLsWithRole() faile
 **対処方法:**
 
 * Claude Desktop を自分で開いてから、`/desktop` または `claude --desktop` を再度実行します
-* 失敗したコマンドのエラー出力全体を確認するには、`/debug` でデバッグログをオンにして `/desktop` を再度実行するか、`claude --desktop --debug-file <path>` を実行してから、デバッグログを確認します
+* macOS または Windows で失敗したコマンドの完全なエラー出力を確認するには、デバッグログを有効にして再試行し、デバッグログを確認します：
+  * セッション内では、`/debug` を実行してから `/desktop` を実行します
+  * シェルでは、`claude --desktop --debug-file <path>` を実行します
 
 v2.1.285 より前は、メッセージは `Open Claude Desktop and run /desktop again.` で終わっていました。v2.1.275 より前は、メッセージは `Failed to open Claude Desktop. Please try opening it manually.` で、何が失敗したかは示されていませんでした。
 
@@ -4787,7 +4795,7 @@ Claude Code は何も保存せず、プラグインは有効なままです。
 
 **対処方法：**
 
-* claude.ai 組織の管理者に、プラグインの必須ステータスを claude.ai で変更するよう依頼してください
+* claude.ai 組織の Owner に、[**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) でプラグインの必須ステータスを変更するよう依頼してください
 
 ### プラグインはアンインストールされませんでした
 
@@ -5548,8 +5556,8 @@ Can't open MCP settings while no terminal is attached to this background session
 
 **対処方法:**
 
-* エージェントビューからセッションにアタッチし、コマンドを再度実行します
-* または、`/mcp reconnect <server>`、`/mcp enable`、`/mcp disable` など、メッセージに示されている形式を使用します。これらはアタッチせずに動作します
+* エージェントビューから[セッションにアタッチ](https://code.claude.com/docs/ja/agent-view.md#attach-to-a-session)し、コマンドを再度実行します
+* アタッチせずにサーバーを管理するには、[ピークパネル](https://code.claude.com/docs/ja/agent-view.md#peek-and-reply)から `/mcp reconnect <server>`、`/mcp enable <server>`、または `/mcp disable <server>` を送信します
 
 ### パスを安全に解決できないため書き込みまたはコマンドがブロックされた
 
@@ -5607,7 +5615,7 @@ This session is isolated in the worktree /path/to/worktree, but this command eva
 This session has no saved transcript — it was stopped before its first response finished. If it was backgrounded from another conversation, that one is still intact; `claude respawn <id>` starts this one fresh.
 ```
 
-[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)で同じセッションの行を開くと、代わりにリストの下に `Press enter again to restart this session fresh` が表示され、その行でもう一度 `Enter` を押すと、空の会話でセッションが再起動されます。
+[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)で同じセッションの行を開くと、代わりにリストの下に `Press Enter again to restart this session fresh` が表示され、その行でもう一度 `Enter` を押すと、空の会話でセッションが再起動されます。
 
 **対処方法:**
 
@@ -5935,10 +5943,12 @@ v2.1.286 より前は、Windows では、信頼レコードがパスの大文字
 
 ### Subprocess initialization did not complete within 60000ms
 
-このエラーは、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md) または Agent SDK アプリケーションが起動した Claude Code プロセスが、準備完了を時間内に報告しなかったことを意味します。拡張機能またはアプリケーションはその後、そのプロセスを停止しました。VS Code の会話では、このエラーは `Claude Code did not finish starting` で始まります。例：
+このエラーは、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md) または Agent SDK アプリケーションが起動した Claude Code プロセスが、準備完了を時間内に報告しなかったことを意味します。拡張機能またはアプリケーションはその後、そのプロセスを停止しました。
+
+VS Code の会話では、このエラーは `Claude Code didn’t finish starting in time` で始まります。例：
 
 ```text theme={null}
-Claude Code did not finish starting: it did not answer in time. The output logs ("Show logs") show how far it got. Slow plugins, MCP servers, hooks, disks or network can each cause this.
+Claude Code didn’t finish starting in time. The logs show how far it got. Slow plugins, MCP servers, hooks, disks, or network can cause this.
 ```
 
 拡張機能の出力ログ、サインイン画面、および Agent SDK アプリケーションでは、エラーの文面が異なります。`Subprocess initialization did not complete within` と制限時間で始まり、続いて Claude Code が報告した内容が示されます。例：
@@ -5952,10 +5962,10 @@ Subprocess initialization did not complete within 60000ms. Claude Code did not a
 * VS Code でもう一度試すには、メッセージを送信してください。サインイン中にエラーが表示された場合は、代わりにサインイン方法をもう一度選択してください。
 * Claude Code がどこまで進んだかを確認するには、会話のエラーの下にある **Show logs** をクリックするか、コマンドパレットから **Claude Code: Show Logs** を実行してください。[問題を報告する](https://github.com/anthropics/claude-code/issues)際は、`Subprocess initialization` の行の前後のエントリを含めてください。
 * ネットワークを確認するには、[ネットワーク設定](https://code.claude.com/docs/ja/network-config.md)を参照してください。メッセージにサインインまたは認証を確認するよう書かれている場合は、[ログインと認証](https://code.claude.com/docs/ja/troubleshoot-install.md#login-and-authentication)を参照してください。
-* メッセージに [SessionStart](https://code.claude.com/docs/ja/hooks.md#sessionstart) フックまたは [Setup](https://code.claude.com/docs/ja/hooks.md#setup) フックが完了していなかったと書かれている場合は、[フックの実行時間を確認](https://code.claude.com/docs/ja/hooks.md#debug-hooks)してください。VS Code では、Claude Code がこれらのフックの実行を報告している最初の 10 分間は、60 秒の制限時間にカウントされません。遅いフックがより早く完了するようにするか、非同期でないフックの [`timeout`](https://code.claude.com/docs/ja/hooks#common-fields) を下げるか、[フックを削除](https://code.claude.com/docs/ja/hooks.md#disable-or-remove-hooks)してください。
+* メッセージに [SessionStart](https://code.claude.com/docs/ja/hooks.md#sessionstart) フックまたは [Setup](https://code.claude.com/docs/ja/hooks.md#setup) フックが完了していなかったと書かれている場合は、[フックの実行時間を確認](https://code.claude.com/docs/ja/hooks.md#debug-hooks)してください。遅いフックがより早く完了するようにするか、非同期でないフックの [`timeout`](https://code.claude.com/docs/ja/hooks#common-fields) フィールドを下げるか、[フックを削除](https://code.claude.com/docs/ja/hooks.md#disable-or-remove-hooks)してください。
 * Agent SDK アプリケーションが [`startup()`](https://code.claude.com/docs/ja/agent-sdk/typescript#startup) を呼び出す場合は、起動全体に十分な長さの `initializeTimeoutMs` を設定するか、未設定のままにして、報告されたフックの実行時間のうち最大 10 分間がカウントされないようにしてください。
 
-VS Code 拡張機能 v2.1.334 より前では、会話のエラーの下にある **View output logs** をクリックしてログを開きます。
+VS Code 拡張機能 v2.1.304 から v2.1.335 では、会話のエラーは `Claude Code did not finish starting` で始まっていました。VS Code 拡張機能 v2.1.334 より前では、会話のエラーの下にある **View output logs** をクリックしてログを開きます。
 
 VS Code 拡張機能 v2.1.304 および TypeScript Agent SDK v0.3.304 より前では、すべてのフックの実行時間が制限時間にカウントされていました。デフォルトの制限時間では、メッセージに `Subprocess initialization did not complete within 60000ms — check authentication and network connectivity` が含まれていました。この文面が表示される場合は、拡張機能または SDK を更新してください。
 
@@ -6000,6 +6010,12 @@ Failed to run Claude Code: Error: Could not locate the Claude CLI on PATH. Launc
 The Claude Code program for this computer, the Linux (linux-x64) build, could not be found.
 ```
 
+会話では、同じエラーが次のように表示されることがあります。
+
+```text theme={null}
+Claude Code couldn’t start. The program for this computer, the Linux (linux-x64) build, couldn’t be found. Try reinstalling the extension.
+```
+
 **対応方法：**
 
 * 拡張機能が保持しているビルドがメッセージに示されている場合、別のプラットフォーム向けの拡張機能パッケージがインストールされています。メッセージに示されているビルド向けに作られたパッケージをインストールしてください
@@ -6008,18 +6024,20 @@ The Claude Code program for this computer, the Linux (linux-x64) build, could no
 
 v2.1.290 より前では、これは `Unsupported platform: <platform>-<arch>. No compatible Claude Code binary found.` として表示されていました。
 
-### The connection to Claude Code ended before this message completed
+### The connection to Claude Code ended
 
 [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md) はメッセージを `claude` プロセスに送信し、プロセスが確認または完了する前に接続がエラーなしで終了しました。拡張機能はメッセージが処理されたかどうかを判断できないため、再度送信するよう求めます。
 
 ```text theme={null}
-The connection to Claude Code ended before this message completed — it may not have been processed, so please send it again.
+The connection to Claude Code ended. Your message may not have been processed. Send it again.
 ```
 
 **対応方法：**
 
 * メッセージを再度送信してください。次のメッセージは会話を再開する新しい `claude` プロセスを開始します。
 * 繰り返される場合は、同じプロジェクトのターミナルで `claude` を実行してください。プロセスを終了し続ける失敗は通常、そこで実際のエラーメッセージと共に再現されます。
+
+v2.1.336 より前では、メッセージは `The connection to Claude Code ended before this message completed — it may not have been processed, so please send it again.` でした。
 
 ### Claude Code needs a recent sign-in
 
@@ -6784,7 +6802,7 @@ sandbox.filesystem.allowRead is ignored — managed settings set allowManagedRea
 
 ### Sandbox mask files left behind at write-deny paths
 
-`claude doctor` と `/status` に表示されるこの警告は、マスクファイル、つまり[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)が書き込みを拒否するパスに置かれた 0 バイトの読み取り専用のプレースホルダーファイルを一覧表示します。この警告は、Linux および WSL2 で、ファイルシステムの分離を有効にした状態でサンドボックス化が有効になっている場合に表示されます。それらのファイルを保持しているプロジェクトで Claude Code セッションが開いていない状態になったら、シェルから削除してください。
+`claude doctor` と `/status` に表示されるこの警告は、マスクファイル、つまり[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)が書き込みを拒否するパスに置かれた 0 バイトの読み取り専用のプレースホルダーファイルを一覧表示します。この警告は、Linux および WSL2 で、ファイルシステムの分離を有効にした状態でサンドボックス化が有効になっている場合に表示されます。
 
 `claude doctor` では、警告は次のように表示されます。
 
@@ -6795,9 +6813,9 @@ sandbox.filesystem.allowRead is ignored — managed settings set allowManagedRea
 
 **対処方法:**
 
-* 一覧に表示されたファイルを保持しているプロジェクトで開いているすべての Claude Code セッション（`/status` に警告が表示されたセッションを含む）を終了してから、シェルで作業します。別のセッションのサンドボックスがまだ使用しているプレースホルダーは、そのセッションの書き込み保護として機能している部分です
-* シェルで、一覧に表示された各ファイルを `rm` で削除し、`rm` が書き込み保護されたファイルについて確認を求めた場合は確定します。警告には最大 3 つのファイルが示され、残りは件数として表示されるため、警告が表示されなくなるまで削除後に `claude doctor` を再実行してください
-* 「Yes, and don't ask again」で保存した権限の選択が保持されなかった場合は、プレースホルダーを削除した後に再度保存します
+* 一覧に表示されたファイルがある場所に書き込める Claude Code セッションをすべて終了します。それらのファイルを含むプロジェクト内のセッション、そのプロジェクトの worktree 内のセッション、またはそのプロジェクトを[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)として追加したセッションを確認してください。[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#manage-sessions-from-the-shell)と、`/status` に警告が表示されたセッションも含めます
+* それらのセッションが実行したままにしたコマンドがあれば、完了するまで待ちます。サンドボックスがまだ使用しているプレースホルダーは、その書き込み保護の現に機能している一部です
+* シェルで、一覧に表示された各ファイルを `rm` で削除し、`rm` が書き込み保護されたファイルについて確認を求めた場合は確定します。警告には最大 3 つのファイルが示され、残りは件数として表示されるため、削除後に警告を確認したフォルダで `claude doctor` を再実行して、次のファイルを一覧表示してください
 
 v2.1.309 より前では、警告は `Stale sandbox mask files left by a killed session` と表示されていました。
 

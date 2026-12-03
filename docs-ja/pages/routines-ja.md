@@ -117,7 +117,7 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 * **Environment variables**: Claude が各実行中に使用できる値を提供します。これらは[環境を使用するすべてのユーザーに表示される](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)ため、Anthropic がホストする環境では、Claude が実行中に呼び出す API のキーは代わりに[ネットワークシークレット](https://code.claude.com/docs/ja/cloud-environments.md#add-network-secrets)として保存してください。そのセクションには、シークレットが付与されないリクエストも記載されています
 * **Setup script**: タスクが必要とする依存関係とツールをインストールします。結果は[キャッシュ](https://code.claude.com/docs/ja/cloud-environments.md#environment-caching)されるため、スクリプトはセッションごとに再実行されません
 
-**Default** 環境は、**Limited** ネットワークアクセスで **Allow package managers** がオンの状態で提供されます。その実行は、パッケージレジストリ、クラウドプロバイダー API、コンテナレジストリ、一般的な開発ドメインからなる[デフォルト許可リスト](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)にアクセスできます。タスクに追加するコネクタは Anthropic のサーバーを通じてサービスにアクセスするため、許可リストを変更する必要はありません。
+**Default** 環境は、**Limited** ネットワークアクセスで **Allow package managers** がオンの状態で提供されます。その実行は、パッケージレジストリ、クラウドプロバイダー API、コンテナレジストリ、一般的な開発ドメインからなる[デフォルト許可リスト](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)にアクセスできます。コネクタのホストを許可する必要がある場合については、[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)を参照してください。
 
 タスクが独自のサービスや、そのリストにないドメインに直接アクセスする必要がある場合は、実行前に環境の[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)を編集してください。別の環境を使用するには、先に[環境を作成](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment)してください。
 
@@ -385,7 +385,7 @@ Claude は、プロンプトで別のブランチへのプッシュを指示し�
 
 スケジュールタスクは、接続済みの MCP コネクタを使用して、各実行中に外部サービスの読み取りと書き込みを行えます。たとえば、サポートリクエストをトリアージするタスクは、Slack チャンネルから読み取り、Linear に課題を作成することがあります。
 
-コネクタは、アカウント上の [claude.ai インテグレーション](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)です。CLI で `claude mcp add` を使用してローカルに追加した MCP サーバーは claude.ai アカウントではなくマシンに保存されるため、コネクタリストには表示されません。これらのサーバーのいずれかをスケジュールタスクで使用するには、次のいずれかを行います。
+コネクタは、アカウント上の [claude.ai インテグレーション](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)です。CLI で `claude mcp add` を使用してローカルに追加した MCP サーバーは claude.ai アカウントではなくマシンに保存されるため、コネクタリストには表示されません。これらのサーバーのいずれかをスケジュールタスクで使用するには、コネクタとして追加するか、リポジトリ内で宣言します。
 
 * **コネクタとして**: [claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタとして追加します
 * **リポジトリ内で**: リポジトリが 1 つのスケジュールタスクの場合は、代わりにコミットされた [`.mcp.json`](https://code.claude.com/docs/ja/mcp#project-scope) でサーバーを宣言することもできます。ただし、タスクが[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)内のスレッドとして実行される場合は除きます。その場合は、サーバーをコネクタとして追加してください。
@@ -437,7 +437,7 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 
 各スケジュールタスクは、ネットワークアクセス、環境変数、セットアップスクリプトを制御する[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)を使用します。タスクは、すべての実行でその環境のネットワークポリシーを継承します。
 
-**Default** 環境は、**Allow package managers** がチェックされた **Limited** アクセスを使用するため、その実行は[デフォルト許可リスト](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)にアクセスできます。ブロックされたホストへのリクエストは、[`403` や `ENOTFOUND` などのエラー](https://code.claude.com/docs/ja/errors#host-not-allowed-in-a-cloud-session)で失敗します。MCP コネクタのトラフィックは Anthropic のサーバーを通じてルーティングされるため、タスクに追加するコネクタは **Allowed domains** にホストを追加しなくても機能します。不要なコネクタは[コネクタ](#connectors)で削除してください。
+**Default** 環境は、**Allow package managers** がチェックされた **Limited** アクセスを使用するため、その実行は[デフォルト許可リスト](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)にアクセスできます。ブロックされたホストへのリクエストは、[`403` や `ENOTFOUND` などのエラー](https://code.claude.com/docs/ja/errors#host-not-allowed-in-a-cloud-session)で失敗します。
 
 独自の環境のいずれかで追加のドメインを許可するには、以下の手順に従います。[組織共有環境](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)はここでは読み取り専用で開くため、その場合は Owner が[管理設定](https://claude.ai/admin-settings)の **Cloud environments** ページからネットワークアクセスを変更します。
 
@@ -522,7 +522,7 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 
 ### History の下に表示される警告
 
-**History** の下にある警告が「The last run」または「This didn't run」で始まる場合は、最初の列でその警告を探し、その行に記載された対処を行ってください。警告は、以降の実行が開始されると消えます。
+次の表は、**History** の下に表示される警告のうち「The last run」または「This didn't run」で始まるものについて、次に行う対処を示しています。警告は、以降の実行が開始されると消えます。
 
 | 警告 | 対処方法 |
 | :- | :- |

@@ -99,9 +99,9 @@ Anthropic ホスト型環境では、セッションは環境の値をセッシ�
 
 これらの要件によって、シークレットを追加できるかどうか、および追加後にエージェントプロキシがそれを使用できるかどうかが決まります。
 
-* **ロール**: すべてのプランで、ロールに関係なく自分の環境でシークレットを追加および削除できます。Team および Enterprise では、Owner は claude.ai 組織内で組織管理者ロールを保持し、Admin は保持しません。これにより、次のケースで表示される内容が変わります。
-  * **自分の環境**: 組織管理者ロールがない場合、**シークレットを追加** を選択すると [短いフォーム](#add-a-secret-without-the-role) が開きます
-  * **共有環境**: Owner が管理設定から [シークレットを追加および削除](#add-a-credential) します。組織管理者ロールがない場合は、環境のダイアログに **ネットワークシークレット** セクションがないため、Owner にシークレットの追加を依頼してください
+* **ロール**: Team および Enterprise プランでは、claude.ai 組織で Admin または User ロールを持っている場合、次の制限が適用されます。
+  * **自分の環境**: **シークレットを追加** ボタンを選択すると [短いフォーム](#add-a-secret-without-the-role) が開きます
+  * **共有環境**: Owner にシークレットの追加を依頼してください。Owner は管理設定から [シークレットを追加および削除](#add-a-credential) します
 * **環境タイプ**: Anthropic ホスト型クラウド環境。[自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) にはネットワークシークレットがありません
 * **API 到達可能性**: API がインターネットからの接続を受け入れます。リクエストは Anthropic のネットワークから離れるためです
 * **暗号化キー**: 組織が顧客管理の暗号化キーを使用する場合、ネットワークシークレットを保存できません
@@ -110,7 +110,7 @@ Anthropic ホスト型環境では、セッションは環境の値をセッシ�
 
 シークレットは一度に 1 つずつ追加します。シークレットのホストまたは値を変更するには、削除して再度追加します。
 
-[共有環境](#organization-shared-environments) にシークレットを追加するには、[管理設定](https://claude.ai/admin-settings) の **クラウド環境** ページから環境を編集用に開き、その **ネットワークシークレット** 行を選択して、手順 2 から続けます。Team または Enterprise プランで [組織管理者ロール](#requirements) を持っていない場合は、自分の環境で手順 1 に従い、その後 [短いフォームに入力](#add-a-secret-without-the-role) します。
+[共有環境](#organization-shared-environments) にシークレットを追加するには、[管理設定](https://claude.ai/admin-settings) の **クラウド環境** ページから環境を編集用に開き、その **ネットワークシークレット** 行を選択して、手順 2 から続けます。Team または Enterprise プランで [Admin または User ロール](#requirements) を持っている場合は、自分の環境で手順 1 に従い、その後 [短いフォームに入力](#add-a-secret-without-the-role) します。
 
 **1. 環境のネットワークシークレットを開く**
 
@@ -131,16 +131,16 @@ Anthropic ホスト型環境では、セッションは環境の値をセッシ�
 
 シークレットが機能することを確認するには、環境でセッションを開始して Claude に API を呼び出すよう依頼します。例えば `curl` を使用します。API はキーがリクエストにあるかのように応答し、キーはセッションの環境変数またはファイルに表示されません。リストがシークレットを **送信されていません** とマークしている場合、その下のメモは理由と対処方法を説明しています。ホストが正確に一致せずに重複する 2 つのシークレットはマーカーを取得せず、エージェントプロキシはそのうちの 1 つだけを送信します。
 
-#### 組織管理者ロールなしでシークレットを追加する
+#### Admin または User ロールでシークレットを追加する
 
-Team または Enterprise プランで [組織管理者ロール](#requirements) を持っていない場合、**シークレットを追加** フォームでは 1 つのホストに対して 1 つのシークレットを指定します。環境の [**ネットワークシークレット** 行](#add-a-credential) を選択し、次に **シークレットを追加** を選択します。次のフィールドに入力し、フォームの **シークレットを追加** ボタンを選択します。
+Team または Enterprise プランで [Admin または User ロール](#requirements) を持っている場合、**シークレットを追加** フォームでは 1 つのホストに対して 1 つのシークレットを指定します。環境の [**ネットワークシークレット** 行](#add-a-credential) を選択し、次に **シークレットを追加** を選択します。次のフィールドに入力し、フォームの **シークレットを追加** ボタンを選択します。
 
 * **ホスト**: シークレットを受け取る 1 つのホスト（`api.example.com` など）。フォームは `*.` ワイルドカードを受け付けません
 * **シークレットタイプ**: リクエストヘッダーで送信されるキーの場合は **トークン**、または **ユーザー名とパスワード**。トークンの場合は、キーを **トークン** フィールドに貼り付けます。`X-Api-Key` など `Authorization` 以外のヘッダーの場合は、**ヘッダー** をその名前に変更します
 
 #### どのリクエストがシークレットを取得するか
 
-エージェントプロキシは、リクエストのホストがそのシークレットにリストしたものと一致する場合、シークレットをリクエストに添付します。セッションは、環境の [ネットワークアクセスレベル](#access-levels) がそれ以外の場合は許可しない場合でも、[シークレットを取得しないホスト](#requests-that-never-get-the-credential) を除いて、これらのホストに到達できます。シークレットは、削除するまで、それを開始した人に関係なく、環境で実行されるすべてのセッションに適用されます。
+エージェントプロキシは、リクエストのホストがそのシークレットにリストしたものと一致する場合、シークレットをリクエストに添付します。セッションは、環境の [ネットワークアクセスレベル](#access-levels) がそれ以外の場合は許可しない場合でも、[シークレットを取得しないホスト](#requests-that-never-get-the-credential) を除いて、これらのホストに到達できます。シークレットは、誰が開始したかに関係なく、環境のセッションに適用されます。
 
 #### シークレットを取得しないリクエスト
 
@@ -161,18 +161,15 @@ Team または Enterprise プランで [組織管理者ロール](#requirements)
 
 ### 環境をアーカイブする
 
-自分の環境の 1 つをアーカイブするには、編集用に開いて **環境をアーカイブ** を選択し、確認します。環境が [組織と共有](#organization-shared-environments) されている場合は、代わりに Owner が [管理設定](https://claude.ai/admin-settings) の **クラウド環境** ページからアーカイブするため、自分が Owner でない場合は Owner に依頼してください。
+環境をアーカイブする前に、その環境を使用しているものを更新してください。対象には次のものが含まれます。
 
-アーカイブは新しいセッションに影響し、実行中のセッションには影響しません。
+* **スケジュールタスク**: アーカイブするとオフになるため、その環境を使用している [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md#edit-and-control-scheduled-tasks) を別の環境に向けてください。
+* **ネットワークシークレット**: アーカイブするとアクセスが終了する可能性があるため、環境のシークレットを使用している実行中のセッションを完了させてください。アーカイブ後も保存されたままになる可能性があるため、不要になったシークレットは削除してください。
+* **CLI デフォルト**: `/remote-env` で環境を保存した場合は、そのコマンドを再度実行して別の環境を選択してください。アーカイブした後、選択し直すまでは、CLI クラウドセッションは [フォールバック環境](#the-default-environment) で開始されます。
 
-* 環境で既に実行中のセッションは引き続き機能します。
-* 環境はセレクターと `/remote-env` から消えるため、新しいセッション用に選択できません。
-* 環境のネットワークシークレットは実行中のセッションに添付されたままです。アーカイブする前に不要なものを削除してください。
-* アーカイブされた環境では、どのサーフェスでも新しいセッションを開始できません。
-  * **保存された CLI デフォルト**: 環境が保存された [CLI デフォルト](#select-an-environment-from-the-cli) だった場合、リストに Anthropic ホスト型環境があれば、Claude Code はそこで CLI クラウドセッションを開始します。ない場合は、リスト内で [Remote Control ブリッジ環境](#the-default-environment) ではない最初の環境で開始します。
-  * **明示的に設定されたもの**: [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md#environments-and-network-access) など、その環境を明示的に指定して設定されたものは、その環境で新しいセッションを開始できません。別の環境を指すようにしてください。
+自分が作成した環境をアーカイブするには、編集用に開いて **環境をアーカイブ** を選択し、確認します。[共有環境](#organization-shared-environments) は、Owner が [管理設定](https://claude.ai/admin-settings) の **クラウド環境** ページからアーカイブします。環境で既に実行中のセッションは、アーカイブ後も継続します。
 
-Anthropic ホスト型環境が不要になったら、アーカイブしてください。環境のダイアログにも **クラウド環境** 管理ページにも、Anthropic ホスト型環境を削除するオプションはありません。環境が [自己ホスト型](https://code.claude.com/docs/ja/self-hosted-environments) の場合は、Owner が管理設定の **クラウド環境** ページから削除できます。
+環境のダイアログにも **クラウド環境** ページにも、Anthropic ホスト型環境を削除するオプションはありません。[自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) は、Owner がそのページから削除できます。
 
 ### 組織共有環境
 
@@ -183,7 +180,7 @@ Team および Enterprise プランでは、Owner は組織のすべてのメン
 Owner は 2 つの方法のいずれかで環境を組織で利用可能にします。
 
 * **共有環境を作成する**: [管理設定](https://claude.ai/admin-settings) の **クラウド環境** ページを使用します。これは Owner が共有環境を編集およびアーカイブする場所でもあります。各環境には名前、[ネットワークアクセスレベル](#access-levels)、`.env` 形式の [環境変数](#set-environment-variables)、および [セットアップスクリプト](#setup-scripts) があります。
-* **個人環境を共有する**: 環境セレクターで独自の環境の 1 つを編集用に開き、**それを使用できるユーザー** 行から共有します。環境はその ID を保持するため、既にそれを使用しているセッションとスケジュールタスクは影響を受けず、すべてのメンバーはそれを見てセッションを開始できます。
+* **個人の環境を共有する**: 環境セレクターで、**Default** 以外の自分の環境のいずれかを開いて編集し、**Who can use it** 行から共有します。環境の ID は変わらないため、その環境をすでに使用しているセッションやスケジュールタスクは影響を受けません。共有後は、すべてのメンバーがその環境を表示し、その環境でセッションを開始できるようになります。
 
 Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) で組織の [デフォルト環境](#the-default-environment) を別途選択します。
 
@@ -204,7 +201,9 @@ Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-setting
 
 > [!NOTE]
 >
-> セッションまたはスケジュールタスクで有効にした MCP コネクタは、**Allowed domains** にホストを追加しなくても機能します。コネクタのトラフィックはセッションのネットワークではなく Anthropic のサーバーを通じて移動するためです。これは [Security and isolation](https://code.claude.com/docs/ja/claude-code-on-the-web.md#security-and-isolation) に記載されている同じ Anthropic バウンドチャネルに依存しています。不要なコネクタをオフにして、Claude が到達できるツールを制限します。
+> 自分の環境では、有効にした MCP コネクタは、**Allowed domains** フィールドにホストを追加しなくても機能します。コネクタのトラフィックは Anthropic のサーバーを通じて移動するためです。不要なコネクタをオフにして、Claude が到達できるツールを制限します。
+>
+> **None** に設定されている、または **Allow package managers** チェックボックスがオフの状態で **Limited** として保存されたことがある [共有環境](#organization-shared-environments) では、ホストがリストされていないコネクタなしでセッションが開始されることがあります。メンバーがセッションまたはスケジュールタスクで有効にしたコネクタを維持するには、Owner が **Limited** を選択し、そのサーバー URL のホストを **Allowed domains** フィールドに追加します。その後に開始されるセッションでそのコネクタが利用できるようになります。
 
 Anthropic ホスト環境のネットワークアクセスを変更すると、`curl` などのコマンドが [agent proxy](#add-network-secrets) を通じて送信するリクエストについて、既存のセッションは約 1 分以内に新しい設定に従います。その後もリクエストがブロックされる場合は、新しいセッションを開始してください。
 
@@ -221,7 +220,7 @@ Anthropic ホスト環境のネットワークアクセスを変更すると、`
 どのレベルを選択しても、セッションはこれらに到達できます。各セッションはセッションのネットワーク許可リストを通じない経路を取るためです。
 
 * GitHub（[separate proxy](#github-proxy) を通じて）
-* 有効にした [MCP connectors](#network-access)（トラフィックは Anthropic のサーバーを通じて移動）
+* 自分の環境で有効にした [MCP connectors](#network-access)（Anthropic のサーバーを通じて）
 * 環境の [ネットワークシークレット](#add-network-secrets) にリストしたホスト（[シークレットを取得しないホスト](#requests-that-never-get-the-credential) を除く）
 * Anthropic API（Claude Code 独自のリクエスト用。[Security and isolation](https://code.claude.com/docs/ja/claude-code-on-the-web.md#security-and-isolation) に記載されているように **None** でも）
 
@@ -240,7 +239,7 @@ api.example.com
 registry.example.com
 ```
 
-**Allow package managers** がチェックされている間、この環境のセッションはリストしたドメインに加えて [デフォルト許可リスト](#default-allowed-domains) にも到達します。デフォルト許可リストを除外するには、チェックボックスをオフにします。[GitHub traffic](#github-proxy)、[MCP connector traffic](#network-access)、および環境の [ネットワークシークレット](#add-network-secrets) のホストへのリクエスト（[シークレットを取得しないホスト](#requests-that-never-get-the-credential) を除く）は、この許可リストを通じません。
+**Allow package managers** がチェックされている間、この環境のセッションはリストしたドメインに加えて [デフォルト許可リスト](#default-allowed-domains) にも到達します。デフォルト許可リストを除外するには、チェックボックスをオフにします。共有環境では、チェックボックスをオフにすると [コネクタも失われる場合があります](#network-access)。再度チェックしても、コネクタが戻らないことがあります。この許可リストを通じないトラフィックについては、[アクセスレベル](#access-levels) を参照してください。
 
 組織が [artifacts](https://code.claude.com/docs/ja/artifacts.md#availability) を使用する場合、セッションがそれらを読み取るために `*.frame.claudeusercontent.com` をリストに含める必要はありません。リストがそのホストを除外する場合、Claude Code はセッションの Anthropic への接続を通じてアーティファクトコンテンツを読み取ります。ホストを許可リストに保持する 2 つの状況があります。
 
@@ -369,7 +368,7 @@ GitHub の[`gh` CLI](https://cli.github.com)は事前にインストールされ
 
 各クラウドセッションは claude.ai 上にトランスクリプト URL を持ち、セッションは `CLAUDE_CODE_REMOTE_SESSION_ID` 環境変数から独自の ID を読み取ることができます。これを使用して、PR 本文、コミットメッセージ、Slack 投稿、または生成されたレポートに追跡可能なリンクを配置し、レビュアーがそれらを生成した実行を開くことができるようにします。
 
-Claude がクラウドセッションで作成するコミットには `Claude-Session: <url>` git トレーラーが含まれ、PR 本文にはセッション URL が独自の行に含まれます。トレーラーと PR 本文リンクを省略するには、[`attribution.sessionUrl`](https://code.claude.com/docs/ja/settings-reference#attribution-sessionurl)を `false` に設定します。
+Claude Code は、クラウドセッションでのコミットに `Claude-Session: <url>` git トレーラーを追加するよう Claude に指示します。このトレーラーの指示をオフにするには、[セッションが読み取る設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-in-cloud-sessions)で [`attribution.sessionUrl`](https://code.claude.com/docs/ja/settings-reference#attribution-sessionurl) を `false` に設定します。
 
 Claude が投稿する Slack メッセージやレポートファイルなど、コミットまたは PR 以外のものにセッションリンクを含めるには、Claude に次のコマンドを実行させ、その出力を使用してください。このコマンドは環境変数の値の `cse_` プレフィックスをトランスクリプト URL が期待する `session_` プレフィックスに変換します：
 

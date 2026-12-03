@@ -737,6 +737,18 @@ Claude は、会話にすでに含まれている内容（ユーザーのメッ�
 
 セッションの要約はすべてのプランとプロバイダーでデフォルトでオンになっています。自動要約をオフにするには、`/config` を開いて **Session recap** をオフにします。自動要約は非対話モードでは表示されません。Claude Code は自動要約と `/recap` 出力の両方を 400 文字に制限しています。
 
+## 使用制限に達した後も少しの間作業を続ける
+
+タスクの途中で claude.ai プランの 5 時間の[使用制限](https://code.claude.com/docs/ja/errors.md#youve-hit-your-session-limit)に達した場合でも、Claude は区切りのよいところまで少しの間作業を続けられます。この作業はラップアップ枠で実行され、週間制限にカウントされます。
+
+Claude がこの枠を使用している間は、プロンプトの下に次のように始まる行が表示されます。
+
+```text theme={null}
+Usage limit reached · wrapping up · limit resets 3:45pm · clau.de/wrap-up
+```
+
+枠が終了した後も作業を続けるには、Claude Code のプロンプトで [`/usage-credits`](https://code.claude.com/docs/ja/costs#add-usage-credits-to-your-subscription) を実行するか、[リセットを待ちます](#wait-for-a-usage-limit-to-reset)。対象となるユーザーや枠が適用される頻度については、ヘルプセンターの [Claude Code Wrap-Up Allowance](https://support.claude.com/en/articles/17040437-claude-code-wrap-up-allowance) を参照してください。
+
 ## 使用制限がリセットされるまで待機する
 
 claude.ai の[使用制限](https://code.claude.com/docs/ja/errors.md#youve-hit-your-session-limit)が Claude Code の途中でタスクを停止した場合、Claude Code はオープンセッションで待機し、制限がリセットされた後に自動的にタスクを続行します。自動続行は、claude.ai サブスクリプションでサインインしたインタラクティブセッションではデフォルトで有効です。Claude Code v2.1.234 以降が必要です。

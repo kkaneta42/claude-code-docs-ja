@@ -79,10 +79,10 @@ Explore と Plan は、調査を高速かつ低コストに保つために、CLA
 > | claude-code-guide | Haiku | Claude Code 機能について質問する場合 |
 > | web-fetch | Haiku、または [Haiku を使用できない場合](https://code.claude.com/docs/ja/tools-reference.md#which-model-the-web-fetch-subagent-runs-on)はこれを開始した会話のモデル | [このサブエージェントを使用するセッション](https://code.claude.com/docs/ja/tools-reference.md#web-fetch-subagent)で Claude が Web ページを読み取る場合 |
 
-組み込みサブエージェントはインタラクティブセッションでデフォルトで登録されます。これらを制限するには：
+組み込みサブエージェントは対話セッションでデフォルトで登録されます。拒否ルールまたは環境変数でこれらを制限できます：
 
-* 特定の組み込みタイプをブロックするには、[特定のサブエージェントを無効にする](#disable-specific-subagents)に示されているように、`permissions.deny`に追加します。
-* Claude がサブエージェントに委譲するのを防ぐには、[`permissions.deny`](https://code.claude.com/docs/ja/permissions#tool-specific-permission-rules)で`Agent`ツール自体を拒否します。
+* Claude が [Agent ツール](https://code.claude.com/docs/ja/tools-reference.md#agent-tool-behavior)で特定の組み込みサブエージェントを開始しないようにするには、[特定のサブエージェントを無効にする](#disable-specific-subagents)に示されているように拒否ルールを追加します。
+* Claude が Agent ツールでサブエージェントを一切開始しないようにするには、ツール名 `Agent` を [`permissions.deny`](https://code.claude.com/docs/ja/permissions#tool-specific-permission-rules) 配列に追加します。
 * 組み込みの`Explore`および`Plan`サブエージェントのみを削除するには、[`CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`](https://code.claude.com/docs/ja/env-vars)を設定します。Claude はファイルを直接読み取り、探索し、サブエージェントに委譲しません。Claude Code v2.1.198 以降が必要です。
 * [非インタラクティブモード](https://code.claude.com/docs/ja/headless.md)および[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md)では、[`CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS=1`](https://code.claude.com/docs/ja/env-vars)を設定して、すべての組み込みタイプを削除し、独自のタイプのみを提供します。
 
@@ -273,7 +273,7 @@ specific, actionable feedback on quality, security, and best practices.
 
 この作業ディレクトリのチェックは、Claude Code を起動したディレクトリを含むリポジトリ全体を対象とします。セッションが独自のリンクされた [worktree](https://code.claude.com/docs/ja/worktrees.md) で実行されている場合、チェックはその worktree のリンク元であるメインのチェックアウトも対象とします。
 
-Bash コマンドについては、Claude Code はコマンド自体も 2 つの方法でチェックします。
+Bash コマンドについては、Claude Code はコマンド自体もチェックします。
 
 * git をメインのチェックアウトにリダイレクトするコマンドをブロックします。
 * コマンドが実行する git が worktree 内にとどまることをコマンドテキストから検証できない場合（たとえば、コマンド名が実行時に算出される場合）、そのコマンドを拒否します。
@@ -474,9 +474,9 @@ v2.1.280 より前は、バックグラウンドのサブエージェントは `
 
 #### サブエージェントが使用できるツールを制限する
 
-ツールを制限するには、`tools` フィールドを許可リストとして、または `disallowedTools` フィールドを拒否リストとして使用します。両方が設定されている場合、まず `disallowedTools` が適用され、次に残りのプールに対して `tools` が解決されます。両方に列挙されたツールは削除されます。
+サブエージェントのツールを制限するには、`tools` フィールドまたは `disallowedTools` フィールドを使用します。両方が設定されている場合、まず `disallowedTools` が適用され、次に残りのプールに対して `tools` が解決されます。両方に列挙されたツールは削除されます。
 
-この例では、`tools` を使用して Read、Grep、Glob、Bash のみを許可しています。サブエージェントは、Bash を通じてファイルを変更することは引き続き可能です。
+この例では、`tools` を Read、Grep、Glob、Bash に設定しています。サブエージェントは、Bash を通じてファイルを変更することは引き続き可能です。
 
 ```yaml theme={null}
 ---
@@ -533,6 +533,8 @@ disallowedTools: mcp__github
 >
 > バージョン 2.1.63 で、Task ツールは Agent に名前が変更されました。設定やエージェント定義内の既存の `Task(...)` 参照は、エイリアスとして引き続き機能します。
 
+この例では、`coordinator` エージェントのサブエージェントの種類として `worker` と `researcher` を指定しています。
+
 ```yaml theme={null}
 ---
 name: coordinator
@@ -541,7 +543,7 @@ tools: Agent(worker, researcher), Read, Bash
 ---
 ```
 
-これは許可リストです。`worker` サブエージェントと `researcher` サブエージェントのみを生成できます。エージェントが他の種類を生成しようとするとリクエストは失敗し、エージェントのプロンプトには許可された種類のみが表示されます。他のすべてを許可しつつ特定のエージェントをブロックするには、代わりに [`permissions.deny`](#disable-specific-subagents) を使用します。
+他のすべてを許可しつつ特定のエージェントをブロックするには、代わりに [`permissions.deny`](#disable-specific-subagents) を使用します。
 
 制限なしで任意のサブエージェントの生成を許可するには、括弧なしで `Agent` を使用します。
 
@@ -760,7 +762,7 @@ chmod +x ./scripts/validate-readonly-query.sh
 
 #### 特定のサブエージェントを無効にする
 
-[設定](https://code.claude.com/docs/ja/settings-reference.md#permission-settings)の `deny` 配列に追加することで、Claude が特定のサブエージェントを使用できないようにできます。`Agent(subagent-name)` の形式を使用し、`subagent-name` はサブエージェントの name フィールドと一致させます。
+Claude が [Agent ツール](https://code.claude.com/docs/ja/tools-reference.md#agent-tool-behavior)で特定のサブエージェントを開始できないようにするには、[設定](https://code.claude.com/docs/ja/settings-reference.md#permission-settings)の `deny` 配列にそれぞれのルールを追加します。`Agent(subagent-name)` の形式を使用し、`subagent-name` はサブエージェントの name フィールドと一致させます。
 
 ```json theme={null}
 {
@@ -900,6 +902,10 @@ Have the code-reviewer subagent look at my recent changes
 有効化された[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)が提供するサブエージェントは、`my-plugin:code-reviewer` のようなスコープ付きの名前で入力候補に表示されます。プラグインが[エージェントをサブフォルダーに整理している](#choose-the-subagent-scope)場合は、`my-plugin:review:security` のようになります。
 
 ピッカーを使わずにメンションを手動で入力することもできます。ローカルのサブエージェントには `@agent-<name>`、プラグインのサブエージェントには `@agent-` の後にスコープ付きの名前を続けます（例: `@agent-my-plugin:code-reviewer`）。この形式を入力している間、入力候補にはエージェントではなく一致するファイルが表示されますが、送信時にはエージェントのメンションとして解決されます。
+
+> [!NOTE]
+>
+> ローカルの Desktop セッションで、最初のメッセージを送る前に `@` を入力してユーザーレベルのサブエージェントを選択すると、そのサブエージェントのシステムプロンプトとツール制限で[セッション全体が実行されます](https://code.claude.com/docs/ja/desktop.md#cli-flag-equivalents)。
 
 **セッション全体をサブエージェントとして実行する。** [`--agent <name>`](https://code.claude.com/docs/ja/cli-reference) を渡すと、メインスレッド自体がそのサブエージェントのツール制限とモデルを引き継いだセッションが開始されます。
 
@@ -1306,7 +1312,7 @@ Claude が Agent ツール経由でフォークをスポーンするときに、
 
 ### フォークモードをオフにする
 
-フォークモードでは、Claude が自らフォークを開始できます。Claude がフォークを開始しないようにするには：
+フォークモードでは、Claude が自らフォークを開始できます。拒否ルールを使用するか、フォークモードをオフにすることで、Claude がフォークを開始しないようにできます：
 
 * **フォークのみを停止する**：[設定](#disable-specific-subagents)の `permissions.deny` に `"Agent(fork)"` を追加します。
 * **フォークモードをオフにする**：[Claude にサブエージェントを待機させる](#let-claude-wait-for-a-subagent)の手順に従って、`CLAUDE_CODE_FORK_SUBAGENT` を `0` に設定します。

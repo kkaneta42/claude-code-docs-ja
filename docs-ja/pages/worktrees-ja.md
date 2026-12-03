@@ -111,7 +111,7 @@ Claude Code が git で作成した worktree に Claude が入るか出ると、
 
 同じ強制は、Claude が分離されたセッションから起動するすべてのサブエージェントにも適用されます。これは、セッションがインタラクティブであっても、[バックグラウンド](https://code.claude.com/docs/ja/agent-view.md#how-file-edits-are-isolated)で開始されたものであっても適用されます。[独自の worktree で実行されるサブエージェント](#isolate-subagents-with-worktrees)にも同じチェックが適用されます。
 
-Claude Code は 4 つのチェックを適用します。
+Claude Code は次のチェックを適用します。
 
 * **ファイル編集**: Claude Code は、メインチェックアウト内のパスを対象とする `Edit`、`Write`、または `NotebookEdit` をブロックします。メインチェックアウト内のファイルを変更するには、自分で編集するか、そこで対話型セッションを開始してください。
 * **コマンドの作業ディレクトリ**: Claude Code は、作業ディレクトリがメインチェックアウトに解決される Bash、PowerShell、または Monitor コマンド、あるいは作業ディレクトリがメインチェックアウトの外にとどまることを検証できないコマンドをブロックします。
@@ -358,7 +358,7 @@ Claude Code は、worktree を作成する際にリポジトリ独自のフィ�
 
 実際のファイルを取得するには、worktree 内で `git lfs pull` を実行します。
 
-worktree の作成が以下のいずれかのエラーで失敗した場合は、エラーと対応する修正方法を照らし合わせてください。
+worktree の作成は以下のエラーで失敗することがあり、それぞれに固有の修正方法があります。
 
 * **`Could not read the repository git config to neutralize filter drivers`**: Claude Code がリポジトリの `.git/config` を読み取れませんでした（たとえばそのファイルの権限が原因）。それを修正して再試行してください。
 * **`The repository git config defines a filter driver whose name cannot be neutralized (contains "=" or a newline)`**: `.git/config` 内のそのフィルタードライバーの名前を変更するか削除して、再試行してください。

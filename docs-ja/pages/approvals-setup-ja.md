@@ -10,7 +10,7 @@
 
 ## 前提条件
 
-Approvals をセットアップして適用するには、次のすべてが必要です。
+Approvals をセットアップして enforce モードにするには、次のものが必要です。
 
 * [要件を満たす](https://code.claude.com/docs/ja/approvals.md#availability) Claude 組織と、ポリシーが開始するモデル実行の支払いに充てる[使用クレジット](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)
 * リポジトリにインストールされ、[Claude 組織にリンクされた](https://code.claude.com/docs/ja/admin-setup.md#connected-github-accounts) [Claude GitHub App](https://github.com/apps/claude)
@@ -185,7 +185,7 @@ Approvals をオフにせずにチェックによるブロックを止めるに�
 
 ### Approvals をオフにする方法
 
-Approvals をオフにするには、次の表で目的のスコープを見つけます。
+次の表は、リポジトリまたは組織で Approvals をオフにする方法を示しています。
 
 | スコープ | Approvals をオフにする方法 |
 | :- | :- |

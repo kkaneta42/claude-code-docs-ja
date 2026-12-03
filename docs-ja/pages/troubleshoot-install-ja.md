@@ -10,7 +10,7 @@
 
 ## エラーを探す
 
-表示されているエラーメッセージや症状に対応する解決策を確認してください。
+次の表は、インストールとログインに関するエラーメッセージと症状、およびそれぞれの解決策をまとめたものです。
 
 | 表示される内容 | 解決策 |
 | :- | :- |
@@ -33,6 +33,7 @@
 | `The connection dropped while downloading the update` または `Download timed out: exceeded the total deadline` | [アップデートを再実行するか、プロキシを設定する](#the-connection-dropped-while-downloading-the-update) |
 | `Release verification failed for Claude Code` | [`claude update` または `claude install` を再実行する](#release-verification-failed) |
 | セッションのフッターに赤字で `Auto-update failed · Run claude doctor` | [シェルから `claude update` を実行する](#auto-update-failed) |
+| `claude update` または `claude install` から `did not return a version` | ダウンロードサーバーが何を返しているかを確認するには、`curl -s https://downloads.claude.ai/claude-code-releases/latest` を実行します。PowerShell では、`curl` の代わりに `curl.exe` と入力してください。出力がバージョン番号でない場合は、ネットワークフィルターまたはプロキシで `downloads.claude.ai` を許可してください。その後、アップデートまたはインストールを再試行します |
 | `irm is not recognized` または `The token '&&' is not a valid statement separator` | [シェルに合ったコマンドを使用する](#wrong-install-command-on-windows) |
 | `Cask 'claude-code' is unavailable: No Cask with this name exists` | [Homebrew を更新する](#homebrew-cask-unavailable-or-outdated) |
 | `Cask 'claude-code@latest' is not installed` | [インストールした cask をアップグレードする](#cask-is-not-installed) |

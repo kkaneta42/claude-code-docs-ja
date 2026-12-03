@@ -993,7 +993,7 @@ HTTP hooks は、チームの共有監査サービスなど、Web サーバー�
 
 ### 出力にフックエラーが表示される
 
-トランスクリプトに「PreToolUse hook error: ...」のようなメッセージが表示される場合。
+トランスクリプトに `PreToolUse:Bash hook failed` や `PreToolUse:Bash hook error: ...` のようなメッセージが表示される場合。
 
 * スクリプトが予期せずゼロ以外のコードで終了しています。サンプルの JSON をパイプで渡して手動でテストします。
   ```bash theme={null}
@@ -1069,10 +1069,10 @@ fi
 
 `Ctrl+O` を押してトランスクリプトビューを開き、フックの結果を確認します。
 
-* **成功**：フックの JSON が `systemMessage` や Stop フックのフィードバックなどを表示しない限り、何も表示されません。
+* **成功**：[それを表示するイベント](https://code.claude.com/docs/ja/hooks.md#json-output)で、フックからの `systemMessage` テキストがあるか確認します。`Stop` フックの `additionalContext` フィールドについては、`Stop hook says` という行を探します。
   * フックが実行されたことを確認するには、ファイルが再フォーマットされたなどの効果を確認します
 * **ブロッキングエラー**：ほとんどのイベントでは、ブロックに伴うメッセージが表示されます（例：`Blocked: rm commands are not allowed`）。`ConfigChange` や `Elicitation` などの一部のイベントでは、メッセージは表示されません。メッセージの出どころについては[終了コード 2](https://code.claude.com/docs/ja/hooks.md#exit-code-2) で説明しています。
-* **非ブロッキングエラー**：`Failed with non-blocking status code:` を含む `<hook name> hook error` という通知は、フックがアクションを停止しなかったことを意味します。`Notification` などのイベントでコマンドフックが失敗した場合、この通知は表示されません。
+* **非ブロッキングエラー**：`PreToolUse:<tool> hook failed` という通知の下にフックの stderr が表示されている場合、フックは呼び出しを停止していません。`Notification` などの一部のイベントでは、コマンドフックが失敗しても通知は表示されません。
 
 `PreToolUse` などのイベントにおける終了コードと stdout の組み合わせに対する結果を調べるには、リファレンスの[終了コードの出力](https://code.claude.com/docs/ja/hooks.md#exit-code-output)を参照してください。`WorktreeCreate` など、独自の終了コードルールを持つイベントについても同じセクションを確認してください。
 

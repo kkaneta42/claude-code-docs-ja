@@ -4,20 +4,20 @@
 
 # Claude Approvals と GitHub のルール
 
-> Claude Approvals のチェックが必須レビュー、CODEOWNERS、マージキューとどのように連携するか、人を介さずにマージできるもの、ポリシーを変更できる人を確認します
+> Claude Approvals チェックが必須レビュー、CODEOWNERS、マージキューとどのように連携するか、人によるレビューなしでマージできるもの、ポリシーを変更できるユーザーについて説明します
 
 [Claude Approvals](https://code.claude.com/docs/ja/approvals.md) は、評価対象の GitHub プルリクエストにチェックを追加します。このチェックは、リポジトリ内のファイルである[ポリシー](https://code.claude.com/docs/ja/approvals-policy.md)に従って、プルリクエストを誰が承認する必要があるかを報告します。このチェックがマージをブロックするのは、GitHub で必須チェックにした場合のみであり、何がマージされるかはブランチのルールによって決まります。
 
 リポジトリを管理している場合やセキュリティをレビューしている場合は、[ポリシーを適用する](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)前に、ポリシーと GitHub の設定がどのように連携するかを確認してください。
 
-* **[人によるレビューなしのマージ](#merges-without-human-review)**: 作成者以外のレビューなしでプルリクエストをマージできてしまう設定と、作成者ではない人を求めるルール
+* **[人によるレビューなしのマージ](#merges-without-human-review)**: それを可能にする設定と、作成者以外の人による承認を必須にする方法
 * **[必須レビューと CODEOWNERS](#required-reviews-and-codeowners)**: GitHub 独自のレビュールールが Claude の承認レビューをどのようにカウントするか、および何を設定するか
 * **[自動マージとマージキュー](#auto-merge-and-merge-queues)**: 誰も操作せずにマージされ得るもの
 * **[ポリシーを変更または緩和できる人](#who-can-change-or-loosen-a-policy)**: ポリシーファイルを編集できる人、チェックの必須化をやめられる人、分類器の回答を誘導できる人
 
 ## 人によるレビューなしのマージ
 
-Approvals をオンにしていても、プルリクエストは作成者以外の誰も確認しないまま、またボットが作成した場合は誰も確認しないままマージされる可能性があります。これは、GitHub が **Claude Approvals** チェックを必須にしていない場合に起こり得ます。また、作成者以外の人がいなくてもチェックが成功する場合にも起こり得ます。たとえば、次のような場合です。
+GitHub で **Claude Approvals** チェックが任意になっている場合、またはポリシーが [observe モード](https://code.claude.com/docs/ja/approvals-pull-requests.md#approvals-in-observe-mode)の場合、プルリクエストは人によるレビューなしでマージされる可能性があります。チェックを必須にしてポリシーを enforce モードにした後でも、プルリクエストが人によるレビューなしでマージされる可能性はあります。原因には次のようなものがあります。
 
 * `seats: 0`
 * `seats: 1`（作成者が埋められる）
@@ -25,7 +25,7 @@ Approvals をオンにしていても、プルリクエストは作成者以外�
 * マシンユーザー（スクリプトやエージェントが操作するユーザーアカウント）。これは[人としてカウントされる場合があります](https://code.claude.com/docs/ja/approvals-policy.md#whether-a-pull-request’s-author-counts)
 * プッシュ後もシートを維持する [`reuse`](https://code.claude.com/docs/ja/approvals-policy#reuse)
 * どのルールもカバーしないファイル。この場合、GitHub は neutral の結果を成功としてカウントします
-* ルールの `if`、上書きの `if`、または `reuse` 内で[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)の回答を参照する条件。その回答は[プルリクエストのテキストによって誘導され得る](#classifier-answers-that-a-pull-request-can-steer)ものです
+* ルールまたは上書きの `if` 条件、あるいは `reuse` 条件で使用する[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)の回答。[プルリクエストのテキストがこの回答を誘導できる](#classifier-answers-that-a-pull-request-can-steer)ためです。誘導された回答が変更できる範囲を制限するには、[作成者を除外するルールを追加します](#ask-for-a-person-who-isn’t-an-author)
 
 デフォルトブランチへの直接プッシュにはチェックが行われません。GitHub でデフォルトブランチへのプルリクエストを必須にしてください。
 
@@ -33,7 +33,7 @@ Claude の[承認レビュー](https://code.claude.com/docs/ja/approvals.md#find
 
 ### 作成者ではない人を求める
 
-すべてのパスで **Claude Approvals** チェックが作成者ではない人を 1 人求めるようにするには、このファイルのルールを、[適用する](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)ルートの[ポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md)に追加します。
+**Claude Approvals** チェックがすべてのパスで作成者以外の 1 人による承認を必須とするようにするには、このファイルのルールを、[enforce モードにする](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)ルートの[ポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md)に追加します。
 
 ```yaml theme={null}
 # .claude/approvals.yml
@@ -63,7 +63,7 @@ rules:
 
 ## 必須レビューと CODEOWNERS
 
-各 GitHub 設定がポリシーとどのように併用されるか、および何を設定するかを確認してください。
+次の表は、GitHub のレビュー設定が Approvals ポリシーとどのように連携するか、および何を設定するかを示しています。
 
 | GitHub の設定 | Approvals との連携 | 対処方法 |
 | :- | :- | :- |

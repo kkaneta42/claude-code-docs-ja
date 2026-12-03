@@ -59,7 +59,7 @@
 
 MDM とファイルの行は、まとめてエンドポイント管理設定と呼ばれます。これは、Claude Code がポリシーを取得するサーバー管理の行とは異なり、ポリシーが開発者のデバイスに保存されるためです。
 
-以下の表を参考に、すでに行っているデバイス管理の方法に応じてメカニズムを選択してください。
+以下の表では、配信方法、Claude Code が読み取るタイミング、各メカニズムが適する場面の観点から、メカニズムを比較しています:
 
 | メカニズム | 配信方法 | Claude Code が読み取るタイミング | 使用する場面 |
 | :- | :- | :- | :- |
@@ -87,7 +87,7 @@ Jamf、Iru、Intune、グループポリシー用のスターターテンプレ�
   * **フル VM サンドボックス内**: Claude Desktop の管理設定で [`requireCoworkFullVmSandbox`](https://claude.com/docs/third-party/claude-desktop/configuration#requirecoworkfullvmsandbox) が設定されている場合、Claude Code は仮想マシン内で実行され、そこにはデバイスの MDM ポリシーや管理設定ファイルが存在しません。
   * **リモート Cowork セッション**: これらは Anthropic が管理する VM 上で実行され、Claude Code が読み取るデバイスポリシーはありません。
 
-  セッションがどこで実行されても、claude.ai 上の git リポジトリから、または Cowork の **Customize** から誰かがマーケットプレイスを追加すると、claude.ai は管理コンソールの [`strictKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#strictknownmarketplaces) と [`blockedMarketplaces`](https://code.claude.com/docs/ja/settings-reference#blockedmarketplaces) のリストを自ら適用します。そのチェックについては[制限の仕組み](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install)で説明しています。[サーフェスの対応範囲](https://code.claude.com/docs/ja/model-config.md#surface-coverage)の表では、Cowork と他のサーフェスを比較しています。
+  いずれの場合も、claude.ai 上の git リポジトリから、または Cowork の **Customize** ページや **Plugins** ページから誰かがマーケットプレイスを追加すると、claude.ai は管理コンソールの [`strictKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#strictknownmarketplaces) と [`blockedMarketplaces`](https://code.claude.com/docs/ja/settings-reference#blockedmarketplaces) のリストを適用します。そのチェックについては[制限の仕組み](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install)で説明しています。[サーフェスの対応範囲](https://code.claude.com/docs/ja/model-config.md#surface-coverage)の表では、Cowork と他のサーフェスを比較しています。
 * **実行中のセッション**: ほとんどの変更は、[配信メカニズムの表](#choose-a-delivery-mechanism)のスケジュールに従い、再起動なしで実行中のセッションに反映されます。
   * [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/ja/settings-reference#forceremotesettingsrefresh)、[`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion)、および[一部のユーザーが編集可能なキー](https://code.claude.com/docs/ja/settings.md#when-edits-take-effect)への変更は、次回のセッション開始時に有効になります。
   * 新規または変更された [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) エントリは、次回の起動時に有効になります。その起動時にサーバー管理設定がヘルパーを覆い隠している場合、取得によってそれらの設定の削除が報告されるとすぐにヘルパーが実行されます。
@@ -173,7 +173,7 @@ WSL では `/etc/claude-code` もユーザーが書き込み可能です。Windo
 * `allowAllClaudeAiMcps`
 * `allowManagedMcpServersOnly`：いずれかの管理ソースで `true` が設定されていると、MCP 許可リストのロックがオンになります。ロックがオンの間、管理された `allowedMcpServers` リストは、それを設定している最上位の管理ソースから取得されます。サーバー管理のリストは、下位のソースのリストと組み合わされるのではなく、それを置き換えます。
 
-  どの管理ソースもリストを設定していない場合、[親設定](#let-an-embedding-host-add-policy)がリストを提供しない限り、拒否リストを通過するすべてのサーバーが読み込まれます。
+  このロックがサーバーをブロックするのは、管理ソースまたは[親設定](#let-an-embedding-host-add-policy)が `allowedMcpServers` リストを提供する場合のみです。
 
   ロックがない場合、Claude Code は適用する管理ソースから `allowedMcpServers` を読み取るため、`"first-wins"` では選択されなかった管理ソースのリストは無視されます。Claude Code v2.1.273 以降が必要です
 * `deniedMcpServers` と [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/settings-reference#disableclaudeaiconnectors)：いずれかの管理ソースにあるエントリまたは `true` が適用されます。Claude Code v2.1.273 以降が必要です
@@ -211,7 +211,7 @@ MDM ポリシーまたは管理設定ファイルがあるマシンでは、[リ
 
 `"merge"` では、Claude Code は `permissions.allow` ルールやフックなど、下位のソースのリストエントリをポリシーに追加します。そのため、最上位のソースより下位にあるすべてのソースが管理者の管理下にある場合にのみ、これをオンにしてください。
 
-次の表は、`"merge"` で Claude Code が各種類のキーをどのように組み合わせるかを示しています。[`managedSourcesBehavior` の項目](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior)では、制限用の許可リスト、値全体を取得するもの、最上位のソースからのみ読み取られるキーの 3 つの行について、すべてのキーを挙げています。
+次の表は、`"merge"` で Claude Code が各種類のキーをどのように組み合わせるかを示しています。
 
 | キーの種類 | Claude Code での組み合わせ方 | 例 |
 | :- | :- | :- |
@@ -223,7 +223,9 @@ MDM ポリシーまたは管理設定ファイルがあるマシンでは、[リ
 | 最上位のソースからのみ読み取られるキー | 最上位のソースでそのキーが未設定であっても、下位のすべてのソースにあるそのキーを無視します | `modelPicker`、`permissions.defaultMode`、および `apiKeyHelper` などの認証情報ヘルパー |
 | `env` | どちらの設定でも、[すべての管理ソースから読み取られるキー](#keys-read-from-every-admin-source)で説明しているとおり、管理ソース全体で変数ごとにマージします | |
 | ログインキー | どちらの設定でも、MDM ポリシーまたは管理設定ファイルのうち、[ポリシーキー](#how-claude-code-combines-managed-sources)を含む上位の方から、[リモート設定より優先して](#which-managed-source-supplies-login-keys)取得します | `forceLoginOrgUUID`、`forceLoginMethod`、および[ゲートウェイのログインキー](#choose-a-delivery-mechanism) |
-| その他すべてのキー | それを設定している最上位のソースから値を取得します | `model`、`cleanupPeriodDays` |
+| その他の文字列、数値、ブール値 | それを設定している最上位のソースから値を取得します | `model`、`cleanupPeriodDays` |
+
+[`managedSourcesBehavior` の項目](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior)では、制限用の許可リストのキーをすべて挙げています。
 
 マシンでどのソースが組み合わされたかを確認するには、[`/status` の `Setting sources` 行を読みます](#read-the-source-in-/status)。そのセクションで各ラベルの意味を説明しています。
 
@@ -279,10 +281,22 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 
 ### 開発者が変更できること
 
-開発者自身の設定ファイル、`--settings` の値、プロジェクトファイルが管理された値を上書きすることはありません。[例外](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)は、より厳しい下位レベルの値を有効にするものに限られます。次のケースはこのルールの対象外です。
+一部の管理キーは、開発者がフラグ、コマンド、または環境変数で変更できるデフォルトを設定します。
 
-* **セッションのモデル**：管理された `model` はデフォルトであり、ロックではありません。`--model` と `ANTHROPIC_MODEL` で引き続きそのセッションのモデルを選択できるため、選択肢を制限するには [`availableModels`](https://code.claude.com/docs/ja/settings-reference#availablemodels) をデプロイしてください。
-* **セッションの自動圧縮ウィンドウ**：管理された [`autoCompactWindow`](https://code.claude.com/docs/ja/settings-reference#autocompactwindow) もデフォルトです。`--autocompact` フラグと `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 変数で、引き続きそのセッションの[自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window)を設定できます。
+次の表は、そうしたキーのうち 5 つについて、開発者がそれぞれを変更する方法と、選択肢を制限するためにデプロイするキーを示しています。
+
+| 管理キー | 開発者が変更する方法 | 選択肢を制限するキー |
+| :- | :- | :- |
+| [`model`](https://code.claude.com/docs/ja/settings-reference#model) | `--model`、`ANTHROPIC_MODEL`、`/model` | [`deniedModels`](https://code.claude.com/docs/ja/settings-reference#deniedmodels)、またはモデルピッカーの Default オプションも対象にするには [`availableModels`](https://code.claude.com/docs/ja/settings-reference#availablemodels) と [`enforceAvailableModels`](https://code.claude.com/docs/ja/settings-reference#enforceavailablemodels) |
+| [`fallbackModel`](https://code.claude.com/docs/ja/settings-reference#fallbackmodel) | `--fallback-model` | `deniedModels` または `availableModels` |
+| [`permissions.defaultMode`](https://code.claude.com/docs/ja/settings-reference#permissions-defaultmode) | `--permission-mode`、`--dangerously-skip-permissions`、セッション中の `Shift+Tab` | [`permissions.disableBypassPermissionsMode`](https://code.claude.com/docs/ja/settings-reference#permissions-disablebypasspermissionsmode) など、[1 つのモードをブロックするキー](https://code.claude.com/docs/ja/permissions.md#permission-modes) |
+| [`effortLevel`](https://code.claude.com/docs/ja/settings-reference#effortlevel) | `--effort`、`/effort`、`CLAUDE_CODE_EFFORT_LEVEL` | レベルに上限を設ける [`maxEffortLevel`](https://code.claude.com/docs/ja/settings-reference#maxeffortlevel) |
+| [`autoCompactWindow`](https://code.claude.com/docs/ja/settings-reference#autocompactwindow) | [`--autocompact`](https://code.claude.com/docs/ja/model-config#set-the-auto-compact-window)、`CLAUDE_CODE_AUTO_COMPACT_WINDOW` | その変数に対する管理された [`env`](https://code.claude.com/docs/ja/settings-reference#env) の値。これはフラグも上書きします。ただし、[Desktop またはセルフホストランナーの起動環境](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)がすでにその変数を設定している場合を除きます |
+
+その他のキーについては、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md#all-settings)の **Per-session overrides** の行を参照してください。
+
+管理設定には次の制限もあります。
+
 * **ローカルの管理者権限**：マシンの管理者である開発者は管理ソース自体を編集できます。MDM ツールがプロファイルやファイルを定期的に再デプロイできるのも、HKLM レジストリや macOS の管理対象設定ドメインが存在するのもこのためです。
 * **サーバー管理設定のキャッシュ**：サーバー管理設定は Anthropic のサーバーから取得されるため、ローカルキャッシュへの編集は[次回の取得が成功するまでしか持続しません](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)。
 * **その他のツール**：管理設定が適用されるのは Claude Code のみです。別のツールから API を呼び出す開発者は管理設定の対象外です。

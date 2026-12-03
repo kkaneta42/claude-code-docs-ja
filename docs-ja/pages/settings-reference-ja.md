@@ -92,6 +92,7 @@
 | [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | [デスクトップ](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)アプリの SSH および WSL セッションでユーザーが開く HTML ファイル内のスクリプトをオフにします | リモート、デスクトップ、通知 | Managed |
 | [`disableSideloadFlags`](#disablesideloadflags) | [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)をサイドロードする CLI フラグを拒否します | エンタープライズと管理設定 | Managed |
 | [`disableSkillShellExecution`](#disableskillshellexecution) | [スキル](https://code.claude.com/docs/ja/skills.md)とカスタムコマンドがインラインシェルを実行しないようにします | プラグインとスキル | Any file |
+| [`disableWindowsBashCommandSplit`](#disablewindowsbashcommandsplit) | Windows で、Claude Code が長い [Bash コマンド](https://code.claude.com/docs/ja/tools-reference.md#bash-tool-behavior)を複数の引数に分割しないようにします | エンタープライズと管理設定 | Managed |
 | [`disableWorkflows`](#disableworkflows) | 全員に対して[動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)をオフにします。自分だけに適用するには `enableWorkflows` を使用します | フックと自動化 | Any file |
 | [`editorMode`](#editormode) | 入力プロンプトで [vim キーバインド](https://code.claude.com/docs/ja/interactive-mode.md#vim-editor-mode)を使用します | インターフェースとターミナル | Any file |
 | [`effortLevel`](#effortlevel) | 独自の保存済みレベルを持たないモデルのデフォルトの [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)を設定します | モデルと応答 | Any file |
@@ -194,7 +195,7 @@
 | [`sandbox.excludedCommands`](#sandbox-excludedcommands) | Claude Code が[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)外で実行できるコマンドを指定します | サンドボックス設定 | Any file |
 | [`sandbox.failIfUnavailable`](#sandbox-failifunavailable) | Anthropic がホストする環境を除き、[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)を起動できない場合に、サンドボックスなしで実行する代わりに起動を拒否します | サンドボックス設定 | Any file |
 | [`sandbox.filesystem`](#sandbox-filesystem) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#filesystem-isolation)コマンドが読み書きできるパスを制御します | サンドボックス設定 | Any file |
-| [`sandbox.filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) | [組織がブロックした読み取りパス](https://code.claude.com/docs/ja/sandboxing.md#keep-developers-from-widening-the-policy)を開発者が再び開けないようにします | サンドボックス設定 | Managed |
+| [`sandbox.filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) | `allowRead` エントリは[管理設定](https://code.claude.com/docs/ja/sandboxing.md#keep-developers-from-widening-the-policy)からのもののみを有効にします | サンドボックス設定 | Managed |
 | [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) | [`denyRead`](#sandbox-filesystem-denyread) がブロックする領域内で、読み取りを再び許可します | サンドボックス設定 | Any file |
 | [`sandbox.filesystem.allowWrite`](#sandbox-filesystem-allowwrite) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドが書き込めるパスを追加します | サンドボックス設定 | Any file |
 | [`sandbox.filesystem.denyRead`](#sandbox-filesystem-denyread) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドが特定のパスを読み取れないようにします | サンドボックス設定 | Any file |
@@ -339,7 +340,7 @@ Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable モデルなど、常に思考する�
 * **スコープ**: [`Managed`](#scopes)。Claude Code は、ユーザー設定、プロジェクト設定、ローカル設定、および `--settings` 内のこのキーを警告付きで無視します
 * **型**: 文字列。次のいずれか:
   * `"prefix"`: モデル ID のエントリは、そのバージョンと、別のセグメントでそれを拡張するすべてのモデル ID を許可します
-  * `"exact"`: モデル ID のエントリは指定したバージョンのみを許可するため、`"claude-opus-5"` は Opus 5 を許可しますが、`claude-opus-5-5` は許可しません。`"claude-opus-4-5"` のようなエントリは、日付付きの Anthropic モデル ID `claude-opus-4-5-20251101` も許可します。`"opus"` のようなファミリーエイリアスは引き続きファミリー全体を許可し、`best`、`opusplan`、`default` のエントリは無視されます
+  * `"exact"`: モデル ID のエントリは指定したバージョンのみを許可するため、`"claude-opus-5"` は Opus 5 を許可しますが、`claude-opus-5-5` は許可しません。`"claude-opus-4-5"` のようなエントリは、日付付きの Anthropic モデル ID `claude-opus-4-5-20251101` も許可します。`"opus"` のようなファミリーエイリアスは、[別のエントリがそのファミリーのモデルを指定している](https://code.claude.com/docs/ja/model-config.md#merge-behavior)場合を除き、引き続きファミリー全体を許可します。Claude Code は `best`、`opusplan`、`default` のエントリを無視します
 * **デフォルト**: `"prefix"`
 
 この例では、Opus 5 と Sonnet 5 を許可し、いずれの後続リリースも許可しません。
@@ -401,7 +402,7 @@ Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable モデルなど、常に思考する�
 }
 ```
 
-ユーザー設定ファイル `~/.claude/settings.json` では、このキーは `/effort` がモデルごとにレベルを保存するようになる前に書き込んでいた古い形式であり、以前と同じ範囲、つまり Opus 5、Fable 5.1、およびそれ以前のモデルに引き続き適用されます。Opus 5.5 とそれ以降にリリースされたモデルはこのキーを無視し、レベルを保存するまでは独自のデフォルトで開始します。レベルは `/effort` によって [`modelSettings`](#modelsettings) の下に書き込まれます。プロジェクト設定、ローカル設定、管理設定、および `--settings` では、このキーはすべてのモデルに適用されます。
+すべてのモデルにデフォルトの effort レベルを設定するには、プロジェクト設定、ローカル設定、管理設定、または `--settings` フラグで渡す設定に `effortLevel` キーを追加します。ユーザー設定ファイル `~/.claude/settings.json` では、Claude Code は Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2、およびそれ以降のモデルについてこのキーを無視します。
 
 ### `enforceAvailableModels`
 
@@ -829,6 +830,7 @@ Claude が何を確認なしで実行できるか、新しいセッションの�
 * `~/.claude/skills/` および `~/.claude/commands/` ディレクトリ（[claude.ai から同期されたスキル](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)を含む）
 * `--add-dir` ディレクトリ
 * `~/.claude/skills/` またはプロジェクトの `.claude/skills/` 内で [`.claude-plugin` マニフェストにより宣言されたプラグイン](https://code.claude.com/docs/ja/plugins/loading#plugins-shared-through-a-repository)
+* マーケットプレイスからインストールされたプラグイン、または claude.ai から同期されたプラグイン（[除外対象のソース](https://code.claude.com/docs/ja/plugins/org.md#exempt-plugins-from-managed-only-rules)を除く）。Claude Code v2.1.284 以降が必要です
 * 1 つのセッションに対してのみ読み込まれ、ID が [`@inline`](https://code.claude.com/docs/ja/plugins/loading#find-where-a-plugin-came-from) で終わるプラグイン（次のすべてが満たされる場合）
   * セッションが、Claude Desktop アプリ自体が Claude Code を起動する [Code セッション](https://code.claude.com/docs/ja/desktop.md#environment-configuration)または [Cowork セッション](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)である（クラウドセッションを除く）
   * 埋め込みホストの[親設定](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)だけでなく、管理設定がこのキーを設定している
@@ -1232,12 +1234,12 @@ no approval surface in this session; permission request denied automatically
 
 ### `permissions.disableBypassPermissionsMode`
 
-誰も `bypassPermissions` モードに入れないようにします。Claude Code は `--dangerously-skip-permissions` フラグを拒否し、[エージェント定義](https://code.claude.com/docs/ja/sub-agents.md#permission-modes)の `permissionMode: bypassPermissions` を無視するため、サブエージェントは親セッションの権限モードで実行されます。
+誰も `bypassPermissions` モードに入れないようにします。その場合、`--dangerously-skip-permissions` フラグで開始されたセッションは、[`permissions.defaultMode`](#permissions-defaultmode) 設定のモードなど、別の権限モードで開きます。Claude Code は[エージェント定義](https://code.claude.com/docs/ja/sub-agents.md#permission-modes)の `permissionMode: bypassPermissions` も無視するため、サブエージェントは親セッションの権限モードで実行されます。
 
 * **スコープ**: [`Any file`](#scopes)。通常、組織のポリシーを強制するために[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で設定します。
 * **タイプ**: 文字列 `"disable"`
 * **デフォルト**: 未設定
-* **セッションごとの上書き**: このキーは `--dangerously-skip-permissions` より優先されます。キーが設定されている間、Claude Code はそのフラグを拒否します
+* **セッションごとの上書き**: このキーは `--dangerously-skip-permissions` より優先されます。キーが設定されている間、Claude Code はそのフラグを無視します
 
 ```json settings.json theme={null}
 {
@@ -1609,7 +1611,7 @@ Claude Code は `.` エントリをプロジェクト設定ではプロジェク
 
 ### `sandbox.filesystem.allowManagedReadPathsOnly`
 
-管理設定から来る [`allowRead`](#sandbox-filesystem-allowread) エントリのみを尊重するため、開発者は組織がブロックしたパスへの読み取りアクセスを再度開くことができません。Claude Code は引き続きセッションが読み込むすべての設定スコープから `denyRead` エントリをマージします。
+管理設定から来る [`allowRead`](#sandbox-filesystem-allowread) エントリのみを尊重します。Claude Code は引き続き、セッションが読み込むすべての設定スコープの `denyRead` エントリをマージします。
 
 * **Scope**: [`Managed`](#scopes)
 * **Type**: ブール値
@@ -1617,7 +1619,7 @@ Claude Code は `.` エントリをプロジェクト設定ではプロジェク
   * `false`: 他の設定ファイルからの `allowRead` エントリもマージされます
 * **Default**: `false`
 
-これにより、ホームディレクトリの読み取りがブロックされ、`~/work` が再度開かれ、開発者が他のものを再度開くのが停止されます：
+この例では、サンドボックス化されたコマンドによるホームディレクトリの読み取りをブロックし、`~/work` を再び許可し、他の設定ファイルの `allowRead` エントリを無視します：
 
 ```json managed-settings.json theme={null}
 {
@@ -1635,7 +1637,7 @@ Claude Code は `.` エントリをプロジェクト設定ではプロジェク
 
 ### `sandbox.filesystem.disabled`
 
-ネットワークの隔離を維持したまま、ファイルシステムの隔離をスキップします。サンドボックス化されたコマンドはホストのファイルシステムへの無制限の読み取りおよび書き込みアクセスを得ますが、ネットワークの送信先は [`network.allowedDomains`](#sandbox-network-alloweddomains) に限定されたままです。コマンドが何を書き込むかではなく、どこに接続するかを制御するためにサンドボックスを使用する場合に使用します。
+ネットワークの隔離を維持したまま、ファイルシステムの隔離をスキップします。サンドボックス化されたコマンドは、ホストのファイルシステムに対して無制限の読み取り・書き込みアクセスを得ます。
 
 * **Scope**: [`User or managed`](#scopes)。管理設定が `sandbox.filesystem` を何らかの形で設定する場合、または `"mode": "deny"` を持つ `sandbox.credentials.files` エントリをリストする場合、管理設定のみがそれを設定できます。
 * **Type**: ブール値
@@ -1643,7 +1645,7 @@ Claude Code は `.` エントリをプロジェクト設定ではプロジェク
   * `false`: ファイルシステム分離は有効なままです
 * **Default**: `false`。ファイルシステム分離は有効なままです
 
-これにより、ファイルシステムが開かれ、ネットワーク出力が GitHub と npm に限定されます：
+次の例では、ファイルシステムを開放したまま、GitHub と npm を[事前に許可](#sandbox-network-alloweddomains)します：
 
 ```json settings.json theme={null}
 {
@@ -3360,7 +3362,7 @@ Claude Code が起動時に使用するトランスクリプトビューを `"de
 * **型**: 文字列。次のいずれか:
   * `"default"`: ツール出力が切り詰められた通常のトランスクリプト
   * `"verbose"`: ツールの完全な出力を含むトランスクリプト
-  * `"focus"`: 最後のプロンプト、編集の diffstat を含むツール呼び出しの 1 行の概要、および最終的な応答のみ。フォーカスビューには[フルスクリーンレンダラー](#tui)が必要です
+  * `"focus"`: 最後のプロンプト、編集の diffstat を含むツール呼び出しの 1 行の概要、および最終的な応答のみ。ターミナルでは、フォーカスビューには[フルスクリーンレンダラー](#tui)が必要です
 * **デフォルト**: 未設定のため、`verbose` 設定と最後の `/focus` の選択が適用されます
 * **セッションごとの上書き**: 1 つのセッションに対して、[`--verbose`](https://code.claude.com/docs/ja/cli-reference#cli-flags) はこのキーより優先されます
 
@@ -3456,12 +3458,12 @@ Claude Code がコミットとプルリクエストに追加するアトリビ�
 Claude Code が git コミットとプルリクエストに追加するアトリビューションをカスタマイズします。コミットはデフォルトで `Co-Authored-By` などの [git トレーラー](https://git-scm.com/docs/git-interpret-trailers) を取得します。プルリクエストの説明はプレーンテキストを取得します。以下のサブキーを使用して各部分を個別に設定します。
 
 * **スコープ**: [`Any file`](#scopes)
-* **タイプ**: `commit` と `pr` 文字列および `sessionUrl` ブール値を含むオブジェクト、または全てのアトリビューションを非表示にする `false`。`false` 値には Claude Code v2.1.281 以降が必要です。それより前のバージョンはこれを拒否し、[それを含むユーザー、プロジェクト、またはローカル設定ファイル全体をスキップします](https://code.claude.com/docs/ja/settings.md#fix-a-broken-settings-file)
+* **タイプ**: `commit` と `pr` 文字列および `sessionUrl` ブール値を含むオブジェクト、または 3 つすべてをオフにする `false`。`false` 値には Claude Code v2.1.281 以降が必要です。それより前のバージョンはこれを拒否し、[それを含むユーザー、プロジェクト、またはローカル設定ファイル全体をスキップします](https://code.claude.com/docs/ja/settings.md#fix-a-broken-settings-file)
 * **デフォルト**: 未設定。Claude Code は各サブキーの下に表示される標準アトリビューションを使用します
 
-全てのアトリビューションを非表示にするには、`attribution` を `false` に設定します。それより前のバージョンも読み込む設定ファイルでは、[`commit`](#attribution-commit) と [`pr`](#attribution-pr) を空の文字列に設定し、[`sessionUrl`](#attribution-sessionurl) を `false` に設定してください。
+Claude Code が追加するコミットトレーラー、プルリクエストテキスト、セッションリンクをオフにするには、`attribution` を `false` に設定します。それより前のバージョンも読み込む設定ファイルでは、代わりに [`commit`](#attribution-commit) と [`pr`](#attribution-pr) を空の文字列に設定し、[`sessionUrl`](#attribution-sessionurl) を `false` に設定してください。
 
-この例はコミットアトリビューションを置き換え、プルリクエストアトリビューションを削除し、セッションリンクを削除します。
+Claude Code が追加するテキストについて、この例はコミットアトリビューションを置き換え、プルリクエストアトリビューションを削除し、セッションリンクを削除します。
 
 ```json settings.json theme={null}
 {
@@ -3483,7 +3485,7 @@ Claude Code は、CLAUDE.md や[メモリ](https://code.claude.com/docs/ja/memor
 >
 > v2.0.62 以降非推奨。[`attribution`](#attribution) に置き換えられました。Claude Code はまだこれを読み込みますが、新しい設定は `attribution` を設定する必要があります。
 
-このキーを置き換える [`attribution`](#attribution) を代わりに使用してください。これにより、コミットトレーラー、プルリクエストテキスト、セッションリンクを個別に変更または非表示にできます。Claude Code は `attribution` より前の設定ファイルからの `includeCoAuthoredBy: false` を引き続き尊重しますが、`attribution.commit` または `attribution.pr` を設定すると無視します。
+Claude Code は `attribution` より前の設定ファイルからの `includeCoAuthoredBy: false` を引き続き尊重しますが、`attribution.commit` または `attribution.pr` を設定すると無視します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: ブール値
@@ -3496,8 +3498,6 @@ Claude Code は、CLAUDE.md や[メモリ](https://code.claude.com/docs/ja/memor
   "includeCoAuthoredBy": false
 }
 ```
-
-全てのアトリビューションを非表示にするには、[`attribution`](#attribution) を参照してください。
 
 ### `includeGitInstructions`
 
@@ -3561,7 +3561,7 @@ Claude Code が git コミットに追加するアトリビューションテキ
 
 ### `attribution.pr`
 
-Claude Code がプルリクエストの説明に追加するアトリビューションテキストを設定します。プルリクエストアトリビューションを非表示にするには、空の文字列に設定します。
+Claude Code がプルリクエストの説明に追加するアトリビューションテキストを設定します。そのテキストを非表示にするには、空の文字列に設定します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列
@@ -3833,13 +3833,13 @@ Claude Code に同梱されている[スキル](https://code.claude.com/docs/ja/
 
 ### `disableSkillShellExecution`
 
-ユーザー、プロジェクト、プラグイン、または追加ディレクトリのソースからの[スキル](https://code.claude.com/docs/ja/skills.md)とカスタムコマンドにおける `` !`...` `` ブロックと ` ```! ` ブロックのインラインシェル実行をオフにします。Claude Code は各コマンドを実行する代わりに `[shell command execution disabled by policy]` に置き換えます。
+ユーザー、プロジェクト、プラグイン、同期、または追加ディレクトリのソースからの[スキル](https://code.claude.com/docs/ja/skills.md)とカスタムコマンドにおける `` !`...` `` ブロックと ` ```! ` ブロックのインラインシェル実行をオフにします。Claude Code は各コマンドを実行する代わりに `[shell command execution disabled by policy]` に置き換えます。
 
 * **スコープ**: [`Any file`](#scopes)。管理設定の `true` は、他の場所の `false` で上書きできません。
 * **型**: Boolean
   * `true`: Claude Code は各インラインシェルコマンドを実行する代わりに `[shell command execution disabled by policy]` に置き換えます
-  * `false`: インラインシェルが実行されます
-* **デフォルト**: 未設定。インラインシェルが実行されます
+  * `false`: インラインシェルを実行できます
+* **デフォルト**: 未設定のため、インラインシェルを実行できます
 
 ```json settings.json theme={null}
 {
@@ -4057,7 +4057,7 @@ Claude Code v2.1.229 以降が必要です。
 | :- | :- | :- |
 | `github` | `{ "source": "github", "repo": "acme-corp/plugins", "ref": "main", "path": ".claude-plugin/marketplace.json" }` | `repo` は必須。`ref` はブランチ、タグ、またはコミット SHA。`path` はリポジトリ内の[マーケットプレイスファイルのパス](https://code.claude.com/docs/ja/plugins/marketplace-reference.md#fields-by-type) |
 | `git` | `{ "source": "git", "url": "https://gitlab.example.com/tools/plugins.git", "ref": "production" }` | `url` は必須。`ref` と `path` は `github` と同じ |
-| `url` | `{ "source": "url", "url": "https://plugins.example.com/marketplace.json", "headers": { "Authorization": "Bearer ${TOKEN}" } }` | `url` は必須。`headers` は認証付きアクセス用の HTTP ヘッダーを追加します |
+| `url` | `{ "source": "url", "url": "https://plugins.example.com/marketplace.json" }` | `url` は必須。認証付きアクセスを行うには、[`extraKnownMarketplaces`](#extraknownmarketplaces) 配下のマーケットプレイスの `source` オブジェクトで `headers` フィールドを設定します |
 | `file` | `{ "source": "file", "path": "/opt/acme-corp/plugins/marketplace.json" }` | `path` は必須。`marketplace.json` ファイルへの絶対パス |
 | `directory` | `{ "source": "directory", "path": "/opt/acme-corp/approved-marketplaces" }` | `path` は必須。`.claude-plugin/marketplace.json` を含むディレクトリへの絶対パス |
 | `hostPattern` | `{ "source": "hostPattern", "hostPattern": "^github\\.example\\.com$" }` | `hostPattern` は必須。マーケットプレイスのホスト内の任意の位置に一致する正規表現。ホスト全体に一致させるには `^` と `$` で固定します |
@@ -4491,13 +4491,13 @@ Claude Code が自身で取得する[claude.ai コネクタ](https://code.claude
 
 ### `allowedMcpServers`
 
-ユーザーが追加できる MCP サーバーをホワイトリストに登録します。Claude Code は、プラグインサーバー、`--mcp-config` で渡されたサーバー、claude.ai からのサーバーを含め、どこで定義されていても、エントリに一致しないサーバーをブロックします。
+ユーザーが追加できる MCP サーバーを許可リストに登録します。Claude Code は、プラグインサーバー、ユーザーが `--mcp-config` で渡すサーバー、claude.ai からのサーバーを含め、どこで定義されていても、エントリに一致しないサーバーをブロックします。ブロックされないサーバーについては、[許可リストのチェックをスキップするサーバー](https://code.claude.com/docs/ja/managed-mcp.md#servers-that-skip-the-allowlist-check)を参照してください。
 
 [`managedMcpServers`](#managedmcpservers) エントリなど、[一部のサーバーは許可リストのチェックをスキップします](https://code.claude.com/docs/ja/managed-mcp.md#servers-that-skip-the-allowlist-check)。v2.1.268 以降では、[Claude Tag](https://code.claude.com/docs/ja/claude-tag.md)セッションの Slack ツールもこれをスキップします。管理設定またはユーザー設定の拒否リストのエントリは、引き続きこれらのサーバーに適用されます。インプロセス `type: "sdk"` サーバーは両方のリストから除外されます。
 
 * **スコープ**: [`Any file`](#scopes)。ユーザーが追加するサーバーについては、[`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) が設定されている場合を除き、すべてのファイルからのエントリが 1 つの許可リストにマージされます。ユーザーがエントリを追加できないようにするには、両方のキーを管理設定にデプロイします。
 * **型**: オブジェクトの配列で、各オブジェクトはキーを 1 つだけ持ちます。英字、数字、ハイフン、アンダースコアのみで構成される文字列の `serverName`、コマンドとその引数を完全一致で照合する配列の `serverCommand`、または `*` ワイルドカードを使用する URL パターンの `serverUrl` のいずれかを使用します
-* **デフォルト**: 未設定。すべてのサーバーが許可されます。マージ後のリストが空の場合は、ユーザーが追加するすべてのサーバーがブロックされます
+* **デフォルト**: 未設定。どのサーバーをブロックするかは、[`deniedMcpServers`](#deniedmcpservers) 設定と[その他の MCP 制限](https://code.claude.com/docs/ja/managed-mcp.md#choose-a-pattern)によって決まります。マージ後のリストが空の場合は、ユーザーが追加するすべてのサーバーがブロックされます
 
 この例は、リストされた `npx` コマンドが開始する stdio サーバーのみを許可します。
 
@@ -4576,11 +4576,11 @@ Anthropic はこれらのスキルをスキャンしません。これらのス�
 
 ### `disableClaudeAiConnectors`
 
-[Claude Code が自身で取得する](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)[claude.ai MCP コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)をオフにして、取得も接続もしません。任意の設定ファイルで `true` が適用されます。チェックインされたプロジェクト `.claude/settings.json` はリポジトリをこれらのコネクタから除外できますが、プロジェクトレベルの `false` はユーザーレベルまたは管理レベルの `true` をオーバーライドできません。
+[Claude Code が自身で取得する](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code) [claude.ai MCP コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)をオフにします。いずれかの設定ファイルの `true` が適用されるため、プロジェクトレベルの `false` はユーザーレベルまたは管理レベルの `true` を上書きできません。
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: ブール値
-  * `true`: Claude Code はこれらのコネクタを取得も接続もしません
+  * `true`: Claude Code はこれらのコネクタをオフにします
   * `false`: 未設定と同じです。別の設定ファイルまたは `ENABLE_CLAUDEAI_MCP_SERVERS` がこれらをオフにしない限り、Claude Code はコネクタを取得します
 * **デフォルト**: `false`。Claude Code はコネクタを取得します
 * **セッションごとのオーバーライド**: [`ENABLE_CLAUDEAI_MCP_SERVERS`](https://code.claude.com/docs/ja/env-vars)を `false` に設定すると、1 つのセッションのコネクタがオフになります。2 つのうちどちらがオフにしても、もう一方はオンに戻すことはできません
@@ -5645,7 +5645,7 @@ Claude Code は値の形式のみをチェックするため、行に UUID が�
 
 #### インタラクティブセッションでの起動時の行の問題を修正する
 
-起動時の警告や起動時の行が表示されない問題を修正するには、表示されている内容を確認してください。
+起動時の行に警告が表示される場合や、行が表示されない場合は、次の修正方法を使用してください。
 
 * **行に `ignored the invalid` とも表示される**: 示されている値が有効ではないため、Claude Code は [ソースの順序](#which-source-sets-the-project) における次のソースを使用しました。その値を修正してください。
 * **行が `No claude.ai Project for usage reports` で始まる**: 示されている値が Project UUID でも Project ID でもありません。Project のアドレスから、`/project/` の後で疑問符の前にある部分の ID をもう一度コピーしてください。行に管理者に問い合わせるよう表示されている場合は、管理設定または組織のデフォルトの値を修正するよう管理者に依頼してください。
@@ -5763,11 +5763,11 @@ Claude Code は各トランスクリプトが、この制限と [`cleanupPeriodD
 
 ### `disableSideloadFlags`
 
-起動時に `--plugin-dir`、`--plugin-url`、`--agents`、`--mcp-config` の CLI フラグを拒否します。これらのフラグを使うと、ユーザーは 1 回の実行に限り [`strictKnownMarketplaces`](#strictknownmarketplaces) を回避できてしまいます。Claude Code は拒否したフラグを示すエラーを出して終了します。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、Claude Code は代わりにセッションを開始し、サーバーから配信された `--mcp-config` エントリのうち、インプロセスの `type: "sdk"` エントリと [Claude Tag](https://code.claude.com/docs/ja/claude-tag.md) セッションの Slack ツールを除くすべてを破棄します。Claude Code v2.1.193 以降が必要です。
+起動時に `--plugin-dir`、`--plugin-url`、`--agents`、`--mcp-config` の CLI フラグを拒否します。これらのフラグを使うと、ユーザーは 1 回の実行に限り [`strictKnownMarketplaces`](#strictknownmarketplaces) を回避できてしまいます。Claude Code は拒否したフラグを示すエラーを出して終了します。Claude Code v2.1.193 以降が必要です。
 
 * **スコープ**: [`Managed`](#scopes)
 * **型**: Boolean
-  * `true`: Claude Code は起動時に `--plugin-dir`、`--plugin-url`、`--agents`、`--mcp-config` を拒否し、それらを示すエラーを出して終了します。クラウドセッションでは、代わりにセッションを開始し、サーバーから配信された `--mcp-config` エントリのうち、インプロセスの `type: "sdk"` エントリと Claude Tag セッションの Slack ツールを除くすべてを破棄します
+  * `true`: Claude Code は起動時に `--plugin-dir`、`--plugin-url`、`--agents`、`--mcp-config` を拒否し、それらを示すエラーを出して終了します。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、代わりにセッションを開始し、サーバーから配信された `--mcp-config` エントリを破棄します。ただし、インプロセスの `type: "sdk"` エントリや [Claude Tag](https://code.claude.com/docs/ja/claude-tag.md) セッションの Slack ツールなどは例外です。v2.1.301 以降では、[セルフホストランナーのリポジトリツール](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)も残ります
   * `false`: Claude Code はこれらのフラグを受け入れます
 * **デフォルト**: `false`
 
@@ -5784,12 +5784,32 @@ Claude Code は各トランスクリプトが、この制限と [`cleanupPeriodD
 * **[`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数**: この変数がプラグインフォルダーを指定している場合、Claude Code は起動時に、この変数名を示して設定解除を求めるエラーを出して終了します。Claude Code v2.1.280 以降が必要です
 * **Agent SDK の [`addPlugins`](https://code.claude.com/docs/ja/agent-sdk/typescript#load-more-plugin-folders-with-addplugins) オプション**: アプリケーションが `addPlugins` で `reloadPlugins()` にプラグインフォルダーを渡すと、その呼び出しはエラーで失敗します。セッションは既存のプラグインのまま実行を続けます。Claude Code v2.1.301 以降が必要です
 
-クラウドセッションでは、Claude Code はサーバーから配信されるセッション途中の MCP 更新も無視します。これは、クラウドセッションの設定や、それらのセッションに届く SDK の `setMcpServers()` 呼び出しが使う経路です。ここでも、インプロセスの `type: "sdk"` エントリと Claude Tag セッションの Slack ツールは対象外です。v2.1.268 より前では、この破棄と起動時の破棄の両方で Claude Tag セッションの Slack ツールも削除されていました。v2.1.239 より前では、サーバーから配信された `--mcp-config` によってクラウドセッションの開始がブロックされていました。
+クラウドセッションでは、Claude Code はサーバーから配信されるセッション途中の MCP 更新も無視します。これは、クラウドセッションの設定や、それらのセッションに届く SDK の `setMcpServers()` 呼び出しが使う経路です。起動時に残るエントリは、ここでも同様に対象外です。v2.1.268 より前では、この破棄と起動時の破棄の両方で Claude Tag セッションの Slack ツールも削除されていました。v2.1.239 より前では、サーバーから配信された `--mcp-config` によってクラウドセッションの開始がブロックされていました。
 
 デスクトップアプリは、claude.ai から同期されたプラグインや、組織がアプリを通じてデプロイしたプラグインなど、一部のプラグインを自身で管理します。MDM、OS レベルのポリシー、または管理設定ファイルを通じてこのキーをデバイスにデプロイすると、デスクトップアプリはそのデバイス上の次のセッションにそれらのプラグインを渡しません。
 
 * **[ユーザーのマシン上の Code セッション](https://code.claude.com/docs/ja/desktop.md#environment-configuration)**: これらのセッションは、ユーザーの claude.ai アカウントで有効になっているスキルも読み込まれない状態で開始されます。管理設定内のマーケットプレイスから Claude Code がインストールするプラグインは引き続き読み込まれます。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) では、デバイスの `org-plugins` ディレクトリにデプロイしたプラグインの MCP サーバーも引き続き利用できます。デスクトップアプリがそれらに直接接続するためです。Claude Desktop v1.37937.0 より前では、これらのセッションは代わりに起動時に失敗していました。
 * **[ユーザーのマシン上の Cowork セッション](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)**: それらのプラグイン内のスキルと、ユーザーの claude.ai アカウントで有効になっているスキルは引き続き利用できます。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) では、デバイスの `org-plugins` ディレクトリにデプロイしたプラグインの MCP サーバーも引き続き利用できます。デスクトップアプリがそれらに直接接続するためです。Claude Desktop v1.44121.0 より前では、これらのセッションは代わりに起動時に失敗していました。
+
+### `disableWindowsBashCommandSplit`
+
+Windows で、Claude Code が長い [Bash コマンド](https://code.claude.com/docs/ja/tools-reference.md#bash-tool-behavior)を Git Bash のコマンドライン上で複数の引数に分割しないようにします。エンドポイントセキュリティツールがプロセスのコマンドライン内のテキストを照合する場合は、このキーを `true` に設定してください。セキュリティツールは、2 つの引数にまたがるテキストなど、分割されたコマンド内のテキストを見逃す可能性があります。Claude Code v2.1.319 以降が必要です。
+
+* **スコープ**: [`Managed`](#scopes)
+* **型**: Boolean
+  * `true`: Claude Code は長いコマンドを単一の引数として渡します。この場合、コマンドが切り詰められることがあります
+  * `false`: このキーは分割を止めません。Claude Code が長いコマンドを分割した場合、Git Bash は実行前にそれを再結合します。
+* **デフォルト**: `false`
+
+```json managed-settings.json theme={null}
+{
+  "disableWindowsBashCommandSplit": true
+}
+```
+
+分割しない場合、約 7,000 文字以上の Bash コマンドは切り詰められることがあり、引用符を多く含むより短いコマンドも同様です。
+
+切り詰められたコマンドは通常、Bash ツールの出力に `unexpected EOF while looking for matching` などの構文エラーを表示して失敗します。長いコマンドが構文エラーで失敗した場合は、開発者から Claude に、それをより短いコマンドに分割するよう依頼してもらってください。
 
 ### `forceRemoteSettingsRefresh`
 
@@ -5831,7 +5851,7 @@ Claude Code が[サーバー管理設定](https://code.claude.com/docs/ja/server
 }
 ```
 
-`"merge"` では、Claude Code は各キーをその種類に応じて組み合わせます。次の表は種類ごとのルールを示しています。制限許可リスト、値全体の採用、最上位ソースのみの行は対象となるすべてのキーを挙げており、その他の行は例を示しています。
+次の表は、`"merge"` のもとで Claude Code がキーをどのように組み合わせるかを示しています。制限許可リストの行は対象となるすべてのキーを挙げており、その他の行は例を示しています。
 
 | キーの種類 | Claude Code による組み合わせ方 | キー |
 | :- | :- | :- |
@@ -5842,7 +5862,7 @@ Claude Code が[サーバー管理設定](https://code.claude.com/docs/ja/server
 | 提供される MCP サーバー | すべてのソースのサーバー名を組み合わせます。2 つのソースが同じ名前を設定している場合は、上位のソースのエントリ全体を適用します | [`managedMcpServers`](#managedmcpservers) |
 | 最も優先度の高いソースからのみ読み取り | ポリシーキーを含む最も優先度の高いソースからのみキーを読み取るため、最上位のソースが何も設定していない場合でも下位のソースの値は無視されます | [`apiKeyHelper`](#apikeyhelper)、[`awsAuthRefresh`](#awsauthrefresh)、[`awsCredentialExport`](#awscredentialexport)、[`gcpAuthRefresh`](#gcpauthrefresh)、[`otelHeadersHelper`](#otelheadershelper)、`proxyAuthHelper`、[`parentSettingsBehavior`](#parentsettingsbehavior)、[`modelPicker`](#modelpicker)、[`policyHelper`](#policyhelper)、[`permissions.defaultMode`](#permissions-defaultmode) |
 | `env` | `"first-wins"` と `"merge"` のどちらでも、[管理ソース間で変数ごとにマージします](https://code.claude.com/docs/ja/managed-settings.md#keys-read-from-every-admin-source) | [`env`](#env) |
-| その他すべてのキー | 値を設定している最上位のソースから値を採用します | [`cleanupPeriodDays`](#cleanupperioddays)、[`model`](#model) |
+| その他の文字列、数値、Boolean | 値を設定している最上位のソースから値を採用します | [`cleanupPeriodDays`](#cleanupperioddays)、[`model`](#model) |
 
 `sandbox.credentials.awsPairs` と `sandbox.ripgrep` を全体として採用するには、Claude Code v2.1.257 以降が必要です。
 

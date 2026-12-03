@@ -195,8 +195,8 @@ Claude Code は、stdin 経由で以下の JSON フィールドをスクリプ�
 | `cost.total_lines_added`, `cost.total_lines_removed` | 変更されたコードの行数 |
 | `context_window.total_input_tokens`, `context_window.total_output_tokens` | 直近の API レスポンスに基づく、現在コンテキストウィンドウ内にあるトークン数。入力にはキャッシュの読み取りと書き込みが含まれます |
 | `context_window.context_window_size` | 最大コンテキストウィンドウサイズ（トークン） |
-| `context_window.used_percentage` | 事前計算されたコンテキストウィンドウの使用率 |
-| `context_window.remaining_percentage` | 事前計算されたコンテキストウィンドウの残り率 |
+| `context_window.used_percentage` | 事前計算されたコンテキストの使用率。[コンテキストウィンドウのフィールド](#context-window-fields)で説明しています |
+| `context_window.remaining_percentage` | `100` から `used_percentage` を引いた値 |
 | `context_window.current_usage` | 最後の API 呼び出しからのトークン数。[コンテキストウィンドウのフィールド](#context-window-fields)で説明しています |
 | `exceeds_200k_tokens` | 直近の API レスポンスからの合計トークン数（入力、キャッシュ、出力トークンの合計）が 200k を超えているかどうか。これは実際のコンテキストウィンドウサイズに関係なく固定されたしきい値です。 |
 | `fast_mode` | セッションで [fast mode](https://code.claude.com/docs/ja/fast-mode.md) が有効かどうか |
@@ -379,9 +379,7 @@ Claude Code は、stdin 経由で以下の JSON フィールドをスクリプ�
 
 キャッシュフィールドの意味と課金方法については、[キャッシュパフォーマンスの確認](https://code.claude.com/docs/ja/prompt-caching.md#check-cache-performance)を参照してください。
 
-`used_percentage` フィールドは入力トークンのみから計算されます：`input_tokens + cache_creation_input_tokens + cache_read_input_tokens`。
-
-`current_usage` からコンテキストの割合を手動で計算する場合は、`used_percentage` と一致させるために同じ入力のみの計算式を使用してください。
+ローカルセッションでは、`used_percentage` は[自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#context-window-and-auto-compaction)（自動圧縮がオフの場合は `context_window_size`）に対する `total_input_tokens` の割合です。モデルのコンテキストウィンドウ全体に対する使用量を追跡するには、`total_input_tokens * 100 / context_window_size` を計算してください。v2.1.336 より前は、`used_percentage` は `context_window_size` に対する割合でした。
 
 ### 支出上限のフィールド
 
@@ -440,7 +438,9 @@ Bash の例は [`jq`](https://jqlang.org/) を使用して JSON を解析しま�
 
 ### コンテキストウィンドウの使用状況
 
-現在のモデルとコンテキストウィンドウの使用状況を視覚的なプログレスバーで表示します。各スクリプトは stdin から JSON を読み取り、`used_percentage` フィールドを抽出し、塗りつぶされたブロック（▓）が使用状況を表す 10 文字のバーを構築します：
+現在のモデルとコンテキストウィンドウの使用状況を視覚的なプログレスバーで表示します。
+
+各スクリプトは stdin から JSON を読み取り、`used_percentage` フィールドを抽出し、塗りつぶされたブロック（▓）が使用状況を表す 10 文字のバーを構築します：
 
 ![モデル名とパーセンテージ付きプログレスバーを表示するステータスライン](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-context-window-usage.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=f3918a549912dc47e90f2b69e68bc847)
 

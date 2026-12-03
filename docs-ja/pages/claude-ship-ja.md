@@ -32,7 +32,7 @@ Claude Ship は、チームの GitHub プルリクエストをマージできる
 
 ### Code Review が問題を見つける
 
-[Code Review](https://code.claude.com/docs/ja/code-review.md) は、変更内容を周囲のコードとあわせて読み取ります。指摘事項は、該当する行へのインラインコメントとして、重大度順に届きます。
+[Code Review](https://code.claude.com/docs/ja/code-review.md) は、変更内容を周囲のコードとあわせて読み取ります。指摘事項を、該当する行へのインラインコメントとして重大度順に投稿します。
 
 ### PR Steward が修正をプッシュする
 
@@ -55,14 +55,14 @@ Claude Ship の設定は [**Organization settings > Claude Ship**](https://claud
 エージェントは 1 つのリポジトリで 1 つずつ、次の順序でオンにしてください。
 
 1. [Code Review をセットアップする](https://code.claude.com/docs/ja/code-review-setup.md)
-2. [PR Steward をセットアップする](https://code.claude.com/docs/ja/pr-steward-setup.md)。PR Steward の開始タイミングを選択する設定では、まず [**Manual (@claude steward)**](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository) から始めてください。PR Steward には、ユーザーが設定するまで独自の支出上限がありません。
+2. [PR Steward をセットアップする](https://code.claude.com/docs/ja/pr-steward-setup.md)。最初は、リポジトリを [**Manual (@claude steward)**](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository) に設定してください。PR Steward には、ユーザーが設定するまで独自の支出上限がありません。
 3. [Claude Approvals をセットアップする](https://code.claude.com/docs/ja/approvals-setup.md)。リポジトリ内のポリシーファイルによって開始されるため、[誰がオンにできるか](https://code.claude.com/docs/ja/approvals.md#who-can-turn-approvals-on-or-off)を確認してください。まず observe モードで開始します。このモードでは、**Claude Approvals** チェックがポリシーによる判断結果を報告します。observe モードも課金されます。[Approvals の費用](https://code.claude.com/docs/ja/approvals-setup.md#what-approvals-costs)を参照してください。
 
 ### すでに Code Review を使用している場合
 
 Code Review の設定は [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動しました。
 
-Claude Approvals のポリシーファイル `.claude/approvals.yml` は、Code Review が自動的にレビューするプルリクエストを変更します。このファイルがデフォルトブランチに置かれると、observe モードでも強制モードでも、`claude/code_review` を指定する一致ルールがない場合は通常、自動レビューが停止します。自動レビューを維持するには、[ルールに `claude/code_review` を追加](https://code.claude.com/docs/ja/approvals-policy#advisory)してください。
+Claude Approvals のポリシーファイルである `.claude/approvals.yml` がデフォルトブランチに置かれると、一致するルールが `claude/code_review` [分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)を指定している場合を除き、プルリクエストでの自動レビューは通常停止します。これは強制されたポリシーにも observe モードにも適用されます。自動レビューを維持するには、[ルールに分類器を追加](https://code.claude.com/docs/ja/approvals-policy.md#advisory)してください。
 
 ## プランと請求
 

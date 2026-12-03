@@ -199,7 +199,9 @@ Claude Code 子プロセスが終了した後、ランナーがワークスペ�
 
 典型的な用途は、コミットされていない変更のスナップショットブランチをプッシュしたり、ログをアーカイブしたり、セッション終了イベントを独自のシステムに発行したりすることです。
 
-フックは子プロセスがスポーンされたセッション終了のたびに発火します。原因は何でもかまいません。以下の `CLAUDE_RUNNER_EXIT_REASON` 値がケースを列挙しています。ランナーが VM プリエンプションや停電などで突然終了する場合は発火できません。突然の終了に対する保証が必要な場合は、Claude Code `PostToolUse` フックを使用してセッション内から定期的にスナップショットを取得してください。ランナーは以下を設定します。
+フックは、子プロセスをスポーンしたセッションが終了したときに発火します。以下の `CLAUDE_RUNNER_EXIT_REASON` 値がケースを列挙しています。ランナーが VM プリエンプションや停電などで突然終了する場合は発火できません。突然の終了に対する保証が必要な場合は、Claude Code `PostToolUse` フックを使用してセッション内から定期的にスナップショットを取得してください。
+
+フックは、ランナーが設定する以下の変数を読み取れます。
 
 | 変数 | 説明 |
 | :- | :- |
@@ -217,7 +219,7 @@ Claude Code 子プロセスが終了した後、ランナーがワークスペ�
 
 * `completed`：セッションがクリーンに終了しました。Claude Code プロセスが正常に終了したか、セッションがアーカイブまたは削除された後に自ら終了しました。
 * `failed`：Claude Code プロセスがクラッシュしたか、開始後にセットアップが失敗しました。
-* `interrupted`：ランナーがセッションを停止しました。以下のいずれかのケースです。
+* `interrupted`：セッションが停止されたか、このランナーから外されました。たとえば次のような場合です。
   * ランナーがスロットを解放するためにセッションをリリースした。
   * セッションがスタートアップでタイムアウトした。
   * サーバーがセッションをこのランナーから移動した。
@@ -226,9 +228,9 @@ Claude Code 子プロセスが終了した後、ランナーがワークスペ�
   * セッションが [`--kill-session-after-min`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) 制限を超えた。
 * `abandoned`：別のランナーが要求したセッション用に予約されています。フックは現在その場合には発火しません。
 
-フック受信を[セッションライフサイクルカウンター](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#session-lifecycle-counter-semantics)と比較する場合、一部の `interrupted` 受信がカウンターでは `completed` としてカウントされることを想定してください。カウンターは、リリース、スタートアップタイムアウト、サーバー移動、およびランナーのポーリングが先に検出したアーカイブまたは削除を `completed` としてカウントします。ランナーがスロットをクリーンに返したためです。
+フックが `interrupted` と報告するセッションの一部は、[セッションライフサイクルカウンター](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#session-lifecycle-counter-semantics)では `completed` としてカウントされます。カウンターは、リリース、スタートアップタイムアウト、サーバー移動、およびランナーのポーリングが先に検出したアーカイブまたは削除を `completed` としてカウントします。
 
-フックの終了ステータスはセッション結果に影響しません。失敗はログに記録され、無視されます。ランナーはセッション終了を含むランナーシャットダウンのたびに、`--post-session-hook-timeout-sec`（デフォルトは 60 秒）まで待機します。この例はコミットされていない作業をレスキューブランチに保存します。
+フックの終了ステータスがセッションの結果に影響することはありません。失敗はログに記録され、無視されます。ランナーは、ランナーのシャットダウン時を含むすべてのセッション終了時に、`--post-session-hook-timeout-sec`（デフォルトは 60 秒）まで待機します。次の例では、コミットされていない作業をレスキューブランチに保存します。
 
 ```bash theme={null}
 #!/usr/bin/env bash
@@ -378,7 +380,9 @@ name="runner-${CLAUDE_RUNNER_SESSION_ID}"
 4. ランナーの終了時に何もワークロードを[削除](#make-on-demand-runners-exit-when-idle)しなかったために、最初の要求のワークロードがプラットフォームにまだ残っている場合、フックは新しいワークロードを作成せず、ランナーは起動しません
 5. そのセッションに対する以降のスポーン要求もすべて同じ結果になります
 
-自分のフックを開き、ワークロードがすでに存在する場合（たとえばプラットフォームが重複した名前を拒否した場合）にどう動作するかを確認してください。その動作を最初の列で探すと、再開したセッションが **Activity** タブに何を表示するかがわかります。
+自分のフックを開き、ワークロードがすでに存在する場合（たとえばプラットフォームが重複した名前を拒否した場合）にどう動作するかを確認してください。
+
+次の表は、フックの応答と、再開したセッションが **Activity** タブに表示する内容を示しています。
 
 | ワークロードが存在する場合のフックの動作 | **Queued** が **Failed** に変わるタイミング | スポーンエラー |
 | :- | :- | :- |
@@ -639,7 +643,11 @@ RUN claude mcp add --scope user --transport http internal http://mcp-gateway.svc
 
 Claude Code は、ほかのソースからも MCP サーバーを読み込みます。
 
-* 標準のシステムパスにあるエンタープライズスコープの[管理 MCP ファイル](https://code.claude.com/docs/ja/managed-mcp.md)：Linux のランナーホストでは `/etc/claude-code/managed-mcp.json`、macOS のホストでは `/Library/Application Support/ClaudeCode/managed-mcp.json` です。管理者が列挙したサーバーのみを読み込めるようにする、ロックダウンされたフリートで使用します。優先順位のルールについては、[managed-mcp.json による排他的な制御](https://code.claude.com/docs/ja/managed-mcp.md#exclusive-control-with-managed-mcp-json)を参照してください。このファイルがランナーホスト上にある場合、Claude Code は claude.ai のコネクタを含め、Anthropic のコントロールプレーンがセッションに配信する MCP サーバーをスキップし、セッションの子プロセスの stderr に出力される警告でそれらの名前を示します。ランナーはこの警告を `debug` ログレベルで記録します。v2.1.229 より前は、これらのセッションは起動時に `You cannot dynamically configure MCP servers when an enterprise MCP config is present` というメッセージを出して終了していました。
+* 標準のシステムパスにあるエンタープライズスコープの[管理 MCP ファイル](https://code.claude.com/docs/ja/managed-mcp.md)：Linux のランナーホストでは `/etc/claude-code/managed-mcp.json`、macOS のホストでは `/Library/Application Support/ClaudeCode/managed-mcp.json` です。優先順位のルールについては、[managed-mcp.json による排他的な制御](https://code.claude.com/docs/ja/managed-mcp.md#exclusive-control-with-managed-mcp-json)を参照してください。
+
+  このファイルがランナーホスト上にある場合、Claude Code は、[いくつかの例外](https://code.claude.com/docs/ja/managed-mcp.md#exclusive-control-with-managed-mcp-json)を除き、claude.ai のコネクタを含め、Anthropic のコントロールプレーンが配信する MCP サーバーをスキップします。どのサーバーがスキップされたかを確認するには、セッションの子プロセスの stderr に出力される警告を探してください。ランナーはこの警告を `debug` ログレベルで記録します。
+
+  v2.1.229 より前は、これらのセッションは起動時に `You cannot dynamically configure MCP servers when an enterprise MCP config is present` というメッセージを出して終了していました。
 * ランナーホスト上の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)にある [`managedMcpServers`](https://code.claude.com/docs/ja/settings-reference#managedmcpservers) キー：排他的な制御を行わずに HTTP および SSE サーバーを提供するため、ほかのソースからのサーバーも引き続き読み込まれます。Claude Code v2.1.259 以降が必要です。
 * `<repo>/.mcp.json`：プロジェクトスコープです。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)のスレッド以外では、このファイルをリポジトリにコミットすると、そのサーバーはクラウドセッションで自動承認されます。複数のリポジトリを含むセッションでは、[読み込まれるのは最大 1 つのリポジトリのファイルのみです](#repository-settings-in-sessions-with-several-repositories)。[`--trust-workspace false`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を指定すると、ホストの `~/.claude/settings.json` にある [`enabledMcpjsonServers`](https://code.claude.com/docs/ja/settings-reference#enabledmcpjsonservers) など、リポジトリがコミットしていない設定で承認されている場合を除き、セッションはこのファイルのサーバーをスキップします。Claude Code v2.1.319 以降が必要です。
 * ラッパースクリプトから指定する [`--mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) ファイル：`exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --mcp-config /etc/claude/mcp.json` のように、`"$@"` の後にフラグを追加します。セッションに配信されるサーバーがセッションの途中で更新されたときにもこのファイルのサーバーを実行し続けるには、`exec` のように、ラッパーから子プロセスに[環境全体](#wrapper-scripts)を渡すようにしてください。v2.1.299 より前は、このファイル内の stdio、HTTP、SSE サーバーは、それらを指定していない最初の更新の時点でシャットダウンしていました。
@@ -692,6 +700,10 @@ Anthropic のコントロールプレーンは、Claude Code Remote という名
 ランナーを変更せずにセッションに適用するにはルールを[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)に、それ以外の場合はランナー上の `~/.claude/settings.json` に記述します。[モデルリクエストを Bedrock または Agent Platform に送信する](#send-model-requests-to-bedrock-or-agent-platform)ランナーでは、サーバー管理設定がそれらのセッションに届かないため、このファイルを使用してください。ランナー上の設定がセッションにどのように反映されるかについては、[権限とツールの承認](#permissions-and-tool-approval)で説明しています。
 
 ルールが有効になったことを確認するには、その環境でセッションを開始し、Claude に MCP ツールの一覧を表示するよう依頼します。Claude Code は拒否されたツールを Claude のコンテキストから削除するため、拒否されたツールは回答に含まれません。
+
+> [!NOTE]
+>
+> `managed-mcp.json` ファイル、`disableSideloadFlags` 設定、または `allowedMcpServers` リストで `claude-code-remote` サーバーをブロックしても、新しいセッションでは引き続きそのリポジトリツールが読み込まれます。これには `add_repo`、`check_repo_access`、`list_repos`、`register_repo_root` が含まれる場合があります。これらを削除するには、このセクションの拒否ルールを追加してください。Claude Code v2.1.301 以降が必要です。
 
 ## セッションに作業をプッシュするよう促す
 
@@ -835,7 +847,9 @@ Stop フックは、各サブモジュールがどのコミットにあるかを
 
 ## 権限とツール承認
 
-セルフホストセッションには接続されたターミナルがないため、未回答の権限プロンプトはユーザーが UI で応答するまでターンを停止します。Anthropic のコントロールプレーンは各セッションのツールリストと権限ルールをワークペイロードで送信します。デフォルト設定は `Bash` を含むルーチンツール呼び出しを事前承認し、クラウドセッションは [モードに関係なくファイル編集を事前承認](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes) します。何も事前承認しない呼び出しはセッション UI を通じてプロンプトします。
+セルフホストセッションには接続されたターミナルがないため、未回答の権限プロンプトはユーザーが UI で応答するまでターンを停止させます。
+
+Anthropic のコントロールプレーンは、各セッションのツールリストと権限ルールをワークペイロードとともに送信します。デフォルト設定では、`Bash` を含む日常的なツール呼び出しが事前承認されます。Accept edits モードでは、Claude はほとんどのクラウドセッションで、確認を求めずに [ほとんどのファイル編集を行う](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes) こともできます。何も事前承認していない呼び出しは、セッション UI を通じて権限プロンプトを表示します。
 
 ### ラッパーから権限モードを固定する
 
@@ -925,7 +939,10 @@ claude.ai の管理コンソールでもキーを設定している場合でも�
 
 リポジトリコミット `permissions.allow` にベアな `"Edit"`、`"Write"`、または `"NotebookEdit"` エントリを入れないでください。ベアなファイルツールルールはパスに関係なくツールにマッチし、ワークスペースのみではなくホスト全体への書き込みを許可するため、ランナーの書き込みスコープ閉じ込めガードはセッションにフラグを立てます。[`--confine-repo-settings enforce`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を使用すると、ログして続行する代わりにセッションのスポーンを拒否します。[強化セクション](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment) を参照してください。
 
-リポジトリはファイルツールルールをまったく必要としません。クラウドセッションは [モードに関係なくファイル編集を事前承認](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes) します。ルールをコミットする場合、ワークスペースにスコープします。例えば `"Edit(/**)"`。単一の先頭スラッシュはプロジェクトルート（セッションのワークスペース）に相対的です。ベアなファイルツールルールはオペレーターのホストレベル `settings.json` では問題ありません。そのファイルはリポジトリコミットされないため。
+ファイルツールルールの書き方は、それを記述する設定ファイルによって異なります。
+
+* **リポジトリにコミットされた設定**：`"Edit(/**)"` のように、ルールをワークスペースにスコープします。単一の先頭スラッシュはプロジェクトルートからの相対パスです。
+* **ランナーホストの `settings.json`**：ベアなファイルツールルールを使用できます。
 
 `defaultMode` の `auto` はイメージ全体またはユーザーレベルの設定ファイルからのみ尊重されるため、チェックアウトされたリポジトリはそれ自体にオートモードを許可できません。クラウドセッションが受け入れるモードと完全なルール構文については、[権限モード](https://code.claude.com/docs/ja/permission-modes.md) を参照してください。
 

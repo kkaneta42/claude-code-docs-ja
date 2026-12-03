@@ -8,7 +8,9 @@
 
 [`/ship`](https://code.claude.com/docs/ja/ship-command) は、変更の GitHub プルリクエストを作成し、Claude にレビューさせる Claude Code のコマンドです。その後、Claude はセッションからプルリクエストへの作業を続けます。この継続的な作業をウォッチと呼びます。`/steward` は、すでに作成済みのプルリクエストでウォッチを開始します。
 
-最初の列で起きた事象を探すか、Claude Code が表示したメッセージの語句で検索してください。
+Claude Code が表示したメッセージを探すには、このページでその語句を検索してください。
+
+次の表は、`/ship` と `/steward` で起こる問題と、それぞれを扱うセクションの一覧です。
 
 | 起きたこと | 参照先 |
 | :- | :- |
@@ -43,7 +45,7 @@
 
 ### /ship または /steward がメッセージを表示して開始しなかった
 
-メッセージの冒頭の語句を探してください。
+次の表は、`/ship` または `/steward` が開始せずに表示するメッセージを冒頭の語句ごとに示し、その対処方法をまとめたものです。
 
 | メッセージ | 対処方法 |
 | :- | :- |
@@ -130,7 +132,7 @@ v2.1.331 より前では、`/ship` はどちらのメッセージも表示しま
 | :- | :- |
 | GitHub 上で、ブランチにプルリクエストがなく、`/steward` はプルリクエストを作成しない | [/ship が何もコミットまたはプッシュしなかった](#%2Fship-committed-or-pushed-nothing)を参照してください |
 | プルリクエストのブランチがこのセッションでチェックアウトされていない | チェックアウトします |
-| プルリクエストに `claude-pr-steward-watching` など、[PR Steward](https://code.claude.com/docs/ja/pr-steward.md) のラベルのいずれかが付いている | 引き継ぐには、Claude のメッセージに従って、ラベルを削除してブランチをプルします |
+| プルリクエストに `claude-pr-steward-watching` など、[PR Steward](https://code.claude.com/docs/ja/pr-steward.md) のラベルが付いている | プルリクエストを引き継ぐには、[PR Steward を停止](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#start-or-stop-pr-steward-on-one-pull-request)してブランチをプルします |
 
 ### セッションの設定がウォッチをブロックしている
 
@@ -170,7 +172,7 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 
 ウォッチを再度開始するには、その行にコマンドが示されていれば、そのコマンドを入力します。ウォッチがまだ実行中かどうかを確認するには、Claude がアイドル状態のときに Claude Code のプロンプトで [`/tasks`](https://code.claude.com/docs/ja/ship-command#check-whether-a-watch-is-running) を入力します。
 
-その行の「because」に続く語句を探してください。
+この表の各理由は、`Stopped watching` の行で「because」の後に続くことがあります。
 
 | 理由 | 起きたこと |
 | :- | :- |
@@ -195,7 +197,7 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 
 ### ウォッチが依存するファイルが変更された
 
-`gh`、`git`、または `/steward` が依存するファイルが何らかの理由で変更されると、ウォッチは終了します。対象となるのは次のようなファイルです。
+`gh`、`git`、または `/steward` が依存するファイルが何らかの理由で変更されると、ウォッチは終了します。次のようなファイルに変更がないか確認してください。
 
 * **Git の設定**: `git push -u`、`git branch -u`、`git remote add` によって変更されます。VS Code などのエディタも、リポジトリを開いたときやリポジトリに切り替えたときに、`.git/config` に設定を追加することがあります
 * **`.claude/settings.local.json`**: 権限プロンプトに "Yes, and don't ask again" で回答すると、Claude Code がこのファイルに書き込みます

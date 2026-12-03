@@ -89,7 +89,7 @@ Claude Code の設定を通じて IDE 統合を設定します。
 
 * **Claude command**: Claude を実行するカスタムコマンドを指定します（例：`claude`、`/usr/local/bin/claude`、または `npx @anthropic-ai/claude-code`）
 * **Suppress notification for when Claude Command is not found**: Claude コマンドが見つからないことに関する通知をスキップします
-* **Enable using Option+Enter for multi-line prompts**: macOS のみ。有効にすると、Option+Enter は Claude Code プロンプトに新しい行を挿入します。Option キーが予期せずキャプチャされる場合は無効にしてください。ターミナルの再起動が必要です。
+* **Enable using Option+Enter for multi-line prompts**: macOS のみ。Option キーが予期せずキャプチャされる場合は、この設定をオフにし、**Settings > Tools > Terminal** の **Use Option as Meta key** チェックボックスをオフにしてください。ターミナルの再起動が必要です。
 * **Enable automatic updates**: プラグインの更新を自動的にチェックしてインストールします。再起動時に適用されます
 
 > [!TIP]

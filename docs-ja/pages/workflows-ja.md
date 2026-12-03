@@ -252,7 +252,7 @@ use a workflow to audit every route handler under src/routes/ for missing authen
 チェッカーを実行し、失敗したものを修正し、合格するか進捗が止まるまで繰り返します。
 
 ```text wrap theme={null}
-use a workflow to run npx tsc --noEmit and keep fixing the reported errors until the type check passes or two rounds in a row make no progress
+use a workflow to run tsc --noEmit and keep fixing the reported errors until the type check passes or two rounds in a row make no progress
 ```
 
 ### 多くのファイルを並列でマイグレーションする
@@ -434,7 +434,7 @@ A、B、C、D を開始していたスクリプトを編集して A、C、B、D 
 * `agent lost its reply on all 6 attempts`: すべての試行で応答ストリームが途絶え、Claude Code がその待機を断念しました。[ストリーミングアイドルウォッチドッグ](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs)が先に応答を終了させており、そのウォッチドッグのタイムアウトは `CLAUDE_STREAM_IDLE_TIMEOUT_MS` で設定されるため、停滞ウィンドウを延長しても効果はありません
 * `agent abandoned after 6 attempts`: 試行がそれぞれ異なる形で終了しました。エラーにはそれらが順に列挙されます
 
-ウィンドウが終了する前にエージェントが出力を生成するための時間を延ばすには、次のようにします。
+1 つのエージェントまたはすべてのエージェントに、ウィンドウが終了する前に出力を生成するための時間をより多く与えることができます：
 
 * **1 つのエージェント**: その `agent()` 呼び出しでミリ秒単位の `stallMs` を渡します。たとえば 30 分なら `agent(prompt, { stallMs: 1800000 })` とします
 * **すべてのエージェント**: [`CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS`](https://code.claude.com/docs/ja/env-vars#variables) を設定します。これはワークフロー外のサブエージェントにも適用されます
@@ -461,7 +461,7 @@ Claude Code は、異常に大きくなった実行についても警告しま�
 
 Claude Code は、各ワークフローエージェントのモデルを、[サブエージェントで使用するのと同じ順序](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)で選択します。スクリプトがステージに指定したモデルは、その順序における呼び出しごとのモデルとして扱われます。他に何も割り当てられていない場合、エージェントはセッションのモデルで実行されます。
 
-モデルのコストを管理するには、次のようにします。
+次の方法でモデルのコストを管理できます：
 
 * 日常的な作業で普段は小さいモデルに切り替えている場合は、大規模な実行の前に `/model` を確認します
 * タスクを説明する際に、最も強力なモデルを必要としないステージには小さいモデルを使うよう Claude に依頼します
@@ -491,7 +491,7 @@ Claude Code は、各ワークフローエージェントのモデルを、[サ�
 
 ワークフローは、CLI、デスクトップアプリ、IDE 拡張機能、`claude -p` による[非対話モード](https://code.claude.com/docs/ja/headless.md)、[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) で利用できます。すべてのサーフェスで同じ無効化設定が適用されます。
 
-自分用にワークフローをオフにするには、次のいずれかを行います。
+自分用にワークフローをオフにするには、`/config`、設定、または環境変数を使用します。
 
 * `/config` で Dynamic workflows をオフに切り替えます。セッションをまたいで保持されます。
 * `~/.claude/settings.json` で `"disableWorkflows": true` を設定します。セッションをまたいで保持されます。

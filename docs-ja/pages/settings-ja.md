@@ -188,7 +188,9 @@ Claude Code はセッション開始時に一度だけいくつかのキーを�
 
 ### 読み込まれたものを確認する
 
-Claude Code 内で `/status` を実行して、どの設定ソースがアクティブであるかを確認してください。**Status** タブには、Claude Code が現在のセッション用に読み込んだ各設定ファイルをリストする `Setting sources` 行が含まれています。`User settings` または `Project local settings` など。[管理設定](https://code.claude.com/docs/ja/admin-setup.md#decide-how-settings-reach-devices)が有効な場合、管理設定エントリは括弧内にそれらがマシンに到達した方法を示します。
+Claude Code 内で `/status` を実行して、どの設定ソースがアクティブであるかを確認してください。**Status** タブには、`User settings` や `Project local settings` など、使用中のソースをリストする `Setting sources` 行が含まれており、空のファイルは省略されます。`--settings` フラグで渡した設定は `Command line arguments` として表示されます。
+
+[管理設定](https://code.claude.com/docs/ja/admin-setup.md#decide-how-settings-reach-devices)が有効な場合、管理設定エントリは括弧内にそれらがマシンに到達した方法を示します。
 
 Claude Code が拒否した設定エントリをリストするには、[`claude doctor`](https://code.claude.com/docs/ja/debug-your-config) を実行してください。
 
@@ -227,8 +229,8 @@ Settings precedence, highest first: managed settings, command line, project loca
 
 優先順位の高い順に並べると、次のとおりです。
 
-1. **管理設定**: 組織が `managed-settings.json` ファイル、MDM ポリシー、または claude.ai コンソールからの[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)によって配布する設定です。自分の設定ファイルや `--settings` のどれも管理対象のキーを上書きすることはできず、`--model` などのフラグは組織が許可しているモデルの中からしか選択できません。管理設定の [`model`](https://code.claude.com/docs/ja/settings-reference#model) は初期のデフォルトであり、固定するものではありません。固定するのは [`availableModels`](https://code.claude.com/docs/ja/settings-reference#availablemodels) と [`deniedModels`](https://code.claude.com/docs/ja/settings-reference#deniedmodels) です。組織が複数の管理ソースを配布している場合、Claude Code がそれぞれから何を読み取るかは[管理ティア内の優先順位](https://code.claude.com/docs/ja/managed-settings.md#precedence-within-the-managed-tier)のルールで決まります。
-2. **コマンドライン**: `claude` の起動時に `--settings <file-or-json>` で渡す JSON で、そのセッションにのみ適用されます。[1 つのセッションだけ設定を変更する](#change-a-setting-for-one-session)を参照してください。ここで設定したキーはプロジェクトおよびユーザーの設定ファイルにある同じキーを上書きし、指定しなかったキーはそれらのファイルの値を維持します。`--model` などのその他のフラグは、セッションに対して 1 つの項目を設定するもので、このスタックには含まれません。どのフラグがキーを上書きするかは、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md)の各キーの項目に記載されています。
+1. **管理設定**: 組織が `managed-settings.json` ファイル、MDM ポリシー、または[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)によって配布する設定です。自分の設定ファイルや `--settings` のどれも管理対象のキーを上書きすることはできません。`--model` などのフラグが 1 つのセッションに限り変更できる管理対象のキーについては、[開発者が変更できる項目](https://code.claude.com/docs/ja/managed-settings.md#what-a-developer-can-change)を参照してください。
+2. **コマンドライン**: `--settings <file-or-json>` で渡す JSON で、そのセッションにのみ適用されます。[1 つのセッションだけ設定を変更する](#change-a-setting-for-one-session)を参照してください。
 3. **プロジェクトのローカル設定**（`.claude/settings.local.json`）: このプロジェクトにおける個人用の設定です。
 4. **共有プロジェクト設定**（`.claude/settings.json`）: ソース管理にチェックインされた設定です。
 5. **ユーザー設定**（`~/.claude/settings.json`）: すべてのプロジェクトに適用される個人用の設定です。
@@ -315,7 +317,9 @@ Claude が作業している間、Claude Code はスピナーの下に「Use /co
 
 ### 管理設定の優先順位の例外
 
-値がセッションを制限するいくつかのキーについては、Claude Code は本来なら管理設定を上書きできないスコープからの制限的な値を尊重します。この表でキーを探し、どの値がどこから尊重されるかを確認してください。
+値がセッションを制限するいくつかのキーについては、Claude Code は本来なら管理設定を上書きできないスコープからの制限的な値を尊重します。
+
+次の表は、それらのキー、Claude Code が尊重する値、およびその値がどこから尊重されるかを示しています。
 
 | キー | Claude Code が尊重する値 | 備考 |
 | :- | :- | :- |
@@ -342,7 +346,7 @@ Claude Code を内部で実行し、[`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](htt
 * **プロジェクト内のクラウドスレッド**：[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)内のクラウドスレッドでは、プロジェクトに含まれるリポジトリの数にかかわらず、リポジトリの `.claude/settings.json` の権限ルール、フック、`env` はいずれも適用されません。代わりに使用するものについては、[スレッドがリポジトリから取り込むもの](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)に記載されています。
 * **共有プロジェクト設定**（`.claude/settings.json`）：プロジェクトのスレッド外の 1 つのリポジトリを持つセッションで読み込まれます。ファイルはクローンの一部であり、セッションはその内部で開始されるためです。その設定をコミットして、それらのセッションに適用してください。
 * **複数のリポジトリを持つ共有プロジェクト設定**：Anthropic がホストする環境では、複数のリポジトリを持つセッションはクローンの上で開始され、各リポジトリの `.claude/settings.json` から `enabledPlugins` と `extraKnownMarketplaces` キーのみを読み込み、権限ルール、フック、`env`、またはその他のキーは読み込みません。リポジトリが宣言するマーケットプレイスは、それでも[クラウドセッションでは追加されません](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)。自己ホスト型環境については、[どのリポジトリの設定が適用されるか](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories)を参照してください。
-* **ユーザーおよびプロジェクトローカル設定**（`~/.claude/settings.json` および `.claude/settings.local.json`）：読み込まれません。両方ともマシンに留まり、ローカルファイルはクローンにありません。
+* **ユーザーおよびプロジェクトローカル設定**（`~/.claude/settings.json` および `.claude/settings.local.json`）：手元のコピーはクラウド環境では読み込まれません。両方ともマシンに留まり、ローカルファイルはクローンにありません。
 * **管理設定**：デバイスの `managed-settings.json` ファイルまたは MDM プロファイルはクラウドセッションに到達しません。組織の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)は到達します。[サーフェスカバレッジ](https://code.claude.com/docs/ja/model-config.md#surface-coverage)はどのクラウドセッションがそれらを受け取るかをリストします。[自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments)もランナーイメージの管理設定ファイルを読み込みます。[Claude Code が管理ソースを結合する方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)はそのファイルがいつ適用されるかを説明します。
 * **`/config`**：ブラウザの claude.ai/code では、値を変更する代わりに **Settings > Code** を開きます。クラウドセッションの設定を変更するには、環境で[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)を設定してください。プロジェクトのスレッド外の 1 つのリポジトリを持つセッションでは、代わりにそのリポジトリの `.claude/settings.json` にキーをコミットすることもできます。
 

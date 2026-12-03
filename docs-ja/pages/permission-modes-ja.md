@@ -12,7 +12,7 @@ Claude Code v2.1.283 以降では、auto モードはインタラクティブタ
 
 ## 利用可能なモード
 
-各モードは、利便性と監視のバランスをそれぞれ異なる形で取っています。次の表は、各モードで Claude が権限プロンプトなしで実行できる操作を示しています。Manual モードは設定値である `default` として記載しています。
+各モードは、利便性と監視のバランスをそれぞれ異なる形で取っています。次の表は、コンピューター上の各モードで Claude が権限プロンプトなしで実行できる操作を示しています。Manual モードは設定値である `default` として記載しています。クラウドセッションについては、[権限モードを切り替える](#switch-permission-modes)を参照してください。
 
 | モード | 確認なしで実行される操作 | 最適な用途 |
 | :- | :- | :- |
@@ -204,7 +204,7 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 > | UI ラベル | モード |
 > | :- | :- |
 > | Manual | `default` |
-> | Edit automatically | `acceptEdits` |
+> | Accept edits | `acceptEdits` |
 > | Plan | `plan` |
 > | Auto | `auto` |
 > | Bypass permissions | `bypassPermissions` |
@@ -212,7 +212,7 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 > **デフォルトとして**：権限モード会話が開始するようにピンするには、VS Code ユーザー設定で `claudeCode.initialPermissionMode` を `default`、`manual`、`acceptEdits`、`plan`、または `bypassPermissions` に設定します。設定は `auto` を受け入れません。Auto で開始するには、設定を解除したままにして、以下の項目 2 で説明されているようにモード指示器から **Auto** を 1 回選択します。拡張機能は以下の最初に適用されるものでそれぞれの新しい会話を開始します。
 >
 > 1. `claudeCode.initialPermissionMode`
-> 2. モード指示器から最後に選択したモード（Manual、Edit automatically、または Auto の場合）。Plan または Bypass permissions を選択すると、その会話のみに適用されます
+> 2. モード指示器から最後に選択したモード（Manual、Accept edits、または Auto の場合）。Plan または Bypass permissions を選択すると、その会話のみに適用されます
 > 3. [管理設定](https://code.claude.com/docs/ja/managed-settings.md)または `~/.claude/settings.json` からの `permissions.defaultMode`
 > 4. プラン、プロバイダー、組織設定の[組み込みデフォルト](#which-mode-a-session-starts-in)
 >
@@ -249,9 +249,9 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 
 > [tab] Web and mobile
 >
-> [claude.ai/code](https://claude.ai/code) では、プロンプトボックスの下の行にあるモードドロップダウンを使用します。モバイルアプリでは、プロンプトボックスの **+** ボタンをタップし、次に **Permission** をタップします。クラウドセッションと Remote Control セッションでは、提供される権限モードが異なります。
+> [claude.ai/code](https://claude.ai/code) では、プロンプトボックスの下の行にあるモードドロップダウンを使用します。モバイルアプリでは、プロンプトボックスの **+** ボタンをタップし、次に **Permission** 行をタップします。その行が表示されない場合は、先に **More** 行をタップしてください。クラウドセッションと Remote Control セッションでは、提供される権限モードが異なります。
 >
-> * **[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)**：Accept edits、Plan、Auto。Accept edits は `default` モードに対応します。クラウドセッションはモードに関係なくファイル編集を事前承認するため、ドロップダウンは Manual の代わりに Accept edits を表示します。クラウドセッションは設定からの `defaultMode: "acceptEdits"` を引き続き尊重します。Auto モードは組織がオフにしていない限り表示され、claude.ai/code では、選択されたモデルが [それをサポート](#eliminate-prompts-with-auto-mode)していない場合はグレー表示になります。Bypass permissions は利用できません。
+> * **[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)**：Accept edits、Plan、Auto。Accept edits モードでは、ほとんどのクラウドセッションで、Claude は確認を求めることなくほとんどのシェルコマンドを実行し、ほとんどのファイル編集を行えます。クラウドセッションは設定からの `defaultMode: "acceptEdits"` を尊重します。Auto モードは組織がオフにしていない限り表示され、claude.ai/code では、選択されたモデルが [それをサポート](#eliminate-prompts-with-auto-mode)していない場合はグレー表示になります。Bypass permissions は利用できません。
 > * **ローカルマシンの [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッション**：自分で開始したセッションの場合は Manual、Accept edits、Plan、Auto を使用でき、アプリから Bypass permissions を選択することはできません。Auto を使用するには、セッションが auto モードの[利用要件](#eliminate-prompts-with-auto-mode)を満たしている必要があります。コンピューター上で実行されるプロジェクトスレッドについては、[スレッドを自分のコンピューター上で実行する](https://code.claude.com/docs/ja/claude-projects.md#run-a-thread-on-your-own-computer)を参照してください。
 >   * Bypass permissions を除き、ドロップダウンはローカルセッションの現在の権限モードを表示します。これにはターミナルから設定された権限モードも含まれます。アプリまたはターミナルで権限モードが変更されると、表示が更新されます。
 >   * [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)または [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)でホストされるセッションは、ターミナルでホストされるセッションと同様に、権限モードの変更を発生時に claude.ai に報告します。
@@ -264,7 +264,7 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 
 ## acceptEdits モードでファイル編集を自動承認する
 
-`acceptEdits` モードでは Claude はプロンプトなしに作業ディレクトリ内のファイルを作成および編集できます。このモードがアクティブな間、ステータスバーは `⏵⏵ accept edits on` を表示します。
+`acceptEdits` モードでは Claude はプロンプトなしに作業ディレクトリ内のファイルを作成および編集できます。このモードがアクティブな間、ステータスバーは `⏵⏵ accept edits on` を表示します。このセクションでは、ローカルのコンピューター上のセッションについて説明します。クラウドセッションについては、[権限モードを切り替える](#switch-permission-modes) を参照してください。
 
 ファイル編集に加えて、`acceptEdits` モードは一般的なファイルシステム Bash コマンドを自動承認します。`mkdir`、`touch`、`rm`、`rmdir`、`mv`、`cp`、`sed`。`touch` を除き、これらのコマンドは `LANG=C` または `NO_COLOR=1` のような安全な環境変数、または `timeout`、`nice`、`nohup` のようなプロセスラッパーでプレフィックスされた場合にも自動承認されます。ファイル編集と同様に、自動承認は作業ディレクトリまたは `additionalDirectories` 内のパスにのみ適用されます。
 
@@ -394,7 +394,7 @@ auto モードでは、Claude Code は独自の分類器リクエストを送信
 
 デフォルトでは、分類器リクエストは Claude Sonnet 5 に送信されます。`/status` で `Auto mode server` が `Enabled` と表示されている場合、リクエストは[サーバーのレビュー](#server-side-classifier-review)の対象外の呼び出しに対してのみ送信されます。
 
-この表で、セッションに一致する最初の行を見つけてください。Sonnet 5 の代わりに、その行のモデルが使用されます。
+次の表は、分類器モデルが Sonnet 5 と異なる場合がある一部のセッションを示しています。複数の行に一致する場合は、最初の行が適用されます。
 
 | セッション | 分類器モデル |
 | - | - |
@@ -918,7 +918,9 @@ This command could not be checked for dangerous rm operations: the shell may rea
 
 #### マウントされたドライブのプロンプトが表示されるパス
 
-再帰的な `rm` または `/*` による削除のターゲットを、以下のパス形式と照合してください。`<drive>` や `<name>` などの各プレースホルダーは、ちょうど 1 つのパスセグメントを表します。
+次の表は、再帰的な `rm` または `/*` による削除のターゲットとなった場合に、マウントされたドライブのプロンプトをトリガーするパス形式を示しています。
+
+`<drive>` や `<name>` などの各プレースホルダーは、ちょうど 1 つのパスセグメントを表します。
 
 | 配下 | プロンプトが表示されるパス形式 | 例 |
 | :- | :- | :- |

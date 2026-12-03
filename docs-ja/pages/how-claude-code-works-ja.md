@@ -165,7 +165,7 @@ Claude Code は Claude が編集するファイルのスナップショットを
 
 * **Auto**: 分類器がバックグラウンドでほとんどのアクションをレビューし、質問する代わりにリスクのあるものをブロックします。Claude Code v2.1.283 以降では、インタラクティブターミナルと VS Code セッションの [組み込みの開始権限モード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in) です。以前のバージョンでは、Pro、Max、Ultra、Team プランでのみ組み込みの開始権限モードになります。
 * **Manual**: Claude はファイル編集とシェルコマンドの前に質問します
-* **Accept edits**: Claude は `mkdir` や `mv` などの一般的なファイルシステムコマンドを質問なしでファイル編集および実行し、他のコマンドについては引き続き質問します
+* **Accept edits**: Claude は質問なしでファイルを編集し、`mkdir` や `mv` などの一般的なファイルシステムコマンドを実行します。クラウドセッション以外では、読み取り専用ではないその他のコマンドについて引き続き質問します
 * **Plan**: Claude はソースファイルを編集せずにプランを探索および提案します
 
 `.claude/settings.json` で特定のコマンドを許可することもできるため、Claude は毎回質問する必要がありません。これは `npm test` や `git status` などの信頼できるコマンドに便利です。設定は組織全体のポリシーから個人的な設定までスコープできます。詳細は [Permissions](https://code.claude.com/docs/ja/permissions.md) を参照してください。

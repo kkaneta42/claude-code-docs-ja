@@ -239,9 +239,11 @@ Completed
 
 選択した行で `Enter` または `→` を押してアタッチします。エージェントビューは完全なインタラクティブセッションに置き換えられます。アタッチすると、Claude は不在中に何が起こったかの短い要約を投稿します。
 
-アタッチ中は、[コマンド](https://code.claude.com/docs/ja/commands.md)、キーボードショートカット、機能はすべて動作しますが、以下の例外があります。[`/ship` または `/steward` のウォッチ](https://code.claude.com/docs/ja/ship-command-troubleshooting#a-session-setting-blocks-a-watch) は、バックグラウンドセッションでは開始されません。
+アタッチ中は、[コマンド](https://code.claude.com/docs/ja/commands.md)、キーボードショートカット、機能はすべて動作しますが、以下の例外があります。[`/ship` または `/steward` のウォッチ](https://code.claude.com/docs/ja/ship-command-troubleshooting#a-session-setting-blocks-a-watch) は、バックグラウンドセッションでは開始されません。Linux では、[`/desktop` コマンド](https://code.claude.com/docs/ja/desktop#coming-from-the-cli) はバックグラウンドセッションでは利用できません。
 
-アタッチ中は、ターミナルにいる人がダイアログを完了できるため、`/install-github-app` と [`/mcp`](https://code.claude.com/docs/ja/mcp) 設定リストは通常どおり機能します。誰もアタッチしていない場合、これらのコマンドはダイアログを開けないため、セッションはエージェントビューの `Needs input` の下に `open this session to manage MCP servers` のような行とともに表示され、トランスクリプトの返信にも同じ内容が示されます。続行するにはアタッチしてコマンドを再度実行します。アタッチすると入力が必要な行はクリアされます。`/mcp reconnect <server>`、`/mcp enable`、および `/mcp disable` は、どちらの場合もアタッチせずに機能します。
+> [!NOTE]
+>
+> [`/mcp`](https://code.claude.com/docs/ja/mcp) または `/install-github-app` をバックグラウンドセッションに送信し、その行に `open this session to manage MCP servers` のようなテキストが表示された場合は、その行で `Enter` を押してアタッチします。次に、セッションのプロンプトでコマンドを再度入力します。アタッチせずにサーバーを管理するには、[ピークパネル](#peek-and-reply) から `/mcp reconnect <server>`、`/mcp enable <server>`、または `/mcp disable <server>` を送信します。
 
 バックグラウンドセッションには追記先となるターミナルのスクロールバックがないため、アタッチされたセッションは `tui` 設定に関係なく、常に [フルスクリーンモード](https://code.claude.com/docs/ja/fullscreen.md) でレンダリングされます。`PgUp`、`PgDn`、またはマウスホイールでスクロールし、トランスクリプトモードには `Ctrl+O` を押します。ターミナルのネイティブスクロールと tmux のコピーモードは現在のビューポートのみを表示します。これはフルスクリーンアプリケーションを実行するときと同じです。
 
@@ -259,46 +261,25 @@ Windows では、アタッチしてから約 0.5 秒以内に `←` を押すと
 
 #### ターミナルを離れずにセッションを切り替える
 
-フォアグラウンドで実行しているセッション、つまりエージェントビューからアタッチするのではなくターミナルで開始したセッションでは、空のプロンプトで `←` を押すとセッションがバックグラウンドになり、その行が選択された状態でエージェントビューが開くため、ターミナルを離れずにセッションを切り替えられます。同じ 1 回の押下で、アタッチされたセッションはデタッチされます。
+ターミナルを離れずにセッションを切り替えるには、そのターミナルで開始したセッションの空のプロンプトで `←` を押します。セッションはバックグラウンドに移動し、その行が選択された状態でエージェントビューが開きます。
 
-プロンプトのテキストの最後の文字を削除した直後、またはプロンプト履歴を移動した直後に `←` を押すと、Claude Code は確認を求めます。切り替えるには `←` を再度押します。
+その後、別のセッションを開く、元に戻る、または終了することができます：
 
-`←` でセッションをバックグラウンドにした後：
-
-* `Enter` を押して会話を再度開きます。
-* `Esc` を押して切り替えを元に戻し、会話に戻ります。`Esc` で `Still starting — try again in a moment` が表示される場合、バックグラウンドセッションはまだ準備ができていないため、しばらくしてから `Esc` を再度押します。
+* 行を選択して `Enter` を押すと、そのセッションが開きます。
+* `Esc` を押して切り替えを元に戻し、会話に戻ります。`Still starting` が表示された場合は、しばらくしてから `Esc` を再度押します。
 * `Ctrl+C` を 2 回押してシェルに終了します。
 
-Claude Code が会話を再度開けない場合は、終了して会話を再開する `claude --resume` コマンドを出力します。
+`←` を押したときにツールが実行中の場合、Claude Code はその完了を最大約 10 秒待ってからセッションを移動し、Claude は移動先で応答を続けます。すぐにセッションを移動するには、`←` を再度押します。[フォアグラウンドのサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) が実行中の間、または権限プロンプトが回答を必要としている間は、Claude Code はさらに長く待機します。
 
-[Claude のタスクリスト](https://code.claude.com/docs/ja/interactive-mode.md#task-list) は会話とともにバックグラウンドセッションに移動するため、その行に戻ったときもチェックリストはそのまま残っています。
+プロンプトを空にした直後、またはプロンプト履歴を移動した直後に `←` を押した場合は、確認のためにもう一度押します。`Backgrounding cancelled` が表示された場合は、メッセージの指示に従ってから、`←` を再度押します。
 
-`←` を押した元の行は、矢印キーまたはマウスで選択を移動した後も、太字で薄くない名前を保持するため、どのセッションから来たかがわかります。
+セッションが移動すると、一部の作業は停止します：
 
-`←` を押したときにツールが実行中の場合、Claude Code はバックグラウンドにする前にその完了を待ち、Claude はバックグラウンドセッションで応答を続けます。待たずにすぐにバックグラウンドにするには、`←` を再度押します。進行中のバックグラウンド作業をバックグラウンドセッションに引き継げない場合、Claude Code は [`/background`](#from-inside-a-session) と同様に、まず `Background this session?` ダイアログを表示します。
+* **Claude がフォアグラウンドで実行しているシェルコマンド**：停止し、Claude がバックグラウンドセッションで再度実行する場合があります。実行し続けるには、Claude Code がまだ待機している間に `Ctrl+B` を押して [バックグラウンドコマンドに切り替えます](https://code.claude.com/docs/ja/interactive-mode.md#background-bash-commands)。
+* **フォアグラウンドのサブエージェント**：実行中に `←` を再度押すと、最初からやり直しになります。
+* **セッションの移動時に入力したプロンプトまたは `!` シェルコマンド、またはまだ [フック](https://code.claude.com/docs/ja/hooks.md) を待っているプロンプト**：停止するか、送信されません。再度送信するには、セッションを開き、そのプロンプトで `↑` を押してテキストを呼び戻します。
 
-約 10 秒経過すると、Claude Code はそれ以上待たずにセッションをバックグラウンドにします。ただし、次のようなケースは例外です：
-
-* **フォアグラウンドのサブエージェントがまだ実行中の場合**：Claude が開始した[フォアグラウンドのサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)の作業を引き継ぐため、Claude Code は待機を続け、`Still backgrounding after the current tool` と表示します。待たずにバックグラウンドに移すには、もう一度 `←` を押します。この場合、それらのサブエージェントは最初からやり直しになります。
-* **権限プロンプトまたは質問が回答を待っている**：権限プロンプトまたは Claude が尋ねた質問が待機している間、Claude Code は待機を続け、`Still backgrounding after the current tool — a question is waiting for your answer.` を表示します。権限プロンプトでの **Yes** など、回答によってターンが続行する場合、Claude Code は現在のツールが完了した時点でセッションをバックグラウンドにします。
-* **プロンプト入力に入力した**：未送信のテキストはターミナルの入力ボックスに残り、バックグラウンドセッションには移動しないため、Claude Code は切り替えをキャンセルします。`Backgrounding cancelled — you have unsent text in the input. Send it or clear it, then press ← again.` と表示されます。Claude はフォアグラウンドで作業を続けます。
-* **ターンを停止した**：Claude Code は切り替えをキャンセルし、`Backgrounding cancelled — the turn was stopped.` を表示します。たとえば、[`Esc` で Claude を中断した](https://code.claude.com/docs/ja/interactive-mode#general-controls) 場合、メインの会話からの権限プロンプトで [コメントなしで](https://code.claude.com/docs/ja/permissions.md#add-a-comment-when-you-answer-a-permission-prompt) **No** を選択した場合、またはそこで Claude が尋ねた質問で `Esc` を押した場合に、ターンは停止します。セッションをバックグラウンドにするには、`←` を再度押します。
-* **キューに入れたメッセージを移動できない**：[Claude の作業中にキューに入れた](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works) メッセージは、会話とともにバックグラウンドセッションに移動します。そのいずれかを移動できない場合、セッションはフォアグラウンドに留まり、Claude Code は `Cannot open agents — 1 queued message can't move to the background. Press ← again once Claude has read it.` のような通知を表示します。
-
-Claude Code がセッションをバックグラウンドにすると（約 10 秒経過後、または `←` を再度押した後）、Claude がフォアグラウンドでまだ実行中のシェルコマンドは停止されます。Claude Code はそのコマンドについて `Background this session?` ダイアログを表示しません。バックグラウンドセッションでは、Claude はそのコマンドが開始されたという記録を持たないため、コマンドを再度実行する場合があります。セッションの移動時にコマンドを実行し続けるには、Claude Code がまだ待機している間に `Ctrl+B` を押して [バックグラウンドコマンドに切り替えます](https://code.claude.com/docs/ja/interactive-mode.md#background-bash-commands)。
-
-`←` を押すと、会話にまだメッセージがない場合でもセッションの行が作成されるため、`→` でその行に戻れます。
-
-フォアグラウンドセッションでのこのショートカットは、`/config` の [`leftArrowOpensAgents`](https://code.claude.com/docs/ja/settings-reference#leftarrowopensagents) 設定でオフにできます。
-
-##### セッションがバックグラウンドに移動する際に送信されたプロンプト
-
-セッションがバックグラウンドに移動する瞬間にプロンプトまたは `!` シェルコマンドを入力すると、それは停止されるか、未送信のままになります：
-
-* **会話が閉じるときに送信された場合**：会話が閉じてエージェントビューが開くときに、応答またはコマンドは停止します
-* **その時点でまだ [フック](https://code.claude.com/docs/ja/hooks.md) を待っていた場合**：プロンプトは送信されず、画面上にもその旨は表示されません。これには、[`SessionStart` フック](https://code.claude.com/docs/ja/hooks#sessionstart) がまだ実行中の間に入力したプロンプトも含まれます
-
-どちらの場合も、入力したテキストは [プロンプト履歴](https://code.claude.com/docs/ja/interactive-mode.md#command-history) に保持されます。再度送信するには、バックグラウンドにしたセッションを開き、そのプロンプトで `↑` を押してテキストを呼び戻します。
+このショートカットは、`/config` の [`leftArrowOpensAgents`](https://code.claude.com/docs/ja/settings-reference#leftarrowopensagents) 設定でオフにできます。
 
 ### リストを整理する
 
@@ -650,7 +631,9 @@ worktree が原因で Claude Code がセッションの削除を拒否した場�
 
 ##### `files that weren't checked against a repository` メッセージを解決する
 
-`claude rm` からのこのメッセージは、どの git リポジトリにも属さない worktree ディレクトリ、または [`WorktreeCreate` フック](https://code.claude.com/docs/ja/hooks#worktreecreate) が管理する worktree ディレクトリにファイルが残っていることを意味します。残しておきたいファイルをコピーして退避してから、該当するケースの手順を実行してください。
+`claude rm` からのこのメッセージは、どの git リポジトリにも属さない worktree ディレクトリ、または [`WorktreeCreate` フック](https://code.claude.com/docs/ja/hooks#worktreecreate) が管理する worktree ディレクトリにファイルが残っていることを意味します。残しておきたいファイルをコピーして退避してください。
+
+次の表は、worktree フックがある場合とない場合のそれぞれで、ディレクトリをクリアする方法を示しています。
 
 | 該当するケース | 対処方法 |
 | :- | :- |
@@ -928,7 +911,7 @@ Claude はこの通知を確認して自動的に返信します。Claude の返
 * 48 時間以内の場合、セッションは失敗として表示されます。アタッチまたは返信すると、保存された会話から再開します。中断した作業を再開するには、続行を求める返信を送信してください。
 * 48 時間以上経過した場合（マシンが数日間オフになっていた後など）、セッションは `ended while the background service was off` として停止として表示されます。
 
-  行で `Enter` を押すと、フッターに `Press enter again to resume this session (it ended while the background service was off), or ctrl+x to remove it.` が表示されます。同じ行で再度 `Enter` を押して、保存された会話を再開します。返信または `claude attach <id>` でそのフッタープロンプトなしで再開します。
+  行で `Enter` を押すと、フッターに `Press Enter again to resume this session (it ended while the background service was off), or ctrl+x to remove it.` が表示されます。同じ行で再度 `Enter` を押して、保存された会話を再開します。返信または `claude attach <id>` でそのフッタープロンプトなしで再開します。
 
 [トランスクリプトクリーンアップ](https://code.claude.com/docs/ja/settings-reference.md#cleanupperioddays)が停止したセッションの保存された会話を削除した場合、Claude Code は行を開くことを拒否します。メッセージは再開するものがないことを示しています。`claude rm <id>` は行を削除し（ただし [Claude Code が拒否する](#what-deleting-a-session-removes)場合を除きます）、`claude respawn <id>` は元のプロンプトを再度実行します。[このセッションの保存された会話はディスク上にもはやありません](https://code.claude.com/docs/ja/errors.md#this-sessions-saved-conversation-is-no-longer-on-disk)を参照してください。
 
@@ -948,7 +931,7 @@ Claude Code は拒否された試みで入力した返信を保存し（`!` ま�
 [別の会話からバックグラウンド化した](#from-inside-a-session)セッションのうち、独自のターンを実行する前に停止したセッションを開くと、Claude Code はその会話を再開します。Claude Code がその会話を見つけられない場合、セッションを開くことを拒否します：
 
 * `claude attach` は `This session has no saved transcript` を出力します。
-* エージェントビューでは、リストの下に `Press enter again to restart this session fresh` が表示されます。
+* エージェントビューでは、リストの下に `Press Enter again to restart this session fresh` が表示されます。
 
 同じ行で再度 `Enter` を押して空の会話でセッションを再開するか、シェルから `claude respawn <id>` を実行します。
 

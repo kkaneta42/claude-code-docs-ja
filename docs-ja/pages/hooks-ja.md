@@ -316,7 +316,7 @@ Claude Code は JSON 決定を読み取り、ツール呼び出しをブロッ�
 
 `StopFailure` を `cloud_credential_error` でマッチさせるには Claude Code v2.1.267 以降が必要です。これは、認証情報の読み込み失敗を `server_error` や `unknown` ではなくこの値で報告する最初のバージョンです。
 
-ほとんどのイベントでは、Claude Code は、フックに stdin で送信する [JSON 入力](#hook-input-and-output)のフィールドに対して matcher を評価します。ツール イベントの場合、そのフィールドは `tool_name` です。`PreModelSwitch` と `PostModelSwitch` では、[PreModelSwitch](#premodelswitch) で説明しているとおり、Claude Code は `to_model` から導出した正規名に対して matcher を評価します。各[フック イベント](#hook-events)セクションでは、matcher 値の完全なセットとそのイベントの入力スキーマをリストしています。
+ほとんどのイベントでは、Claude Code は、フックに stdin で送信する [JSON 入力](#hook-input-and-output)のフィールドに対して matcher を評価します。ツール イベントの場合、そのフィールドは `tool_name` です。`PreModelSwitch` と `PostModelSwitch` では、[PreModelSwitch](#premodelswitch) で説明しているとおり、Claude Code は `to_model` フィールドから導出した正規名に対して matcher を評価します。各[フック イベント](#hook-events)セクションでは、そのイベントの matcher 値と入力スキーマをリストしています。
 
 この例は、Claude がファイルを書き込むまたは編集するときにのみ linting スクリプトを実行します。
 
@@ -404,7 +404,7 @@ Monitor コマンドに対して実行されるフックは、そのコマンド
 
 * **[コマンド フック](#command-hook-fields)** （`type: "command"`）: シェル コマンドを実行します。スクリプトはイベントの [JSON 入力](#hook-input-and-output)を stdin で受け取り、終了コードと stdout を通じて結果を通信します。
 * **[HTTP フック](#http-hook-fields)** （`type: "http"`）: イベントの JSON 入力を HTTP POST リクエストとして URL に送信します。エンドポイントは、コマンド フックと同じ [JSON 出力形式](#json-output)を使用して、レスポンス本体を通じて結果を通信します。
-* **[MCP ツール フック](#mcp-tool-hook-fields)** （`type: "mcp_tool"`）: 設定済みの [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)上のツールを呼び出します。ツールのテキスト出力はコマンド フック stdout のように扱われます。
+* **[MCP ツール フック](#mcp-tool-hook-fields)** （`type: "mcp_tool"`）: 設定済みの [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)上のツールを呼び出します。
 * **[プロンプト フック](#prompt-and-agent-hook-fields)** （`type: "prompt"`）: Claude モデルにプロンプトを送信して、単一ターンの評価を行います。モデルは決定を JSON として返します。[プロンプト ベースのフック](#prompt-based-hooks)を参照してください。
 * **[エージェント フック](#prompt-and-agent-hook-fields)** （`type: "agent"`）: Read、Grep、Glob などのツールを使用して条件を検証してから決定を返すことができるサブエージェントを生成します。エージェント フックは実験的であり、変更される可能性があります。[エージェント ベースのフック](#agent-based-hooks)を参照してください。
 
@@ -430,7 +430,7 @@ Monitor コマンドに対して実行されるフックは、そのコマンド
 
 `if` フィールドは正確に 1 つの権限ルールを保持します。ルールを組み合わせるための `&&`、`||`、またはリスト構文はありません。複数の条件を適用するには、各条件に対して個別のフック ハンドラーを定義します。
 
-ファイルツールの `if` 条件では、`"Edit(src/**)"` のような単一セグメントのディレクトリパターンは、作業ディレクトリ内の `src` ディレクトリとその配下のファイルにのみマッチします。任意の深さにある `src` という名前のディレクトリにマッチさせるには、`"Edit(**/src/**)"` と記述します。
+ファイルツールの `if` 条件では、`"Edit(src/**)"` のような `dir/**` パターンは、作業ディレクトリ内の `src` ディレクトリとその配下のファイルにのみマッチします。任意の深さにある `src` という名前のディレクトリにマッチさせるには、`"Edit(**/src/**)"` と記述します。
 
 #### `if` パターンが Bash コマンドにマッチする仕組み
 
@@ -715,7 +715,7 @@ hooks:
   * **対処法**: プラグインスキルはフロントマターのフックを維持するため、スキルを[プラグイン](https://code.claude.com/docs/ja/plugins/create.md#convert-an-existing-claude-setup)に移動します。そのプラグインを[マーケットプレイス](https://code.claude.com/docs/ja/plugins/create-marketplace.md#create-a-marketplace)に登録し、そこからインストールします。Claude Code が [`is blocked by enterprise policy`](https://code.claude.com/docs/ja/plugins/troubleshooting#marketplace-source-is-blocked-by-enterprise-policy) でマーケットプレイスを拒否する場合は、そのマーケットプレイスを許可するよう管理者に依頼してください。
 * **フックの上限**: Claude Code v2.1.304 以降では、スキルのソースごとにセッション単位の上限があります。プロジェクト、個人のスキルフォルダー、各プラグインは、それぞれ別のソースとして数えられます。1 つのソースのスキルが登録できるフックは最大 1,024 個です。それらのフックの matcher の合計は最大 16,384 文字です。配下に複数のフックを持つ matcher は、フックごとに 1 回ずつ数えられます。
   * **確認**: デバッグログを有効にして、フックが発火しなかったセッションを再現します。
-    1. シェルから `claude --debug` で新しいセッションを開始します。シェルからセッションを開始しない場合は、代わりに新しいセッションで最初に [`/debug`](https://code.claude.com/docs/ja/commands#all-commands) と入力します。
+    1. シェルから `claude --debug` で新しいセッションを開始します。Desktop アプリでは、代わりに新しいローカルセッションで最初に [`/debug`](https://code.claude.com/docs/ja/commands#all-commands) と入力します。
     2. Claude が呼び出したものも含め、同じスキルを同じ順序で呼び出します。両方の合計はスキルごとに積み上がるためです。コマンドとして入力できないスキルは、呼び出すよう Claude に依頼してください。
     3. [デバッグログ](#debug-hooks)で `registers none of its hooks` を検索します。このテキストを含む行に、上限を超えたスキルの名前が示されます。
   * **対処**: そのスキル、または同じソースの他のスキルで宣言するフックを減らすか matcher を短くしてから、新しいセッションを開始します。それらのスキルを自分で編集できない場合は、作成者に変更を依頼してください。それまでは、新しいセッションを開始し、必要なスキルを同じソースの他のスキルより先に呼び出してください。
@@ -806,9 +806,11 @@ macOS と Linux では、コマンド フックは制御ターミナルのない
 
 * **成功**: フックが 0 で終了します。Claude Code はフックが出力した [JSON 出力](#json-output)フィールドを適用し、それらのフィールドがアクションをブロックまたは拒否しない限り、アクションは進行します。例外については[バックグラウンド プロセスを開始するフック](#hooks-that-start-a-background-process)を参照してください。
 * **ブロッキング エラー**: フックが 2 で終了します。[ブロック可能なイベント](#exit-code-2-behavior-per-event)では、Claude Code はアクションを停止します。
-* **非ブロッキング エラー**: フックがその他のコードで終了するか、起動しない、無効な JSON を出力するなど、その他の方法で失敗します。アクションは進行します。ただし、`onFailure` を `"block"` に設定したフックなど、[失敗時にアクションをブロックするフック](#block-the-action-when-a-hook-fails)は例外です。`PreToolUse` などのイベントでは、トランスクリプトに `<hook name> hook error` 通知が表示されます。
+* **非ブロッキング エラー**: フックがその他のコードで終了するか、起動しない、無効な JSON を出力するなど、その他の方法で失敗します。アクションは進行します。ただし、`onFailure` を `"block"` に設定したフックなど、[失敗時にアクションをブロックするフック](#block-the-action-when-a-hook-fails)は例外です。`PreToolUse` フックが失敗して呼び出しが進行した場合は、ターミナルのトランスクリプトで `<hook name> hook failed` 通知を探してください。
 
-フックが stdout に出力する内容によって結果が変わることがあります。例えば、`PreToolUse` フックが 1 で終了しても、検証に合格する JSON を出力した場合、その JSON によって何が起こるかが決まることがあります。`PreToolUse` などのイベントでフックの結果を確認するには、stdout に出力した内容を最初の列で、終了コードを上部の行で照合してください。
+フックが stdout に出力する内容によって結果が変わることがあります。例えば、`PreToolUse` フックが 1 で終了しても、検証に合格する JSON を出力した場合、その JSON によって何が起こるかが決まることがあります。
+
+次の表は、`PreToolUse` などのイベントにおける stdout と終了コードの各組み合わせの結果を示しています。
 
 | stdout | 終了 0 | 終了 2 | その他の終了コード |
 | :- | :- | :- | :- |
@@ -830,7 +832,7 @@ macOS と Linux では、コマンド フックは制御ターミナルのない
 
 終了 0 は成功を意味し、構造化制御のために JSON を出力する場合に想定される終了コードです。フックが 0 で終了しても、解析できない JSON や[スキーマ検証](#json-output)に失敗する JSON を出力した場合、[失敗時にアクションをブロックするフック](#block-the-action-when-a-hook-fails)でない限り、アクションは進行します。その実行は、フィールドが適用された成功ではなく、[非ブロッキング エラー](#exit-code-output)になります。
 
-`<hook name> hook error` 通知にパースまたは検証のメッセージが含まれている場合は、それを使って出力を修正してください。[非同期](#how-async-hooks-execute)ではないフックの場合、stdout が [JSON 出力](#json-output)として扱われるのは、JSON オブジェクトを 1 つだけ出力し（1 行でも複数行でもかまいません）、その前後に空白以外が何もない場合に限られます。Claude Code はそれ以外の stdout をプレーンテキストまたはパース失敗として読み取ります：
+`<hook name> hook failed` 通知の下にパースまたは検証のメッセージが表示されている場合は、それを使って出力を修正してください。[非同期](#how-async-hooks-execute)ではないフックの場合、stdout が [JSON 出力](#json-output)として扱われるのは、JSON オブジェクトを 1 つだけ出力し（1 行でも複数行でもかまいません）、その前後に空白以外が何もない場合に限られます。Claude Code はそれ以外の stdout をプレーンテキストまたはパース失敗として読み取ります：
 
 * **`{` で始まらない出力、または `{` で始まり `}` で終わらない出力**: プレーン テキストとして扱われます。このルールにより、JSON 配列や引用符で囲まれた JSON 文字列はプレーン テキストになります。
 * **それぞれが単独で JSON として解析できる 2 行以上の出力で、最初の行が `{` で始まり最後の行が `}` で終わるもの**: フィールドを設定する JSON 出力オブジェクトである行がない場合はプレーン テキストになります。そのような行がある場合、出力は解析失敗になるため、そのオブジェクトだけを stdout に出力してください。
@@ -879,27 +881,29 @@ PreToolUse:Bash hook error: [${CLAUDE_PROJECT_DIR}/.claude/hooks/no-rm.sh]: Bloc
 
 #### その他の終了コード
 
-`Failed with non-blocking status code:` を含む `<hook name> hook error` 通知は、フックの終了コードが 0 でも 2 でもなく、stdout がプレーン テキストまたは空だったことを意味します。これは[非ブロッキング エラー](#exit-code-output)であるため、フックはアクションを停止していません。通知で stderr が途中で切れている場合は、[フックのデバッグ](#debug-hooks)の説明に従ってデバッグ ログを有効にし、フックを再実行してください。
+`PreToolUse:<tool> hook failed` 通知の下にフックの stderr が表示されている場合、フックは呼び出しを停止していません。
 
-例えば、`Bash` の `PreToolUse` フックが stderr に `something broke` を出力して 1 で終了した場合、`PreToolUse:Bash hook error` 通知には次の行が含まれます。
-
-```text theme={null}
-Failed with non-blocking status code: something broke
-```
-
-次の行のように通知にシェルの `No such file or directory` メッセージが含まれている場合、スクリプト パスが存在しないなどの理由で、フックは一度も実行されていません。
+例えば、`Bash` の `PreToolUse` フックが stderr に `something broke` を出力してコード 1 で終了した場合、`PreToolUse:Bash hook failed` 通知の下に次の行が残ります。
 
 ```text theme={null}
-Failed with non-blocking status code: /bin/sh: /path/to/hook.sh: No such file or directory
+something broke
 ```
 
-パスが間違っている場合は、フックが設定されている場所で修正してください。シェル形式では、スクリプト パスが存在しないか実行可能でない場合、シェルは 127 などのコードで終了し、通知にはインタープリターのメッセージが含まれます。[失敗時にアクションをブロックするフック](#block-the-action-when-a-hook-fails)でない限り、起動できないフックも非ブロッキング エラーになります。
+途中で切れた stderr メッセージの残りを読むには、[デバッグ ログ](#debug-hooks)を有効にしてフックを再実行してください。
 
-ポリシー フックを設定するときは、最初の実行時にこの通知に注意してください。`settings.json` でパスを入力ミスすると、フックは一度も実行されません。フックが起動できないときにアクションをブロックするには、[`onFailure: "block"`](#block-the-action-when-a-hook-fails) を設定してください。
+スクリプトのパスに対するシェルの `No such file or directory` メッセージは、フックが実行されなかったことを意味します。
+
+```text theme={null}
+/bin/sh: /path/to/hook.sh: No such file or directory
+```
+
+フックの設定でスクリプト パスを確認してください。
+
+ポリシーを実施するフックを初めて実行するときは、`hook failed` 通知に注意してください。フックが起動できないときにアクションをブロックするには、[`onFailure: "block"`](#block-the-action-when-a-hook-fails) を設定してください。
 
 > [!WARNING]
 >
-> 1 が従来の Unix 失敗コードであっても、有効な JSON 出力のない終了コード 1 は、[失敗時にアクションをブロックするフック](#block-the-action-when-a-hook-fails)でない限り非ブロッキング エラーになります。フックがポリシーを実施することを目的としている場合は、`exit 2` を使用してください。
+> 有効な JSON 出力のない終了コード 1 は、[失敗時にアクションをブロックするフック](#block-the-action-when-a-hook-fails)でない限り非ブロッキング エラーになります。ポリシーを実施するには、`exit 2` を使用してください。
 
 #### タイムアウト
 
@@ -1070,7 +1074,7 @@ v2.1.309 より前は、メッセージは `blocking because Git Bash wasn't fou
 | `InstructionsLoaded` | いいえ | 終了コードは無視 |
 | `MessageDisplay` | いいえ | 元のテキストが表示される |
 
-`SessionStart`、`SubagentStart`、および `PostModelSwitch` の場合、Claude Code は終了コード 2 の stderr を[非ブロッキング エラー](#exit-code-output)と同じ方法で、トランスクリプトに `<hook name> hook error` 通知としてレンダリングします。Claude はそれを見ず、セッションまたはサブエージェントは進行します。`SubagentStart` の場合、通知は親会話ではなく、サブエージェント自身のトランスクリプトに表示されます。
+`SessionStart`、`SubagentStart`、または `PostModelSwitch` フックがコード 2 で終了した場合、セッションまたはサブエージェントは進行します。stderr は、ターミナルのトランスクリプトの `<hook name> hook failed` 通知の下に表示されます。`SubagentStart` フックの場合は、サブエージェントのトランスクリプトを確認してください。
 
 ### HTTP レスポンス処理
 
@@ -1207,7 +1211,9 @@ Claude Code は注入されたテキストをセッション トランスクリ�
 
 #### 決定制御
 
-すべてのイベントが JSON を通じたブロッキングまたは動作制御をサポートしているわけではありません。サポートするイベントは、その決定を表現するために異なるフィールド セットを使用します。フックを書く前に、このテーブルをクイック リファレンスとして使用してください。
+すべてのイベントが JSON を通じたブロッキングまたは動作制御をサポートしているわけではありません。サポートするイベントは、その決定を表現するために異なるフィールド セットを使用します。
+
+次の表は、イベントのグループごとの決定パターンと主要なフィールドを示しています。
 
 | イベント | 決定パターン | キー フィールド |
 | :- | :- | :- |
@@ -1286,9 +1292,9 @@ Bash コマンド検証、プロンプト フィルタリング、自動承認�
 
 ### SessionStart
 
-Claude Code が新しいセッションを開始するとき、または既存のセッションを再開するときに実行されます。既存の issue やコードベースへの最近の変更などの開発コンテキストの読み込みや、環境変数の設定に便利です。スクリプトを必要としない静的なコンテキストには、代わりに [CLAUDE.md](https://code.claude.com/docs/ja/memory.md) を使用してください。
+Claude Code が新しいセッションを開始したとき、または既存のセッションを再開したときに実行されます。既存の issue やコードベースの最近の変更などの開発コンテキストを読み込んだり、環境変数を設定したりするのに役立ちます。
 
-SessionStart はすべてのセッションで実行されるため、これらのフックは高速に保ってください。`type: "command"` と `type: "mcp_tool"` のフックのみがサポートされます。`mcp_tool` フックが実行されるタイミングについては、[MCP ツールフックのフィールド](#mcp-tool-hook-fields)を参照してください。
+`type: "command"` と `type: "mcp_tool"` のフックのみがサポートされます。`mcp_tool` フックが実行されるタイミングについては、[MCP ツールフックのフィールド](#mcp-tool-hook-fields)を参照してください。
 
 matcher の値は、セッションがどのように開始されたかに対応します：
 
@@ -1300,13 +1306,9 @@ matcher の値は、セッションがどのように開始されたかに対応
 | `compact` | 自動または手動のコンテキスト圧縮 |
 | `fork` | 既存のセッションからフォークされた新しいセッション。`--resume` または `--continue` と併用した `--fork-session`、`/fork` によるバックグラウンドコピー、`/branch`、または[バックグラウンドに移動](https://code.claude.com/docs/ja/agent-view.md#from-inside-a-session)した会話 |
 
-対話セッションを開始したとき、起動時に `--continue` または `--resume` で会話を再開したとき、または `/clear` を実行したとき、SessionStart フックはバックグラウンドで実行されます。すぐに入力を始めることができ、再開した会話はフックを待たずに表示されます。ただし、Claude の最初の応答はフックの完了を待つため、フックのコンテキストは Claude に届きます。
+ターミナルセッションを開始した後、またはセッション内で `/clear` を実行した後、Claude Code は[同期](#run-hooks-in-the-background)の SessionStart フックが完了してからプロンプトを送信するため、Claude はそのコンテキストを得られます。待機中にプロンプトを入力欄に戻すには、`Esc` を押します。
 
-セッション内で `/resume` を使って会話を切り替える場合は、代わりに切り替えがフックの完了を待ちます。バックグラウンドのフックがまだ実行中に `/clear` を実行したり別の会話に切り替えたりすると、フックが返すものはセッションに一切適用されません。
-
-同じ待機は起動時にも適用され、再開したセッションも含まれます。SessionStart フックがまだ実行中に送信したプロンプトは、フックが完了するまで Claude に届きません。
-
-いずれの待機中も、`Esc` を押すと、プロンプトを送信せずに入力欄に戻せます。フックは実行を続けます。
+セッション開始後にプラグインの読み込みが完了した場合、そのプラグインのフックからのコンテキストなしでプロンプトが Claude に届くことがあります。
 
 #### SessionStart の入力
 
@@ -1927,11 +1929,12 @@ Bash コマンドが Git リポジトリ内のファイルを変更すると、C
 >
 > このリストはベストエフォートであり、パブリックベータです。Claude Code が変更を見逃したり、同時に別のプロセスが変更したファイルを含めたり、サイズ制限で打ち切ったりする場合があります。フィールドの形式は変更される可能性があります。このリストは、ポリシーの強制ではなく、レビューすべき対象を見つけるために使用してください。
 
-`changedFiles` と `files` はコマンドが変更した内容を列挙し、残りのフィールドはそのリストがどの程度完全で信頼できるかを示します。
+`changedFiles`、`createdFiles`、`deletedFiles`、`files` フィールドは、コマンドが変更した内容を列挙します。
 
 | フィールド | 型 | 例 | 説明 |
 | :- | :- | :- | :- |
 | `changedFiles` | array | `["/path/to/src/app.ts"]` | コマンドが変更したファイルの絶対パス（最大 200 件）。`files` に差分が含まれる場合、または `moreFiles` が 0 より大きい場合に必ず存在します |
+| `createdFiles`, `deletedFiles` | array | `["/path/to/src/new.ts"]` | `changedFiles` 内のパスのうち、作成または削除されたと Claude Code が判断できるもの。各フィールドは空の場合は存在しません。Claude Code v2.1.335 以降が必要です |
 | `files` | array | `[{"filePath": "/path/to/src/app.ts", "hunks": [...]}]` | 表示用の、最大 5 つの変更されたファイルの差分。コマンドが追加または削除したファイルでは、`created` または `deleted` が `true` になります |
 | `moreFiles` | number | `2` | `files` に差分がない変更されたファイルの数 |
 | `unavailable` | boolean | `true` | 差分が不完全な場合、または取得できなかった場合に設定されます |
@@ -2091,7 +2094,7 @@ Claude Code v2.1.271 以降では、Claude Code が [auto モード](https://cod
 | `permissionDecision` | `"allow"` は権限プロンプトをスキップします。ただし、[どのモードでも自動承認されないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)と[ネットワークパスからの読み取り](https://code.claude.com/docs/ja/permissions.md#network-paths)は除きます。また、[権限モードがその呼び出しを承認する](https://code.claude.com/docs/ja/agent-sdk/typescript.md#permission-modes-that-can-approve-an-always_ask-call)場合を除き、[Agent SDK アプリが `always_ask` とマークしたツール](https://code.claude.com/docs/ja/agent-sdk/custom-tools#require-approval-for-specific-tools)の呼び出しに対する承認もスキップしません。`AskUserQuestion` と `ExitPlanMode` には [`"allow"` と組み合わせた `updatedInput`](#allow-with-updatedinput) が必要です。plan モードについては、[plan モードでのフックによる承認](https://code.claude.com/docs/ja/permissions.md#hook-approvals-in-plan-mode)を参照してください。`"deny"` はツール呼び出しを防ぎます。`"ask"` はユーザーに確認を求めます。`"defer"` はツールを後で再開できるようにターンを終了し、`-p` フラグを使った[非対話モード](#defer-a-tool-call-for-later)が必要です。フックが何を返すかにかかわらず、[拒否ルールと確認ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)は引き続き評価されます |
 | `permissionDecisionReason` | `"ask"` の場合、権限プロンプトでユーザーに表示されます。そのプロンプトに誰も応答できない `-p` の実行で Claude Code が[呼び出しを拒否する](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs)場合は、代わりに Claude がツールの結果でその理由を読み取ります。`"deny"` の場合、Claude に表示されます。`"allow"` と `"defer"` の場合、[デバッグログ](#debug-hooks)にのみ書き込まれます |
 | `updatedInput` | 実行前にツールの入力パラメーターを変更します。入力オブジェクト全体を置き換えるため、変更したフィールドとともに変更していないフィールドも含めてください。Claude Code は、Claude が送信した入力ではなく、フックが返した入力に対して権限ルールと Bash コマンドの[自動バックグラウンド化の適格性](https://code.claude.com/docs/ja/tools-reference.md#foreground-commands-that-move-to-the-background)を評価します。自動承認するには `"allow"` と、変更した入力をユーザーに表示するには `"ask"` と組み合わせてください。`"defer"` の場合は無視されます。`permissionDecision` がない場合、[auto モードが変更された呼び出しを拒否する](#pretooluse-updatedinput-in-auto-mode)ことがあります |
-| `additionalContext` | ツールの結果とともに Claude のコンテキストに追加される文字列。`permissionDecision` が `"defer"` の場合は無視されます。[Claude にコンテキストを追加する](#add-context-for-claude)を参照してください |
+| `additionalContext` | ツールの結果とともに Claude のコンテキストに追加される文字列。[Claude 用のコンテキストを追加する](#add-context-for-claude)を参照してください |
 
 複数の PreToolUse フックが異なる決定を返した場合、優先順位は `deny` > `defer` > `ask` > `allow` です。
 
@@ -2433,7 +2436,7 @@ v2.1.319 より前では、メッセージでターンを中断した後にフ�
 >
 > `updatedToolOutput` が変更するのは、Claude に表示される内容だけです。フックが発火する時点でツールはすでに実行されているため、書き込まれたファイル、実行されたコマンド、送信されたネットワークリクエストはすでに反映されています。OpenTelemetry のツールスパンや分析イベントなどのテレメトリも、フックの実行前に元の出力を記録します。ツール呼び出しを実行前に阻止または変更するには、代わりに [PreToolUse](#pretooluse) フックを使用してください。
 >
-> 置き換える値は、ツールの出力の形式と一致している必要があります。組み込みツールは、プレーンな文字列ではなく構造化されたオブジェクトを返します。たとえば `Bash` は、`stdout`、`stderr`、`interrupted`、`isImage` フィールドを持つオブジェクトを返します。組み込みツールの場合、ツールの出力スキーマと一致しない値は無視され、元の出力が使用されます。MCP ツールの出力は、スキーマ検証なしでそのまま渡されます。Claude が必要とするエラーの詳細を取り除くと、Claude が誤った前提のまま処理を進める可能性があります。
+> 置き換え後の値が組み込みツールの出力の形式と一致しない場合、Claude は置き換え後の値ではなく、ツールが返したものを受け取ることがあります。組み込みツールはプレーンな文字列ではなく構造化オブジェクトを返します。たとえば、`Bash` ツールは `stdout`、`stderr`、`interrupted`、`isImage` フィールドを持つオブジェクトを返します。MCP ツールの場合は、文字列、または `[{"type": "text", "text": "[redacted]"}]` のようなコンテンツブロックの配列を返してください。
 
 #### auto モードの分類器向けに結果に注釈を付ける
 
@@ -2618,7 +2621,7 @@ PostToolUseFailure フックは、PostToolUse と同じ `tool_name` と `tool_in
 | :- | :- |
 | `reason` | 拒否の理由 |
 
-拒否をログに記録する場合、`reason` には次のようなテキストが含まれることを想定してください。
+拒否をログに記録すると、`reason` フィールドには次のようなテキストが表示されます。
 
 * **分類器の判定**: ほとんどのセッションでは、`[Destructive or Unwanted Actions]` のように、マッチした[ポリシー](https://code.claude.com/docs/ja/auto-mode-config.md#fix-a-policy-denial)またはルールが角括弧で囲まれて示されます。その他の形式については、[拒否を確認する](https://code.claude.com/docs/ja/auto-mode-config.md#review-denials)を参照してください。
 * **[分類器からの判定なし](#permissiondenied-decision-control)**: `Auto mode could not evaluate this action and is blocking it for safety` で始まります
@@ -2674,15 +2677,15 @@ Claude Code が通知を送信するときに実行されます。通知タイ�
 >
 > `permission_prompt`、`idle_prompt`、`elicitation_dialog`、`elicitation_url_dialog` タイプはデスクトップ通知とタイミングを共有しているため、ターミナルセッションでは、ユーザーがターミナルから離れていると判断される場合にのみ表示されます。
 >
-> * `permission_prompt` は、ユーザーが約 6 秒間入力していないときに発火します。タイマーは権限プロンプトが表示されたときに開始され、キー入力のたびに延期されます。Claude がツールの使用権限を求めたときにすぐにフックを実行するには、代わりに [PermissionRequest](#permissionrequest) を使用してください。
-> * `idle_prompt` は、Claude が応答を完了してから約 60 秒後に発火します。ただし、それ以降ユーザーが入力しておらず、バックグラウンドの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)などのバックグラウンドエージェントが実行中でない場合に限ります。claude.ai の使用制限のリセットを待っている間、Claude Code は `idle_prompt` を送信しません。待機が自然に終了すると、代わりに `quota_auto_resume_*` タイプのいずれかが発火します。
-> * elicitation フォームの場合は `elicitation_dialog`、ブラウザ URL のリクエストの場合は `elicitation_url_dialog` が、約 6 秒間入力がなかった時点で発生します。
+> * `permission_prompt` は、ユーザーが約 6 秒間入力しなかった時点で発火します。タイマーは権限プロンプトが表示されたときに開始され、キーストロークのたびに延期されます。Claude がツールの使用権限を求めたときにすぐにフックを実行するには、代わりに [PermissionRequest](#permissionrequest) を使用してください。
+> * `idle_prompt` は、Claude が応答を終えてから約 60 秒後に発火します。ただし、その後ユーザーが入力しておらず、バックグラウンドの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)などのバックグラウンドエージェントが実行中でない場合に限ります。Claude Code は、claude.ai の使用制限のリセットを待っている間は `idle_prompt` を送信しません。待機が自然に終了すると、代わりに `quota_auto_resume_*` タイプのいずれかが発火します。
+> * `elicitation_dialog` は elicitation フォームについて、`elicitation_url_dialog` はブラウザー URL のリクエストについて、ユーザーが約 6 秒間入力しなかった時点で発火します。
 >
 > 別のダイアログが画面に表示されている間に届いた権限リクエストや elicitation も、リクエストが届いた時点から計測される同じ 6 秒のタイミングを維持します。その通知は、リクエストが開いているダイアログの後ろでまだ待機している間に届くことがあります。
 
 Claude Code が権限リクエストを Agent SDK の [`canUseTool` コールバック](https://code.claude.com/docs/ja/agent-sdk/user-input)に送信するセッションでは、`permission_prompt` のタイミングが異なります。これは、Claude Desktop と VS Code 拡張機能が Claude Code をホストする方法です。
 
-* `permission_prompt` は、Claude が権限を求めてから約 6 秒後に発火します。ユーザーが入力している間も延期されません。
+* `permission_prompt` は、Claude が権限を求めてから約 6 秒後に発火します。入力中でも Claude Code はこれを延期しません。
 * ユーザーまたは [PermissionRequest](#permissionrequest) フックがそれより早く応答した場合、Claude Code は `permission_prompt` を実行しません。
 * これらのセッションで `permission_prompt` をオフにするには、[`CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS`](https://code.claude.com/docs/ja/env-vars) を `1` に設定します。
 
@@ -2813,7 +2816,9 @@ SubagentStop フックは、[Stop の入力](#stop-input)で説明している `
 }
 ```
 
-SubagentStop フックは [Stop フック](#stop-decision-control)と同じ決定制御形式を使用します。これには、サブエージェントの実行を継続させるエラーではないフィードバックのための、`hookEventName` フィールドを `"SubagentStop"` に設定した `hookSpecificOutput.additionalContext` フィールドも含まれます。`reason` とともに `decision: "block"` を返すと、サブエージェントの実行が継続され、`reason` がサブエージェントに届けられます。サブエージェントが返った後に親セッションにコンテキストを注入するには、代わりに `Agent` ツールに対する [`PostToolUse`](#posttooluse) フックを使用してください。
+サブエージェントの実行を継続させるには、[Stop フック](#stop-decision-control)と同様に、`reason` フィールドとともに `decision: "block"` を返すか、`hookSpecificOutput.additionalContext` フィールドを返します。サブエージェントはそのテキストを受け取ります。`hookSpecificOutput` オブジェクトでは、`hookEventName` フィールドも `"SubagentStop"` に設定します。
+
+フォアグラウンドのサブエージェントが戻った後に親セッションにコンテキストを追加するには、`Agent` ツールに対する [`PostToolUse`](#posttooluse) フックを使用します。
 
 ### TaskCreated
 
@@ -2831,7 +2836,7 @@ TaskCreated フックは matcher をサポートせず、すべての発生時�
   "transcript_path": "/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
   "cwd": "/Users/...",
   "hook_event_name": "TaskCreated",
-  "task_id": "task-001",
+  "task_id": "1",
   "task_subject": "Implement user authentication",
   "task_description": "Add login and signup endpoints",
   "teammate_name": "implementer",
@@ -2887,7 +2892,7 @@ TaskCompleted フックは matcher をサポートせず、すべての発生時
   "cwd": "/Users/...",
   "permission_mode": "default",
   "hook_event_name": "TaskCompleted",
-  "task_id": "task-001",
+  "task_id": "1",
   "task_subject": "Implement user authentication",
   "task_description": "Add login and signup endpoints",
   "teammate_name": "implementer",
@@ -3010,7 +3015,7 @@ Claude Code は連続 8 回の継続上限を適用します。Stop フックが
 | :- | :- |
 | `decision` | `"block"` は Claude の停止を阻止します。Claude の停止を許可するには省略します |
 | `reason` | `decision` が `"block"` の場合は必須です。Claude が続行すべき理由を伝えます |
-| `hookSpecificOutput.additionalContext` | Claude へのエラー以外のフィードバック。Claude がこれに基づいて行動できるよう会話は続行されますが、`decision: "block"` とは異なり、トランスクリプトにはフックエラーではなくフックのフィードバックとして表示されます |
+| `hookSpecificOutput.additionalContext` | Claude へのエラーではないフィードバック。Claude がそれに対応できるよう、会話が続行されます |
 
 終了コード 2 で終了してブロックするフックは、`reason` と同じ方法で処理されます。Claude は stderr メッセージを、続行すべき理由の説明として受け取ります。
 
@@ -3021,7 +3026,9 @@ Claude Code は連続 8 回の継続上限を適用します。Stop フックが
 }
 ```
 
-フックが設計どおりに動作していて、「終了前にテストスイートを実行する」などのガイダンスを Claude に与える場合は、`additionalContext` を使用します。これは、`decision: "block"` と同じループ保護（`stop_hook_active` 入力と連続 8 回の継続上限）を通じて会話を継続させますが、トランスクリプトでは `Stop hook feedback` とラベル付けされ、フックエラーの通知は表示されません。
+テストの実行など、停止する前に Claude にもう 1 つ指示を与えるには、`additionalContext` フィールドで指示を返します。Claude は作業を続け、そのテキストを受け取ります。
+
+`Stop` フックが次の JSON を返すと、ターミナルのトランスクリプトに `Stop hook says: Please run the test suite before finishing` が表示されます。
 
 ```json theme={null}
 {
@@ -3264,7 +3271,7 @@ matcher は、ディレクトリがどのように追加されたかでフィル
 
 DirectoryAdded フックには決定制御がありません。フックの実行時には追加がすでに完了しているため、追加をブロックすることはできません。Claude Code はこれらのフックの JSON 出力から `continue` フィールドを破棄し、残りはソースに応じて異なる方法で表示します。
 
-* `slash_command`：Claude Code はフックの `systemMessage` をユーザーに表示するのではなく、次の会話ターンでコンテキストとして Claude に配信します。失敗したフックの数がトランスクリプトに表示されます。失敗の完全な出力はデバッグログに記録されます
+* `slash_command`：フックが `systemMessage` の値を返した場合、または失敗した場合、Claude はその値と失敗数を読み取り、ユーザーの次のプロンプトを待たずに応答します。ユーザーには応答のみが表示されます。失敗の完全な出力はデバッグログに送られます
 * `register_repo_root`：Claude Code は `systemMessage` の出力と失敗の出力をデバッグログにのみ書き込みます
 
 ### FileChanged

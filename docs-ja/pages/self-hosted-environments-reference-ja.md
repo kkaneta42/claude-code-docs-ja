@@ -35,7 +35,7 @@
 | `--exec-path <path>` | `SELF_HOSTED_RUNNER_EXEC_PATH` | 自身のバイナリ | 各セッションで起動するバイナリまたはラッパースクリプト。[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)を参照してください。 |
 | `--exit-if-unused-min <n>` | `SELF_HOSTED_RUNNER_IDLE_SHUTDOWN_MS` | `0` | オートスケーラーのスケールダウン用に、作業が一度も割り当てられないまま N 分間ポーリングした後に終了します。`0` で無効になります。 |
 | `--git-host-rewrite <from>=<to>` | なし | 未設定 | スプリットホライズン DNS 用に、クローンの前にソース URL の `https://<from>/...` を `https://<to>/...` に書き換えます。繰り返し指定可能です。フラグのみで指定できます。 |
-| `--git-ssh-rewrite <host>` | なし | 未設定 | SSH のみに対応した git ホスト用に、クローンの前にソース URL の `https://<host>/...` を `git@<host>:...` に書き換えます。繰り返し指定可能です。フラグのみで指定できます。 |
+| `--git-ssh-rewrite <host>` | なし | 未設定 | SSH のみに対応した git ホスト用に、クローンの前にソース URL の `https://<host>/...` を `git@<host>:...` に書き換えます。繰り返し指定可能です。フラグのみで指定できます。Bitbucket Cloud については、[プライベートネットワーク向けに git URL を書き換える](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#rewrite-git-urls-for-private-networks)を参照してください。 |
 | `--health-port <port>` | `SELF_HOSTED_RUNNER_HEALTH_PORT` | `8080` | `/healthz` と `/metrics` のリスナーのポート。`0` に設定すると無効になります。 |
 | `--hold-idle-file <path>` | `SELF_HOSTED_RUNNER_HOLD_IDLE_FILE` | 未設定 | アイドル状態のセッションをランナー上に保持するために、ホストが変更し続けるファイル。[プロセスの実行中はアイドル状態のセッションを保持する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#keep-an-idle-session-while-its-processes-run)を参照してください。Claude Code v2.1.311 以降が必要です。 |
 | `--hooks-dir <path>` | `SELF_HOSTED_RUNNER_HOOKS_DIR` | 未設定 | ライフサイクルフックスクリプトのディレクトリ。[ライフサイクルフック](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#lifecycle-hooks)を参照してください。 |
@@ -438,9 +438,7 @@ label_replace(
 
 v2.1.260 より前は、ランナーは `--kill-session-after-min` の制限に達したすべてのセッションを終了させ、`sessions_interrupted_total` にカウントしていました。
 
-[`post-session` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#post-session)の `CLAUDE_RUNNER_EXIT_REASON` は、正常な引き渡しを異なる方法で分類します。フックは、ランナーが子プロセスを停止したため、解放、起動タイムアウト、サーバーによる割り当て解除、およびポーリングが先に検知したアーカイブまたは削除を `interrupted` として報告します。一方、これらのカウンターは、スロットが正常に返却されたため、同じイベントを `completed` として記録します。
-
-フックの受信記録を `sessions_completed_total` と直接照合すると、完了数を過少にカウントすることになります。セッションごとの保証にはフックを、集計レートにはカウンターを使用してください。
+[`post-session` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#post-session)の `CLAUDE_RUNNER_EXIT_REASON` 変数は、正常な引き渡しをこれらのカウンターとは異なる方法で分類します。フックは、解放、起動タイムアウト、サーバーによる割り当て解除、およびポーリングが先に検知したアーカイブまたは削除を `interrupted` として報告します。一方、これらのカウンターは、スロットが正常に返却されたため、同じイベントを `completed` として記録します。フックの受信記録を `sessions_completed_total` と直接照合すると、完了数を過少にカウントすることになります。
 
 ワンショット環境（`--capacity 1` かつデフォルトの `--drain-grace-sec 0`）では、各ランナープロセスはその 1 つのセッションが終了した直後に終了します。`sessions_completed_total`、`sessions_failed_total`、`sessions_interrupted_total` はセッション終了時、つまりその終了の直前にのみインクリメントされるため、15～60 秒ごとの Prometheus スクレイプでは、ランナーの系列が消える前にインクリメントを捉えられることはほとんどありません。この 3 つのセッション終了時のカウンターが、このセクションの以降で言う終端カウンターです。`sessions_started_total` は起動時にインクリメントされ、セッションの存続期間中は表示され続けるため確実に現れますが、ワンショット環境では累積カウントというよりも「現在実行中のセッション」に近い値になります。
 
@@ -455,7 +453,7 @@ v2.1.260 より前は、ランナーは `--kill-session-after-min` の制限に�
 
 `orchestrator_*` の行は、[オンデマンドオーケストレーター](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を実行している環境にのみ存在します。ランナーがセッションより長く存続する（`--drain-grace-sec` が `0` より大きい）固定フリートでは、スループットに `sum(rate(claude_code_self_hosted_runner_sessions_started_total[5m]))` を使用してください。ワンショットのフリートでは、その系列には終端カウンターと同じスクレイプウィンドウの問題があるため、代わりにキューに入ったセッションの数を頼りにしてください。ランナーはキュー深度の系列をエクスポートしないため、バックログは [**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)にある環境の **Activity** タブで確認してください。
 
-セッションごとの結果レポートには、代わりに [`post-session` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#post-session)を使用してください。[フック自体の規約](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#post-session)のとおり、VM のプリエンプションなどによるランナーの突然の終了を除き、子プロセスが起動されたすべてのセッション終了時に発火します。
+セッションの結果を報告するには、セッションライフサイクルカウンターではなく [`post-session` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#post-session)を使用してください。
 
 ## 次のステップ
 

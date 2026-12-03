@@ -35,8 +35,8 @@ Claude Code は、さまざまな制限レベルをサポートしています�
 | **承認されたカタログ** | 承認されたサーバーのリストを公開します。ユーザーは必要なものを追加し、その他はすべてブロックされます | `allowedMcpServers` + `allowManagedMcpServersOnly: true` |
 | **プラグインサーバーのみ** | ユーザーは `~/.claude.json` または `.mcp.json` を通じてサーバーを追加できません。[スキルディレクトリプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)はプラグインとして読み込まれなくなり、その他のプラグインのサーバーは引き続き読み込まれます | [`strictPluginOnlyCustomization`](https://code.claude.com/docs/ja/settings-reference#strictpluginonlycustomization) とリストの `mcp` |
 | **ソフト許可リスト** | ユーザーが独自の設定で拡張できる許可リストを適用します | `allowManagedMcpServersOnly` なしの `allowedMcpServers` |
-| **拒否リストのみ** | 既知の不正なサーバーをブロックし、その他はすべて許可します | `deniedMcpServers` |
-| **制限なし** | ユーザーは何でも追加できます | マネージド MCP 設定をデプロイしないでください |
+| **拒否リストのみ** | 既知の不正なサーバーをブロックします | `deniedMcpServers` |
+| **制限なし** | ユーザーは何でも追加できます | マネージド MCP 設定をデプロイしないでください。[Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) を使用している場合は、**Allow local MCP servers** スイッチをオンのままにしてください |
 
 > [!NOTE]
 >
@@ -44,15 +44,16 @@ Claude Code は、さまざまな制限レベルをサポートしています�
 
 ## managed-mcp.json による排他的制御
 
-`managed-mcp.json` ファイルをデプロイすると、Claude Code はこれらの MCP サーバーのみを読み込みます。
+`managed-mcp.json` ファイルをデプロイしても引き続き読み込める MCP サーバーには、次のものがあります。
 
 * ファイルで定義されたサーバー
 * [「`managedMcpServers` を通じて提供するサーバー」](#provide-servers-through-managed-settings)
 * セッションを開始したアプリが登録するインプロセスサーバー（VS Code 拡張機能独自のサーバーや[デスクトップアプリが提供するコネクタ](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)など）
 * [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) が[ツールを追加](https://code.claude.com/docs/ja/plugins/mods/api.md#add-a-tool)するときに Claude Code が作成するサーバー。ユーザーの mod が追加するツールをブロックするには、[ユーザーがインストールした mod の読み込みを停止](https://code.claude.com/docs/ja/plugins/mods/admin.md#stop-user-installed-mods-from-loading)してください。
 * [「Claude in Chrome」](https://code.claude.com/docs/ja/chrome.md)の組み込みサーバー（[マネージドセットと共にそれを許可](#allow-claude-in-chrome-alongside-the-managed-set)する場合）
+* Claude Code v2.1.301 以降のセルフホストランナー上では、`claude-code-remote` サーバー（[リポジトリツールのみ](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)）
 
-ユーザーは、プラグイン提供のサーバーや[「`--mcp-config` CLI フラグ」](https://code.claude.com/docs/ja/cli-reference#cli-flags)で渡されたサーバーを含む、その他の MCP サーバーを追加、変更、または使用することはできません。このファイルは、[マネージドセットと共にそれらを許可](#allow-claude-ai-connectors-alongside-the-managed-set)しない限り、Claude Code が自身で取得する claude.ai コネクタも抑制します。
+次回の起動以降、ユーザーは `.mcp.json` ファイルや `~/.claude.json` ファイル、または[プラグイン](https://code.claude.com/docs/ja/mcp.md#plugin-provided-mcp-servers)内のサーバーを使用できなくなります。また、[「`--mcp-config` CLI フラグ」](https://code.claude.com/docs/ja/cli-reference#cli-flags)でサーバーを追加することもできません。このファイルは、[マネージドセットと共にそれらを許可](#allow-claude-ai-connectors-alongside-the-managed-set)しない限り、Claude Code が自身で取得する claude.ai コネクタも抑制します。
 
 ### managed-mcp.json をデプロイする
 
@@ -104,7 +105,7 @@ Claude Code は、さまざまな制限レベルをサポートしています�
 セッションが `managed-mcp.json` がデプロイされている間に `--mcp-config` を通じてサーバーを受け取る場合、ユーザーが見るものはワークステーションとクラウドセッション間で異なります。
 
 * ワークステーション上では、Claude Code は `You cannot dynamically configure MCP servers when an enterprise MCP config is present` というメッセージで起動時に終了します。
-* ファイルがデプロイされているホスト上の[「クラウドセッション」](https://code.claude.com/docs/ja/claude-code-on-the-web.md)（[「セルフホストランナー」](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#mcp-servers)など）では、Claude Code はマネージドサーバーのみで起動し、claude.ai コネクタおよびクラウドホストが `--mcp-config` を通じて配信するその他のサーバーをスキップします。セッション内のどのサーバーが除外されたかをユーザーに伝えるものはありません。Claude Code はそれらを stderr の警告で名前を付けます。これはセルフホストランナーが `debug` ログレベルで記録します。
+* ファイルがデプロイされているホスト上の[「クラウドセッション」](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、Claude Code は[いくつかの例外](#exclusive-control-with-managed-mcp-json)を除き、claude.ai コネクタおよびクラウドホストが `--mcp-config` を通じて配信するその他のサーバーをスキップします。[「セルフホストランナー」](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#mcp-servers)はそのようなホストの 1 つです。Claude Code がどのサーバーをスキップしたかを、セッション内でユーザーに伝えるものはありません。Claude Code は stderr の警告でそれらのサーバー名を示し、セルフホストランナーはこれを `debug` ログレベルで記録します。
 
 `--strict-mcp-config` フラグはマネージドセットを置き換えるよう要求します。ユーザーがそのようなファイルがデプロイされている間にそれを渡す場合、Claude Code はワークステーション上とクラウドセッション上の両方で起動時に終了します。
 
@@ -277,7 +278,7 @@ Claude Code は、サードパーティデプロイメント上の Claude Deskto
 
 | 設定 | 未設定（デフォルト） | 空の配列 `[]` | 値あり |
 | :- | :- | :- | :- |
-| `allowedMcpServers` | すべてのサーバーを許可 | [許可リストのチェックをスキップするもの](#servers-that-skip-the-allowlist-check)を除き、どのサーバーも許可しない | [許可リストのチェックをスキップするもの](#servers-that-skip-the-allowlist-check)を除き、一致するサーバーのみ許可 |
+| `allowedMcpServers` | どのサーバーもブロックしない | [許可リストのチェックをスキップするもの](#servers-that-skip-the-allowlist-check)を除き、どのサーバーも許可しない | [許可リストのチェックをスキップするもの](#servers-that-skip-the-allowlist-check)を除き、一致するサーバーのみ許可 |
 | `deniedMcpServers` | どのサーバーもブロックしない | どのサーバーもブロックしない | 一致するサーバーをブロック |
 
 エントリがスキーマ検証に失敗した場合の動作については、[管理設定の無効なエントリ](https://code.claude.com/docs/ja/managed-settings.md#invalid-entries-in-managed-settings)を参照してください。
@@ -359,7 +360,7 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 
 1. **リストをマージする。** すべての設定スコープの許可リストと拒否リストのエントリが、1 つの許可リストと 1 つの拒否リストに統合されます。`allowManagedMcpServersOnly` が `true` の場合、管理許可リストのみが保持されます。拒否リストは常にすべてのスコープからマージされます。複数の管理ソースが存在する場合、どのソースが管理スコープのリストを提供するかについては、[すべての管理者ソースから読み取られるキー](https://code.claude.com/docs/ja/managed-settings.md#keys-read-from-every-admin-source)を参照してください。
 2. **拒否リストをチェックする。** URL、コマンド、または名前によっていずれかの拒否リストエントリに一致するサーバーはブロックされます。拒否リストへの一致を上書きするものはありません。
-3. **許可リストをチェックする。** [一部のサーバーはこのチェックをスキップします](#servers-that-skip-the-allowlist-check)。`allowedMcpServers` がどこにも設定されていない場合、拒否リストを通過したすべてのサーバーが読み込まれます。設定されている場合、サーバーが一致する必要のある対象は、下の表に示すとおりそのタイプによって異なります。
+3. **許可リストをチェックする。** [一部のサーバーはこのチェックをスキップします](#servers-that-skip-the-allowlist-check)。`allowedMcpServers` リストが設定されている場合、サーバーが一致する必要のある対象は、下の表に示すとおりそのタイプによって異なります。
 
 | サーバータイプ | 許可される条件 |
 | :- | :- |
@@ -368,11 +369,12 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 
 #### 許可リストのチェックをスキップするサーバー
 
-[3 つのチェックすべて](#how-a-server-is-evaluated)をスキップするインプロセスの `type: "sdk"` サーバーに加えて、次の 3 つのグループのサーバーが許可リストのチェックをスキップします。
+[3 つのチェックすべて](#how-a-server-is-evaluated)をスキップするインプロセスの `type: "sdk"` サーバーに加えて、次のグループのサーバーが許可リストのチェックをスキップします。
 
 * 組織自身のサーバー：すべての `managedMcpServers` エントリ、および `env` 以外の値で `${VAR}` 展開を使用していない `managed-mcp.json` エントリ。
 * 一部の組み込みサーバー：実行中の VS Code または JetBrains IDE で Claude Code が接続する `ide` サーバーや、ターミナルセッションでの Claude in Chrome など。
 * [Claude Tag](https://code.claude.com/docs/ja/claude-tag.md) セッションの Slack ツール：スレッドを読み取り返信を投稿するために使用するサーバーは、許可リストのエントリなしで読み込まれます。
+* セルフホストランナー上の `claude-code-remote` サーバー：一致するエントリがない場合は、[リポジトリツールのみ](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)を有効にした状態で読み込まれます。
 
 コマンド、引数、URL、またはヘッダーで `${VAR}` 展開を使用する `managed-mcp.json` サーバーは、引き続きチェックされます。Claude Code は、ユーザー、プラグイン、または claude.ai が追加するすべてのサーバー、およびユーザーが `--mcp-config` で渡すすべてのサーバーもチェックします。チェック対象となる `managed-mcp.json` サーバーが変更されたバージョンや、サーバーの読み込みを防ぐ方法については、[許可リストと拒否リストが管理セットにどのように適用されるか](#how-allowlists-and-denylists-apply-to-the-managed-set)を参照してください。
 
@@ -515,7 +517,9 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 
 ## 制限がユーザーに表示される方法
 
-`managed-mcp.json` がデプロイされ、セッションに `--mcp-config` サーバーもある場合にスタートアップ時にユーザーに表示される内容については、[managed-mcp.json による排他的制御](#exclusive-control-with-managed-mcp-json)を参照してください。このテーブルを使用して他のレポートを認識し、変更をロールアウトする前にユーザーが何を期待するかを伝えてください。
+`managed-mcp.json` がデプロイされ、セッションに `--mcp-config` サーバーもある場合にスタートアップ時にユーザーに表示される内容については、[managed-mcp.json による排他的制御](#exclusive-control-with-managed-mcp-json)を参照してください。
+
+次の表は、それ以外の場合にユーザーに表示される内容を示しています。
 
 | 制限 | ユーザーに表示される内容 |
 | :- | :- |
@@ -524,6 +528,7 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 | サーバーがデニーリストにあり、ユーザーが `claude mcp add` を実行する | `Cannot add MCP server "<name>": server is explicitly blocked by enterprise policy` |
 | サーバーがアローリストになく、ユーザーが `claude mcp add` を実行する | `Cannot add MCP server "<name>": not allowed by enterprise policy` |
 | [`strictPluginOnlyCustomization`](https://code.claude.com/docs/ja/settings-reference#strictpluginonlycustomization) が `true` であるか `mcp` を含み、ユーザーが `claude mcp add` を実行する | [`Cannot add MCP server: your organization's managed settings allow only MCP servers that plugins provide`](https://code.claude.com/docs/ja/errors#cannot-add-mcp-server-when-managed-settings-allow-only-plugin-servers) |
+| [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) で **Allow local MCP servers** スイッチがオフになっており、ユーザーが Claude Code v2.1.335 以降で `claude mcp list` を実行する | `Your organization blocks MCP servers that run on this computer unless your admin allows them.` |
 | ユーザーが `managedMcpServers` のサーバーで `claude mcp remove` を実行する | `MCP server "<name>" is provided by your organization (managed settings) and cannot be removed locally.` |
 | ターミナルセッションが開いている間に `managed-mcp.json` が有効になる | `Your organization now manages MCP servers on this computer` で始まる通知 |
 | 以前に設定されたサーバーがポリシーによってブロックされるようになった | サーバーは `/mcp` と `claude mcp list` から消える |

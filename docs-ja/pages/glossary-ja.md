@@ -65,7 +65,7 @@ Claude Code がセッションから claude.ai 上のプライベート URL に�
 
 ### Bare mode
 
-`--bare` を使用すると、Claude Code はフック、スキル、カスタムコマンド、サブエージェント、インストール済みプラグイン、MCP サーバー、自動メモリ、CLAUDE.md を読み込まずに起動します。ただし、`--add-dir` で渡したディレクトリ内のスキルは除きます。CI とスクリプト呼び出しに推奨されます。
+`--bare` を使用すると、Claude Code はフック、スキル、カスタムコマンド、サブエージェント、MCP サーバー、自動メモリ、CLAUDE.md を読み込まずに起動します。ただし、`--add-dir` で渡したディレクトリ内のスキルは除きます。CI とスクリプト呼び出しに推奨されます。
 
 詳細情報: [Start faster with bare mode](https://code.claude.com/docs/ja/headless.md#start-faster-with-bare-mode)
 
@@ -255,7 +255,7 @@ skills、hooks、subagents、MCP servers のバンドル。単一のインスト
 
 ### Project trust
 
-Claude Code がその設定をロードする前に、ディレクトリを受け入れるダイアログ。受け入れはプロジェクトディレクトリごとに保存されます。ただし、ホームディレクトリの場合は、信頼は現在のセッションのみ保持され、起動するたびにプロンプトが再度表示されます。ディレクトリを信頼するまで、Claude Code はそのリポジトリが提供するコンテンツの一部（`.claude/settings.json` のプロジェクト許可ルールや marketplace など）を保留します。[フォルダーを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder) には、各種類のコンテンツが記載されており、`-p` セッションがダイアログなしで実行するものも含まれます。
+[ワークスペースの信頼ダイアログ](https://code.claude.com/docs/ja/security.md#additional-safeguards) でディレクトリに与える承認。ディレクトリを信頼するまで、Claude Code はそのリポジトリが提供するコンテンツの一部（`.claude/settings.json` のプロジェクト許可ルールやマーケットプレイスなど）を保留します。Claude Code が何を保留するか、また `-p` セッションがダイアログなしで何を実行するかについては、[フォルダーを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder) を参照してください。
 
 詳細情報: [`.claude` ディレクトリ](https://code.claude.com/docs/ja/claude-directory)
 

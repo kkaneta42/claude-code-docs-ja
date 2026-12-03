@@ -116,7 +116,7 @@ Agent ツールは、別のコンテキストウィンドウでサブエージ�
 
 * **どちらのフィールドも設定されていない場合**: subagent は [subagent で利用可能なすべてのツール](https://code.claude.com/docs/ja/sub-agents.md#available-tools) を継承します。
 * **`tools` のみ**: サブエージェントはリストされたツールを取得します。[`memory`](https://code.claude.com/docs/ja/sub-agents#enable-persistent-memory) が有効な場合は、Read、Write、Edit も取得します。
-* **`disallowedTools` のみ**: subagent はリストされたツール以外のすべての親ツールを取得します。
+* **`disallowedTools` のみ**: サブエージェントはリストされたツールを使用できません。
 * **両方設定されている場合**: `disallowedTools` が優先されます。両方にリストされているツールは削除されます。
 
 すべての場合において、解決されたセットは [subagent で利用可能なツール](https://code.claude.com/docs/ja/sub-agents.md#available-tools) に制限されます。subagent で利用可能でないツールは、`tools` にリストされている場合でも付与されることはありません。`SubagentHandback` ツールテーブルエントリの条件が成立する場合、Claude Code は `tools` から除外されているか `disallowedTools` にリストされている場合でも、subagent にそのツールを付与します。
@@ -329,6 +329,9 @@ macOS、Linux、および WSL では、以下の場合に Glob と Grep ツー�
 * セッションを開始するときに [`--tools` または `--allowedTools`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で `Glob` または `Grep` を指定するか、同等の [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) オプションで指定します。`--tools` を使用すると、リストしたものが取得され、`--allowedTools` でいずれかのツールを指定すると両方が復元されます。設定ファイルの許可ルールはこの効果を持ちません。
 * 権限の[拒否ルール](https://code.claude.com/docs/ja/permissions.md#match-all-uses-of-a-tool)、`--disallowedTools` フラグ、または [`--restricted`](https://code.claude.com/docs/ja/cli-reference#cli-flags) がセッションから `Bash` を削除します。
 * [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#available-tools)が `tools` フィールドに `Glob` または `Grep` をリストし、`Bash` を除外します。リストされたツールはそのサブエージェントのみ、または [`--agent`](https://code.claude.com/docs/ja/sub-agents#invoke-subagents-explicitly) または `agent` 設定を通じてメインセッションエージェントとして実行される場合はセッション全体に戻ります。
+* [Code Mode](https://code.claude.com/docs/ja/code-mode.md) を使用します。Code Mode では、Claude が書くコードはデフォルトで両方のツールを呼び出せます。`Bash` ルールやフックで検索をチェックしている場合は、[両方のツールに対するチェックを追加してください](https://code.claude.com/docs/ja/code-mode.md#check-file-searches-from-code)。
+
+### Glob パターンと結果
 
 Glob は再帰的なディレクトリマッチングのための `**` を含む標準的な glob 構文をサポートしています。
 
@@ -339,6 +342,8 @@ Glob は再帰的なディレクトリマッチングのための `**` を含む
 結果は変更時刻でソートされ、100 ファイルの上限があります。上限に達した場合、Claude には結果内の切り詰めフラグが示され、パターンを絞り込むことができます。
 
 Glob はデフォルトでは `.gitignore` を尊重しないため、gitignore されたファイルと追跡されたファイルの両方を検索します。これは gitignore されたファイルをスキップする [Grep](#grep-tool-behavior) とは異なります。Glob が `.gitignore` を尊重するようにするには、Claude Code を起動する前に `CLAUDE_CODE_GLOB_NO_IGNORE=false` を設定してください。
+
+### Glob の権限と入力のチェック
 
 Claude Code は Glob 呼び出しの権限を決定してから、検索ディレクトリが存在するかどうかを確認します。[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外の存在しない `path` に対しても読み取り権限チェックを実行するため、パスの権限プロンプトはそのパスが存在することを意味しません。
 
@@ -698,7 +703,7 @@ Claude は WebFetch を使用して Web ページ上の情報を調べます。U
 
 ### 予期しない WebFetch のプロンプトや拒否を解決する
 
-フェッチがブロックまたは拒否された場合、あるいは予期しない権限プロンプトが表示された場合やプロンプトがまったく表示されない場合は、最初の列で該当する現象を探してください。
+次の表は、ブロックまたは拒否されたフェッチと、予期しない権限プロンプトや表示されるはずなのに表示されない権限プロンプトに対する解決策を示しています。
 
 | 気づいた現象 | 対処方法 |
 | :- | :- |
@@ -712,7 +717,7 @@ Claude は WebFetch を使用して Web ページ上の情報を調べます。U
 
 ### 失敗した WebFetch リクエストを解決する
 
-Claude がページをフェッチできなかったと言う場合は、最初の列で何が起きたかを探してください。
+ここでは、Claude がページをフェッチできなかったと言う場合の解決策を説明します。
 
 | 気づいた現象 | 対処方法 |
 | :- | :- |

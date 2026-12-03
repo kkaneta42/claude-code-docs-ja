@@ -6,7 +6,9 @@
 
 > Claude Code の高い CPU またはメモリ使用量、ハング、auto-compact スラッシング、検索の問題を修正し、その他の問題に対応する適切なページを見つけます。
 
-このページでは、Claude Code が実行中のパフォーマンス、安定性、検索の問題について説明します。その他の問題については、問題が発生している場所に一致するページから始めてください：
+このページでは、Claude Code が実行中のパフォーマンス、安定性、検索の問題について説明します。
+
+次の表は、その他の問題をどのページで扱っているかを示しています：
 
 | 症状 | 移動先 |
 | :- | :- |
@@ -73,7 +75,8 @@ Claude Code はほとんどの開発環境で動作するように設計され�
 1. Claude に、ファイル全体ではなく、特定の行範囲または関数など、より小さなチャンクで大きなファイルを読むよう依頼します
 2. `/compact` を実行して、大きな出力を削除するフォーカスを使用します（例：`/compact keep only the plan and the diff`）
 3. 大規模ファイルの作業を [subagent](https://code.claude.com/docs/ja/sub-agents.md) に移動して、別のコンテキストウィンドウで実行されるようにします
-4. 以前のカンバセーションがもう必要ない場合は `/clear` を実行します
+4. Claude Code のプロンプトで `/autocompact` を実行します。`auto (400k tokens)` と表示される場合は、`/autocompact 1M` を実行して[自動圧縮ウィンドウを 1M に引き上げ](https://code.claude.com/docs/ja/model-config.md#compaction-near-400k-on-a-1m-model)、プロンプトを再送信します
+5. 以前の会話がもう必要ない場合は `/clear` を実行します
 
 `/clear` の後にエラーが再発する場合は、[`/context`](https://code.claude.com/docs/ja/debug-your-config) を実行し、`Messages` 行とその上の行を比較します：
 

@@ -128,7 +128,7 @@ Claude Code がサーバーの起動方法を認識できるように、MCP 設�
 
 Claude Code は起動時に MCP 設定を読み込み、各サーバーをサブプロセスとして起動します。
 
-**4. テストする**
+**4. チャネルを指定してセッションを開始する**
 
 リサーチプレビュー期間中、カスタムチャネルは許可リストに含まれていないため、開発用フラグを付けて Claude Code を起動します。
 
@@ -136,15 +136,19 @@ Claude Code は起動時に MCP 設定を読み込み、各サーバーをサブ
 claude --dangerously-load-development-channels server:webhook
 ```
 
-Claude Code はまず、読み込もうとしている開発用チャネルを一覧表示する全画面の警告ダイアログを表示します。続行するには **I am using this for local development** を、終了するには **Exit** を選択します。
+セッションが開く前に、次のダイアログに応答します。ダイアログは以下の順序で表示されます。
 
-このプロジェクトで初めてセッションを開始するときは、Claude Code は `.mcp.json` の新しいサーバーを使用する前に同意も求めます。ダイアログには「New MCP server found in this project: webhook」と表示されます。続行するには **Use this MCP server** を選択します。
+* **フォルダーの信頼**：このフォルダーまたはその上位のフォルダーを[信頼していない](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)場合に表示されます。**Yes, I trust this folder** で始まるオプションを選択します。
+* **プロジェクトサーバーの同意**：プロジェクトレベルの `.mcp.json` ファイルにサーバーを追加した後、初めてセッションを開始するときに表示されます。ダイアログには「New MCP server found in this project: webhook」と表示されます。**Use this MCP server** を選択します。
+* **開発用チャネルの警告**：読み込もうとしている開発用チャネルを一覧表示します。続行するには **I am using this for local development** を、終了するには **Exit** を選択します。
 
 同意すると、Claude Code は `webhook.ts` をサブプロセスとして起動し、設定したポート（この例では 8788）で HTTP リスナーが自動的に起動します。サーバーを自分で実行する必要はありません。
 
-起動バナーの下に薄く表示される通知で、チャネルが登録されたことを確認できます：`Channels (experimental) messages from server:webhook inject directly in this session · restart without --dangerously-load-development-channels to stop`。
+起動バナーの下に薄く表示される通知に、指定したチャネルが一覧表示されます：`Channels (experimental) messages from server:webhook inject directly in this session · restart without --dangerously-load-development-channels to stop`。
 
 「blocked by org policy」と表示された場合は、まず組織の管理者が[チャネルを有効化](https://code.claude.com/docs/ja/channels.md#enterprise-controls)する必要があります。
+
+**5. テストイベントを送信する**
 
 別のターミナルで、メッセージを含む HTTP POST をサーバーに送信して webhook をシミュレートします。この例では、CI の失敗アラートをポート 8788（または設定したポート）に送信します。
 
@@ -465,7 +469,7 @@ Claude Code からのアウトバウンド通知は `notifications/claude/channe
 | `description` | この特定のツール呼び出しが何をするかの人間が読める要約。コマンド自体ではありません。Bash 呼び出しの場合、これは Claude のコマンドの説明です。モデルが説明を与えない場合、フィールドは定数 `Run shell command` であり、ゼロのコマンド詳細を持ちます。余地がある場合は `input_preview` をレンダリングします。 |
 | `input_preview` | ツールの引数を JSON 形式の表示テキストとして、トップレベルフィールドごとにキー付けされたもの。Bash の場合はコマンド。Write の場合はファイルパスとコンテンツ。1 行のメッセージの余地しかない場合はプロンプトから省略します。サーバーは何を表示するかを決定します。 |
 
-Claude Code v2.1.211 以降のクライアントは、リレーする前に `description` と `input_preview` をサニタイズします。受け取るテキストに 3 つの変更を予想してください：
+Claude Code v2.1.211 以降のクライアントは、リレーする前に `description` と `input_preview` を 3 つの方法でサニタイズします：
 
 * Claude Code は方向オーバーライド文字、非表示文字、および引用符と角括弧のルックアライクを中立化します。
 * Claude Code は各ホワイトスペース実行を単一スペースに折ります。
@@ -481,7 +485,7 @@ Claude Code v2.1.234 以降のクライアントはまた、`description` と `i
 * Claude Code はシェル構文、パス文字、または URL 文字を含むスパンをマスクしません。マスクは承認されるコマンド、ファイルパス、または宛先を隠すことはできません。
 * Claude Code は認識可能なプレフィックスを持たないシークレット、またはホワイトスペースにまたがるシークレット（秘密鍵ブロックなど）をマスクしません。両方ともサーバーにマスクされていない状態で到達します。
 
-マスキングはフィールドを受け取る人を変更しません。マスクされていない状態で残るものは、`--channels` または開発フラグでオプトインしたサーバーにのみ送信されます。両方のフィールドをクライアントフリートを制御しない限り信頼されないものとして扱います。
+マスクによって、フィールドを受け取る相手が変わることはありません。マスクされずに残ったものは、`--channels` または開発用フラグでオプトインしたサーバーにのみ送られます。クライアント群をユーザー自身が管理している場合を除き、両方のフィールドを信頼できないものとして扱ってください。
 
 サーバーが返送する判定は `notifications/claude/channel/permission` で、2 つのフィールド：上記の ID を反映する `request_id` と、`'allow'` または `'deny'` に設定された `behavior`。Allow はツール呼び出しを続行させます。Deny はそれを拒否します。どちらの判定も将来の呼び出しに影響しません。
 
@@ -770,9 +774,7 @@ curl -d "yes <id>" -H "X-Sender: dev" localhost:8788
 
 チャネルをインストール可能で共有可能にするには、[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)でラップして[マーケットプレイス](https://code.claude.com/docs/ja/plugins/overview.md)に公開します。ユーザーは `/plugin install` でインストールし、`--channels plugin:<name>@<marketplace>` でセッションごとに有効化します。
 
-独自のマーケットプレイスに公開されたチャネルは、[承認許可リスト](https://code.claude.com/docs/ja/channels.md#supported-channels)にないため、実行するには `--dangerously-load-development-channels` が必要です。デフォルトの許可リストは `claude-plugins-official` のチャネルプラグインです。コミュニティマーケットプレイスはチャネル許可リストにはありません。
-
-Anthropic パートナー連絡先と協力している場合は、公式マーケットプレイスリストを調整するために彼らに連絡してください。Team および Enterprise プランでは、管理者は代わりにプラグインを組織の独自の [`allowedChannelPlugins`](https://code.claude.com/docs/ja/channels#restrict-which-channel-plugins-can-run) リストに含めることができます。これはデフォルトの Anthropic 許可リストを置き換えます。
+独自のマーケットプレイスに公開されたチャネルは、[承認許可リスト](https://code.claude.com/docs/ja/channels.md#supported-channels)にないため、実行するには `--dangerously-load-development-channels` が必要です。デフォルトの許可リストは `claude-plugins-official` のチャネルプラグインです。コミュニティマーケットプレイスはチャネル許可リストにはありません。Team および Enterprise プランでは、管理者はプラグインを組織の独自の [`allowedChannelPlugins`](https://code.claude.com/docs/ja/channels#restrict-which-channel-plugins-can-run) リストに含めることができます。これはデフォルトの Anthropic 許可リストを置き換えます。
 
 ## 関連項目
 
