@@ -21,6 +21,7 @@
 | [`agentPushNotifEnabled`](#agentpushnotifenabled) | Claude が必要と判断したときに[スマートフォンへのプッシュ通知](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications)を送信できるようにします | リモート、デスクトップ、通知 | Any file |
 | [`allowAllClaudeAiMcps`](#allowallclaudeaimcps) | デプロイされた [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp#exclusive-control-with-managed-mcp-json) と併せて、Claude Code が自ら取得する [claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md)を読み込みます | MCP | Managed |
 | [`allowClaudeInChromeWithManagedMcp`](#allowclaudeinchromewithmanagedmcp) | デプロイされた [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp#exclusive-control-with-managed-mcp-json) と併せて、組み込みの [Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) サーバーを実行できるようにします | MCP | Managed |
+| [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids) | マシンがその設定を受け入れる Enterprise Admin Console の組織を列挙します | 認証とプロバイダー | Managed |
 | [`allowedChannelPlugins`](#allowedchannelplugins) | メッセージをプッシュできる[チャネルプラグイン](https://code.claude.com/docs/ja/channels.md#restrict-which-channel-plugins-can-run)のデフォルトの許可リストを置き換えます | プラグインとスキル | Managed |
 | [`allowedHttpHookUrls`](#allowedhttphookurls) | [HTTP フック](https://code.claude.com/docs/ja/hooks.md)が対象にできる URL を制限します | フックと自動化 | Any file |
 | [`allowedMcpServers`](#allowedmcpservers) | ユーザーが追加できる [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)の許可リストを指定します | MCP | Any file |
@@ -5027,7 +5028,7 @@ Claude Desktop は、デスクトップ設定から派生したポリシー（�
 
 SSH または WSL セッションで、デスクトップアプリの Browser ペインまたは [**Files** ペイン](https://code.claude.com/docs/ja/desktop.md#open-and-edit-files) で [HTML ファイルを開く](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) ときに、スクリプトが実行されないようにします。キーを `true` に設定すると、ファイルペインはファイルをコードとして表示します。Browser ペインでの外部ブラウジングには影響しません。
 
-デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。Browser ペインには Claude Desktop v5.1231.0 以降、ファイルペインには v7.37095.0 以降が必要です。v5.1231.0 より前のバージョンで Browser ペインの HTML プレビューのスクリプトを停止するには、[`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation) も設定してください。これにより外部ブラウジングもオフになります。
+デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。Browser ペインには Claude Desktop v5.1231.0 以降、ファイルペインには v7.37095.0 以降が必要です。v5.1231.0 より前のバージョンで Browser ペインの HTML プレビューのスクリプトを停止するには、[`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation) も設定してください。これにより外部ブラウジングもオフになります。`disableBrowserExternalNavigation` を設定する前に、[Cowork とチャットへの影響](https://code.claude.com/docs/ja/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat) を確認してください。
 
 * **Scope**: [`Managed`](#scopes)。デスクトップアプリは、リモートマシンや WSL ディストリビューションからはこのキーを読み取りません。
 * **Type**: Boolean。JSON Boolean `true` のみが有効です
@@ -5218,6 +5219,24 @@ Claude Code v2.1.307 より前は、Edit ツールは有効な設定ファイル
 
 ヘルパースクリプトを通じて認証情報を提供し、組織の場合はログイン方法または組織を強制します。[認証](https://code.claude.com/docs/ja/authentication.md)を参照してください。
 
+### `allowedAdminConsoleOrgUUIDs`
+
+開発者がサインインしたときに、管理対象マシンが設定を受け入れる [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) の組織をリストアップします。Claude Code は、それ以外の Enterprise Admin Console 組織へのサインインを拒否します。Claude Code v2.1.336 以降が必要です。
+
+リストに記載された組織の開発者が `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、または `apiKeyHelper` を使用する場合は、このキーを設定し、[`forceLoginOrgUUID`](#forceloginorguuid) と [`forceLoginMethod`](#forceloginmethod) を削除してください。これらは[それらの認証情報をブロックします](https://code.claude.com/docs/ja/authentication.md#restrict-login-to-your-organization)。`allowedAdminConsoleOrgUUIDs` キーは claude.ai や Claude Console のログインを制限しません。v2.1.337 以降では、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)をマシン上で完全に適用すべき claude.ai または Claude Console の各組織もリストアップしてください。
+
+* **スコープ**: [`Managed`](#scopes)。マシンに MDM ポリシーがある場合はそこで設定し、ない場合は管理設定ファイルで設定します。Claude Code は、HKCU、サーバー管理設定、`policyHelper` の出力、および `forceLoginOrgUUID` も設定しているソースではこのキーを無視します。
+* **タイプ**: 文字列（1 つの UUID）、または文字列の配列（複数の UUID）
+* **デフォルト**: 未設定
+
+この例は、1 つの組織からの設定を受け入れます。
+
+```json managed-settings.json theme={null}
+{
+  "allowedAdminConsoleOrgUUIDs": ["xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"]
+}
+```
+
 ### `allowedProviders`
 
 マシンが Claude に到達できるサービス（Anthropic API、Amazon Bedrock、LLM ゲートウェイなど）をリストアップします。リストに記載されていないプロバイダー上のセッションは、スタートアップ時、ログイン時、および次に API に接続するときに拒否されるため、セッション中にリストに記載されていないプロバイダーに切り替えることも拒否されます。[拒否メッセージ](https://code.claude.com/docs/ja/errors.md#managed-settings-dont-allow-this-api-provider)には、プロバイダーを選択したものと続行するためのステップが記載されています。Claude Code v2.1.285 以降が必要です。
@@ -5321,7 +5340,7 @@ AWS 認証情報を JSON として出力する独自のコマンドを実行し�
 
 ### `enforceAnthropicSignIn`
 
-Anthropic の API での claude.ai ログイン、または [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) サインインを必須にします。Enterprise Admin Console サインインは、[`forceLoginOrgUUID`](#forceloginorguuid) が組織を指定し、かつ [`policyHelper`](#policyhelper) を設定していない場合にのみカウントされます。Claude Code v2.1.329 以降が必要です。
+Anthropic の API での claude.ai ログイン、または [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) サインインを必須にします。Enterprise Admin Console サインインは、[`forceLoginOrgUUID`](#forceloginorguuid) または [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids) に組織を記載し、かつ [`policyHelper`](#policyhelper) を設定していない場合にのみ要件を満たします。Claude Code v2.1.329 以降が必要です。
 
 このキーはクラウドプロバイダーまたはゲートウェイ上で動作する Claude Desktop セッションも停止させるため、先に[管理設定でサインインを必須にする](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#require-the-sign-in-with-managed-settings)をお読みください。
 
@@ -5534,7 +5553,9 @@ Claude Code は `/config` の **Auto-update channel** で選択すると、ユ�
 
 ### `browserExternalPageTools`
 
-デスクトップアプリの[ブラウザペイン](https://code.claude.com/docs/ja/desktop.md#browse-external-sites)で、Claude がそのツールを使用して外部ページを読み取ったり、外部ページに対して操作したりするのを停止します。組織内のユーザーは引き続き外部サイトを自分で開くことができ、ローカル開発サーバープレビューは Claude のツールで引き続き機能します。デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。
+デスクトップアプリの[ブラウザペイン](https://code.claude.com/docs/ja/desktop.md#browse-external-sites)で、Claude がそのツールを使用して外部ページを読み取ったり、外部ページに対して操作したりするのを停止します。組織内のユーザーは引き続き外部サイトを自分で開くことができ、Code タブのローカル開発サーバープレビューは Claude のツールで引き続き機能します。デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。
+
+デスクトップアプリの [Cowork とチャット](https://code.claude.com/docs/ja/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)では、Claude は localhost ページを含め、組み込みブラウザ内のページでツールを使用できません。
 
 * **スコープ**: [`Managed`](#scopes)
 * **タイプ**: 文字列、`"disabled"`。デスクトップアプリは`"disable"`も受け入れます。どちらの場合でも同じです
@@ -5550,13 +5571,13 @@ Claude Code は `/config` の **Auto-update channel** で選択すると、ユ�
 
 ### `disableBrowserExternalNavigation`
 
-デスクトップアプリの[ブラウザペイン](https://code.claude.com/docs/ja/desktop.md#browse-external-sites)で、ユーザーと Claude の両方に対して外部ブラウジングをオフにします。Localhost 開発サーバープレビューは引き続き機能します。SSH および WSL セッションでのブラウザペインの HTML プレビューは引き続き開きますが、[スクリプトは実行されません](https://code.claude.com/docs/ja/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。
+デスクトップアプリの[ブラウザペイン](https://code.claude.com/docs/ja/desktop.md#browse-external-sites)で、ユーザーと Claude の両方に対して外部ブラウジングをオフにします。Code タブの localhost 開発サーバープレビューは引き続き機能します。デスクトップアプリの [Cowork とチャット](https://code.claude.com/docs/ja/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)では、組み込みブラウザがユーザーと Claude の両方に対してオフになります。SSH および WSL セッションでのブラウザペインの HTML プレビューは引き続き開きますが、[スクリプトは実行されません](https://code.claude.com/docs/ja/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。
 
 キーを `true` に設定すると、SSH および WSL セッションでは [**Files** ペイン](https://code.claude.com/docs/ja/desktop.md#open-and-edit-files)が HTML ファイルをコードとして開きます。これには Claude Desktop v7.37095.0 以降が必要です。
 
 * **スコープ**: [`Managed`](#scopes)
 * **タイプ**: ブール値。JSON ブール値`true`のみが有効です
-  * `true`: デスクトップアプリは、ブラウザペインでユーザーと Claude の両方に対して外部ブラウジングをオフにします。localhost プレビューは引き続き機能します
+  * `true`: デスクトップアプリは、ブラウザペインでユーザーと Claude の両方に対して外部ブラウジングをオフにします。Code タブの localhost プレビューは引き続き機能します
   * `false`: 外部ブラウジングはオンのままです
 * **デフォルト**: 未設定。外部ブラウジングはオンです
 
@@ -5815,12 +5836,12 @@ Windows で、Claude Code が長い [Bash コマンド](https://code.claude.com/
 
 Claude Code が[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を新たに取得するまで CLI の起動をブロックします。取得に失敗した場合、Claude Code はキャッシュされた設定や設定なしで続行せずに終了します。セッションが管理ポリシーなしで実行される時間がわずかでも許容できない環境で設定してください。
 
-このキーが未設定の場合、Claude Code は取得のために起動をブロックしませんが、開発者が起動時にサインインする場合は取得を最大 5 秒待ちます。保存済みの Team または Enterprise の claude.ai ログインでは、[通常 Anthropic が設定を必須にしています](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)。その場合、最近キャッシュされたコピーがないセッションは、設定が読み込まれるまで開始できません。Cloud gateway セッションは待機し、ゲートウェイに到達できない場合は終了します。
+このキーが未設定の場合、取得が成功する前に開発者がセッションを開始できることがあります。保存済みの Team または Enterprise の claude.ai ログインでは、[通常 Anthropic が設定を必須にしています](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)。その場合、最近キャッシュされたコピーがないセッションは、設定が読み込まれるまで開始できません。Cloud gateway セッションは待機し、ゲートウェイに到達できない場合は終了します。
 
 * **スコープ**: [`Managed`](#scopes)。Claude Code は、管理者が制御する任意の管理ソースからの `true` を、最も優先度の高いソースでなくても尊重します。
 * **型**: Boolean
   * `true`: Claude Code はサーバー管理設定を新たに取得するまで起動をブロックし、取得に失敗した場合は終了します
-  * `false`: Anthropic が設定を必須にしていない限り、Claude Code は取得のために起動をブロックしませんが、サインインを伴う起動では取得を最大 5 秒待ちます
+  * `false`: 取得が成功する前に開発者がセッションを開始できることがあります
 * **デフォルト**: `false`
 
 ```json managed-settings.json theme={null}
@@ -5872,7 +5893,7 @@ Claude Code が[サーバー管理設定](https://code.claude.com/docs/ja/server
 * **[`modelOverrides`](#modeloverrides)**: `availableModels` と対になります。Claude Code は `modelOverrides` を設定している最上位のソースから採用しますが、上位のソースが `modelOverrides` なしで `availableModels` を設定している場合は例外です。その場合、すべてのソースの `modelOverrides` を無視します。
 * **[`forceLoginGatewayUrl`](#forcelogingatewayurl)、[`gatewayInternalNetworks`](#gatewayinternalnetworks)、[`forceLoginMethod`](#forceloginmethod) の `"gateway"` の値**: Claude Code はこれらをサーバー管理設定から読み取ることはないため、そこにある値は適用されず、MDM ポリシーや管理設定ファイルで設定された値を隠すこともありません。マシン上の管理ソースのうち、ポリシーキーを含む最上位のものだけがこれらを提供します。これはサーバー管理設定も存在するかどうかに関係ありません。
 * **[`forceLoginOrgUUID`](#forceloginorguuid) と [`forceLoginMethod`](#forceloginmethod) の `"claudeai"` と `"console"` の値**: どの値が適用されるかは、表ではなく[ログインキーを提供する管理ソース](https://code.claude.com/docs/ja/managed-settings.md#which-managed-source-supplies-login-keys)で確認してください。
-* **[`enforceAnthropicSignIn`](#enforceanthropicsignin)**: どのソースがこれを提供するかは、そのエントリのスコープの注記に記載されています。
+* **[`enforceAnthropicSignIn`](#enforceanthropicsignin) と [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids)**: どのソースがキーを提供するかは、それぞれのエントリのスコープの注記に記載されています。
 * **[`allowedProviders`](#allowedproviders)**: 表のルールを適用した後も、そのエントリのスコープの注記にあるとおり、マシン自身のリストが結果を引き続き制限します。
 
 マシン上でどのソースが組み合わされたかを確認するには、`/status` を実行して [`Setting sources` 行を確認してください](https://code.claude.com/docs/ja/managed-settings#read-the-source-in-/status)。

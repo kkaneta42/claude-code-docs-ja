@@ -226,7 +226,7 @@ Enterprise プランでは、どちらのモードを使用していても、cla
   * **認証情報と組み合わされたルーティング**: `apiKeyHelper` や `otelHeadersHelper` など、選択されたソースでのみ有効な認証情報キーとルーティング変数を組み合わせているソースは、そのスロットで優先された場合にのみ、それらのルーティング変数を提供します。
 * **`allowedProviders`**: マシン上で設定されたリストとサーバー管理のリストは、[その項目のスコープに関する注記](https://code.claude.com/docs/ja/settings-reference.md#allowedproviders)に記載されているとおりに組み合わされます。Claude Code v2.1.285 以降が必要です
 * **ファーストパーティのサインインキー**: [`forceLoginOrgUUID`](https://code.claude.com/docs/ja/settings-reference#forceloginorguuid) と、[`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) の `"claudeai"` および `"console"` 値です。MDM ポリシーまたは管理設定ファイルもデプロイしている場合は、すべてのクライアントが v2.1.299 以降を実行するまで、そこと claude.ai のサーバー管理設定の両方でこれらを設定してください。その後にキーを設定する場所と、どのソースの値が適用されるかについては、[ログインキーを提供する管理ソース](https://code.claude.com/docs/ja/managed-settings.md#which-managed-source-supplies-login-keys)を参照してください。
-* **`enforceAnthropicSignIn`**: どのソースがこれを提供するかについては、[その項目のスコープに関する注記](https://code.claude.com/docs/ja/settings-reference.md#enforceanthropicsignin)を参照してください
+* **[`enforceAnthropicSignIn`](https://code.claude.com/docs/ja/settings-reference#enforceanthropicsignin) と [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/ja/settings-reference#allowedadminconsoleorguuids)**: どのソースがキーを提供するかは、それぞれの項目のスコープに関する注記に記載されています
 * **ゲートウェイのサインインキー**: Claude Code は、[`forceLoginGatewayUrl`](https://code.claude.com/docs/ja/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/ja/settings-reference#gatewayinternalnetworks)、または [`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) の `"gateway"` 値をサーバー管理設定から読み取ることはありません。そのため、サーバー管理設定にある値は適用されず、MDM ポリシーや管理設定ファイルで設定された値を隠すこともありません。マシン上のどの管理者ソースがこれらを提供するかについては、[`managedSourcesBehavior` の項目](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior)を参照してください。
 
 #### マシンの `apiKeyHelper` が有効でない場合
@@ -256,7 +256,7 @@ Claude Code は起動時に Anthropic のサーバーから設定をフェッチ
 **キャッシュされた設定がない初回起動時:**
 
 * 初回実行時や `/logout` の後など、開発者が起動時にサインインする場合、Claude Code はセッションを開く前に最大 5 秒間フェッチを待機します。ポリシーが時間内に届いた場合、Claude Code は最初の画面からそれを適用し、その画面に [`companyAnnouncements`](https://code.claude.com/docs/ja/settings-reference#companyannouncements) を表示します。ペイロードが[セキュリティ承認](#security-approval-dialogs)を必要とする場合、Claude Code は待機を終了し、開発者が承認した時点でペイロードを適用します
-* その他の起動時、およびこの 5 秒間の待機がタイムアウトした場合、Claude Code はフェッチを続行したままセッションを開くため、設定が読み込まれて制限が有効になるまでに短い時間が生じます
+* フェッチが続行している間、設定が読み込まれて制限が有効になる前に、開発者がセッションを使い始める可能性があります
 * フェッチが失敗した場合、開始されたセッションはサーバー管理設定なしで実行され、エンドポイント管理設定は引き続き適用されます。Claude Code は対話型セッションと [Claude Desktop の Code タブ](https://code.claude.com/docs/ja/desktop.md)で、リモートポリシーが適用されていないことを警告します。エンドポイント管理ソースが [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup) を設定している場合、Claude Code は終了します
 
 **キャッシュされた設定がある 2 回目以降の起動時:**
@@ -361,7 +361,6 @@ Claude Code は、サーバーから配信された値をキャッシュされ�
 * **サンドボックスのネットワークおよび分離の設定**: サンドボックスのプロキシがトラフィックを読み取る、経路を変更する、または認証することを可能にする、あるいはサンドボックスの分離を弱める[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)設定です: `sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets`、`sandbox.network.allowMachLookup`。`deny` ルールのみを含む `sandbox.credentials` ブロックは、プロキシに認証情報を与えずにサンドボックスを制限するだけなので、承認は不要です。v2.1.251 より前では、Claude Code はこれらの設定を承認なしで適用していました
 * **カスタム環境変数**: プロキシやベース URL の変数など、ユーザーの承認を必要とする配信された `env` 変数。[環境変数と承認ダイアログ](#environment-variables-and-the-approval-dialog)を参照してください
 * **フックの設定**: すべてのフック定義
-* **プラグイン**: `prependPlugins` または `appendPlugins` 設定に列挙されたマーケットプレイスのプラグイン
 
 [`claudeMd`](https://code.claude.com/docs/ja/settings-reference#claudemd) キーを通じて配信される管理された CLAUDE.md は、Claude Code が実行するコマンドではなく Claude に対する指示テキストであるため、承認は不要です。Claude がそれらの指示に従う際に使用するツールについては、Claude Code は引き続き[権限](https://code.claude.com/docs/ja/permissions.md)をチェックします。v2.1.260 より前では、`claudeMd` の値も承認が必要でした。
 
@@ -392,7 +391,7 @@ Claude Code は常にダイアログを表示できるとは限りません。�
 * **`claude install` または `claude update`**: Claude Code はどちらのコマンドの実行中もダイアログを表示しません。コマンドは最後に承認された設定で実行され、ダイアログは次の対話型セッションで表示されます。[`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup) が設定されている場合や [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)のデプロイなど、Claude Code が起動時に設定フェッチを待機する場合は、代わりにコマンドの実行中にダイアログを表示し、パイプから実行したインストールは失敗します。[インストール中の `Raw mode is not supported`](https://code.claude.com/docs/ja/troubleshoot-install#raw-mode-is-not-supported-during-install) を参照してください。v2.1.246 より前では、Claude Code はこれらのコマンドの実行中にもダイアログの表示を試みていました。
 * **ターミナルに出力するがキーボードから読み取れない `claude plugin` コマンド**: Claude Code が起動時に設定フェッチを待機しない場合、コマンドは配信された設定を適用しません。[キャッシュされた設定](#fetch-and-caching-behavior)がない場合、プラグインやマーケットプレイスを変更するコマンドは[エラーで停止します](https://code.claude.com/docs/ja/errors.md#managed-settings-need-your-approval)。キャッシュされた設定がある場合は、最後に承認された設定で実行されます。ダイアログは、次にターミナルで `claude` を実行したときに表示されます。
 
-  コマンドがキーボードから読み取れないのは、Windows で入力をパイプまたはリダイレクトした場合、または macOS と Linux で入力をパイプまたはリダイレクトし、かつ `/dev/tty` も開けない場合です。出力もパイプまたはリダイレクトしている場合、その実行は代わりに非対話型となり、配信された設定はその実行に限り適用されます。
+  コマンドがキーボードから読み取れないのは、Windows で入力をパイプまたはリダイレクトした場合、または macOS と Linux で入力をパイプまたはリダイレクトし、かつ `/dev/tty` も開けない場合です。出力もパイプまたはリダイレクトしている場合、その実行は代わりに非対話型となり、配信された設定はその実行に適用されます。
 * **ユーザーが応答する前にエラーによってダイアログが閉じられた場合**: Claude Code は配信された設定を適用せず、最後に承認された設定を維持します。ダイアログは、表示可能な次のセッションで再表示されます。
 * **非対話型の実行**（`claude -p`、Agent SDK セッション、VS Code 拡張機能のチャットパネルやデスクトップアプリの Code タブでのセッションなど）：Claude Code はダイアログを表示できません。配信された設定が承認を必要とする場合、その設定はその実行に適用されます。
 
@@ -441,6 +440,8 @@ Claude Code は、[`API_FORCE_IDLE_TIMEOUT`](https://code.claude.com/docs/ja/env
 * **エンドポイント管理設定**：ジョブを実行するマシンに[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)をデプロイします。
 
 Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) セッションでは、ユーザーが Team または Enterprise アカウントでサインインしている場合でも、Claude Code は claude.ai 管理コンソールからサーバー管理設定をフェッチしません。[ポリシーが適用される場所と時期](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies) では、ユーザーのマシン上の Cowork セッションとリモート Cowork セッションにどのポリシーが適用されるかについて説明しています。claude.ai は、Cowork ユーザーが claude.ai の git リポジトリからマーケットプレイスを追加するか、Cowork の **Customize** から追加する場合、[`strictKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#strictknownmarketplaces) および [`blockedMarketplaces`](https://code.claude.com/docs/ja/settings-reference#blockedmarketplaces) リストを自身で適用します。[制限がどのように機能するか](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install) がそのチェックについて説明しています。
+
+サーバー管理設定で [`browserExternalPageTools`](https://code.claude.com/docs/ja/settings-reference#browserexternalpagetools) または [`disableBrowserExternalNavigation`](https://code.claude.com/docs/ja/settings-reference#disablebrowserexternalnavigation) を設定すると、[Cowork とチャットにおけるデスクトップアプリの組み込みブラウザも制限されます](https://code.claude.com/docs/ja/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)。デスクトップアプリがこれら 2 つのキーを自身で読み取るためです。
 
 シェルで `CLAUDE_CODE_USE_*` プロバイダー変数またはデフォルト以外の `ANTHROPIC_BASE_URL` をエクスポートする場合、Claude Code はセッションの設定フェッチをスキップします。[`claude doctor` と `/status` はスキップされたフェッチとその原因を報告します](#verify-settings-delivery)。
 

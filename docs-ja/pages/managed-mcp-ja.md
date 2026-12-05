@@ -102,7 +102,7 @@ Claude Code は、さまざまな制限レベルをサポートしています�
 
 ### `--mcp-config` または `--strict-mcp-config` で渡されたサーバー
 
-セッションが `managed-mcp.json` がデプロイされている間に `--mcp-config` を通じてサーバーを受け取る場合、ユーザーが見るものはワークステーションとクラウドセッション間で異なります。
+Claude Code が読み取って解析できる `managed-mcp.json` がデプロイされている間にセッションが `--mcp-config` を通じてサーバーを受け取る場合、ユーザーが見るものはワークステーションとクラウドセッション間で異なります。
 
 * ワークステーション上では、Claude Code は `You cannot dynamically configure MCP servers when an enterprise MCP config is present` というメッセージで起動時に終了します。
 * ファイルがデプロイされているホスト上の[「クラウドセッション」](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、Claude Code は[いくつかの例外](#exclusive-control-with-managed-mcp-json)を除き、claude.ai コネクタおよびクラウドホストが `--mcp-config` を通じて配信するその他のサーバーをスキップします。[「セルフホストランナー」](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#mcp-servers)はそのようなホストの 1 つです。Claude Code がどのサーバーをスキップしたかを、セッション内でユーザーに伝えるものはありません。Claude Code は stderr の警告でそれらのサーバー名を示し、セルフホストランナーはこれを `debug` ログレベルで記録します。
@@ -234,7 +234,7 @@ Claude Code は、サードパーティデプロイメント上の Claude Deskto
 `managedMcpServers` がサーバーマネージド設定を通じて到着する場合、そのタイミングは [フェッチとキャッシング動作](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)に従います。
 
 * キャッシュされた設定を持つマシンでは、Claude Code はこのキーのキャッシュされたコピーを、サーバーがセッションの設定を確認するまで保留し、その確認を待ってから MCP サーバーを読み込みます。確認が失敗した場合、セッションは提供されたサーバーなしで続行され、`/status` はそれらが保留されていることを示します。
-* マシンの最初の起動時に、まだキャッシュされたものがない場合、設定が到着する前に開始される対話型セッションは、提供されたサーバーが到着するとすぐに接続し、既に開始されている `claude -p` 実行はそれらなしで完了できます。
+* マシンの最初の起動時に、まだキャッシュされたものがない場合、設定が到着する前に開始される対話型セッションは、設定が到着するとすぐに提供されたサーバーに接続し、既に開始されている `claude -p` 実行はそれらなしで完了できます。
 
 [ゲートウェイサインイン](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#precedence-with-other-managed-sources)では、Claude Code はセッション開始前にポリシーを読み込むため、どちらのケースも提供されたサーバーを遅延またはスキップしません。
 

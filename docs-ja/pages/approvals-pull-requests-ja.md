@@ -70,7 +70,7 @@ Approvals は、プッシュや承認などのイベントの後にプルリク�
 | :- | :- |
 | **Passed; no approval from Claude** | GitHub が承認を必須としている場合は、人に依頼します |
 | **Nothing ran, not blocking: no file is covered** | プルリクエストで変更されるファイルを誰かがレビューすべき場合は、[ポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md)の管理者にそれらのファイルを対象に含めるよう依頼します |
-| **Observe mode ended: not evaluated yet** | コミットをプッシュするか、[Claude Approvals チェックを再実行します](#comment-commands-for-approvals)。成功した場合、自動マージが有効なプルリクエストやマージキューにあるプルリクエストはすぐにマージされることがあります |
+| **Observe mode ended: not evaluated yet** | コミットをプッシュするか、[Claude Approvals チェックを再実行します](#comment-commands-for-approvals)。成功した場合、自動マージが有効なプルリクエストはすぐにマージされることがあります |
 
 **Passed; no approval from Claude** が表示された場合は、次のような原因がないか確認してください。
 

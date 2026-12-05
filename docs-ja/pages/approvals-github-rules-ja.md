@@ -25,6 +25,7 @@ GitHub で **Claude Approvals** チェックが任意になっている場合、
 * マシンユーザー（スクリプトやエージェントが操作するユーザーアカウント）。これは[人としてカウントされる場合があります](https://code.claude.com/docs/ja/approvals-policy.md#whether-a-pull-request’s-author-counts)
 * プッシュ後もシートを維持する [`reuse`](https://code.claude.com/docs/ja/approvals-policy#reuse)
 * どのルールもカバーしないファイル。この場合、GitHub は neutral の結果を成功としてカウントします
+* observe モードの neutral チェックが残ったままのオープンなプルリクエスト。GitHub はこれを成功としてカウントします。マージされる前、または[マージキューに入る](#auto-merge-and-merge-queues)前に、そのプルリクエストで[チェックを再実行してください](https://code.claude.com/docs/ja/approvals-setup.md#switch-from-observe-mode-to-enforcement)
 * ルールまたは上書きの `if` 条件、あるいは `reuse` 条件で使用する[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)の回答。[プルリクエストのテキストがこの回答を誘導できる](#classifier-answers-that-a-pull-request-can-steer)ためです。誘導された回答が変更できる範囲を制限するには、[作成者を除外するルールを追加します](#ask-for-a-person-who-isn’t-an-author)
 
 デフォルトブランチへの直接プッシュにはチェックが行われません。GitHub でデフォルトブランチへのプルリクエストを必須にしてください。
@@ -77,9 +78,9 @@ rules:
 
 Approvals は、マージキューが作成するコミットを評価しません。
 
-* **キューのコミット**: Approvals は通常、これらを **Stamped for merge queue** というタイトルで成功としてマークします。ただし、[observe モード](https://code.claude.com/docs/ja/approvals-pull-requests.md#approvals-in-observe-mode)でのみ評価されたプルリクエストは除きます
+* **キューのコミット**: Approvals は通常、これらを **Stamped for merge queue** というタイトルで成功としてマークします。プルリクエストが最後に [observe モード](https://code.claude.com/docs/ja/approvals-pull-requests.md#approvals-in-observe-mode)で評価された場合、そのコミットのチェックは通常 neutral で終了し（GitHub はこれを成功として扱います）、タイトルは **(observe mode)** で始まります
 * **キューへの投入**: GitHub 独自のルールによって決まり、通常はプルリクエストの必須チェックが成功した後に行われます。チェックの実行中にプルリクエストがキューに入ることもあります。その後チェックが成功しなかった場合は、プルリクエストをキューから削除してください
-* **observe のみされたプルリクエスト**: ポリシーの適用を開始した後は、各オープンなプルリクエストをキューに入れる前に[チェックを再実行](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)してください。最新のコミットがポリシーのもとで成功するまで、キュー内のそのコミットには通常チェックが行われず、チェックが必須の場合はそこで待機し続ける可能性があります
+* **observe のみされたプルリクエスト**: ポリシーの適用を開始した後は、各オープンなプルリクエストをキューに入れる前に[チェックを再実行](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)してください。チェックを再実行する前にプルリクエストをキューに入れると、ポリシーを満たさないままマージされる可能性があります
 * **アプリの権限**: GitHub 組織のオーナーに、Claude GitHub App の [**Merge queues** 権限](https://code.claude.com/docs/ja/github-actions.md#github-app-permissions)を承諾するよう依頼してください。この権限がないと、キューのコミットにはチェックが行われないため、GitHub がチェックを必須にしている場合、キューのエントリは待機し続けます
 
 ## ポリシーを変更または緩和できる人

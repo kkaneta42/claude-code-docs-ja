@@ -70,7 +70,6 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 
 [claude.ai/code/routines](https://claude.ai/code/routines) にアクセスし、**New task** をクリックして **New scheduled task** ダイアログを開きます。先に進む前に、次の画面が表示されていないか確認してください。
 
-* ボタンが **New task** ではなく **New routine** と表示されている場合は、**New routine** をクリックし、[全画面フォーム](#full-page-form)に進みます。
 * Desktop アプリで **Local** と **Cloud** のメニューが開いた場合は、[全画面フォーム](#full-page-form)に進みます。
 * **Create with Claude** と **Set up manually** のメニューが開いた場合は、**Set up manually** を選択してダイアログを開きます。**Create with Claude** を選ぶと、代わりにチャットでタスクを説明し、Claude に作成させることができます。
 * ダイアログの代わりに全画面のページが開いた場合は、[全画面フォーム](#full-page-form)に進みます。
@@ -143,7 +142,7 @@ GitHub イベントトリガーを追加する前にリポジトリを選択し�
 
 #### 全画面フォーム
 
-Desktop アプリで **Local** と **Cloud** のメニューが開いた場合は、**Cloud** を選択します。**New routine** または **New scheduled task** というタイトルのページが開きます。各フィールドに入力します。
+Desktop アプリで **Local** と **Cloud** のメニューが開いた場合は、**Cloud** を選択します。**New scheduled task** というタイトルのページが開きます。各フィールドに入力します。
 
 * **Name**: 名前を入力します。
 * **Instructions**: プロンプトを入力します。同じボックスで、モデル、effort レベル（モデルが提供している場合）、リポジトリ、環境を選択します。それぞれが制御する内容については、[Web から作成する](#create-from-the-web)の手順を参照してください。
@@ -487,7 +486,7 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 
 スケジュールタスクは以前ルーティンと呼ばれており、以下の場所では以前の名前が残っています。
 
-* **アプリ**: 一部のアカウントでは、サイドバーの項目とページタイトルが **Routines**、ボタンが **New routine** と表示され、その他のラベルでも routine と表記されています。そこからタスクを作成するには、[フルページフォーム](#full-page-form)を参照してください。
+* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用するデスクトップアプリ**: 一部のバージョンでは、サイドバーの **Routines** 項目、**New routine** ボタン、およびその他のラベル
 * **Web アドレス**: `claude.ai/code/routines`
 * **CLI**: `/schedule` のエイリアス `/routines`
 * **API**: `/fire` エンドポイントのパス、そのベータヘッダー、レスポンスの `type`、`<routine-fire-payload>` タグ、および [API 経由でルーティンをトリガーする](https://platform.claude.com/docs/en/api/claude-code/routines-fire)リファレンスページ

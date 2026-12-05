@@ -51,7 +51,7 @@
 
 * **配信制御**: [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper)、[`wslInheritsWindowsSettings`](https://code.claude.com/docs/ja/settings-reference#wslinheritswindowssettings)、[`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior)
 * **ゲートウェイログインキー**: [`forceLoginGatewayUrl`](https://code.claude.com/docs/ja/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/ja/settings-reference#gatewayinternalnetworks)、[`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) の `"gateway"` 値
-* **サインイン要件**: [`enforceAnthropicSignIn`](https://code.claude.com/docs/ja/settings-reference#enforceanthropicsignin)
+* **サインインキー**: [`enforceAnthropicSignIn`](https://code.claude.com/docs/ja/settings-reference#enforceanthropicsignin) と [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/ja/settings-reference#allowedadminconsoleorguuids)
 
 管理設定ファイルや MDM プロファイルでは、それが届くすべてのユーザーに 1 つのポリシーが適用されます。特定の開発者グループに異なるポリシーを適用するには、そのグループに別のファイルまたはプロファイルをデプロイします。Enterprise プランでは、サーバー管理設定で[グループごとに独自の設定を指定する](https://code.claude.com/docs/ja/server-managed-settings.md#give-groups-different-settings)こともできます。セルフホストの [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) は IdP グループごとに管理設定を配信します。
 
@@ -88,6 +88,8 @@ Jamf、Iru、Intune、グループポリシー用のスターターテンプレ�
   * **リモート Cowork セッション**: これらは Anthropic が管理する VM 上で実行され、Claude Code が読み取るデバイスポリシーはありません。
 
   いずれの場合も、claude.ai 上の git リポジトリから、または Cowork の **Customize** ページや **Plugins** ページから誰かがマーケットプレイスを追加すると、claude.ai は管理コンソールの [`strictKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#strictknownmarketplaces) と [`blockedMarketplaces`](https://code.claude.com/docs/ja/settings-reference#blockedmarketplaces) のリストを適用します。そのチェックについては[制限の仕組み](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install)で説明しています。[サーフェスの対応範囲](https://code.claude.com/docs/ja/model-config.md#surface-coverage)の表では、Cowork と他のサーフェスを比較しています。
+
+  [`browserExternalPageTools`](https://code.claude.com/docs/ja/settings-reference#browserexternalpagetools) または [`disableBrowserExternalNavigation`](https://code.claude.com/docs/ja/settings-reference#disablebrowserexternalnavigation) を設定すると、チャット、およびローカル、フル VM サンドボックス、リモートの各 Cowork セッションで、[デスクトップアプリの組み込みブラウザも制限されます](https://code.claude.com/docs/ja/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)。デスクトップアプリは、これら 2 つのキーを Claude Code とは別に、管理コンソール、またはデバイスの MDM ポリシーや管理設定ファイルから自ら読み取ります。
 * **実行中のセッション**: ほとんどの変更は、[配信メカニズムの表](#choose-a-delivery-mechanism)のスケジュールに従い、再起動なしで実行中のセッションに反映されます。
   * [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/ja/settings-reference#forceremotesettingsrefresh)、[`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion)、および[一部のユーザーが編集可能なキー](https://code.claude.com/docs/ja/settings.md#when-edits-take-effect)への変更は、次回のセッション開始時に有効になります。
   * 新規または変更された [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) エントリは、次回の起動時に有効になります。その起動時にサーバー管理設定がヘルパーを覆い隠している場合、取得によってそれらの設定の削除が報告されるとすぐにヘルパーが実行されます。
@@ -202,8 +204,9 @@ MDM ポリシーまたは管理設定ファイルがあるマシンでは、[リ
 
 ログインキーは次のとおりです。
 
-* `"claudeai"` または `"console"` に設定された `forceLoginOrgUUID` と `forceLoginMethod`：ポリシーまたはファイルでいずれかのキーが省略されている場合は、リモート設定の値が適用されます。すべてのクライアントが v2.1.299 以降を実行するまでは、claude.ai の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)でもこれらのキーを設定してください
+* `forceLoginOrgUUID`、および `"claudeai"` または `"console"` に設定された `forceLoginMethod`：ポリシーまたはファイルでいずれかのキーが省略されている場合は、リモート設定の値が適用されます。すべてのクライアントが v2.1.299 以降を実行するまでは、claude.ai の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)でもこれらのキーを設定してください
 * [ゲートウェイのログインキー](#choose-a-delivery-mechanism)：Claude Code は、ゲートウェイへのサインインにリモート設定の値を使用しません
+* [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/ja/settings-reference#allowedadminconsoleorguuids)：Claude Code はリモート設定の値を無視します
 
 ### すべての管理ソースを組み合わせる
 
@@ -293,7 +296,7 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 | [`effortLevel`](https://code.claude.com/docs/ja/settings-reference#effortlevel) | `--effort`、`/effort`、`CLAUDE_CODE_EFFORT_LEVEL` | レベルに上限を設ける [`maxEffortLevel`](https://code.claude.com/docs/ja/settings-reference#maxeffortlevel) |
 | [`autoCompactWindow`](https://code.claude.com/docs/ja/settings-reference#autocompactwindow) | [`--autocompact`](https://code.claude.com/docs/ja/model-config#set-the-auto-compact-window)、`CLAUDE_CODE_AUTO_COMPACT_WINDOW` | その変数に対する管理された [`env`](https://code.claude.com/docs/ja/settings-reference#env) の値。これはフラグも上書きします。ただし、[Desktop またはセルフホストランナーの起動環境](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)がすでにその変数を設定している場合を除きます |
 
-その他のキーについては、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md#all-settings)の **Per-session overrides** の行を参照してください。
+その他のキーについては、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md#all-settings)の **セッションごとの上書き** の行を参照してください。
 
 管理設定には次の制限もあります。
 
@@ -318,7 +321,10 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 * `(parent process)`：[埋め込みホスト](#let-an-embedding-host-add-policy)が制限的な設定を提供しました
 * `(helper)`：選択した MDM またはファイル ソースによって構成された [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper)
 
-Claude Code がマシン上で管理対象ソースを見つけたが選択しなかった場合、2 番目の行 `Skipped sources` が各ソースを名前で示します。これを読んで、ポリシーがマシンに到達しなかった場合と、到達したが高優先度のソースがオーバーライドした場合を区別します。Claude Code v2.1.242 以降が必要です。
+次の `/status` 行は、マシンに到達したものの Claude Code が選択しなかった管理対象ソースを名前で示します。
+
+* `Skipped sources`：より優先度の高いソースがそのソースをオーバーライドしました。Claude Code v2.1.242 以降が必要です
+* `Partly applied sources`：開発者が Enterprise Admin Console の組織にサインインしており、そのソースの設定の一部が[組織の設定と併せて適用されます](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)。Claude Code v2.1.336 以降が必要です
 
 ポリシーが適用されていない場合、`Setting sources` 行は 2 つの問題のどちらがあるかを示します。
 
@@ -327,7 +333,7 @@ Claude Code がマシン上で管理対象ソースを見つけたが選択し�
   管理対象設定ファイルをデプロイした場合、OS のパスに配置されていることを確認し、制御キーのみではなく[ポリシー キー](#how-claude-code-combines-managed-sources)が含まれていることを確認します。有効な JSON ではないファイルはこの状態を生成しません。Claude Code は代わりに[起動を拒否](#find-entries-claude-code-dropped)します。
 
   代わりにサーバー管理設定を通じてデプロイした場合は、`claude doctor` を実行します。これは[フェッチ結果](https://code.claude.com/docs/ja/server-managed-settings.md#verify-settings-delivery)を報告します。
-* **行が展開したソース以外のソースを名前で示す**：高優先度のソースが存在し、Claude Code があなたのソースを無視しました。`Skipped sources` がそれをリストします。[Claude Code が管理対象ソースを組み合わせる方法](#how-claude-code-combines-managed-sources)は順序を示します。
+* **行が展開したソース以外のソースを名前で示す**：`Skipped sources` にデプロイしたソースが示されている場合、より優先度の高いソースが存在します。[Claude Code が管理対象ソースを組み合わせる方法](#how-claude-code-combines-managed-sources)は順序を示します。
 
 ### Claude Code がドロップしたエントリを見つける
 
@@ -389,6 +395,7 @@ Claude Code は `permissions`、`autoMode`、`worktree`、および `attribution
 | `strictKnownMarketplaces` | 値が修正されるまで空のアローリストとして適用されるため、[マーケットプレイス ソース](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install)は許可されません。無効なエントリ、または `hostPattern` 正規表現がコンパイルされないなど適用できないエントリは削除され、有効なサブセットが適用されます。 |
 | `availableModels` | 修正されるまで空のアローリストとして適用されるため、デフォルト モデルのみが利用可能です。文字列以外のエントリは削除され、有効なサブセットが適用されます。 |
 | [`availableModelsMatch`](https://code.claude.com/docs/ja/settings-reference#availablemodelsmatch) | 値が修正されるまで `exact` として扱われます。 |
+| [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/ja/settings-reference#allowedadminconsoleorguuids) | 値が修正されるまで空のリストとして扱われます。 |
 | `forceLoginOrgUUID` | 値が修正されるまで、組織がログインすることは許可されません。 |
 | `gatewayInternalNetworks` | 無効な値が最も高い管理対象ソースから来ている場合、そのマシン上の `/login` は値が修正されるまで、すべての新しい[クラウド ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)サインインを拒否します。 |
 | `crossSessionInbound` | 最も制限的な値である `refuse` として扱われるため、値が修正されるまで[クロスセッション メッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md#control-inbound-messages)のインバウンドは拒否されます。開発者は[警告](https://code.claude.com/docs/ja/errors.md#crosssessioninbound-must-be-one-of-accept-hold-refuse)を見ます。 |

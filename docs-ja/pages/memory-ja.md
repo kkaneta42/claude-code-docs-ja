@@ -555,7 +555,7 @@ Claude が `MEMORY.md` に書き込んだ後、Claude Code はファイルを 20
 
 > [!NOTE]
 >
-> この制限は `MEMORY.md` にのみ適用されます。起動時に読み込まれる各 CLAUDE.md ファイルは、ファイルサイズが 4 MiB 以下であれば、その全体が Claude に渡されます。4 MiB を超えるファイルは Claude Code がスキップし、一切読み込みません。パススコープのルールとサブディレクトリ内の CLAUDE.md ファイルには、[それぞれ独自のより小さいファイルごとの制限](#claude-ignores-the-end-of-my-subdirectory-claude-md)があります。
+> この制限は `MEMORY.md` にのみ適用されます。Claude Code は 4 MiB を超える CLAUDE.md ファイルをスキップします。パススコープのルールとサブディレクトリ内の CLAUDE.md ファイルには、[それぞれ独自のより小さいファイルごとの制限](#claude-ignores-the-end-of-my-subdirectory-claude-md)があります。
 
 `user_role.md` または `feedback_testing.md` などのトピックファイルは起動時に読み込まれません。Claude は標準ファイルツールを使用してセッション中にオンデマンドで読み込み、情報が必要な場合に読みます。
 

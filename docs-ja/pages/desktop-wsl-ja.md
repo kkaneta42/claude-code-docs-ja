@@ -45,10 +45,10 @@ Desktop の機能が WSL セッションで利用できない、または制限�
 
 ### ターミナルまたはコネクタが利用できない場合
 
-WSL セッションの統合ターミナルやコネクタを自分でオンにすることはできません。
+WSL セッションの統合ターミナルやコネクタを設定でオンにすることはできません。
 
 * **Claude アカウント**: この 2 つの機能は個別に展開されています。**Help > Check for Updates…** を選択し、更新後も機能が表示されない場合は、特に対応する必要はありません。
-* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)**: WSL セッションではターミナルやコネクタは利用できず、Desktop を更新してもそれは変わりません
+* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)**: Claude Desktop v7.37095.0 より前では、WSL セッションの **+** メニューにある **Connectors** 項目はグレーアウトされており、このバージョン以降では使用できます。[使用しているバージョン](https://code.claude.com/docs/ja/desktop.md#check-your-version)がそれより前の場合は、**Help > Check for Updates…** を選択してください。その項目が表示されない場合は、管理者に Desktop の更新を依頼してください。更新後もターミナルは利用できません。
 
 ## 管理対象デバイス
 

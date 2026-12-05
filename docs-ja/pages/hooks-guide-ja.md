@@ -257,7 +257,7 @@ Claude の `Edit` ツールと `Write` ツールが、`.env`、`package-lock.jso
 INPUT=$(cat)
 FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
 
-# Normalize Windows backslash separators so the patterns below match
+# 以下のパターンがマッチするように、Windows のバックスラッシュ区切り文字を正規化する
 FILE_PATH="${FILE_PATH//\\//}"
 
 PROTECTED_PATTERNS=(".env" "package-lock.json" ".git/")
@@ -338,9 +338,9 @@ Claude Code は、コマンドが stdout に書き込んだプレーンテキス
 
 ### 設定の変更を監査する
 
-セッション中に設定ファイルやスキルファイルが変更されたタイミングを追跡します。`ConfigChange` イベントは、外部プロセスやエディタが設定ファイルを変更したときに発火するため、コンプライアンスのために変更をログに記録したり、許可されていない変更をブロックしたりできます。
+セッション中に設定ファイルやスキルファイルが変更されたタイミングを追跡するには、[`ConfigChange` フック](https://code.claude.com/docs/ja/hooks#configchange)を使用します。
 
-この例では、各イベントを監査ログに追記します。以下を `~/.claude/settings.json` に追加します：
+この例では、各 `ConfigChange` イベントを監査ログに追記します。以下を `~/.claude/settings.json` に追加します：
 
 ```json theme={null}
 {
@@ -360,7 +360,7 @@ Claude Code は、コマンドが stdout に書き込んだプレーンテキス
 }
 ```
 
-matcher は設定の種類でフィルタリングします。`user_settings`、`project_settings`、`local_settings`、`policy_settings`、`skills` のいずれかです。変更が反映されないようにブロックするには、終了コード 2 で終了するか、`{"decision": "block"}` を返します。入力スキーマの全体については、[ConfigChange リファレンス](https://code.claude.com/docs/ja/hooks.md#configchange)を参照してください。
+matcher は設定の種類でフィルタリングします。`user_settings`、`project_settings`、`local_settings`、`policy_settings`、`skills` のいずれかです。入力スキーマと、フックが実行されない変更については、[ConfigChange リファレンス](https://code.claude.com/docs/ja/hooks.md#configchange)を参照してください。
 
 フックが変更を記録していることを確認するには、セッションの実行中に別のエディタで設定ファイルを編集してから、`~/claude-config-audit.log` を開きます。フックは変更ごとに、タイムスタンプ、ソース、ファイルパスを含む JSON を 1 行追記します。
 
@@ -515,9 +515,9 @@ Claude Code は、ライフサイクルの特定の時点でフックイベン�
 
 ### 複数のフックの結果を組み合わせる
 
-複数のフックが同じイベントに一致した場合、Claude Code は、すべてのフックのコマンドが完了するまで実行してから結果をマージします。あるフックが `deny` を返しても、兄弟フックの実行は止まりません。あるフックの `deny` によって、別のフックの副作用を抑止できると想定しないでください。
+複数の `PreToolUse` フックが同じツール呼び出しに対して権限の判定を返した場合、`deny`、`defer`、`ask`、`allow` の順で、最も制限の厳しい判定が適用されます。
 
-一致するすべてのフックが完了すると、Claude Code はそれらの出力を組み合わせます。`PreToolUse` の権限の判定では、`deny`、`defer`、`ask`、`allow` の順で、最も制限の厳しい回答が適用されます。`additionalContext` のテキストはすべてのフックから保持され、まとめて Claude に渡されます。
+あるフックの `deny` によって、別のフックの副作用を抑止できると想定しないでください。
 
 以下の例では、`Bash` に対して 2 つの `PreToolUse` フックを登録しています。1 つ目はすべてのコマンドをログファイルに追記して終了コード 0 で終了します。2 つ目は、コマンドに `rm -rf` が含まれる場合に終了コード 2 で終了して拒否するスクリプトを実行します。
 

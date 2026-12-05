@@ -152,7 +152,7 @@ Browser ペインと [**Files** ペイン](#open-and-edit-files)で [SSH およ�
 
 > [!NOTE]
 >
-> v5.1231.0 より前のバージョンで Browser ペインの HTML プレビューのスクリプトを停止するには、Desktop を更新するか、`disableBrowserExternalNavigation` も `true` に設定します。その場合、`disableBrowserExternalNavigation` を受け取るすべてのコンピューターで、ユーザーは[外部サイトを閲覧できなくなります](#restrict-external-browsing-for-your-organization)。ファイルペインについては、どちらのキーも v7.37095.0 以降が必要なため、Desktop を更新してください。
+> v5.1231.0 より前のバージョンで Browser ペインの HTML プレビューのスクリプトを停止するには、Desktop を更新するか、`disableBrowserExternalNavigation` も `true` に設定します。その場合、`disableBrowserExternalNavigation` を受け取るすべてのコンピューターで、ユーザーは[外部サイトを閲覧できなくなります](#restrict-external-browsing-for-your-organization)。`disableBrowserExternalNavigation` を設定する前に、[Cowork とチャットへの影響](#external-browsing-settings-also-apply-to-cowork-and-chat)を確認してください。ファイルペインについては、どちらのキーも v7.37095.0 以降が必要なため、Desktop を更新してください。
 
 各キーは、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)で設定するか、Desktop を実行するコンピューター上の [Claude Code MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)で設定します。Desktop は、リモートマシン、WSL ディストリビューション、[`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper)、または [Desktop 独自のポリシー](#device-management-policies)からこれらのキーを読み取りません。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する場合は、MDM ポリシーまたはファイルを使用します。
 
@@ -207,6 +207,17 @@ Browser ペインは、個人用ブラウザとは別の、保存されたログ
 Browser は、Claude in Chrome 拡張機能と同じ[サイト許可リストとブロックリストコントロール](https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls)に従います。組織が既に拡張機能用にこれらのリストを設定している場合、Browser は自動的にそれらを尊重します。管理者は、[`browserExternalPageTools`管理設定](#managed-settings)で外部ページの Claude のツールをオフにすることもできます。ツールが無効になっている場合、ユーザーは外部サイトに移動できます。Claude のツールはそれらを読み取ったり、アクションを実行したりできません。
 
 外部閲覧を完全に無効にするには、[`disableBrowserExternalNavigation`管理設定](#managed-settings)を`true`に設定します。これは Browser 内のすべての外部ナビゲーションをブロックします。組織の許可リストのサイトを含みます。localhost dev サーバーとファイルプレビューは機能し続けますが、[SSH および WSL セッションでの HTML プレビュー](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)ではスクリプトが実行されません。`browserExternalPageTools`を使用して、ユーザーが Claude のツールなしで外部サイトの閲覧を続けられるようにし、`disableBrowserExternalNavigation`を使用して、ユーザーと Claude の両方に対して外部サイトをブロックします。
+
+#### 外部閲覧の設定は Cowork とチャットにも適用される
+
+`browserExternalPageTools` または `disableBrowserExternalNavigation` を設定すると、Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) とチャットの組み込みブラウザも制限されます。これは、Code タブの Browser ペインと同じブラウザであるためです。
+
+各設定は、Code タブよりも Cowork とチャットでより多くのものを制限します：
+
+* **`browserExternalPageTools` を `"disabled"` に設定した場合**：Claude のツールは、localhost ページを含め、組み込みブラウザ内のページを開いたり、読み取ったり、操作したりできません。ユーザーは引き続き自分で組み込みブラウザを使って閲覧できます。
+* **`disableBrowserExternalNavigation` を `true` に設定した場合**：localhost ページを含め、組み込みブラウザはユーザーと Claude の両方に対してオフになります
+
+どちらのキーを設定しても、[Claude in Chrome 拡張機能](https://code.claude.com/docs/ja/chrome.md)はオンのままです。拡張機能を制限するには、[Claude in Chrome 管理コントロール](https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls)を使用します。
 
 ### 差分ビューで変更を確認する
 
@@ -385,11 +396,13 @@ macOS で**Cmd+/**を、Windows で**Ctrl+/**を押して、Code タブで利用
 
 > [!NOTE]
 >
-> Code タブのコンピューター操作は macOS と Windows で利用でき、Pro、Max、または Ultra プランが必要です。Team プランおよび Enterprise プランでは利用できません。Claude Desktop アプリが起動している必要があります。macOS では、コンピューター操作には macOS 14 以降が必要です。
+> Code タブのコンピューター操作は macOS と Windows で利用でき、Pro、Max、Ultra プランで使用できます。Team プランおよび Enterprise プランでは、コンピューター操作はパブリックベータとして提供されています。Claude Desktop アプリが起動している必要があります。macOS では、コンピューター操作には macOS 14 以降が必要です。
+>
+> Team および Enterprise では、Claude Desktop [v18.33141.0 以降](#check-your-version)が必要です。また、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) でコンピューター操作をオンにする必要があります。[一部の組織ではコンピューター操作をオンにできません](https://support.claude.com/en/articles/18483812-set-up-computer-use-for-team-and-enterprise-plans#h_4a9b58b109)。
 
 Claude に画面の操作を依頼する前に、コンピューター操作が[設定でオンになっている](#enable-computer-use)ことを確認してください。macOS では、アクセシビリティと画面収録の権限も付与する必要があります。
 
-macOS では、コンピューター操作をバックグラウンドで実行することもできます。ユーザーが作業を続けている間に、Claude は承認済みのアプリで作業します。
+macOS 15 以降では、コンピューター操作をバックグラウンドで実行することもできます。ユーザーが作業を続けている間に、Claude は承認済みのアプリで作業します。
 
 > [!WARNING]
 >
@@ -413,19 +426,16 @@ Claude がアプリやサービスとやり取りする方法はいくつかあ�
 
 Claude Desktop が最新バージョンであることを確認してください。macOS と Windows では [claude.com/download](https://claude.com/download) からダウンロードまたは更新します。Linux ではパッケージマネージャーを使って更新します（[手順](https://code.claude.com/docs/ja/desktop-linux.md)）。その後、アプリを再起動します。
 
+Team または Enterprise で、[使用中のバージョン](#check-your-version)がまだ v18.33141.0 未満の場合は、後でもう一度アップデートを確認してください。[デバイスポリシー](#device-management-policies)によって自動更新がオフになっている場合は、管理者に v18.33141.0 以降を依頼してください。
+
 **2. トグルをオンにする**
 
-デスクトップアプリで **Settings** を開き、次のように操作します。
-
-* **Settings メニューに This computer が表示されている場合**: **This computer > System** に移動します
-* **それ以外の場合**: **Capabilities** に移動します
-
-**Computer use** の下にある **Enable computer use** をオンにします。
+デスクトップアプリで **Settings > Capabilities** を開きます。**Computer use** の下にある **Enable computer use** をオンにします。
 
 * **Windows**: トグルがすぐに有効になり、セットアップは完了です
 * **macOS**: 次のステップに進みます
 
-トグルが表示されない場合は、macOS または Windows で Pro、Max、または Ultra プランを利用していることを確認してから、アプリを更新して再起動してください。
+トグルが表示されない、またはグレーアウトしている場合は、[プランとプラットフォームの要件](#let-claude-use-your-computer)を満たしていることを確認してから、アプリを更新して再起動してください。Enterprise でカスタムロールが割り当てられている場合は、そのロールにコンピューター操作へのアクセスを付与するよう Owner に依頼してください。
 
 **3. macOS の権限を付与する**
 
@@ -438,7 +448,7 @@ macOS では、トグルが有効になる前に 2 つのシステム権限を�
 
 ### アプリの権限
 
-Claude が初めてアプリを使う必要があるとき、セッション内にプロンプトが表示されます。**Allow for this session** または **Deny** をクリックします。承認は現在のセッションの間、または [Dispatch から起動されたセッション](#sessions-from-dispatch)では 30 分間有効です。
+Claude が初めてアプリを使う必要があるとき、セッション内にプロンプトが表示されます。**Allow for this session** または **Deny** をクリックします。
 
 プロンプトには、そのアプリに対して Claude が得る操作のレベルも表示されます。これらのレベルはアプリのカテゴリによって固定されており、変更できません。
 
@@ -653,7 +663,7 @@ Claude Code はセッション間で 3 つの安全動作を適用します：
 
 Dispatch が開始したセッションは、Code タブのサイドバーに他のセッションと一緒に表示されます。サイドバーの[デフォルトのグループ化と並べ替え](#organize-and-find-sessions)では、そのセッションが実行されているフォルダのグループ内で最も新しいセッションを探してください。完了したときまたは承認が必要なときに、電話でプッシュ通知を受け取ります。
 
-[コンピュータ使用](#let-claude-use-your-computer)が有効な場合、Dispatch が生成した Code セッションもそれを使用できます。これらのセッションのアプリ承認は 30 分後に期限切れになり、通常の Code セッションのようにセッション全体を続けるのではなく、再度プロンプトが表示されます。
+Pro、Max、または Ultra プランで[コンピュータ使用](#let-claude-use-your-computer)を有効にしている場合、Dispatch が生成した Code セッションもそれを使用できます。これらのセッションのアプリ承認は 30 分後に期限切れになり、再度プロンプトが表示されます。
 
 ## Claude Code を拡張する
 
@@ -2308,9 +2318,9 @@ HIPAA が有効になっている Enterprise 組織では、**Desktop** トグ�
 | `disableAutoMode` | [Auto](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)モードをモードセレクタから削除するには`"disable"`に設定します。`permissions`の下でも受け入れられます。 |
 | `autoMode` | 組織全体で auto モード分類器が信頼およびブロックするものをカスタマイズします。[auto モードを設定する](https://code.claude.com/docs/ja/auto-mode-config.md)を参照してください。 |
 | `model` | [新しいローカルセッションの開始モデル ID](#set-the-model-that-new-sessions-start-on)を設定します |
-| `browserExternalPageTools` | Claude が[Browser ペイン](#browse-external-sites)の外部ページを読み取るまたは操作するためのツールを使用するのを防ぐには`"disabled"`に設定します。ユーザーは引き続き外部サイトに自分でナビゲートできます。ローカル開発サーバープレビューは影響を受けません。 |
+| `browserExternalPageTools` | Claude が[Browser ペイン](#browse-external-sites)の外部ページを読み取るまたは操作するためのツールを使用するのを防ぐには`"disabled"`に設定します。ユーザーは引き続き自分で外部サイトにアクセスでき、Code タブのローカル開発サーバープレビューは影響を受けません。[Cowork とチャット](#external-browsing-settings-also-apply-to-cowork-and-chat)では、Claude は組み込みブラウザ内のページ（localhost ページを含む）でツールを使用できません。 |
 | `disableMobileSimulatorTools` | Claude の[iOS Simulator ペイン](https://code.claude.com/docs/ja/desktop-ios-simulator.md#turn-off-simulator-access)でデバイスを制御およびキャプチャするためのツールをブロックするには`true`に設定します。ペインはユーザー自身のタップに対して使用可能なままです。Claude のアクセスのみが削除されます。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。 |
-| `disableBrowserExternalNavigation` | [Browser ペイン](#browse-external-sites)の外部ブラウジングを完全にオフにするには`true`に設定します。ユーザーも Claude も外部サイトにナビゲートできません。localhost 開発サーバープレビューは影響を受けません。ユーザーが Desktop の SSH および WSL セッションで開く HTML ファイルでは[スクリプトは実行されません](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。ファイルペインでは、これに Claude Desktop v7.37095.0 以降が必要です。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。 |
+| `disableBrowserExternalNavigation` | [Browser ペイン](#browse-external-sites)でユーザーと Claude の両方に対して外部サイトをブロックするには`true`に設定します。Code タブの localhost プレビューは引き続き読み込まれます。[Cowork とチャット](#external-browsing-settings-also-apply-to-cowork-and-chat)では、組み込みブラウザがオフになります。ユーザーが Desktop の SSH および WSL セッションで開く HTML ファイルでは[スクリプトは実行されません](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。ファイルペインでは、これに Claude Desktop v7.37095.0 以降が必要です。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。 |
 | `disableRemotePreviewScripts` | 外部ブラウジングをオフにせずに、ユーザーが Desktop の SSH および WSL セッションで開く[HTML ファイルのスクリプトをオフにする](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)には`true`に設定します。Desktop はこれをリモートマシンや WSL ディストリビューションからは読み取りません。値は JSON ブール値`true`である必要があります。文字列`"true"`は無視されます。Browser ペインには Claude Desktop v5.1231.0 以降、ファイルペインには v7.37095.0 以降が必要です。 |
 | `sshConfigs` | 環境セレクタに表示される[SSH 接続](#pre-configure-ssh-connections-for-your-team)を事前設定します。ユーザーは管理接続を削除できず、自分の **Worktree folder** 以外は編集できません。 |
 | `sshHostCommands` | ユーザー自身の接続に加えて、[ホストがコマンドから取得される SSH 接続](#distribute-commands-to-your-team)をユーザーに提供します。Desktop はこれをコンピューター上の管理設定ファイルまたは MDM ポリシーから読み取り、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)では無視します。macOS または Linux では Claude Desktop v3.6556.0 以降、Windows では v4.16336.0 以降が必要で、Claude アカウントでサインインしている必要があります。Windows では、Desktop が[OpenSSH クライアントを通じて接続する](#use-your-ssh-configuration)必要もあります。 |
@@ -2332,6 +2342,8 @@ Desktop セッションがどこで実行されるかに応じて、どの管理
 * **[クラウドセッション](#cloud-sessions)**：[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を受け取ります。デバイスにデプロイされたファイルはこれらのセッションに到達しません。Anthropic が管理する VM で実行されるためです。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングされたセッションは、ランナーイメージ内の管理設定ファイルも読み取ります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)は、そのファイルが適用される場合を示しています。
 * **[SSH セッション](#ssh-sessions)**：セッションはリモートホストから管理設定ファイルを読み取ります。Desktop 自体は、ローカルマシン上で`sshConfigs`、`sshHostAllowlist`、`disableSshSavedPasswords`、および`disableDesktopLocalSessions`を読み取ります。複数の管理ソースを配信する場合、そのキーについては[`sshConfigs`](https://code.claude.com/docs/ja/settings-reference#sshconfigs)を、他の 3 つについては[サーバー管理設定とコンピューター上の管理設定から適用されるキー](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)を参照してください。
 * **[Cowork](https://claude.com/docs/cowork/overview)セッション**：このマシン上の Cowork セッションでは、ユーザーが Team または Enterprise アカウントでサインインしている場合でも、Claude Code は管理コンソール設定をフェッチしません。マシンにデプロイされたポリシーを読み取ります。ただし、Claude Desktop 設定が`requireCoworkFullVmSandbox`を設定している場合を除きます。リモート Cowork セッションはどちらも受け取りません。[ポリシーが適用される場所と時期](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)を参照して、どのデバイスファイルが Cowork に到達するかを確認してください。[MCP 権限ルール](https://code.claude.com/docs/ja/permissions.md#mcp)を参照して、`Bash`および`WebFetch`ルールが Cowork のツールにどのように適用されるかを確認してください。
+
+  `browserExternalPageTools`または`disableBrowserExternalNavigation`を設定すると、チャット、およびローカル、フル VM サンドボックス、リモートの Cowork セッションでも、[Desktop の組み込みブラウザが制限されます](#external-browsing-settings-also-apply-to-cowork-and-chat)。Desktop はこれら 2 つのキーを、Claude Code とは別に、管理コンソール、またはマシンの Claude Code MDM ポリシーもしくは管理設定ファイルから自ら読み取ります。
 
 ローカルおよび SSH セッションでは、デスクトップアプリは各ユーザーの接続された claude.ai コネクタを Claude Code に直接配信します。MCP 設定または`managed-mcp.json`はこれらのコネクタに到達しません。使用する設定ソースまたはファイルの場所に関係なく。これらのセッションでコネクタのツールをブロックするには、組織の[コネクタツールコントロール](https://code.claude.com/docs/ja/mcp.md#organization-controls-on-connector-tools)を使用してください。[コネクタが Claude Code に到達する方法](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)は、各種類のセッションでコネクタを管理する設定を示しています。
 

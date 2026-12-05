@@ -15,7 +15,7 @@ Claude Code は、どこでも同じ基盤となるエンジンを実行しま�
 | プラットフォーム | 最適な用途 | 提供される機能 |
 | :- | :- | :- |
 | [CLI](https://code.claude.com/docs/ja/quickstart.md) | ターミナルワークフロー、スクリプティング、リモートサーバー | 完全な機能セット、[Agent SDK](https://code.claude.com/docs/ja/headless.md)、[対応プラン](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)を利用している macOS での[コンピューター使用](https://code.claude.com/docs/ja/computer-use.md)、サードパーティプロバイダー |
-| [Desktop](https://code.claude.com/docs/ja/desktop.md) | ビジュアルレビュー、並列セッション、管理されたセットアップ | Diff ビューアー、アプリプレビュー、Pro、Max、Ultra での[コンピューター使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer) |
+| [Desktop](https://code.claude.com/docs/ja/desktop.md) | ビジュアルレビュー、並列セッション、管理されたセットアップ | Diff ビューアー、アプリプレビュー、対応プランでの[コンピューター使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer) |
 | [VS Code](https://code.claude.com/docs/ja/vs-code.md) | ターミナルに切り替えずに VS Code 内で作業 | インラインの Diff、統合ターミナル、ファイルコンテキスト |
 | [JetBrains](https://code.claude.com/docs/ja/jetbrains.md) | IntelliJ、PyCharm、WebStorm、またはその他の JetBrains IDE 内で作業 | Diff ビューアー、選択共有、ターミナルセッション |
 | [Web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | あまり操作が必要ない長時間実行タスク、またはオフラインの場合も続行すべき作業 | クラウド、Anthropic 管理（デフォルト）、切断後も続行 |

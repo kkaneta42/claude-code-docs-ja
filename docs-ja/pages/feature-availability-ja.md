@@ -55,7 +55,7 @@ Claude Code CLI とローカルで実行されるすべてのものは、すべ�
 * [Claude Approvals](https://code.claude.com/docs/ja/approvals.md)：Team および Enterprise プラン
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md)
 * [Chrome 拡張機能](https://code.claude.com/docs/ja/chrome.md)
-* [コンピューター操作](https://code.claude.com/docs/ja/computer-use.md)：Pro、Max、Ultra プラン
+* [コンピューター操作](https://code.claude.com/docs/ja/computer-use.md)
 * [アーティファクト](https://code.claude.com/docs/ja/artifacts.md)：Pro、Max、Ultra、Team、Enterprise プラン
 * [音声入力](https://code.claude.com/docs/ja/voice-dictation.md)
 * [`/access` コマンド](https://code.claude.com/docs/ja/commands#all-commands)
@@ -347,7 +347,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Channels](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | ✗ | ✗ |
+| Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | Owner-enabled | Owner-enabled |
 | Dispatch（[Desktop](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)） | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 |
 | [Code Review](https://code.claude.com/docs/ja/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

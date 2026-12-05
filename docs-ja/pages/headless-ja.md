@@ -38,7 +38,9 @@ Claude Code は成功時にコード 0 で終了し、実行が失敗した場�
 
 bare モードでも、Claude Code は設定ファイルとその [権限ルール](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder) を読み込みますが、`~/.claude/settings.json` のフックやプロジェクトの `.mcp.json` の MCP サーバーは実行されません。`--add-dir` で指定するディレクトリは特殊なケースです。bare モードはその `.claude/skills/` フォルダからスキルを読み込みますが、その `.claude/commands/` と `.claude/agents/` フォルダは引き続きスキップします。[追加ディレクトリからのスキル](https://code.claude.com/docs/ja/skills.md#skills-from-additional-directories) は、何が読み込まれ、何が読み込まれないかについて説明しています。
 
-`--bare` がない場合、`-p` セッションはプロジェクトの `.claude/settings.json` のフックを実行し、その `.mcp.json` のサーバーに接続します。これは、信頼したことのないフォルダでも同様です。`-p` セッションはワークスペース信頼ダイアログもサーバーごとの承認プロンプトも表示しません。[フォルダを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder) は、`-p` の下での各種リポジトリコンテンツと、それを除外する方法について説明しています。
+> [!WARNING]
+>
+> `--bare` を省略すると、`claude -p` は、一度も信頼したことのないフォルダであっても、プロジェクトの `.claude/settings.json` のフックを実行し、その `.mcp.json` の MCP サーバーに接続します。ワークスペース信頼ダイアログもサーバーごとの承認プロンプトも表示されません。`-p` セッションでリポジトリが実行できるものを制限するには、[フォルダを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder) を参照してください。
 
 この例は、bare モードで 1 回限りの要約タスクを実行し、Read ツールを事前承認して、権限プロンプトなしで呼び出しが完了するようにします。bare モードはサブスクリプションログインを使用しないため、実行前に `ANTHROPIC_API_KEY` を設定してください。
 
@@ -87,7 +89,10 @@ Claude がターンを終え、stdin が閉じられた後も、`claude -p` の�
 
 stderr がターミナルで、実行が 5 秒間待機した場合、Claude Code は `Waiting for background work to finish` で始まり、待機中の作業を示す行を stderr に出力します。[`json` または `stream-json` 出力](#get-structured-output) では、この行は stdout がターミナルでない場合にのみ出力されるため、スクリプトが読み取る JSON にこの行が含まれることはありません。
 
-実行が [`--max-budget-usd`](https://code.claude.com/docs/ja/cli-reference#cli-flags) の上限に達した場合、Claude Code は待機せずに残りのバックグラウンド作業を停止します。
+バックグラウンド作業は、完了またはタイムアウトする前に停止することがあります。例えば次のような場合です。
+
+* **閉じられた stdout**: プログラムが `--input-format stream-json` フラグを渡し、stdin と stdout の両方を閉じた場合、バックグラウンドコマンドと Monitor ウォッチが停止し、stderr に `Nothing reads the output any more` が出力されることがあります。これらを完了させるには、実行が終了するまで stdout を読み取り続けてください。
+* **予算の上限**: [`--max-budget-usd`](https://code.claude.com/docs/ja/cli-reference#cli-flags) の上限を設定し、実行がその上限に達した場合、Claude Code は待機せずに残りのバックグラウンド作業を停止します。
 
 バックグラウンド作業によって別のターンが開始された場合、デフォルトの `text` 出力では各ターンの結果が出力され、`json` 出力では最後のターンの結果が出力されます。v2.1.295 より前は、`text` 出力でも最後のターンの結果のみが出力されていました。
 
@@ -190,10 +195,10 @@ Claude がリクエストを断った場合など、有効な構造化出力な�
 > [jq](https://jqlang.org/) などのツールを使用して応答を解析し、特定のフィールドを抽出します。
 >
 > ```bash theme={null}
-> # Extract the text result
+> # テキスト結果を抽出する
 > claude -p "Summarize this project" --output-format json | jq -r '.result'
 >
-> # Extract structured output
+> # 構造化出力を抽出する
 > claude -p "Extract function names from auth.py" \
 >   --output-format json \
 >   --json-schema '{"type":"object","properties":{"functions":{"type":"array","items":{"type":"string"}}},"required":["functions"]}' \
@@ -378,7 +383,7 @@ claude -p "Look at my staged changes and create an appropriate commit" \
 >
 > `-p` モードでは、コマンドのサポート状況が異なります。
 >
-> * ユーザーが呼び出す[スキル](https://code.claude.com/docs/ja/skills.md)とカスタムコマンドは機能します。プロンプト文字列に `/skill-name` を含めると、Claude Code は実行前にそれを展開します。
+> * ユーザーが呼び出す[スキル](https://code.claude.com/docs/ja/skills.md)とカスタムコマンドは機能します。実行するには、プロンプトを `/skill-name` で始めます。
 > * [MCP サーバーのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers)はサポートされていません。
 > * ターミナルインターフェースでのみ動作する `/login` などの組み込みコマンドは利用できません。
 > * `/model`、`/effort`、`/fast`、`/color`、`/rename` は値を引数として受け付け（例：`/model sonnet`）、`/mcp` は引数なしでサーバーステータスのテキスト概要を出力します。これらの形式は各コマンドの[利用可能性に関する注記](https://code.claude.com/docs/ja/commands.md#all-commands)に従います。
@@ -404,10 +409,10 @@ gh pr diff "$1" | claude -p \
 `--continue` を使用して最新の会話を続けるか、`--resume` をセッション ID と共に使用して特定の会話を続けます。Claude Code v2.1.257 以降では、`--continue` を渡すと、Claude Code は終了済みの[バックグラウンドセッション](https://code.claude.com/docs/ja/sessions.md#where-the-session-picker-looks)は開きますが、まだ実行中のものは開きません。この例はレビューを実行してから、フォローアップのプロンプトを送信します。
 
 ```bash theme={null}
-# First request
+# 最初のリクエスト
 claude -p "Review this codebase for performance issues"
 
-# Continue the most recent conversation
+# 最新の会話を続ける
 claude -p "Now focus on the database queries" --continue
 claude -p "Generate a summary of all issues found" --continue
 ```

@@ -125,6 +125,7 @@
 | `Claude Code could not read the managed settings that apply to this computer, which may require a sign-in to Anthropic` | [`enforceAnthropicSignIn`](https://code.claude.com/docs/ja/settings-reference#enforceanthropicsignin) |
 | `This computer's managed settings require a sign-in to Anthropic` / `This computer's settings require a sign-in to Anthropic that this app cannot use` | [サインインを必須にする](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#require-the-sign-in-with-managed-settings) |
 | `This computer's managed settings set the Microsoft Foundry key or token in use` / `This computer's managed settings could not be read, so the Microsoft Foundry key or token in use may be theirs` | [コンソールと競合する管理設定](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#managed-settings-that-conflict-with-the-console) |
+| `Not logged in · Run /status for details` / `Run /status for details · API Error` / `no usable credential — see detail` | `/login` の前に `/status` を実行してください。`/login` で別のアカウントにログインすると、[Enterprise Admin Console のサインイン](https://code.claude.com/docs/ja/authentication.md#log-in-to-claude-code)が置き換えられます。 |
 | `Failed to authenticate: OAuth session expired and could not be refreshed` | [認証](#login-expired) |
 | `Login reached its time limit · Please run /login` / `Failed to authenticate: this login reached its time limit` | [認証](#login-expired) |
 | `Failed to authenticate: your claude.ai login expired` | [ログインの有効期限が切れた後](https://code.claude.com/docs/ja/authentication.md#after-the-login-expires) |
@@ -200,6 +201,7 @@
 | `Prompt is too long · this conversation is a single exchange` / `A single-exchange conversation cannot be compacted` | [リクエストエラー](#prompt-is-too-long) |
 | `Context limit reached · /compact or /clear to continue` | [リクエストエラー](#prompt-is-too-long) |
 | `Context limit reached · /clear to continue` | [リクエストエラー](#prompt-is-too-long) |
+| `Could not compact` | メッセージで示されたコマンドを実行してください。コマンドが示されていない場合は、表示されたエラーを修正してから `/compact` を実行してください。 |
 | Claude apps gateway セッションでの `capability_rejected: prompt_too_long` | [リクエストエラー](#prompt-is-too-long) |
 | Claude apps gateway セッションでの `upstream rejected the request` / `request too large for this upstream` | [アップストリームのエラーメッセージ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstream-error-messages) |
 | Claude apps gateway セッションでの `upstream rate limit exceeded` | [アップストリームのエラーメッセージ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstream-error-messages) |
@@ -675,6 +677,7 @@ v2.1.309 より前は、これらの接続ではバナーは 20 秒後に表示�
 | [`CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`](https://code.claude.com/docs/ja/env-vars) | 未設定 | `CLAUDE_CODE_RETRY_WATCHDOG` が設定されている場合に、各 API リクエストが `429` および `529` エラーの解消を待つのに費やす最大時間。単位はミリ秒です。未設定の場合、待機時間に制限はありません。Claude Code v2.1.295 以降が必要です。 |
 | `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS` | 上限なし | `CLAUDE_CODE_RETRY_WATCHDOG` が設定されている場合に、1 つのリクエストがプランの[使用制限](#youve-hit-your-session-limit)（セッション制限や週間制限など）のリセットを待つ最長時間。単位はミリ秒です。リセットまでの時間がこの上限より長い場合、リクエストは即座に失敗します。ただし、使用クレジットに余裕がある場合、または API がそれを確認できなかった場合は除きます。それらの場合はリクエストが再試行され、成功する前に上限の時間を過ぎると失敗します。Claude Code v2.1.301 以降が必要です。 |
 | [`CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS`](https://code.claude.com/docs/ja/env-vars) | 未設定 | `CLAUDE_CODE_RETRY_WATCHDOG` が設定された状態でリクエストが[使用制限](#youve-hit-your-session-limit)のリセットを待っている間に、その制限がすでに解除されたかどうかを確認する間隔の最小値 (ミリ秒)。確認で制限の解除が判明した場合、リクエストは即座に送信されます。`60000` から `10800000` までの数字のみで指定してください。未設定の場合、またはその範囲外の場合は、確認は行われません。Claude Code がこれらの確認をスキップする場合については、[環境変数リファレンス](https://code.claude.com/docs/ja/env-vars.md)を参照してください。Claude Code v2.1.305 以降が必要です。 |
+| `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS` | 上限なし | `CLAUDE_CODE_RETRY_WATCHDOG` が設定されている場合に、サブエージェントのリクエストが Opus の制限などのモデルごとの[週間制限](#youve-hit-your-session-limit)のリセットを待つ最長時間。単位はミリ秒です。Fable モデルでは、この上限はセッション制限と週間制限にも適用されます。リクエストは `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS` の行で説明しているとおりに失敗または再試行されます。両方の変数を設定した場合は、低い方の上限が適用されます。Claude Code v2.1.336 以降が必要です。 |
 | [`CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS`](https://code.claude.com/docs/ja/env-vars) | 500 | API が `529` 過負荷エラーで拒否したリクエストの再試行間のバックオフにおける、開始時の遅延 (ミリ秒)。API が容量の上限に達している場合に、再試行をより長い期間に分散させるには、最大 32000 まで値を引き上げてください。`CLAUDE_CODE_RETRY_WATCHDOG` が `1` に設定されている場合、または拒否されたリクエストが [fast mode](https://code.claude.com/docs/ja/fast-mode.md#handle-rate-limits) で送信された場合は効果がありません。Claude Code v2.1.292 以降が必要です。 |
 | [`CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS`](https://code.claude.com/docs/ja/env-vars) | 32000 | API が `529` 過負荷エラーで拒否したリクエストの再試行間のバックオフにおける、遅延の上限 (ミリ秒)。API が容量の上限に達している場合に、後の再試行の間隔が引き続き広がるようにするには、最大 300000 まで値を引き上げてください。64000 を超える値には v2.1.323 以降が必要です。`CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS` が効果を持たない場合と同じ条件では効果がありません。Claude Code v2.1.296 以降が必要です。 |
 | [`API_TIMEOUT_MS`](https://code.claude.com/docs/ja/env-vars) | 600000 | 各リクエストの試行がレスポンスヘッダーを受信するまでの制限時間 (ミリ秒)。その後のストリーミングレスポンスの実行時間は制限しません。低速なネットワークやプロキシを使用する場合は値を引き上げてください。これがファーストバイトの期限の上限となる仕組みについては、[No response from API](#no-response-from-api) を参照してください。 |
@@ -1295,7 +1298,7 @@ Restart Claude Code to finish signing in.
 **対処方法：**
 
 * `Your organization's settings need an update`：管理者に API キーヘルパーの設定を修正するよう依頼します
-  * マシンにどの管理ソースがあるかを管理者に伝えるには、Claude Code のプロンプトで `/status` を実行し、[`Setting sources` 行](https://code.claude.com/docs/ja/managed-settings#read-the-source-in-/status)をコピーします。`Skipped sources` 行が表示されている場合は、それもコピーします
+  * マシンにどの管理ソースがあるかを管理者に伝えるには、Claude Code のプロンプトで `/status` を実行し、[`Setting sources` の行](https://code.claude.com/docs/ja/managed-settings#read-the-source-in-/status)をコピーします。`Skipped sources` または `Partly applied sources` の行が表示される場合は、それもコピーします
   * 設定を管理していて、ヘルパーがマシンの管理設定ファイルまたは MDM ポリシーにある場合は、[マシンの `apiKeyHelper` が有効にならない場合](https://code.claude.com/docs/ja/server-managed-settings#machine-apikeyhelper-not-in-effect)を参照してください
 * `Couldn't load your organization's settings`：接続を確認してから、Claude Code を再起動します。再起動後もメッセージが再び表示される場合は、管理者に伝えてください
 * `Restart Claude Code to finish signing in`：Claude Code を再起動します
@@ -2578,7 +2581,7 @@ Prompt is too long · automatic compaction failed: <the underlying error>
 
 引き継ぐコンテンツにモデルの応答が含まれず、ユーザー自身のテキストが約 1,000 トークン未満である場合（大きすぎる貼り付けの後に送信した短い再試行など）、Claude Code はこの復旧をスキップします。`/clear` を実行して新しく開始してください。v2.1.269 より前では、やり取り全体を要約できない場合は常に圧縮が失敗したため、その状態のセッションはすべてのターンでこのエラーに再度ヒットしました。
 
-1 回のやり取りだけの会話には、要約すべき以前のターンがありません。そのような会話で自動圧縮が実行されるはずだった場合、代わりに以下のいずれかのメッセージが表示されます。
+以下のいずれかのメッセージが表示された場合、会話は単一のやり取りであり、要約できる以前のターンがありません。
 
 API がエラー内でトークン数を報告しない場合、メッセージは `the provider said:` の後にプロバイダーのエラーを引用するか、次のように表示されます。
 
@@ -4795,7 +4798,7 @@ Claude Code は何も保存せず、プラグインは有効なままです。
 
 **対処方法：**
 
-* claude.ai 組織の Owner に、[**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) でプラグインの必須ステータスを変更するよう依頼してください
+* claude.ai 組織の Owner に、[**Organization settings** のプラグインページ](https://claude.ai/admin-settings/skills?tab=inventory)でプラグインの必須ステータスを変更するよう依頼してください
 
 ### プラグインはアンインストールされませんでした
 

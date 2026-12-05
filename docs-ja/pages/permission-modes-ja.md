@@ -68,7 +68,7 @@ Bash サンドボックスと auto モードは独立して機能し、[Sandbox 
 
 2. [設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)の `permissions.defaultMode`
 
-   `.claude/settings.json` または `.claude/settings.local.json` で `"auto"` を設定した場合、値は有効にならず、Claude Code は `~/.claude/settings.json` からの `defaultMode` ではなく組み込みデフォルトを使用します。これらの 2 つのファイルで `"bypassPermissions"` を設定した場合、それも有効にならず、セッションは Manual モードで開始します。他の値はすべての設定ファイルから適用されます。
+   `.claude/settings.json` または `.claude/settings.local.json` で `"auto"` または `"bypassPermissions"` を設定した場合、その値は[有効になりません](https://code.claude.com/docs/ja/settings-reference.md#permissions-defaultmode)。これらのファイルのいずれかで `"bypassPermissions"` を設定し、他の設定ファイルが `defaultMode` を設定していない場合、セッションは Manual モードで開始します。
 
 3. 組み込みデフォルト
 
@@ -352,8 +352,6 @@ auto モードは、アカウントが以下のすべての要件を満たす場
 Claude Code が auto モードを利用不可と報告する場合は、まずこれらの要件と、いずれかの設定ファイルが [`disableAutoMode`](https://code.claude.com/docs/ja/settings-reference#disableautomode) を設定していないかを確認してください。また、Anthropic がサーバー側で auto モードをオフにしているか、サーバーがアカウントに対して auto モードを拒否した可能性もあります。いずれかの回答を受け取ったセッションは、セッションが終了するまで auto モードをオフのままにするため、後で新しいセッションを開始してください。
 
 モデル名を示し、auto モードがアクションの「安全性を判断できない」と述べる別のメッセージは、分類器リクエストが失敗したことを意味します。この失敗は通常一時的なものですが、Amazon Bedrock では、アカウントがそのモデルを呼び出せるようになるまで繰り返される場合があります。原因と対処方法については、[エラーリファレンス](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)を参照してください。
-
-[設定](https://code.claude.com/docs/ja/settings-reference.md#all-settings)で `defaultMode: "auto"` を設定したのに、ターミナルセッションがエラーなしで Manual モードで開始する場合、その設定は `.claude/settings.json` または `.claude/settings.local.json` にある可能性があります。`auto` はこれらのファイルからは有効になりません。`~/.claude/settings.json` に移動してください。VS Code 拡張機能が開始した会話の場合は、代わりに[権限モードの切り替え](#switch-permission-modes)にある拡張機能独自のリストを確認してください。
 
 ### Bedrock、Agent Platform、または Foundry での auto モード
 
@@ -785,7 +783,7 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
 * プロジェクトの `.claude/` フォルダの場合：**Yes, and allow Claude to edit files in this project's .claude folder for this session**
 * `~/.claude/` の場合：**Yes, and allow Claude to edit files in its \~/.claude folder for this session**
 
-保護されたディレクトリ：
+保護されたディレクトリには次のものが含まれます。
 
 * `.git`
 * `.config/git`
@@ -805,7 +803,7 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
 * [`--plugin-dir`](https://code.claude.com/docs/ja/plugins/mods/create#change-a-mod-with-claude) で読み込んだディレクトリ。ファイルが変更されると、Claude Code がそこから mod のコードを再読み込みして実行するためです
 * `~/.claude/dev-mods/`、または [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) が指すディレクトリ内の `dev-mods/`。Claude が[ユーザーのために作成した mod](https://code.claude.com/docs/ja/plugins/mods/create.md#ask-claude-for-a-mod) を保存する場所です
 
-保護されたファイル：
+保護されたファイルには以下が含まれます：
 
 * `.gitconfig`、`.gitmodules`
 * `.bashrc`、`.bash_profile`、`.bash_login`、`.bash_aliases`、`.bash_logout`、`.zshrc`、`.zprofile`、`.zshenv`、`.zlogin`、`.zlogout`、`.profile`、`.envrc`

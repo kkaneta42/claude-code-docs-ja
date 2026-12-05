@@ -430,7 +430,7 @@ Claude Code がフロントマターを読み取るのは、開始の `---` が�
 | `arguments` | いいえ | スキルコンテンツでの [`$name` 置換](#available-string-substitutions)に使う名前付き位置引数。スペース区切りの文字列または YAML リストを受け付けます。名前は順番に引数の位置に対応付けられます。 |
 | `disable-model-invocation` | いいえ | `true` に設定すると、Claude がこのスキルを自動的に読み込まなくなります。`/name` で手動でトリガーしたいワークフローに使用します。また、スキルが[サブエージェントにプリロード](https://code.claude.com/docs/ja/sub-agents.md#preload-skills-into-subagents)されることや、このスキルをプロンプトとする[セッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks.md)が起動したときに実行されることも防ぎます。デフォルト：`false`。 |
 | `user-invocable` | いいえ | Claude だけがスキルを呼び出すべき場合は `false` に設定します。Claude Code は `/` メニューからスキルを非表示にし、`/name` と入力しても実行しません。ユーザーが直接呼び出すべきではない背景知識に使用します。デフォルト：`true`。 |
-| `allowed-tools` | いいえ | このスキルを呼び出したターンの間、Claude が権限を求めずに使用できるツール。この付与は次のメッセージを送信するとクリアされます。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。[スキルのツールを事前承認する](#pre-approve-tools-for-a-skill)を参照してください。 |
+| `allowed-tools` | いいえ | このスキルが呼び出された後、Claude が権限を求めずに一時的に使用できるツール。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。[スキルのツールを事前承認する](#pre-approve-tools-for-a-skill)を参照してください。 |
 | `disallowed-tools` | いいえ | このスキルがアクティブな間、Claude が使用可能なツールから除外されるツール（バックグラウンドループにおける `AskUserQuestion` ツールなど）。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。メインの会話では、この制限は、スキルを呼び出したターンが終了した後にメッセージを送信するとクリアされます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) ツールを除外することはできません。 |
 | `model` | いいえ | [`/name` でこのスキルを実行した](#where-you-write-the-skills-name)ときのターンのモデル。[`/model`](https://code.claude.com/docs/ja/model-config) の値、またはアクティブなモデルを使用する `inherit` を受け付けます。Claude がスキルを実行した場合、セッションは現在のモデルを維持します。plan モード、[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)、または[モデルの制限](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)の下でも同じことが起こる場合があります。`context: fork` の場合、この値はフォークされたサブエージェントの[呼び出しごとのモデル](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)になります。 |
 | `effort` | いいえ | 現在のターンの残りの間の [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。セッションの effort レベルを上書きしますが、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数は上書きしません。`context: fork` の場合、この値は代わりにフォークされたサブエージェントの effort レベルを設定します。別のモデルでのフォークについては、[サブエージェントとチームメイトの effort レベル](https://code.claude.com/docs/ja/model-config.md#effort-level-of-subagents-and-teammates)を参照してください。オプション：`low`、`medium`、`high`、`xhigh`、`max`。使用可能なレベルはモデルによって異なります。 |
@@ -532,7 +532,7 @@ allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/render.sh" *)
 Run `"${CLAUDE_SKILL_DIR}/scripts/render.sh" <csv-file>` to render the chart.
 ```
 
-このスキルが `~/.claude/skills/render-chart/` にインストールされている場合、`${CLAUDE_SKILL_DIR}` の両方の出現箇所がそのディレクトリに展開されます。すると、`allowed-tools` ルールはスキル本文が Claude に実行するよう指示する正確なコマンドに一致するため、スクリプトはプロンプトなしで実行されます。
+このスキルが `~/.claude/skills/render-chart/` にインストールされている場合、`${CLAUDE_SKILL_DIR}` の両方の出現箇所がそのディレクトリに展開されます。すると、`allowed-tools` ルールはスキル本文が Claude に実行するよう指示する正確なコマンドに一致します。
 
 インデックス付きの引数はシェル形式のクォートを使用するため、複数の単語からなる値を 1 つの引数として渡すには引用符で囲みます。たとえば、`/my-skill "hello world" second` とすると、`$0` は `hello world` に、`$1` は `second` に展開されます。`$ARGUMENTS` プレースホルダーは常に、入力された引数文字列全体に展開されます。
 
@@ -633,7 +633,7 @@ Deploy $ARGUMENTS to production:
 
 ### スキルコンテンツのライフサイクル
 
-ユーザーまたは Claude がスキルを呼び出すと、レンダリングされた `SKILL.md` のコンテンツが単一のメッセージとして会話に入り、以降のターンにわたってそこに残ります。この永続性はスキルの指示に適用されるもので、権限には適用されません。[`allowed-tools`](#pre-approve-tools-for-a-skill) による付与は、次のメッセージを送信するとクリアされます。Claude Code は以降のターンでスキルファイルを再読み込みしないため、タスク全体を通じて適用されるべきガイダンスは、1 回限りの手順ではなく、常設の指示として記述してください。
+ユーザーまたは Claude がスキルを呼び出すと、レンダリングされた `SKILL.md` のコンテンツが単一のメッセージとして会話に入り、以降のターンにわたってそこに残ります。この永続性はスキルの指示に適用されるもので、[`allowed-tools`](#pre-approve-tools-for-a-skill) による付与には適用されません。Claude Code は以降のターンでスキルファイルを再読み込みしないため、タスク全体を通じて適用されるべきガイダンスは、1 回限りの手順ではなく、常設の指示として記述してください。
 
 Claude がスキルを再度呼び出し、レンダリングされたコンテンツがすでにコンテキストにあるコピーと同一である場合、Claude Code はコンテンツの 2 つ目のコピーではなく、スキルがすでに読み込まれていることを示す短い注記を追加します。引数が変わった、または[動的コンテキスト](#inject-dynamic-context)のコマンドが新しい出力を生成したためにレンダリングされたコンテンツが異なる場合、Claude Code は完全なコンテンツを再度追加します。
 
@@ -643,7 +643,11 @@ Claude がスキルを再度呼び出し、レンダリングされたコンテ�
 
 ### スキルのツールを事前承認する
 
-`allowed-tools` フィールドは、スキルを呼び出したターンの間、リストされたツールに権限を付与します。これにより、Claude はユーザーに承認を求めることなくそれらのツールを使用できます。スキルのコンテンツは[コンテキストに残り続けます](#skill-content-lifecycle)が、この付与は次のメッセージを送信するとクリアされます。スキルを再度呼び出すと、そのターンに対して再び適用されます。このフィールドは利用可能なツールを制限するものではありません。すべてのツールは引き続き呼び出し可能であり、リストされていないツールには引き続き[権限設定](https://code.claude.com/docs/ja/permissions.md)が適用されます。単一のターンではなくセッション全体でツールを事前承認するには、代わりにその権限設定に許可ルールを追加してください。
+ユーザーまたは Claude がスキルを呼び出すと、そのスキルの `allowed-tools` フィールドにより、Claude はユーザーに承認を求めることなく、リストされたツールを使用できます。この付与には、次のような制限があります。
+
+* **期間**：メインの会話では、この付与は、スキルを呼び出したターンが終了した後にメッセージを送信するとクリアされます。セッション全体でツールを事前承認するには、代わりに[権限設定](https://code.claude.com/docs/ja/permissions.md)に許可ルールを追加してください。
+* **リストされていないツール**：Claude は、リストされていないツールも権限設定に従って引き続き呼び出せます。
+* **[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)**：分類器は、`allowed-tools` にリストされている Bash または PowerShell コマンドをブロックする場合があります。
 
 Claude Code は、一度も信頼したことのないフォルダーでの `-p` 実行であっても、プロジェクトスキルの `allowed-tools` を適用します。スキルは自身に広範なツールアクセスを付与できるため、リポジトリで Claude Code を実行する前に、そのリポジトリにチェックインされているスキルの `allowed-tools` を確認してください。組織全体でリポジトリのスキルからこのフィールドを無効にするには、[管理された権限ルールのみが適用される場合](#when-only-managed-permission-rules-apply)を参照してください。
 
@@ -697,7 +701,7 @@ Fix GitHub issue $ARGUMENTS following our coding standards.
 
 `/fix-issue 123` を実行すると、Claude は `Fix GitHub issue 123 following our coding standards...` を受け取ります。
 
-引数を指定してスキルを呼び出したものの、スキルのコンテンツ内のどのプレースホルダーも引数を受け取らない場合、Claude Code はスキルコンテンツの末尾に `ARGUMENTS: <your input>` を追加し、Claude が入力内容を確認できるようにします。プレースホルダーとは、`$ARGUMENTS`、`$1` のようなインデックス形式、または名前付き引数のことです。
+引数を指定してスキルを呼び出したものの、スキルのコンテンツ内のどのプレースホルダーも引数を受け取らない場合、Claude Code はスキルコンテンツの末尾に `ARGUMENTS: <your input>` を追加します。プレースホルダーとは、`$ARGUMENTS`、`$1` のようなインデックス形式、または名前付き引数のことです。
 
 その位置に引数がない場合、プレースホルダーが引数を受け取ったとみなされるのは、名前付きの場合のみです。
 
@@ -896,7 +900,7 @@ Research $ARGUMENTS thoroughly:
 
 ### Claude のスキルへのアクセスを制限する
 
-デフォルトでは、Claude は `disable-model-invocation: true` が設定されていないすべてのスキルを呼び出せます。[`allowed-tools`](#pre-approve-tools-for-a-skill) を定義するスキルは、そのスキルを呼び出したターンの間、使用ごとの承認なしでそれらのツールへのアクセスを Claude に付与します。この付与は、ユーザーが次のメッセージを送信するとクリアされます。その他すべてのツールについては、引き続き[権限設定](https://code.claude.com/docs/ja/permissions.md)が基本的な承認動作を制御します。[MCP サーバーのスキル](#skills-from-mcp-servers)の場合、Claude に `allowed-tools` の付与は行われません。
+デフォルトでは、Claude は `disable-model-invocation: true` が設定されていないすべてのスキルを呼び出せます。[`allowed-tools`](#pre-approve-tools-for-a-skill) を定義するスキルを呼び出すと、使用ごとの承認なしでそれらのツールへの一時的なアクセスが Claude に付与されます。その他すべてのツールについては、引き続き[権限設定](https://code.claude.com/docs/ja/permissions.md)が基本的な承認動作を制御します。Claude Code は、[MCP サーバーのスキル](#skills-from-mcp-servers)では `allowed-tools` を無視します。
 
 `/init` や `/security-review` など、いくつかの組み込みコマンドも Skill ツールを通じて利用できます。`/compact` などのその他の組み込みコマンドは利用できません。
 
@@ -1077,7 +1081,7 @@ Claude がスキルを不要な時に使用する場合：
 Claude が最初の応答でスキルに従い、その後に従わなくなった場合、対処法は Claude が何をスキップしたか、または会話が圧縮されたかどうかによって異なります：
 
 * **Claude が毎回守られるべきルールをスキップした**：ルールを[設定ファイル](https://code.claude.com/docs/ja/hooks.md#hook-locations)またはプラグインの `hooks/hooks.json` 内の[フック](https://code.claude.com/docs/ja/hooks-guide.md)に移動してください。Claude Code は、ファイル編集の前など、そのイベントが発生したときに、Claude がスキルに従っているかどうかに関わらずそのフックを実行します。
-* **Claude が判断を伴って適用すべきガイダンスをスキップした**：ガイダンスが全体的なタスクに適用されるように言い換えてください。例えば「すべての編集後にテストを実行する」ではなく「テストを実行する」ではなく、「すべての編集後にテストを実行する」と言ってください。Claude Code はスキルが呼び出された時点で会話にスキルのコンテンツを追加し、[後の段階ではファイルを再読み込みしません](#skill-content-lifecycle)。
+* **Claude が判断を伴って適用すべきガイダンスをスキップした**：ガイダンスが全体的なタスクに適用されるように言い換えてください。例えば「テストを実行する」ではなく、「すべての編集後にテストを実行する」と言ってください。Claude Code はスキルが呼び出された時点で会話にスキルのコンテンツを追加し、[後の段階ではファイルを再読み込みしません](#skill-content-lifecycle)。
 * **会話がコンパクト化された**：スキルを再度呼び出してコンテンツを復元してください。[コンパクト化](https://code.claude.com/docs/ja/how-claude-code-works.md#when-context-fills-up)後、Claude Code は [呼び出されたスキルの開始部分のみを保持できます](#skill-content-lifecycle)。そのため、最も重要な指示を `SKILL.md` の上部に配置してください。
 
 ### スキルの説明が短くカットされている

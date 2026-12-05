@@ -195,7 +195,7 @@ Claude Code はコマンドの出力をコマンド実行中に作業ファイ�
 
 [フォアグラウンドサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)が開始したコマンドは、そのサブエージェントの実行が終了すると停止します。完了したか、失敗したか、中断されたかに関係なく。メインの会話またはバックグラウンドサブエージェントが開始したコマンドは、最終応答の後も実行し続けます。終了するまで、停止されるまで、またはその[時間制限](#time-limit-for-background-commands)に達するまで。
 
-メインの会話が開始したコマンドがまだ実行中の間、`-p` フラグを使用した非対話モードの実行は、そのコマンドが終了するか時間制限に達するまで、[結果の後も開いたままになります](https://code.claude.com/docs/ja/headless.md#background-tasks-at-exit)。バックグラウンドサブエージェントが開始したコマンドは、実行が終了すると停止されます。
+`-p` フラグを使用して Claude Code を非対話モードで実行すると、メインの会話が開始したコマンドを[結果の後も待機できます](https://code.claude.com/docs/ja/headless.md#background-tasks-at-exit)。その `-p` の実行が終了すると、Claude Code はバックグラウンドサブエージェントが開始したコマンドを停止します。
 
 #### バックグラウンドコマンドの時間制限
 

@@ -57,7 +57,7 @@ Claude Code がトランスクリプトから会話を読み込むと、再開�
 
 > [!NOTE]
 >
-> [バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#what-persists-across-restarts)を実行中に再び開く場合、または停止後に `--bg` を付けて完全なセッション ID で再開する場合は、起動フラグを繰り返し指定しないでください。どちらの場合も、セッションはフラグを保持します。
+> [バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#what-persists-across-restarts)を実行中に再び開く場合、または停止後に `--bg` を付けて完全なセッション ID で再開する場合は、起動フラグを繰り返し指定しないでください。
 
 それ以外の `claude --continue` または `claude --resume` では、Claude Code は以下のような [フラグ](https://code.claude.com/docs/ja/cli-reference.md#cli-flags)を復元しないため、再度渡してください。
 

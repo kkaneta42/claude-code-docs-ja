@@ -207,7 +207,7 @@ Claude Code のインストールまたはログインの問題については�
 
 **選択とオープンファイルコンテキスト。** 接続中、CLI は現在のエディター選択とアクティブファイルのパスを、送信する各プロンプトのコンテキストとして含めます。トランスクリプトには、これが発生したときに `⧉ Selected N lines from <file>` という行が表示されます。
 
-[Claude が作業中にメッセージをキューに入れる](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)場合、`Enter` キーを押したときに選択していた選択内容が保持され、その後に選択したものは何でも保持されます。
+[Claude が作業中にメッセージをキューに入れる](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)場合、その後に何を選択しても、`Enter` キーを押したときに選択していた選択内容が保持されます。
 
 `.env` などの機密ファイルを除外するには、そのパスに対して [`Read` 拒否ルール](https://code.claude.com/docs/ja/permissions#read-and-edit)を追加してください。一致する拒否ルールは、選択されたテキストとそのファイルのオープンファイル通知の両方が Claude に到達するのを防ぎます。
 

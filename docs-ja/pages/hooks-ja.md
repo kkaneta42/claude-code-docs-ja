@@ -456,7 +456,7 @@ Claude Code が Bash 入力をサブコマンドに分割できない場合、�
 | `args` | いいえ | 引数リスト。存在する場合、`command` は実行可能ファイルとして解決され、`args` を引数ベクトルとして直接生成されます。シェルは関与しません。[Exec フォームとシェル フォーム](#exec-form-and-shell-form)を参照してください |
 | `async` | いいえ | `true` の場合、ブロックせずにバックグラウンドで実行されます。[バックグラウンドでフックを実行](#run-hooks-in-the-background)を参照してください |
 | `asyncRewake` | いいえ | `true` の場合、バックグラウンドで実行され、終了コード 2 で Claude を起動します。フックの stderr、または stderr が空の場合は stdout が [システムリマインダー](https://code.claude.com/docs/ja/glossary.md#system-reminder)として Claude に表示されるため、Claude は長時間実行されるバックグラウンドの失敗に対応できます |
-| `shell` | いいえ | このフックに使用するシェル。`"bash"` または `"powershell"` を受け入れます。デフォルトは `"bash"`、または Git Bash がインストールされていない場合は Windows で `"powershell"`。`"powershell"` を設定すると、Windows 上で PowerShell 経由でコマンドが実行されます。フックは PowerShell を直接生成するため、`CLAUDE_CODE_USE_POWERSHELL_TOOL` は不要です。`args` が設定されている場合は無視されます |
+| `shell` | いいえ | このフックに使用するシェル。値 `"bash"` は、Windows では Git Bash で、macOS と Linux では `sh` でコマンドを実行し、`"powershell"` は PowerShell で実行します。デフォルトは `"bash"` で、Git Bash がインストールされていない Windows では `"powershell"` です。フックは PowerShell を直接生成するため、`CLAUDE_CODE_USE_POWERSHELL_TOOL` は不要です。`args` が設定されている場合は無視されます |
 | `onFailure` | いいえ | フックが失敗したときに、フックをトリガーしたアクションを続行するかどうか。`"continue"` または `"block"`。`"block"` の場合と、このフィールドを未設定のままにした場合については、[フックが失敗したときにアクションをブロックする](#block-the-action-when-a-hook-fails)を参照してください。Claude Code v2.1.295 以降が必要です |
 
 ##### Exec フォームとシェル フォーム
@@ -861,16 +861,16 @@ macOS と Linux では、コマンド フックは制御ターミナルのない
 
 ```bash theme={null}
 #!/bin/bash
-# Reads JSON input from stdin, checks the command
+# stdin から JSON 入力を読み取り、コマンドを確認する
 input=$(cat)
 command=$(jq -r '.tool_input.command' <<<"$input")
 
 if [[ "$command" == rm* ]]; then
   echo "Blocked: rm commands are not allowed" >&2
-  exit 2  # Blocking error: tool call is prevented
+  exit 2  # ブロッキング エラー: ツール呼び出しが阻止される
 fi
 
-exit 0  # No decision: the normal permission flow applies
+exit 0  # 決定なし: 通常の権限フローが適用される
 ```
 
 このスクリプトを `Bash` の `PreToolUse` フックとして登録すると、`rm` で始まるコマンドはブロックされ、Claude はイベント名、ツール名、フックのコマンドがプレフィックスとして付いたフックの stderr を、ツールのエラーとして受け取ります。
@@ -1049,7 +1049,7 @@ v2.1.309 より前は、メッセージは `blocking because Git Bash wasn't fou
 | `TeammateIdle` | はい | チームメイトがアイドル状態になるのを防止し、作業を続行させる |
 | `TaskCreated` | はい | タスク作成をロールバック |
 | `TaskCompleted` | はい | タスクが完了としてマークされるのを防止 |
-| `ConfigChange` | はい | 設定変更が有効になるのをブロック（`policy_settings` を除く） |
+| `ConfigChange` | はい | 変更に続く再読み込みをブロック（`policy_settings` を除く） |
 | `StopFailure` | いいえ | 出力と終了コードは無視（`terminalSequence` を除く） |
 | `PostToolUse` | いいえ | Claude に stderr を表示（ツールはすでに実行） |
 | `PostToolUseFailure` | いいえ | Claude に stderr を表示（ツールはすでに失敗） |
@@ -1151,7 +1151,7 @@ tmux または GNU screen を使用している場合は、まず[それらの�
 
 ```bash theme={null}
 #!/bin/bash
-# Notification hook: ping the desktop when Claude Code needs attention.
+# Notification フック: Claude Code が注意を必要とするときにデスクトップに通知する。
 input=$(cat)
 title="Claude Code"
 body=$(jq -r '.message // "Needs your attention"' <<<"$input")
@@ -1419,7 +1419,7 @@ exit 0
 
 ENV_BEFORE=$(export -p | sort)
 
-# Run your setup commands that modify the environment
+# 環境を変更するセットアップコマンドを実行する
 source ~/.nvm/nvm.sh
 nvm use 20
 
@@ -2924,7 +2924,7 @@ TaskCompleted フックを使用すると、タスクを開いたままにした
 INPUT=$(cat)
 TASK_SUBJECT=$(echo "$INPUT" | jq -r '.task_subject')
 
-# Run the test suite
+# テストスイートを実行する
 if ! npm test 2>&1; then
   echo "Tests not passing. Fix failing tests before completing: $TASK_SUBJECT" >&2
   exit 2
@@ -3118,7 +3118,7 @@ exit 0
 
 ### ConfigChange
 
-セッション中に設定ファイルが変更されたときに実行されます。設定変更の監査、セキュリティポリシーの適用、設定ファイルへの不正な変更のブロックに使用します。
+セッション中に設定ファイルが変更されたときに実行されます。設定の変更を監査したり、[その後に続く再読み込みをブロック](#configchange-decision-control)したりするために使用します。
 
 Claude Code は、設定ファイル、管理ポリシーファイル、またはスキルファイルが変更されたときに ConfigChange フックを実行します。管理ポリシーについては、`managed-settings.json` または `managed-settings.d/` 内のファイルが変更された場合にのみ実行します。
 
@@ -3175,11 +3175,13 @@ matcher は設定のソースでフィルタリングします。
 
 #### ConfigChange の決定制御
 
-ConfigChange フックは、設定変更が反映されるのをブロックできます。変更を阻止するには、終了コード 2 または JSON の `decision` を使用します。ブロックされた場合、新しい設定は実行中のセッションに適用されません。
+変更の後に続く[設定](https://code.claude.com/docs/ja/settings.md#when-edits-take-effect)または[スキル](https://code.claude.com/docs/ja/skills.md#live-change-detection)の再読み込みをブロックするには、`ConfigChange` フックを終了コード 2 で終了させるか、`"decision": "block"` を返します。設定の変更を破棄するには、ディスク上で変更を元に戻し、実行中の各セッションを再起動します。
+
+次の表は、再読み込みをブロックするためのトップレベルの JSON 出力フィールドを説明しています。
 
 | フィールド | 説明 |
 | :- | :- |
-| `decision` | `"block"` は設定変更の適用を阻止します。変更を許可するには省略します |
+| `decision` | `"block"` は再読み込みをスキップします。許可する場合は省略します |
 | `reason` | 受け付けられますが、表示されることはありません |
 
 ```json theme={null}
@@ -4390,7 +4392,7 @@ Claude Code は、設定ファイルのフックを実行する前にワーク�
 * **インタラクティブ セッション**: ユーザーがそのフォルダー、またはそのフォルダーにまで信頼が及ぶ親ディレクトリについて[ワークスペースの信頼ダイアログ](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)を承認するまで、Claude Code はユーザー自身の `~/.claude/settings.json` を含むすべての設定ファイルのフックを保留します
 * **`-p` または SDK セッション**: Claude Code はダイアログを表示せず、フォルダーを信頼済みとして扱います。そのため、リポジトリの `.claude/settings.json` にコミットされたフックは、一度も信頼したことのないフォルダーでも実行されます
 
-自分が作成していないリポジトリに対して `claude -p` をスクリプトで実行する前に、そのリポジトリの `.claude/` 設定ファイルを確認するか、[`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) で開始するか、`--settings '{"disableAllHooks": true}'` を使用して[その実行ではフックをオフにして](#disable-or-remove-hooks)ください。プロジェクト サブエージェントのフロントマター フックには、設定ファイルのフックよりも厳しいルールが適用されます。[フォルダーを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)では、リポジトリのコンテンツの種類ごとにセッションの種類別の動作を示しています。
+自分が作成していないリポジトリに対して `claude -p` をスクリプトで実行する前に、そのリポジトリの `.claude/` 設定ファイルを確認するか、[`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) で開始するか、`--settings '{"disableAllHooks": true}'` を使用して[その実行ではフックをオフにして](#disable-or-remove-hooks)ください。プロジェクト サブエージェントのフロントマター フックには、設定ファイルのフックよりも厳しいルールが適用されます。2 つのルールを比較するには、[フォルダーを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)を参照してください。
 
 ### セキュリティ ベストプラクティス
 

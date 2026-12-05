@@ -8,7 +8,7 @@
 
 > [!NOTE]
 >
-> コンピュータ使用は macOS 上のリサーチプレビューであり、Pro、Max、Ultra プランで利用できます。Team または Enterprise プランでは利用できません。対話セッションが必要です。
+> コンピュータ使用は macOS 上で Pro、Max、Ultra プランで利用でき、Team および Enterprise プランではパブリックベータとして利用できます。対話セッションが必要です。Team および Enterprise では、Claude Code v2.1.336 以降が必要であり、Owner が組織のコンピュータ使用をオンにする必要があります。
 
 コンピュータ使用により、Claude はアプリを開き、スクリーンを制御し、あなたが行うのと同じ方法でマシンで作業できます。CLI から、Claude は Swift アプリをコンパイルし、起動し、すべてのボタンをクリックして、結果をスクリーンショットできます。これらはすべて、コードを書いた同じ会話内で行われます。
 
@@ -38,6 +38,13 @@ Claude はアプリやサービスと対話するいくつかの方法があり�
 
 コンピュータ使用は `computer-use` という組み込み MCP サーバーとして利用可能です。有効にするまでデフォルトではオフです。
 
+タスク中に Claude Code が **Turn on computer use?** と尋ねた場合は、**Turn on** を選択すると、`/mcp` で無効にしたプロジェクトを除くすべてのプロジェクトで許可されます。その後、以下の最後のステップで macOS の権限を付与します。他のいずれかの回答を選択した場合、コンピュータ使用はオフのままです。
+
+* **Not now**: Claude Code は後で再度尋ねることがあります
+* **Turn off**: `/mcp` でコンピュータ使用を有効にするまで、Claude Code はどのプロジェクトでも再度尋ねません
+
+自分でオンにするには、`/mcp` で `computer-use` が無効と表示されているプロジェクトで次の手順に従います。
+
 **1. MCP メニューを開く**
 
 インタラクティブな Claude Code セッションで、以下を実行します。
@@ -50,7 +57,7 @@ Claude はアプリやサービスと対話するいくつかの方法があり�
 
 **2. サーバーを有効にする**
 
-`computer-use` を選択し、**Enable** を選択します。設定はプロジェクトごとに保持されます。
+`computer-use` を選択し、**Enable** を選択します。Claude Code が **Turn on computer use?** と尋ねた場合は、**Turn on** を選択します。
 
 **3. macOS の権限を付与する**
 
@@ -179,7 +186,7 @@ CLI と Desktop の各サーフェスは同じコンピューター操作エン�
 | 有効化 | [設定](https://code.claude.com/docs/ja/desktop.md#enable-computer-use)で切り替え | `/mcp` で `computer-use` を有効化 |
 | 個人用の拒否アプリリスト | 設定で構成可能 | 利用不可 |
 | 非表示アプリの自動再表示の切り替え | 任意 | 常にオン |
-| Dispatch 連携 | Dispatch から起動されたセッションでコンピューター操作を使用可能 | 該当なし |
+| Dispatch 連携 | Pro、Max、Ultra プランでは、Dispatch から起動されたセッションでコンピューター操作を使用可能 | 該当なし |
 
 ## トラブルシューティング
 
@@ -199,6 +206,8 @@ macOS は、Screen Recording を付与した後、リクエストプロセスの
 * ご利用のプランに[コンピュータ使用が含まれています](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)。`/status` を実行してサブスクリプションを確認します。
 * claude.ai を通じて認証されています。コンピュータ使用は Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry などのサードパーティプロバイダーでは利用できません。サードパーティプロバイダーのみを通じて Claude にアクセスする場合、この機能を使用するには別の claude.ai アカウントが必要です。
 * インタラクティブセッションを使用しています。コンピュータ使用は `-p` フラグを使用した非インタラクティブモードでは利用できません。
+* Team または Enterprise の場合、Claude Code v2.1.336 以降に更新済みです。`claude --version` を実行して確認し、それより古い場合は [Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)してください。
+* Team または Enterprise の場合、Owner が組織でコンピュータ使用を有効にしています。アクセス権があることを Owner に確認してもらい、新しいセッションを開始してください。それでも `computer-use` が表示されない場合は、もう一度別のセッションを開始してください。
 
 ## 関連項目
 

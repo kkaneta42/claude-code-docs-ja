@@ -92,7 +92,7 @@ OpenID Connect（OIDC）は、ゲートウェイが ID プロバイダーとの�
 | `discovery_url` | いいえ | issuer のホストを書き換えるプロキシの背後にある IdP の場合に、`issuer` から導出する代わりにこの URL からディスカバリドキュメントを取得します。パスには `/.well-known/` を含める必要があります。 |
 | `use_proxy` | いいえ | ゲートウェイ自身の IdP リクエストを、`NO_PROXY` に従いつつ `HTTPS_PROXY` または `HTTP_PROXY` のフォワードプロキシ経由で送信します。`false` にするとそれらのリクエストは直接送信されます。v2.1.227 以降が必要です。下記の[フォワードプロキシ経由の IdP リクエスト](#idp-requests-through-a-forward-proxy)を参照してください。 |
 | `form_action_origins` | いいえ | `/device` ページの `Content-Security-Policy: form-action` ディレクティブに追加するオリジン。ゲートウェイはすでに `'self'` と検出された `authorization_endpoint` のオリジンを許可していますが、Chrome はリダイレクトチェーン全体に対して `form-action` を適用します。Azure AD から ADFS へのフェデレーション、ハブアンドスポーク型の Okta、企業の SSO インターセプターなど、IdP が 2 つ目のホストを経由してリダイレクトする場合は、認可リクエストがリダイレクトで経由する可能性のあるすべてのオリジンを列挙してください。 |
-| `ca_cert_pem` | いいえ | ファイルへのパスではなく、PEM エンコードされた CA 証明書そのもの。IdP リクエストに限り、この証明書が他のすべての信頼された CA に置き換わります。マウントされたファイルを読み込むには `${file:/etc/gateway/idp-ca.pem}` と記述します。企業 PKI の背後にある Keycloak または Dex で使用します。 |
+| `ca_cert_pem` | いいえ | ファイルへのパスではなく、PEM エンコードされた CA 証明書そのもの。IdP リクエストに限り、他のすべての信頼された CA の代わりに、この証明書だけが信頼されます。マウントされたファイルを読み込むには `${file:/etc/gateway/idp-ca.pem}` と記述します。企業 PKI の背後にある Keycloak または Dex で使用します。 |
 
 #### 証明書によるクライアント認証
 
@@ -197,7 +197,7 @@ export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 
 | フィールド | 必須 | 説明 |
 | - | - | - |
-| `jwt_secret` | はい | 少なくとも 32 バイトのエントロピー（例: `openssl rand -base64 32` で生成）。ゲートウェイの HS256 ベアラートークンに署名します。単一の文字列、またはローテーション用の配列を受け付けます。インデックス 0 が署名に使われ、すべてのエントリが検証に使われます。ローテーションするには、新しいシークレットを先頭に追加し、`ttl_hours` 待ってから古いシークレットを削除します。 |
+| `jwt_secret` | はい | 少なくとも 32 バイトのエントロピー。たとえば `openssl rand -base64 32` で生成します。ゲートウェイの HS256 ベアラートークンに署名します。単一の文字列、またはローテーション用の配列を受け付けます。インデックス 0 が署名に使われ、すべてのエントリが検証に使われます。シークレットをローテーションするには、[JWT シークレットのローテーション](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#jwt-secret-rotation)を参照してください。 |
 | `ttl_hours` | いいえ | ゲートウェイのベアラートークンの有効期間。デフォルトは `1`。IdP がリフレッシュトークンを発行する場合、CLI は有効期限前にサイレントにリフレッシュします。有効期間を短くするとプロビジョニング解除が速くなり、長くすると IdP とのラウンドトリップが減ります。`offline_access` が利用できず IdP がリフレッシュトークンを発行できない場合、サイレントリフレッシュは行われないため、開発者を 1 時間ごとにブラウザログインに戻さないよう、この値を `8` または `12` に上げてください。 |
 
 ### `store`
@@ -257,7 +257,7 @@ upstreams:
   - provider: anthropic
     auth:
       api_key: ${ANTHROPIC_API_KEY}
-    # OR an OAuth bearer (e.g. a Workload-Identity-Federation-exchanged token):
+    # または OAuth ベアラー（例：Workload Identity Federation で交換されたトークン）:
     #   oauth_token: ${file:/var/run/secrets/anthropic-oauth-token}
     # base_url: https://api.anthropic.com   # default; override for a forward proxy
 ```
@@ -292,7 +292,7 @@ upstreams:
     base_url: https://upstream-gateway.internal.example.com
     auth:
       api_key: ${PROXY_KEY}
-    forward_user_identity: true        # default false
+    forward_user_identity: true        # デフォルトは false
 ```
 
 ゲートウェイは、そのアップストリームに転送するすべてのリクエストに次のヘッダーを追加します。
@@ -323,16 +323,16 @@ Claude Code が送信する [`x-claude-code-*` ヘッダー](https://code.claude
 upstreams:
   - provider: bedrock
     region: us-east-1
-    auth: {}                           # preferred: AWS default credential chain
-    # OR explicit credentials:
+    auth: {}                           # 推奨: AWS のデフォルト認証情報チェーン
+    # または明示的な認証情報:
     # auth:
     #   aws_access_key_id: ${AWS_AKID}
     #   aws_secret_access_key: ${AWS_SK}
     #   aws_session_token: ${AWS_ST}
-    # OR a Bedrock API bearer token:
+    # または Bedrock API のベアラートークン:
     # auth:
     #   aws_bearer_token: ${AWS_BEARER_TOKEN}
-    # Override the bedrock-runtime endpoint for FIPS or VPC-endpoint deployments:
+    # FIPS または VPC エンドポイントのデプロイでは bedrock-runtime エンドポイントを上書き:
     # base_url: https://bedrock-runtime-fips.us-east-1.amazonaws.com
 ```
 
@@ -435,7 +435,7 @@ upstreams:
     guardrail:
       id: gr-abc123
       version: "1"
-    guardrail_trace: true              # default false; beside guardrail, not inside it
+    guardrail_trace: true              # デフォルトは false。guardrail の中ではなく横に置く
 ```
 
 ゲートウェイは、フィルターが作動した場合、またはガードレールのアクションが `INTERVENED` である場合に、一致したテキストを含まない `guardrail.trace` イベントを書き込みます。開発者のイベントは `email` または `sub` で探してください。1 つのストリーミングリクエストで複数のイベントが生成されることがあり、そのうちの 1 つは `filters` リストが空の場合があるため、同じ `request_id` を持つすべてのイベントを確認してください：
@@ -467,7 +467,7 @@ upstreams:
   - name: bedrock-isolated
     provider: bedrock
     region: us-east-1
-    auth: {}                           # the gateway's own role: it only calls STS
+    auth: {}                           # ゲートウェイ自身のロール: STS の呼び出しにのみ使用
     assume_role:
       role_arn: arn:aws:iam::222222222222:role/claude-gateway-bedrock
       # external_id: ${BEDROCK_ROLE_EXTERNAL_ID}   # when the role's trust policy requires one
@@ -500,15 +500,15 @@ upstreams:
 * `assume_role` には SigV4 のソース認証情報が必要です。`aws_bearer_token` と並べて設定すると、ゲートウェイは起動を拒否します。
 * [`groups` リスト](#send-each-team-to-its-own-upstream)がない場合、ゲートウェイが許可するすべての開発者がこのアップストリームを使用できます。開発者が使用できるモデルを制限するには、[`managed`](#managed) ポリシーで `availableModels` を設定してください。
 * ロール経由で提供されるモデルが別のアカウントからも提供されないようにするには、そのモデルに、`upstream_model` マップにこのアップストリームの名前のみを持つカスタム ID を割り当ててください。そのような ID の場合、ゲートウェイは他のすべてのアップストリームをスキップするため、リクエストも、中断されたリクエストのトークンカウントも、別のアカウントにフェイルオーバーすることはありません。
-* 組み込みのモデル名に対するリクエストは引き続き[このアップストリームに到達する](#multiple-upstreams)可能性があり、ゲートウェイはそれを同じロールで署名します。このアカウントでそれらのモデルも提供すべきでない限り、このアップストリームは最後に記載してください。
+* 組み込みのモデル名に対するリクエストは引き続き[このアップストリームに到達する](#multiple-upstreams)可能性があり、ゲートウェイはそれを同じロールで署名します。このアカウントでもそれらのモデルを提供すべき場合を除き、このアップストリームは最後に記載してください。
 
 次の例では、分離されたアップストリームのみが提供するカスタム id を 1 つのモデルに付与しています。
 
 ```yaml theme={null}
 models:
-  - id: restricted-claude-opus-4-8      # a custom id, not a built-in model name
+  - id: restricted-claude-opus-4-8      # 組み込みのモデル名ではなくカスタム ID
     upstream_model:
-      bedrock-isolated: us.anthropic.claude-opus-4-8   # the only upstream that serves it
+      bedrock-isolated: us.anthropic.claude-opus-4-8   # これを提供する唯一のアップストリーム
 ```
 
 ##### 開発者ごとの AWS コスト帰属
@@ -525,10 +525,10 @@ Claude Code v2.1.281 以降を実行しているゲートウェイが必要で�
 upstreams:
   - provider: bedrock
     region: us-east-1
-    auth: {}                           # the gateway's own role: it only calls STS
+    auth: {}                           # ゲートウェイ自身のロール: STS の呼び出しにのみ使用
     assume_role:
       role_arn: arn:aws:iam::123456789012:role/claude-gateway-bedrock-user
-      session_name: email              # or sub
+      session_name: email              # または sub
 ```
 
 `session_name` は、どの検証済みクレームを AWS の `RoleSessionName` にするかを選択します（`email` または `sub`）。ゲートウェイは、ASCII の英字、数字、`_+,.@-` 以外の文字を UTF-8 の 1 バイトごとに `=XX` の 16 進数として書き込み、64 文字を超える結果はプレフィックスとハッシュに短縮するため、各開発者のセッション名は有効かつ一意に保たれます。トークンにそのクレームがない開発者からのリクエストはこのアップストリームを経由して送信されず、オペレーターログには `sub` に切り替えるか [`oidc.email_claim`](#oidc) を設定するよう記録されます。
@@ -547,8 +547,8 @@ upstreams:
 upstreams:
   - provider: mantle
     region: us-east-1
-    models: [claude-opus-4-7, claude-haiku-4-5]   # required
-    auth: {}                           # AWS default credential chain
+    models: [claude-opus-4-7, claude-haiku-4-5]   # 必須
+    auth: {}                           # AWS のデフォルト認証情報チェーン
   - provider: bedrock
     region: us-east-1
     auth: {}
@@ -587,14 +587,14 @@ upstreams:
     region: us-east-1
     workspace_id: wrkspc_...
     auth:
-      api_key: ${ANTHROPIC_AWS_API_KEY}   # sent as x-api-key
-    # OR SigV4 via the AWS default credential chain:
+      api_key: ${ANTHROPIC_AWS_API_KEY}   # x-api-key として送信
+    # または AWS のデフォルト認証情報チェーンによる SigV4:
     # auth: {}
-    # OR explicit SigV4 credentials:
+    # または明示的な SigV4 認証情報:
     # auth:
     #   aws_access_key_id: ${AWS_ACCESS_KEY_ID}
     #   aws_secret_access_key: ${AWS_SECRET_ACCESS_KEY}
-    # Override the derived endpoint:
+    # 導出されたエンドポイントを上書き:
     # base_url: https://aws-external-anthropic.us-east-1.api.aws
 ```
 
@@ -621,8 +621,8 @@ upstreams:
   - provider: anthropicGoogleCloud
     project_id: example-prod
     workspace_id: wrkspc_01ABCDEFGHIJKLMN
-    auth: {}                           # Google credentials, not an API key; {} uses Application Default Credentials
-    # OR the path to a service account key file:
+    auth: {}                           # API キーではなく Google の認証情報。{} は Application Default Credentials を使用
+    # またはサービスアカウントキーファイルへのパス:
     # auth: { service_account_json: /secrets/sa.json }
 ```
 
@@ -637,10 +637,10 @@ upstreams:
   - provider: vertex
     region: us-east5
     project_id: example-prod
-    auth: {}                           # preferred: Application Default Credentials
-    # OR a service account key file:
+    auth: {}                           # 推奨: Application Default Credentials
+    # またはサービスアカウントキーファイル:
     # auth: { service_account_json: /secrets/sa.json }
-    # Override the aiplatform endpoint for Private Service Connect:
+    # Private Service Connect 用に aiplatform エンドポイントを上書き:
     # base_url: https://us-east5-aiplatform.p.googleapis.com
 ```
 
@@ -664,8 +664,8 @@ upstreams:
 upstreams:
   - provider: foundry
     resource: example-foundry              # https://example-foundry.services.ai.azure.com
-    auth: { use_azure_ad: true }        # preferred: DefaultAzureCredential / Managed Identity
-    # OR an API key:
+    auth: { use_azure_ad: true }        # 推奨: DefaultAzureCredential / Managed Identity
+    # または API キー:
     # auth:
     #   api_key: ${FOUNDRY_API_KEY}
 ```
@@ -752,30 +752,30 @@ AWS SigV4 でリクエストに署名する Amazon Bedrock または Claude Plat
 
 ```yaml theme={null}
 upstreams:
-  # Primary: provisioned throughput in your home region.
+  # プライマリ：ホームリージョンのプロビジョンドスループット。
   - name: bedrock-pt
     provider: bedrock
     region: us-east-1
     auth: {}
-  # Overflow: on-demand cross-region.
+  # オーバーフロー：クロスリージョンのオンデマンド。
   - name: bedrock-od
     provider: bedrock
     region: us-west-2
     auth: {}
-  # Different account: a separate Bedrock allotment via static keys.
+  # 別のアカウント：静的キーを使った別の Bedrock 割り当て。
   - name: bedrock-acct2
     provider: bedrock
     region: us-east-1
     auth:
       aws_access_key_id: ${ACCT2_AKID}
       aws_secret_access_key: ${ACCT2_SK}
-  # Last resort: direct Anthropic API.
+  # 最後の手段：Anthropic API への直接接続。
   - name: anthropic-fallback
     provider: anthropic
     auth:
       api_key: ${ANTHROPIC_API_KEY}
 
-# Per-upstream model IDs are keyed on the upstream's `name:`.
+# アップストリームごとのモデル ID は、アップストリームの `name:` をキーにします。
 models:
   - id: claude-opus-4-8
     label: Claude Opus 4.8
@@ -822,7 +822,7 @@ upstreams:
     assume_role:
       role_arn: arn:aws:iam::222222222222:role/claude-gateway-bedrock
     groups: [search-eng]
-  - name: bedrock-shared               # no groups: open to everyone, so listed last
+  - name: bedrock-shared               # groups なし：全員に開放されているため最後に記載
     provider: bedrock
     region: us-east-1
     auth: {}

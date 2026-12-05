@@ -331,7 +331,7 @@ Claude Code は、以下の設定上の問題について警告します。各�
 サーバーを切り替えると、Claude Code は選択内容をプロジェクトごとに `~/.claude.json` に記録します。記録先は、互いに重ならないサーバーのセットを対象とする 2 つのリストのいずれかです。
 
 * `disabledMcpServers`: ユーザーが設定したサーバー、プラグインサーバー、組織が[管理設定を通じて提供する](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings)サーバー、Claude Code が[自身で取得する](#how-connectors-reach-claude-code) claude.ai コネクタ、およびデフォルトでオンの組み込みサーバーのためのオプトアウトリストです。Claude Code は、ここに記載したサーバーには接続しません。[claude.ai コネクタを無効にする](#disable-claude-ai-connectors)で説明しているプロジェクトごとの `/mcp` トグルで claude.ai コネクタを無効にすると、Claude Code はそれを表示名（例: `claude.ai Slack`）でこのリストに書き込みます。
-* `enabledMcpServers`: `computer-use` など、デフォルトでオフの組み込みサーバーのためのオプトインリストです。Claude Code は、デフォルトでオフのサーバーがここに記載されている場合にのみ、そのサーバーに接続します。
+* `enabledMcpServers`：`computer-use` など、デフォルトでオフの組み込みサーバーを対象とするオプトインリストです。`computer-use` をオンにするには、[コンピューター使用を有効にする](https://code.claude.com/docs/ja/computer-use.md#enable-computer-use)を参照してください。
 
 Claude Code は各サーバーについて 2 つのリストのうちちょうど 1 つを参照するため、どちらのリストも他方を上書きしません。通常のサーバーを `enabledMcpServers` に追加したり、デフォルトでオフの組み込みサーバーを `disabledMcpServers` に追加したりした場合、Claude Code はそのエントリを無視します。
 
@@ -542,7 +542,7 @@ MCP task <server task id> (<server>/<tool>) completed.
 
 #### 呼び出しが MCP タスクになるための要件
 
-クラウドについては、[クラウドセッションと claude.ai チャットでの MCP タスク](#mcp-tasks-in-the-cloud)を参照してください。それ以外の場所では、ツール呼び出しは次のすべての条件を満たす場合にのみ MCP タスクになります。
+クラウドについては、[クラウドセッションと claude.ai チャットでの MCP タスク](#mcp-tasks-in-the-cloud)を参照してください。それ以外では、ツール呼び出しが MCP タスクになるのは、次のすべての条件を満たす場合のみです。それでも、タスクを開始するかどうかはサーバーが呼び出しごとに判断します。
 
 * サーバーがタスクをサポートしている
 * サーバーが、[プロトコルリビジョン 2026-07-28](#mcp-client-runtimes) で接続された HTTP、stdio、または claude.ai コネクタのサーバーである。[`MCP_SDK_GENERATION=v1` または `MCP_PROTOCOL_NEGOTIATION=legacy`](https://code.claude.com/docs/ja/env-vars) を設定すると、この条件は満たされなくなります

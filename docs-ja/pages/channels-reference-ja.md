@@ -52,7 +52,7 @@
 
 ## 例：webhook レシーバーを構築する
 
-このウォークスルーでは、HTTP リクエストを待ち受けて Claude Code セッションに転送する単一ファイルのサーバーを構築します。最終的には、CI パイプライン、監視アラート、`curl` コマンドなど、HTTP POST を送信できるものであれば何でも Claude にイベントをプッシュできるようになります。
+このウォークスルーでは、HTTP リクエストを待ち受けて Claude Code セッションに転送する単一ファイルのサーバーをビルドします。完了すると、CI パイプライン、監視アラート、`curl` コマンドなど、マシン上で HTTP POST を送信できるものであれば何でも Claude にイベントをプッシュできるようになります。
 
 この例では、組み込みの HTTP サーバーと TypeScript サポートを備えた [Bun](https://bun.sh) をランタイムとして使用します。代わりに [Node](https://nodejs.org) や [Deno](https://deno.com) を使用することもできます。唯一の要件は [MCP SDK](https://www.npmjs.com/package/@modelcontextprotocol/sdk) です。
 
@@ -67,39 +67,44 @@ bun add @modelcontextprotocol/sdk zod
 
 **2. チャネルサーバーを作成する**
 
-`webhook.ts` という名前のファイルを作成します。これがチャネルサーバーのすべてです。stdio 経由で Claude Code に接続し、ポート 8788 で HTTP POST を待ち受けます。リクエストが届くと、その本文をチャネルイベントとして Claude にプッシュします。
+`webhook.ts` という名前のファイルを作成します。これがチャネルサーバーの全体です。stdio 経由で Claude Code に接続し、ポート 8788 で HTTP POST を待ち受けます。POST が届くと、その本文をチャネルイベントとして Claude にプッシュします。
 
 ```ts title="webhook.ts" theme={null}
 #!/usr/bin/env bun
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 
-// Create the MCP server and declare it as a channel
+// MCP サーバーを作成し、チャネルとして宣言する
 const mcp = new Server(
   { name: 'webhook', version: '0.0.1' },
   {
-    // this key is what makes it a channel — Claude Code registers a listener for it
+    // このキーによってチャネルになる — Claude Code はこれに対してリスナーを登録する
     capabilities: { experimental: { 'claude/channel': {} } },
-    // Claude Code delivers this to Claude as context when the server connects, so it knows how to handle these events
+    // サーバー接続時に Claude Code がこれをコンテキストとして Claude に渡すので、Claude はこれらのイベントの扱い方を把握できる
     instructions: 'Events from the webhook channel arrive as <channel source="webhook" ...>. They are one-way: read them and act, no reply expected.',
   },
 )
 
-// Connect to Claude Code over stdio (Claude Code spawns this process)
+// stdio 経由で Claude Code に接続する（Claude Code がこのプロセスを起動する）
 await mcp.connect(new StdioServerTransport())
 
-// Start an HTTP server that forwards every POST to Claude
+// POST を Claude に転送する HTTP サーバーを起動する
 Bun.serve({
-  port: 8788,  // any open port works
-  // localhost-only: nothing outside this machine can POST
+  port: 8788,  // 空いているポートならどれでもよい
+  // 他のマシンからのアクセスをブロックする。このマシン上の Web ページは下の fetch ハンドラーがブロックする
   hostname: '127.0.0.1',
   async fetch(req) {
+    // このマシン上の Web ページもこのポートに到達できる。ブラウザーは POST やクロスサイトの
+    // 読み取りに Origin を付け、DNS リバインディングではローカルでない Host が残るため、どちらも拒否する
+    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.headers.get('host') ?? '')
+    if (!local || req.headers.has('origin')) return new Response('forbidden', { status: 403 })
+    if (req.method !== 'POST') return new Response('POST only', { status: 405 })
     const body = await req.text()
     await mcp.notification({
       method: 'notifications/claude/channel',
       params: {
-        content: body,  // becomes the body of the <channel> tag
-        // each key becomes a tag attribute, e.g. <channel path="/" method="POST">
+        content: body,  // <channel> タグの本文になる
+        // 各キーがタグの属性になる。例：<channel path="/" method="POST">
         meta: { path: new URL(req.url).pathname, method: req.method },
       },
     })
@@ -112,7 +117,9 @@ Bun.serve({
 
 * **サーバー設定**：capabilities に `claude/channel` を含めて MCP サーバーを作成します。これにより、Claude Code はこれがチャネルであると認識します。サーバーが接続すると、Claude Code は [`instructions`](#server-options) 文字列をコンテキストとして Claude に渡します。どのようなイベントが届くのか、返信すべきかどうか、返信する場合はどのようにルーティングするかを Claude に伝えてください。
 * **stdio 接続**：stdin/stdout 経由で Claude Code に接続します。これはあらゆる [MCP サーバー](https://modelcontextprotocol.io/docs/concepts/transports#standard-io)で標準的な方法です。
-* **HTTP リスナー**：ポート 8788 でローカル Web サーバーを起動します。すべての POST 本文は `mcp.notification()` を介してチャネルイベントとして Claude に転送されます。`content` がイベント本文になり、各 `meta` エントリは `<channel>` タグの属性になります。リスナーは `mcp` インスタンスにアクセスする必要があるため、同じプロセス内で実行されます。大規模なプロジェクトでは、別々のモジュールに分割することもできます。
+* **HTTP リスナー**：ポート 8788 でローカル Web サーバーを起動します。`Host` が `localhost` または `127.0.0.1` でない場合や、`Origin` ヘッダーを含む場合を除き、各 POST 本文は `mcp.notification()` を介してチャネルイベントとして Claude に転送されます。`content` がイベント本文になり、各 `meta` エントリは `<channel>` タグの属性になります。
+
+  リスナーは `mcp` インスタンスにアクセスする必要があるため、同じプロセス内で実行されます。大規模なプロジェクトでは、別々のモジュールに分割することもできます。
 
 **3. サーバーを Claude Code に登録する**
 
@@ -170,6 +177,7 @@ build failed on main: https://ci.example.com/run/1234
 
 * **`curl` は成功したが Claude に何も届かない**：セッションで `/mcp` を実行してサーバーのステータスを確認します。`failed` ステータスは通常、サーバーファイル内の依存関係またはインポートのエラーを意味します。stderr のトレースを確認するには、`claude --debug --dangerously-load-development-channels server:webhook` で再起動し、`~/.claude/debug/<session-id>.txt` のデバッグログを確認します。
 * **`curl` が「connection refused」で失敗する**：ポートがまだバインドされていないか、以前の実行で残った古いプロセスがポートを占有しています。`lsof -i :<port>` で待ち受けているものを確認できます。セッションを再起動する前に、古いプロセスを `kill` してください。
+* **`curl` が `forbidden` を出力する**：サーバーは、`Host` が `localhost` または `127.0.0.1` で、かつ `Origin` ヘッダーがないリクエストのみを受け付けます。`Origin` ヘッダーを付けずに、使用しているポートの `localhost` にリクエストを送信してください。
 
 [fakechat サーバー](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/fakechat)は、このパターンを拡張し、Web UI、ファイル添付、双方向チャットのための返信ツールを追加しています。
 
@@ -383,6 +391,10 @@ Bun.serve({
   hostname: '127.0.0.1',
   idleTimeout: 0,  // アイドル SSE ストリームを閉じない
   async fetch(req) {
+    // このマシン上の Web ページもこのポートに到達できる：ブラウザは POST やクロスサイトの読み取りに
+    // Origin を付与し、DNS リバインディングではローカルでない Host が残るため、どちらも拒否する
+    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.headers.get('host') ?? '')
+    if (!local || req.headers.has('origin')) return new Response('forbidden', { status: 403 })
     const url = new URL(req.url)
 
     // GET /events：SSE ストリーム、curl -N が Claude の返信をライブで見ることができる
@@ -399,6 +411,8 @@ Bun.serve({
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
       })
     }
+
+    if (req.method !== 'POST') return new Response('POST only', { status: 405 })
 
     // POST：チャネルイベントとして Claude に転送
     const body = await req.text()
@@ -436,6 +450,10 @@ await mcp.notification({ ... })
 チャットまたはルーム ID ではなく、送信者の ID でゲートします：例では `message.from.id`、`message.chat.id` ではありません。グループチャットでは、これらは異なり、ルームでゲートすると、許可リストに登録されたグループ内の誰もがセッションにメッセージを注入できます。
 
 [Telegram](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/telegram) と [Discord](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/discord) チャネルは、同じ方法でダイレクトメッセージを送信者許可リストでゲートします。[ペアリング](https://code.claude.com/docs/ja/channels.md#security)でリストをブートストラップします。完全なペアリングフローについては、いずれかの実装を参照してください。[iMessage](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/imessage) チャネルは異なるアプローチを取ります：起動時にメッセージデータベースからユーザー自身のアドレスを検出し、それらを自動的に通します。他の送信者はハンドルで追加されます。
+
+> [!WARNING]
+>
+> `127.0.0.1` にバインドすると、他のマシンはポートに到達できませんが、同じマシン上のブラウザで開いている Web ページは到達できます。ハンドラーの冒頭で[ウォークスルー](#example-build-a-webhook-receiver)の `Host` と `Origin` のチェックを行い、何かが Claude に届く前に POST 以外のリクエストを拒否してください。
 
 ## 権限プロンプトをリレー
 
@@ -690,6 +708,10 @@ Bun.serve({
   hostname: '127.0.0.1',
   idleTimeout: 0,  // アイドル SSE ストリームを閉じない
   async fetch(req) {
+    // このマシン上の Web ページもこのポートに到達できる：ブラウザーは POST やクロスサイトの読み取りに Origin を付け、
+    // DNS リバインディングではローカルでない Host が残るため、どちらも拒否する
+    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.headers.get('host') ?? '')
+    if (!local || req.headers.has('origin')) return new Response('forbidden', { status: 403 })
     const url = new URL(req.url)
 
     // GET /events：SSE ストリーム、curl -N が返信とプロンプトをライブで見ることができる
@@ -706,6 +728,8 @@ Bun.serve({
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
       })
     }
+
+    if (req.method !== 'POST') return new Response('POST only', { status: 405 })
 
     // その他すべてはインバウンド：最初に送信者でゲート
     const body = await req.text()
