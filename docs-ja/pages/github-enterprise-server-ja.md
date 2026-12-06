@@ -68,10 +68,13 @@ GHES インスタンスの GitHub App ページから、Claude がアクセス�
 | Actions | 読み取り | 自動修正の CI ステータスの読み取り |
 | Commit statuses | 読み取り | チェック実行の代わりにコミットステータスを報告するプロバイダーから CI ステータスを読み取る |
 | Repository hooks | 読み取りと書き込み | [**組織設定 > プラグイン & スキル**](https://claude.ai/admin-settings/skills?tab=marketplaces)（新しいレイアウトでは **マーケットプレイス** ページ）でマーケットプレイスの **自動同期** がオンになっている場合、プラグインマーケットプレイスリポジトリに webhook を作成する |
+| Merge queues | 読み取り | マージキュー内のコミットの読み取りと `merge_group` イベントの受信 |
 | Metadata | 読み取り | すべてのアプリに GitHub が必須 |
 | Organization members | 読み取り | github.com の Claude GitHub App と一致させるため。インストールをリンクするときに接続ユーザーの組織ロールを確認するために使用します |
 
-アプリは `pull_request`、`issue_comment`、`pull_request_review_comment`、`pull_request_review`、`check_run`、および `status` イベントをサブスクライブします。
+ガイド付きセットアップで作成されたアプリは、`pull_request`、`issue_comment`、`pull_request_review_comment`、`pull_request_review`、`pull_request_review_thread`、`push`、`check_run`、`check_suite`、`status`、`merge_group`、および `release` イベントをサブスクライブします。GHES インスタンスで Merge queues 権限または `merge_group` イベントが提供されていない場合は、[手動セットアップ](#manual-setup)でアプリを作成し、両方を省略します。クラウドセッション、Code Review、Claude Security、およびプラグインマーケットプレイスは、これらがなくても動作します。
+
+### 既存のアプリを更新する
 
 GitHub はアプリ作成時にのみマニフェストを適用するため、マニフェストの以前のバージョンから作成されたアプリは、作成時の権限とイベントを保持します。アプリが上記の権限またはイベントのいずれかが不足している場合は、GHES インスタンスのアプリ設定で追加します。その後、GitHub は各インストールの所有者に新しい権限を承認するよう求め、インストールは承認されるまで古い権限を保持します。
 

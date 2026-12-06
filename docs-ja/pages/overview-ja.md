@@ -22,7 +22,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 > >
 > > **macOS、Linux、WSL：**
 > >
-> > ```bash theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```bash theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > curl -fsSL https://claude.ai/install.sh | bash
 > > ```
 > >
@@ -30,13 +30,13 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 > >
 > > **Windows PowerShell：**
 > >
-> > ```powershell theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```powershell theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > irm https://claude.ai/install.ps1 | iex
 > > ```
 > >
 > > **Windows CMD：**
 > >
-> > ```batch theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```batch theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd
 > > ```
 > >
@@ -54,7 +54,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 >
 > > [tab] Homebrew
 > >
-> > ```bash theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```bash theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > brew install --cask claude-code
 > > ```
 > >
@@ -66,7 +66,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 >
 > > [tab] WinGet
 > >
-> > ```powershell theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```powershell theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > winget install Anthropic.ClaudeCode
 > > ```
 > >
@@ -133,7 +133,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 
 ## できること
 
-Claude Code を使用できるいくつかの方法を紹介します：
+Claude Code の活用方法の一部をご紹介します。
 
 > [accordion] 先延ばしにしている作業を自動化する
 >
@@ -214,25 +214,25 @@ Claude Code を使用できるいくつかの方法を紹介します：
 
 ## Claude Code をどこでも使用する
 
-各 [サーフェス](https://code.claude.com/docs/ja/glossary.md#surface) は同じ基盤となる Claude Code エンジンに接続するため、repo の CLAUDE.md ファイル、設定、MCP サーバーはすべてのサーフェスで機能します。
+各[サーフェス](https://code.claude.com/docs/ja/glossary.md#surface)は同じ基盤となる Claude Code エンジンに接続されているため、リポジトリの CLAUDE.md ファイル、設定、MCP サーバーはすべてのサーフェスで機能します。
 
 上記の [Terminal](https://code.claude.com/docs/ja/quickstart.md)、[VS Code](https://code.claude.com/docs/ja/vs-code.md)、[JetBrains](https://code.claude.com/docs/ja/jetbrains.md)、[Desktop](https://code.claude.com/docs/ja/desktop.md)、[Web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) サーフェスを超えて、Claude Code は CI/CD、チャット、ブラウザワークフローと統合します：
 
-| 実現したいこと | 最適なオプション |
+| やりたいこと | 最適な選択肢 |
 | - | - |
-| ローカルセッションを電話または別のデバイスから続行する | [リモートコントロール](https://code.claude.com/docs/ja/remote-control.md) |
-| Telegram、Discord、iMessage、または独自の webhook からセッションにイベントをプッシュする | [チャネル](https://code.claude.com/docs/ja/channels.md) |
-| ローカルでタスクを開始し、モバイルで続行する | [`claude --cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#from-terminal-to-cloud)、その後 [Claude モバイルアプリ](https://code.claude.com/docs/ja/mobile.md) |
+| スマートフォンや別のデバイスからローカルセッションを続ける | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) |
+| Telegram、Discord、iMessage、または独自の Webhook からセッションにイベントをプッシュする | [チャネル](https://code.claude.com/docs/ja/channels.md) |
+| ローカルでタスクを開始し、モバイルで続ける | [`claude --cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#from-terminal-to-cloud) を実行してから [Claude モバイルアプリ](https://code.claude.com/docs/ja/mobile.md) を使用 |
 | 定期的なスケジュールで Claude を実行する | [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md) または [Desktop スケジュールタスク](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md) |
-| PR レビューと問題トリアージを自動化する | [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) または [GitLab CI/CD](https://code.claude.com/docs/ja/gitlab-ci-cd.md) |
-| すべての PR で自動コードレビューを取得する | [GitHub Code Review](https://code.claude.com/docs/ja/code-review.md) |
+| PR レビューと Issue のトリアージを自動化する | [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) または [GitLab CI/CD](https://code.claude.com/docs/ja/gitlab-ci-cd.md) |
+| すべての PR で自動コードレビューを受ける | [GitHub Code Review](https://code.claude.com/docs/ja/code-review.md) |
 | Slack からプルリクエストへバグレポートをルーティングする | [Claude Tag](https://claude.com/docs/claude-tag/overview)（Team および Enterprise プラン） |
-| ライブ Web アプリケーションをデバッグする | [Chrome](https://code.claude.com/docs/ja/chrome.md) |
-| 独自のワークフロー用のカスタムエージェントを構築する | [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) |
+| 稼働中の Web アプリケーションをデバッグする | [Chrome](https://code.claude.com/docs/ja/chrome.md) |
+| 独自のワークフロー向けにカスタムエージェントを構築する | [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) |
 
 ## 次のステップ
 
-Claude Code をインストールしたら、これらのガイドでさらに詳しく学べます。
+Claude Code をインストールしたら、次のガイドでさらに理解を深めることができます。
 
 * [クイックスタート](https://code.claude.com/docs/ja/quickstart.md)：コードベースの探索から修正のコミットまで、最初の実際のタスクを実行します
 * [指示とメモリを保存する](https://code.claude.com/docs/ja/memory.md)：CLAUDE.md ファイルと自動メモリで Claude に永続的な指示を与えます

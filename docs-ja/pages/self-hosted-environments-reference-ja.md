@@ -55,7 +55,7 @@
 | `--retire-at <epoch-seconds>` | `SELF_HOSTED_RUNNER_RETIRE_AT` | 未設定 | 既知の時刻にランナーを強制終了するインフラ向けに、秒単位の絶対 Unix タイムスタンプでランナーを退役させます。解放の手順とマージンの見積もり方については、[ランナーのライフサイクル](https://code.claude.com/docs/ja/self-hosted-environments#runner-lifecycle)で説明しています。2001 年より前または 5138 年より後の値は、フラグでは拒否され、環境変数では無視されます。 |
 | `--server-auto-mode-lists <mode>` | `SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS` | `no-allow` | コントロールプレーンがセッションとともに送信する [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)の分類器ルールリストのうち、どれをそのセッションに届けるかを指定します。値は `all`、`no-allow`、`none` のいずれかです。各値で何が適用されるかについては、[auto モードのルールリスト](#auto-mode-rule-lists)を参照してください。無効な値を指定すると、ランナーは起動時に停止します。Claude Code v2.1.295 以降が必要です。 |
 | `--session-stop-grace-sec <n>` | `SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS` | `5` | セッションの終了後、強制終了する前に Claude プロセスが正常に終了するのを待つ時間。子プロセス自身の `SessionEnd` フックにより多くの時間が必要な場合は、値を引き上げてください。 |
-| `--startup-timeout-min <n>` | `SELF_HOSTED_RUNNER_STARTUP_TIMEOUT_MS` | `15` | 初期化されていない子プロセスを、セッションのスロットを解放するまでに待つ時間。計測がどこから始まるか、またどのセッションが実行されたまま残るかについては、[セッション起動タイムアウト](#session-startup-timeout)を参照してください。`0` でタイムアウトが無効になります。 |
+| `--startup-timeout-min <n>` | `SELF_HOSTED_RUNNER_STARTUP_TIMEOUT_MS` | `15` | 初期化されていない子プロセスを、セッションのスロットを解放するまでに待つ時間。計測がどこから始まるか、またどのセッションが実行されたまま残るかについては、[セッション起動タイムアウト](#session-startup-timeout)を参照してください。`0` でタイムアウトが無効になります。v2.1.337 以降では、`--release-idle-session-min` の上限に先に達する場合、ランナーは、読み込まれた時点で実行するものがない再開されたセッションに、その上限を適用できます。 |
 | `--trust-workspace [bool]` | `SELF_HOSTED_RUNNER_TRUST_WORKSPACE` | オン | 各セッションのリポジトリパスに対する永続的な信頼を事前に設定し、リポジトリにコミットされた `permissions.allow` と `additionalDirectories` が尊重されるようにします。`false` に設定すると、リポジトリにコミットされた権限の付与を破棄し、代わりにホスト設定の `settings.json` で許可ルールを構成します。リポジトリにコミットされた `sandbox.*` 設定はどちらの場合も適用されるため、[リポジトリ設定ガード](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment)はこのフラグに関係なくそれらをスキャンします。 |
 | `--use-anthropic-git-proxy` | `CLAUDE_RUNNER_USE_GIT_PROXY=1` | オフ | 顧客が管理する git 認証の代わりに、[Anthropic git プロキシ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)経由で github.com 上のリポジトリをクローンします。`--capacity 1` と git 2.32 以降が必要で、これらを満たさない場合、ランナーは起動を拒否します。また、Claude Code v2.1.267 以降も必要です。書き換えフラグよりも優先されます。 |
 
@@ -132,6 +132,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS` | `600000` | git サーバー自身の進捗値が上昇し続けている間（サーバーが大規模なリポジトリ用のパックを準備している場合など）、git フェッチが最初のデータを待機できる時間（試行ごと、ミリ秒単位）。`0` または `off` を指定すると待機がオフになり、その場合、そのようなフェッチはデータがないまま 2 分経過すると打ち切られます。その他の整数は `120000` から `1800000` の範囲（2〜30 分）に制限されます。Claude Code v2.1.295 以降が必要です。 |
 | `CLAUDE_RUNNER_SKIP_GIT_VERIFY` | 未設定 | `1` の場合、`checkout` フック実行後の `.git` 存在チェックをスキップします。フックが非 git ソースを具体化する場合は、これを設定します。 |
 | `FORCE_AUTOUPDATE_PLUGINS` | 未設定 | `1` の場合、バイナリがピン留めされていても、プラグインマーケットプレイスの自動更新を許可します。 |
+| `CLAUDE_CODE_DISABLE_BOOT_IDLE_REPORT` | 未設定 | `1` の場合、ランナーは実行するものがない再開されたセッションをリリースする際に、より短い `--release-idle-session-min` 制限ではなく `--startup-timeout-min` 制限を使用します。`ready_idle_sessions` [メトリクス](#prometheus-metrics) は `0` のままになります。Claude Code v2.1.337 以降が必要です。 |
 | `CLAUDE_CODE_DISABLE_ARTIFACT` | 未設定 | `1` の場合、組織の管理者設定に関係なくセッション内の Artifact ツールを無効にし、`*.frame.claudeusercontent.com` エグレス要件をドロップします。 |
 
 ## テレメトリ
@@ -179,6 +180,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `claude_code_self_hosted_runner_sessions_failed_total{client_platform}` | 失敗で終了したセッション。ラベルは同様です。同じ注意点があります。[セッションライフサイクルカウンターのセマンティクス](#session-lifecycle-counter-semantics)を参照してください。 |
 | `claude_code_self_hosted_runner_sessions_interrupted_total{client_platform}` | セッションの結果ではなく運用上の理由でランナーが終了させたセッション。ラベルは同様です。[セッションライフサイクルカウンターのセマンティクス](#session-lifecycle-counter-semantics)を参照してください。 |
 | `claude_code_self_hosted_runner_initializing_sessions` | 現在初期化フェーズにあるセッション（割り当てから子プロセスの init イベントまで） |
+| `claude_code_self_hosted_runner_ready_idle_sessions` | `initializing_sessions` のカウントに含まれるセッションのうち、実行するものがない状態で読み込まれたセッション（ユーザーがメッセージを送信せずに開いた一時停止中のセッションなど）。ランナーと子プロセスの両方で v2.1.337 以降が必要です。 |
 | `claude_code_self_hosted_runner_session_init_duration_seconds` | セッション初期化所要時間のヒストグラム |
 | `claude_code_self_hosted_runner_session_init_errors_total` | init に到達する前に失敗したセッション：チェックアウトフックの失敗、git の準備、トークンの問題、または init 前の子プロセスのクラッシュ |
 | `claude_code_self_hosted_runner_session_start_hook_errors_total` | エラー結果を報告した `SessionStart` フック。失敗したフックの実行ごとに 1 つ |

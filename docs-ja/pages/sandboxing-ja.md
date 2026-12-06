@@ -223,7 +223,7 @@ auto-allow モードでも、次の点は引き続き適用されます。
 再試行されたコマンドはサンドボックス外で実行されます。インタラクティブなターミナルセッションでは、誰が承認するかは権限モードによって異なります。
 
 * **`bypassPermissions` モード**：再試行はプロンプトなしで実行されます
-* **Manual モードと `acceptEdits` モード**：「Bash command (unsandboxed)」というタイトルのプロンプトが表示されます
+* **Manual モードと `acceptEdits` モード**：タイトルに「unsandboxed」を含む権限プロンプトが表示されます
 * **[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)**：別の分類器モデルが基になるコマンドを評価します
 * **`dontAsk` モード**：Claude Code は再試行を拒否します
 * **plan モード**：[計画中に Claude Code がコマンドをどのように制御するか](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)を参照してください
@@ -344,7 +344,7 @@ Claude Code は、Bash と Monitor の各呼び出しに対してエントリを
 * auto モードでは、その他の除外されたコマンドを分類器がレビューします
 * `bypassPermissions` モードでは、除外されたコマンドは確認ルールに一致しない限りプロンプトなしで実行されます
 
-エントリが一致することを確認するには、Manual モードに切り替えて、`docker compose up -d` のような何かを変更する一致コマンドを実行するよう Claude に依頼します。権限プロンプトのタイトルは「Bash command (unsandboxed)」になります。
+エントリが一致することを確認するには、Manual モードに切り替えて、`docker compose up -d` のような何かを変更する一致コマンドを実行するよう Claude に依頼します。エントリが一致している場合、権限プロンプトのタイトルに「unsandboxed」と表示されます。
 
 > [!WARNING]
 >

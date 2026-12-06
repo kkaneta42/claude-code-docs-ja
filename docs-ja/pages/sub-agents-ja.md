@@ -1146,7 +1146,7 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 
 独自のサブエージェントを、ユーザー、プロジェクト、ローカルの CLAUDE.md ファイルなしで起動するには、そのフロントマターまたは `--agents` の JSON で [`omitClaudeMd: true`](#supported-frontmatter-fields) を設定します。Explore、Plan、および `omitClaudeMd` を持つサブエージェントでも、サブディレクトリ内のファイルを扱うときには、そのサブディレクトリの `CLAUDE.md` と、一致する[パススコープのルール](https://code.claude.com/docs/ja/memory.md#path-specific-rules)が[読み込まれます](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load)。
 
-メインの会話は、これらのサブエージェントの結果を読むときにも完全な CLAUDE.md を保持しているため、ほとんどのルールはサブエージェント自体に届く必要はありません。「`vendor/` ディレクトリを無視する」のように、ルールをどうしても届ける必要がある場合は、委任時に Claude に与えるプロンプトでそれを改めて伝えてください。
+メインの会話は、これらのサブエージェントの結果を読むときにもユーザーの CLAUDE.md を保持しているため、ほとんどのルールはサブエージェント自体に届く必要はありません。「`vendor/` ディレクトリを無視する」のように、ルールをどうしても届ける必要がある場合は、委任時に Claude に与えるプロンプトでそれを改めて伝えてください。
 
 どのサブエージェントが Git ステータスを受け取るかは変更できません。
 

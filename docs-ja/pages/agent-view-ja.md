@@ -271,7 +271,7 @@ Windows では、アタッチしてから約 0.5 秒以内に `←` を押すと
 
 `←` を押したときにツールが実行中の場合、Claude Code はその完了を最大約 10 秒待ってからセッションを移動し、Claude は移動先で応答を続けます。すぐにセッションを移動するには、`←` を再度押します。[フォアグラウンドのサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) が実行中の間、または権限プロンプトが回答を必要としている間は、Claude Code はさらに長く待機します。
 
-プロンプトを空にした直後、またはプロンプト履歴を移動した直後に `←` を押した場合は、確認のためにもう一度押します。`Backgrounding cancelled` が表示された場合は、メッセージの指示に従ってから、`←` を再度押します。
+`Backgrounding cancelled` が表示された場合は、メッセージの指示に従ってから、`←` を再度押します。
 
 セッションが移動すると、一部の作業は停止します：
 
@@ -1039,6 +1039,7 @@ Agent view はリサーチプレビュー中に急速に進化しました。古
 
 | バージョン | 変更 |
 | - | - |
+| v2.1.337 | プロンプトを空にした直後やプロンプト履歴を移動した直後でも、`←` を 1 回押すだけで agent view を開けます。このリリースより前は、確認のためにもう一度押す必要がありました。 |
 | v2.1.331 | [`/ship` または `/steward` のウォッチ](https://code.claude.com/docs/ja/ship-command-troubleshooting#a-session-setting-blocks-a-watch)は、バックグラウンドセッションでは開始されません。このリリースより前は、バックグラウンドセッションでも開始できました。 |
 | v2.1.331 | `/ship` または `/steward` のウォッチが有効な間は、[`/background`](#send-the-session-to-the-background) でセッションがバックグラウンドに移動しません。このリリースより前は、セッションが移動し、ウォッチは終了していました。 |
 | v2.1.323 | agent view の入力で [`Ctrl+Y`](#keyboard-shortcuts) を押すと、クリアしたテキストが復元されます。 |

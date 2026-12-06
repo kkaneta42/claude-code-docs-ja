@@ -216,7 +216,7 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 次の例では、`claude/diff` の回答が最大でも `same_intent` であり、新しいコミットに対する Claude のレビューが合格した場合に、人の承認を保持できます。
 
 ```yaml theme={null}
-# in .claude/approvals.yml, on a rule
+# .claude/approvals.yml 内、ルールに記述
     reuse:
       seats: "claude/diff <= same_intent AND claude/code_review = pass"
 ```
@@ -228,7 +228,7 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 | `seats: <condition>` | 人の承認 |
 | `<classifier>: <condition>` | その分類器の以前の回答 |
 | `reuse: <condition>` | 両方: シートと、ルールが読み取る分類器 |
-| `false` | 何も保持しない。上書き内の `unset` はルールの値を削除する |
+| `false` | プッシュがルールのファイルのいずれかを変更した時点で、何も保持しない。上書き内の `unset` はルールの値を削除する |
 
 `reuse` に頼る前に、次のケースを確認してください。
 
@@ -247,7 +247,7 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 この例では、`acme/leads` チームが Code Review の指摘事項をクローズできるようにし、プルリクエストの作成者は除外します：
 
 ```yaml theme={null}
-# in .claude/approvals.yml, on a rule with no if, beside verdict
+# .claude/approvals.yml 内、if のないルールに verdict と並べて記述
     findings:
       resolution:
         claude/code_review: [acme/leads, "!pr/authors"]

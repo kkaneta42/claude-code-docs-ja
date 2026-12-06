@@ -20,7 +20,7 @@ Claude Code を起動する前に、これらの環境変数を設定してく�
 
 ### 環境変数
 
-Claude Code は標準的なプロキシ環境変数に対応しています。Claude Desktop セッションでアプリがプロバイダー接続を管理する場合、Claude Code はマネージド設定と `~/.claude/settings.json` からのみこれらを読み込みます。スコープルールについては [mTLS 認証](#mtls-authentication) を参照してください。
+Claude Code は標準的なプロキシ環境変数に対応しています。アプリがプロバイダー接続を管理する Claude Desktop セッションでは、Claude Code はこれらを管理設定と `~/.claude/settings.json` からのみ読み取ります。スコープのルールについては [mTLS 認証](#mtls-authentication)を参照してください。
 
 ```bash theme={null}
 # HTTPS プロキシ（推奨）
@@ -37,17 +37,17 @@ export NO_PROXY="localhost,192.168.1.1,example.com,.example.com"
 export NO_PROXY="*"
 ```
 
-小文字のバリアントも機能し、Claude Code は `https_proxy`、`HTTPS_PROXY`、`http_proxy`、`HTTP_PROXY` の順序で設定されている最初のものを使用します。
+小文字の変数名も使用でき、Claude Code は `https_proxy`、`HTTPS_PROXY`、`http_proxy`、`HTTP_PROXY` の順で最初に設定されているものを使用します。
 
-Claude Code は `localhost`、`::1`、または `127.0.0.0/8` への WebSocket 接続をプロキシ経由で送信しないため、`NO_PROXY` でこれらのループバックエントリは不要です。
+Claude Code は `localhost`、`::1`、`127.0.0.0/8` への WebSocket 接続をプロキシ経由で送信することはないため、これらのために `NO_PROXY` にループバックのエントリを追加する必要はありません。
 
 > [!NOTE]
 >
 > Claude Code は SOCKS プロキシをサポートしていません。
 
-### 基本認証
+### Basic 認証
 
-プロキシが基本認証を必要とする場合は、プロキシ URL に認証情報を含めます。
+プロキシで Basic 認証が必要な場合は、プロキシ URL に認証情報を含めます：
 
 ```bash theme={null}
 export HTTPS_PROXY=http://username:password@proxy.example.com:8080
@@ -55,17 +55,17 @@ export HTTPS_PROXY=http://username:password@proxy.example.com:8080
 
 > [!WARNING]
 >
-> スクリプトにパスワードをハードコーディングすることは避けてください。代わりに環境変数またはセキュアな認証情報ストレージを使用してください。
+> スクリプトにパスワードをハードコードすることは避けてください。代わりに環境変数または安全な認証情報ストレージを使用してください。
 
 > [!TIP]
 >
-> 高度な認証（NTLM、Kerberos など）が必要なプロキシの場合は、認証方法をサポートする LLM Gateway サービスの使用を検討してください。
+> 高度な認証（NTLM、Kerberos など）を必要とするプロキシの場合は、使用する認証方式をサポートする LLM ゲートウェイサービスの利用を検討してください。
 
 ## CA 証明書ストア
 
 デフォルトでは、Claude Code はバンドルされた Mozilla CA 証明書とオペレーティングシステムの証明書ストアの両方を信頼しています。OS ストアを読み取るには、`tls.getCACertificates` を備えたランタイムが必要です。ネイティブインストーラーは常にこれを備えており、npm インストールは Node 22.15 以降が必要です。古い Node バージョンでは、バンドルされたセットと `NODE_EXTRA_CA_CERTS` のみが適用されます。エンタープライズ TLS インスペクションプロキシは、ルート証明書が OS 信頼ストアにインストールされており、ランタイムがそれを読み取ることができる場合、追加の設定なしで動作します。このようなプロキシが gzip 圧縮されたリクエストボディを正しく処理できない場合は、[`CLAUDE_CODE_GZIP_REQUEST_BODIES=0`](https://code.claude.com/docs/ja/env-vars) を設定して、Claude API、テレメトリ、およびアーティファクト公開のリクエストの圧縮をオフにしてください。
 
-`CLAUDE_CODE_CERT_STORE` はカンマ区切りのソースリストを受け入れます。認識される値は、Claude Code に付属する Mozilla CA セットの場合は `bundled`、オペレーティングシステムの信頼ストアの場合は `system` です。デフォルトは `bundled,system` です。
+`CLAUDE_CODE_CERT_STORE` には、ソースのカンマ区切りリストを指定できます。認識される値は、Claude Code に同梱されている Mozilla CA セットを表す `bundled` と、オペレーティングシステムの信頼ストアを表す `system` です。デフォルトは `bundled,system` です。
 
 バンドルされた Mozilla CA セットのみを信頼するには：
 
@@ -81,7 +81,7 @@ export CLAUDE_CODE_CERT_STORE=system
 
 > [!NOTE]
 >
-> `CLAUDE_CODE_CERT_STORE` には、専用の `settings.json` スキーマキーがありません。`~/.claude/settings.json` の `env` ブロック、またはプロセス環境で直接設定してください。
+> `CLAUDE_CODE_CERT_STORE` には専用の `settings.json` スキーマキーがありません。`~/.claude/settings.json` の `env` ブロックで設定するか、プロセス環境で直接設定してください。
 
 ## カスタム CA 証明書
 
@@ -100,7 +100,7 @@ export NODE_EXTRA_CA_CERTS=/path/to/ca-cert.pem
 
 ## mTLS 認証
 
-エンタープライズ環境でクライアント証明書認証が必要な場合：
+クライアント証明書認証を必要とするエンタープライズ環境の場合：
 
 ```bash theme={null}
 # 認証用のクライアント証明書
@@ -113,23 +113,23 @@ export CLAUDE_CODE_CLIENT_KEY=/path/to/client-key.pem
 export CLAUDE_CODE_CLIENT_KEY_PASSPHRASE="your-passphrase"
 ```
 
-Claude Code は起動時に証明書とキーファイルを読み込み、[管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の `env` ブロックを組織が変更する場合など、設定を適用するたびに再度読み込みます。
+Claude Code は、起動時に証明書ファイルと鍵ファイルを読み込み、設定を適用するたびにそれらを再読み込みします。たとえば、セッションの途中で組織が[管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の `env` ブロックを変更した場合などです。
 
-証明書とキーをローテーションするには、同じパスのファイルを置き換えます。Claude Code は実行中のセッションで再起動なしに置き換えを検出します。接続リセットや TLS ハンドシェイクエラーなどの接続レベルのエラーで API リクエストが失敗した場合、両方のファイルを再度読み込み、新しいペアでリクエストを再試行します。v2.1.232 より前では、Claude Code は接続エラー時に再度読み込まず、次に設定を適用するか再起動するまで既に読み込まれたペアを保持していました。
+証明書と鍵をローテーションするには、同じパスにあるファイルを置き換えます。Claude Code は、実行中のセッションで再起動せずに置き換え後のファイルを取り込みます。API リクエストが接続リセットや TLS ハンドシェイクエラーなどの接続レベルのエラーで失敗すると、両方のファイルを再読み込みし、新しいペアでリクエストを再試行します。v2.1.232 より前の Claude Code は接続エラー時に再読み込みを行わなかったため、次に設定を適用するかユーザーが再起動するまで、すでに読み込んだペアを使い続けていました。
 
-Claude Code はファイルの変更を監視するのではなく、失敗したリクエストに応答してファイルを再度読み込みます：
+Claude Code は、ファイルの変更を監視するのではなく、失敗したリクエストに応じてファイルを再読み込みします。
 
-* **タイミング**：Claude Code はファイルを置き換えた時点では何もしません。適格な失敗後の再試行時、または設定を適用した後の次のリクエスト時のいずれか早い方で新しいペアを提示します。
+* **タイミング**：ファイルを置き換えた時点では、Claude Code は何も行いません。条件に該当する失敗の後の再試行時、または設定を適用した後の次のリクエスト時のうち、先に来たほうで新しいペアを提示します。
 * **ゲートウェイの拒否**：ゲートウェイが接続のリセットまたは TLS ハンドシェイクの拒否によって古い証明書を拒否した場合、Claude Code は証明書とキーファイルを再度読み込みます。ファイルを置き換えた後も HTTP エラーでリクエストが失敗し続ける場合は、Claude Code を再起動して新しい証明書とキーを読み込んでください。
-* **半分書き込まれたローテーション**：Claude Code がローテーション中に再度読み込む場合（証明書とキーが互いに一致しないなど）、前のペアを保持し、次の失敗時に再度読み込みます。
-* **OTLP テレメトリエクスポーター**：Claude Code は[エクスポーター](https://code.claude.com/docs/ja/monitoring-usage.md#mtls-authentication)が最初に使用したときに読み込んだ証明書を保持するため、ローテーションされた証明書がテレメトリコレクターに到達するには Claude Code を再起動してください。
-* **リロードをオフにする**：[`CLAUDE_CODE_DISABLE_MTLS_RELOAD_ON_STALE_CONNECTION=1`](https://code.claude.com/docs/ja/env-vars#variables)を設定して接続エラー時の再度読み込みをオフにします。Claude Code はその後、次に設定を適用するか次の起動時にのみローテーションされたファイルを検出します。
+* **書き込み途中のローテーション**：ローテーションの書き込み途中に Claude Code が再読み込みを行った場合（互いに一致しない証明書と鍵を読み込んだ場合など）、Claude Code は以前のペアを保持し、次の失敗時に再読み込みを行います。
+* **OTLP テレメトリエクスポーター**：Claude Code は、[エクスポーター](https://code.claude.com/docs/ja/monitoring-usage.md#mtls-authentication)が初回使用時に読み込んだ証明書を保持し続けます。そのため、ローテーションした証明書をテレメトリコレクターに反映させるには Claude Code を再起動してください。
+* **再読み込みをオフにする**：接続エラー時の再読み込みをオフにするには、[`CLAUDE_CODE_DISABLE_MTLS_RELOAD_ON_STALE_CONNECTION=1`](https://code.claude.com/docs/ja/env-vars#variables) を設定します。この場合、Claude Code はローテーションされたファイルを、次に設定を適用したとき、または次回の起動時にのみ取り込みます。
 
-Claude Code がローテーションを検出したことを確認するには、[デバッグログで セッションを開始](#verify-your-configuration)し、ログで `Stale connection — reloaded rotated mTLS client material` を探してください。Claude Code は設定を適用する際にローテーションを検出した場合、このラインをログに記録しないため、ラインが見つからないだけではローテーションが失敗したことを意味しません。
+Claude Code がローテーションを取り込んだことを確認するには、[デバッグログを有効にしてセッションを開始](#verify-your-configuration)し、ログ内で `Stale connection — reloaded rotated mTLS client material` を探します。設定の適用時にローテーションを取り込んだ場合、Claude Code はこの行をログに記録しません。そのため、この行がないことだけでは、ローテーションが失敗したことを意味しません。
 
-Claude Code が次の起動時に既に期限切れのペアを読み込まないように、現在のペアが期限切れになる前にファイルを置き換えてください。
+次回の起動時に Claude Code が期限切れのペアを読み込まないよう、現在のペアの有効期限が切れる前にファイルを置き換えてください。
 
-[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、ホスティング環境が API への接続を管理するため、Claude Code は設定ファイルの `env` ブロックから来た場合、以下の変数を無視します：
+[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、ホスティング環境が API への接続を管理するため、Claude Code は以下の変数が設定ファイルの `env` ブロックから渡された場合、それらを無視します。
 
 * `CLAUDE_CODE_CLIENT_CERT`
 * `CLAUDE_CODE_CLIENT_KEY`
@@ -138,7 +138,7 @@ Claude Code が次の起動時に既に期限切れのペアを読み込まな�
 * `NODE_TLS_REJECT_UNAUTHORIZED`
 * `CLAUDE_CODE_OAUTH_SCOPES`
 
-Claude Code はセッションのデバッグログで無視された各キーを記録します。
+Claude Code は、無視された各キーをセッションのデバッグログに記録します。
 
 アプリがプロバイダー接続を管理する [Claude Desktop](https://code.claude.com/docs/ja/desktop.md) セッション（[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)の Code タブや Cowork セッションなど）では、Claude Code は `CLAUDE_CODE_OAUTH_SCOPES` を除くこれらの変数と、プロキシ変数 `HTTP_PROXY`、`HTTPS_PROXY`、および `NO_PROXY` を、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)と `~/.claude/settings.json` からのみ読み込みます。リポジトリ独自の設定ファイルではこれらを無視するため、チェックアウトされたリポジトリはアプリから認証情報が来るセッションの TLS またはプロキシパスをリダイレクトできません。v2.1.217 より前では、アプリが接続を管理していた場合、Claude Code はすべての設定ファイルでこれらの変数を無視していました。
 
@@ -158,7 +158,7 @@ Claude Code v2.1.327 以降では、標準入力と標準出力のどちらも�
 claude --debug
 ```
 
-デバッグ出力はターミナルではなく `~/.claude/debug/<session-id>.txt` に、または `--debug-file <path>` で設定したパスに出力されます。ログで、各ファイルが読み込まれたことを確認する行を探します。
+デバッグ出力はターミナルではなく `~/.claude/debug/<session-id>.txt` に書き込まれます。`--debug-file <path>` でパスを指定した場合は、そのパスに書き込まれます。ログでは、各ファイルが読み込まれたことを確認する行を探してください：
 
 ```text theme={null}
 CA certs: Appended extra certificates from NODE_EXTRA_CA_CERTS (/etc/ssl/certs/corp-ca.pem)
@@ -166,29 +166,29 @@ mTLS: Loaded client certificate from CLAUDE_CODE_CLIENT_CERT
 mTLS: Loaded client key from CLAUDE_CODE_CLIENT_KEY
 ```
 
-Claude Code がこれらのファイルの 1 つを読み込めない場合、ログには代わりに `Failed to read` または `Failed to load` の行と理由が表示されます。
+Claude Code がこれらのファイルのいずれかを読み取れない場合、ログには代わりに理由を含む `Failed to read` または `Failed to load` の行が表示されます。
 
-対話型セッションで `/status` を実行して、これらの行を確認することもできます。
+対話型セッションで `/status` を実行し、次の行を確認することもできます。
 
-* **Proxy**: アクティブなプロキシ URL を表示し、解析できない値を無効で無視とマークします。
-* **mTLS client cert** および **mTLS client key**: ファイルが読み込まれた場合にのみ表示されるため、行がない場合は読み込みが失敗し、デバッグログに理由が記載されています。
-* **Additional CA cert(s)**: ファイルが読み込まれたことを確認せずに `NODE_EXTRA_CA_CERTS` パスを表示するため、デバッグログでこれを確認します。
+* **Proxy**：アクティブなプロキシ URL を表示し、解析できない値は無効として無視されたことを示します。
+* **mTLS client cert** と **mTLS client key**：ファイルが読み込まれた場合にのみ表示されます。そのため、行が表示されていない場合は読み込みに失敗しており、デバッグログにその理由が記録されています。
+* **Additional CA cert(s)**：ファイルが読み込まれたかどうかを確認せずに `NODE_EXTRA_CA_CERTS` のパスを表示するため、この項目はデバッグログで確認してください。
 
 ## バックグラウンドエージェントにネットワーク設定を適用する
 
-[バックグラウンドエージェント](https://code.claude.com/docs/ja/agent-view.md)は、それらをディスパッチしたターミナルの内部では実行されません。ユーザーごとのスーパーバイザープロセスがオンデマンドで起動し、シェルより長く存続し、すべての `claude agents`、`--bg`、および `/background` セッションをホストします。[バックグラウンドセッションがどのようにホストされるか](https://code.claude.com/docs/ja/agent-view.md#how-background-sessions-are-hosted)を参照してください。これにより、このページの設定がこれらのセッションに到達する方法が変わります。
+[バックグラウンドエージェント](https://code.claude.com/docs/ja/agent-view.md)は、それらをディスパッチしたターミナル内では実行されません。ユーザーごとのスーパーバイザープロセスが必要に応じて起動し、シェルよりも長く存続して、すべての `claude agents`、`--bg`、`/background` セッションをホストします。[バックグラウンドセッションのホスト方法](https://code.claude.com/docs/ja/agent-view.md#how-background-sessions-are-hosted)を参照してください。これにより、このページの設定がそれらのセッションに届く仕組みが変わります。
 
 ### シェルではなく設定でネットワーク変数を設定する
 
 スーパーバイザーはすべてのターミナルで共有される 1 つのプロセスです。これは最初にそれを起動したシェルの環境を継承します。プロキシ、CA パス、または mTLS 変数をシェルにのみエクスポートする場合、そのシェルがスーパーバイザーをコールドスタートしたときはバックグラウンドエージェントに到達しますが、別のシェルが起動した場合は静かに到達しません。
 
-代わりに、`~/.claude/settings.json` の `env` ブロックまたは[マネージド設定](https://code.claude.com/docs/ja/settings.md)に同じ変数を配置してください。このページのすべての変数をそこで設定でき、設定はすべてのマシンのすべてのバックグラウンドセッションに到達する唯一の設定です。
+代わりに、同じ変数を `~/.claude/settings.json` または[管理設定](https://code.claude.com/docs/ja/settings.md)の `env` ブロックに設定してください。このページのすべての変数はそこで設定でき、設定はすべてのマシン上のすべてのバックグラウンドセッションに届く唯一の設定手段です。
 
 ### 企業ランチャーを設定として構成する
 
-一部の組織では、すべての Claude Code プロセスが、サンドボックス化、ネットワーク制御、または認証情報インジェクションを適用する企業ランチャーを通じて起動することが必要です。スーパーバイザーとそのワーカーは、`PATH` で `claude` を検索するのではなく、固定パスから Claude Code を起動するため、すべてのバックグラウンドエージェントは `PATH` の前に配置したラッパーをバイパスします。
+一部の組織では、すべての Claude Code プロセスを、サンドボックス化、ネットワーク制御、または認証情報の注入を適用する企業ランチャー経由で起動することが求められます。スーパーバイザーとそのワーカーは、`PATH` 上で `claude` を検索するのではなく固定パスから Claude Code を起動するため、すべてのバックグラウンドエージェントは、`PATH` の前方に配置したラッパーを迂回します。
 
-[`processWrapper`](https://code.claude.com/docs/ja/settings-reference#processwrapper) 設定を設定して、スーパーバイザー、そのワーカー、および[ランチャーがカバーするもの](https://code.claude.com/docs/ja/corporate-launcher.md#what-the-launcher-covers)の下にリストされている他のバックグラウンドプロセスをランチャーでプレフィックスします。同等の [`CLAUDE_CODE_PROCESS_WRAPPER`](https://code.claude.com/docs/ja/env-vars) 環境変数は、両方が設定されている場合に優先され、同じルールの対象となります。マネージド設定または `~/.claude/settings.json` を通じて配信し、シェルエクスポートではありません。[企業ランチャーの背後で Claude Code を実行する](https://code.claude.com/docs/ja/corporate-launcher.md)は、ランチャーが満たす必要があるコントラクト、それが到達するもの、到達しないもの、およびロールアウト方法をカバーしています。
+[`processWrapper`](https://code.claude.com/docs/ja/settings-reference#processwrapper) 設定を指定すると、スーパーバイザー、そのワーカー、および [ランチャーがカバーするもの](https://code.claude.com/docs/ja/corporate-launcher.md#what-the-launcher-covers) に記載されているその他のバックグラウンドプロセスの先頭にランチャーが付加されます。同等の [`CLAUDE_CODE_PROCESS_WRAPPER`](https://code.claude.com/docs/ja/env-vars) 環境変数は、両方が設定されている場合に優先され、同じルールが適用されます。つまり、シェルでのエクスポートではなく、管理設定または `~/.claude/settings.json` を通じて配布してください。[企業ランチャーの背後で Claude Code を実行する](https://code.claude.com/docs/ja/corporate-launcher.md) では、ランチャーが満たす必要がある要件、ランチャーが及ぶ範囲と及ばない範囲、およびその導入方法について説明しています。
 
 > [!NOTE]
 >
@@ -227,68 +227,69 @@ Claude Code は、ストリーミング中のモデルの応答が途絶えた�
 
 ## ネットワークアクセス要件
 
-Claude Code は以下の URL へのアクセスが必要です。プロキシ設定とファイアウォールルールでこれらをホワイトリストに登録してください。特にコンテナ化された環境や制限されたネットワーク環境では重要です。初回実行時のセットアップ接続確認は、`api.anthropic.com` または `platform.claude.com` に到達できない場合、ここを指します。確認メッセージと復旧手順については、[Anthropic サービスに接続できない](https://code.claude.com/docs/ja/errors.md#unable-to-connect-to-anthropic-services)を参照してください。
+Claude Code には以下の URL へのアクセスが必要です。特にコンテナ化された環境や制限されたネットワーク環境では、プロキシ設定とファイアウォールルールでこれらを許可リストに追加してください。初回セットアップの接続チェックで `api.anthropic.com` または `platform.claude.com` に到達できない場合は、ここが案内されます。チェックのメッセージと復旧手順については、[Unable to connect to Anthropic services](https://code.claude.com/docs/ja/errors.md#unable-to-connect-to-anthropic-services) を参照してください。
 
 | URL | 必要な用途 |
 | - | - |
-| `api.anthropic.com` | Claude API リクエスト（WebFetch の[ドメイン安全性チェック](https://code.claude.com/docs/ja/data-usage.md#webfetch-domain-safety-check)、機能フラグ取得、テレメトリイベントログを含む） |
-| `claude.ai` | claude.ai アカウント認証 |
-| `claude.com` | claude.ai アカウントサインインがブラウザで `claude.com` ページを開き、`claude.ai` にリダイレクトされます。事前承認された WebFetch ドキュメント検索も CLI からこのホストに到達します |
-| `platform.claude.com` | Anthropic Console アカウント認証。OAuth トークン交換、更新、失効も claude.ai アカウントではこのホストに送信されるため、Console と claude.ai の両方のサインインに必要です |
+| `api.anthropic.com` | Claude API リクエスト（WebFetch の[ドメイン安全性チェック](https://code.claude.com/docs/ja/data-usage.md#webfetch-domain-safety-check)、機能フラグの取得、テレメトリイベントのログ記録を含む） |
+| `claude.ai` | claude.ai アカウントの認証 |
+| `claude.com` | claude.ai アカウントのサインイン時にブラウザで `claude.com` のページが開き、`claude.ai` にリダイレクトされます。また、事前承認された WebFetch のドキュメント参照も CLI からこのホストにアクセスします |
+| `platform.claude.com` | Anthropic Console アカウントの認証。claude.ai アカウントの OAuth トークンの交換、更新、失効もこのホストに送信されるため、Console と claude.ai のどちらのサインインにも必要です |
 | `sso.claude.com` | シングルサインオン（SSO）を使用する組織向けのブラウザサインインフローの一部。プロキシがこのホストをブロックすると、それらのサインインが失敗する可能性があります |
 | `hcaptcha.com`、`*.hcaptcha.com` | claude.ai および Anthropic Console アカウントで、サインインに使用するブラウザ内で実行される hCaptcha チェック。プロキシがこれらのホストをブロックすると、「couldn't verify your browser」というメッセージでサインインが失敗する可能性があります |
-| `mcp-proxy.anthropic.com` | [claude.ai からの MCP コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)（組織管理者が設定するコネクタを含む）。コネクタトラフィックはこのプロキシを経由してルーティングされます。コネクタは claude.ai 認証ユーザーではデフォルトで有効です。Claude Code がそれらを取得するのを停止するには、[`ENABLE_CLAUDEAI_MCP_SERVERS=false`](https://code.claude.com/docs/ja/env-vars) または [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/settings-reference#disableclaudeaiconnectors) 設定を設定してください |
-| `downloads.claude.ai` | プラグイン実行ファイルダウンロード、ネイティブインストーラー、ネイティブ自動更新プログラム、更新バージョンチェック |
-| `storage.googleapis.com` | `/plugin` に表示されるプラグインインストール数とメタデータ |
-| `storage.googleapis.com` | 2.1.116 より前のバージョンのネイティブインストーラーとネイティブ自動更新プログラム |
-| `registry.npmjs.org` | プラグインインストール（npm ソースプラグインパッケージの取得とプラグインの Node.js パッケージ依存関係のインストール）、`npx` で起動された MCP サーバー、および Claude Code 自体の npm と bun インストール用パッケージレジストリ |
-| `bridge.claudeusercontent.com` | [Chrome の Claude](https://code.claude.com/docs/ja/chrome.md) 拡張機能 WebSocket ブリッジ |
+| `mcp-proxy.anthropic.com` | [claude.ai の MCP コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)（組織の管理者が設定したコネクタを含む）。コネクタのトラフィックはこのプロキシを経由します。claude.ai で認証されたユーザーでは、コネクタはデフォルトで有効になっています。Claude Code がこれらを取得しないようにするには、[`ENABLE_CLAUDEAI_MCP_SERVERS=false`](https://code.claude.com/docs/ja/env-vars) または [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/settings-reference#disableclaudeaiconnectors) 設定を指定します |
+| `downloads.claude.ai` | プラグインの実行ファイルのダウンロード、ネイティブインストーラー、ネイティブ自動アップデーター、および更新バージョンのチェック |
+| `storage.googleapis.com` | `/plugin` に表示されるプラグインのインストール数とメタデータ |
+| `storage.googleapis.com` | 2.1.116 より前のバージョンにおけるネイティブインストーラーとネイティブ自動アップデーター |
+| `registry.npmjs.org` | プラグインのインストール（npm ソースのプラグインパッケージの取得と、プラグインの Node.js パッケージ依存関係のインストール）、`npx` で起動される MCP サーバー、および npm と bun による Claude Code 自体のインストールで使用されるパッケージレジストリ |
+| `bridge.claudeusercontent.com` | [Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) 拡張機能の WebSocket ブリッジ |
 | `*.frame.claudeusercontent.com` | [Artifact](https://code.claude.com/docs/ja/artifacts.md) コンテンツ読み取り。CLI は Claude がアーティファクトを開いたときに、このホストからアーティファクトのファイルを取得します。このホストが必要なのは、Artifact ツールがアカウントで[利用可能](https://code.claude.com/docs/ja/artifacts.md#availability)な場合のみです。ツールをオフにしてこの要件を削除するには、[`"enableArtifact": false`](https://code.claude.com/docs/ja/settings-reference#enableartifact) または [`CLAUDE_CODE_DISABLE_ARTIFACT=1`](https://code.claude.com/docs/ja/env-vars) を設定してください |
-| `github.com` | GitHub ホスト型[プラグインマーケットプレイス](https://code.claude.com/docs/ja/plugins/overview.md)とプラグインのクローン（公式 Anthropic マーケットプレイスを含む）。HTTPS または SSH 経由。GitHub `owner/repo` ソースを HTTPS のみでクローンするには、[`CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`](https://code.claude.com/docs/ja/env-vars) を設定してください |
-| `raw.githubusercontent.com` | [`/release-notes`](https://code.claude.com/docs/ja/commands) のチェンジログフィード。対話型セッションでは、Claude Code はキャッシュされたチェンジログがまだ実行中のバージョンをカバーしていない場合（更新後の初回起動など）、スタートアップ時にバックグラウンドでそれを取得します。非対話型およびクラウドセッションは決してそれを取得しません |
-| `*-review.googlesource.com` | `googlesource.com` チェックアウトでの Gerrit 変更検索。Claude Desktop Code タブセッションが [信頼済み](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)チェックアウトで開始または再開され、その `origin` が `googlesource.com` ホストである場合、Claude Code はそのホストの `-review` サーバーに匿名で、HEAD の `Change-Id` に一致するオープン変更を 1 回（開始または再開ごと）要求します。他のセッションタイプはこの検索をスキップし、他の Gerrit ホストには接続されません。オプション：[`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/ja/env-vars) で無効化 |
-| `http-intake.logs.us5.datadoghq.com` | 運用テレメトリイベント。CLI が Anthropic API を直接使用する場合にのみ送信され、Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry では送信されません。オプション：[`DISABLE_TELEMETRY`](https://code.claude.com/docs/ja/data-usage#telemetry-services) または `DO_NOT_TRACK` で無効化 |
-| `browser-intake-us5-datadoghq.com` | 運用エラーレポート。CLI が Anthropic API を直接使用し、サーバー側のロールアウトゲートがそれらを有効にする場合に送信されます。オプション：`DISABLE_ERROR_REPORTING` または `DISABLE_TELEMETRY` で無効化。[テレメトリサービス](https://code.claude.com/docs/ja/data-usage.md#telemetry-services)を参照してください |
-| `formulae.brew.sh` | Homebrew インストールでのバージョンチェック更新。他のインストール方法はこのホストに接続しません |
-| `code.claude.com` | 組み込みの claude-code-guide エージェントによる Claude Code ドキュメント検索と事前承認された WebFetch リクエスト。このホストをブロックするとドキュメント検索のみに影響します |
+| `github.com` | 公式の Anthropic マーケットプレイスを含む、GitHub でホストされている[プラグインマーケットプレイス](https://code.claude.com/docs/ja/plugins/overview.md)とプラグインの HTTPS または SSH によるクローン。GitHub の `owner/repo` ソースを HTTPS のみでクローンするには、[`CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`](https://code.claude.com/docs/ja/env-vars) を設定します |
+| `api.github.com` | `github.com` リポジトリに対する [PR レビューステータス](https://code.claude.com/docs/ja/interactive-mode.md#pr-review-status)と、auto モードの[リポジトリの可視性](https://code.claude.com/docs/ja/auto-mode-config.md#define-trusted-infrastructure)チェック。オプション：このホストをブロックした場合、Claude Code はこれらのチェックなしで動作します |
+| `raw.githubusercontent.com` | [`/release-notes`](https://code.claude.com/docs/ja/commands) の変更履歴フィード。対話型セッションでは、キャッシュされた変更履歴が実行中のバージョンをまだカバーしていない場合（更新後の初回起動時など）、Claude Code は起動時にもバックグラウンドでこれを取得します。非対話型セッションとクラウドセッションでは取得されません |
+| `*-review.googlesource.com` | `googlesource.com` のチェックアウトにおける Gerrit の変更の検索。`origin` が `googlesource.com` ホストである[信頼済み](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)のチェックアウトで Claude Desktop の Code タブのセッションが開始または再開されると、Claude Code はそのホストの `-review` サーバーに対して、HEAD の `Change-Id` に一致するオープンな変更を匿名で問い合わせます。これは開始または再開ごとに 1 回行われます。その他の種類のセッションではこの検索は行われず、他の Gerrit ホストにも接続しません。オプション：[`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/ja/env-vars) で無効化できます |
+| `http-intake.logs.us5.datadoghq.com` | 運用テレメトリイベント。CLI が Anthropic API を直接使用する場合にのみ送信され、Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry では送信されません。オプション：[`DISABLE_TELEMETRY`](https://code.claude.com/docs/ja/data-usage#telemetry-services) または `DO_NOT_TRACK` で無効化できます |
+| `browser-intake-us5-datadoghq.com` | 運用エラーレポート。CLI が Anthropic API を直接使用し、かつサーバー側のロールアウトゲートによって有効化されている場合に送信されます。オプション：`DISABLE_ERROR_REPORTING` または `DISABLE_TELEMETRY` で無効化できます。[テレメトリサービス](https://code.claude.com/docs/ja/data-usage.md#telemetry-services)を参照してください |
+| `formulae.brew.sh` | Homebrew インストールにおける更新バージョンのチェック。その他のインストール方法ではこのホストに接続しません |
+| `code.claude.com` | 組み込みの claude-code-guide エージェントと事前承認済みの WebFetch リクエストによる Claude Code ドキュメントの検索。このホストをブロックしても影響を受けるのはドキュメントの検索のみです |
 
-npm または独自のバイナリ配布を通じて Claude Code をインストールする場合、エンドユーザーはネイティブインストーラーと自動更新プログラムの `downloads.claude.ai` の使用は不要ですが、npm と bun インストールは組織がミラーしない限り、パッケージレジストリ `registry.npmjs.org` が必要です。テーブル内の他の用途はインストール方法に関係なく適用されます。
+npm を通じて Claude Code をインストールする場合や、独自にバイナリを配布する場合、エンドユーザーには `downloads.claude.ai` のネイティブインストーラーおよび自動アップデーター用途は不要です。ただし、npm と bun によるインストールでは、組織がミラーしていない限り、パッケージレジストリである `registry.npmjs.org` が必要です。表内のその他の用途は、インストール方法に関係なく適用されます。
 
-2 つの Datadog インテークホストはオプションの運用テレメトリのみを扱い、[`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/ja/env-vars) を設定するとその両方が無効になります。サードパーティプロバイダーのセッションは、プラットフォームが [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/ja/env-vars) を設定し、テレメトリメトリクスがデフォルトでオンになっている場合でも、これらのホストに送信されません。Claude Code が送信するすべてのもの、およびホワイトリストを最終化する前にそれを無効にする方法については、[テレメトリサービス](https://code.claude.com/docs/ja/data-usage.md#telemetry-services)を参照してください。
+2 つの Datadog インテークホストはオプションの運用テレメトリのみを扱い、[`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/ja/env-vars) を設定するとその両方が無効になります。サードパーティプロバイダーのセッションは、プラットフォームが [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/ja/env-vars) を設定し、テレメトリメトリクスがデフォルトでオンになっている場合でも、これらのホストに送信されません。Claude Code が送信するすべてのもの、および許可リストを最終化する前にそれを無効にする方法については、[テレメトリサービス](https://code.claude.com/docs/ja/data-usage.md#telemetry-services)を参照してください。
 
 ### クラウドプロバイダーと LLM ゲートウェイのルーティング
 
-[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md)、またはサインイン済みの [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションを使用する場合、モデルトラフィックと認証は `api.anthropic.com`、`claude.ai`、または `platform.claude.com` ではなく、プロバイダーまたはゲートウェイに送信されます。WebFetch ツールは、[設定](https://code.claude.com/docs/ja/settings.md)で `skipWebFetchPreflight: true` を設定しない限り、[ドメイン安全性チェック](https://code.claude.com/docs/ja/data-usage.md#webfetch-domain-safety-check)のために `api.anthropic.com` を呼び出します。
+[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md)、またはサインイン済みの [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションを使用する場合、モデルのトラフィックと認証は `api.anthropic.com`、`claude.ai`、`platform.claude.com` ではなく、プロバイダーまたはゲートウェイに送られます。WebFetch ツールは、[設定](https://code.claude.com/docs/ja/settings.md)で `skipWebFetchPreflight: true` を指定しない限り、[ドメイン安全性チェック](https://code.claude.com/docs/ja/data-usage.md#webfetch-domain-safety-check)のために引き続き `api.anthropic.com` を呼び出します。
 
 Enterprise Admin Console でプロバイダーまたはゲートウェイを設定する場合、組織にサインインする開発者は[これらの Anthropic ホスト](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#before-you-start)にもアクセスできる必要があります。
 
 開発者が [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/llm-gateway-connect#set-the-base-url-and-credential) で設定した [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)の背後で [fast mode](https://code.claude.com/docs/ja/fast-mode.md) を使用する場合は、プロキシ経由で `api.anthropic.com` に到達できる状態を維持してください。Claude Code が fast mode の可用性チェックを送信する場合、そのチェックは設定済みの HTTP プロキシを経由してこのホストに送られ、ゲートウェイには決して送られません。チェックが送信されないケースと、各ケースで fast mode を復元する変数については、[プロキシと LLM ゲートウェイの背後で fast mode を使用する](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-behind-proxies-and-llm-gateways)を参照してください。
 
-### 組織 IP ホワイトリストとプロキシ出力
+### 組織の IP 許可リストとプロキシ送信元
 
-組織で Claude に対して [IP ホワイトリスト](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)が有効になっている場合、`bridge.claudeusercontent.com` を `claude.ai` および `api.anthropic.com` と同じプロキシ出力を経由してルーティングしてください。たとえば、同じ Zscaler アプリセグメントまたは Netskope ステアリングポリシーに配置することで実現できます。そのようにルーティングできない場合は、プロキシがそのホストに使用する出力アドレスを組織の IP ホワイトリストに追加してください。ただし、そのアドレスが組織専用の場合のみです。共有プロキシ出力範囲は、プロキシベンダーの他の顧客も許可します。
+組織で Claude の [IP 許可リスト](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)が有効になっている場合は、`bridge.claudeusercontent.com` を `claude.ai` および `api.anthropic.com` と同じプロキシ送信元（egress）経由でルーティングしてください。たとえば、同じ Zscaler アプリセグメントや Netskope ステアリングポリシーに配置します。そのようにルーティングできない場合は、プロキシがそのホストに使用する送信元アドレスを組織の IP 許可リストに追加してください。ただし、そのアドレスが組織専用である場合に限ります。共有のプロキシ送信元アドレス範囲では、プロキシベンダーの他の顧客も許可されてしまいます。
 
-Anthropic は、到着元のアドレスを使用して、組織の IP ホワイトリストに対して `bridge.claudeusercontent.com` への接続をチェックします。プロキシがそのホストのトラフィックを、そのホワイトリストにないアドレスを通じて送信する場合、Claude Code の残りの部分は機能していても、[Chrome の Claude](https://code.claude.com/docs/ja/chrome.md) 拡張機能に接続できません。
+Anthropic は、`bridge.claudeusercontent.com` への接続を、その接続元アドレスを使用して組織の IP 許可リストと照合します。プロキシがそのホスト宛てのトラフィックを許可リストにないアドレスから送信する場合、Claude Code の他の機能は動作していても、Claude Code は [Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) 拡張機能に接続できません。
 
-### GitHub ホワイトリストとファイアウォール
+### GitHub の許可リストとファイアウォール
 
-Anthropic ホスト環境での [Web 上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md) と [Code Review](https://code.claude.com/docs/ja/code-review.md) は Anthropic 管理インフラストラクチャからリポジトリに接続します。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)のセッションはネットワーク内から接続します。ただし、ランナーが [Anthropic git プロキシ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)にオプトインする場合は除きます。これは Anthropic 側から取得します。
+Anthropic がホストする環境での[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)と [Code Review](https://code.claude.com/docs/ja/code-review.md) は、Anthropic が管理するインフラストラクチャからリポジトリに接続します。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)でのセッションはネットワーク内部から接続しますが、ランナーが [Anthropic git プロキシ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)を使用するよう設定している場合は除きます。このプロキシは Anthropic 側から取得を行います。
 
-GitHub Enterprise Cloud 組織が IP アドレスでアクセスを制限している場合、[インストール済み GitHub Apps の IP ホワイトリスト継承を有効にし](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#allowing-access-by-github-apps)、Anthropic の[アウトバウンド IP アドレス](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)の[ホワイトリストエントリを追加](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#adding-an-allowed-ip-address)してください。継承は Claude GitHub App がインストールとして行うリクエストのみをカバーし、ユーザーの代わりに行うリクエストはカバーしません。他のファイアウォールについては、[Anthropic API IP アドレス](https://platform.claude.com/docs/en/api/ip-addresses)を参照してください。
+GitHub Enterprise Cloud の組織が IP アドレスによってアクセスを制限している場合は、[インストール済みの GitHub Apps に対する IP 許可リストの継承](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#allowing-access-by-github-apps)を有効にし、さらに Anthropic の[アウトバウンド IP アドレス](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)の[許可リストエントリを追加](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#adding-an-allowed-ip-address)してください。継承の対象となるのは、Claude GitHub App がインストールとして行うリクエストのみであり、ユーザーに代わって行うリクエストは対象外です。その他のファイアウォールについては、[Anthropic API の IP アドレス](https://platform.claude.com/docs/en/api/ip-addresses)を参照してください。
 
-ファイアウォールの背後にある自己ホスト [GitHub Enterprise Server](https://code.claude.com/docs/ja/github-enterprise-server.md) インスタンスの場合、Anthropic の[アウトバウンド IP アドレス](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)をホワイトリストに登録して、Anthropic インフラストラクチャが GHES ホストに到達してリポジトリをクローンし、レビューコメントを投稿できるようにしてください。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git)のセッションはネットワーク内から GHES ホストに到達するため、その露出は Anthropic ホストセッション、リポジトリピッカーなどのホスト前セッションフロー、および [Anthropic git プロキシ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)にオプトインする自己ホストランナーにのみ適用されます。これは Anthropic 側から取得します。[SCM コネクタ](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#scm-connector-flags)は利用できないため、ホスト前セッションフローはネットワーク内でのみルーティング可能な GHES ホストに到達できません。
+ファイアウォールの内側にあるセルフホストの [GitHub Enterprise Server](https://code.claude.com/docs/ja/github-enterprise-server.md) インスタンスの場合は、Anthropic のインフラストラクチャが GHES ホストにアクセスしてリポジトリのクローンやレビューコメントの投稿を行えるよう、Anthropic の[アウトバウンド IP アドレス](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)を許可リストに追加してください。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git)でのセッションは代わりにネットワーク内部から GHES ホストにアクセスするため、この公開が必要になるのは、Anthropic がホストするセッション、リポジトリピッカーなどホストされたセッション前のフロー、および Anthropic 側から取得を行う [Anthropic git プロキシ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)を使用するよう設定したセルフホストランナーのみです。[SCM コネクタ](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#scm-connector-flags)は利用できないため、ホストされたセッション前のフローは、ネットワーク内部からしかルーティングできない GHES ホストにはアクセスできません。
 
 ### デスクトップと claude.ai
 
-前述のテーブルはスタンドアロン CLI をカバーしています。Claude Desktop アプリと browser の claude.ai は、アプリケーションコードとユーザーコンテンツを追加の Anthropic CDN ホストから読み込みます。これには `assets-proxy.anthropic.com` と、これらのアプリで [artifacts](https://code.claude.com/docs/ja/artifacts.md) を提供する他の `*.claudeusercontent.com` オリジンが含まれます。`claude.ai` を許可しながらこれらのホストをブロックすると、エラーではなく空白ページが表示されます。Desktop ページの [ネットワークアクセス要件](https://code.claude.com/docs/ja/desktop.md#network-access-requirements)を参照してください。
+上の表はスタンドアロンの CLI を対象としています。Claude Desktop アプリとブラウザ上の claude.ai は、`assets-proxy.anthropic.com` や、これらのアプリで [アーティファクト](https://code.claude.com/docs/ja/artifacts.md) を配信するその他の `*.claudeusercontent.com` オリジンなど、追加の Anthropic CDN ホストからアプリケーションコードとユーザーコンテンツを読み込みます。`claude.ai` を許可してもこれらのホストをブロックすると、エラーではなく空白のページが表示されます。Desktop ページの [ネットワークアクセス要件](https://code.claude.com/docs/ja/desktop.md#network-access-requirements) を参照してください。
 
 Claude Desktop と claude.ai は、一部のコネクタが提供する [MCP Apps](https://claude.com/docs/connectors/building/mcp-apps/getting-started) など、会話内の一部のツール結果をインタラクティブなウィジェットとしてレンダリングすることもあります。これらのウィジェットは `claudemcpcontent.com` の生成されたサブドメインから読み込まれるため、ワイルドカードをそのまま残して `*.claudemcpcontent.com` を許可してください。これをブロックしても、アプリの残りの部分は引き続き機能しますが、これらのウィジェットは読み込まれません。
 
 #### アーティファクトのフォントとライブラリ用のサードパーティホスト
 
-[Google Fonts](https://code.claude.com/docs/ja/artifacts.md#improve-the-visual-design) からタイプフェイスを読み込む [artifact](https://code.claude.com/docs/ja/artifacts.md) は、`fonts.googleapis.com` と `fonts.gstatic.com` もリクエストします。両方のホストはオプションです。それらをブロックすると、artifacts はフォールバックタイプフェイスでレンダリングされます。フォントリクエストが即座に失敗するように、高速拒否でブロックしてください。ページの最初のレンダリングを遅延させるのではなく。
+[Google Fonts](https://code.claude.com/docs/ja/artifacts.md#improve-the-visual-design) から書体を読み込む[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)は、`fonts.googleapis.com` と `fonts.gstatic.com` にもリクエストを送信します。どちらのホストも任意です。これらをブロックすると、アーティファクトはフォールバックの書体でレンダリングされます。フォントのリクエストがページの初回レンダリングを遅らせずに即座に失敗するよう、黙ってドロップするのではなく、すぐに拒否する方法でブロックしてください。
 
-Artifacts は React やチャートパッケージなどの JavaScript ライブラリを `cdnjs.cloudflare.com`、`cdn.jsdelivr.net`、`cdn.tailwindcss.com`、`code.jquery.com`、および `unpkg.com` から読み込むことができ、他の外部ホストからは読み込めません。これらのホストをブロックすると、ライブラリに依存する artifact の部分は機能しません。ブロックされたフォントとは異なり、ブロックされたライブラリにはフォールバックがありません。ここでも高速拒否でブロックしてください。ブロックされたライブラリリクエストが即座に失敗するように、タイムアウトするまでハングするのではなく。
+アーティファクトは、React やチャート作成パッケージなどの JavaScript ライブラリを `cdnjs.cloudflare.com`、`cdn.jsdelivr.net`、`cdn.tailwindcss.com`、`code.jquery.com`、`unpkg.com` から読み込むこともでき、それ以外の外部ホストからは読み込めません。これらのホストをブロックすると、アーティファクトのうちライブラリに依存する部分は動作しません。また、ブロックされたフォントとは異なり、ブロックされたライブラリにはフォールバックがありません。ここでも、ブロックされたライブラリのリクエストがタイムアウトするまで待機し続けるのではなく即座に失敗するよう、すぐに拒否する方法でブロックしてください。
 
 ## 追加リソース
 

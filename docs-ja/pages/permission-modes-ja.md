@@ -552,7 +552,7 @@ Claude Code v2.1.261 以降では、以下もデフォルトでブロックさ�
 ブロックされたアクションを許可すると Claude に伝えると、分類器はそれをユーザーの承認と解釈し、ブロックを解除できます。伝え方によって、アクションが実行されるかどうかと、承認がどこまで及ぶかが決まります。
 
 * **アクションとその詳細を明示する**: force push の対象ブランチなど、それを危険にしている具体的な要素を含めてください。「force-push してもいいよ」のように動詞だけを示した場合、ブロックが残ることがあります。
-* **1 つのアクションにのみ適用されると考える**: 承認は明示した破壊的アクションに適用されるため、継続的な承認として与えない限り、後のアクションは再びブロックされます。日常的なパターンを 1 つずつ承認するのをやめるには、[`autoMode.allow`](https://code.claude.com/docs/ja/auto-mode-config#override-the-block-and-allow-rules) に追加してください。
+* **承認は 1 つの破壊的アクションに適用される**: Claude が後で同じアクションを再度試みた場合、承認を継続的なものとして与えていない限り、分類器は再びブロックすることがあります。日常的なパターンを 1 つずつ承認するのをやめるには、[`autoMode.allow`](https://code.claude.com/docs/ja/auto-mode-config#override-the-block-and-allow-rules) に追加してください。
 * **一部のブロックは解除されない**: [分類器の優先順位](https://code.claude.com/docs/ja/auto-mode-config.md#override-the-block-and-allow-rules)に、承認で解除できるブロックが定められています。承認で解除されない手順を実行するには、[auto モードを終了して](#switch-permission-modes)権限プロンプトに回答してください。
 
 ### auto モードがフォールバックするとき
