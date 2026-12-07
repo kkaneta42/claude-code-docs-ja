@@ -1609,6 +1609,34 @@ claude.ai コネクタをどの設定が制御するかは、セッションの�
 
 デスクトップアプリと claude.ai チャットは同じ `blocked` 設定を適用するため、Claude はそこでも tool を使用できず、デスクトップアプリのセッションから tool を保留しながらチャットで利用可能に保つことはできません。デスクトップアプリは tool がすべてブロックされている connector をスキップします。
 
+### コネクタにファイルを送信する
+
+ファイル転送をサポートするコネクタにコンピューターからファイルを送信するには、ファイルを指定して Claude に依頼します。
+
+```text wrap theme={null}
+今日起票したチケットに ./reports/q3-summary.pdf を添付して
+```
+
+[権限プロンプト](#approve-files-sent-to-a-connector)が表示された場合は承認します。
+
+#### ファイル転送の要件
+
+ファイル転送はベータ版であり、次の要件があります。
+
+* **セッション**: ターミナルまたは [VS Code](https://code.claude.com/docs/ja/vs-code.md) で開始する対話型のローカルセッション
+* **バージョン**: Claude Code v2.1.333 以降
+* **設定**: [フィーチャーフラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)がオン、[Code Mode](https://code.claude.com/docs/ja/code-mode.md) がオフで、カスタムの `ANTHROPIC_BASE_URL` 値がないこと
+* **コネクタ**: claude.ai で [Anthropic Directory](https://claude.ai/directory) から追加したもの。Google Drive、Gmail、Microsoft 365 は、代わりに独自のファイルツールを使用します。
+* **ファイルサイズ**: 最大 499 MiB
+
+Team および Enterprise プランでは、[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) の **File uploads to connectors** 設定をオンにするよう[オーナー](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)にも依頼してください。オーナーがこの設定をオンにできない場合は、[ファイル転送を使用できない組織](https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them#h_b21b85d4ad)を参照してください。オーナーは、この設定で Google Drive、Gmail、Microsoft 365 へのアップロードをブロックすることはできません。
+
+#### コネクタに送信するファイルを承認する
+
+Google Drive、Gmail、Microsoft 365 以外の各コネクタについて、コンピューターからそのコネクタへの最初のファイル転送の前に、auto モードや `bypassPermissions` モードであっても権限プロンプトが表示されます。`dontAsk` モードではその転送は失敗するため、別の権限モードで承認してください。
+
+それ以外に送信するファイルは、権限モードと[ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)が許可する限り、プロンプトなしで送信できます。これには、同じコンピューター上の後続のセッションで送信するファイルや、Google Drive、Gmail、Microsoft 365 へのすべてのアップロードが含まれます。
+
 ### claude.ai connector を無効にする
 
 Claude Code は [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/settings-reference#disableclaudeaiconnectors) を、[自体で取得する](#how-connectors-reach-claude-code) connector のみに適用し、クラウドホストまたはデスクトップアプリが配信する connector には適用しません。取得する connector をオフにするには、任意の設定スコープで設定を `true` に設定します。

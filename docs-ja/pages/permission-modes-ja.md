@@ -36,6 +36,7 @@ Claude Code は、`bypassPermissions` を含むどのモードでも、次の操
 * 明示的な[確認ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)に一致するツール
 * 組織が [`ask` に設定した](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools)コネクタツール（その設定が Claude Code に適用されるセッションの場合）
 * ユーザーの操作を必要とするツール: 組み込みの `AskUserQuestion` ツールと、[`requiresUserInteraction`](https://code.claude.com/docs/ja/mcp#require-approval-for-a-specific-tool) が指定された MCP ツール
+* Google Drive、Gmail、Microsoft 365 以外の各対応コネクタへの、コンピューターからの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)
 * 認識された `rm` および `rmdir` による[重要パスの削除](#critical-paths)（どの許可ルールや `PreToolUse` フックの `"allow"` でも承認されません）、および [`Dangerous rm operation not ruled out`](#dangerous-rm-operation-not-ruled-out) としてフラグが付けられた Bash コマンド
 * [セッション間メッセージングの安全策](#skip-all-checks-with-bypasspermissions-mode)
 * [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) が有効な間の作業ディレクトリ外の読み取り: 認識されたファイル読み取り用の Bash コマンドは、auto モードや `bypassPermissions` モードであってもプロンプトを表示します。サンドボックスの外で実行するために承認が必要な[サンドボックス外での再試行](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch)も同様にプロンプトを表示します。Claude Code v2.1.257 以降が必要です。
@@ -599,6 +600,7 @@ auto モードがセッションのアクションを承認できない場合、
 >    * `Bash(git push *)` のようにコマンドの内容に一致する確認ルールは、権限プロンプトにフォールバックします
 >    * [シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって保護されたパスに解決される書き込みは、Claude が要求したパス自体が保護されていない場合に確認を求めます
 >    * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取りは、許可ルールに一致する場合でも確認を求めます
+>    * コンピューターから Google Drive、Gmail、Microsoft 365 以外の各コネクタへの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)では、許可ルールに一致する場合でも権限プロンプトが表示されます
 > 2. 読み取り専用のアクションと、作業ディレクトリ内のファイル編集は自動承認されます。ただし、[保護されたパス](#protected-paths)への書き込みと、[初回読み取りプロンプト](#first-read-outside-the-working-directories)が表示される読み取りは除きます。
 >    * [サーバー側の分類器レビュー](#server-side-classifier-review)があるセッションでは、ファイル編集、読み取り専用のシェルコマンド、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)シェルコマンドはそのレビューを待ち、レビューで警告された場合はブロックされます
 >    * 作業ディレクトリ内への書き込みのうち、[シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって作業ディレクトリ外の場所に解決されるものは確認を求めます
@@ -607,6 +609,7 @@ auto モードがセッションのアクションを承認できない場合、
 > 3. それ以外はすべて分類器に回されます。ただし、デフォルトの処理下にある[クリティカルパスの削除](#critical-paths)は除きます。ステップ 1 で直接確認を求めるコネクタツールと `requiresUserInteraction` の MCP ツールも分類器には到達しないため、組織が必須とする承認も同意ステップも自動承認されることはありません
 >    * [Code Mode](https://code.claude.com/docs/ja/code-mode.md#permission-checks) がオンの場合、Claude が書いたコードは実行前に一度分類器に回され、その中のツール呼び出しは回されません。`deny` ルールで呼び出しをブロックしたり、`ask` ルールで確認を必須にしたりすることは引き続き可能ですが、Claude は[ルールが一致しない形式](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)で Bash コマンドを実行できます
 >    * Code Mode 以外では、Claude が [`SendMessage`](https://code.claude.com/docs/ja/tools-reference) で別のエージェントに送信するメッセージを、Claude Code が配信する前に分類器がレビューします。許可ルールが `SendMessage` に一致する場合、または `PreToolUse` フックが `"allow"` を返す場合、メッセージはこのレビューをスキップできます。このレビューは、[分類器がコマンドをレビューしている間の plan モード](#analyze-before-you-edit-with-plan-mode)でも実行されます。Claude Code v2.1.222 以降が必要です。
+>    * 分類器が Google Drive、Gmail、Microsoft 365 以外のコネクタへの最初のファイル転送を許可した場合でも、権限プロンプトが表示されます
 > 4. 分類器がブロックした場合、Claude はその理由を受け取ります。ほとんどのセッションでは、理由は `[Destructive or Unwanted Actions]` のように、分類器が一致した[ポリシー](https://code.claude.com/docs/ja/auto-mode-config.md#fix-a-policy-denial)またはルールの名前です。[拒否のレビュー](https://code.claude.com/docs/ja/auto-mode-config.md#review-denials)を参照してください
 >
 > インストールした [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) もアクションを承認できます。その承認がルールやフックを上書きしないケースについては、[フックで権限を拡張する](https://code.claude.com/docs/ja/permissions.md#precedence-among-rules-hooks-and-mods)を参照してください。
@@ -673,6 +676,7 @@ Claude は、Manual モードで承認が不要なアクション（作業ディ
 
 * 認識された `rm` および `rmdir` による[重要なパス](#critical-paths)の削除（`rm -rf /` や `rm -rf ~` など）
 * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取り
+* Google Drive、Gmail、Microsoft 365 以外の対応する各コネクタへの、コンピューターからの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)
 
 [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は `defaultMode: "dontAsk"` を無視します。詳細については、[bypassPermissions](#skip-all-checks-with-bypasspermissions-mode) を参照してください。
 

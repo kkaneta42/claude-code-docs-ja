@@ -17,6 +17,252 @@ Claude Code公式ドキュメントの日本語版を自動更新・管理する
 <!-- UPDATE_LOG_START -->
 
 <details>
+<summary>2026-12-07</summary>
+
+**変更ファイル:**
+
+```
+ docs-ja/pages/code-mode-ja.md                      |  1 +
+ docs-ja/pages/env-vars-ja.md                       |  5 ++--
+ docs-ja/pages/errors-ja.md                         | 15 ++++++------
+ docs-ja/pages/github-enterprise-server-ja.md       |  2 +-
+ docs-ja/pages/mcp-ja.md                            | 28 ++++++++++++++++++++++
+ docs-ja/pages/permission-modes-ja.md               |  4 ++++
+ .../pages/self-hosted-environments-reference-ja.md |  2 +-
+ docs-ja/pages/sessions-ja.md                       |  5 ++++
+ docs-ja/pages/ship-command-troubleshooting-ja.md   |  3 ++-
+ docs-ja/pages/sub-agents-ja.md                     |  2 +-
+ 10 files changed, 53 insertions(+), 14 deletions(-)
+```
+
+<details>
+<summary>code-mode-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/code-mode-ja.md b/docs-ja/pages/code-mode-ja.md
+index e9ec47b..6cb0d53 100644
+--- a/docs-ja/pages/code-mode-ja.md
++++ b/docs-ja/pages/code-mode-ja.md
+@@ -43,4 +43,5 @@ Code Mode をオンにする前に、次の制限を受け入れられるか確
+ * **auto モード**: auto モードの分類器は、[各ツール呼び出しではなくコードをレビューします](#permission-checks)
+ * **長時間実行されるコード**: [コードをバックグラウンドで実行できる](#long-running-code)場合を除き、完了するまで待つ必要があり、コードは 10 分後に停止します
++* **コネクタ**: [ファイル転送](https://code.claude.com/docs/ja/mcp.md#send-files-to-a-connector)を使用してファイルを送信することはできません
+ * **フック**: デフォルトでは、`PreToolUse` フックが完了しない場合は[ツール呼び出しが拒否される](#tool-call-refused-by-a-hook)こと、フックがそれ以外の形で失敗した場合は[呼び出しが実行される可能性がある](#tool-call-ran-after-a-hook-failed)ことを想定してください
+ * **利用できない機能**: [Remote Control](https://code.claude.com/docs/ja/remote-control.md)、[Claude in Chrome](https://code.claude.com/docs/ja/chrome.md)、[computer use](https://code.claude.com/docs/ja/computer-use.md) は使用できません
+```
+
+</details>
+
+<details>
+<summary>env-vars-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/env-vars-ja.md b/docs-ja/pages/env-vars-ja.md
+index 9d8e922..57007e2 100644
+--- a/docs-ja/pages/env-vars-ja.md
++++ b/docs-ja/pages/env-vars-ja.md
+@@ -224,5 +224,5 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む
+ | `CLAUDE_CODE_BS_AS_CTRL_BACKSPACE` | `0` に設定すると Claude Code は `0x08` バイト（`^H` とも表記）を通常の Backspace として読み取り、`1` に設定すると Ctrl+Backspace として読み取ります。どちらの値もプラットフォームのデフォルトを置き換えます。デフォルトでは、Claude Code は Windows ではこれを Ctrl+Backspace として読み取り（`TERM_PROGRAM` が `mintty` の場合や `TERM` が `cygwin` の場合を除く）、macOS と Linux では通常の Backspace として読み取ります。[Backspace で単語全体が削除される](https://code.claude.com/docs/ja/terminal-config.md#fix-backspace-deleting-a-whole-word-on-windows) Windows ターミナルでは `0` を設定します |
+ | `CLAUDE_CODE_CERT_STORE` | TLS 接続用の CA 証明書ソースのカンマ区切りリスト。`bundled` は Claude Code に同梱されている Mozilla の CA セットです。`system` はオペレーティングシステムの信頼ストアで、`tls.getCACertificates` を備えたランタイム（ネイティブバイナリ、または npm インストールの場合は Node 22.15 以降）でのみ読み取られます。[CA 証明書ストア](https://code.claude.com/docs/ja/network-config.md#ca-certificate-store)を参照してください。デフォルトは `bundled,system` です |
+-| `CLAUDE_CODE_CHILD_SESSION` | Claude Code が Bash、PowerShell、Monitor ツール、[フック](https://code.claude.com/docs/ja/hooks.md)コマンド、[ステータスライン](https://code.claude.com/docs/ja/statusline.md)コマンドを介して起動するサブプロセスで `1` に設定されます。stdio [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)のサブプロセスには設定されません。これらは長時間存在し、起動元のセッションよりも長く存続するためです。`CLAUDECODE` とは異なり、これは Claude Code 自体がサブプロセスを起動するときにのみ設定され、IDE 拡張機能では設定されないため、ネストされたセッションと、IDE の統合ターミナルで起動されたトップレベルの `claude` を確実に区別できます。この方法で起動されたネストされた対話型の `claude` TUI は、`--resume`、`--continue`、上矢印キーの履歴、`claude agents` リストから自動的に除外されます。非対話の `claude -p` セッションは引き続き保存されます。この除外を上書きするには、`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1` を設定します。Claude Code v2.1.172 以降が必要です |
++| `CLAUDE_CODE_CHILD_SESSION` | Claude Code が Bash、PowerShell、Monitor ツール、[フック](https://code.claude.com/docs/ja/hooks.md)コマンド、[ステータスライン](https://code.claude.com/docs/ja/statusline.md)コマンドを介して起動するサブプロセスで `1` に設定されます。stdio [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)のサブプロセスには設定されません。Claude Code v2.1.172 以降が必要です |
+ | `CLAUDE_CODE_CLIENT_CERT` | mTLS 認証用のクライアント証明書ファイルへのパス |
+ | `CLAUDE_CODE_CLIENT_KEY` | mTLS 認証用のクライアント秘密鍵ファイルへのパス |
+@@ -317,5 +317,5 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む
+ | `CLAUDE_CODE_EXTRA_BODY` | モデルリクエストボディの最上位にマージする JSON オブジェクト。ただし、`/model` のチェックなど、会話外の一部のリクエストは除きます。Claude Code が直接公開していないプロバイダー固有のパラメーターを渡すのに便利です。シェルでエクスポートした値は、`claude agents` または `--bg` でディスパッチする[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)にも適用されます。v2.1.206 より前は、バックグラウンドセッションはシェルでエクスポートした値を無視し、バックグラウンドのスーパーバイザープロセスが継承したコピーを使用していました |
+ | `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | [ファイル読み取り](https://code.claude.com/docs/ja/tools-reference.md#large-files)のデフォルトのトークン制限（25,000 トークン）を上書きします。大きなファイルを全体的に読み取る必要がある場合に便利です。Claude が `allow_large` パラメーターを使って行う読み取りは、コンテキストウィンドウに余裕がある場合はこの制限を超えることができます |
+-| `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE` | `1` に設定すると、この `claude` が別の Claude Code セッション内から起動された場合でも、トランスクリプトの永続化、プロンプト履歴、`claude agents` への登録を強制します。`screen` セッションや、Claude Code の Bash ツールが最初に起動したバックグラウンドランチャーなどから継承された `CLAUDE_CODE_CHILD_SESSION` 値によって、本来のトップレベルセッションがネストされたセッションと誤分類される場合に使用します。v2.1.178 以降、Claude Code は tmux のケースを自動的に検出して継承されたマーカーを無視するため、tmux ではこの変数は不要になりました。v2.1.169 以前でも有効です。この変数が上書きするネストされたセッションの検出が削除されていた v2.1.170 および v2.1.171 では効果がありません |
++| `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE` | `1` に設定すると、[別の Claude Code セッション内](https://code.claude.com/docs/ja/sessions.md#where-the-session-picker-looks)で対話セッションを開始した場合でも、そのセッションとプロンプト履歴を通常どおり保存します |
+ | `CLAUDE_CODE_FORCE_STRIKETHROUGH` | `TERM_PROGRAM` が転送されていない SSH 経由など、ターミナルが取り消し線をサポートしているのに自動検出されない場合に、`1` に設定すると Claude の応答内の `~~text~~` を強制的に取り消し線で表示します。これがない場合、検出されないターミナルではテキストが取り消し線で表示されず、`~~` マーカーがそのまま表示されます |
+ | `CLAUDE_CODE_FORCE_SYNC_OUTPUT` | ターミナルがサポートしているものの自動検出されない場合に、`1` に設定すると DEC プライベートモード 2026 の [同期出力](https://gist.github.com/christianparpart/d8a62cc1ab659194337d73e399004036) を強制的に有効にします。BSU/ESU を実装しているものの機能プローブに応答しない Emacs `eat` などのエミュレーターに便利です。tmux の下では効果がありません。[フルスクリーンレンダリング](https://code.claude.com/docs/ja/fullscreen.md) に切り替える `CLAUDE_CODE_NO_FLICKER` とは異なり、これはレンダラーを変更しません |
+@@ -613,4 +613,5 @@ Claude Code の一部の機能は、Anthropic から取得する機能フラグ
+ * claude.ai アカウントで有効にした[スキル](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)と[プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)をターミナルセッションに自動的に同期する
+ * [You should know mod](https://code.claude.com/docs/ja/interactive-mode.md#you-should-know-suggestions) をオンにする
++* ローカルセッションで[ファイル転送](https://code.claude.com/docs/ja/mcp.md#send-files-to-a-connector)を使用してコネクタにファイルを送信する
+ * [アドバイザーツール](https://code.claude.com/docs/ja/advisor.md#requirements)を使用する。ただし、Claude Platform on AWS または [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/feature-availability.md#availability-by-model-provider) で Claude Code v2.1.300 以降を使用する場合を除きます
+ * 対話型ターミナルセッションの外で、またはサブエージェントから [MCP タスク](https://code.claude.com/docs/ja/mcp.md#requirements-for-mcp-tasks)を使用する
+```
+
+</details>
+
+<details>
+<summary>errors-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/errors-ja.md b/docs-ja/pages/errors-ja.md
+index 9ed8ca6..7dd9dd5 100644
+--- a/docs-ja/pages/errors-ja.md
++++ b/docs-ja/pages/errors-ja.md
+@@ -422,4 +422,6 @@
+ | `Error: No such tool available: <tool name>` | [ツールエラー](#no-such-tool-available) |
+ | `MCP server "<name>" connection closed before the tool call was answered` | [ツールエラー](#connection-closed-before-the-tool-call-was-answered) |
++| `No file was sent: the first time that Claude Code sends a file to a connector` | [コネクタに送信されるファイルを承認する](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector) |
++| `No file was sent: an organization policy doesn't allow sending files to claude.ai connectors` / `Your organization's settings don't allow sending files to connectors` | [コネクタにファイルを送信する](https://code.claude.com/docs/ja/mcp.md#send-files-to-a-connector) |
+ | `MCP server "<name>" is disabled — re-enable it via /mcp to use its tools` | [ツールエラー](#mcp-server-is-disabled) |
+ | `Computer use is disabled by your organization's policy` / `Couldn't verify your organization's policy for computer use` / `Computer use is off because Claude Code couldn’t read your organization’s app list` | メッセージに修正方法が示されている場合は、それに従ってください。Team および Enterprise の要件については、[Computer use](https://code.claude.com/docs/ja/computer-use.md) を参照してください。 |
+@@ -6159,5 +6161,5 @@ Transcript saving is off — CLAUDE_CODE_SKIP_PROMPT_HISTORY is set · --resume
+ ### CLAUDE\_CODE\_CHILD\_SESSION マーカーを継承しているため、トランスクリプト保存がオフになっています
+ 
+-Claude Code は、生成するサブプロセスで [`CLAUDE_CODE_CHILD_SESSION`](https://code.claude.com/docs/ja/env-vars) を設定し、それを継承するインタラクティブセッションをネストされたものとして扱います：Claude Code はそのトランスクリプトを保存しないため、Claude 自体が開始するセッションは `--resume` リストを埋めません。この通知は、現在のセッションがマーカーを継承したことを意味します：
++[`claude -p --no-session-persistence`](https://code.claude.com/docs/ja/cli-reference#cli-flags) の実行など、保存がオフになっている別のセッション内でインタラクティブセッションを開始すると、新しいセッションにこの通知が表示されることがあります：
+ 
+ ```text theme={null}
+@@ -6165,13 +6167,10 @@ Transcript saving is off — inherited CLAUDE_CODE_CHILD_SESSION marker · resta
+ ```
+ 
+-この通知は、別の Claude Code セッション内から `claude` を実行した場合に予想されます。マーカーが長寿命の仲介者（例えば、Claude Code セッションが元々開始したターミナル、`screen` セッション、またはランチャー）を通じてリークした場合、誤分類を示します。
+-
+-tmux 内では、Claude Code は tmux サーバーのグローバル環境を通じて到達したマーカーを検出し、保存を続けるため、このケースではこの通知は表示されません。
+-
+ **対応方法：**
+ 
+-* このセッションを別の Claude Code セッション内から意図的に開始した場合、アクションは不要です
+-* これがトップレベルセッションの場合、終了して [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/ja/env-vars) を設定して再起動します。保存は再起動から適用されるため、その前に送信されたメッセージは保存されません。
+-* 同じターミナルまたはランチャーからの将来の起動を修正するには、その環境から `CLAUDE_CODE_CHILD_SESSION` を削除します
+```
+
+</details>
+
+<details>
+<summary>github-enterprise-server-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/github-enterprise-server-ja.md b/docs-ja/pages/github-enterprise-server-ja.md
+index 4363161..a9a589f 100644
+--- a/docs-ja/pages/github-enterprise-server-ja.md
++++ b/docs-ja/pages/github-enterprise-server-ja.md
+@@ -70,5 +70,5 @@ GHES インスタンスの GitHub App ページから、Claude がアクセス
+ | Repository hooks | 読み取りと書き込み | [**組織設定 > プラグイン & スキル**](https://claude.ai/admin-settings/skills?tab=marketplaces)（新しいレイアウトでは **マーケットプレイス** ページ）でマーケットプレイスの **自動同期** がオンになっている場合、プラグインマーケットプレイスリポジトリに webhook を作成する |
+ | Merge queues | 読み取り | マージキュー内のコミットの読み取りと `merge_group` イベントの受信 |
+-| Metadata | 読み取り | すべてのアプリに GitHub が必須 |
++| Metadata | 読み取り | GitHub がすべてのアプリに必須としている権限 |
+ | Organization members | 読み取り | github.com の Claude GitHub App と一致させるため。インストールをリンクするときに接続ユーザーの組織ロールを確認するために使用します |
+ 
+```
+
+</details>
+
+<details>
+<summary>mcp-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/mcp-ja.md b/docs-ja/pages/mcp-ja.md
+index c8311a7..00456a0 100644
+--- a/docs-ja/pages/mcp-ja.md
++++ b/docs-ja/pages/mcp-ja.md
+@@ -1610,4 +1610,32 @@ claude.ai コネクタをどの設定が制御するかは、セッションの
+ デスクトップアプリと claude.ai チャットは同じ `blocked` 設定を適用するため、Claude はそこでも tool を使用できず、デスクトップアプリのセッションから tool を保留しながらチャットで利用可能に保つことはできません。デスクトップアプリは tool がすべてブロックされている connector をスキップします。
+ 
++### コネクタにファイルを送信する
++
++ファイル転送をサポートするコネクタにコンピューターからファイルを送信するには、ファイルを指定して Claude に依頼します。
++
++```text wrap theme={null}
++今日起票したチケットに ./reports/q3-summary.pdf を添付して
++```
++
++[権限プロンプト](#approve-files-sent-to-a-connector)が表示された場合は承認します。
++
++#### ファイル転送の要件
++
++ファイル転送はベータ版であり、次の要件があります。
++
++* **セッション**: ターミナルまたは [VS Code](https://code.claude.com/docs/ja/vs-code.md) で開始する対話型のローカルセッション
++* **バージョン**: Claude Code v2.1.333 以降
++* **設定**: [フィーチャーフラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)がオン、[Code Mode](https://code.claude.com/docs/ja/code-mode.md) がオフで、カスタムの `ANTHROPIC_BASE_URL` 値がないこと
++* **コネクタ**: claude.ai で [Anthropic Directory](https://claude.ai/directory) から追加したもの。Google Drive、Gmail、Microsoft 365 は、代わりに独自のファイルツールを使用します。
++* **ファイルサイズ**: 最大 499 MiB
++
++Team および Enterprise プランでは、[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) の **File uploads to connectors** 設定をオンにするよう[オーナー](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)にも依頼してください。オーナーがこの設定をオンにできない場合は、[ファイル転送を使用できない組織](https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them#h_b21b85d4ad)を参照してください。オーナーは、この設定で Google Drive、Gmail、Microsoft 365 へのアップロードをブロックすることはできません。
++
++#### コネクタに送信するファイルを承認する
+```
+
+</details>
+
+<details>
+<summary>permission-modes-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/permission-modes-ja.md b/docs-ja/pages/permission-modes-ja.md
+index a86d863..22dcb67 100644
+--- a/docs-ja/pages/permission-modes-ja.md
++++ b/docs-ja/pages/permission-modes-ja.md
+@@ -37,4 +37,5 @@ Claude Code は、`bypassPermissions` を含むどのモードでも、次の操
+ * 組織が [`ask` に設定した](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools)コネクタツール（その設定が Claude Code に適用されるセッションの場合）
+ * ユーザーの操作を必要とするツール: 組み込みの `AskUserQuestion` ツールと、[`requiresUserInteraction`](https://code.claude.com/docs/ja/mcp#require-approval-for-a-specific-tool) が指定された MCP ツール
++* Google Drive、Gmail、Microsoft 365 以外の各対応コネクタへの、コンピューターからの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)
+ * 認識された `rm` および `rmdir` による[重要パスの削除](#critical-paths)（どの許可ルールや `PreToolUse` フックの `"allow"` でも承認されません）、および [`Dangerous rm operation not ruled out`](#dangerous-rm-operation-not-ruled-out) としてフラグが付けられた Bash コマンド
+ * [セッション間メッセージングの安全策](#skip-all-checks-with-bypasspermissions-mode)
+@@ -600,4 +601,5 @@ auto モードがセッションのアクションを承認できない場合、
+ >    * [シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって保護されたパスに解決される書き込みは、Claude が要求したパス自体が保護されていない場合に確認を求めます
+ >    * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取りは、許可ルールに一致する場合でも確認を求めます
++>    * コンピューターから Google Drive、Gmail、Microsoft 365 以外の各コネクタへの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)では、許可ルールに一致する場合でも権限プロンプトが表示されます
+ > 2. 読み取り専用のアクションと、作業ディレクトリ内のファイル編集は自動承認されます。ただし、[保護されたパス](#protected-paths)への書き込みと、[初回読み取りプロンプト](#first-read-outside-the-working-directories)が表示される読み取りは除きます。
+ >    * [サーバー側の分類器レビュー](#server-side-classifier-review)があるセッションでは、ファイル編集、読み取り専用のシェルコマンド、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)シェルコマンドはそのレビューを待ち、レビューで警告された場合はブロックされます
+@@ -608,4 +610,5 @@ auto モードがセッションのアクションを承認できない場合、
+ >    * [Code Mode](https://code.claude.com/docs/ja/code-mode.md#permission-checks) がオンの場合、Claude が書いたコードは実行前に一度分類器に回され、その中のツール呼び出しは回されません。`deny` ルールで呼び出しをブロックしたり、`ask` ルールで確認を必須にしたりすることは引き続き可能ですが、Claude は[ルールが一致しない形式](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)で Bash コマンドを実行できます
+ >    * Code Mode 以外では、Claude が [`SendMessage`](https://code.claude.com/docs/ja/tools-reference) で別のエージェントに送信するメッセージを、Claude Code が配信する前に分類器がレビューします。許可ルールが `SendMessage` に一致する場合、または `PreToolUse` フックが `"allow"` を返す場合、メッセージはこのレビューをスキップできます。このレビューは、[分類器がコマンドをレビューしている間の plan モード](#analyze-before-you-edit-with-plan-mode)でも実行されます。Claude Code v2.1.222 以降が必要です。
++>    * 分類器が Google Drive、Gmail、Microsoft 365 以外のコネクタへの最初のファイル転送を許可した場合でも、権限プロンプトが表示されます
+ > 4. 分類器がブロックした場合、Claude はその理由を受け取ります。ほとんどのセッションでは、理由は `[Destructive or Unwanted Actions]` のように、分類器が一致した[ポリシー](https://code.claude.com/docs/ja/auto-mode-config.md#fix-a-policy-denial)またはルールの名前です。[拒否のレビュー](https://code.claude.com/docs/ja/auto-mode-config.md#review-denials)を参照してください
+ >
+@@ -674,4 +677,5 @@ Claude は、Manual モードで承認が不要なアクション（作業ディ
+ * 認識された `rm` および `rmdir` による[重要なパス](#critical-paths)の削除（`rm -rf /` や `rm -rf ~` など）
+ * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取り
++* Google Drive、Gmail、Microsoft 365 以外の対応する各コネクタへの、コンピューターからの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)
+ 
+ [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は `defaultMode: "dontAsk"` を無視します。詳細については、[bypassPermissions](#skip-all-checks-with-bypasspermissions-mode) を参照してください。
+```
+
+</details>
+
+<details>
+<summary>self-hosted-environments-reference-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/self-hosted-environments-reference-ja.md b/docs-ja/pages/self-hosted-environments-reference-ja.md
+index 719cd60..0f13ff8 100644
+--- a/docs-ja/pages/self-hosted-environments-reference-ja.md
++++ b/docs-ja/pages/self-hosted-environments-reference-ja.md
+@@ -124,5 +124,5 @@ SCM コネクタは利用できないため、このセクションのフラグ
+ | :- | :- | :- |
+ | `SELF_HOSTED_RUNNER_BG_RESULT_GRACE_MS` | `30000` | バックグラウンドタスクが終了した後、その結果を読み取る後続ターンが開始されていない間、ランナーがセッションをビジーと見なす時間。[`--drain-wait-sec` および `--release-idle-session-min` 行](#runner-cli-flags) はドレインおよびアイドルリリース時にホールドが適用される場所を説明し、[ランナーライフサイクル](https://code.claude.com/docs/ja/self-hosted-environments#runner-lifecycle) は `--retire-at` リタイアメント時に適用される場所を説明しています。`0` または使用不可能な値はデフォルトにフォールバックするため、ホールドをオフにすることはできません。Claude Code v2.1.228 以降が必要です。 |
+-| `SELF_HOSTED_RUNNER_HOST_CONFIG_DIR` | `~/.claude` | ランナーのスタートアップスナップショットにキャプチャされ、各セッションの `CLAUDE_CONFIG_DIR` にシードされるディレクトリ。ディスク上の変更はランナーの再起動後に適用されます。変数を設定すると、ランナーが [MCP シーディング](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#mcp-servers) 用に `.claude.json` を読み取る場所も移動します。設定すると、独自のデフォルトを含めて、その検索を再配置します。空のディレクトリを指してシーディングを完全に無効にします。 |
++| `SELF_HOSTED_RUNNER_HOST_CONFIG_DIR` | `~/.claude` | ランナーのスタートアップスナップショットにキャプチャされ、各セッションの `CLAUDE_CONFIG_DIR` にシードされるディレクトリ。ディスク上の変更はランナーの再起動後に適用されます。変数を設定すると、ランナーが [MCP シーディング](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#mcp-servers) 用に `.claude.json` を読み取る場所も移動します。そのため、デフォルトと同じ値に設定した場合でも、参照先が変わります。シーディングを完全に無効にするには、空のディレクトリを指定します。 |
+ | `SELF_HOSTED_RUNNER_MAX_LIFETIME_GRACE_MS` | `900000` | セッションが `--kill-session-after-min` 制限に達した後、実行中のターンが終了するか、リリースが完了するのを待つ時間。その後、ランナーはセッションを終了します。 |
+ | `SELF_HOSTED_RUNNER_POST_TURN_SETTLE_MS` | `7000` | ターンが終了した後、セッションのプロセスがターンの終了を Anthropic に報告している間、ランナーが `--drain-wait-sec` ドレイン用にセッションをビジーとしてカウントする時間の上限。`0` または使用不可能な値はデフォルトにフォールバックするため、ホールドをオフにすることはできません。Claude Code v2.1.275 以降が必要です。 |
+```
+
+</details>
+
+<details>
+<summary>sessions-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/sessions-ja.md b/docs-ja/pages/sessions-ja.md
+index 055388f..9402456 100644
+--- a/docs-ja/pages/sessions-ja.md
++++ b/docs-ja/pages/sessions-ja.md
+@@ -128,4 +128,9 @@ Claude Code はセッションをプロジェクトディレクトリごとに
+ `Ctrl+W` を使用してリポジトリのすべての worktree に拡張するか、`Ctrl+A` を使用してこのマシン上のすべてのプロジェクトに拡張します。
+ 
++Claude が開いたターミナルウィンドウ内など、別のセッションの中で対話型セッションを開始した場合、そのセッションは自分で開いたターミナルのピッカーには表示されません。そこでは `claude --continue` もそのセッションをスキップします。
++
++* **セッションを再開するには**：[トランスクリプトファイル](#where-transcripts-are-stored)名にある ID を使用して `claude --resume <session-id>` を実行します。セッションが [保存されていなかった](https://code.claude.com/docs/ja/errors.md#transcript-saving-is-off-child-session-marker)場合は、再開できません。
++* **次のセッションをピッカーに表示するには**：セッションの開始時に [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/ja/env-vars) を設定します。Claude が開始した tmux サーバー内のセッションは、すでにピッカーに表示されます。
++
+ #### `/loop`、`-p`、Agent SDK、およびバックグラウンドセッション
+ 
+```
+
+</details>
+
+*...以降省略*
+
+</details>
+
+
+<details>
 <summary>2026-12-06</summary>
 
 **変更ファイル:**
@@ -2582,326 +2828,6 @@ index 226788a..f76edbe 100644
 +* どのルールもカバーしないファイル。この場合、GitHub は neutral の結果を成功としてカウントします
  * ルールの `if`、上書きの `if`、または `reuse` 内で[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)の回答を参照する条件。その回答は[プルリクエストのテキストによって誘導され得る](#classifier-answers-that-a-pull-request-can-steer)ものです
  
-```
-
-</details>
-
-<details>
-<summary>approvals-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/approvals-ja.md b/docs-ja/pages/approvals-ja.md
-index 151b9f0..6227c18 100644
---- a/docs-ja/pages/approvals-ja.md
-+++ b/docs-ja/pages/approvals-ja.md
-@@ -27,5 +27,10 @@ Approvals を使うと、変更を承認する必要がある人数を設定で
- Approvals は、評価するプルリクエストに **Claude Approvals** という名前のチェックを追加します。チェックのタイトルには、まだ何が必要かが示されます（例：**Waiting on human review from any person (1/2)**）。タイトルが **(observe mode)** で始まる場合は、チェックの実行時にポリシーが適用されていなかったことを意味します。[observe モード](#set-up-claude-approvals)では、チェックはポリシーがどのように判定するかを示します。
- 
--Claude は理由を記載したコメントも投稿します。ポリシーが許可している場合、Claude は承認レビューを投稿できます。よく表示されるタイトルとそれぞれへの対処方法については、[承認ステータスと次に行うことを確認する](https://code.claude.com/docs/ja/approvals-pull-requests.md#find-your-approval-status-and-what-to-do-next)を参照してください。プルリクエストにチェックがない場合は、[Claude Approvals のチェックが表示されない](https://code.claude.com/docs/ja/approvals-troubleshooting.md#no-claude-approvals-check-appeared)を参照してください。
-+Claude は理由を記載したコメントも投稿します。ポリシーが許可している場合、Claude は承認レビューを投稿できます。
-+
-+* **Claude GitHub App がチェックを報告する github.com のリポジトリの場合**：そのレビューは `claude[bot]` から投稿されます
-+* **`claude[bot]` が作成したプルリクエストの場合**：[Claude Approvals GitHub App](https://code.claude.com/docs/ja/approvals-pull-requests.md#pull-requests-that-claude-opens) を追加すると、そのレビューは `claude-approvals[bot]` から投稿されます
-+
-+よく表示されるタイトルとそれぞれへの対処方法については、[承認ステータスと次に行うことを確認する](https://code.claude.com/docs/ja/approvals-pull-requests.md#find-your-approval-status-and-what-to-do-next)を参照してください。プルリクエストにチェックがない場合は、[Claude Approvals のチェックが表示されない](https://code.claude.com/docs/ja/approvals-troubleshooting.md#no-claude-approvals-check-appeared)を参照してください。
- 
- ## ポリシーの例
-```
-
-</details>
-
-<details>
-<summary>approvals-policy-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/approvals-policy-ja.md b/docs-ja/pages/approvals-policy-ja.md
-index b10b446..595ab1c 100644
---- a/docs-ja/pages/approvals-policy-ja.md
-+++ b/docs-ja/pages/approvals-policy-ja.md
-@@ -77,24 +77,29 @@ rules:
- * **一部のカスタム分類器は `advisory` の下にのみ置く**: これは、[`tools`](https://code.claude.com/docs/ja/approvals-classifiers#tools) に `reviewers` または `labels` が含まれる分類器、または `merge` のない[入力](https://code.claude.com/docs/ja/approvals-classifiers.md#inputs)を持つ分類器です。`if` のない適用ルールに記載してください。ルールがその結果を読み取る場合、ディレクトリのポリシーファイル配下のプルリクエストでは、チェックに **Cannot evaluate: classifier outside advisory** と表示されることがあります
- 
--## トップレベルのキー
-+## ファイル全体のルール
-+
-+ファイルのすべての部分で次のルールに従ってください。
- 
--Approvals は、不明なキーを含むファイルを拒否します。キーと、`observe` や `approves` などの固定語は小文字で記述してください。すべての purpose、パターン、条件、`"!"` 項目はダブルクォートで囲みます。
-+* **キーと固定値**: キー、および `observe` や `approves` などの固定値は小文字で記述します。Approvals は未知のキーを含むファイルを拒否します
-+* **目的、パターン、条件**: すべての目的、`paths` パターン、条件をダブルクォートで囲みます
-+* **`!` 項目**: 条件の外にある各 `"!"` 項目はダブルクォートで囲みます。条件の中では、`!` 項目はシングルクォートで囲みます。Approvals はクォートされていない `!` 項目を含むファイルを拒否します
-+* **YAML**: ファイルは 1 つの YAML ドキュメントにまとめてください。そうしないと Approvals はファイルを拒否します。インデントにはスペースを使います。アンカー、エイリアス、`!!` タグは少なくとも警告の対象になります
- 
--ファイルは 1 つの YAML ドキュメントにとどめ、各 `!` 項目をクォートし、インデントにはスペースを使用してください。そうしないと Approvals はファイルを拒否します。アンカー、エイリアス、`!!` タグは警告の対象になります。
-+## トップレベルのキー
- 
--ファイルのトップレベルには次のキーを記述します。
-+以下のキーはファイルのトップレベルに記述します。
- 
- | キー | 必須 | 値 | デフォルト | 説明 |
- | :- | :- | :- | :- | :- |
--| `version` | はい | `1` | | スキーマのバージョン。裸の数値で記述します |
-+| `version` | はい | `1` | | スキーマのバージョン。引用符なしの数値で指定します |
- | `rules` | はい | [ルール](#rule-keys)のリスト | | ルールの順序は関係ありません |
--| `mode` | いいえ | `enforce`、`observe` | `enforce` | `observe` はルールによって何が決まるかを表示し、ファイル内のすべてのルールに適用されます。引き続き neutral にならないチェックや、他のブランチへのプルリクエストについては、[observe モードの Approvals](https://code.claude.com/docs/ja/approvals-pull-requests.md#approvals-in-observe-mode) を参照してください |
-```
-
-</details>
-
-*...以降省略*
-
-</details>
-
-
-<details>
-<summary>2026-11-24</summary>
-
-**変更ファイル:**
-
-```
- docs-ja/pages/agent-teams-ja.md                    |   4 +-
- docs-ja/pages/agent-view-ja.md                     |   8 +-
- docs-ja/pages/analytics-ja.md                      |   4 -
- docs-ja/pages/artifacts-ja.md                      |   6 +-
- docs-ja/pages/auto-mode-config-ja.md               |   4 +-
- docs-ja/pages/champion-kit-ja.md                   |   2 +-
- docs-ja/pages/changelog.md                         | 138 +++++++++++++++++++++
- docs-ja/pages/channels-reference-ja.md             |   4 +-
- docs-ja/pages/chrome-ja.md                         |   4 +-
- docs-ja/pages/claude-apps-gateway-config-ja.md     |  16 ++-
- docs-ja/pages/claude-apps-gateway-deploy-ja.md     |  18 +--
- docs-ja/pages/claude-apps-gateway-ja.md            |   8 +-
- docs-ja/pages/claude-apps-gateway-on-gcp-ja.md     |   4 +-
- docs-ja/pages/claude-code-on-the-web-ja.md         |  26 +---
- docs-ja/pages/claude-directory-ja.md               |   2 +-
- docs-ja/pages/claude-projects-ja.md                |  82 ++++++------
- docs-ja/pages/cli-reference-ja.md                  |   2 +-
- docs-ja/pages/cloud-environments-ja.md             |   4 +-
- docs-ja/pages/code-mode-ja.md                      |  19 ++-
- docs-ja/pages/code-review-costs-ja.md              |   4 +-
- docs-ja/pages/code-review-ja.md                    |   2 +-
- docs-ja/pages/code-review-pull-requests-ja.md      |  10 +-
- docs-ja/pages/code-review-setup-ja.md              |  37 ++++--
- docs-ja/pages/code-review-troubleshooting-ja.md    |  11 +-
- docs-ja/pages/commands-ja.md                       |   5 +-
- docs-ja/pages/communications-kit-ja.md             |   2 +-
- docs-ja/pages/costs-ja.md                          |   2 +-
- docs-ja/pages/deep-links-ja.md                     |   2 +-
- docs-ja/pages/desktop-ja.md                        |  16 +--
- docs-ja/pages/desktop-linux-ja.md                  |   6 +-
- docs-ja/pages/desktop-quickstart-ja.md             |   2 +-
- docs-ja/pages/desktop-wsl-ja.md                    |   2 +-
- docs-ja/pages/env-vars-ja.md                       |   6 +-
- docs-ja/pages/errors-ja.md                         |   2 +-
- docs-ja/pages/feature-availability-ja.md           |   4 +
- docs-ja/pages/features-overview-ja.md              |   2 +-
- docs-ja/pages/fullscreen-ja.md                     |   4 +-
- docs-ja/pages/github-enterprise-server-ja.md       |   4 +-
- docs-ja/pages/glossary-ja.md                       |   2 +-
- docs-ja/pages/google-vertex-ai-ja.md               |   8 +-
- docs-ja/pages/headless-ja.md                       |   2 +-
- docs-ja/pages/hooks-guide-ja.md                    |   2 +-
- docs-ja/pages/hooks-ja.md                          |  24 ++--
- docs-ja/pages/how-claude-code-works-ja.md          |   4 +-
- docs-ja/pages/interactive-mode-ja.md               |   6 +-
- docs-ja/pages/large-codebases-ja.md                |   2 +-
- docs-ja/pages/llm-gateway-protocol-ja.md           |   2 +-
- docs-ja/pages/managed-mcp-ja.md                    |   2 +-
- docs-ja/pages/mcp-ja.md                            |   4 +-
- docs-ja/pages/memory-ja.md                         |   2 +-
- docs-ja/pages/microsoft-foundry-ja.md              |   2 +-
- docs-ja/pages/model-config-ja.md                   |  10 +-
- docs-ja/pages/monitoring-usage-ja.md               |  13 +-
- docs-ja/pages/output-styles-ja.md                  |  14 +--
- docs-ja/pages/permission-modes-ja.md               |   8 +-
- docs-ja/pages/permissions-ja.md                    |   2 +-
- docs-ja/pages/prompt-caching-ja.md                 |   2 +-
- docs-ja/pages/remote-control-ja.md                 |  10 +-
- docs-ja/pages/routines-ja.md                       |  10 +-
- docs-ja/pages/security-guidance-ja.md              |   2 +-
- .../self-hosted-environments-configuration-ja.md   |  10 +-
- .../self-hosted-environments-quickstart-ja.md      |   2 +-
- .../pages/self-hosted-environments-reference-ja.md |   4 +-
- docs-ja/pages/server-managed-settings-ja.md        |   2 +-
- docs-ja/pages/settings-ja.md                       |   2 +-
- docs-ja/pages/settings-reference-ja.md             |   8 +-
- docs-ja/pages/setup-ja.md                          |  50 +++++---
- docs-ja/pages/skills-ja.md                         |  15 ++-
- docs-ja/pages/statusline-ja.md                     |  20 ++-
- docs-ja/pages/sub-agents-ja.md                     |  10 +-
- docs-ja/pages/terminal-config-ja.md                |   8 +-
- docs-ja/pages/third-party-integrations-ja.md       |   2 +-
- docs-ja/pages/tools-reference-ja.md                |   2 +-
- docs-ja/pages/troubleshoot-install-ja.md           |   2 +-
- docs-ja/pages/troubleshooting-ja.md                |   4 +-
- docs-ja/pages/vs-code-ja.md                        |   2 +-
- docs-ja/pages/workflows-ja.md                      |  18 ++-
- docs-ja/pages/worktrees-ja.md                      |   4 +-
- 78 files changed, 499 insertions(+), 277 deletions(-)
-```
-
-**新規追加:**
-
-
-<details>
-<summary>agent-teams-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agent-teams-ja.md b/docs-ja/pages/agent-teams-ja.md
-index a832b0b..2744fb8 100644
---- a/docs-ja/pages/agent-teams-ja.md
-+++ b/docs-ja/pages/agent-teams-ja.md
-@@ -96,5 +96,5 @@ Claude は時々、チームを作成する代わりに [サブエージェン
- エージェントチームは 2 つの表示モードをサポートしています。
- 
--* **In-process**：すべてのチームメンバーがメインターミナル内で実行されます。エージェントパネルで上下矢印キーを使用してチームメンバーを選択し、Enter キーを押してそれを表示して、直接メッセージを入力してください。追加のセットアップなしで任意のターミナルで動作します。
-+* **In-process**：すべてのチームメンバーがメインターミナル内で実行されます。エージェントパネルで上下矢印キーを使用してチームメンバーを選択し、Enter キーを押してそれを表示して、直接メッセージを入力してください。任意のターミナルで動作します。
- * **分割ペイン**：各チームメンバーが独自のペインを取得します。すべてのユーザーの出力を一度に表示でき、ペインをクリックして直接対話できます。tmux または iTerm2 が必要です。
- 
-@@ -340,5 +340,5 @@ Claude がすでに実行されていないインプロセスのチームメイ
- **チームメイトが情報を共有する方法:**
- 
--* **メッセージの自動配信**: チームメイトがメッセージを送信すると、受信者に自動的に配信されます。リーダーが更新をポーリングする必要はありません。
-+* **メッセージの自動配信**: チームメイトがメッセージを送信すると、受信者に自動的に配信されます。
- * **アイドル通知**: チームメイトは作業を終えて停止すると、自動的にリーダーに通知し、その通知に最終的な回答を含めます。API エラーでターンが終了したチームメイトは、失敗したことをリーダーに通知し、エラーテキストを含めます。
- * **共有タスクリスト**: [Task ツールを持つエージェント](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)は、タスクのステータスを確認し、引き受け可能な作業を引き受けることができます。
-```
-
-</details>
-
-<details>
-<summary>agent-view-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agent-view-ja.md b/docs-ja/pages/agent-view-ja.md
-index 1ad0c2a..eb8b621 100644
---- a/docs-ja/pages/agent-view-ja.md
-+++ b/docs-ja/pages/agent-view-ja.md
-@@ -61,5 +61,5 @@ claude agents
- 通常の `claude` セッションでは、空のプロンプトで `←` を押すとエージェントビューが開き、フッターの `←` ヒントがバックグラウンドセッションの状況を表示します。
- 
--* **ヒント**: セッションが開いてから 10 秒間、フッターに `← for agents` が表示されます。ヒントが消えた後も `←` を押すと機能します
-+* **ヒント**: セッションが開いてから 10 秒間、フッターに `← for agents` が表示されます
- * **待機中の数**: バックグラウンドセッションが入力を待機している間、同じ位置にその数が `← 2 agents` のように表示されます。99 を超える場合は `← 99+ agents` と表示されます。カウントはターミナルがフォーカスされている間は約 10 秒ごとに更新され、フォーカスが戻ると即座に更新されます
- * **完了数**: 入力を待機しているセッションがない状態でバックグラウンドセッションが正常に完了すると、フッターに完了した数が一時的に表示されます。たとえば 2 つの場合は `← 2 done` と表示されます
-@@ -840,5 +840,5 @@ Claude Code は、エージェントビューに一覧表示されるすべて
- ### スーパーバイザープロセス
- 
--スーパーバイザーは、エージェントビューやターミナルを閉じた後もバックグラウンドセッションが動作し続けるよう、それらを実行するバックグラウンドサービスです。Claude Code は、初めてセッションをバックグラウンドに送るかエージェントビューを開いたときにスーパーバイザーを起動するため、自分で管理する必要はありません。
-+スーパーバイザーは、エージェントビューやターミナルを閉じた後もバックグラウンドセッションが動作し続けるよう、それらを実行するバックグラウンドサービスです。Claude Code は、初めてセッションをバックグラウンドに送るかエージェントビューを開いたときにスーパーバイザーを起動します。
- 
- 各セッションはスーパーバイザー配下の個別の Claude Code プロセスであり、そのプロセスがどうなるかはセッションの状態によって異なります。
-@@ -913,5 +913,5 @@ Background sessions still running will stop in about a minute. Run 'claude agent
- この通知は、このセッションで実行されていないバックグラウンドの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)を示しています。
- 
--Claude はこの通知を確認して自動的に返信するため、プロンプトを入力する必要はありません。Claude の返信を読んだ後もそのサブエージェントの作業が必要な場合は、Claude に依頼してください。
-+Claude はこの通知を確認して自動的に返信します。Claude の返信を読んだ後もそのサブエージェントの作業が必要な場合は、Claude に依頼してください。
- 
- ### プロンプトが短すぎるとして拒否される
-@@ -930,5 +930,5 @@ Claude はこの通知を確認して自動的に返信するため、プロン
- [トランスクリプトクリーンアップ](https://code.claude.com/docs/ja/settings-reference.md#cleanupperioddays)が停止したセッションの保存された会話を削除した場合、Claude Code は行を開くことを拒否します。メッセージは再開するものがないことを示しています。`claude rm <id>` は行を削除し（ただし [Claude Code が拒否する](#what-deleting-a-session-removes)場合を除きます）、`claude respawn <id>` は元のプロンプトを再度実行します。[このセッションの保存された会話はディスク上にもはやありません](https://code.claude.com/docs/ja/errors.md#this-sessions-saved-conversation-is-no-longer-on-disk)を参照してください。
- 
--スリープだけではセッションを停止しません。セッションはスリープ全体で保持され、スーパーバイザーはウェイク時にそれらに再接続します。
-+セッションはスリープ中も保持され、スーパーバイザーはウェイク時にそれらに再接続します。
-```
-
-</details>
-
-<details>
-<summary>analytics-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/analytics-ja.md b/docs-ja/pages/analytics-ja.md
-index fdcd4dd..ae17aea 100644
---- a/docs-ja/pages/analytics-ja.md
-+++ b/docs-ja/pages/analytics-ja.md
-@@ -119,6 +119,4 @@ GitHub 認証フローを完了し、分析に含める GitHub 組織を選択
- 比較前に、行は正規化されます。空白がトリミングされ、複数のスペースが折りたたまれ、引用符が標準化され、テキストが小文字に変換されます。
- 
--Claude Code 支援行を含むマージされたプルリクエストは、GitHub で `claude-code-assisted` としてラベル付けされます。
--
- #### 時間ウィンドウ
- 
-@@ -175,6 +173,4 @@ PR マージ日の 21 日前から 2 日後のセッションが属性マッチ
- Enterprise プランでは、[Claude Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) は、Claude Code を含む Claude サーフェス全体で、組織のユーザーごとのエンゲージメント、使用状況、コストレポートを返します。プライマリオーナーが [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys) で `read:analytics` スコープを持つキーを作成します。API は Teams プランでは利用できません。
- 
--GitHub を通じてこのデータをクエリするには、`claude-code-assisted` でラベル付けされた PR を検索します。
--
- ## API カスタマー向けの分析にアクセスする
- 
-```
-
-</details>
-
-<details>
-<summary>artifacts-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/artifacts-ja.md b/docs-ja/pages/artifacts-ja.md
-index d1cb0fe..744130e 100644
---- a/docs-ja/pages/artifacts-ja.md
-+++ b/docs-ja/pages/artifacts-ja.md
-@@ -79,13 +79,11 @@ Claude にページを修正するよう依頼するか、長時間実行され
- 
- ```text wrap theme={null}
--概要チャートの下に地域別の内訳を追加して再度公開します。
-+Add a per-region breakdown below the summary chart and republish.
- ```
- 
--ページを開いているすべてのユーザーは、その場で更新を確認できます。公開するたびにバージョンになり、ページヘッダーの **Share** コントロールから、ビューアーに表示するバージョンを選択できます。
--
- 別のセッションからアーティファクトを更新するには、Claude にその URL を指定するか、[`/artifacts`](#find-an-artifact-again) で添付します。どちらもない場合、新しいセッションは既存のアーティファクトを更新する代わりに、新しいアーティファクトを作成します。
- 
- ```text wrap theme={null}
--https://claude.ai/code/artifact/5fbea6f3-... を本日の数値で更新します。
-+Update https://claude.ai/code/artifact/5fbea6f3-... with today's numbers.
- ```
- 
-```
-
-</details>
-
-<details>
-<summary>auto-mode-config-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/auto-mode-config-ja.md b/docs-ja/pages/auto-mode-config-ja.md
-index c571163..62837ec 100644
---- a/docs-ja/pages/auto-mode-config-ja.md
-+++ b/docs-ja/pages/auto-mode-config-ja.md
-@@ -7,5 +7,5 @@
- > auto モード分類器に、組織が信頼するリポジトリ、バケット、ドメインを指定し、独自のブロックルールと許可ルールを設定して、設定内容を確認します。
- 
--[オートモード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を使用すると、Claude Code は、ツール呼び出しを分類器にルーティングして、不可逆的、破壊的、または環境外を対象とした操作をブロックすることで、定期的な権限プロンプトなしで実行できます。拒否および明示的な質問ルールは分類器の前に評価され、引き続きブロックまたはプロンプトを表示します。`autoMode` 設定ブロックを使用して、その分類器に組織が信頼するリポジトリ、バケット、ドメインを指定し、定期的な内部操作のブロックを停止させます。
-+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を使用すると、Claude Code は、ツール呼び出しを分類器にルーティングして、不可逆的、破壊的、または環境外を対象としていると判断した操作をブロックすることで、日常的な権限プロンプトなしで実行できます。`autoMode` 設定ブロックを使用して、その分類器に組織が信頼するリポジトリ、バケット、ドメインを指定し、日常的な内部操作のブロックを停止させます。
- 
- > [!NOTE]
-@@ -56,5 +56,5 @@ Claude のプッシュおよびプルリクエストコマンドの前に人間
- | アクション前にプロンプト表示 | `permissions.ask` | デフォルトでは、上記のレシピのようなコンテンツスコープのルールに一致するコマンドに対してプロンプトを表示します。分類器は一致するアクションを自動承認できません。 |
- | アクションを実行しない | `permissions.deny` | 分類器が参照される前にブロックします。分類器もユーザーの意図も、これをオーバーライドできません。 |
--| このセッション限定の境界 | 「レビューするまでプッシュしない」のように会話で述べる | 分類器は一致するアクションをブロックしますが、[コンテキストコンパクション](https://code.claude.com/docs/ja/costs.md#reduce-token-usage)がそのステートメントを含むメッセージを削除すると、境界が失われる可能性があります。永続的な保証のために ask ルールまたは deny ルールを使用してください。 |
-+| このセッション限定の境界 | 「レビューするまでプッシュしない」のように会話で述べる | 分類器は、自身がレビューするアクションのうち一致するものをブロックしますが、境界を述べたメッセージが[コンテキスト圧縮](https://code.claude.com/docs/ja/costs.md#reduce-token-usage)によって削除されると、境界が失われる可能性があります。境界が失われないようにするには、代わりに確認ルールまたは拒否ルールを使用してください。 |
- 
- ## 分類器が設定を読み込む場所
-```
-
-</details>
-
-<details>
-<summary>champion-kit-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/champion-kit-ja.md b/docs-ja/pages/champion-kit-ja.md
-index a1960a7..ba00f2c 100644
---- a/docs-ja/pages/champion-kit-ja.md
-+++ b/docs-ja/pages/champion-kit-ja.md
-@@ -124,5 +124,5 @@ plan モードがあるからこそ、重要なコードでも安心してこれ
- | 専用チャネル | `#claude-code` チャネルを作成し（または既存のチャネルで定期的なスレッド）、[Quickstart](https://code.claude.com/docs/ja/quickstart.md) リンクと 1 つの強い例をピンで留め、公開で質問に答えて、各答えがすべての視聴者に利益をもたらすようにします。 | セットアップに約 5 分、その後は環境 |
- | 週次のショーアンドテルスレッド | 毎週金曜日に「Claude は今週何を手伝いましたか？」と投稿します。準備、スライド、またはミーティングは不要です。スクリーンショットと短い説明で十分です。 | 週あたり約 2 分 |
--| カスタムスキルを共有する | 最も有用な `.claude/skills/<name>/SKILL.md` ファイルを投稿します。例えば、コミット前にテストと lint を実行する `/ship` スキルと、1 行の説明。スキルはプレーン Markdown であるため、同僚はすぐに採用できます。 | スキルあたり約 5 分 |
-+| カスタムスキルを共有する | 最も有用な `.claude/skills/<name>/SKILL.md` ファイルを 1 行の説明とともに投稿します。例えば、コミット前にテストと lint を実行する `/precommit` スキルなどです。スキルはプレーン Markdown であるため、同僚はすぐに採用できます。 | スキルあたり約 5 分 |
- | 自分の使用からセットアップガイドを生成する | 実際の時間を費やしたプロジェクトで `/team-onboarding` を実行します。Claude は最近のセッション、コマンド、MCP サーバーをスキャンし、新しいチームメイトが最初のメッセージとして貼り付けてセットアップを再生できるガイドを生成します。チャネルにピンで留めます。 | 約 2 分 |
- | 最初のタスクでペアリング | 開始している誰かに 1 つの 15 分間のペアリングセッションを提供します。自分のコードでの 1 つの成功した結果は、どのプレゼンテーションよりも説得力があります。 | 1 人あたり約 15 分 |
 ```
 
 </details>

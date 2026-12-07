@@ -85,7 +85,7 @@ Claude Code が表示したメッセージを探すには、このページで�
 | `For a public repository /ship doesn't commit anything for you` | デフォルトブランチ以外のブランチで、自分で作業をコミットします |
 | `.env` や `password.txt` などの変更されたファイルについて、`By its name, this file may hold secrets` または `By their names, these files may hold secrets` | シークレットが含まれていない場合は、デフォルトブランチ以外のブランチで、自分で作業をコミットします。含まれている場合は、たとえばシェルで `git stash push -u -- <file>` を実行して退避させます |
 | `.bashrc` や `.gitconfig` など、自分で作成していない空のファイルがメッセージに示されている | Linux と WSL2 では、サンドボックス化されたコマンドの実行中、[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がチェックアウト内に空のファイルを保持します。サンドボックスはコマンドが終了するまでそれらを必要とするため、それまではスタッシュ、コミット、削除をしないでください。たとえば [`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) からコマンドを停止するか、終了するまで待つと、サンドボックスがそれらを削除します。サンドボックス化されたすべてのコマンドが終了した後もファイルが残っている場合は、[残ったファイルを削除します](https://code.claude.com/docs/ja/errors.md#stale-sandbox-mask-files-left-by-a-killed-session) |
-| `.gitignore`、`CLAUDE.md`、`.github/` 配下のファイルなど、git、CI、またはコーディングエージェントを設定するファイルを変更した | デフォルトブランチ以外のブランチで、自分で作業をコミットします |
+| `.gitignore` など、git、CI、またはコーディングエージェントを設定するファイルについて、`Your work changes files that can run code or set rules elsewhere` | デフォルトブランチ以外のブランチで、自分で作業をコミットします |
 
 ### /ship がコミットまたはプッシュできないブランチ
 
@@ -228,6 +228,7 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 | プルリクエストのタイトル、またはコミットメッセージが `Update greet.py and 1 more` のような行になっている | Claude がセッションの会話からそれを作成できない場合、たとえば変更について話し合っていないセッションでは、`/ship` はこの行にフォールバックします。GitHub でタイトルと説明を編集してください。次回は、変更を行ったセッションで `/ship` を実行するか、先にデフォルトブランチ以外のブランチで自分で作業をコミットしてください |
 | 確認する前に、Claude がコミットをプッシュしたり、レビュアーに返信したりした | auto モードの場合や、ルールまたはサンドボックスがコマンドを許可している場合、ウォッチはそのように動作します。[先に Claude に確認させる](https://code.claude.com/docs/ja/ship-command.md#ask-claude-to-check-with-you-first)を参照してください |
 | 新しいコミットされていない変更が、作成済みのプルリクエストに反映されなかった | [プルリクエストがすでに作成されている場合](#your-pull-request-is-already-open)を参照してください |
+| `Not in the commit:` の後に `CLAUDE.md` や GitHub Actions のワークフローなどのファイルが表示される | このファイルをプルリクエストに追加するには、プルリクエストが作成された後に、プルリクエストのブランチでファイルをコミットしてください。その後、シェルで [`git push origin <branch>` を実行します](https://code.claude.com/docs/ja/ship-command#keep-working-while-a-watch-runs) |
 | `git pull` または `git push` がアップストリームブランチを求める | `/ship` はアップストリームを設定しません。`git push origin <branch>` のように、リモートとブランチを指定してください。アップストリームを設定すると git の設定が変更され、[実行中のウォッチが終了します](https://code.claude.com/docs/ja/ship-command.md#keep-working-while-a-watch-runs) |
 
 ## カスタムの /ship または /steward コマンドが読み込まれなくなった

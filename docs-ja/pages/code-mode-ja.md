@@ -42,6 +42,7 @@ Code Mode をオンにする前に、次の制限を受け入れられるか確�
 * **再開**: Code Mode のセッションは、Code Mode をオンにした状態でのみ再開できます。Claude のサブスクリプションまたは Console アカウントで Code Mode のセッションを実行した後は、Amazon Bedrock などのクラウドプロバイダーでそのセッションを再開することはできません
 * **auto モード**: auto モードの分類器は、[各ツール呼び出しではなくコードをレビューします](#permission-checks)
 * **長時間実行されるコード**: [コードをバックグラウンドで実行できる](#long-running-code)場合を除き、完了するまで待つ必要があり、コードは 10 分後に停止します
+* **コネクタ**: [ファイル転送](https://code.claude.com/docs/ja/mcp.md#send-files-to-a-connector)を使用してファイルを送信することはできません
 * **フック**: デフォルトでは、`PreToolUse` フックが完了しない場合は[ツール呼び出しが拒否される](#tool-call-refused-by-a-hook)こと、フックがそれ以外の形で失敗した場合は[呼び出しが実行される可能性がある](#tool-call-ran-after-a-hook-failed)ことを想定してください
 * **利用できない機能**: [Remote Control](https://code.claude.com/docs/ja/remote-control.md)、[Claude in Chrome](https://code.claude.com/docs/ja/chrome.md)、[computer use](https://code.claude.com/docs/ja/computer-use.md) は使用できません
 * **セッションの移動**: セッションを Desktop アプリに移動したり、[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)に変えたりすることはできず、`/fork` でバックグラウンドのコピーを開始することもできません

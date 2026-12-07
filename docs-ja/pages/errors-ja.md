@@ -421,6 +421,8 @@
 | `no prompt.submit in flight carries an attachment under that id` | 渡す `id` が `e.attachments` に含まれている `prompt.submit` フック内で `$.prompt.media` を呼び出してください。`$.prompt.media` は[使用しているビルドの型](https://code.claude.com/docs/ja/plugins/mods/create.md#get-the-types-for-your-build)で確認してください。 |
 | `Error: No such tool available: <tool name>` | [ツールエラー](#no-such-tool-available) |
 | `MCP server "<name>" connection closed before the tool call was answered` | [ツールエラー](#connection-closed-before-the-tool-call-was-answered) |
+| `No file was sent: the first time that Claude Code sends a file to a connector` | [コネクタに送信されるファイルを承認する](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector) |
+| `No file was sent: an organization policy doesn't allow sending files to claude.ai connectors` / `Your organization's settings don't allow sending files to connectors` | [コネクタにファイルを送信する](https://code.claude.com/docs/ja/mcp.md#send-files-to-a-connector) |
 | `MCP server "<name>" is disabled — re-enable it via /mcp to use its tools` | [ツールエラー](#mcp-server-is-disabled) |
 | `Computer use is disabled by your organization's policy` / `Couldn't verify your organization's policy for computer use` / `Computer use is off because Claude Code couldn’t read your organization’s app list` | メッセージに修正方法が示されている場合は、それに従ってください。Team および Enterprise の要件については、[Computer use](https://code.claude.com/docs/ja/computer-use.md) を参照してください。 |
 | `MCP server "<name>" tool "<tool>" timed out after <N>s. The server asked the user a question, and no answer came before the time limit.` | [ツールエラー](#mcp-tool-call-timed-out-with-the-servers-question-unanswered) |
@@ -6158,21 +6160,18 @@ Transcript saving is off — CLAUDE_CODE_SKIP_PROMPT_HISTORY is set · --resume 
 
 ### CLAUDE\_CODE\_CHILD\_SESSION マーカーを継承しているため、トランスクリプト保存がオフになっています
 
-Claude Code は、生成するサブプロセスで [`CLAUDE_CODE_CHILD_SESSION`](https://code.claude.com/docs/ja/env-vars) を設定し、それを継承するインタラクティブセッションをネストされたものとして扱います：Claude Code はそのトランスクリプトを保存しないため、Claude 自体が開始するセッションは `--resume` リストを埋めません。この通知は、現在のセッションがマーカーを継承したことを意味します：
+[`claude -p --no-session-persistence`](https://code.claude.com/docs/ja/cli-reference#cli-flags) の実行など、保存がオフになっている別のセッション内でインタラクティブセッションを開始すると、新しいセッションにこの通知が表示されることがあります：
 
 ```text theme={null}
 Transcript saving is off — inherited CLAUDE_CODE_CHILD_SESSION marker · restart with CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1 to keep future transcripts
 ```
 
-この通知は、別の Claude Code セッション内から `claude` を実行した場合に予想されます。マーカーが長寿命の仲介者（例えば、Claude Code セッションが元々開始したターミナル、`screen` セッション、またはランチャー）を通じてリークした場合、誤分類を示します。
-
-tmux 内では、Claude Code は tmux サーバーのグローバル環境を通じて到達したマーカーを検出し、保存を続けるため、このケースではこの通知は表示されません。
-
 **対応方法：**
 
-* このセッションを別の Claude Code セッション内から意図的に開始した場合、アクションは不要です
-* これがトップレベルセッションの場合、終了して [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/ja/env-vars) を設定して再起動します。保存は再起動から適用されるため、その前に送信されたメッセージは保存されません。
-* 同じターミナルまたはランチャーからの将来の起動を修正するには、その環境から `CLAUDE_CODE_CHILD_SESSION` を削除します
+* この会話のコピーを残すには、セッションで [`/export`](https://code.claude.com/docs/ja/commands) を入力します
+* 次のセッションを保存するには、終了してから、[`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/ja/env-vars) を設定した状態でシェルから `claude` を起動します
+
+v2.1.337 より前では、Claude Code は別のセッション内で開始したインタラクティブセッションを保存しませんでした。
 
 ## 設定の警告
 

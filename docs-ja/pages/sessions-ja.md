@@ -127,6 +127,11 @@ Claude Code はセッションをプロジェクトディレクトリごとに�
 
 `Ctrl+W` を使用してリポジトリのすべての worktree に拡張するか、`Ctrl+A` を使用してこのマシン上のすべてのプロジェクトに拡張します。
 
+Claude が開いたターミナルウィンドウ内など、別のセッションの中で対話型セッションを開始した場合、そのセッションは自分で開いたターミナルのピッカーには表示されません。そこでは `claude --continue` もそのセッションをスキップします。
+
+* **セッションを再開するには**：[トランスクリプトファイル](#where-transcripts-are-stored)名にある ID を使用して `claude --resume <session-id>` を実行します。セッションが [保存されていなかった](https://code.claude.com/docs/ja/errors.md#transcript-saving-is-off-child-session-marker)場合は、再開できません。
+* **次のセッションをピッカーに表示するには**：セッションの開始時に [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/ja/env-vars) を設定します。Claude が開始した tmux サーバー内のセッションは、すでにピッカーに表示されます。
+
 #### `/loop`、`-p`、Agent SDK、およびバックグラウンドセッション
 
 最初のプロンプトが [`/loop`](https://code.claude.com/docs/ja/scheduled-tasks#run-a-prompt-repeatedly-with-%2Floop)コマンドだったセッションはピッカーに表示されず、`claude --continue` もそれらをスキップします。会話の後半で `/loop` を実行してもセッションは非表示になりません。
