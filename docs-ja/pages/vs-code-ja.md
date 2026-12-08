@@ -155,17 +155,17 @@ Claude Code でできることのその他のアイデアについては、[一�
 
     保存されたメモリをクリックするとダイアログで内容を読むことができ、そこでテキストの編集、メモリの削除、エディターでのファイルのオープンが行えます。ダイアログでのメモリの表示、編集、削除には Claude Code v2.1.275 以降が必要です。
   * Customize セクションで **Instructions** を選択すると、Claude が読み込む [CLAUDE.md ファイル](https://code.claude.com/docs/ja/memory.md#claude-md-files)を編集できます。ファイルを選ぶとエディターで開きます。ファイルがまだ存在しない場合は、Claude Code が先に作成します。Claude Code v2.1.274 以降が必要です。
-  * Customize セクションで **Status** を選択するか `/status` と入力すると、セッションの Claude Code のバージョン、アカウント、モデル、MCP サーバーの詳細を確認できます。Claude Code v2.1.280 以降が必要です。
+  * コマンドメニューで **Status** を選択するか `/status` と入力すると、セッションの Claude Code のバージョン、アカウント、モデル、MCP サーバーの詳細を確認できます。Claude Code v2.1.280 以降が必要です。
   * Customize セクションで **Sandbox** を選択するか `/sandbox` と入力すると、Claude の Bash コマンドが[サンドボックス内](https://code.claude.com/docs/ja/sandboxing.md)で実行されるかどうかを確認できます。そこでサンドボックスモードを切り替えたり、[除外コマンド](https://code.claude.com/docs/ja/settings-reference.md#sandbox-excludedcommands)を追加したりできます。Claude Code v2.1.280 以降が必要です。
-  * Customize セクションで **Claude in Chrome** を選択するか `/chrome` と入力すると、[Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) の接続を確認および管理できます。いずれも claude.ai アカウントでのサインインが必要です。Claude Code v2.1.280 以降が必要です。
-  * Context セクションで **Export session** を選択するか `/export` と入力すると、会話をプレーンテキストとしてコピーしたり、ファイルに保存したりできます。`/export notes.txt` のようにファイル名を付けると、ダイアログを省略してファイルの保存先を選択できます。Claude Code v2.1.280 以降が必要です。
+  * コマンドメニューで **Claude in Chrome** を選択するか `/chrome` と入力すると、[Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) の接続を確認および管理できます。いずれも claude.ai アカウントでのサインインが必要です。Claude Code v2.1.280 以降が必要です。
+  * コマンドメニューで **Export session** を選択するか `/export` と入力すると、会話をプレーンテキストとしてコピーしたり、ファイルに保存したりできます。`/export notes.txt` のようにファイル名を付けると、ダイアログを省略してファイルの保存先を選択できます。Claude Code v2.1.280 以降が必要です。
   * Settings セクションには **Enable Remote Control for all sessions** があり、[`remoteControlAtStartup`](https://code.claude.com/docs/ja/settings-reference#remotecontrolatstartup) を設定して、[新しい対話型セッションが自動的に Remote Control に接続するか](https://code.claude.com/docs/ja/remote-control.md#enable-remote-control-for-all-sessions)どうかを制御します。Claude Code v2.1.203 以降が必要です。
 
     VS Code ウィンドウでこのトグルをオンまたはオフにすると、その変更は以降に開始するセッションだけに限定されません。その VS Code ウィンドウですでに開いているセッションにも適用されます。オフにすると、開いているセッションは切断されます。Claude Code v2.1.261 以降では、この変更は他の VS Code ウィンドウで開いているセッションにも反映されます。
   * Settings セクションには **Focus view** もあり、ツール呼び出し、ツールの結果、思考を展開可能な行の中に隠し、ユーザーのプロンプトと Claude の応答だけを表示します。そこで切り替えるか、`Ctrl+Option+F`（Mac）/ `Ctrl+Alt+F`（Windows/Linux）を使うか、コマンドパレットから **Claude Code: Toggle Focus View** を実行して切り替えます。変更は開いているすべてのセッションに適用され、セッションをまたいで保持されます。Claude Code v2.1.221 以降が必要です。
 
     Claude の最新の To-Do リストは表示されたままになり、Claude からの保留中の質問が対象としているテキストも表示されたままになります。これには Claude Code v2.1.225 以降が必要です。Claude が[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)を実行している間は、それらを開始したツール呼び出しグループの下に、最新のアクティビティを示すライブ進捗行が表示されます。これには Claude Code v2.1.269 以降が必要です。
-  * Anthropic アカウントからサインアウトするには、Settings セクションで **Sign out** を選択するか、`/logout` と入力します。[サードパーティプロバイダー](#use-third-party-providers)を使用している場合、メニューにはどちらも表示されません。Claude Code v2.1.277 以降が必要です。
+  * Anthropic アカウントからサインアウトするには、コマンドメニューで **Sign out** を選択するか、`/logout` と入力します。[サードパーティプロバイダー](#use-third-party-providers)を使用している場合、メニューにはどちらも表示されません。Claude Code v2.1.277 以降が必要です。
   * バグを報告するには、メニュー下部の **Report a problem** をクリックするか、`/bug` または `/feedback` と入力します。任意で説明を付けると、それがレポートにあらかじめ入力されます。ファーストパーティ接続で Anthropic にサインインしている状態でレポートを送信すると、Claude Code はそれを Anthropic に送信します。Claude Code v2.1.229 以降が必要です。
 
     サードパーティプロバイダーを使用している場合や Anthropic の認証情報がない場合は、何も送信されません。そのことは、入力を始める前にダイアログに表示されます。送信すると、既知の API キーやトークンのパターンを伏せた上で、レポートが [`~/.claude/feedback-bundles/` 配下のローカルアーカイブ](https://code.claude.com/docs/ja/data-usage#telemetry-services)として保存されます。レポートをコンピューターに保存するには Claude Code v2.1.284 以降が必要です。
@@ -179,7 +179,7 @@ Claude Code でできることのその他のアイデアについては、[一�
 * **応答をコピーする**: 応答にカーソルを合わせて **Copy response** をクリックするとクリップボードにコピーされます。また、`/copy` と入力すると最新の応答をコピーできます。`/copy 2` は最後から 2 番目の応答をコピーします。Claude Code v2.1.277 以降が必要です。
 * **ブックマーク**: 応答にカーソルを合わせて **Bookmark response** をクリックすると保存されます。保存済みの応答で **Remove bookmark** をクリックすると削除されます。
 
-  保存した応答を確認するには、Bookmarks パネルを開きます。Claude Code パネル上部のブックマークアイコンをクリックするか、コマンドメニューの Context セクションで **Bookmarks** を選択するか、`/bookmarks` と入力します。Claude Code v2.1.286 以降が必要です。
+  保存した応答を確認するには、Bookmarks パネルを開きます。Claude Code パネル上部のブックマークアイコンをクリックするか、コマンドメニューで **Bookmarks** を選択するか、`/bookmarks` と入力します。Claude Code v2.1.286 以降が必要です。
 * **Claude から送られたファイル**: セッションが [Remote Control](https://code.claude.com/docs/ja/remote-control.md#start-a-remote-control-session) に接続されていて、Claude が [`SendUserFile` ツール](https://code.claude.com/docs/ja/tools-reference)でファイルを送った場合、会話には **Sent report.md, chart.png** のような行が表示されます。ファイル名をクリックするとエディターで開きます。この行は Focus view でも表示されたままになります。Claude Code v2.1.295 以降が必要です。
 
   パスがネットワークホストを指しているファイルは、`\\server\share\report.md` のようにクリックできない完全なパスとして表示されます。そのファイルを開くとそのホストに接続することになり、Windows では [Windows の認証情報がそのホストに送信される可能性がある](https://code.claude.com/docs/ja/permissions.md#read-only-commands)ため、Claude Code はそのファイルをリンクにしません。
@@ -339,9 +339,9 @@ This session is still open somewhere else. Using it in two places at once can mi
 
 Claude Code パネル上部の **Session history** ボタンをクリックします。
 
-**2. Web タブを選択する**
+**2. Cloud タブを選択する**
 
-ダイアログには Local と Web の 2 つのタブが表示されます。**Web** をクリックすると、claude.ai のセッションが表示されます。
+**Cloud** タブをクリックすると、claude.ai のセッションが表示されます。v2.1.333 より前は、**Web** タブをクリックします。
 
 **3. 再開するセッションを選択する**
 
@@ -349,11 +349,11 @@ Claude Code パネル上部の **Session history** ボタンをクリックし�
 
 > [!NOTE]
 >
-> 開いているフォルダーが GitHub リポジトリの場合、Web タブにはそのリポジトリのセッションのみが表示されます。
+> 開いているフォルダーが GitHub リポジトリの場合、Cloud タブにはそのリポジトリのセッションのみが表示されます。
 >
 > クラウドセッションを再開すると、拡張機能は会話履歴のコピーをダウンロードします。変更は claude.ai には同期されません。
 
-Web タブには [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションも一覧表示されます。開いているフォルダーで実行されたセッションをクリックすると、拡張機能はコピーをダウンロードする代わりにそのローカルの会話を開きます。すでにその会話を表示しているタブがある場合は、そのタブにフォーカスします。別の Claude プロセスがその会話を開いている可能性を拡張機能が排除できない場合は、代わりにダウンロードしたコピーが開かれます。
+Cloud タブには [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションも一覧表示されます。開いているフォルダーで実行された Remote Control セッションをクリックすると、そのローカルの会話が開きます。既存のタブがある場合は、そのタブで開きます。別の Claude プロセスがその会話を開いている可能性がある場合は、代わりにダウンロードしたコピーが表示されます。
 
 会話の一部のダウンロードに失敗した場合は、エラーが表示され、コピーは保存されません。再試行するには、もう一度セッションを選択してください。ダウンロードできる会話がまだないセッションを選択した場合は、代わりにどこで続行すればよいかをエラーで案内します。
 
@@ -510,9 +510,7 @@ VS Code 拡張機能には、[プラグイン](https://code.claude.com/docs/ja/p
 
 ### プラグインをインストールする
 
-プラグインダイアログには、**Plugins** と **Marketplaces** の 2 つのタブがあります。
-
-Plugins タブでは次の操作ができます。
+プラグインをインストールしたり、オン/オフを切り替えたりするには、**Plugins** タブを使用します。
 
 * **インストール済みのプラグイン**は上部に表示され、トグルスイッチで有効化または無効化できます。
   * プロジェクトの共有 `.claude/settings.json` でオンになっているプラグインをオフにしようとすると、拡張機能が事前に確認します。**Disable for me** は自分だけに対してオフにし、**Disable for everyone** は共有ファイルを変更します。
@@ -844,7 +842,7 @@ Mac では `Cmd+,`、Windows/Linux では `Ctrl+,` を押して VS Code の設�
 
 `CLAUDE_CODE_USE_FOUNDRY` などのプロバイダー変数は `~/.claude/settings.json` の [`env`](https://code.claude.com/docs/ja/settings-reference#env) ブロックで設定してください。これにより、VS Code 拡張機能と CLI の間でそれらが共有されます。
 
-サードパーティプロバイダーを使用している場合、プランの使用量バー、[音声入力](https://code.claude.com/docs/ja/voice-dictation.md)、[クラウドセッション](#resume-cloud-sessions-from-claude-ai)用の Web タブなど、claude.ai アカウントを必要とする機能は拡張機能で提供されません。これらのサインイン方法で Account & usage ダイアログに何が表示されるかについては、[アカウントと使用量を確認する](#check-account-and-usage)を参照してください。
+サードパーティプロバイダーを使用している場合、プランの使用量バー、[音声入力](https://code.claude.com/docs/ja/voice-dictation.md)、[クラウドセッション](#resume-cloud-sessions-from-claude-ai)用の Cloud タブなど、claude.ai アカウントを必要とする機能は拡張機能で提供されません。これらのサインイン方法で Account & usage ダイアログに何が表示されるかについては、[アカウントと使用量を確認する](#check-account-and-usage)を参照してください。
 
 以前の `/login` で残った claude.ai のサインインは使用されません。拡張機能はどのリクエストでもそれを送信しません。
 
@@ -1020,8 +1018,9 @@ claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
 | `Login is managed by your organization and must be completed in the terminal.` | [Claude apps ゲートウェイにサインインする](#sign-in-to-a-claude-apps-gateway) |
 | クラウドプロバイダーの認証情報がターミナルでは機能するが拡張機能では機能しない | [Bedrock、Agent Platform、または Foundry の認証情報が読み込まれない](https://code.claude.com/docs/ja/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `SSL certificate verification failed` または `Self-signed certificate detected` | [SSL 証明書エラー](https://code.claude.com/docs/ja/errors.md#ssl-certificate-errors) |
-| プロキシの背後で `Dictation error: Couldn’t connect to the speech service` が表示される | [TLS インスペクションを行うプロキシの背後で音声入力または Web タブが失敗する](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
-| `Dictation error: WebSocket error:` に続いて `unable to get local issuer certificate` などの証明書エラーが表示される、または Web タブに `Remote server is not connected` が表示される | [TLS インスペクションを行うプロキシの背後で音声入力または Web タブが失敗する](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
+| プロキシの背後で `Dictation error: Couldn’t connect to the speech service` が表示される | [TLS インスペクションを行うプロキシの背後で音声入力または Cloud タブが失敗する](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
+| `Dictation error: WebSocket error:` に続いて `unable to get local issuer certificate` などの証明書エラーが表示される | [TLS インスペクションを行うプロキシの背後で音声入力または Cloud タブが失敗する](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
+| プロキシの背後の Cloud タブで `Cloud sessions could not be loaded` / `Cloud sessions could not be read right now` / `Your organization's policy could not be checked` / `Couldn’t load cloud sessions` / `Remote server is not connected` が表示される | [TLS インスペクションを行うプロキシの背後で音声入力または Cloud タブが失敗する](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
 | `Claude Code process exited with code 1` またはその他のコード | [Claude Code process exited with code N](https://code.claude.com/docs/ja/errors.md#claude-code-process-exited-with-code-n) |
 | `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting` / `Subprocess initialization did not complete within 60000ms` | [Subprocess initialization did not complete within 60000ms](https://code.claude.com/docs/ja/errors.md#subprocess-initialization-did-not-complete-within-60000ms) |
 | `Could not locate the Claude CLI on PATH` | [Could not locate the Claude CLI on PATH](https://code.claude.com/docs/ja/errors.md#could-not-locate-the-claude-cli-on-path) |
@@ -1130,15 +1129,12 @@ Claude の応答内の数式がまったく組版されない場合は、[数式
 * **数式が大きすぎる**: 8,192 文字を超える数式や、組版後の出力が TeX ソースよりもはるかに大きくなる数式は、書かれたまま表示されます。より小さな数式に分割するか、よりコンパクトに書くよう Claude に依頼してください。
 * **数式が大量の数式の後にある**: 応答内の 1 つのテキストブロックでは、パネルは上限に達するまで数式を順番に組版します。上限を超える後続の数式は書かれたまま表示されます。必要な数式を単独でもう一度送信するよう Claude に依頼してください。
 
-### TLS インスペクションを行うプロキシの背後で音声入力または Web タブが失敗する
+### TLS インスペクションを行うプロキシの背後で音声入力または Cloud タブが失敗する
 
-音声入力または Web タブが `unable to get local issuer certificate` などの証明書エラーで失敗する場合は、`~/.claude/settings.json` の `env` ブロックに [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/ja/network-config#custom-ca-certificates) を設定してください。値には、プロキシのルート CA 証明書を含む PEM ファイルのパスを設定します。このファイルは IT チームから入手できます。この失敗は、マイクボタン、Web タブ、またはログに表示されます。
+TLS インスペクションを行うプロキシの背後で音声入力または Cloud タブが失敗する場合は、`~/.claude/settings.json` の `env` ブロックに [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/ja/network-config#custom-ca-certificates) 変数を設定してください。変数には、プロキシのルート CA 証明書を含む PEM ファイルのパスを設定します。このファイルは IT チームから入手できます。マイクボタン、Cloud タブ、またはログに次のいずれかのメッセージが表示されていないか確認してください。
 
-* **音声入力**: マイクボタンに `Dictation error: Couldn’t connect to the speech service` が表示されます。証明書エラーを探すには、コマンドパレットから **Claude Code: Show Logs** を実行し、出力内で `Speech-to-text error` を検索します。一致する最新の行で、`Speech-to-text error` の後にあるエラーテキストを確認してください。v2.1.336 より前は、ボタンに `Dictation error: WebSocket error:` に続けてエラーテキストが表示されていました。
-* **Web タブ**: [クラウドセッション](#resume-cloud-sessions-from-claude-ai)を一覧表示するタブには、エラーテキストなしで `Remote server is not connected` が表示されます。ログでエラーテキストを確認するには、次の手順を実行します。
-  1. [コマンドパレット](#vs-code-commands-and-shortcuts)から **Claude Code: Show Logs** を実行して、`Claude VSCode` 出力チャネルを開きます。
-  2. タブの **Reconnect** をクリックし、`Connecting…` が表示されなくなるまで待ちます。
-  3. チャネル内で `Error fetching remote sessions:` または `Failed to fetch organization UUID:` を検索し、一致する最新の行でそのプレフィックスの後にあるエラーテキストを確認します。
+* **音声入力**: マイクボタンに `Dictation error: Couldn’t connect to the speech service` が表示されます。[コマンドパレット](#vs-code-commands-and-shortcuts)から **Claude Code: Show Logs** を実行し、出力内で `Speech-to-text error` を検索します。一致する最新の行に `unable to get local issuer certificate` などの証明書エラーが示されている場合は、プロキシの CA 証明書を追加してください。v2.1.336 より前は、ボタンに `Dictation error: WebSocket error:` に続けてエラーテキストが表示されていました。
+* **[Cloud タブ](#resume-cloud-sessions-from-claude-ai)**: `Cloud sessions could not be loaded`、`Cloud sessions could not be read right now`、`Your organization's policy could not be checked` などのメッセージが表示されます。
 * **ログの警告**: `an authority that Claude Code does not trust` を含む警告は、証明書エラーを示しています。TLS インスペクションを行うプロキシの背後では、`~/.claude/settings.json` の `env` に `NODE_EXTRA_CA_CERTS` を設定してください。v2.1.309 より前のバージョンでは、この警告はログに記録されません。
 
 #### プロキシの CA 証明書を追加する
@@ -1159,15 +1155,20 @@ Claude の応答内の数式がまったく組版されない場合は、[数式
 }
 ```
 
-`settings.json` を保存してから、録音を開始するか、もう一度 **Reconnect** をクリックします。エラーが再発する場合は、**Claude Code: Show Logs** で出力チャネルを開き、`use the CA certificates file` を検索してください。この警告には、拡張機能がファイルを使用できない理由と、パスを読み取った場所が示されます。
+`settings.json` を保存してから、失敗した機能を再試行します。
+
+* **音声入力**: 録音を開始します。
+* **Cloud タブ**: コマンドパレットから **Developer: Reload Window** を実行し、タブを開きます。**Reconnect** が表示されている場合は、それをクリックします。
+
+エラーが再発する場合は、**Claude Code: Show Logs** を実行し、出力内で `NODE_EXTRA_CA_CERTS` を検索してください。Claude Code が証明書ファイルを使用できない場合は、一致する行に示された理由を確認してください。
 
 次の表は、`NODE_EXTRA_CA_CERTS` を設定した場所ごとの対処方法を示しています。
 
 | 設定した場所 | 対処方法 |
 | - | - |
-| VS Code の起動時の環境 | ここで設定した値は、指定したファイルが使用できない場合でも、`~/.claude/settings.json` の値より優先されます。値を修正または削除してから、VS Code を再起動してください |
-| `~/.claude/settings.json` の `env` | 値または値が指定するファイルを修正してから、録音を開始するか、もう一度 **Reconnect** をクリックしてください |
-| VS Code の [`claudeCode.environmentVariables`](#extension-settings) 設定、`~/.claude.json`、プロジェクトの `.claude/settings.json` または `.claude/settings.local.json`、または管理設定 | ここで設定した値は、音声入力や Web タブには適用されません。`~/.claude/settings.json` の `env` にも変数を設定してください |
+| VS Code の起動時の環境 | 値を修正または削除してから、VS Code を再起動してください |
+| `~/.claude/settings.json` の `env` | 値または値が指定するファイルを修正してから、失敗した機能を再試行してください |
+| VS Code の [`claudeCode.environmentVariables`](#extension-settings) 設定、`~/.claude.json`、プロジェクトの `.claude/settings.json` または `.claude/settings.local.json`、または管理設定 | `~/.claude/settings.json` の `env` ブロックにも `NODE_EXTRA_CA_CERTS` 変数を設定してください。プロジェクト設定にある誤った値も修正し、管理設定にある誤った値は管理者に修正を依頼してください |
 
 ### Claude Code がまったく応答しない
 

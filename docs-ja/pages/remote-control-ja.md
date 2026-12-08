@@ -236,15 +236,16 @@ Ctrl+C で `claude remote-control` を停止すると、提供していたセッ
 
 これらのコマンドは、サーバー停止後約 4 時間使用できます。それ以降は、`claude remote-control` を実行して新しいセッションを開始してください。その間にセッションをアーカイブした場合、Claude Code v2.1.228 以降では `--continue` と `--session-id` によってアーカイブが解除されます。
 
-`claude --remote-control` または `/remote-control` で開始したセッションを復元するには、`claude --continue` または `claude --resume` で会話を再開します。再開した会話が開始時に使用する権限モードについては、[再開時の権限モード](https://code.claude.com/docs/ja/sessions.md#permission-mode-on-resume)を参照してください。Remote Control が再接続されない場合は、[Couldn't reconnect to your Remote Control session](#couldnt-reconnect-to-your-remote-control-session) を参照してください。
+`claude --remote-control` または `/remote-control` で接続したままにしたセッションを復元するには、会話を開始した場所で再開します。
 
-最初のターミナルで Remote Control がオンのまま 2 つ目のターミナルで会話を再開すると、Claude Code は 2 つ目のターミナルに `Remote Control not started here` という通知を表示し、最初のターミナルからセッションを奪う代わりに、そちらでは Remote Control をオフのままにします。Remote Control を 2 つ目のターミナルに移すには、2 つ目のターミナルで `/remote-control` を実行します。
+* **Desktop アプリまたは VS Code**：再開後に Remote Control がオフになっている場合は、`/remote-control` を実行して会話を既存の claude.ai セッションに再接続します。
+* **ターミナル**：`claude --continue` または `claude --resume` を実行します。再開した会話が開始時に使用する権限モードについては、[再開時の権限モード](https://code.claude.com/docs/ja/sessions.md#permission-mode-on-resume)を参照してください。Remote Control が再接続されない場合は、[Couldn't reconnect to your Remote Control session](#couldnt-reconnect-to-your-remote-control-session) を参照してください。
 
-Remote Control がオンだった会話を Claude Desktop または IDE 拡張機能で再開すると、Claude Code はセッション一覧に新しいセッションを追加する代わりに、既存の claude.ai セッションに再接続します。
+最初のターミナルで Remote Control がオンのまま 2 つ目のターミナルで会話を再開すると、`Remote Control not started here` という通知が表示されます。Remote Control を 2 つ目のターミナルに移すには、2 つ目のターミナルで `/remote-control` を実行します。
 
 ### プロジェクトのデフォルトの spawn モードを設定する
 
-`claude remote-control` が起動時に `Spawn mode: <mode> (saved for this folder; press w to change)` と表示する場合、サーバーはこのプロジェクトで以前に保存された spawn モードで起動しています。
+`claude remote-control` が起動時に `saved for this folder` を含む `Spawn mode` 行を表示する場合、サーバーはこのプロジェクトで以前に保存された spawn モードで起動しています。
 
 保存されたモードは、自分のターミナルで行った選択に基づきます。そこで `claude remote-control` が `Spawn mode for this project:` と尋ねた場合、Claude Code は回答（`same-dir` なら `1`、`worktree` なら `2`）を保持しています。実行中に `w` を押した場合、Claude Code は切り替え先のモードを保持します。これは `--spawn same-dir` または `--spawn worktree` で開始した実行でも同様です。
 
@@ -414,7 +415,7 @@ claude mcp login "claude.ai Slack" --no-browser
 
 ## トラブルシューティング
 
-### "Remote Control disconnected" or "Can't reach"
+### "Remote Control disconnected" または "Can't reach"
 
 [claude.ai/code](https://claude.ai/code) またはデスクトップアプリで **Remote Control disconnected** または **Can't reach** メッセージが表示される場合、ブラウザまたはアプリがコンピューター上の Claude Code との接続を失ったことを意味します。どちらのメッセージも、見ていた Claude やサブエージェントがコンピューター上でまだ作業を続けているかどうかは示しません。そのコンピューターで Claude Code がどの状態にあるかを確認し、該当する手順に従って再接続してください。
 

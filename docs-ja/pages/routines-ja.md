@@ -494,7 +494,7 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 
 ## トラブルシューティング
 
-### `/schedule` returns "Unknown command"
+### `/schedule` が "Unknown command" を返す
 
 要件の 1 つが満たされていない状態で `/schedule` を送信すると、`Unknown command: /schedule` が表示されるか、コマンドを使用できない理由を示すメッセージが表示されます。
 

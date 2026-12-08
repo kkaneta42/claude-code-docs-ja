@@ -550,7 +550,7 @@ Projects をオフにするには、[**Organization settings > Projects**](https
 * **Remote Control**：[Remote Control](https://code.claude.com/docs/ja/remote-control.md) は、claude.ai を自分のマシン上で実行されている Claude Code セッションに接続します。プロジェクトは[自分のコンピューター上でスレッドを実行するために](#run-a-thread-on-your-own-computer)これを使用します。
 * **ローカルセッションと agent view**: ターミナル、IDE、またはデスクトップアプリのローカル環境で自分で開始したセッションはプロジェクトの外に留まりますが、[その作業をプロジェクトに取り込む](#start-from-an-existing-cloud-session)ことはできます。[Agent view](https://code.claude.com/docs/ja/agent-view.md) は複数のローカルセッションを並べて追跡するための画面であり、各セッションの開始とタスクの割り当ては引き続き自分で行います。
 * **worktree**: [worktree](https://code.claude.com/docs/ja/worktrees.md) は各ローカルセッションにリポジトリの独自の作業コピーを提供します。クラウドスレッドはそれらを必要としません。各スレッドはリポジトリを独自のクラウドサンドボックスにクローンし、独自のブランチで作業します。
-* **Agent teams**: [agent team](https://code.claude.com/docs/ja/agent-teams.md) は、マシン上またはクラウドセッション内で単一のタスク用にチームメイトセッションを開始し、そのタスクで終了する 1 つのセッションです。
+* **エージェントチーム**: [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)は、単一のタスクのためにチームメイトセッションを開始する 1 つのターミナルセッションです。
 * **Subagents**: [subagent](https://code.claude.com/docs/ja/sub-agents.md) は 1 つのセッション内で実行され、独自のコンテキストウィンドウで副次的なタスクを実行し、そのセッションに概要を返します。プロジェクトのスレッドは Claude が開始し、プロジェクト会話に報告する完全なセッションであり、スレッドは独自の副次的なタスク用に subagents を使用することができます。
 
 [Run agents in parallel](https://code.claude.com/docs/ja/agents.md) はこれらのオプションを並べて比較します。

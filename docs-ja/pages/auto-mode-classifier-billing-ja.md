@@ -6,26 +6,34 @@
 
 > Claude Code の通知「このセッションは auto モードの無料分類器リクエストの対象ではありません」を解決する：その意味、表示される理由、対処方法。
 
-[Auto mode](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) では、分類器がシェルコマンドやネットワークリクエストなどのアクションをチェックしてから実行します。[サーバー側チェックが有効な場合](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)、サーバーはセッション自体のモデルリクエストの一部としてこれらのチェックを実行し、料金は請求されません。この通知は、サーバーのチェックがセッションに到達していないことを意味するため、Claude Code は代わりに独自の分類器リクエストを作成しており、アカウントではこれらのリクエストはトークン使用量にカウントされます：
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、シェルコマンドやネットワークリクエストなどのアクションが実行される前に、分類器がそれらをチェックします。[サーバー側のチェックが有効](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)な環境では、サーバーがセッション自体のモデルリクエストの一部としてこれらのチェックを無料で実行します。この通知は、サーバーのチェックがセッションに届いていないため、Claude Code が代わりに独自の分類器リクエストを行っていることを意味します。
 
 ```text theme={null}
 We're changing auto mode to no longer charge for classifier requests in Claude Code. However, this session isn't eligible.
 ```
 
-プロンプトで、Claude Code はこのようにチェックする最初のアクションを保留し、回答を待ちます。auto モードは引き続き動作し、その分類器リクエストは以前と同じように課金されます。
+[API がこれらのリクエストの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合を除き、これらのリクエストはアカウントのトークン使用量にカウントされます。このプロンプトでは、Claude Code はその方法でチェックすることになる最初のアクションを、ユーザーが応答するまで保留します。auto モードは引き続き動作し、[API がこれらのリクエストの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合を除き、その分類器リクエストは以前と同様に課金されます。
 
-最も一般的な原因は Claude Code と API の間の LLM ゲートウェイまたはプロキシであり、Claude Code がそれを識別できる場合、通知はそれに名前を付けます。**Enter** キーを押して続行するか、[セッションを対象にする](#make-the-session-eligible)を参照して、新しいセッションに表示されないようにしてください。
+最も一般的な原因は Claude Code と API の間にある LLM ゲートウェイまたはプロキシであり、Claude Code がそれを特定できる場合は、通知にその名前が表示されます。続行するには **Enter** を押します。ゲートウェイが原因である場合に、新しいセッションでこの通知が表示されないようにするには、[セッションを対象にする](#make-the-session-eligible)を参照してください。
 
 ## ダイアログに応答する
 
 ダイアログはあなたが答えるまでアクションを保留します：
 
-* **Enter** で続行：保留されたアクションとセッションの残りの部分は Claude Code 独自の分類器リクエストを使用し、以前と同じようにトークン使用量として課金され、そのセッション内ではダイアログが再度表示されません。ダイアログがゲートウェイに名前を付けた場合、それを確認することで、このマシンで 24 時間再表示されなくなります。そうでない場合、ダイアログはセッションがフォールバックするたびに戻ります。
+* **Enter** で続行します。保留中のアクションとセッションの残りの部分では Claude Code 独自の分類器リクエストが使用され、これまでどおりトークン使用量として課金されます。ただし、[API がそれらの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合を除きます。そのセッションでは通知は再び表示されません。通知にゲートウェイが示されていた場合、確認するとこのマシンでは 24 時間その通知が再表示されなくなります。示されていなかった場合は、次にセッションがフォールバックしたときに通知が再び表示されます。
 * **Esc** または **Ctrl+C** でキャンセル：保留されたアクションは実行されず、現在のターンが停止し、セッションは自動モードのままになります。何も記憶されないため、次のチェック済みアクションの前にダイアログが再度表示されます。
 
 代わりに自動モードの使用を停止するには、答えた後に `Shift+Tab` で権限モードを切り替えてください。
 
 [非対話モード](https://code.claude.com/docs/ja/headless.md)のように通知が応答を待てない場合、セッションは auto モードで続行されます。`-p` を使用する場合は、stderr で通知のテキストを確認してください。`stream-json` 出力では、代わりに `system` 警告メッセージを確認してください。これは Agent SDK アプリケーションがメッセージストリームから読み取ることができます。ゲートウェイを示す通知を確認した後は、Claude Code はこのマシンで 24 時間、通知のテキストを省略することがあります。
+
+## ゲートウェイ経由での承認プロンプトを止める
+
+auto モードのサーバー側チェックが対話型のターミナルセッションに届いておらず、かつ API が Claude Code のフォールバック分類器リクエストを受け付けなくなっている場合、auto モードがチェックするはずの各アクションをユーザーが承認することになります。プロンプトには `Auto mode can't check actions in this session, so this one needs your approval` と表示されます。
+
+プロンプトを止めるには、[セッションを対象にする](#make-the-session-eligible)で説明しているとおりにゲートウェイがサーバーのチェックを通過させるよう設定し、Claude Code を再起動します。`/clear` だけでは不十分です。
+
+分類器の課金に関する通知で **Enter** を押しても、これらのプロンプトは止まりません。Claude Code が accept edits モードへの切り替えを提案した場合、そのモードには安全チェックがないことに注意してください。
 
 ## セッションを対応可能にする
 
@@ -34,17 +42,9 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 * **リクエスト**: チェックを通すために、ゲートウェイは `anthropic-beta` ヘッダーと `safeguards` ボディフィールドの両方を変更せずに転送します。[この 2 つはペアで送られる](https://code.claude.com/docs/ja/llm-gateway-protocol.md#beta-header-and-body-field-pairs)ためです。[Amazon Bedrock InvokeModel 形式](https://code.claude.com/docs/ja/llm-gateway-protocol.md#api-formats)では、ヘッダーの代わりに `anthropic_beta` ボディフィールドを転送します。
 * **レスポンス**: ゲートウェイは、フィールドをドロップしたり tool-use ID を書き換えたりせずに、レスポンスとストリーミングイベントを返します。チェックの結果を通すために、`safeguard_results` フィールドを保持します。
 
-ゲートウェイがこのように動作するようになると、新しいセッションはサーバーのチェックを再度使用します。
+ゲートウェイがこれに対応したら、[`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/ja/env-vars) を設定している場合は削除してください。その後、新しいセッションでは再びサーバーのチェックが使用されます。`CLAUDE_CODE_AUTO_MODE_SERVER` は一時的な設定であり、今後のリリースで削除される可能性があります。
 
-ゲートウェイがサーバーのチェックを提供できないことが既にわかっている場合、セッションを開始する前に、シェルまたは [`env` 設定キー](https://code.claude.com/docs/ja/settings-reference#env)で `CLAUDE_CODE_AUTO_MODE_SERVER` を `0` に設定して、Claude Code にそこでチェックを要求しないよう指示してください。
-
-```bash theme={null}
-export CLAUDE_CODE_AUTO_MODE_SERVER=0
-```
-
-分類器リクエストはその後、常に Claude Code 独自のものであり、同じ方法で課金され、通知は表示されません。Anthropic API への直接接続では、変数は Claude Code v2.1.281 以降が必要です。`CLAUDE_CODE_AUTO_MODE_SERVER` が設定されていない状態で `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定すると、[プリリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明されている場合を除き、サーバーのチェックもオフになります。
-
-`CLAUDE_CODE_AUTO_MODE_SERVER` は一時的な設定であり、後のリリースで削除される可能性があります。
+`CLAUDE_CODE_AUTO_MODE_SERVER` が未設定の状態で `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定すると、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明されている場合を除き、サーバーのチェックはオフになります。
 
 ## ダイアログが表示される理由
 

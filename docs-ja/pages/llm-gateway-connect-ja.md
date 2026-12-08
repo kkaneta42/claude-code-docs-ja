@@ -274,7 +274,7 @@ options = ClaudeAgentOptions(
 
 一部のゲートウェイは、認証情報に加えて、テナント識別子やルーティングキーなどのカスタムヘッダーを使用してリクエストをルーティングまたはタグ付けします。これを送信するには、[`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/ja/env-vars)を 1 行に 1 つの`Name: Value`ペアで設定します。以下の例は、`X-Org-Route`という名前のルーティングヘッダーを追加します。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_CUSTOM_HEADERS="X-Org-Route: prod"
@@ -318,7 +318,7 @@ options = ClaudeAgentOptions(
 
 ヘルパーは、現在の認証情報を stdout に出力する任意のシェルコマンドです。Claude Code はシステムシェルを通じて実行するため、Windows ではそれは実行可能ファイルまたは PowerShell 呼び出しです。コマンドが認証情報以外に何も出力しないようにします。Claude Code v2.1.227 以降では、キーと一緒に出力されるバナーまたはログ行により、[ヘルパーが失敗します](https://code.claude.com/docs/ja/errors.md#your-apikeyhelper-script-is-failing)。スクリプトを作成し、実行可能にして、[設定ファイル](https://code.claude.com/docs/ja/settings.md)の`apiKeyHelper`から参照します。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > 例えば、ボールトから読み取るスクリプト：
 >
@@ -363,7 +363,7 @@ Claude Code がヘルパーを再実行する他のケースについては、[`
 
 そのトラフィックをオフにするには、ゲートウェイ変数と同じシェルエクスポートまたは設定ファイルの`env`ブロックで`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`を設定します。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
@@ -398,7 +398,7 @@ Claude Code がヘルパーを再実行する他のケースについては、[`
 
 ゲートウェイが独自の認証情報を発行する場合、`AWS_BEARER_TOKEN_BEDROCK`を設定しないままにします。設定した場合、Claude Code は`CLAUDE_CODE_SKIP_BEDROCK_AUTH`が設定されていても、ゲートウェイトークンの代わりにその[Amazon Bedrock API キー](https://code.claude.com/docs/ja/amazon-bedrock.md#2-configure-aws-credentials)を`Authorization`ヘッダーとして送信します。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_BEDROCK_BASE_URL=https://llm-gateway.example.com/bedrock
@@ -418,7 +418,7 @@ Claude Code がヘルパーを再実行する他のケースについては、[`
 
 プロジェクト ID とリージョンを独自の値に置き換えます。Claude Code はゲートウェイに送信する各リクエストのパスに両方を含めます。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_VERTEX_BASE_URL=https://llm-gateway.example.com/vertex
@@ -450,7 +450,7 @@ Claude Code がヘルパーを再実行する他のケースについては、[`
 
 独自の`Authorization`ヘッダーを挿入するゲートウェイの場合、`CLAUDE_CODE_SKIP_FOUNDRY_AUTH=1`を設定し、両方の認証情報変数を設定しないままにします。Claude Code はその後、Azure 認証情報なしでリクエストを送信し、例えば`ANTHROPIC_CUSTOM_HEADERS`を通じて提供する`Authorization`ヘッダーを保持します。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_FOUNDRY_BASE_URL=https://llm-gateway.example.com/foundry
@@ -470,7 +470,7 @@ Claude Code がヘルパーを再実行する他のケースについては、[`
 
 ワークスペース ID については、[AWS 上の Claude Platform](https://code.claude.com/docs/ja/claude-platform-on-aws.md)を参照してください。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_AWS_BASE_URL=https://llm-gateway.example.com/anthropic-aws

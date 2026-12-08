@@ -198,7 +198,7 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 * **`/voice needs a Claude subscription` または `/voice isn't available with <provider>`**：`/voice` は、claude.ai アカウントがアクティブなサインインである場合にのみ利用できます。claude.ai アカウントでサインインしていない場合は、`/login` を実行してください。`ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`apiKeyHelper` 設定、または [サードパーティプロバイダー](#requirements) が使用されている場合、それらは claude.ai のサインインより優先されるため、削除してから Claude Code を再起動してください。
 * **`Voice mode needs a Claude.ai account`**：`/voice` を実行したとき、または記録を開始したときに、Claude Code が使用可能な claude.ai のサインインを見つけられませんでした。`/login` を実行して再度サインインしてください。
 * **`Voice mode is disabled by your organization's policy`**：組織の管理者ポリシーが音声ディクテーションをオフにしています。組織の管理者に連絡して、組織で音声ディクテーションが利用可能かどうかを確認してください。
-* **`Microphone access is denied`**：システム設定でターミナルにマイク権限を付与してください。macOS では、システム設定 → プライバシーとセキュリティ → マイク に移動してターミナルアプリを有効にしてから、`/voice` を再度実行してください。Windows では、設定 → プライバシーとセキュリティ → マイク に移動してデスクトップアプリのマイクアクセスをオンにしてから、`/voice` を再度実行してください。ターミナルが macOS 設定に表示されていない場合は、[Terminal not listed in macOS Microphone settings](#terminal-not-listed-in-macos-microphone-settings) を参照してください。
+* **`Microphone access is denied`**：システム設定でターミナルにマイク権限を付与してください。macOS では、システム設定 → プライバシーとセキュリティ → マイク に移動してターミナルアプリを有効にしてから、`/voice` を再度実行してください。Windows では、設定 → プライバシーとセキュリティ → マイク に移動してデスクトップアプリのマイクアクセスをオンにしてから、`/voice` を再度実行してください。ターミナルが macOS 設定に表示されていない場合は、[macOS のマイク設定にターミナルが表示されない](#terminal-not-listed-in-macos-microphone-settings) を参照してください。
 * **Linux で `Voice mode needs SoX to record`**：エラーメッセージに表示されているコマンドで SoX をインストールしてください。例えば `sudo apt-get install sox` です。
 * **`Voice mode needs a microphone, and SoX couldn't open one`**：SoX はインストールされていますが、ホストにオーディオキャプチャデバイスがありません。例えば、ヘッドレスサーバーまたはコンテナです。マイクを備えたマシンで Claude Code を実行してください。
 * **`Voice mode could not find a working audio recorder in WSL`**：WSLg は ALSA デバイスではなく PulseAudio を通じてオーディオをルーティングするため、SoX は PulseAudio バックエンドを明示的にインストールする必要があります。`sudo apt install sox libsox-fmt-pulse` を実行してください。`sox` だけをインストールすると ALSA バックエンドが引き込まれますが、WSL では `/dev/snd` デバイスがないため記録できません。
@@ -207,10 +207,10 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 * **タップモードで `Space` をタップするとスペースが入力され、記録されない**：プロンプトにテキストがあり、[記録を再開](#resume-a-recording-that-stopped-by-itself)していない場合、`Space` はスペースを入力します。記録するには、先にプロンプトを送信するかクリアしてください。プロンプトがすでに空の場合は、`/voice tap` を実行してタップモードをオンにしてください。
 * **`No audio detected from microphone`**：記録が開始されましたが、無音がキャプチャされました。正しい入力デバイスがシステムデフォルトとして設定されており、その入力レベルがミュートされていないか、ゼロに近くないことを確認してください。Windows では、設定 → システム → サウンド → 入力 を開いてマイクを選択してください。macOS では、システム設定 → サウンド → 入力 を開いてください。
 * **`Voice connection failed`**：接続に失敗したため、記録が文字起こしサービスに到達しませんでした。ネットワークを確認して、もう一度試してください。オーディオをキャプチャしない記録は、このメッセージの代わりに `No audio detected from microphone` を報告します。v2.1.200 より前は、無音マイクが接続失敗を報告する可能性があり、実際の問題が入力デバイスであるのに、ネットワーク問題を示唆していました。
-* **`Dictation error: WebSocket error:` の後に `unable to get local issuer certificate` などの証明書エラーが続く**：VS Code ページの [TLS 検査プロキシの背後でディクテーションまたは Web タブが失敗する](https://code.claude.com/docs/ja/vs-code.md#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) を参照してください。
+* **プロキシの背後で `Dictation error: Couldn’t connect to the speech service` または `Dictation error: WebSocket error:` が表示される**：`unable to get local issuer certificate` などの証明書エラーがないか確認してください。確認する場所と修正方法については、VS Code ページの [TLS 検査プロキシの背後でディクテーションまたは Cloud タブが失敗する](https://code.claude.com/docs/ja/vs-code.md#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) を参照してください。
 * **`Voice stream error: WebSocket upgrade rejected with HTTP <status>`**：サーバーが表示された HTTP ステータスで接続を拒否したため、これはネットワーク障害ではありません。400 範囲のステータスは通常、古いサインイン、またはプロキシもしくはボット保護サービスが文字起こしサービスの代わりに応答していることを意味します。`/login` を実行してサインインを更新し、ステータスが続く場合はネットワークパス上の VPN またはプロキシを確認してください。拒否が到着したときにまだ記録中の場合、Claude Code は 400 範囲外のステータスを 1 回再試行してからこのメッセージを表示します。400 範囲のステータスは再試行しません。v2.1.229 から v2.1.231 では、ネイティブビルドはこのメッセージを表示しませんでした：Claude Code は記録を続け、ホールドモードフッターは `listening…` を表示し続け、記録を停止した後に `Voice connection failed` を報告しました。
 * **`No speech detected`**：オーディオは文字起こしサービスに到達しましたが、単語は認識されませんでした。マイクに近づいて話し、背景ノイズを減らし、[ディクテーション言語](#change-the-dictation-language) が話している言語と一致することを確認してください。
-* **ターミナルのフッターに `text kept, Enter to send` または `dictation stopped` が表示される**：タップモードの記録が 2 回目のタップなしで停止しました。プロンプトに残っている単語はまだ送信されていません。`Enter` を押して送信するか、[単語を追加](#resume-a-recording-that-stopped-by-itself)してください。v2.1.332 より前は、認識された単語がないまま 15 秒が経過するか、2 分が経過すると記録が停止し、その後 Claude Code は 3 語以上のトランスクリプトを送信していました。
+* **ターミナルのフッターに `text kept · enter to send` または `dictation stopped` が表示される**：タップモードの記録が 2 回目のタップなしで停止しました。プロンプトに残っている単語はまだ送信されていません。`Enter` を押して送信するか、[単語を追加](#resume-a-recording-that-stopped-by-itself)してください。v2.1.332 より前は、認識された単語がないまま 15 秒が経過するか、2 分が経過すると記録が停止し、その後 Claude Code は 3 語以上のトランスクリプトを送信していました。
 * **`Dictation stopped: no speech recognized for 60 seconds`、`Dictation stopped at its 10-minute limit`、または `Dictation stopped: this panel was hidden`**：VS Code 拡張機能が記録を停止しました。すでに認識された単語はプロンプトボックスに残り、送信されません。さらに追加するには、マイクボタンをもう一度クリックしてください。パネルが非表示の間は、制限が短くなります：
 
   * **表示されているパネル**：接続とマイクが正常に動作している場合、認識された単語がないまま 60 秒が経過するか、開始から 10 分が経過すると記録が終了します。その 60 秒間に話していた場合は、`No speech detected` の対処法を試してください。
@@ -220,11 +220,11 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 * **`Dictation error: The microphone stopped sending audio`**：すでに認識された単語は VS Code 拡張機能のプロンプトボックスに残り、送信されません。再試行するには、マイクボタンをクリックしてください。
 * **文字起こしが乱れているか、言語が間違っている**：ディクテーションはデフォルトで英語です。別の言語でディクテーションしている場合は、最初に `/config` で設定してください。[ディクテーション言語を変更する](#change-the-dictation-language) を参照してください。
 
-### Terminal not listed in macOS Microphone settings
+### macOS のマイク設定にターミナルが表示されない
 
 ターミナルアプリがシステム設定 → プライバシーとセキュリティ → マイク に表示されない場合、有効にできるトグルはありません。ターミナルの権限状態をリセットして、次の `/voice` 実行が新しい macOS 権限プロンプトをトリガーするようにしてください。
 
-**1. Reset the microphone permission for your terminal**
+**1. ターミナルのマイク権限をリセットする**
 
 `tccutil reset Microphone <bundle-id>` を実行します。`<bundle-id>` をターミナルの識別子に置き換えてください：組み込みターミナルの場合は `com.apple.Terminal`、iTerm2 の場合は `com.googlecode.iterm2`。その他のターミナルの場合は、`osascript -e 'id of app "AppName"'` で識別子を調べてください。
 
@@ -232,11 +232,11 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 >
 > バンドル ID なしで `tccutil reset Microphone` を実行できますが、Mac 上のすべてのアプリ（Zoom や Slack などのアプリを含む）からマイクアクセスを取り消します。各アプリは次の使用時にアクセスを再度リクエストする必要があるため、アクティブな通話中に実行しないでください。
 
-**2. Quit and relaunch your terminal**
+**2. ターミナルを終了して再起動する**
 
 macOS は既に実行中のプロセスに再度プロンプトを表示しません。ウィンドウを閉じるだけでなく、Cmd+Q でターミナルアプリを終了してから、再度開いてください。
 
-**3. Trigger a fresh prompt**
+**3. 新しい権限プロンプトをトリガーする**
 
 Claude Code を起動して `/voice` を実行してください。macOS がマイクアクセスを求めます。許可してください。
 

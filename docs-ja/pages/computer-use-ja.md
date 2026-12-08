@@ -8,11 +8,11 @@
 
 > [!NOTE]
 >
-> コンピュータ使用は macOS 上で Pro、Max、Ultra プランで利用でき、Team および Enterprise プランではパブリックベータとして利用できます。対話セッションが必要です。Team および Enterprise では、Claude Code v2.1.336 以降が必要であり、Owner が組織のコンピュータ使用をオンにする必要があります。
+> CLI でコンピュータ使用を利用するには、macOS 14 以降と対話セッションが必要です。コンピュータ使用は Pro、Max、Ultra プランで利用でき、Team および Enterprise プランではパブリックベータとして利用できます。Team および Enterprise では、Claude Code v2.1.336 以降が必要であり、Owner が組織のコンピュータ使用をオンにする必要があります。
 
 コンピュータ使用により、Claude はアプリを開き、スクリーンを制御し、あなたが行うのと同じ方法でマシンで作業できます。CLI から、Claude は Swift アプリをコンパイルし、起動し、すべてのボタンをクリックして、結果をスクリーンショットできます。これらはすべて、コードを書いた同じ会話内で行われます。
 
-このページでは、CLI でコンピュータ使用がどのように機能するかについて説明します。Desktop アプリについては、[Desktop でのコンピュータ使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer)を参照してください。
+このページでは、CLI でコンピュータ使用がどのように機能するかについて説明します。macOS または Windows の Desktop アプリについては、[Desktop でのコンピュータ使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer)を参照してください。
 
 ## コンピュータ使用でできること
 
@@ -119,9 +119,7 @@ Claude Code はモデルに送信する前に、すべてのスクリーンシ�
 
 ### いつでも停止
 
-Claude がコンピュータを使用する各ターンで最初に、macOS 通知が表示されます。「Claude is using your computer · press Esc to stop」。どこからでも `Esc` を押して現在のアクションを直ちに中止するか、ターミナルで `Ctrl+C` を押します。どちらの方法でも、Claude は停止し、アプリを表示し、制御をあなたに返します。セッションは、[コンピュータ使用ロック](#one-session-at-a-time)を終了するまで保持します。
-
-Claude が完了したときに 2 番目の通知が表示されます。
+ターンを停止して非表示のアプリを復元するには、`Esc` を押します。Claude が作業を続ける場合は、ターミナルで `Ctrl+C` を押します。セッションは終了するまで [コンピュータ使用ロック](#one-session-at-a-time)を保持します。
 
 ## セーフティと信頼の境界
 
@@ -134,7 +132,7 @@ Claude が完了したときに 2 番目の通知が表示されます。
 * **アプリごとの承認**: Claude は現在のセッションで承認したアプリのみを制御できます。
 * **センチネル警告**: シェル、ファイルシステム、またはシステム設定アクセスを許可するアプリは、承認する前にフラグが立てられます。
 * **スクリーンショットから除外されたターミナル**: Claude はターミナルウィンドウを見ることはないため、セッション内のオンスクリーンプロンプトはモデルにフィードバックできません。
-* **グローバルエスケープ**: `Esc` キーはどこからでもコンピュータ使用を中止し、キープレスは消費されるため、プロンプトインジェクションはそれを使用してダイアログを閉じることはできません。
+* **グローバルエスケープ**: どこからでも `Esc` を押して[実行中のアクションを停止](#stop-at-any-time)できます。
 * **ロックファイル**: 一度に 1 つのセッションのみがマシンを制御できます。
 
 ## ワークフロー例
@@ -202,7 +200,7 @@ macOS は、Screen Recording を付与した後、リクエストプロセスの
 
 サーバーは適格なセットアップにのみ表示されます。以下を確認してください。
 
-* macOS を使用しています。コンピュータ使用は Linux または Windows では利用できません。Windows では、代わりに [Desktop でのコンピュータ使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer)を使用してください。
+* macOS 14 以降を使用しています。Windows では、代わりに [Desktop でのコンピュータ使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer)を使用してください。
 * ご利用のプランに[コンピュータ使用が含まれています](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)。`/status` を実行してサブスクリプションを確認します。
 * claude.ai を通じて認証されています。コンピュータ使用は Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry などのサードパーティプロバイダーでは利用できません。サードパーティプロバイダーのみを通じて Claude にアクセスする場合、この機能を使用するには別の claude.ai アカウントが必要です。
 * インタラクティブセッションを使用しています。コンピュータ使用は `-p` フラグを使用した非インタラクティブモードでは利用できません。

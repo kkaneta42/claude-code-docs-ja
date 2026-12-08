@@ -1245,7 +1245,7 @@ autoCompactWindow: 200000
 ---
 ```
 
-値は `200000` のようなプレーンな整数で記述してください。フロントマターでは、Claude Code は `200k` を 200 として読み取り、これは最小値を下回るためです。その場合でもサブエージェントは、このフィールドがないものとして読み込まれ、圧縮されます。Claude Code が値を無視したかどうかを確認するには、シェルで `claude --debug` を実行し、[デバッグログ](#supported-frontmatter-fields)で `invalid autoCompactWindow` を検索します。
+値は `200000` のようなプレーンな整数で記述してください。Claude Code が値を無視したかどうかを確認するには、シェルで `claude --debug` を実行し、[デバッグログ](#supported-frontmatter-fields)で `invalid autoCompactWindow` を検索します。
 
 値が `100000` 以上なのに変化が見られない場合は、次の原因を確認してください。
 

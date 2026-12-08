@@ -230,7 +230,7 @@ View: https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ?from=cli&m=0
 
 Teleport がセッションのブランチをフェッチする際、フェッチがターミナルでの入力を待つことはありません。Git や ssh がパスワード、キーのパスフレーズ、または新しい SSH ホストの確認を求める場合、フェッチは失敗し、ローカルのクローンにすでにそのブランチがある場合にのみチェックアウトが機能します。SSH の 2 つのケースについては、キーを `ssh-agent` に読み込み、先に一度手動で `git fetch` を実行してホストを記録してください。
 
-#### `--teleport` is unavailable
+#### `--teleport` を使用できない
 
 Teleport には claude.ai のサブスクリプション認証が必要です。該当するケースを確認してください。
 
@@ -334,11 +334,9 @@ Claude Code はこれらの差分を raw git blob コンテンツから計算す
 
 その他のモデルでは、会話が[自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window)を満たす前に、クラウドセッションが自動的に圧縮されます。どのモデルでもより早く圧縮するには、[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)で [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/ja/env-vars) を使用して、`150000` などのより小さいウィンドウを設定します。
 
-#### サブエージェントとエージェントチームを使用する
+#### サブエージェントを使用する
 
 Claude は Agent ツールで[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)をスポーンして、調査や並列作業を別のコンテキストウィンドウにオフロードし、メインの会話を軽く保つことができます。リポジトリの `.claude/agents/` ディレクトリで定義されたサブエージェントは自動的に読み込まれます。プロジェクトの場合は、[どのスレッドがリポジトリのサブエージェントを読み込むか](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)を確認してください。
-
-[Agent teams](https://code.claude.com/docs/ja/agent-teams.md)はデフォルトでオフですが、[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)に `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` を追加することで有効にできます。
 
 ### 会話内のプラグインの提案
 

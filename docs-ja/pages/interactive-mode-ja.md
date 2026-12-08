@@ -506,7 +506,7 @@ Claude Code は、最近のメモと既知としてマークしたトピック�
 
 You should know をオフにするには、次のいずれかを使用します。
 
-* Claude Code のプロンプトで `/plugin disable cc-plugin-you-should-know@builtin` を実行するか、`/plugin` の **Installed** タブからオフにする
+* Claude Code のプロンプトで `/plugin disable cc-plugin-you-should-know@builtin` を実行するか、`/plugin` の [**Built-in** タブ](https://code.claude.com/docs/ja/plugins/mods/overview.md#mods-built-into-claude-code)からプラグインをオフにする
 * 先に **Learn more** を開かずにメモで **Dismiss** を選んだ後、20 秒後に消える `Dismissed.` の行で **Turn off suggestions** を選ぶ
 
 ## 絵文字ショートコード
@@ -622,7 +622,7 @@ Claude Code がチェッカーを実行し続けることができない場合�
 Claude Code が何かを削除した場合、クリーンアップされたプロンプトを送信するか、確認できるように入力ボックスに戻すかのどちらかです。どちらになったかは、通知で確認できます。
 
 * **`Removed 3 invisible characters from your prompt`**: 入力ボックスが空の場合、プロンプトはそれらの文字を除いて送信されています。プロンプトがまだ残っている場合は送信されていないため、もう一度 Enter キーを押してください。
-* **`Removed 3 invisible characters · review and press Enter to send`**: 何も送信されていません。入力ボックス内のクリーンアップされたプロンプトを確認してから Enter キーを押すと、表示されたとおりに送信されます。
+* **`Removed 3 invisible characters · review your prompt · Enter to send`**: 何も送信されていません。入力ボックス内のクリーンアップされたプロンプトを確認してから Enter キーを押すと、表示されたとおりに送信されます。
 
 `claude "fix the login bug"` のようにコマンドラインでプロンプトを渡す場合、Claude Code は文字を削除し、通知を表示し、クリーンアップされたプロンプトを送信します。クリーンアップされたプロンプトが `/` で始まる場合は、代わりに Claude Code はそれを入力ボックスに入れて、確認して送信するようにします。
 
@@ -765,7 +765,7 @@ Continuing automatically at 3:45pm · Esc to cancel
 セッションをオープンのままにしておいてください。その後の動作は、待機の終わり方によって異なります。
 
 * **リセット時**：2 行目が `Continuing shortly · Esc to cancel` に変わります。その後、会話に `Usage limit reset · Continuing automatically` が表示され、Claude Code は Claude に停止した場所からタスクを再開するよう促します。最後のメッセージは再送信されません。
-* **コンピューターがスリープした後**：約 30 分以上スリープし、スリープ中に制限がリセットされた場合、1 行目は `Your usage limit has reset`、2 行目は `Press enter to continue` と表示されます。`Enter` キーを押して続行してください。スリープが短かった場合や、リセット前にスリープが終了した場合は、Claude Code が自動的に続行します。
+* **コンピューターがスリープした後**：約 30 分以上スリープし、スリープ中に制限がリセットされた場合、1 行目は `Your usage limit has reset` と表示されます。`Enter` キーを押して続行してください。スリープが短かった場合や、リセット前にスリープが終了した場合は、Claude Code が自動的に続行します。
 * **早期**：待機中に `/usage-credits` で[使用クレジットを追加](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription)したり、`/upgrade` の後に再度サインインしたり、`/model` でモデルを切り替えたりした場合、Claude Code は使用可能な使用量があるかどうかを確認し、ある場合はすぐに続行します。ブラウザで自分で行ったアップグレードまたは購入の後は確認されません。[`opusplan`](https://code.claude.com/docs/ja/model-config#opusplan-model-setting) および他のモデル設定で異なるモデルでプランモードを実行する場合、Claude Code はリセットを待機します。
 
 続行されたタスクでも、Claude Code は通常どおり[権限](https://code.claude.com/docs/ja/permissions.md)を求めるため、不在の間にタスクが権限プロンプトで停止する可能性があります。タスクが再び制限に達した場合、待機が再び開始されます。

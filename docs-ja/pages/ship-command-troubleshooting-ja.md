@@ -141,9 +141,9 @@ v2.1.331 より前では、`/ship` はどちらのメッセージも表示しま
 | 原因 | 対処方法 |
 | :- | :- |
 | セッションが `bypassPermissions` モードになっている | `Shift+Tab` を押して、plan モード以外の権限モードに切り替えます |
-| [Remote Control](https://code.claude.com/docs/ja/remote-control.md) がオンになっている | `/rc` を実行し、**Disconnect this session** を選択します |
+| v2.1.333 より前のバージョンで、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) がオンになっている | `/rc` を実行し、**Disconnect this session** オプションを選択します |
 | `this session runs in the background` | ブランチを含むチェックアウトで新しいターミナルを開き、`claude` を実行して、そこで `/steward` を入力します |
-| `entry 2 of 9 on your PATH is empty (a stray colon)` など、`on your PATH` のエントリに関するメッセージ | シェルのプロファイルと、`PATH` を設定している Claude Code の設定の `env` ブロックで、そのエントリを `PATH` から取り除くか、フルパスで記述します。Claude Code を終了し、新しいターミナルから再度起動してから、`/steward` を入力します |
+| `entry 2 of 9 on your PATH is empty (a stray colon)` など、`on your PATH` のエントリに関するメッセージ | そのエントリを `PATH` から取り除くか、フルパスで記述します。シェルのプロファイルまたは Windows の環境変数と、`PATH` を設定している Claude Code の設定の `env` ブロックで `PATH` を編集します。ネイティブ Windows では、[フック](https://code.claude.com/docs/ja/hooks.md#persist-environment-variables)、`~/.bashrc`、`~/.bash_profile` から、`./node_modules/.bin` などそのエントリを追加している行も削除します。Claude Code を終了し、新しいターミナルから再度起動してから、`/steward` を入力します |
 | `your PATH has a relative or empty entry` | v2.1.331 より前では、プルリクエスト番号を指定しない `/ship` は変更をレビューしますが、コミット、プッシュ、プルリクエストの検索は行いません。末尾の `:`（Windows では `;`）など、空または相対のエントリを `PATH` から取り除きます。`claude` を再度起動してから、`/ship` を実行します |
 | `PATH` にチェックアウト内のフォルダが含まれている。これは、たとえばチェックアウト内にある Python 仮想環境を有効化した場合や、`npx` やパッケージスクリプト経由で `claude` を起動した場合に発生します | そのフォルダなしでセッションを開始するには、仮想環境を使用している場合はシェルで `deactivate` を実行し、その後 `claude` を直接起動します |
 
@@ -162,7 +162,7 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 
 次のケースでも、`/ship` は変更をレビューできます。
 
-* ネイティブ Windows を使用している
+* ネイティブ Windows で、[Git for Windows](https://code.claude.com/docs/ja/setup.md#install-on-native-windows) がインストールされていない、または Claude Code が [v2.1.339 より古い](https://code.claude.com/docs/ja/setup.md#update-claude-code)
 * GitHub 上で、他の人がプルリクエストを作成した
 * GitHub 上で、プルリクエストの送り先となるリポジトリにプッシュできず、かつ他の人がコメントまたはレビューをした。ウォッチの実行中にこれが発生した場合、ウォッチは終了します
 
@@ -177,21 +177,21 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 | 理由 | 起きたこと |
 | :- | :- |
 | `the watch was cancelled`、または `its check-in was cancelled` | プロンプトで、または Claude の作業中に `Esc` または `Ctrl+C` を押したか、`/tasks` でタスクを停止しました。Claude のメッセージでは、プルリクエストに対する Claude の作業をチェックインと呼びます。`/tasks` の一覧を閉じるための `Esc` では、ウォッチは実行されたままです |
-| `the watch couldn't go on` | Claude の返信に原因が示されている場合があります。原因の 1 つとして、プルリクエストのブランチがチェックアウトされなくなったことが挙げられます。開始したフォルダでブランチをチェックアウトしてから、ウォッチを再度開始します |
+| `the watch couldn't go on` | その行に示されたコマンドを入力します。ウォッチが開始しない場合は、Claude がその理由を示します |
 | `a watch doesn't carry over when a session is resumed` | ウォッチを実行していたプロセスが終了しました。たとえば、ターミナルを閉じた場合です。シェルで `claude --continue` を実行すると、会話は戻りますがウォッチは戻りません |
 | `you moved to another session` | `/clear`、`/resume`、`/branch` によってこうなることがあります |
 | `another loop took its place`、または `its check-ins were replaced` | `/loop` を開始しました |
 | `your new command took over this session` | `/ship` または `/steward` を再度実行しました |
 | `a deny rule now blocks a command that the watch runs`、または `a deny rule now forbids a command that the watch runs` | Claude Code のプロンプトで `/permissions` を入力してルールを確認します。[ツール、ルール、またはフックがウォッチをブロックしている](#a-tool-rule-or-hook-blocks-a-watch)を参照してください |
 | `the watch reached its time limit` | 約 7 日が経過しました |
-| `the watch stalled`、または `no next check-in was set` | 権限プロンプトの拒否、エラー、または使用制限によってこうなることがあります |
+| `Claude's last turn`、または `the watch had no next check-in set` | Claude が最後のターンで次のチェックインを設定しませんでした。たとえば、ターンがエラーで終了した場合や、権限プロンプトを拒否した場合です。その行に `Fix that first` とある場合は、その上に示されたエラーを修正します。ウォッチを再度開始するには、その行に示されたコマンドを入力します。v2.1.339 より前では、その行には `the watch stalled` と表示され、v2.1.331 より前では `no next check-in was set` と表示されます |
 | `this session is in plan mode` | `Shift+Tab` を押して plan モードを終了してから、その行に示されたコマンドを入力します |
 | `this session runs in the background` | ブランチを含むチェックアウトで新しいターミナルを開き、`claude` を実行して、その行に示されたコマンドを入力します |
 | `you asked` | `/ship stop` または `/steward stop` を入力しました |
 | `a file that gh, git, or /steward relies on changed` | [ウォッチが依存するファイルが変更された](#a-file-that-the-watch-relies-on-changed)を参照してください |
 | `a file that git or /steward relies on changed` | [別のホスト上のウォッチ](https://code.claude.com/docs/ja/ship-command.md#watch-a-branch-on-another-host)での同じメッセージです。[ウォッチが依存するファイルが変更された](#a-file-that-the-watch-relies-on-changed)を参照してください |
 
-2 つの文言が示されている行では、2 つ目が v2.1.331 より前の文言です。
+2 つの文言が示されている行では、その行で別のバージョンが示されている場合を除き、2 つ目が v2.1.331 より前の文言です。
 
 `Nothing to stop. This session isn't watching a pull request`、または `No pull request is being watched in this session` は、`/ship stop` または `/steward stop` を入力したものの、実行中のウォッチがなかったことを意味します。上にスクロールして `Stopped watching` の行を探してください。
 
@@ -218,6 +218,19 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 | `gh couldn't say where the pull request's head and base stand` | Claude Code が Claude のプッシュの 1 つを拒否しました。`gh` 自体のエラーを確認するには、シェルで `gh pr view` を実行します。v2.1.331 より前では、原因の 1 つとして、GitHub CLI のバージョンが 2.63 より古いことが挙げられます。シェルで `gh --version` を実行して確認してください。更新してから、`/steward` を入力してウォッチを再度開始します |
 | `←` を押すか `/background` を入力した後に表示される `A watch is on`、`The watch's limits still hold`、または `/ship is still starting`（`/steward` の場合も同様） | ウォッチ中、Claude Code はセッションをバックグラウンドに移動しません。移動するには、まずメッセージで示された手順を実行します。たとえば `/steward stop` を入力すると、ウォッチが終了します。v2.1.331 より前では、セッションは移動し、[ウォッチは終了します](https://code.claude.com/docs/ja/ship-command.md#when-a-watch-can-lead-to-a-merge) |
 | セッション内の `Claude resuming /loop wakeup` または `/steward --tend` | ウォッチ中に Claude がプルリクエストを確認するときに、Claude Code がこれらを入力します。そのまま作業を続けて問題ありません |
+| `has stalled` | Claude が確認を停止しました。セッションがアイドル状態のままの場合、ウォッチは 1 時間以内に終了します。メッセージに `Fix that first` が含まれている場合は、その上に表示されているエラーを修正してください。ウォッチを再開するには、`/steward 41` など、メッセージ内のコマンドを入力します |
+| `is waiting. Claude's last turn` または `is still waiting on an error` | サインインまたはアクセスに失敗したとメッセージに示されている場合は、[その上に表示されているエラーを調べ](https://code.claude.com/docs/ja/errors.md)、まずそれを修正してください。今すぐ再試行するには、Claude にメッセージを送信します。これにより、[そのターンではウォッチの制限が解除される場合があります](https://code.claude.com/docs/ja/ship-command.md#when-a-watch-can-lead-to-a-merge)。`/steward` を入力して[ウォッチを再開する](https://code.claude.com/docs/ja/ship-command.md#stop-or-restart-a-watch)こともできます。エラーが修正される前に `/steward` を入力すると、`has stalled` メッセージが表示されることがあります |
+| `terminal prompts disabled` または `Cannot prompt because user interactivity has been disabled` | Git がリモートへのサインインを必要としましたが、サインインを求めることができませんでした。修正するには、[ウォッチ用に git のサインインを保存します](#save-a-git-sign-in-for-a-watch) |
+
+### ウォッチ用に git のサインインを保存する
+
+ウォッチ中に git がサインインを求めることができない場合は、git が確認なしで使用できるサインインを保存します。チェックアウト内で 2 つ目のターミナルを開き、表示されたメッセージとホストに応じたシェルコマンドを実行します。
+
+* **GitHub での `terminal prompts disabled`**：`gh auth setup-git` を実行します。これにより、GitHub 上のすべてのリポジトリで `gh` のサインインを使用するように git が設定されます
+* **その他のホストでの `terminal prompts disabled`**：`git config credential.helper` を実行して、認証情報ヘルパーがあるかを確認します。何も出力されないか `cache` が出力された場合は、`git help credentials` を実行してサインインを保持するヘルパーを選び、`git config --global credential.helper <helper>` を実行します。Git の `store` ヘルパーは、サインインを暗号化せずにディスクに保存します。その後、ヘルパーがすでに設定されていた場合でも、`git push --dry-run --no-verify origin HEAD` を実行し、git に求められたらサインインします
+* **`Cannot prompt because user interactivity has been disabled`**：git にはすでに認証情報ヘルパーがあるため、`git push --dry-run --no-verify origin HEAD` を実行し、git に求められたらサインインします
+
+ヘルパーを設定すると、[ウォッチは終了します](#a-file-that-the-watch-relies-on-changed)。`gh auth setup-git` を実行した場合、ヘルパーを設定した場合、またはウォッチがすでに停止している場合は、Claude Code のプロンプトで `/steward` を入力してウォッチを再度開始します。指定していた `+botname` があれば、もう一度指定します。GitHub 以外のホストでは、`/steward origin/main` のように、指定していたベースを追加します。
 
 ## 予期しないプルリクエストの結果
 
@@ -237,7 +250,7 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 
 | メッセージ | 対処方法 |
 | :- | :- |
-| `Not loaded: a custom /ship` または `Not loaded: custom /ship, /steward` | 名前を変更してから、Claude Code を再起動してください |
+| `Not loaded: your /ship`、`Not loaded: a custom /ship`、または `Not loaded: custom /ship, /steward` | カスタムスキルまたはカスタムコマンドの名前を変更してから、Claude Code を再起動してください |
 | `Nothing started. A custom /ship isn't loaded`、または `/steward` についての同じメッセージ | 組み込みコマンドを実行するには、同じ行をもう一度入力してください。カスタムのものを実行するには、名前を変更してから、Claude Code を再起動してください |
 
 リポジトリの `.claude/skills/steward/SKILL.md` はそのままにしておいてください。PR Steward とウォッチは、これを指示として読み込むためです。どちらのメッセージもこのファイルを対象としないため、`/steward` を示すメッセージは別のスキルまたはコマンドに関するものです。

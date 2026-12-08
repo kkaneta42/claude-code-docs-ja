@@ -534,7 +534,7 @@
 | `Plan not copied: The new session starts without a plan file.`（VS Code） | プランが必要な場合は、新しいセッションで Claude にもう一度書くよう依頼してください。 |
 | `Cloud sessions are unavailable while CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is set`（VS Code） | [claude.ai/code](https://claude.ai/code) でクラウドセッションを開いてください。 |
 | `A message is still queued` / `A /clear is still queued`（VS Code でコードを巻き戻すとき） | Claude を停止してから、メッセージの残りの指示に従ってください。 |
-| `Couldn’t load the diff view or code colors`（VS Code） | 差分をクリックして再試行するか、ウィンドウを再読み込みしてください。 |
+| `Diffs didn’t load` / `Couldn’t load the diff view or code colors`（VS Code） | 差分をクリックして再試行するか、ウィンドウを再読み込みしてください。 |
 | `Settings file is empty, and another program may still be writing it: <path>`（VS Code） | 1 分ほど待ってから再試行してください。メッセージが繰り返し表示される場合は、ファイルに `{}` を記述してください。 |
 | Desktop アプリの SSH セッションでの `Session was interrupted` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
 | Desktop アプリの SSH セッションでの `Claude Code on <host> stopped when its sign-in expired` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
@@ -840,9 +840,9 @@ Claude がテキストまたはツール呼び出しを開始する前にドロ�
 
 **対応方法：**
 
-* 対話セッションでは、画面に残っているレスポンスを読んでください。Claude Code はエラーの前に Claude が完了したすべてのブロックを保持しますが、ターンが終了するときに中断された最終ブロックを破棄するため、最終文またはツール呼び出しが欠落している可能性があります。`continue` で返信して、Claude が最後に完了したブロックから再開するようにしてください。
+* 対話セッションでは、`continue` で返信してください。
 * [非対話モード](https://code.claude.com/docs/ja/headless.md)（`-p`）では：
-  * デフォルトのテキスト出力では、Claude Code は、ターンの前半から保持している最後に完了したテキストのブロックを出力し、その後このメッセージを出力します。何も保持していない場合、Claude Code はこのメッセージのみを出力します。例えば、Claude Code がターン中に会話をコンパクト化し、そのテキストをクリアした場合です。v2.1.219 より前では、Claude Code は `-p` テキスト出力でこのメッセージのみを出力し、既に生成されたレスポンスを削除していました。
+  * デフォルトのテキスト出力では、Claude Code は、ターンの前半から保持している最後のテキストのブロックを出力し、その後このメッセージを出力します。何も保持していない場合、Claude Code はこのメッセージのみを出力します。例えば、Claude Code がターン中に会話を圧縮し、そのテキストをクリアした場合です。v2.1.219 より前では、Claude Code は `-p` テキスト出力でこのメッセージのみを出力し、既に生成されたレスポンスを削除していました。
   * `--output-format json` または `stream-json` では、Claude Code はこのメッセージを `result` フィールドで報告します。
   * 接続が安定したら、ターンを続行するために、セッションを再開し、[Continue conversations](https://code.claude.com/docs/ja/headless.md#continue-conversations) で説明されているように `continue` を送信してください。
 
@@ -947,8 +947,7 @@ Auto mode is unavailable — the server returned no safety verdict for the last 
 * 拒否が `(the conversation is too long for the check)` を示している場合は、Claude Code のプロンプトで `/compact` を実行して会話を短くしてください。会話が短くなるまでは、別のメッセージを送信しても同じ拒否になります。[自動圧縮](https://code.claude.com/docs/ja/settings-reference.md#autocompactenabled) をオフにしている場合は、次回 Claude Code が自動で圧縮するように再度オンにしてください。
 * 別のメッセージを送信して、Claude が再度試行するようにしてください。レスポンスのカウントはリセットされます。
 * 停止が繰り返され、リクエストが [LLM ゲートウェイまたはプロキシ](https://code.claude.com/docs/ja/llm-gateway) を経由する場合は、それがストリーミングレスポンスを途中で切り詰めたり書き換えたりしていないかを確認してください。[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review) にはどのゲートウェイの動作が拒否を引き起こすかが記載され、[ゲートウェイ互換性ガイド](https://code.claude.com/docs/ja/llm-gateway-protocol.md#feature-pass-through) には変更せずにそのまま渡すべきものが記載されています。
-* Claude Code を開始する前に `CLAUDE_CODE_AUTO_MODE_SERVER=0` を設定して、代わりに Claude Code 独自の分類器リクエストを使用してください。v2.1.281 より前では、Claude Code は Anthropic API への直接接続でこの変数を読み取りませんでした。
-* 代わりにアクションを自分で承認するには、[auto モードから切り替えてください](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)
+* 代わりにアクションを自分で承認するには、[auto モードから切り替えてください](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)。`-p` 実行については、[Auto-approve tools](https://code.claude.com/docs/ja/headless.md#auto-approve-tools) を参照してください。
 
 v2.1.280 より前では、Claude Code は判定のないレスポンスからの各アクションを直ちに拒否し、ターンを停止することはありませんでした。
 
@@ -1193,7 +1192,7 @@ Credit balance too low · Add funds: https://platform.claude.com/settings/billin
 Could not update your spend limit: <reason from the server>
 ```
 
-サーバーが拒否の理由を示した場合、メッセージの末尾にその理由が表示され、同じ値で再試行しても再び失敗します。接続の切断など、サーバーから理由が提供されない失敗の場合、メッセージは `Could not update your spend limit. Press Enter to retry.` となり、再試行すると成功する可能性があります。v2.1.216 より前では、Claude Code はすべての失敗に対して汎用の形式を表示していました。
+接続の切断など、サーバーから理由が提供されない失敗の場合は、汎用の `Could not update your spend limit` メッセージが表示されます。v2.1.216 より前では、Claude Code はすべての失敗に対して汎用の形式を表示していました。
 
 上限を削除した場合、v2.1.327 以降では汎用の形式は `Could not remove your spend limit` で始まります。
 
@@ -5623,8 +5622,6 @@ This session is isolated in the worktree /path/to/worktree, but this command eva
 ```text theme={null}
 This session has no saved transcript — it was stopped before its first response finished. If it was backgrounded from another conversation, that one is still intact; `claude respawn <id>` starts this one fresh.
 ```
-
-[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)で同じセッションの行を開くと、代わりにリストの下に `Press Enter again to restart this session fresh` が表示され、その行でもう一度 `Enter` を押すと、空の会話でセッションが再起動されます。
 
 **対処方法:**
 

@@ -49,6 +49,7 @@
 * Claude Code v2.1.330 以降。`/ship` が見つからない場合は、[セッションで /ship が使用できない](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#%2Fship-isn’t-available-in-your-session)を参照してください
 * GitHub 上のリポジトリの場合は、[GitHub CLI](https://cli.github.com) 2.63 以降（`gh auth login` でサインイン済みであること）。古いバージョンでは、ウォッチは開始されません。v2.1.331 より前では、ウォッチは開始されますが、Claude は修正をプッシュできません
 * 新しいコミットをブランチにマージするための git 2.38 以降。古い git では、Claude はそれらのマージをユーザーに任せ、[別のホスト上](#watch-a-branch-on-another-host)ではウォッチは開始されません
+* ネイティブ Windows でウォッチする場合は、[Git for Windows](https://code.claude.com/docs/ja/setup.md#install-on-native-windows) と Claude Code v2.1.339 以降
 
 次に、変更とセッションを準備します。
 
@@ -58,7 +59,7 @@
 * **GitHub 上の開いているプルリクエスト（`/steward` の場合）**: 自分のプルリクエストであり、そのブランチがローカルクローンでチェックアウトされている必要があります。GitHub 以外のホストについては、[別のホスト上のブランチをウォッチする](#watch-a-branch-on-another-host)を参照してください
 * **権限モード**: Claude に無人でプルリクエストの作業をさせたい場合は、[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を選択します。[Manual モードと `acceptEdits` モード](https://code.claude.com/docs/ja/permission-modes#available-modes)では、Claude はプロンプトごとに待機します。`bypassPermissions` モードでは、ウォッチは開始されません。v2.1.331 以降では、plan モードで `/ship` は開始されません
 
-ネイティブ Windows では、[ウォッチは開始されません](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#cases-where-no-watch-can-start)。[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)でも、[ウォッチは開始されません](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#a-session-setting-blocks-a-watch)。v2.1.331 より前では、そこでウォッチを開始できます。
+[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)では、[ウォッチは開始されません](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#a-session-setting-blocks-a-watch)。v2.1.331 より前では、そこでウォッチを開始できます。
 
 > [!WARNING]
 >
@@ -259,15 +260,15 @@ Claude がユーザーからのメッセージなしで動作する場合、Clau
 
 ### /ship と /steward に適用される権限ルールとフック
 
-Claude Code は、`/ship` 自身のコミット、プッシュ、プルリクエストのコマンドを、[サンドボックスの外](https://code.claude.com/docs/ja/sandboxing.md#what-runs-outside-the-sandbox)で自ら実行します。ウォッチ中、Claude がユーザーからのメッセージなしで動作する場合、Claude は git の fetch、マージ、コミット、プッシュを `git -c core.hooksPath=/dev/null push` の形式で記述します。
+Claude Code は、`/ship` 自身のコミット、プッシュ、プルリクエストのコマンドを、[サンドボックスの外](https://code.claude.com/docs/ja/sandboxing.md#what-runs-outside-the-sandbox)で自ら実行します。ウォッチ中、Claude がユーザーからのメッセージなしで動作する場合、Claude は git の fetch、マージ、コミット、プッシュを `git -c core.hooksPath=/dev/null push` の形式で記述します。ネイティブ Windows では、形式は `git -c core.hooksPath=//./NUL push` です。
 
 ルールとフックは、ユーザー自身の設定にあるか管理設定にあるかにかかわらず、次のように適用されます。
 
 | 設定 | `/ship` 自身のコミットとプッシュ | ウォッチ中 |
 | :- | :- | :- |
 | `Bash(git push *)` などの[拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions) | `/ship` はそれらの手順をユーザーに任せます | ウォッチは開始されません |
-| `Bash(git push *)` で確認するルール | Claude Code は参照しません | その形式には[一致しない](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)ため、プロンプトは追加されません |
-| `Bash(git *)` で確認するルール | Claude Code は参照しません | 一致するため、auto モードを含め、ウォッチはプロンプトごとに待機します |
+| `Bash(git push *)` で確認するルール | Claude Code は参照しません | このルールは、auto モードを含め、`git -c core.hooksPath=/dev/null push` にも適用されます。Claude Code は各ターンの開始時にこのルールをチェックします。ルールによってプロンプトが表示されると、ウォッチはユーザーの応答を待ちます。Claude Code v2.1.333 以降が必要です |
+| `Bash(git *)` で確認するルール | Claude Code は参照しません | auto モードを含め、このルールが適用されます。ルールによってプロンプトが表示されると、ウォッチはユーザーの応答を待ちます |
 | auto モードのチェック、および `PreToolUse` などのツールフック | 実行されません | プルリクエストの読み取りなど、Claude Code がサンドボックスの外で自ら実行する `gh` と `git` のコマンドには適用されません |
 | リポジトリのフックフォルダー内の Git フック | 実行されます | それらのターンでの Claude の fetch、マージ、コミット、プッシュでは実行されません |
 

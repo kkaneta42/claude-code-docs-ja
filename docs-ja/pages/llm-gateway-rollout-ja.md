@@ -62,7 +62,7 @@
 * `<gateway-key>` は、現在ゲートウェイを呼び出すことができる認証情報です。管理キー、テストキー、または既に発行した自分の開発者キーです。すべてのゲートウェイ製品に個別の管理認証情報があるわけではありません。ない場合は、まず [開発者認証情報を発行する](#issue-developer-credentials)で自分用の開発者キーを発行してください。
 * `model` はゲートウェイがルーティングするように設定されている Claude モデル名です。例では `claude-sonnet-4-6` を使用しています。設定した名前に置き換えてください。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > curl -X POST "https://llm-gateway.example.com/v1/messages" \
@@ -95,7 +95,7 @@
 
 新しく発行されたキーが [ゲートウェイがモデルをルーティングしていることを確認する](#confirm-the-gateway-routes-your-models)と同じリクエストでゲートウェイに対して機能することを確認し、`<gateway-key>` を新しい `<developer-key>` に置き換えます。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > curl -X POST "https://llm-gateway.example.com/v1/messages" \
@@ -122,7 +122,7 @@
 
 ロールアウトが fleet 全体に配布する同じ設定を使用して、ゲートウェイを通じて Claude Code を自分で実行してください。これらをターミナルに直接入力し、`.env` またはセッティングファイルには入力しないでください。これらはこのターミナルセッションのみ有効なため、セッションを閉じるとマシンは通常の設定に戻ります。ゲートウェイが `x-api-key` ヘッダーを読み取る場合は、`ANTHROPIC_AUTH_TOKEN` の代わりに `ANTHROPIC_API_KEY` を使用してください。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_BASE_URL=https://llm-gateway.example.com
@@ -222,7 +222,7 @@ claude -p "Reply with one word: connected"
 
 ゲートウェイホストではなく開発者マシンからすべてが機能することを確認し、テストが開発者が使用するネットワークパスをカバーするようにします。ストリーミングリクエストを送信します。これはエンドポイント、ストリーミングパススルー、およびモデルルーティングを一度にチェックします。
 
-> [tab] Bash or Zsh
+> [tab] Bash または Zsh
 >
 > ```bash theme={null}
 > curl -N -X POST "https://llm-gateway.example.com/v1/messages" \

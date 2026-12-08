@@ -687,9 +687,15 @@ Fable モデルまたは Opus 5.5 で本格的な生物学の作業を行う場�
 Claude Code は、次の順序でセッションの effort レベルを解決し、最初に該当したものを採用します。
 
 1. [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数
+
 2. `/effort`、`/model` ピッカー、[`applyFlagSettings()`](https://code.claude.com/docs/ja/agent-sdk/typescript#applyflagsettings) などでセッション内で選んだレベル
+
 3. `--effort` を付けた起動
+
 4. 設定：モデルに対して保存したレベルまたは [`effortLevel`](https://code.claude.com/docs/ja/settings-reference#effortlevel) キー。これらの間および設定ファイル間の優先順位は [`modelSettings`](https://code.claude.com/docs/ja/settings-reference#modelsettings) に記載されています
+
+   [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Always start with the default model and effort level**](https://claude.ai/admin-settings/models) 設定をオンにしている場合、Owner が設定したデフォルトのレベルは、ユーザー設定、プロジェクト設定、ローカル設定のレベルを上書きします。このレベルは[組織のデフォルトモデル](#organization-default-model)にのみ適用されます。
+
 5. モデルのデフォルトの effort：Fable 5.2、Opus 5.5、Sonnet 5.5、Haiku 5.5 のデフォルトは `medium`、Opus 4.7 のデフォルトは `xhigh` です。[effort レベルの表](#adjust-effort-level)にあるその他のモデルのデフォルトは `high` です。組織が[組織のデフォルトモデル](#organization-default-model)にデフォルトの effort レベルを設定している場合、そのモデルを実行するときはそのレベルがデフォルトになります
 
 自動モデルフォールバックの後に適用されるレベルについては、[フォールバック後の effort レベル](#effort-level-after-a-fallback)を参照してください。サブエージェントとチームメイトについては、[サブエージェントとチームメイトの effort レベル](#effort-level-of-subagents-and-teammates)を参照してください。
@@ -698,7 +704,7 @@ Claude Code は、次の順序でセッションの effort レベルを解決し
 
 自分のマシン上の対話セッションで `low`、`medium`、`high`、`xhigh` を設定する場合、確定の方法によって有効期間を選べます。
 
-* `/effort` スライダーまたは `/model` ピッカーでの `Enter`、または `/effort` の後にレベルを入力：レベルをデフォルトとして保存し、以降のセッションにも適用します
+* `/effort` スライダーまたは `/model` ピッカーでの `Enter`、または `/effort` の後にレベルを入力：レベルをデフォルトとして保存します
 * `/effort` スライダーまたは `/model` ピッカーでの `s`：このセッションにのみレベルを適用します。Claude Code v2.1.257 以降が必要です
 
 Claude Code はユーザー設定の [`modelSettings`](https://code.claude.com/docs/ja/settings-reference#modelsettings) キーの下にモデルごとのレベルを保存するため、各モデルはそれぞれ独自の保存済みレベルを保持します。

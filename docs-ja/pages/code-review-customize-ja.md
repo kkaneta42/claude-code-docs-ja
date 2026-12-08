@@ -44,7 +44,7 @@ your-repo/
 
 > [!NOTE]
 >
-> Code Review サービスとローカルの [`/code-review` コマンド](https://code.claude.com/docs/ja/code-review-local)は別々のツールであり、読み込むファイルが異なります。サービスは `CLAUDE.md` と `REVIEW.md` の両方を読み込みます。自分のマシン上の Claude Code セッション内で実行する `/code-review` コマンドは、`CLAUDE.md` ファイルを読み込みますが、`REVIEW.md` は読み込みません。両方で適用したいガイダンスは `CLAUDE.md` に記述し、`REVIEW.md` はプルリクエストのレビューに固有のルールのために使用してください。
+> Claude Code v2.1.333 以降では、ローカルの [`/code-review` コマンド](https://code.claude.com/docs/ja/code-review-local)もルートの `REVIEW.md` に従います。サブディレクトリのファイルについては、[レビューが読み込み、編集する内容](https://code.claude.com/docs/ja/code-review-local.md#what-the-review-reads-and-edits)を参照してください。
 
 ### サブディレクトリの REVIEW\.md が適用されない場合
 

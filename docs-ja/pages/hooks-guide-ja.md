@@ -8,7 +8,7 @@
 
 Hooks はユーザー定義のシェルコマンドです。Claude Code はそのライフサイクルの特定のポイントで実行され、決定論的な制御を提供します。LLM が実行を選択するのに依存するのではなく、特定のアクションが常に発生します。Hooks を使用して、プロジェクトルールを適用し、反復的なタスクを自動化し、Claude Code を既存のツールと統合します。
 
-判断が必要な決定については、決定論的なルールではなく、Claude モデルを使用して条件を評価する [プロンプトベースの hooks](#prompt-based-hooks) または [エージェントベースの hooks](#agent-based-hooks) を使用することもできます。
+判断が必要な決定については、決定論的なルールではなく、Claude モデルを使用して条件を評価する [プロンプトベースのフック](#prompt-based-hooks) または [エージェントベースのフック](#agent-based-hooks) を使用することもできます。
 
 Claude Code を拡張する他の方法については、Claude に追加の指示と実行可能なコマンドを与えるための [skills](https://code.claude.com/docs/ja/skills.md)、分離されたコンテキストでタスクを実行するための [subagents](https://code.claude.com/docs/ja/sub-agents.md)、プロジェクト全体で共有する拡張機能をパッケージ化するための [plugins](https://code.claude.com/docs/ja/plugins/overview.md) を参照してください。
 
@@ -839,7 +839,7 @@ Claude Code で [`/hooks`](https://code.claude.com/docs/ja/hooks#the-%2Fhooks-me
 
 Claude Code の実行中に設定ファイルを直接編集した場合、通常はファイルウォッチャーがフックの変更を自動的に検出します。
 
-## プロンプトベースの hooks
+## プロンプトベースのフック
 
 決定論的なルールではなく判断が必要な決定については、`type: "prompt"` hooks を使用します。シェルコマンドを実行する代わりに、Claude Code はプロンプトと hook の入力データを Claude モデルに送信して決定を下します。より多くの機能が必要な場合は、`model` フィールドで異なるモデルを指定できます。
 
@@ -871,9 +871,9 @@ Claude Code の実行中に設定ファイルを直接編集した場合、通�
 }
 ```
 
-完全な設定オプションについては、リファレンスの [プロンプトベースの hooks](https://code.claude.com/docs/ja/hooks.md#prompt-based-hooks) を参照してください。
+完全な設定オプションについては、リファレンスの [プロンプト ベースのフック](https://code.claude.com/docs/ja/hooks.md#prompt-based-hooks) を参照してください。
 
-## エージェントベースの hooks
+## エージェントベースのフック
 
 > [!WARNING]
 >
@@ -905,9 +905,9 @@ Claude Code の実行中に設定ファイルを直接編集した場合、通�
 
 Hook 入力データだけで決定を下すのに十分な場合はプロンプト hooks を使用します。コードベースの実際の状態に対して何かを検証する必要がある場合はエージェント hooks を使用します。
 
-完全な設定オプションについては、リファレンスの [エージェントベースの hooks](https://code.claude.com/docs/ja/hooks.md#agent-based-hooks) を参照してください。
+完全な設定オプションについては、リファレンスの [エージェント ベースのフック](https://code.claude.com/docs/ja/hooks.md#agent-based-hooks) を参照してください。
 
-## HTTP hooks
+## HTTP フック
 
 `type: "http"` hooks を使用して、シェルコマンドを実行する代わりに、イベントデータを HTTP エンドポイントに POST します。エンドポイントはコマンド hook が stdin で受け取るのと同じ JSON を受け取り、HTTP レスポンスボディを使用して同じ JSON 形式で結果を返します。
 

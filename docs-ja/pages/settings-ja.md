@@ -95,7 +95,7 @@ Claude Code は共有 `.claude/settings.json` をセッションの[プライマ
 
 ### 組織が強制する内容を確認する
 
-組織が Claude Code を管理している場合、一部の設定はあらかじめ決定されており、自分のファイルに何を書いても変更できません。どの設定が該当するかを確認するには、`/status` を実行してください。`Setting sources` 行に、適用される管理ソースの名前が表示されます。管理設定は、このマシン上で Claude Code が実行されるすべての場所に適用されます。ローカル管理者権限と Claude Code 以外のツールについては、[開発者が変更できる内容](https://code.claude.com/docs/ja/managed-settings.md#what-a-developer-can-change)を参照してください。
+組織が Claude Code を管理している場合、一部の設定はあらかじめ決定されており、自分のファイルに何を書いても変更できません。どの設定が該当するかを確認するには、`/status` を実行してください。`Setting sources` 行に、適用される管理ソースの名前が表示されます。ローカル管理者権限と Claude Code 以外のツールについては、[開発者が変更できる内容](https://code.claude.com/docs/ja/managed-settings.md#what-a-developer-can-change)を参照してください。
 
 管理設定は、管理設定ページで説明している[配信メカニズム](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を通じて届きます。最も一般的なものは次のとおりです：
 

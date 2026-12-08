@@ -284,7 +284,7 @@ Telegram と Discord はペアリングでリストをブートストラップ�
 
 1. Telegram または Discord でボットを見つけ、任意のメッセージを送信します。
 2. ボットはペアリングコードで返信します。
-3. Claude Code セッションで、プロンプトが表示されたときにコードを承認します。
+3. Claude Code セッションで、`/telegram:access pair <code>` または `/discord:access pair <code>` を実行します。
 4. 送信者 ID が許可リストに追加されます。
 
 iMessage は異なります。自分自身にテキストを送信するとゲートを自動的にバイパスし、`/imessage:access allow` でハンドルを使用して他の連絡先を追加します。

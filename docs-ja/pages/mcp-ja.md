@@ -67,13 +67,13 @@ MCP サーバーは、ニーズに応じていくつかの方法で設定でき�
 HTTP サーバーは、リモート MCP サーバーに接続する際の推奨オプションです。これはクラウドベースのサービスで最も広くサポートされているトランスポートです。
 
 ```bash theme={null}
-# Basic syntax
+# 基本構文
 claude mcp add --transport http <name> <url>
 
-# Real example: Connect to Notion
+# 実際の例: Notion に接続する
 claude mcp add --transport http notion https://mcp.notion.com/mcp
 
-# Example with Bearer token
+# Bearer トークンを使用する例
 claude mcp add --transport http secure-api https://api.example.com/mcp \
   --header "Authorization: Bearer your-token"
 ```
@@ -99,13 +99,13 @@ claude mcp add --transport http secure-api https://api.example.com/mcp \
 それより前のバージョンの場合、または SSE で直接接続する場合は、代わりに `--transport sse` を渡します。
 
 ```bash theme={null}
-# Basic syntax
+# 基本構文
 claude mcp add --transport sse <name> <url>
 
-# Real example: Connect to Asana
+# 実際の例: Asana に接続する
 claude mcp add --transport sse asana https://mcp.asana.com/sse
 
-# Example with authentication header
+# 認証ヘッダーを使用する例
 claude mcp add --transport sse private-api https://api.company.com/sse \
   --header "X-API-Key: your-key-here"
 ```
@@ -119,10 +119,10 @@ Claude Code は、起動したサーバーの環境で `CLAUDE_PROJECT_DIR` を�
 この変数は Claude Code 自身の環境ではなくサーバーの環境で設定されるため、プロジェクトスコープの `.mcp.json` エントリ、または `~/.claude.json` 内のローカルスコープもしくはユーザースコープのサーバーエントリの `command` や `args` で `${VAR}` 展開を使って参照するには、`${CLAUDE_PROJECT_DIR:-.}` のようなデフォルト値が必要です。プラグインが提供する MCP 設定は `${CLAUDE_PROJECT_DIR}` を直接置換するため、デフォルト値は不要です。
 
 ```bash theme={null}
-# Basic syntax
+# 基本構文
 claude mcp add [options] <name> -- <command> [args...]
 
-# Real example: Add Airtable server
+# 実際の例: Airtable サーバーを追加する
 claude mcp add --env AIRTABLE_API_KEY=YOUR_KEY --transport stdio airtable \
   -- npx -y airtable-mcp-server
 ```
@@ -227,16 +227,16 @@ claude mcp add-json example '{"command":"npx","args":["-y","<MCP_SERVER_PACKAGE>
 設定後は、次のコマンドで MCP サーバーを管理できます。
 
 ```bash theme={null}
-# List all configured servers
+# 設定済みのすべてのサーバーを一覧表示する
 claude mcp list
 
-# Get details for a specific server
+# 特定のサーバーの詳細を取得する
 claude mcp get notion
 
-# Remove a server
+# サーバーを削除する
 claude mcp remove notion
 
-# (within Claude Code) Check server status
+# （Claude Code 内で）サーバーのステータスを確認する
 /mcp
 ```
 
@@ -819,7 +819,7 @@ HTTP サーバーまたは claude.ai コネクタサーバーでは、タスク�
 
 `claude mcp get` は、プラグインの stdio または WebSocket サーバーに設定された値を、認証情報を含む可能性があるため非表示にします。
 
-* **stdio サーバー**: `Command: stdio`、空の `Args:` 行、および各環境変数を `NAME=[REDACTED]` として出力します
+* **stdio サーバー**: `Command: stdio` と表示し、各環境変数を `NAME=[REDACTED]` として表示します
 * **WebSocket サーバー**: `URL: ws` と各ヘッダーを `<name>: [REDACTED]` として出力し、`claude mcp list` では URL の代わりに `ws` が表示されます
 
 プラグインが何を設定したかを確認するには、[ディスク上でプラグインを見つけ](https://code.claude.com/docs/ja/plugins/loading.md#find-plugins-on-disk)、その `.mcp.json` または `plugin.json` を読んでください。
@@ -1977,7 +1977,7 @@ Skills over MCP を使用すると、サーバーはツールに加えて[スキ
 
 デフォルトである [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で Claude が MCP スキルを読み込む場合、プロンプトは表示されません。分類器がスキルを読まずに、スキルを読み込むかどうかを判断します。Manual モードまたは `acceptEdits` モードでは、プロンプトが表示されます。**Allow this version** を選択すると、サーバーがスキルのファイルを変更するまで、プロンプトと分類器をスキップします。ターミナルでその承認を削除するには、`/permissions` でそのルールを削除します。
 
-[確認ルール](#block-a-servers-skills-or-ask-first)がある場合や、コネクタが [**Restrict to Ask**](#restrict-mcp-skills-for-organizations) に設定されている場合、auto モードや `bypassPermissions` モードを含め、Claude は毎回ユーザーの承認を必要とします。plan モードでは、ターミナルセッションで[バイパスが利用可能](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)な場合を除き、許可したバージョンであってもプロンプトが表示されます。プロンプトでスキルのコマンドを入力する場合は、承認は不要です。Remote Control については、[MCP スキルがサポートされている場所](#where-mcp-skills-are-supported)を参照してください。
+[確認ルール](#block-a-servers-skills-or-ask-first)がある場合や、コネクタが [**Restrict to Always ask**](#restrict-mcp-skills-for-organizations) に設定されている場合、auto モードや `bypassPermissions` モードを含め、Claude は毎回ユーザーの承認を必要とします。plan モードでは、ターミナルセッションで[バイパスが利用可能](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)な場合を除き、許可したバージョンであってもプロンプトが表示されます。プロンプトでスキルのコマンドを入力する場合は、承認は不要です。Remote Control については、[MCP スキルがサポートされている場所](#where-mcp-skills-are-supported)を参照してください。
 
 #### サーバーのスキルに対するルールを設定する
 
@@ -2050,7 +2050,7 @@ MCP スキルは、JetBrains IDE を含むターミナル、および Desktop �
 
 1 つのコネクタのスキルを制限するには、[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) でそのコネクタを開き、**Default restriction for unconfigured tools** を変更します。
 
-* **Restrict to Ask**: Claude はスキルを読み込むたびに承認を必要とします
+* **Restrict to Always ask**: Claude はスキルを読み込むたびに承認を必要とします
 * **Restrict to Blocked**: 入力したコマンドを含め、スキルは読み込まれません
 
 いずれの場合も、そのコネクタのツールのうち、独自の制限を持たないものも制限されます。[ツールごとの制御](#organization-controls-on-connector-tools)はスキルには適用されません。
@@ -2238,7 +2238,7 @@ MCP サーバーは Claude Code でコマンドとして利用可能になるプ
 
 **3. 引数付きでプロンプトを実行する**
 
-多くのプロンプトは引数を受け入れます。コマンドの後に空白で区切られた引数を渡します。Claude Code は引数を空白で分割するため、各引数は単一のトークンです：
+コマンドの後に、プロンプトの引数を空白で区切って渡します：
 
 ```text wrap theme={null}
 /mcp__github__pr_review 456

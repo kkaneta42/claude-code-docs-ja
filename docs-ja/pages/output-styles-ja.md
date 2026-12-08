@@ -94,7 +94,7 @@ Claude はその後停止し、待機します。`TODO(human)` コメントで�
 
 * **`/output-style` コマンド**: `/output-style <style>` を実行してスタイルを切り替えます。例えば `/output-style concise` のように使用します。引数なしで実行すると、選択可能なスタイルが一覧表示され、現在のスタイルがマークされます。
 
-  このコマンドは [非対話型モード](https://code.claude.com/docs/ja/headless.md) と Agent SDK セッション、およびモバイルアプリまたは Web から [リモートコントロール](https://code.claude.com/docs/ja/remote-control.md#limitations) 経由でも機能します。この場合、[組み込みスタイル](#built-in-output-styles) のみをリストして選択できます。Claude Code v2.1.269 以降が必要です。
+  このコマンドは [非対話型モード](https://code.claude.com/docs/ja/headless.md) と Agent SDK セッション、およびモバイルアプリまたは Web から [Remote Control](https://code.claude.com/docs/ja/remote-control.md#limitations) 経由でも機能します。Remote Control 経由の場合は、[組み込みスタイル](#built-in-output-styles) のみをリストして選択できます。Claude Code v2.1.269 以降が必要です。
 * **Terminal メニュー**: `/config` を実行し、**Output style** を選択してメニューからスタイルを選択します。
 * **VS Code extension**: [コマンドメニュー](https://code.claude.com/docs/ja/vs-code.md#use-the-prompt-box) を `/` で開き、**Output styles** を選択してスタイルを選択します。カスタムスタイルも含まれます。Claude Code v2.1.257 以降が必要です。
 * **Desktop app**: 設定ファイル（例えば `.claude/settings.local.json`、ターミナルメニューが書き込むファイル）の `outputStyle` フィールドを設定します。デスクトップアプリで `/config` を実行すると、Claude Code はメニューではなく [**Settings > Code** または **Settings > Claude Code** を開きます](https://code.claude.com/docs/ja/desktop.md#what’s-not-available-in-desktop)。
@@ -107,7 +107,7 @@ Claude はその後停止し、待機します。`TODO(human)` コメントで�
 }
 ```
 
-値は大文字と小文字を区別するため、組み込み名は `Proactive`、`Concise`、`Explanatory`、`Learning` と記述してください。`explanatory` のようにスタイル名と完全に一致しない値を指定すると、デフォルトスタイルが適用されます。`/output-style` コマンドは大文字と小文字を区別しません。
+`outputStyle` フィールドでは、`Proactive`、`Concise`、`Explanatory`、`Learning` のように、スタイル名の大文字と小文字を一致させてください。`/output-style` コマンドは大文字と小文字を区別しません。
 
 プロジェクト全体でスタイルをデフォルトにするには、`~/.claude/settings.json` で `outputStyle` を設定します。プロジェクト独自の設定ファイルは [その値より優先されます](https://code.claude.com/docs/ja/settings.md#settings-precedence)。
 

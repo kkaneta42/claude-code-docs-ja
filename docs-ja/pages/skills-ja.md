@@ -844,7 +844,7 @@ auto モードでは、本来ユーザーの承認が必要なコマンドでも
 
 次のような場合には、スキルで `background: false` を設定していなくても、Claude Code は結果を待ちます。
 
-* 非対話モードで、`-p` フラグまたは Agent SDK を使用している場合
+* VS Code 拡張機能のチャットパネル、`-p` フラグ、または Agent SDK を使用している場合
 * [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/ja/env-vars) を `1` に設定した場合（これにより、他のバックグラウンドタスク機能もオフになります）
 * 同じスキルの以前の呼び出しがまだ実行中のときに、フォークされたスキルを呼び出した場合
 * スキルをプロンプトとする[セッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks.md)が実行された場合

@@ -378,16 +378,18 @@ auto モードでは、Claude Code は独自の分類器リクエストを送信
 * **サインイン済みの [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッション**: Claude Code v2.1.280 以降が必要です
 * **Anthropic がホストする環境での[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)**: Web、モバイルアプリ、または **Cloud** を選択したデスクトップアプリから開始した場合、プランを問わず。[クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md)によって開始されたセッションは、Anthropic の段階的な展開に応じてサーバーに依頼します。
 
-サーバーがアクションをレビューする場合、その判定によってアクションの扱いが決まります。それ以外に 2 つの結果があり得ます。
+サーバーがアクションをレビューする場合、その判定によってアクションの扱いが決まります。それ以外の結果もあり得ます。
 
 * **サーバーがセッションをレビューしない**: レスポンスがレビュー結果なしで完了するか、サーバーがこのセッションをレビューしないと応答します。最も一般的な原因は、レビューの依頼や結果を破棄する LLM ゲートウェイまたはプロキシと、まだサーバー側チェックに対応していないプラットフォーム、リージョン、または認証情報です。
 
   Claude Code は独自の分類器リクエストにフォールバックできます。それらのリクエストが課金対象となるアカウントについては、[auto モードの分類器リクエストの料金](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md)を参照してください。
-* **サーバーがアクションの判定を返さない**: Claude Code は、レビューなしで実行するのではなく、アクションを拒否します。どの接続でも、レビュー結果が届く前にレスポンスが終了した場合や、結果が Claude Code の読み取れない形式で届いた場合に発生します。レスポンスを途中で切ったり結果を書き換えたりする LLM ゲートウェイやプロキシは、どちらの原因にもなり得ます。Anthropic API への直接接続では、タイムアウトなどでサーバーのチェックがそのアクションについて失敗した場合にも発生します。拒否メッセージ、拒否が繰り返された場合の動作、および対処方法については、[サーバーが安全性の判定を返さなかった](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict)を参照してください。
+* **サーバーがアクションの判定を返さない**: Claude Code は、レビューなしで実行するのではなく、アクションを拒否します。どの接続でも、レビュー結果が届く前にレスポンスが終了した場合や、結果が Claude Code の読み取れない形式で届いた場合に発生します。レスポンスを途中で切ったり結果を読み取れなくしたりする LLM ゲートウェイやプロキシは、どちらの原因にもなり得ます。Anthropic API への直接接続では、タイムアウトなどでサーバーのチェックがそのアクションについて失敗した場合にも発生します。拒否メッセージ、拒否が繰り返された場合の動作、および対処方法については、[サーバーが安全性の判定を返さなかった](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict)を参照してください。
 
   サーバーのレビュー後に[フック](https://code.claude.com/docs/ja/hooks.md#pretooluse-updatedinput-in-auto-mode)または [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) がアクションの入力を変更した場合、Claude Code は判定なしでそのアクションを拒否することがあります。Anthropic API への直接接続でのインタラクティブなターミナルセッションと VS Code セッションでは、拒否のテキストに `a hook changed this call's input after auto mode reviewed it` が含まれます。対処方法については、[該当するエラー項目](https://code.claude.com/docs/ja/errors.md#hook-changed-input-after-review)を参照してください。
 
-サーバーへの依頼をスキップして常に Claude Code 独自の分類器リクエストを使用するには、[`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/ja/env-vars) を設定します。Anthropic API への直接接続では、この変数には Claude Code v2.1.281 以降が必要です。そこで `1` に設定すると、`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` も設定していない限り、まだサーバーレビューが有効になっていないセッションでサーバーレビューがオンになります。`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定して `CLAUDE_CODE_AUTO_MODE_SERVER` を未設定のままにすると、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明されている場合を除き、Claude Code はサーバーへの依頼も停止します。
+ゲートウェイまたはプロキシがサーバーレビューをブロックしている場合は、その運用担当者に[レビューのリクエストと結果を通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)よう依頼してください。ゲートウェイが修正されるまでの間、auto モードがアクションを拒否する場合は、[Manual モードに切り替えて](#switch-permission-modes)ください。`-p` 実行など、プロンプトを表示できないセッションでは、Claude に実行させたいアクションの[許可ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)も追加してください。
+
+`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定し、[`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) を未設定のままにすると、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明されている場合を除き、Claude Code はサーバーへの依頼を停止します。Anthropic API への直接接続では、`CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定すると、まだサーバーレビューが有効になっていないセッションでサーバーレビューがオンになります。ただし、`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` によってオフに保たれている場合を除きます。直接接続では、`CLAUDE_CODE_AUTO_MODE_SERVER` 変数には Claude Code v2.1.281 以降が必要です。
 
 ### デフォルトの分類器モデル
 
@@ -657,7 +659,7 @@ auto モードがセッションのアクションを承認できない場合、
 >
 > [Claude Code 独自の分類器リクエスト](#server-side-classifier-review)は、Enterprise プランではトークン使用量にカウントされます。Claude API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry を使用するアカウントでもカウントされます。各リクエストではトランスクリプトの一部と保留中のアクションが送信され、実行前に往復の通信が 1 回加わります。
 >
-> サンドボックス化されたネットワークアクセスによって、接続ごとの分類器リクエストが追加されることはありません。分類器は[コマンドが明示するホスト](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)をコマンドと一緒に 1 回のレビューで判断し、Claude Code は分類器を再度呼び出すことなく、各接続を承認済みのリストと照合します。
+> 分類器は、[サンドボックス化されたコマンドが明示するホスト](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)をコマンドと一緒に 1 回のレビューで判断します。その後 Claude Code は、分類器を再度呼び出すことなく、そのコマンドの接続を承認済みのホストと照合します。
 
 ## dontAsk モードで事前承認済みツールのみを許可する
 

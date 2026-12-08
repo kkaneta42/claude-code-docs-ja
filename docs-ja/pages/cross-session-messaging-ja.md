@@ -218,7 +218,7 @@ The new column is tenant_id, and rebasing on main is safe now.
 * [バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)にターミナルが接続されていない場合、Claude Code はダイアログを期限を過ぎて開いたままにします。接続後、ダイアログが完全な期限期間未回答のままの場合、Claude Code はそれを閉じてメッセージをドロップします。
 * このセッションの権限モードクラスがメッセージが保留されている間に変更される場合、Claude Code はインバウンドルールを再適用し、現在受け入れるメッセージを配信し、通知を表示します。
 
-VS Code 拡張機能または Desktop アプリのセッションはダイアログを表示できません。その場合、[非インタラクティブセッション](#non-interactive-sessions)で説明しているように、Claude Code は保留中のメッセージを同じ期限まで保持します。
+Desktop アプリは承認ダイアログを表示できないため、保留中のメッセージは[非インタラクティブセッション](#non-interactive-sessions)と同様に `dialogExpiry` 期限まで待機します。
 
 Claude Code は最大 100 個のメッセージを保留し、それを超えると最も古いものをドロップします。
 

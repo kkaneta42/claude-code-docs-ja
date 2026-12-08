@@ -207,7 +207,7 @@ OTLP エクスポーターのクライアント証明書の設定方法は、そ
 
 ### トレース（ベータ）
 
-分散トレースは、各ユーザープロンプトと、それによってトリガーされる API リクエストおよびツール実行を結び付けるスパンをエクスポートするため、トレースバックエンドで 1 つのリクエスト全体を単一のトレースとして確認できます。
+分散トレースは、ユーザープロンプトと、それによってトリガーされる API リクエストおよびツール実行を結び付けるスパンをエクスポートします。トレースバックエンドで 1 つのリクエスト全体を単一のトレースとして確認できます。
 
 トレースはデフォルトでオフです。有効にするには、`CLAUDE_CODE_ENABLE_TELEMETRY=1` と `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` の両方を設定し、`OTEL_TRACES_EXPORTER` を設定してスパンの送信先を選択します。トレースは、エンドポイント、プロトコル、ヘッダー、[mTLS](#mtls-authentication) について[共通の OTLP 設定](#common-configuration-variables)を再利用します。管理設定があるマシンでは、Claude Code は起動時に[開発者が設定したシグナルごとの認証情報とエンドポイントを削除する場合があります](#how-managed-settings-lock-the-otlp-destination)。
 
@@ -236,7 +236,9 @@ Agent SDK および `-p` で開始した非対話型セッションでは、Clau
 
 #### スパンの階層
 
-各ユーザープロンプトは `claude_code.interaction` ルートスパンを開始します。API 呼び出し、ツール呼び出し、フックの実行は、その子として記録されます。ツールスパンには独自の子スパンが 2 つあります。1 つは権限の決定を待つ時間、もう 1 つは実行自体の時間です。Agent ツールまたはレガシーの Task ツールがサブエージェントを起動すると、サブエージェントの API スパンとツールスパンは親の `claude_code.tool` スパンの下にネストされます。
+ターンを開始するユーザープロンプトは、`claude_code.interaction` ルートスパンを開始します。API 呼び出し、ツール呼び出し、フックの実行は、そのスパンの子として記録されます。
+
+ツールスパンには独自の子スパンが 2 つあります。1 つは権限の決定を待つ時間、もう 1 つは実行自体の時間です。Agent ツールまたはレガシーの Task ツールがサブエージェントを起動すると、サブエージェントの API スパンとツールスパンは親の `claude_code.tool` スパンの下にネストされます。
 
 Code Mode では、[コードからの呼び出し](https://code.claude.com/docs/ja/code-mode.md#trace-calls-from-code)は `REPL` ツールの `claude_code.tool.execution` スパンの下にネストされます。
 
@@ -285,7 +287,7 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `effort` | リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level): `low`、`medium`、`high`、`xhigh`、または `max`。Claude Code が effort レベルを送信しない場合（effort をサポートしていないモデルの場合など）は付与されません。Claude Code v2.1.274 以降が必要です | |
 | `llm_request.context` | 親スパンに応じて `interaction`、`tool`、または `standalone` | |
 | `duration_ms` | 再試行を含む実時間 | |
-| `ttft_ms` | 最初のトークンまでの時間（ミリ秒） | |
+| `ttft_ms` | リクエスト開始から API のレスポンスストリームの最初のイベントが届くまでの時間（ミリ秒）。このストリームイベントは最初のトークンより前に届きます | |
 | `first_content_ms` | リクエスト開始から、成功した試行の最初のコンテンツブロックまでの時間（ミリ秒）。非ストリーミングパスにフォールバックしたリクエストでは付与されません。Claude Code v2.1.268 以降が必要です | |
 | `input_tokens` | API の使用量ブロックから取得した入力トークン数。プロンプトキャッシュから読み取られたトークンや書き込まれたトークンは含まれず、それらは `cache_read_tokens` と `cache_creation_tokens` で報告されます | |
 | `output_tokens` | 出力トークン数 | |
@@ -437,7 +439,7 @@ Claude Code はツール呼び出しが正常に戻ったときにこのイベ�
 
 ```bash theme={null}
 #!/bin/bash
-# Example: Multiple headers
+# 例: 複数のヘッダー
 echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api-key.sh)\"}"
 ```
 
@@ -457,7 +459,7 @@ echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api
 複数のチームや部門を持つ組織は、`OTEL_RESOURCE_ATTRIBUTES` 環境変数を使用してカスタム属性を追加し、異なるグループを区別できます。
 
 ```bash theme={null}
-# Add custom attributes for team identification
+# チーム識別用のカスタム属性を追加
 export OTEL_RESOURCE_ATTRIBUTES="department=engineering,team.id=platform,cost_center=eng-123"
 ```
 
@@ -633,66 +635,66 @@ Claude Tag チャネルセッションでは、Claude はメンバーではな�
 
 ### 標準属性
 
-すべてのメトリクスとイベントは、次の標準属性を共有します。
+すべてのメトリクスとイベントは、以下の標準属性を共有します：
 
 | 属性 | 説明 | 制御方法 |
 | - | - | - |
-| `session.id` | Claude Code 自身のセッション ID。`/clear` で置き換えられます | `OTEL_METRICS_INCLUDE_SESSION_ID`（デフォルト: true） |
-| `ccr.session.id` | [クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)で実行されるセッションにおけるクラウドセッション識別子で、`CLAUDE_CODE_REMOTE_SESSION_ID` の値 | `OTEL_METRICS_INCLUDE_SESSION_ID`（デフォルト: true） |
-| `app.version` | 現在の Claude Code バージョン | `OTEL_METRICS_INCLUDE_VERSION`（デフォルト: false） |
-| `app.entrypoint` | セッションの起動方法。`cli`、`sdk-cli`、`sdk-ts`、`sdk-py`、`claude-vscode`、クラウド外の Claude Desktop の Code タブセッションの場合は `claude-desktop`、[サードパーティデプロイ](https://claude.com/docs/third-party/claude-desktop/overview)上の同じセッションの場合は `claude-desktop-3p`、Claude Tag セッションの場合は `claude-in-slack` などがあります。クラウドセッションの値には `remote` のほか、Claude Desktop またはモバイルアプリから開始したセッションの場合の `remote_desktop` と `remote_mobile` があります | `OTEL_METRICS_INCLUDE_ENTRYPOINT`（デフォルト: false） |
-| `organization.id` | 組織の UUID（認証済みの場合） | 利用可能な場合は常に含まれます |
-| `user.account_uuid` | アカウントの UUID（認証済みの場合） | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`（デフォルト: true） |
-| `user.account_id` | Anthropic の管理 API と一致するタグ付き形式のアカウント ID（認証済みの場合）。例: `user_01BWBeN28...` | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`（デフォルト: true） |
-| `user.id` | 初回実行時に生成され、`~/.claude.json` に保存されるランダムな匿名識別子。個人情報は含まれず、Claude アカウントから派生したものでもありません。このファイルを削除すると、次回実行時に無関係な新しい値が生成されます。 | 常に含まれます |
-| `user.email` | ユーザーのメールアドレス。サインイン情報から、または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)ではセッション自体の認証情報から取得されます | 利用可能な場合は常に含まれます |
-| `terminal.type` | ターミナルの種類。例: `iTerm.app`、`vscode`、`cursor`、`tmux` | 検出された場合は常に含まれます |
-| `OTEL_RESOURCE_ATTRIBUTES` のキー | ユーザーが設定したカスタム属性。例: `department` や `team.id`。[複数チームの組織のサポート](#multi-team-organization-support)を参照してください | `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`（デフォルト: true） |
-| `vcs.repository.url.full`、`vcs.owner.name`、`vcs.repository.name`、`vcs.provider.name` | セッションのリポジトリの識別情報。`origin` リモートから導出されます。[リポジトリ属性](#repository-attributes)を参照してください | `OTEL_METRICS_INCLUDE_REPOSITORY`（デフォルト: false）。Claude Code v2.1.269 以降が必要です |
+| `session.id` | Claude Code 独自のセッション ID。`/clear` によって置き換えられます | `OTEL_METRICS_INCLUDE_SESSION_ID`（デフォルト：true） |
+| `ccr.session.id` | [クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)で実行されるセッションにおけるクラウドセッション識別子で、`CLAUDE_CODE_REMOTE_SESSION_ID` の値 | `OTEL_METRICS_INCLUDE_SESSION_ID`（デフォルト：true） |
+| `app.version` | 現在の Claude Code のバージョン | `OTEL_METRICS_INCLUDE_VERSION`（デフォルト：false） |
+| `app.entrypoint` | セッションの起動方法。`cli`、`sdk-cli`、`sdk-ts`、`sdk-py`、`claude-vscode`、クラウド外の Claude Desktop の Code タブセッションでは `claude-desktop`、[サードパーティデプロイ](https://claude.com/docs/third-party/claude-desktop/overview)上の同じセッションでは `claude-desktop-3p`、Claude Tag セッションでは `claude-in-slack` などです。クラウドセッションの値には `remote` のほか、Claude Desktop またはモバイルアプリから開始したセッションの `remote_desktop` と `remote_mobile` があります | `OTEL_METRICS_INCLUDE_ENTRYPOINT`（デフォルト：false） |
+| `organization.id` | 組織 UUID（認証済みの場合） | 利用可能な場合は常に含まれる |
+| `user.account_uuid` | アカウント UUID（認証済みの場合） | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`（デフォルト：true） |
+| `user.account_id` | Anthropic の管理 API と一致するタグ付き形式のアカウント ID（認証済みの場合）。例：`user_01BWBeN28...` | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID`（デフォルト：true） |
+| `user.id` | 初回実行時に生成され、`~/.claude.json` に保存されるランダムな匿名識別子。個人情報は含まれず、Claude アカウントから派生したものでもありません。このファイルを削除すると、次回実行時に無関係な新しい値が生成されます。 | 常に含まれる |
+| `user.email` | ユーザーのメールアドレス。サインイン情報から取得されるか、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)ではセッション自体の認証情報から取得されます | 利用可能な場合は常に含まれる |
+| `terminal.type` | ターミナルの種類。`iTerm.app`、`vscode`、`cursor`、`tmux` など | 検出された場合は常に含まれる |
+| `OTEL_RESOURCE_ATTRIBUTES` のキー | 設定したカスタム属性。`department` や `team.id` など。[複数チームの組織サポート](#multi-team-organization-support)を参照してください | `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`（デフォルト：true） |
+| `vcs.repository.url.full`、`vcs.owner.name`、`vcs.repository.name`、`vcs.provider.name` | セッションのリポジトリの識別情報。`origin` リモートから導出されます。[リポジトリ属性](#repository-attributes)を参照してください | `OTEL_METRICS_INCLUDE_REPOSITORY`（デフォルト：false）。Claude Code v2.1.269 以降が必要です |
 
-`/login` を通じて [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) にサインインしたセッションでは、CLI はエクスポートに認証済みの識別情報を付与します。`user.id` は IdP のサブジェクト、`user.email` はサインインしたメールアドレス、`user.groups` はカンマ区切りの文字列で IdP のグループメンバーシップを保持します。各エクスポートには `identity.source: gateway-oidc` も含まれます。ゲートウェイの識別情報は最後に適用されるため、これらのセッションでは `OTEL_RESOURCE_ATTRIBUTES` で設定された `user.*` および `identity.*` キーは無視されます。
+`/login` を通じて [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)にサインインしたセッションでは、CLI はエクスポートに認証済みの ID を付与します。`user.id` は IdP のサブジェクト、`user.email` はサインインしたメールアドレス、`user.groups` は IdP のグループメンバーシップをカンマ区切りの文字列で保持します。各エクスポートには `identity.source: gateway-oidc` も含まれます。ゲートウェイの ID は最後に適用されるため、それらのセッションでは `OTEL_RESOURCE_ATTRIBUTES` で設定した `user.*` および `identity.*` キーは無視されます。
 
 > [!NOTE]
 >
-> 開発者がサインインする前に Claude Code が記録したイベントには、ゲートウェイの識別情報は含まれません。Claude Code がゲートウェイからサインアウトした状態でセッションを開いた場合（たとえば[ゲートウェイがサインインを終了](https://code.claude.com/docs/ja/errors.md#cloud-gateway-session-expired)した後など）、サインイン前に記録された起動イベントには匿名の `user.id` が含まれ、`identity.source` は含まれません。これには [`managed_settings_resolved`](#managed-settings-resolved-event)、[`plugin_loaded`](#plugin-loaded-event)、[`mcp_server_connection`](#mcp-server-connection-event) が含まれます。
+> 開発者がサインインする前に Claude Code がログに記録したイベントには、ゲートウェイの ID は含まれません。たとえば[ゲートウェイがサインインを終了した](https://code.claude.com/docs/ja/errors.md#cloud-gateway-session-expired)後など、Claude Code がゲートウェイからサインアウトした状態でセッションを開くと、サインイン前にログに記録された起動イベントには匿名の `user.id` が含まれ、`identity.source` は含まれません。これには [`managed_settings_resolved`](#managed-settings-resolved-event)、[`plugin_loaded`](#plugin-loaded-event)、[`mcp_server_connection`](#mcp-server-connection-event) が含まれます。
 
-ゲートウェイを介して接続する Claude Desktop および Cowork セッションの識別属性については、[ゲートウェイの `telemetry` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#telemetry)を参照してください。
+ゲートウェイ経由で接続する Claude Desktop および Cowork セッションの ID 属性については、[ゲートウェイの `telemetry` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#telemetry)を参照してください。
 
-イベントには、さらに次の属性が含まれます。これらはカーディナリティが無制限になるため、メトリクスには付与されません。
+イベントには、さらに以下の属性が含まれます。これらはカーディナリティが無制限に増大する原因となるため、メトリクスには付与されません：
 
-* `prompt.id`: ユーザープロンプトと、次のプロンプトまでに続くすべてのイベントを関連付ける UUID。[イベント相関属性](#event-correlation-attributes)を参照してください。
-* `workspace.host_paths`: デスクトップアプリで選択されたホストのワークスペースディレクトリ（文字列配列）
-* `workflow.run_id`: [Workflow](https://code.claude.com/docs/ja/workflows.md) ツールの実行に属するエージェントが発行する API イベントおよびツールイベントに付与される、`wf_` プレフィックス付きの実行識別子。1 つの `workflow.run_id` でイベントをフィルタリングすると、その実行の API リクエストとツール結果を再構築できます。この識別子は、ワークフロースクリプトが生成するエージェントと、それらがさらに生成するエージェント（スキルの呼び出しなど）を対象とします。Workflow ツールの結果で報告される実行識別子と一致します。
-* `workflow.name`: ワークフローの名前（スクリプトの `meta.name`）。`workflow.run_id` とともに発行されます。変更されていない組み込みスクリプトを実行した場合、組み込みワークフロー名はそのまま表示されます。ユーザーが作成した名前（組み込みスクリプトを編集したコピーを含む）は、`OTEL_LOG_TOOL_DETAILS=1` が設定されていない限り `custom` に置き換えられます。
-* `agent_id`: イベントを発生させた[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)の識別子。例: `a3f2c1b4d5e6f7a80`。これを含むイベントには、サブエージェントの API イベントとツールイベント、その [`assistant_response`](#assistant-response-event) イベント、および完了したサブエージェントの [`subagent_completed`](#subagent-completed-event) があります。メインセッションおよび[インプロセスのチームメイト](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)のイベントには含まれません。サブエージェントの[スパンの `agent_id`](#span-attributes) は同じ値か、`acompact-3f2c1b4d5e6f7a80` のように先頭の `a` の後にラベルを追加した値です。Claude Code v2.1.310 以降が必要です
-* `parent_agent_id`: イベントを発生させたサブエージェントを生成した、または最後に再開したエージェントの `agent_id`。そのエージェントがメインセッションである場合は含まれません。Claude Code v2.1.310 以降が必要です
+* `prompt.id`：ユーザープロンプトと、Claude Code がそれをクリアまたは置き換えるまでの後続のすべてのイベントを関連付ける UUID。[イベント相関属性](#event-correlation-attributes)を参照してください。
+* `workspace.host_paths`：デスクトップアプリで選択されたホストのワークスペースディレクトリ（文字列配列）
+* `workflow.run_id`：[Workflow](https://code.claude.com/docs/ja/workflows.md) ツールの実行に属するエージェントが発行する API イベントおよびツールイベントに付与される、`wf_` をプレフィックスとする実行識別子。1 つの `workflow.run_id` でイベントをフィルタリングすると、その実行の API リクエストとツール結果を再構築できます。この識別子は、ワークフロースクリプトが生成するエージェントと、それらがさらに生成するエージェント（スキルの呼び出しなど）を対象とします。Workflow ツールの結果で報告される実行識別子と一致します。
+* `workflow.name`：ワークフローの名前（そのスクリプトの `meta.name`）。`workflow.run_id` と一緒に発行されます。変更されていない組み込みスクリプトを実行した場合、組み込みワークフロー名はそのまま表示されます。ユーザーが作成した名前（組み込みスクリプトを編集したコピーを含む）は、`OTEL_LOG_TOOL_DETAILS=1` が設定されていない限り `custom` に置き換えられます。
+* `agent_id`：イベントを発生させた[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)の識別子。例：`a3f2c1b4d5e6f7a80`。これを含むイベントには、サブエージェントの API イベントとツールイベント、その [`assistant_response`](#assistant-response-event) イベント、完了したサブエージェントの [`subagent_completed`](#subagent-completed-event) があります。メインセッションおよび[インプロセスのチームメイト](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)のイベントには含まれません。サブエージェントの[スパンの `agent_id`](#span-attributes) は同じ値であるか、`acompact-3f2c1b4d5e6f7a80` のように先頭の `a` の後にラベルが追加されたものです。Claude Code v2.1.310 以降が必要です
+* `parent_agent_id`：イベントを発生させたサブエージェントを生成した、または最後に再開したエージェントの `agent_id`。そのエージェントがメインセッションの場合は含まれません。Claude Code v2.1.310 以降が必要です
 
 #### リポジトリ属性
 
 `OTEL_METRICS_INCLUDE_REPOSITORY=true` を設定すると、メトリクスとイベントにセッションのリポジトリの識別情報がタグ付けされ、共有コレクターでリポジトリごとに使用量を集計できるようになります。Claude Code v2.1.269 以降が必要です。
 
-Claude Code は、セッションごとに 1 回、リポジトリの `origin` リモートからこれらの属性を導出します。GitHub、GitLab、Bitbucket Cloud のように、リポジトリの HTTPS リモートと SSH リモートが同じホストと同じパスを示す場合、どちらからも同一の値が得られます。
+Claude Code は、これらの属性をセッションごとに 1 回、リポジトリの `origin` リモートから導出します。GitHub、GitLab、Bitbucket Cloud のように、リポジトリの HTTPS リモートと SSH リモートが同じホストと同じパスを指している場合、どちらからも同一の値が得られます：
 
 | 属性 | 値 |
 | - | - |
-| `vcs.repository.url.full` | `.git` を除いたリポジトリのブラウザ URL。例: `https://github.com/example-org/example-repo` |
-| `vcs.owner.name` | オーナーまたはグループのパス。例: `example-org`。リモートパスのセグメントが 1 つの場合は省略されます |
-| `vcs.repository.name` | リポジトリ名のみ。例: `example-repo` |
+| `vcs.repository.url.full` | `.git` を除いたリポジトリのブラウザ URL。例：`https://github.com/example-org/example-repo` |
+| `vcs.owner.name` | オーナーまたはグループのパス。例：`example-org`。リモートのパスが単一のセグメントの場合は省略されます |
+| `vcs.repository.name` | リポジトリ名のみ。例：`example-repo` |
 | `vcs.provider.name` | Claude Code がリモートのホストまたは URL の形式を `github`、`gitlab`、`bitbucket`、`gitea` のいずれかのプロバイダーとして認識した場合はその値。それ以外の場合は省略されます |
 
-値は小文字に変換され、リモート URL に含まれる認証情報、クエリ文字列、フラグメントが値に含まれることはありません。セッションに `origin` リモートがない場合、リモートが URL 形式でない場合、またはセッションを囲む唯一のリポジトリがホームディレクトリである場合、これらの属性は省略されます。
+値は小文字に変換され、リモート URL の認証情報、クエリ文字列、フラグメントが含まれることはありません。セッションに `origin` リモートがない場合、リモートが URL 形式でない場合、または囲んでいる唯一のリポジトリがホームディレクトリである場合、これらの属性は省略されます。
 
-[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)でこれらの属性を取得するには、その[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)で `OTEL_METRICS_INCLUDE_REPOSITORY` を含むテレメトリ変数を設定してください。また、環境の[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)でコレクターのドメインを許可してください。
+[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)からこれらの属性を取得するには、`OTEL_METRICS_INCLUDE_REPOSITORY` を含むテレメトリ変数をその[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)に設定します。また、環境の[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)でコレクターのドメインを許可してください。
 
 [`OTEL_RESOURCE_ATTRIBUTES`](#multi-team-organization-support) で宣言した `vcs.*` キーは、そのキーの導出値を置き換えます。`vcs.repository.url.full` を宣言した場合、Claude Code はリモートを読み取らず、宣言したキーのみを報告します。
 
-1 つのリポジトリの HTTPS クローンと SSH クローンで異なる値が報告される場合（たとえば、HTTPS クローン URL に SSH URL にはないパスプレフィックスが含まれるセルフホスト環境など）は、報告したい他のすべての `vcs.*` キーとともに `vcs.repository.url.full` を `OTEL_RESOURCE_ATTRIBUTES` で宣言してください。これにより、すべてのクローンが宣言した識別情報を報告します。
+1 つのリポジトリの HTTPS クローンと SSH クローンが異なる値を報告する場合（たとえば、HTTPS クローン URL に SSH URL にはないパスプレフィックスが含まれるセルフホスト環境など）は、報告したい他のすべての `vcs.*` キーとともに `vcs.repository.url.full` を `OTEL_RESOURCE_ATTRIBUTES` で宣言してください。これにより、すべてのクローンが宣言した識別情報を報告します。
 
-これらの属性は自身のエクスポーターにのみ送信されます。Anthropic のテレメトリはすべての `vcs.*` キーを破棄します。
+これらの属性はユーザー自身のエクスポーターにのみ送信されます。Anthropic のテレメトリはすべての `vcs.*` キーを破棄します。
 
 ### メトリクス
 
-Claude Code は次のメトリクスをエクスポートします。単位の列は、各メトリクスに付与される OpenTelemetry の単位文字列を示します。カウントメトリクスには単位はありません。
+Claude Code は以下のメトリクスをエクスポートします。単位列は各メトリクスに付与される OpenTelemetry の単位文字列を示します。カウントメトリクスには単位はありません。
 
 | メトリクス名 | 説明 | 単位 |
 | - | - | - |
@@ -701,40 +703,40 @@ Claude Code は次のメトリクスをエクスポートします。単位の�
 | `claude_code.pull_request.count` | 作成されたプルリクエストの数 | なし |
 | `claude_code.commit.count` | 作成された git コミットの数 | なし |
 | `claude_code.cost.usage` | Claude Code セッションのコスト | USD |
-| `claude_code.token.usage` | 使用されたトークン数 | tokens |
-| `claude_code.code_edit_tool.decision` | コード編集ツールの権限の決定の数 | なし |
+| `claude_code.token.usage` | 使用されたトークンの数 | tokens |
+| `claude_code.code_edit_tool.decision` | コード編集ツールの権限決定の数 | なし |
 | `claude_code.active_time.total` | 合計アクティブ時間 | s |
 
-`OTEL_METRICS_EXPORTER` に指定されたエクスポーターが `prometheus` のみの場合、スクレイプが有効な Prometheus テキスト形式を保てるよう、Claude Code はエクスポートされるメトリクスから `USD`、`tokens`、`s` の単位を省略します。メトリクス名は変わらず、`otlp,prometheus` のようにエクスポーターを組み合わせた設定では単位が維持されます。
+`OTEL_METRICS_EXPORTER` に指定されたエクスポーターが `prometheus` のみの場合、スクレイプが有効な Prometheus テキスト形式を保つように、Claude Code はエクスポートされるメトリクスから `USD`、`tokens`、`s` の単位を省略します。メトリクス名は変わらず、`otlp,prometheus` のようにエクスポーターを組み合わせた設定では単位が保持されます。
 
 ### メトリクスの詳細
 
-各メトリクスには、上記の標準属性が含まれます。コンテキスト固有の追加属性を持つメトリクスについては、以下に記載します。
+各メトリクスには上記の標準属性が含まれます。コンテキスト固有の追加属性を持つメトリクスについては以下に記載します。
 
 #### セッションカウンター
 
-各セッションの開始時にインクリメントされます。人数を数える場合は、[使用状況の監視](#usage-monitoring)を参照してください。
+各セッションの開始時にインクリメントされます。代わりに人数をカウントするには、[使用状況のモニタリング](#usage-monitoring)を参照してください。
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `start_type`: セッションの開始方法。`"fresh"`、`"resume"`、`"continue"`、`"agents_view"` のいずれかです。`"agents_view"` の値は `claude agents` ダッシュボードプロセスを示します。これは会話セッションではなく、ユーザーが起動するローカル UI です。ダッシュボードで UI プロセスの起動と会話セッションを区別するには、この値でフィルタリングしてください。
+* `start_type`：セッションの開始方法。`"fresh"`、`"resume"`、`"continue"`、`"agents_view"` のいずれか。`"agents_view"` の値は `claude agents` ダッシュボードプロセスを識別します。これは会話セッションではなく、ユーザーが起動するローカル UI です。ダッシュボードで UI プロセスの起動と会話セッションを区別するには、この値でフィルタリングしてください。
 
 #### コード行数カウンター
 
 コードが追加または削除されたときにインクリメントされます。
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `type`: （`"added"`、`"removed"`）
-* `model`: 変更を行ったモデルのモデル識別子（例: "claude-sonnet-5"）
+* `type`：（`"added"`、`"removed"`）
+* `model`：変更を行ったモデルのモデル識別子（例："claude-sonnet-5"）
 
 #### プルリクエストカウンター
 
 Claude Code がシェルコマンドまたは MCP ツールを通じてプルリクエストまたはマージリクエストを作成したときにインクリメントされます。
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
 
@@ -742,7 +744,7 @@ Claude Code がシェルコマンドまたは MCP ツールを通じてプルリ
 
 Claude Code を介して git コミットを作成したときにインクリメントされます。
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
 
@@ -750,351 +752,355 @@ Claude Code を介して git コミットを作成したときにインクリメ
 
 各 API リクエストの後にインクリメントされます。
 
-`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name`、`mcp_tool.name` の各属性は、デフォルトで一部の名前を `"custom"` または `"third-party"` のプレースホルダーに置き換えます。`OTEL_LOG_TOOL_DETAILS=1` を設定すると、代わりに実際の名前が含まれます。v2.1.273 より前は、`OTEL_LOG_TOOL_DETAILS=1` が設定されていても、コストカウンターとトークンカウンター、および `api_request`、`api_error`、`api_refusal` イベントには置き換え後の値が含まれていました。
+`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name`、`mcp_tool.name` の各属性は、デフォルトで一部の名前を `"custom"` または `"third-party"` のプレースホルダーに秘匿化します。`OTEL_LOG_TOOL_DETAILS=1` を設定すると、代わりに実際の名前が含まれます。v2.1.273 より前は、`OTEL_LOG_TOOL_DETAILS=1` を設定していても、コストカウンターとトークンカウンター、および `api_request`、`api_error`、`api_refusal` イベントには秘匿化された値が含まれていました。
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `model`: モデル識別子（例: "claude-sonnet-5"）
-* `query_source`: リクエストを発行したサブシステムのカテゴリ。`"main"`、`"subagent"`、`"auxiliary"`、`"plugin_model_complete"`、`"plugin_model_classify"` のいずれかです。最後の 2 つは、[mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) が `$.model.complete` または `$.model.classify` で行うリクエストを示します。Claude Code は v2.1.324 からこれらのリクエストをカウントするため、アップグレード後に合計値が段階的に増加する場合があります。
-* `speed`: リクエストで fast mode が使用された場合は `"fast"`。それ以外の場合は含まれません
-* `effort`: リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level): `"low"`、`"medium"`、`"high"`、`"xhigh"`、`"max"`。Claude Code が effort レベルを送信しない場合（たとえば effort をサポートしていないモデルの場合）は含まれません。
-* `agent.name`: リクエストを発行したサブエージェントの種類。組み込みエージェント名と公式マーケットプレイスのプラグインのエージェントはそのまま表示されます。その他のユーザー定義のエージェント名は `"custom"` に置き換えられます。名前付きのサブエージェントの種類によって発行されたリクエストでない場合は含まれません。
-* `skill.name`: リクエストでアクティブなスキル。Skill ツールまたは `/` コマンドによって設定されるか、生成されたサブエージェントによって継承されます。組み込み、バンドル、ユーザー定義、および公式マーケットプレイスのプラグインのスキル名はそのまま表示されます。サードパーティのプラグインのスキル名は `"third-party"` に置き換えられます。アクティブなスキルがない場合は含まれません。
-* `plugin.name`: アクティブなスキルまたはサブエージェントがプラグインによって提供されている場合はそのプラグイン、または `$.model` 呼び出しでリクエストを行ったプラグイン。公式マーケットプレイスのプラグイン名はそのまま表示されます。サードパーティのプラグイン名は `"third-party"` に置き換えられます。その他のリクエストでは含まれません。
-* `marketplace.name`: 所有するプラグインのインストール元のマーケットプレイス。`OTEL_LOG_TOOL_DETAILS=1` が設定されている場合でも、公式マーケットプレイスのプラグインの場合にのみ発行されます。それ以外の場合は含まれません。
-* `mcp_server.name`: このリクエストが消費したツール結果の MCP サーバー。組み込み、claude.ai プロキシ経由、および公式レジストリのサーバー名はそのまま表示されます。ユーザーが設定したサーバー名は `"custom"` に置き換えられます。リクエストが MCP ツールの結果を消費しなかった場合は含まれません。v2.1.222 より前は、Claude Code はツール結果を消費したリクエストだけでなく、MCP ツール呼び出し後のすべてのリクエストにこの属性を設定していたため、これを集計するダッシュボードではアップグレード後に値が段階的に減少します。
-  * v2.1.312 以降、Anthropic の公式マーケットプレイスのプラグインが宣言する固定 URL のリモートサーバーの名前も、`plugin_<plugin>_<server>` としてそのまま表示されます。プラグインのマーケットプレイスのコピーが Anthropic の登録済みソースから取得されたものでない場合（クラウドセッションでシードディレクトリからマウントされたものなど）、その名前は `"custom"` に置き換えられます。
-* `mcp_tool.name`: このリクエストが結果を消費した MCP ツール。置き換えとバージョンの動作は `mcp_server.name` と同じですが、`mcp_server.name` が `plugin_<plugin>_<server>` の名前を示す場合に `"custom"` となることがある点が異なります。リクエストが MCP ツールの結果を消費しなかった場合は含まれません。
+* `model`：モデル識別子（例："claude-sonnet-5"）
+* `query_source`：リクエストを発行したサブシステムのカテゴリ。`"main"`、`"subagent"`、`"auxiliary"`、`"plugin_model_complete"`、`"plugin_model_classify"` のいずれか。最後の 2 つは、[mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) が `$.model.complete` または `$.model.classify` で行うリクエストを示します。Claude Code は v2.1.324 からこれらのリクエストをカウントするため、アップグレード後に合計値が増加する場合があります。
+* `speed`：リクエストが fast mode を使用した場合は `"fast"`。それ以外の場合は含まれません
+* `effort`：リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)：`"low"`、`"medium"`、`"high"`、`"xhigh"`、`"max"`。effort をサポートしないモデルの場合など、Claude Code が effort レベルを送信しない場合は含まれません。
+* `agent.name`：リクエストを発行したサブエージェントの種類。組み込みエージェントの名前と公式マーケットプレイスのプラグインのエージェントはそのまま表示されます。その他のユーザー定義エージェントの名前は `"custom"` に置き換えられます。名前付きのサブエージェントの種類によって発行されたリクエストでない場合は含まれません。
+* `skill.name`：リクエストに対してアクティブなスキル。Skill ツールまたは `/` コマンドによって設定されるか、生成されたサブエージェントに継承されます。組み込み、バンドル、ユーザー定義、公式マーケットプレイスのプラグインのスキル名はそのまま表示されます。サードパーティのプラグインのスキル名は `"third-party"` に置き換えられます。アクティブなスキルがない場合は含まれません。
+* `plugin.name`：アクティブなスキルまたはサブエージェントがプラグインによって提供されている場合はその所有プラグイン、またはリクエストを行った `$.model` 呼び出しを持つプラグイン。公式マーケットプレイスのプラグイン名はそのまま表示されます。サードパーティのプラグイン名は `"third-party"` に置き換えられます。その他のリクエストには含まれません。
+* `marketplace.name`：所有プラグインのインストール元のマーケットプレイス。`OTEL_LOG_TOOL_DETAILS=1` が設定されていても、公式マーケットプレイスのプラグインに対してのみ発行されます。それ以外の場合は含まれません。
+* `mcp_server.name`：このリクエストが使用したツール結果を持つ MCP サーバー。組み込み、claude.ai プロキシ経由、公式レジストリのサーバー名はそのまま表示されます。ユーザーが設定したサーバー名は `"custom"` に置き換えられます。リクエストが MCP ツール結果を使用しなかった場合は含まれません。v2.1.222 より前は、Claude Code はツール結果を使用したリクエストだけでなく、MCP ツール呼び出し後のすべてのリクエストにこの属性を設定していたため、これを集計するダッシュボードではアップグレード後に値が減少します。
+  * v2.1.312 以降、Anthropic の公式マーケットプレイスのプラグインが宣言する固定 URL のリモートサーバーの名前も、`plugin_<plugin>_<server>` としてそのまま表示されます。プラグインのマーケットプレイスのコピーが Anthropic の登録済みソースから取得されたものでない場合（クラウドセッションでシードディレクトリからマウントされたものなど）、この名前は `"custom"` に置き換えられます。
+* `mcp_tool.name`：このリクエストが使用した結果を持つ MCP ツール。秘匿化とバージョンの動作は `mcp_server.name` と同じですが、`mcp_server.name` に `plugin_<plugin>_<server>` の名前が表示される場合に `"custom"` になることがある点が異なります。リクエストが MCP ツール結果を使用しなかった場合は含まれません。
 
 #### トークンカウンター
 
 各 API リクエストの後にインクリメントされます。
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `type`: （`"input"`、`"output"`、`"cacheRead"`、`"cacheCreation"`）。`"input"` タイプには、プロンプトキャッシュから読み取られたトークンやプロンプトキャッシュに書き込まれたトークンは含まれず、それらは `"cacheRead"` と `"cacheCreation"` でカウントされます。`"cacheCreation"` タイプは、5 分と 1 時間の[キャッシュ有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)のキャッシュ書き込みを合算してカウントします。
-* `model`: モデル識別子（例: "claude-sonnet-5"）
-* `query_source`: リクエストを発行したサブシステムのカテゴリ。値については[コストカウンター](#cost-counter)を参照してください。
-* `speed`: リクエストで fast mode が使用された場合は `"fast"`。それ以外の場合は含まれません
-* `effort`: リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。詳細は[コストカウンター](#cost-counter)を参照してください。
-* `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`: リクエストのスキル、プラグイン、エージェント、MCP の帰属情報。定義と置き換えの動作については[コストカウンター](#cost-counter)を参照してください。
+* `type`：（`"input"`、`"output"`、`"cacheRead"`、`"cacheCreation"`）。`"input"` タイプには、プロンプトキャッシュから読み取られた、またはプロンプトキャッシュに書き込まれたトークンは含まれません。これらは `"cacheRead"` および `"cacheCreation"` でカウントされます。`"cacheCreation"` タイプは、5 分と 1 時間の[キャッシュ有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)のキャッシュ書き込みを合算してカウントします。
+* `model`：モデル識別子（例："claude-sonnet-5"）
+* `query_source`：リクエストを発行したサブシステムのカテゴリ。値については[コストカウンター](#cost-counter)を参照してください。
+* `speed`：リクエストが fast mode を使用した場合は `"fast"`。それ以外の場合は含まれません
+* `effort`：リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。詳細は[コストカウンター](#cost-counter)を参照してください。
+* `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`：リクエストのスキル、プラグイン、エージェント、MCP の帰属情報。定義と秘匿化の動作については[コストカウンター](#cost-counter)を参照してください。
 
-#### コード編集ツールの決定カウンター
+#### コード編集ツール決定カウンター
 
-ユーザーが Edit、Write、または NotebookEdit ツールの使用を承認または拒否したときにインクリメントされます。
+ユーザーが Edit、Write、NotebookEdit ツールの使用を承認または拒否したときにインクリメントされます。
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `tool_name`: ツール名（`"Edit"`、`"Write"`、`"NotebookEdit"`）
-* `decision`: ユーザーの決定（`"accept"`、`"reject"`）
-* `source`: 決定の発生元。`"config"`、`"hook"`、`"user_permanent"`、`"user_temporary"`、`"user_abort"`、`"user_reject"` のいずれかです。各値の意味については[ツール決定イベント](#tool-decision-event)を参照してください。
-* `language`: 編集されたファイルのプログラミング言語。例: `"TypeScript"`、`"Python"`、`"JavaScript"`、`"Markdown"`。認識されないファイル拡張子の場合は `"unknown"` を返します。
+* `tool_name`：ツール名（`"Edit"`、`"Write"`、`"NotebookEdit"`）
+* `decision`：ユーザーの決定（`"accept"`、`"reject"`）
+* `source`：決定の出所。`"config"`、`"hook"`、`"user_permanent"`、`"user_temporary"`、`"user_abort"`、`"user_reject"` のいずれか。各値の意味については[ツール決定イベント](#tool-decision-event)を参照してください。
+* `language`：編集されたファイルのプログラミング言語。`"TypeScript"`、`"Python"`、`"JavaScript"`、`"Markdown"` など。認識されないファイル拡張子の場合は `"unknown"` を返します。
 
 #### アクティブ時間カウンター
 
-アイドル時間を除き、Claude Code を実際にアクティブに使用した時間を追跡します。このメトリクスは、入力や応答の閲覧などのユーザー操作中、およびツールの実行や AI の応答生成などの CLI 処理中にインクリメントされます。
+アイドル時間を除いた、Claude Code を実際にアクティブに使用した時間を追跡します。このメトリクスは、入力や応答の閲覧などのユーザー操作中、およびツールの実行や AI の応答生成などの CLI 処理中にインクリメントされます。
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `type`: キーボード操作の場合は `"user"`、ツールの実行と AI の応答の場合は `"cli"`
+* `type`：キーボード操作の場合は `"user"`、ツールの実行と AI の応答の場合は `"cli"`
 
 ### イベント
 
-Claude Code は、OpenTelemetry のログ/イベントを介して次のイベントをエクスポートします（`OTEL_LOGS_EXPORTER` が設定されている場合）。
+Claude Code は、OpenTelemetry のログ/イベントを介して以下のイベントをエクスポートします（`OTEL_LOGS_EXPORTER` が設定されている場合）：
 
 #### イベント相関属性
 
-ユーザーがプロンプトを送信すると、Claude Code は複数の API 呼び出しを行い、複数のツールを実行することがあります。`prompt.id` 属性を使用すると、それらのすべてのイベントを、それらをトリガーした単一のプロンプトに関連付けることができます。
+ユーザーがプロンプトを送信すると、Claude Code は複数の API 呼び出しを行い、複数のツールを実行することがあります。`prompt.id` 属性を使用すると、それらのイベントすべてを、それらをトリガーしたプロンプトに関連付けることができます。複数の `user_prompt` イベントが同じ `prompt.id` を持つことがあります。[`delivery.mode`](#user-prompt-event) が `mid_turn` に設定されたイベントは、実行中の[ターン](https://code.claude.com/docs/ja/glossary.md#turn)の `prompt.id` を持ちます。
 
 | 属性 | 説明 |
 | - | - |
-| `prompt.id` | 単一のユーザープロンプトの処理中に生成されたすべてのイベントを関連付ける UUID v4 識別子 |
-| `event.sequence` | イベントを順序付けるための 0 から始まるカウンター。セッションごとではなく Claude Code プロセスごとにカウントされます |
-| `message.uuid` | セッションのトランスクリプト（`~/.claude/projects/*/*.jsonl` ファイル）に保存されたメッセージの UUID。`assistant_response`、`api_response_body`、および `user_prompt` に含まれます。ただし、0 個または複数のメッセージを生成しうるコマンドのディスパッチでは含まれません。`api_response_body` と、[`tool_use_id` のない](#assistant-response-event) `assistant_response` イベントでは、これは応答の最後のトランスクリプトエントリであり、次のターンの `parentUuid` はここから連鎖します。`api_response_body` では Claude Code v2.1.274 以降が必要です |
-| `request_id` | サーバーが割り当てた API リクエストの ID。`request-id` レスポンスヘッダーから読み取られます。例: `req_011...`。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) のように `request-id` ヘッダーのないレスポンスでは、代わりに `x-amzn-requestid` ヘッダーから値を取得します。レスポンスにいずれかのヘッダーが含まれる場合、`api_request`、`api_error`、`api_refusal`、`assistant_response`、`api_response_body`、[`tool_result`](#tool-result-event)、[`tool_decision`](#tool-decision-event) に含まれます。`llm_request` トレーススパンの同じ属性と一致します。`x-amzn-requestid` からの取得には Claude Code v2.1.282 以降が必要です |
-| `client_request_id` | `x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。ファーストパーティの API 接続では `api_request` と `api_error` に含まれます。サードパーティのプロバイダーバックエンドの場合、およびリクエストが非ストリーミングのフォールバックで再試行された場合は含まれません。リクエストとそのレスポンスを対応付け、サーバーの `request_id` が生成されなかったタイムアウトなどの失敗時にも利用できます。`llm_request` トレーススパンの同じ属性と一致します |
+| `prompt.id` | ユーザープロンプトの処理中に生成されたすべてのイベントを関連付ける UUID v4 識別子 |
+| `event.sequence` | イベントの順序付けに使用する 0 始まりのカウンター。セッションごとではなく Claude Code プロセスごとにカウントされます |
+| `message.uuid` | セッショントランスクリプト（`~/.claude/projects/*/*.jsonl` ファイル）に保存されたメッセージの UUID。`assistant_response`、`api_response_body`、および [`user_prompt`](#user-prompt-event) に含まれます。ただし、`user_prompt` のうち、0 個または複数のメッセージを生成し得るコマンドディスパッチには含まれません。`api_response_body` と、[`tool_use_id` を持たない](#assistant-response-event) `assistant_response` イベントでは、これは応答の最後のトランスクリプトエントリであり、次のターンの `parentUuid` はここから連鎖します。`api_response_body` では Claude Code v2.1.274 以降が必要です |
+| `request_id` | `request-id` レスポンスヘッダーから読み取られる、サーバーが割り当てた API リクエストの ID。例：`req_011...`。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) のように `request-id` ヘッダーのないレスポンスでは、代わりに `x-amzn-requestid` ヘッダーから値が取得されます。レスポンスがいずれかのヘッダーを持つ場合、`api_request`、`api_error`、`api_refusal`、`assistant_response`、`api_response_body`、[`tool_result`](#tool-result-event)、[`tool_decision`](#tool-decision-event) に含まれます。`llm_request` トレーススパンの同じ属性と一致します。`x-amzn-requestid` ソースには Claude Code v2.1.282 以降が必要です |
+| `client_request_id` | `x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。ファーストパーティの API 接続では `api_request` と `api_error` に含まれます。サードパーティのプロバイダーバックエンドの場合、およびリクエストが非ストリーミングのフォールバックを通じて再試行された場合は含まれません。リクエストとそのレスポンスを対応付け、サーバーの `request_id` が生成されなかったタイムアウトなどの失敗でも利用できます。`llm_request` トレーススパンの同じ属性と一致します |
 
-単一のプロンプトによってトリガーされたすべてのアクティビティをトレースするには、特定の `prompt.id` の値でイベントをフィルタリングします。これにより、そのプロンプトの処理中に発生した user\_prompt イベント、すべての api\_request イベント、およびすべての tool\_result イベントが返されます。
+プロンプトによってトリガーされたすべてのアクティビティをトレースするには、特定の `prompt.id` の値でイベントをフィルタリングします。これにより、そのプロンプトの処理中に発生した user\_prompt イベント、api\_request イベント、tool\_result イベントが返されます。
 
-`event.sequence` は、Claude Code プロセスが起動するたびに 0 から始まり、そのプロセスが存続する間カウントアップします。新しい `session.id` を割り当てる `/clear` をまたいでもカウントが継続します。[フォークせずにセッションを再開](https://code.claude.com/docs/ja/how-claude-code-works.md#resume-or-fork-sessions)した場合、セッションは `session.id` を維持しますが、`event.sequence` の値は再開したプロセスから取得されます。そのため、1 つのセッション内で、後のイベントが前のイベントより小さい値を持ったり、同じ値が繰り返されたりすることがあります。セッションのイベントを順序付けるには、`event.timestamp` で並べ替え、タイムスタンプが同じイベントの順序付けに `event.sequence` を使用してください。
+`event.sequence` は Claude Code プロセスが開始するたびに 0 から始まり、そのプロセスが存続する間カウントアップします。新しい `session.id` を割り当てる `/clear` をまたいでもカウントを続けます。[フォークせずにセッションを再開](https://code.claude.com/docs/ja/how-claude-code-works.md#resume-or-fork-sessions)した場合、セッションは `session.id` を保持しますが、`event.sequence` の値はセッションを再開したプロセスから取得されるため、1 つのセッション内で後のイベントが前のイベントより小さい値を持ったり、同じ値を繰り返したりすることがあります。セッションのイベントを順序付けるには、`event.timestamp` でソートし、タイムスタンプが同じイベントの順序付けに `event.sequence` を使用してください。
 
-メッセージレベルで再構築するために、各イベントクラスには、セッションのトランスクリプトのフィールドと一致するキーが含まれます。トランスクリプトのエントリ形式は [Claude Code の内部仕様](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)であり、バージョン間で変更されるため、これらのフィールドで結合するパイプラインはどのリリースでも動作しなくなる可能性があります。これらの結合は安定した契約ではなく、バージョン固有のものとして扱ってください。
+メッセージ単位の再構築のために、各イベントクラスはセッショントランスクリプトのフィールドと一致するキーを持っています。トランスクリプトのエントリ形式は [Claude Code の内部仕様](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)であり、バージョン間で変更されるため、これらのフィールドで結合するパイプラインはどのリリースでも壊れる可能性があります。結合は安定した仕様ではなく、バージョン固有のものとして扱ってください：
 
 * `user_prompt`、`assistant_response`、`api_response_body` の `message.uuid`
 * API イベントの `request_id`。トランスクリプトのアシスタントエントリには `requestId` として保存されます
-* `tool_result` と `tool_decision` イベント、ツールで送信されたメッセージの [`assistant_response`](#assistant-response-event) イベント、および[ターン終了](#safety-event)に関するものを除く `safety_event` イベントの `tool_use_id`
+* `tool_result` および `tool_decision` イベント、ツールで送信されたメッセージの [`assistant_response`](#assistant-response-event) イベント、および[ターンの終了](#safety-event)に関するものを除く `safety_event` イベントの `tool_use_id`
 
 #### ユーザープロンプトイベント
 
-プロンプトが送信されたときに記録されます。Claude Code が自動的に開始するターンも含まれます。
+プロンプトが送信されたときにログに記録されます。Claude Code が自ら開始するターンも含まれます。
 
-**イベント名**: `claude_code.user_prompt`
+`delivery.mode` が `mid_turn` に設定されたイベントは、[Claude がツール呼び出しを実行している間にキューに入れられたメッセージ](https://code.claude.com/docs/ja/interactive-mode.md#when-claude-code-sends-what-you-queued)など、[ターン](https://code.claude.com/docs/ja/glossary.md#turn)中に Claude Code がキューから取り出したプロンプトを記録します。このイベントはそのターンの [`prompt.id`](#event-correlation-attributes) を持ちます。`prompt.id` で `user_prompt` イベントを他のイベントと結合すると、その結果には `mid_turn` イベントごとにそのターンの行が繰り返されます。`delivery.mode` 属性を持たない `user_prompt` イベントのみを結合してください。
 
-**属性**:
+**イベント名**：`claude_code.user_prompt`
+
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"user_prompt"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `prompt_length`: プロンプトの長さ
-* `prompt`: プロンプトの内容。デフォルトでは秘匿化されます。含めるには `OTEL_LOG_USER_PROMPTS=1` を設定してください
-* `prompt_text`: `prompt` と同じ値で、同じ条件で秘匿化されます。ドット付きの属性名をネストされたオブジェクトとして保存するバックエンドでは、`prompt.id` が `prompt` という名前のオブジェクト内の `id` として読み取られ、プロンプト文字列が失われる可能性があります。その場合は代わりに `prompt_text` を読み取ってください。Claude Code v2.1.287 以降が必要です
-* `message.uuid`: 結果として生成されたユーザーメッセージの UUID で、保存されたトランスクリプトのエントリと一致します。0 個または複数のメッセージを生成する可能性があるコマンドのディスパッチには含まれません。
-* `command_name`: プロンプトがコマンドを呼び出す場合のコマンド名。`compact` や `debug` などの組み込みおよびバンドルのコマンド名はそのまま発行されます。`reset` などのエイリアスは、正規の名前ではなく入力されたとおりに発行されます。カスタム、プラグイン、および MCP のコマンド名は、`OTEL_LOG_TOOL_DETAILS=1` が設定されていない限り `custom` または `mcp` にまとめられます
-* `command_source`: コマンドが存在する場合のコマンドの発生元: `builtin`、`custom`、または `mcp`。プラグインが提供するコマンドは `custom` として報告されます
+* `event.name`：`"user_prompt"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `prompt_length`：プロンプトの長さ
+* `prompt`：プロンプトの内容。デフォルトで秘匿化されます。含めるには `OTEL_LOG_USER_PROMPTS=1` を設定してください
+* `prompt_text`：`prompt` と同じ値で、同じ条件で秘匿化されます。ドット付きの属性名をネストされたオブジェクトとして保存するバックエンドでは、`prompt.id` が `prompt` という名前のオブジェクト内の `id` として読み取られ、プロンプト文字列が失われることがあります。その場合は代わりに `prompt_text` を読み取ってください。Claude Code v2.1.287 以降が必要です
+* `message.uuid`：結果として生成されたユーザーメッセージの UUID。保存されたトランスクリプトエントリと一致します。0 個または複数のメッセージを生成し得るコマンドディスパッチには含まれません。`mid_turn` イベントの場合は、トランスクリプトの `queued_command` 添付エントリの `attachment.source_uuid` でこの値を探してください。すべての `mid_turn` イベントにそのようなエントリがあるわけではありません。
+* `delivery.mode`：Claude Code がターン中にキューからプロンプトを取り出した場合は `"mid_turn"`。プロンプトがターンを開始した場合は設定されません。Claude Code v2.1.324 以降が必要です。
+* `command_name`：プロンプトがコマンドを呼び出す場合のコマンド名。`compact` や `debug` などの組み込みコマンドおよびバンドルコマンドの名前はそのまま発行されます。`reset` などのエイリアスは、正式な名前ではなく入力されたとおりに発行されます。カスタム、プラグイン、MCP のコマンド名は、`OTEL_LOG_TOOL_DETAILS=1` が設定されていない限り `custom` または `mcp` にまとめられます
+* `command_source`：存在する場合のコマンドの出所：`builtin`、`custom`、`mcp`。プラグインが提供するコマンドは `custom` として報告されます
 
 #### アシスタント応答イベント
 
-`assistant_response` イベントには、API 応答のテキスト、または Claude がツールを呼び出してユーザーに書いたメッセージのいずれかが含まれます。どちらであるかは `tool_use_id` 属性で判別できます。
+`assistant_response` イベントは、API 応答のテキスト、または Claude がツールを呼び出してユーザーに書いたメッセージのいずれかを保持します。どちらであるかは `tool_use_id` 属性でわかります：
 
-* **テキストの返信（`tool_use_id` なし）**: モデルからテキストコンテンツを返す各 API リクエストの後にログに記録されます。応答のテキストブロックのみが含まれ、思考ブロックとツール使用ブロックは除外されます。
-* **ツールで送信されたメッセージ（`tool_use_id` あり）**: `response` には、`SendUserMessage` または Cowork の `mcp__cowork__send_user_message` の呼び出しが成功した場合のメッセージテキストが含まれます。Claude Code は、[`PostToolUse`](https://code.claude.com/docs/ja/hooks#posttooluse) フックが実行される前にこのイベントをログに記録します。Claude Code v2.1.332 以降が必要です。
+* **テキストによる返信（`tool_use_id` なし）**：モデルからテキストコンテンツを返す各 API リクエストの後にログに記録されます。応答のテキストブロックのみが含まれ、思考ブロックとツール使用ブロックは除外されます。
+* **ツールで送信されたメッセージ（`tool_use_id` あり）**：`response` は、`SendUserMessage` または Cowork の `mcp__cowork__send_user_message` の呼び出しが成功した際のメッセージテキストを保持します。Claude Code は [`PostToolUse`](https://code.claude.com/docs/ja/hooks#posttooluse) フックが実行される前にこのイベントをログに記録します。Claude Code v2.1.332 以降が必要です。
 
-`tool_use_id` 付きの `assistant_response` イベントは、`response` で説明しているように応答テキストを含めている場合にのみ受信されます。
+`tool_use_id` を持つ `assistant_response` イベントは、`response` で説明しているように応答テキストを含めている場合にのみ受信されます。
 
-**イベント名**: `claude_code.assistant_response`
+**イベント名**：`claude_code.assistant_response`
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"assistant_response"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `response_length`: 応答テキストの長さ（文字数）
-* `response`: 応答テキスト。コンテンツの上限（デフォルトでは 60 KB）で切り詰められます。デフォルトでは `<REDACTED>` に秘匿化されます。含めるには `OTEL_LOG_ASSISTANT_RESPONSES=1` を設定してください。`OTEL_LOG_ASSISTANT_RESPONSES` が設定されていない場合は、代わりに `OTEL_LOG_USER_PROMPTS` によって制御されるため、プロンプトのログ記録をオンにしたまま応答を秘匿化しておくには `OTEL_LOG_ASSISTANT_RESPONSES=0` を設定してください
-* `model`: モデル識別子（例: "claude-sonnet-5"）
-* `request_id`: API リクエスト ID。[イベント相関属性](#event-correlation-attributes)で説明しています。`tool_use_id` のあるイベントでは、呼び出しを含んでいた API レスポンスの ID です。そのレスポンスにテキストも含まれる場合、両方の種類のイベントが同じ `request_id` を共有します
-* `tool_use_id`: ツールで送信されたメッセージのイベントにのみ含まれます。呼び出しの[ツール結果イベント](#tool-result-event)と同じ値です
-* `message.uuid`: トランスクリプトエントリの UUID。API 応答は、コンテンツブロックごとに 1 つのトランスクリプトエントリとして保存されます。テキストの返信の場合、これは最後のエントリであり、次のターンの `parentUuid` はここから連鎖します。`tool_use_id` のあるイベントの場合、これはツール呼び出しを保持するエントリです。
-* `query_source`: リクエストを発行したサブシステム。例: `"repl_main_thread"`、`"compact"`、またはサブエージェント名
+* `event.name`：`"assistant_response"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `response_length`：応答テキストの長さ（文字数）
+* `response`：応答テキスト。コンテンツの上限（デフォルトで 60 KB）で切り詰められます。デフォルトで `<REDACTED>` に秘匿化されます。含めるには `OTEL_LOG_ASSISTANT_RESPONSES=1` を設定してください。`OTEL_LOG_ASSISTANT_RESPONSES` が未設定の場合は、代わりに `OTEL_LOG_USER_PROMPTS` がこれを制御するため、プロンプトのログ記録をオンにしたまま応答を秘匿化するには `OTEL_LOG_ASSISTANT_RESPONSES=0` を設定してください
+* `model`：モデル識別子（例："claude-sonnet-5"）
+* `request_id`：API リクエスト ID。[イベント相関属性](#event-correlation-attributes)で説明しています。`tool_use_id` を持つイベントでは、これは呼び出しを含んでいた API レスポンスの ID です。そのレスポンスにテキストも含まれている場合、両方の種類のイベントが同じ `request_id` を共有します
+* `tool_use_id`：ツールで送信されたメッセージのイベントにのみ含まれます。呼び出しの[ツール結果イベント](#tool-result-event)と同じ値です
+* `message.uuid`：トランスクリプトエントリの UUID。API レスポンスは、コンテンツブロックごとに 1 つのトランスクリプトエントリとして保存されます。テキストによる返信の場合、これは最後のエントリであり、次のターンの `parentUuid` はここから連鎖します。`tool_use_id` を持つイベントの場合、これはツール呼び出しを保持するエントリです。
+* `query_source`：リクエストを発行したサブシステム。`"repl_main_thread"`、`"compact"`、またはサブエージェント名など
 
 #### ツール結果イベント
 
-ツールの実行が完了したときに記録されます。ツール呼び出しが拒否された場合は発行されません。拒否については[ツール決定イベント](#tool-decision-event)を参照してください。
+ツールの実行が完了したときにログに記録されます。ツール呼び出しが拒否された場合は発行されません。拒否については[ツール決定イベント](#tool-decision-event)を参照してください。
 
-**イベント名**: `claude_code.tool_result`
+**イベント名**：`claude_code.tool_result`
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"tool_result"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `tool_name`: ツールの名前
-* `tool_use_id`: このツール呼び出しの一意の識別子。フックに渡される `tool_use_id` と一致するため、OTel イベントとフックがキャプチャしたデータを関連付けることができます。
-* `request_id`: このツール呼び出しを含んでいた API レスポンス、またはこの呼び出しを行った [Code Mode](https://code.claude.com/docs/ja/code-mode.md#monitor-code-mode-with-opentelemetry) のコードを含んでいた API レスポンスの [`request_id`](#event-correlation-attributes)。これを使用して、呼び出しをそのレスポンスの API イベントと結合します。そのレスポンスにリクエスト ID がなかった場合、または呼び出しやそのコードを含む API レスポンスがなかった場合は含まれません。Claude Code v2.1.310 以降が必要です
-* `success`: `"true"` または `"false"`
-* `duration_ms`: 実行時間（ミリ秒）
-* `error_type`: ツールが失敗した場合のエラーカテゴリ文字列。例: `"Error:ENOENT"` や `"ShellError"`
-* `error`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: ツールが失敗した場合の完全なエラーメッセージ
-* `decision_type`: このイベントはツールの実行後にのみ発行されるため、常に `"accept"` です。拒否された呼び出しはツール結果を生成しません
-* `decision_source`: 権限の決定の発生元。`"config"`、`"hook"`、`"user_permanent"`、`"user_temporary"` のいずれかです。各値の意味については[ツール決定イベント](#tool-decision-event)を参照してください。拒否専用のソースである `"user_abort"` と `"user_reject"` がこのイベントに表示されることはありません。
-* `tool_input_size_bytes`: JSON シリアル化されたツール入力のサイズ（バイト）
-* `tool_result_size_bytes`: ツール結果のサイズ（バイト）
-* `mcp_server_scope`: MCP サーバーのスコープ識別子（MCP ツールの場合）
-* `vcs.ref.head.revision`、`vcs.ref.head.name`、`vcs.ref.head.type`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: Bash または PowerShell ツールによって実行され成功した `git commit` のコミットの識別情報。`vcs.ref.head.revision` はコミット SHA、`vcs.ref.head.name` はコミットされたブランチ、`vcs.ref.head.type` は `branch` です。デタッチされた HEAD でコミットされた場合、名前と種類は省略されます。Claude Code v2.1.269 以降が必要です
-* `tool_parameters`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: ツール固有のパラメーターを含む JSON 文字列。Claude Desktop の組み込みサーバーについては、Claude Desktop が所有するセッションでは、フラグがオフでも `mcp_server_name`/`mcp_tool_name` のペアが含まれます。これは[ツール決定イベント](#tool-decision-event)と同じ、ホストが定義する名前に対する例外です。パラメーターはツールによって異なります。
-  * Bash ツールの場合: `bash_command`、`full_command`、`timeout`、`description`、`dangerouslyDisableSandbox` が含まれ、`git commit` コマンドが成功した場合は `git_commit_id` と `git_branch` も含まれます。`git_commit_id` は、コミットがセッションの作業ディレクトリの HEAD である場合は完全なコミット SHA、それ以外の場合は git の短縮 SHA です。`git_branch` はコミットされたブランチで、デタッチされた HEAD の場合は省略されます
-  * `tool_name` を `Bash` として報告するデスクトップアプリのワークスペース Bash ツールの場合: `bash_command`、`full_command`、`timeout` のみが含まれます
-  * MCP ツールの場合: `mcp_server_name`、`mcp_tool_name` が含まれます
-  * Skill ツールの場合: `skill_name` が含まれます
-  * Agent ツールまたはレガシーの Task ツールの場合: `subagent_type` が含まれます
-* `tool_input`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: JSON シリアル化されたツールの引数。512 文字を超える個々の値は切り詰められ、ペイロード全体は約 4 K 文字に制限されます。MCP ツールを含むすべてのツールに適用されます。
+* `event.name`：`"tool_result"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `tool_name`：ツールの名前
+* `tool_use_id`：このツール呼び出しの一意の識別子。フックに渡される `tool_use_id` と一致し、OTel イベントとフックで取得したデータを関連付けることができます。
+* `request_id`：このツール呼び出し、またはそれを行った [Code Mode](https://code.claude.com/docs/ja/code-mode.md#monitor-code-mode-with-opentelemetry) のコードを含んでいた API レスポンスの [`request_id`](#event-correlation-attributes)。呼び出しをそのレスポンスの API イベントと結合するのに使用します。そのレスポンスにリクエスト ID がなかった場合、または呼び出しやそのコードを含む API レスポンスがなかった場合は含まれません。Claude Code v2.1.310 以降が必要です
+* `success`：`"true"` または `"false"`
+* `duration_ms`：実行時間（ミリ秒）
+* `error_type`：ツールが失敗した場合のエラーカテゴリ文字列。`"Error:ENOENT"` や `"ShellError"` など
+* `error`（`OTEL_LOG_TOOL_DETAILS=1` の場合）：ツールが失敗した場合の完全なエラーメッセージ
+* `decision_type`：このイベントはツールの実行後にのみ発行されるため、常に `"accept"` です。拒否された呼び出しはツール結果を生成しません
+* `decision_source`：権限決定の出所。`"config"`、`"hook"`、`"user_permanent"`、`"user_temporary"` のいずれか。各値の意味については[ツール決定イベント](#tool-decision-event)を参照してください。拒否専用のソースである `"user_abort"` と `"user_reject"` がこのイベントに表示されることはありません。
+* `tool_input_size_bytes`：JSON シリアライズされたツール入力のサイズ（バイト）
+* `tool_result_size_bytes`：ツール結果のサイズ（バイト）
+* `mcp_server_scope`：MCP サーバーのスコープ識別子（MCP ツールの場合）
+* `vcs.ref.head.revision`、`vcs.ref.head.name`、`vcs.ref.head.type`（`OTEL_LOG_TOOL_DETAILS=1` の場合）：Bash または PowerShell ツールによって実行され成功した `git commit` のコミット識別情報。`vcs.ref.head.revision` はコミット SHA、`vcs.ref.head.name` はコミットされたブランチ、`vcs.ref.head.type` は `branch` です。detached HEAD でコミットされた場合、名前と種類は省略されます。Claude Code v2.1.269 以降が必要です
+* `tool_parameters`（`OTEL_LOG_TOOL_DETAILS=1` の場合）：ツール固有のパラメーターを含む JSON 文字列。Claude Desktop の組み込みサーバーの場合、Claude Desktop が所有するセッションでは、フラグがオフでも `mcp_server_name`/`mcp_tool_name` のペアが含まれます。これは[ツール決定イベント](#tool-decision-event)と同じ、ホストが定義する名前に対する例外です。パラメーターはツールによって異なります：
+  * Bash ツールの場合：`bash_command`、`full_command`、`timeout`、`description`、`dangerouslyDisableSandbox` を含み、`git commit` コマンドが成功した場合は `git_commit_id` と `git_branch` も含みます。`git_commit_id` は、コミットがセッションの作業ディレクトリの HEAD である場合は完全なコミット SHA、それ以外の場合は git の短縮 SHA です。`git_branch` はコミットされたブランチで、detached HEAD の場合は省略されます
+  * デスクトップアプリのワークスペース Bash ツール（`tool_name` も `Bash` として報告されます）の場合：`bash_command`、`full_command`、`timeout` のみを含みます
+  * MCP ツールの場合：`mcp_server_name`、`mcp_tool_name` を含みます
+  * Skill ツールの場合：`skill_name` を含みます
+  * Agent ツールまたは従来の Task ツールの場合：`subagent_type` を含みます
+* `tool_input`（`OTEL_LOG_TOOL_DETAILS=1` の場合）：JSON シリアライズされたツールの引数（MCP ツールを含む）。512 文字を超える値、深いネスト、大きなコレクションは切り詰められ、ペイロード全体は約 4 K 文字に制限されます。v2.1.332 以降では、[応答テキストを含めない](#assistant-response-event)限り、`SendUserMessage` および Cowork の `mcp__cowork__send_user_message` の `message` 引数は `<N chars; not recorded>` と表示されます。
 
 #### API リクエストイベント
 
-Claude への各 API リクエストについて記録されます。
+Claude への各 API リクエストに対してログに記録されます。
 
-**イベント名**: `claude_code.api_request`
+**イベント名**：`claude_code.api_request`
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"api_request"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `model`: 使用されたモデル（例: "claude-sonnet-5"）
-* `cost_usd`: 推定コスト（USD）
-* `cost_usd_micros`: 100 万分の 1 米ドル単位の推定コスト。整数として発行されます
-* `duration_ms`: リクエストの所要時間（ミリ秒）
-* `input_tokens`: 入力トークン数。プロンプトキャッシュから読み取られたトークンやプロンプトキャッシュに書き込まれたトークンは除きます
-* `output_tokens`: 出力トークン数
-* `cache_read_tokens`: キャッシュから読み取られたトークン数
-* `cache_creation_tokens`: キャッシュの作成に使用されたトークン数
-* `cache_creation_5m_tokens`、`cache_creation_1h_tokens`: API レスポンスが 5 分の[キャッシュ有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)でキャッシュに書き込んだと報告するトークン数と、1 時間の有効期間で書き込んだと報告するトークン数。API レスポンスがこれらを報告しない場合は、`cache_creation_tokens` が 0 より大きい場合でも、どちらも `0` になります。Claude Code v2.1.300 以降が必要です
-* `request_id`: API リクエスト ID。例: `"req_011..."`。[イベント相関属性](#event-correlation-attributes)で説明しています。
-* `client_request_id`: `x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。含まれる条件については[イベント相関属性](#event-correlation-attributes)の表を参照してください
-* `speed`: `"fast"` または `"normal"`。fast mode がアクティブだったかどうかを示します
-* `query_source`: リクエストを発行したサブシステム。例: `"repl_main_thread"`、`"compact"`、またはサブエージェント名
-* `effort`: リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level): `"low"`、`"medium"`、`"high"`、`"xhigh"`、`"max"`。Claude Code が effort レベルを送信しない場合（たとえば effort をサポートしていないモデルの場合）は含まれません。
-* `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`: リクエストのスキル、プラグイン、エージェント、MCP の帰属情報。定義と置き換えの動作については[コストカウンター](#cost-counter)を参照してください。公式マーケットプレイスおよび組み込みバンドル以外の [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) が [`$.model`](https://code.claude.com/docs/ja/plugins/mods/api#call-a-model) を呼び出す場合は `marketplace.name` も含まれ、`OTEL_LOG_TOOL_DETAILS=1` を設定していない限り `"third-party"` に置き換えられます。
+* `event.name`：`"api_request"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `model`：使用されたモデル（例："claude-sonnet-5"）
+* `cost_usd`：推定コスト（USD）
+* `cost_usd_micros`：推定コスト（100 万分の 1 米ドル単位）。整数として発行されます
+* `duration_ms`：リクエストの所要時間（ミリ秒）
+* `ttft_ms`：リクエストの開始から API のレスポンスストリームの最初のイベントが到着するまでのミリ秒数。名前は time to first token（最初のトークンまでの時間）を表しますが、そのストリームイベントは最初のトークンより前に到着します。Claude Code v2.1.268 以降が必要です
+* `input_tokens`：入力トークン数。プロンプトキャッシュから読み取られた、またはプロンプトキャッシュに書き込まれたトークンは含まれません
+* `output_tokens`：出力トークン数
+* `cache_read_tokens`：キャッシュから読み取られたトークン数
+* `cache_creation_tokens`：キャッシュの作成に使用されたトークン数
+* `cache_creation_5m_tokens`、`cache_creation_1h_tokens`：API レスポンスが 5 分の[キャッシュ有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)でキャッシュに書き込まれたと報告したトークン数と、1 時間の有効期間で書き込まれたトークン数。API レスポンスがこれらを報告しない場合は、`cache_creation_tokens` がゼロより大きくても両方とも `0` になります。Claude Code v2.1.300 以降が必要です
+* `request_id`：API リクエスト ID。例：`"req_011..."`。[イベント相関属性](#event-correlation-attributes)で説明しています。
+* `client_request_id`：`x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。含まれる条件については[イベント相関属性](#event-correlation-attributes)の表を参照してください
+* `speed`：fast mode がアクティブだったかどうかを示す `"fast"` または `"normal"`
+* `query_source`：リクエストを発行したサブシステム。`"repl_main_thread"`、`"compact"`、またはサブエージェント名など
+* `effort`：リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)：`"low"`、`"medium"`、`"high"`、`"xhigh"`、`"max"`。effort をサポートしないモデルの場合など、Claude Code が effort レベルを送信しない場合は含まれません。
+* `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`：リクエストのスキル、プラグイン、エージェント、MCP の帰属情報。定義と秘匿化の動作については[コストカウンター](#cost-counter)を参照してください。公式マーケットプレイスおよび組み込みバンドル以外の [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) が [`$.model`](https://code.claude.com/docs/ja/plugins/mods/api#call-a-model) を呼び出す場合は `marketplace.name` も含まれ、`OTEL_LOG_TOOL_DETAILS=1` を設定しない限り `"third-party"` に秘匿化されます。
 
 #### API エラーイベント
 
-Claude への API リクエストが失敗したときに記録されます。
+Claude への API リクエストが失敗したときにログに記録されます。
 
-**イベント名**: `claude_code.api_error`
+**イベント名**：`claude_code.api_error`
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"api_error"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `model`: 使用されたモデル（例: "claude-sonnet-5"）
-* `error`: エラーメッセージ
-* `status_code`: 数値としての HTTP ステータスコード。接続の失敗など、HTTP 以外のエラーの場合は含まれません。
-* `duration_ms`: リクエストの所要時間（ミリ秒）
-* `attempt`: 最初のリクエストを含む試行回数。カウントが再び始まるタイミングについては[再試行の使い果たしの検出](#detect-retry-exhaustion)を参照してください
-* `request_id`: API リクエスト ID。例: `"req_011..."`。[イベント相関属性](#event-correlation-attributes)で説明しています。
-* `client_request_id`: `x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。タイムアウトや接続エラーなどの失敗でサーバーの `request_id` が生成されなかった場合でも利用できます。含まれる条件については[イベント相関属性](#event-correlation-attributes)の表を参照してください。
-* `speed`: `"fast"` または `"normal"`。fast mode がアクティブだったかどうかを示します
-* `query_source`: リクエストを発行したサブシステム。例: `"repl_main_thread"`、`"compact"`、またはサブエージェント名
-* `effort`: リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。Claude Code が effort レベルを送信しない場合（たとえば effort をサポートしていないモデルの場合）は含まれません。
-* `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`: リクエストのスキル、プラグイン、エージェント、MCP の帰属情報。定義と置き換えの動作については[コストカウンター](#cost-counter)を参照してください。mod の `$.model` 呼び出しにおける `marketplace.name` については、[`api_request`](#api-request-event) を参照してください。
+* `event.name`：`"api_error"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `model`：使用されたモデル（例："claude-sonnet-5"）
+* `error`：エラーメッセージ
+* `status_code`：数値としての HTTP ステータスコード。接続の失敗など、HTTP 以外のエラーの場合は含まれません。
+* `duration_ms`：リクエストの所要時間（ミリ秒）
+* `attempt`：最初のリクエストを含む試行回数。カウントが再び開始される時点については[再試行の上限到達を検出する](#detect-retry-exhaustion)で説明しています
+* `request_id`：API リクエスト ID。例：`"req_011..."`。[イベント相関属性](#event-correlation-attributes)で説明しています。
+* `client_request_id`：`x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。タイムアウトや接続エラーなどの失敗によってサーバーの `request_id` が生成されなかった場合でも利用できます。含まれる条件については[イベント相関属性](#event-correlation-attributes)の表を参照してください。
+* `speed`：fast mode がアクティブだったかどうかを示す `"fast"` または `"normal"`
+* `query_source`：リクエストを発行したサブシステム。`"repl_main_thread"`、`"compact"`、またはサブエージェント名など
+* `effort`：リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。effort をサポートしないモデルの場合など、Claude Code が effort レベルを送信しない場合は含まれません。
+* `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`：リクエストのスキル、プラグイン、エージェント、MCP の帰属情報。定義と秘匿化の動作については[コストカウンター](#cost-counter)を参照してください。mod の `$.model` 呼び出しにおける `marketplace.name` については、[`api_request`](#api-request-event) を参照してください。
 
 #### API 拒否イベント
 
-API リクエストが `stop_reason: "refusal"` を返したときに記録されます。拒否は HTTP エラーとしてではなく成功したレスポンスストリームで届くため、`api_error` イベントは発生しません。このイベントを使用すると、拒否の頻度を追跡し、`api_request` および `api_error` と同じ属性で拒否をグループ化できます。
+API リクエストが `stop_reason: "refusal"` を返したときにログに記録されます。拒否は HTTP エラーとしてではなく成功したレスポンスストリームで届くため、`api_error` イベントは発生しません。このイベントを使用すると、拒否の頻度を追跡し、`api_request` や `api_error` と同じ属性で拒否をグループ化できます。
 
-**イベント名**: `claude_code.api_refusal`
+**イベント名**：`claude_code.api_refusal`
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"api_refusal"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `model`: リクエストのモデル識別子
-* `request_id`: API リクエスト ID。例: `"req_011..."`。[イベント相関属性](#event-correlation-attributes)で説明しています。
-* `query_source`: リクエストを発行したサブシステム。例: `"repl_main_thread"`、`"compact"`、またはサブエージェント名。定義については [`api_request`](#api-request-event) を参照してください。
-* `speed`: [fast mode](https://code.claude.com/docs/ja/fast-mode.md) がアクティブな場合は `"fast"`、それ以外は `"normal"`
-* `attempt`: 再試行の試行番号。最初の試行は `1` です。
-* `effort`: リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。Claude Code が effort レベルを送信しない場合（たとえば effort をサポートしていないモデルの場合）は含まれません。
-* `server_fallback_hop`: API のサーバー側のモデルフォールバックがこの拒否をすでに別のモデルで再試行したため、ユーザーにはこの拒否が表示されなかった場合は `true`。リクエストが拒否で終了した場合は `false`。フォールバックモデルも拒否した場合、1 つのターンで `true` のホップイベントと、その後の `false` の最終イベントの両方が発行されることがあります。
-* `has_category`: API レスポンスに `"cyber"`、`"bio"`、`"frontier_llm"`、`"reasoning_extraction"` のいずれかの `stop_details.category` が含まれていた場合は `true`。レスポンスにカテゴリが含まれていなかった場合、またはその集合以外の値が含まれていた場合は `false`。ホップのブロックには `stop_details` が含まれないため、`server_fallback_hop` が `true` の場合は含まれません。
-* `has_explanation`: API レスポンスに `stop_details.explanation` が含まれていた場合は `true`、それ以外は `false`。`server_fallback_hop` が `true` の場合は含まれません。
-* `category`: API レスポンスの `stop_details.category` の値。`"cyber"`、`"bio"`、`"frontier_llm"`、`"reasoning_extraction"` のいずれかです。`OTEL_LOG_TOOL_DETAILS=1` が設定されていて、かつ `has_category` が `true` の場合にのみ含まれます。
-* `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`: リクエストのスキル、プラグイン、エージェント、MCP の帰属情報。定義と置き換えの動作については[コストカウンター](#cost-counter)を参照してください。
+* `event.name`：`"api_refusal"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `model`：リクエストのモデル識別子
+* `request_id`：API リクエスト ID。例：`"req_011..."`。[イベント相関属性](#event-correlation-attributes)で説明しています。
+* `query_source`：リクエストを発行したサブシステム。`"repl_main_thread"`、`"compact"`、またはサブエージェント名など。定義については [`api_request`](#api-request-event) を参照してください。
+* `speed`：[fast mode](https://code.claude.com/docs/ja/fast-mode.md) がアクティブな場合は `"fast"`、それ以外は `"normal"`
+* `attempt`：再試行の試行番号。最初の試行は `1` です。
+* `effort`：リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。effort をサポートしないモデルの場合など、Claude Code が effort レベルを送信しない場合は含まれません。
+* `server_fallback_hop`：API のサーバー側モデルフォールバックがこの拒否をすでに別のモデルで再試行し、ユーザーにはこの拒否が表示されなかった場合は `true`。リクエストが拒否で終了した場合は `false`。フォールバックモデルも拒否した場合、1 つのターンで `true` のホップイベントと、その後の `false` の最終イベントの両方が発行されることがあります。
+* `has_category`：API レスポンスに `"cyber"`、`"bio"`、`"frontier_llm"`、`"reasoning_extraction"` のいずれかの `stop_details.category` が含まれていた場合は `true`。レスポンスにカテゴリが含まれていなかった場合、またはその集合以外の値だった場合は `false`。ホップブロックは `stop_details` を持たないため、`server_fallback_hop` が `true` の場合は含まれません。
+* `has_explanation`：API レスポンスに `stop_details.explanation` が含まれていた場合は `true`、それ以外は `false`。`server_fallback_hop` が `true` の場合は含まれません。
+* `category`：API レスポンスの `stop_details.category` の値。`"cyber"`、`"bio"`、`"frontier_llm"`、`"reasoning_extraction"` のいずれか。`OTEL_LOG_TOOL_DETAILS=1` が設定され、かつ `has_category` が `true` の場合にのみ含まれます。
+* `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`：リクエストのスキル、プラグイン、エージェント、MCP の帰属情報。定義と秘匿化の動作については[コストカウンター](#cost-counter)を参照してください。
 
 #### API リクエストボディイベント
 
-`OTEL_LOG_RAW_API_BODIES` が設定されている場合に、各 API リクエストの試行について記録されます。試行ごとに 1 つのイベントが発行されるため、パラメーターを調整した再試行はそれぞれ独自のイベントを生成します。
+`OTEL_LOG_RAW_API_BODIES` が設定されている場合に、各 API リクエストの試行ごとにログに記録されます。試行ごとに 1 つのイベントが発行されるため、パラメーターを調整した再試行はそれぞれ独自のイベントを生成します。
 
-**イベント名**: `claude_code.api_request_body`
+**イベント名**：`claude_code.api_request_body`
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"api_request_body"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `body`: システムプロンプト、メッセージ、ツールなど、JSON シリアル化された Messages API のリクエストパラメーター。コンテンツの上限（デフォルトでは 60 KB）で切り詰められます。以前のアシスタントターンの拡張思考の内容は秘匿化されます。インラインモード（`OTEL_LOG_RAW_API_BODIES=1`）でのみ発行されます。
-* `body_ref`: 切り詰められていないボディを含む `<dir>/<uuid>.request.json` ファイルへの絶対パス。ファイルモード（`OTEL_LOG_RAW_API_BODIES=file:<dir>`）でのみ発行されます。
-* `body_length`: 切り詰められていないボディの長さ。`OTEL_LOG_RAW_API_BODIES=file:<dir>` の場合は UTF-8 のバイト数、`=1` の場合は UTF-16 のコード単位数です
-* `body_truncated`: インラインでの切り詰めが発生した場合は `"true"`。ファイルモードの場合、および切り詰めが発生しなかった場合は含まれません。
-* `model`: リクエストパラメーターのモデル識別子
-* `query_source`: リクエストを発行したサブシステム（例: `"compact"`）
-* `request_body_id`: この試行のリクエストボディを識別する UUID。成功した試行の [`api_response_body` イベント](#api-response-body-event)にも同じ値が含まれるため、レスポンスを、それを生成した正確なリクエストと対応付けることができます。Claude Code v2.1.274 以降が必要です
+* `event.name`：`"api_request_body"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `body`：システムプロンプト、メッセージ、ツールなどの、JSON シリアライズされた Messages API リクエストパラメーター。コンテンツの上限（デフォルトで 60 KB）で切り詰められます。以前のアシスタントターンの拡張思考の内容は秘匿化されます。インラインモード（`OTEL_LOG_RAW_API_BODIES=1`）でのみ発行されます。
+* `body_ref`：切り詰められていないボディを含む `<dir>/<uuid>.request.json` ファイルへの絶対パス。ファイルモード（`OTEL_LOG_RAW_API_BODIES=file:<dir>`）でのみ発行されます。
+* `body_length`：切り詰められていないボディの長さ。`OTEL_LOG_RAW_API_BODIES=file:<dir>` の場合は UTF-8 バイト数、`=1` の場合は UTF-16 コードユニット数
+* `body_truncated`：インラインでの切り詰めが発生した場合は `"true"`。ファイルモードの場合、および切り詰めが発生しなかった場合は含まれません。
+* `model`：リクエストパラメーターのモデル識別子
+* `query_source`：リクエストを発行したサブシステム（例：`"compact"`）
+* `request_body_id`：この試行のリクエストボディを識別する UUID。成功した試行の [`api_response_body` イベント](#api-response-body-event)は同じ値を持つため、レスポンスをそれを生成した正確なリクエストと対応付けることができます。Claude Code v2.1.274 以降が必要です
 
 #### API レスポンスボディイベント
 
-`OTEL_LOG_RAW_API_BODIES` が設定されている場合に、成功した各 API レスポンスについて記録されます。
+`OTEL_LOG_RAW_API_BODIES` が設定されている場合に、成功した各 API レスポンスに対してログに記録されます。
 
-ファイルモード（`OTEL_LOG_RAW_API_BODIES=file:<dir>`）では、Claude Code は成功したレスポンスごとに `<dir>/index.jsonl` に 1 行の JSON も追記します。この行には `timestamp`、`session_id`、`query_source`、`model`、`request_id`、`message_id`、`message_uuid`、`request_file`、`response_file` のフィールドが含まれます。これを読み取ると、テレメトリバックエンドにクエリを実行することなく、特定のトランスクリプトメッセージの背後にあるリクエストファイルとレスポンスファイルを見つけることができます。インデックスファイルには Claude Code v2.1.274 以降が必要です。
+ファイルモード（`OTEL_LOG_RAW_API_BODIES=file:<dir>`）では、Claude Code は成功したレスポンスごとに、`timestamp`、`session_id`、`query_source`、`model`、`request_id`、`message_id`、`message_uuid`、`request_file`、`response_file` のフィールドを持つ JSON 行を 1 行 `<dir>/index.jsonl` に追記します。これを読み取ると、テレメトリバックエンドにクエリを実行せずに、特定のトランスクリプトメッセージの背後にあるリクエストファイルとレスポンスファイルを見つけることができます。インデックスファイルには Claude Code v2.1.274 以降が必要です。
 
-**イベント名**: `claude_code.api_response_body`
+**イベント名**：`claude_code.api_response_body`
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"api_response_body"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `body`: ID、コンテンツブロック、使用量、停止理由を含む、JSON シリアル化された Messages API のレスポンス。コンテンツの上限（デフォルトでは 60 KB）で切り詰められます。拡張思考の内容は秘匿化されます。インラインモード（`OTEL_LOG_RAW_API_BODIES=1`）でのみ発行されます。
-* `body_ref`: 切り詰められていないボディを含む `<dir>/<request_id>.response.json` ファイルへの絶対パス。ファイルモード（`OTEL_LOG_RAW_API_BODIES=file:<dir>`）でのみ発行されます。
-* `body_length`: 切り詰められていないボディの長さ。`OTEL_LOG_RAW_API_BODIES=file:<dir>` の場合は UTF-8 のバイト数、`=1` の場合は UTF-16 のコード単位数です
-* `body_truncated`: インラインでの切り詰めが発生した場合は `"true"`。ファイルモードの場合、および切り詰めが発生しなかった場合は含まれません。
-* `model`: モデル識別子
-* `query_source`: リクエストを発行したサブシステム
-* `request_id`: API リクエスト ID。例: `"req_011..."`。[イベント相関属性](#event-correlation-attributes)で説明しています。
-* `request_body_id`: このレスポンスが応答する [`api_request_body` イベント](#api-request-body-event)の `request_body_id`。Claude Code v2.1.274 以降が必要です
-* `message.id`: API がレスポンスに割り当てたメッセージ ID で、レスポンスボディの `id` フィールドです。Claude Code v2.1.274 以降が必要です
-* `message.uuid`: 応答の最後のトランスクリプトエントリの UUID。`request_body_id` と組み合わせることで、トランスクリプトのメッセージをその背後にあるリクエストボディとレスポンスボディに関連付けます。Claude Code v2.1.274 以降が必要です
+* `event.name`：`"api_response_body"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `body`：ID、コンテンツブロック、使用量、停止理由を含む、JSON シリアライズされた Messages API レスポンス。コンテンツの上限（デフォルトで 60 KB）で切り詰められます。拡張思考の内容は秘匿化されます。インラインモード（`OTEL_LOG_RAW_API_BODIES=1`）でのみ発行されます。
+* `body_ref`：切り詰められていないボディを含む `<dir>/<request_id>.response.json` ファイルへの絶対パス。ファイルモード（`OTEL_LOG_RAW_API_BODIES=file:<dir>`）でのみ発行されます。
+* `body_length`：切り詰められていないボディの長さ。`OTEL_LOG_RAW_API_BODIES=file:<dir>` の場合は UTF-8 バイト数、`=1` の場合は UTF-16 コードユニット数
+* `body_truncated`：インラインでの切り詰めが発生した場合は `"true"`。ファイルモードの場合、および切り詰めが発生しなかった場合は含まれません。
+* `model`：モデル識別子
+* `query_source`：リクエストを発行したサブシステム
+* `request_id`：API リクエスト ID。例：`"req_011..."`。[イベント相関属性](#event-correlation-attributes)で説明しています。
+* `request_body_id`：このレスポンスが応答する [`api_request_body` イベント](#api-request-body-event)の `request_body_id`。Claude Code v2.1.274 以降が必要です
+* `message.id`：API がレスポンスに割り当てたメッセージ ID（レスポンスボディの `id` フィールド）。Claude Code v2.1.274 以降が必要です
+* `message.uuid`：レスポンスの最後のトランスクリプトエントリの UUID。`request_body_id` と組み合わせることで、トランスクリプトのメッセージをその背後にあるリクエストボディとレスポンスボディに関連付けます。Claude Code v2.1.274 以降が必要です
 
 #### ツール決定イベント
 
-ツールの権限の決定（承認/拒否）が行われたときに記録されます。
+ツールの権限決定（承認/拒否）が行われたときにログに記録されます。
 
-**イベント名**: `claude_code.tool_decision`
+**イベント名**：`claude_code.tool_decision`
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"tool_decision"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `tool_name`: ツールの名前（例: "Read"、"Edit"、"Write"、"NotebookEdit"）
-* `tool_use_id`: このツール呼び出しの一意の識別子。フックに渡される `tool_use_id` と一致するため、OTel イベントとフックがキャプチャしたデータを関連付けることができます。
-* `request_id`: このツール呼び出しを含んでいた API レスポンス、またはこの呼び出しを行った [Code Mode](https://code.claude.com/docs/ja/code-mode.md#monitor-code-mode-with-opentelemetry) のコードを含んでいた API レスポンスの [`request_id`](#event-correlation-attributes)。これを使用して、呼び出しをそのレスポンスの API イベントと結合します。そのレスポンスにリクエスト ID がなかった場合、または呼び出しやそのコードを含む API レスポンスがなかった場合は含まれません。Claude Code v2.1.310 以降が必要です
-* `decision`: `"accept"` または `"reject"`
-* `tool_source`: 常に含まれます。ツールの出所で、CLI が定義する値の閉じた集合です。
-  * `"builtin"`: CLI 自身のツール
-  * `"mcp"`: MCP サーバー全般
-  * `"sdk_host_builtin_mcp"`: Claude Desktop が所有するセッションにおける、Claude Desktop 自体に組み込まれたインプロセスサーバー。Claude Desktop は、自身のエントリポイント（`claude-desktop`、`claude-desktop-3p`、または `local-agent`）のいずれかから開始したセッションが、ネストされた子セッションでない場合にそのセッションを所有します。Claude Code 自体が生成するセッションを含むネストされたセッションでは、これらのサーバーは `"mcp"` として報告されます
-* `source`: 決定の発生元:
-  * `"config"`: プロンプトを表示せずに、次のいずれかのソースによって自動的に決定されました。
+* `event.name`：`"tool_decision"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `tool_name`：ツールの名前（例："Read"、"Edit"、"Write"、"NotebookEdit"）
+* `tool_use_id`：このツール呼び出しの一意の識別子。フックに渡される `tool_use_id` と一致し、OTel イベントとフックで取得したデータを関連付けることができます。
+* `request_id`：このツール呼び出し、またはそれを行った [Code Mode](https://code.claude.com/docs/ja/code-mode.md#monitor-code-mode-with-opentelemetry) のコードを含んでいた API レスポンスの [`request_id`](#event-correlation-attributes)。呼び出しをそのレスポンスの API イベントと結合するのに使用します。そのレスポンスにリクエスト ID がなかった場合、または呼び出しやそのコードを含む API レスポンスがなかった場合は含まれません。Claude Code v2.1.310 以降が必要です
+* `decision`：`"accept"` または `"reject"`
+* `tool_source`：常に含まれます。ツールの出所を示す、CLI が定義する値の閉じた集合です：
+  * `"builtin"`：CLI 独自のツール
+  * `"mcp"`：MCP サーバー全般
+  * `"sdk_host_builtin_mcp"`：Claude Desktop が所有するセッションにおける、Claude Desktop 自体に組み込まれたインプロセスサーバー。Claude Desktop は、自身のエントリーポイントである `claude-desktop`、`claude-desktop-3p`、`local-agent` のいずれかから開始したセッションがネストされた子でない場合に、そのセッションを所有します。Claude Code 自体が生成するセッションを含むネストされたセッションでは、これらのサーバーは `"mcp"` として報告されます
+* `source`：決定の出所：
+  * `"config"`：以下のいずれかのソースによって、プロンプトを表示せずに自動的に決定されました：
 
     * プロジェクト設定
     * ユーザーの個人設定の許可ルールまたは拒否ルール
     * エンタープライズの管理ポリシー
     * `--allowedTools` または `--disallowedTools` フラグ
     * アクティブな権限モード
-    * auto モードの分類器。その判定は同じイベントの `classifier_verdict` に記録されます
-    * 同じ対話型 CLI セッション内の以前の権限プロンプトで付与された、セッションの残り期間に対する許可
-    * ツール自体が本質的に安全であること
+    * auto モードの分類器（その判定は同じイベントの `classifier_verdict` に記録されます）
+    * 同じ対話型 CLI セッションの以前の権限プロンプトで与えられた、セッションの残りの期間に対する許可
+    * 本質的に安全なツールであること
 
-    `source` の値は、これらのソースのどれに一致したかを示しません。`classifier_verdict` が含まれる場合は、呼び出しを決定した分類器の結果を示します。呼び出しを拒否した権限ルールや設定の名前を示す `tool_decision` 属性はありません。
+    `source` の値は、これらのソースのうちどれが一致したかを示しません。`classifier_verdict` が含まれる場合は、それが呼び出しを決定した分類器の結果を示します。呼び出しを拒否した権限ルールや設定を示す `tool_decision` 属性はありません。
 
     Claude Code は、権限プロンプトのリクエスト自体が失敗した場合にも `"config"` を報告します。たとえば、Agent SDK の [`canUseTool`](https://code.claude.com/docs/ja/agent-sdk/typescript#canusetool) コールバックまたは [`--permission-prompt-tool`](https://code.claude.com/docs/ja/cli-reference#cli-flags) ツールが無効な結果を返した場合や、リクエストが保留中に入力ストリームが閉じられた場合に、そのリクエストは失敗します。
-  * `"hook"`: `PreToolUse` または `PermissionRequest` フックが決定を返しました。
-  * `"user_permanent"`: ユーザーが権限プロンプトで「Yes, and don't ask again for ...」を選択した場合に発行されます。これにより、許可ルールが個人設定に保存されます。対話型 CLI では、その選択自体に対してのみ発行され、保存されたルールに一致する以降の呼び出しでは代わりに `"config"` が発行されます。Agent SDK または非対話型の `-p` セッションでは、最初の選択と以降のルールへの一致の両方で `"user_permanent"` が発行されます。承認として扱われます。
-  * `"user_temporary"`: ユーザーが権限プロンプトで 1 回限りの承認として「Yes」を選択した場合、またはファイルの編集や読み取りのプロンプトでセッションの残り期間のアクセスを付与するオプションを選択した場合に発行されます。対話型 CLI では、その選択自体に対してのみ発行され、そのセッションスコープの許可によって許可された以降の呼び出しでは代わりに `"config"` が発行されます。Agent SDK または非対話型の `-p` セッションでは、選択と以降の一致の両方で `"user_temporary"` が発行されます。承認として扱われます。
-  * `"user_abort"`: ユーザーが回答せずに権限プロンプトを閉じた場合に発行されます。Agent SDK および非対話型の `-p` セッションでは、`canUseTool` または `--permission-prompt-tool` の権限リクエストが保留中にターンを中断した場合も含まれます。拒否として扱われます。
-  * `"user_reject"`: ユーザーがプロンプトで「No」を選択した場合に発行されます。対話型 CLI では、その選択自体に対してのみ発行され、ユーザーの個人設定の拒否ルールに一致する呼び出しでは代わりに `"config"` が発行されます。Agent SDK または非対話型の `-p` セッションでは、個人設定の拒否ルールに一致する呼び出しで `"user_reject"` が発行されます。拒否として扱われます。
-* `classifier_verdict`: 呼び出しに対する auto モードの[分類器](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)の判定、または判定が得られなかった場合に Claude Code が呼び出しを拒否した理由。Claude Code v2.1.301 以降が必要です
+  * `"hook"`：`PreToolUse` または `PermissionRequest` フックが決定を返しました。
+  * `"user_permanent"`：ユーザーが権限プロンプトで "Yes, and don't ask again for ..." を選択した場合に発行されます。これにより、個人設定に許可ルールが保存されます。対話型 CLI では、その選択自体に対してのみ発行され、保存されたルールに一致する以降の呼び出しでは代わりに `"config"` が発行されます。Agent SDK または非対話型の `-p` セッションでは、最初の選択と以降のルールの一致の両方で `"user_permanent"` が発行されます。承認として扱われます。
+  * `"user_temporary"`：ユーザーが権限プロンプトで 1 回限りの承認として "Yes" を選択した場合、またはファイルの編集や読み取りのプロンプトでセッションの残りの期間アクセスを許可するオプションを選択した場合に発行されます。対話型 CLI では、その選択自体に対してのみ発行され、そのセッションスコープの許可によって許可された以降の呼び出しでは代わりに `"config"` が発行されます。Agent SDK または非対話型の `-p` セッションでは、選択と以降の一致の両方で `"user_temporary"` が発行されます。承認として扱われます。
+  * `"user_abort"`：ユーザーが応答せずに権限プロンプトを閉じた場合に発行されます。Agent SDK および非対話型の `-p` セッションでは、`canUseTool` または `--permission-prompt-tool` の権限リクエストが保留中にターンを中断した場合も含まれます。拒否として扱われます。
+  * `"user_reject"`：プロンプトが表示されたときにユーザーが "No" を選択した場合に発行されます。対話型 CLI では、その選択自体に対してのみ発行され、ユーザーの個人設定の拒否ルールに一致する呼び出しでは代わりに `"config"` が発行されます。Agent SDK または非対話型の `-p` セッションでは、個人設定の拒否ルールに一致する呼び出しで `"user_reject"` が発行されます。拒否として扱われます。
+* `classifier_verdict`：呼び出しに対する auto モードの[分類器](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)の判定、または判定が得られなかった場合に Claude Code が呼び出しを拒否した理由。Claude Code v2.1.301 以降が必要です
 
-  * `"allow"`: 分類器が呼び出しを承認しました
-  * `"block"`: 分類器が呼び出しをブロックしました。途中で失敗した分類器のチェックも `"block"` で終わることがあるため、分類器の部分的な障害は `"unavailable"` ではなくブロックの増加として表れる場合があります
-  * `"no_verdict"`: チェックは実行されましたが[使用可能な判定](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)が得られなかったため、Claude Code が呼び出しを拒否しました。この拒否は、分類器が呼び出しを安全でないと判断したことを意味するものではありません
-  * `"unavailable"`: レート制限、タイムアウト、接続エラーなどにより分類器へのリクエストが失敗したため、Claude Code が呼び出しを拒否しました。[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)では、[サーバーが安全性の判定を返さなかった](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict)ために拒否された呼び出しも示します
+  * `"allow"`：分類器が呼び出しを承認しました
+  * `"block"`：分類器が呼び出しをブロックしました。途中で失敗した分類器のチェックも `"block"` で終わることがあるため、分類器の部分的な障害は `"unavailable"` ではなくブロックの増加として現れることがあります
+  * `"no_verdict"`：チェックは実行されましたが、[使用可能な判定が得られなかった](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)ため、Claude Code は呼び出しを拒否しました。この拒否は、分類器が呼び出しを安全でないと判断したことを意味するものではありません
+  * `"unavailable"`：レート制限、タイムアウト、接続エラーなどにより分類器へのリクエストが失敗したため、Claude Code は呼び出しを拒否しました。[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)では、[サーバーが安全性の判定を返さなかった](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict)ために拒否された呼び出しも示します
 
-  この属性は、[分類器が plan モードでコマンドをレビューする](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)場合の plan モードの呼び出しにも含まれます。以下の場合、この属性は含まれません。
+  [分類器が plan モードでコマンドをレビューする](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)場合は、この属性は plan モードの呼び出しにも表示されます。以下の場合、この属性は含まれません：
 
-  * 許可または拒否の[権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)が呼び出しを決定した場合
-  * auto モードで Claude Code が分類器に問い合わせずに呼び出しを承認した場合
-  * [Code Mode](https://code.claude.com/docs/ja/code-mode.md#monitor-code-mode-with-opentelemetry) で、コードに対する分類器のレビューが呼び出しを対象としていた場合
-  * [ブロックが繰り返された](https://code.claude.com/docs/ja/permission-modes.md#repeated-block-thresholds)後に Claude Code が表示したプロンプトにユーザーが応答した場合
-  * `--permission-prompt-tool` なしの `-p` 実行で、プロンプトに応答する人がいないため、ブロックが繰り返された後に Claude Code が呼び出しを拒否した場合。そのイベントは `decision` を `"reject"`、`source` を `"config"` として報告します
-* `classifier_category`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: 分類器が呼び出しをブロックしたときに示した[ポリシー](https://code.claude.com/docs/ja/auto-mode-config.md#fix-a-policy-denial)または[組み込みルール](https://code.claude.com/docs/ja/auto-mode-config.md#inspect-the-defaults-and-your-effective-config)の名前。アンダースコア付きの小文字で表され、たとえば Data Exfiltration ルールの場合は `"data_exfiltration"` です。Claude Code v2.1.301 以降が必要です。この属性は、次の両方が成り立つ場合に含まれます。
+  * 許可または拒否の[権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)が呼び出しを決定した
+  * Claude Code が auto モードで分類器に問い合わせずに呼び出しを承認した
+  * [Code Mode](https://code.claude.com/docs/ja/code-mode.md#monitor-code-mode-with-opentelemetry) で、コードに対する分類器のレビューが呼び出しを対象としていた
+  * [ブロックが繰り返された](https://code.claude.com/docs/ja/permission-modes.md#repeated-block-thresholds)後に Claude Code が表示したプロンプトにユーザーが応答した
+  * `--permission-prompt-tool` なしの `-p` 実行で、プロンプトに応答する人がいなかったため、ブロックが繰り返された後に Claude Code が呼び出しを拒否した。そのイベントは `decision` を `"reject"`、`source` を `"config"` として報告します
+* `classifier_category`（`OTEL_LOG_TOOL_DETAILS=1` の場合）：分類器が呼び出しをブロックした際に挙げた[ポリシー](https://code.claude.com/docs/ja/auto-mode-config.md#fix-a-policy-denial)または[組み込みルール](https://code.claude.com/docs/ja/auto-mode-config.md#inspect-the-defaults-and-your-effective-config)の名前。アンダースコア付きの小文字で表され、たとえば Data Exfiltration ルールの場合は `"data_exfiltration"` です。Claude Code v2.1.301 以降が必要です。この属性は、以下の両方が成り立つ場合に含まれます：
 
   * `classifier_verdict` が `"block"` である
-  * 分類器がちょうど 1 つの名前を示し、Claude Code がそれをポリシーまたは組み込みルールとして認識している
+  * 分類器がちょうど 1 つの名前を挙げ、Claude Code がそれをポリシーまたは組み込みルールとして認識している
 
-  v2.1.302 より前は、[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)が決定したブロックでもこの属性は含まれませんでした。v2.1.323 より前は、ポリシーを示したブロックには含まれませんでした。
-* `permission_mode`: この呼び出しの権限チェックが開始されたときにアクティブだった[権限モード](https://code.claude.com/docs/ja/permission-modes.md): `"default"`、`"plan"`、`"acceptEdits"`、`"bypassPermissions"`、`"dontAsk"`、`"auto"`。手動モードは `"default"` として表示されます。[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#permission-modes)の呼び出しでは、セッションの権限モードではなくサブエージェントの権限モードが報告されます。Claude Code v2.1.301 以降が必要です
-* `tool_parameters`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: ツール固有のパラメーターを含む JSON 文字列。[ツール結果イベント](#tool-result-event)と同じ形式ですが、`git_commit_id` などの実行後のフィールドは含まれません。権限の決定が `updatedInput` を介してツール入力を書き換える場合、承認された呼び出しでは値が `tool_result` と異なることがあります。`decision` が `"reject"` の場合にどのコマンドが拒否されたかを確認するには、この属性を使用してください。
-  * `"sdk_host_builtin_mcp"` ツールの場合: これらの名前はホストアプリケーションが定義するため、`OTEL_LOG_TOOL_DETAILS` がオフの場合でも `mcp_server_name` と `mcp_tool_name` が含まれます。これらがないと、デフォルトのストリームではこれらの組み込みサーバーへの拒否された呼び出しの帰属を特定できません。ユーザーが設定した MCP サーバーの場合、イベントの `tool_name` は常にリテラルの `"mcp_tool"` であり、サーバー名とツール名はフラグがオンの場合にのみ `tool_parameters` に表示されます。引数の内容は、どの場合もフラグが必要です。
-  * Bash ツールの場合: `bash_command`、`full_command`、`timeout`、`description`、`dangerouslyDisableSandbox` が含まれます。デスクトップアプリのワークスペース bash ツールも `tool_name` を `Bash` として報告しますが、`bash_command`、`full_command`、`timeout` のみが含まれます
-  * MCP ツールの場合: `mcp_server_name`、`mcp_tool_name` が含まれます
-  * Skill ツールの場合: `skill_name` が含まれます
-  * Agent ツールまたはレガシーの Task ツールの場合: `subagent_type` が含まれます
+  v2.1.302 より前は、[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)が決定したブロックでもこの属性は含まれませんでした。v2.1.323 より前は、ポリシーを挙げたブロックでは含まれませんでした。
+* `permission_mode`：この呼び出しの権限チェックが開始されたときにアクティブだった[権限モード](https://code.claude.com/docs/ja/permission-modes.md)：`"default"`、`"plan"`、`"acceptEdits"`、`"bypassPermissions"`、`"dontAsk"`、`"auto"`。手動モードは `"default"` として表示されます。[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#permission-modes)の呼び出しでは、セッションの権限モードではなくサブエージェントの権限モードが報告されます。Claude Code v2.1.301 以降が必要です
+* `tool_parameters`（`OTEL_LOG_TOOL_DETAILS=1` の場合）：ツール固有のパラメーターを含む JSON 文字列。[ツール結果イベント](#tool-result-event)と同じ形式ですが、`git_commit_id` などの実行後のフィールドは含まれません。権限決定が `updatedInput` を介してツール入力を書き換える場合、承認された呼び出しでは値が `tool_result` と異なることがあります。`decision` が `"reject"` の場合に、どのコマンドが拒否されたかを確認するにはこの属性を使用してください。
+  * `"sdk_host_builtin_mcp"` ツールの場合：ホストアプリケーションがこれらの名前を定義するため、`OTEL_LOG_TOOL_DETAILS` がオフの場合でも `mcp_server_name` と `mcp_tool_name` が含まれます。これらがないと、デフォルトのストリームではこれらの組み込みサーバーのいずれかへの拒否された呼び出しの帰属を特定できません。ユーザーが設定した MCP サーバーの場合、イベントの `tool_name` は常にリテラルの `"mcp_tool"` であり、サーバー名とツール名はフラグがオンの場合にのみ `tool_parameters` に表示されます。引数の内容はどの場合もフラグが必要です。
+  * Bash ツールの場合：`bash_command`、`full_command`、`timeout`、`description`、`dangerouslyDisableSandbox` を含みます。デスクトップアプリのワークスペース bash ツールも `tool_name` を `Bash` として報告しますが、`bash_command`、`full_command`、`timeout` のみを含みます
+  * MCP ツールの場合：`mcp_server_name`、`mcp_tool_name` を含みます
+  * Skill ツールの場合：`skill_name` を含みます
+  * Agent ツールまたは従来の Task ツールの場合：`subagent_type` を含みます
 
-OpenTelemetry SDK の `OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT` を `tool_decision` イベントの属性数より低く設定すると、SDK は Claude Code が最後に設定した属性を破棄します。SDK は他のどの属性よりも先に、イベントに含まれないものをスキップしながら、次の順序でこれらを破棄します。
+OpenTelemetry SDK の `OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT` を `tool_decision` イベントの属性数より小さくすると、SDK は Claude Code が最後に設定した属性を破棄します。SDK はこれらを他のどの属性よりも先に、以下の順序で破棄します（イベントが持たない属性はスキップされます）：
 
 1. `parent_agent_id`
 2. `agent_id`
@@ -1105,50 +1111,50 @@ OpenTelemetry SDK の `OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT` を `tool_decision`
 
 `permission_mode`、`classifier_category`、`classifier_verdict` は、Claude Code v2.1.302 以降でこの順序で破棄されます。`parent_agent_id`、`agent_id`、`request_id` には v2.1.310 以降が必要です。
 
-#### 安全イベント
+#### 安全性イベント
 
-Claude Code は `claude_code.safety_event` の送信を停止しました。
+Claude Code は `claude_code.safety_event` の送信を停止しました：
 
-* **v2.1.312 以降**: これらのバージョンはこのイベントを送信せず、オンにする設定もありません
-* **v2.1.307 から v2.1.311**: セッションは次回の機能フラグの更新時にこのイベントの送信を停止します。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry など、[機能フラグを取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)しないセッションでは、送信が続く場合があります。
+* **v2.1.312 以降**：これらのバージョンはこのイベントを送信せず、オンにする設定もありません
+* **v2.1.307 から v2.1.311**：セッションは次回の機能フラグの更新時にこのイベントの送信を停止します。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry など、[機能フラグを取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)しないセッションでは、送信が続くことがあります。
 
-拒否されたツール呼び出しを確認するには、[`tool_decision`](#tool-decision-event) イベントをクエリしてください。このイベントは呼び出しが拒否されたことを示しますが、どのチェックが拒否したかは常に示すわけではありません。
+拒否されたツール呼び出しを確認するには、[`tool_decision`](#tool-decision-event) イベントをクエリしてください。このイベントは呼び出しが拒否されたことを示しますが、どのチェックが拒否したかを常に示すわけではありません。
 
-ここでのイベントの詳細は v2.1.307 から v2.1.311 のイベントについて説明しています。これらのバージョンでは、安全イベントは次のような[ケース](#safety-event-categories)を記録します。
+ここで説明するイベントの詳細は v2.1.307 から v2.1.311 のイベントに関するもので、これらのバージョンでは安全性イベントは次のような[ケース](#safety-event-categories)を記録します：
 
-* チェックがツール呼び出しを拒否する、または権限プロンプトを必要とする場合（[安全イベントのない呼び出し](#calls-without-a-safety-event)を除く）
-* [サンドボックスのネットワークプロキシ](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)が接続またはリクエストを拒否する場合
-* フックが結果またはターンの終了をブロックする場合
+* チェックがツール呼び出しを拒否するか、権限プロンプトを要求した場合（[安全性イベントのない呼び出し](#calls-without-a-safety-event)を除く）
+* [サンドボックスのネットワークプロキシ](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)が接続またはリクエストを拒否した場合
+* フックが結果またはターンの終了をブロックした場合
 
-このイベントは他のイベントとともにエクスポートされ、個別の設定はありません。イベント自体の属性には、コマンドテキスト、ファイルパス、ホスト名、MCP サーバー名とツール名は含まれません。レコードには、すべてのイベントが持つ[標準属性](#standard-attributes)も含まれ、これには `workspace.host_paths` や[リポジトリ属性](#repository-attributes)が含まれる場合があります。イベントの背後にあるコマンドや MCP ツールを確認するには、`OTEL_LOG_TOOL_DETAILS=1` を設定し、対応する `tool_decision` イベントの `tool_parameters` を読み取ってください。
+このイベントは他のイベントとともにエクスポートされ、個別の設定はありません。イベント自体の属性には、コマンドテキスト、ファイルパス、ホスト名、MCP サーバー名およびツール名は含まれません。レコードには、すべてのイベントが持つ[標準属性](#standard-attributes)も含まれ、これには `workspace.host_paths` や[リポジトリ属性](#repository-attributes)が含まれることがあります。イベントの背後にあるコマンドや MCP ツールを確認するには、`OTEL_LOG_TOOL_DETAILS=1` を設定し、対応する `tool_decision` イベントの `tool_parameters` を読み取ってください。
 
-**イベント名**: `claude_code.safety_event`
+**イベント名**：`claude_code.safety_event`
 
-**属性**:
+**属性**：
 
 * すべての[標準属性](#standard-attributes)
-* `event.name`: `"safety_event"`
-* `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `category`: チェックまたは結果。[カテゴリの値](#safety-event-categories)のいずれか
-* `decision`: `"accept"`、`"reject"`、またはフックが結果やターンの終了をブロックした場合は `"sent_back"`
-* `decision_source`: 決定した主体。[`tool_decision`](#tool-decision-event) の `source` の値または `"other"`
-* `reason_code`: チェックの理由。例: `"rule:policySettings"`、`"mode:dontAsk"`、`"hook:PreToolUse"`、`"classifier:auto-mode"`、`"bashMiss:too-complex"`、`"unknown"`
-* `reason_type`: チェックの理由の種類。例: `"rule"`、`"subcommandResults"`、`"mode"`、`"hook"`、`"classifier"`、`"asyncAgent"`
-* `rule_source`: 関係するルールの設定ソース。例: `"policySettings"`、`"userSettings"`、`"projectSettings"`、`"localSettings"`、`"flagSettings"`、`"cliArg"`、`"session"`
-* `grant_scope`: 設定ファイルにルールを保存せずに承認されたプロンプトの場合は `"once"` または `"session"`
-* `circuit_breaker`: 組み込みの安全チェック。例: `"dangerousRemoval"`、`"outsideReadsBlocked"`、`"claudeSettingsFile"`
-* `classifier_category`: `OTEL_LOG_TOOL_DETAILS=1` の場合、auto モードのブロックの背後にある[組み込みルール](https://code.claude.com/docs/ja/auto-mode-config.md#inspect-the-defaults-and-your-effective-config)。例: `"data_exfiltration"`。[`tool_decision`](#tool-decision-event) と同じ条件で含まれます
-* `hook_event`: `PreToolUse` フックの場合は `"pre_tool_use"`、`"hook_review"` イベントの場合は `"post_tool_use"`、`"post_tool_use_failure"`、`"stop"`、または `"subagent_stop"`
-* `tool_class`: Bash と [Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) の場合は `"bash"`、`"powershell"`、Read、Edit、Write、NotebookEdit、Glob、Grep の場合は `"file"`、WebFetch と WebSearch の場合は `"web"`、`"mcp"`、または `"other"`
-* `tool_name`: ツールの名前。組み込みツールの場合は `"Bash"` など、または `"mcp_tool"`、`"skill_tool"`、`"dynamic_tool"`、`"other_tool"`
-* `tool_source`: [`tool_decision`](#tool-decision-event) と同様に、`"builtin"`、`"mcp"`、または `"sdk_host_builtin_mcp"`
-* `permission_mode`: チェック時の呼び出しの[権限モード](https://code.claude.com/docs/ja/permission-modes.md): `"default"`、`"plan"`、`"acceptEdits"`、`"bypassPermissions"`、`"dontAsk"`、`"auto"`
-* `tool_use_id`: 呼び出しの ID。`tool_decision` および `tool_result` と同様です
-* `sandbox_violation_count`: 呼び出しのコマンドからの個別の接続またはリクエストのうち、サンドボックスのネットワークプロキシが拒否した数。`"0"` から `"20"` の文字列です。拒否は、フォアグラウンドで終了したサンドボックス化されたコマンドについてカウントされます
-* `sandbox_enabled`: セッションで[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)がオンの場合は `"true"`、それ以外は `"false"`
+* `event.name`：`"safety_event"`
+* `event.timestamp`：ISO 8601 タイムスタンプ
+* `event.sequence`：イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `category`：チェックまたは結果。[カテゴリ値](#safety-event-categories)のいずれか
+* `decision`：`"accept"`、`"reject"`、またはフックが結果やターンの終了をブロックした場合は `"sent_back"`
+* `decision_source`：決定した主体。[`tool_decision`](#tool-decision-event) の `source` の値、または `"other"`
+* `reason_code`：チェックの理由。`"rule:policySettings"`、`"mode:dontAsk"`、`"hook:PreToolUse"`、`"classifier:auto-mode"`、`"bashMiss:too-complex"`、`"unknown"` など
+* `reason_type`：チェックの理由の種類。`"rule"`、`"subcommandResults"`、`"mode"`、`"hook"`、`"classifier"`、`"asyncAgent"` など
+* `rule_source`：関係するルールの設定ソース。`"policySettings"`、`"userSettings"`、`"projectSettings"`、`"localSettings"`、`"flagSettings"`、`"cliArg"`、`"session"` など
+* `grant_scope`：設定ファイルにルールを保存せずに承認されたプロンプトの場合は `"once"` または `"session"`
+* `circuit_breaker`：組み込みの安全性チェック。`"dangerousRemoval"`、`"outsideReadsBlocked"`、`"claudeSettingsFile"` など
+* `classifier_category`：`OTEL_LOG_TOOL_DETAILS=1` の場合、auto モードのブロックの背後にある[組み込みルール](https://code.claude.com/docs/ja/auto-mode-config.md#inspect-the-defaults-and-your-effective-config)。`"data_exfiltration"` など。[`tool_decision`](#tool-decision-event) と同じ条件で含まれます
+* `hook_event`：`PreToolUse` フックの場合は `"pre_tool_use"`、`"hook_review"` イベントの場合は `"post_tool_use"`、`"post_tool_use_failure"`、`"stop"`、`"subagent_stop"`
+* `tool_class`：Bash および [Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) の場合は `"bash"`、`"powershell"`、Read、Edit、Write、NotebookEdit、Glob、Grep の場合は `"file"`、WebFetch および WebSearch の場合は `"web"`、`"mcp"`、または `"other"`
+* `tool_name`：ツールの名前。組み込みツールの場合は `"Bash"` など、または `"mcp_tool"`、`"skill_tool"`、`"dynamic_tool"`、`"other_tool"`
+* `tool_source`：[`tool_decision`](#tool-decision-event) と同様に、`"builtin"`、`"mcp"`、`"sdk_host_builtin_mcp"`
+* `permission_mode`：チェック時の呼び出しの[権限モード](https://code.claude.com/docs/ja/permission-modes.md)：`"default"`、`"plan"`、`"acceptEdits"`、`"bypassPermissions"`、`"dontAsk"`、`"auto"`
+* `tool_use_id`：`tool_decision` および `tool_result` と同様の、呼び出しの ID
+* `sandbox_violation_count`：呼び出しのコマンドによる個別の接続またはリクエストのうち、サンドボックスのネットワークプロキシが拒否した数。`"0"` から `"20"` までの文字列です。フォアグラウンドで終了したサンドボックス化されたコマンドについて拒否がカウントされます
+* `sandbox_enabled`：セッションで[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)がオンの場合は `"true"`、それ以外は `"false"`
 
-管理設定の拒否ルールが Bash コマンドを拒否した場合の、イベント自体の属性は次のとおりです。
+管理設定の拒否ルールが Bash コマンドを拒否した場合、イベント自体の属性は次のようになります：
 
 ```json theme={null}
 {
@@ -1168,32 +1174,32 @@ Claude Code は `claude_code.safety_event` の送信を停止しました。
 }
 ```
 
-##### 安全イベントのカテゴリ
+##### 安全性イベントのカテゴリ
 
 | 値 | チェックまたは結果 | 詳細属性 |
 | - | - | - |
 | `"permission_rule"` | 管理設定以外の拒否または確認の[権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions) | `rule_source` |
 | `"managed_policy"` | [管理設定](https://code.claude.com/docs/ja/permissions.md#managed-settings)の拒否ルールまたは確認ルール | `rule_source` |
-| `"permission_mode"` | [`dontAsk`](https://code.claude.com/docs/ja/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) または [plan](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode) モード、または [`--permission-prompts none`](https://code.claude.com/docs/ja/headless#turn-off-permission-prompts-in-unattended-runs) を指定した場合のように、プロンプトを表示できないセッションでの[カテゴリのない](#prompts-with-no-category)プロンプト | `reason_code`、`reason_type` |
+| `"permission_mode"` | [`dontAsk`](https://code.claude.com/docs/ja/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) モードまたは [plan](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode) モード、または [`--permission-prompts none`](https://code.claude.com/docs/ja/headless#turn-off-permission-prompts-in-unattended-runs) の場合のようにプロンプトを表示できないセッションにおける[カテゴリのない](#prompts-with-no-category)プロンプト | `reason_code`、`reason_type` |
 | `"hook"` | [`PreToolUse`](https://code.claude.com/docs/ja/hooks#pretooluse) や [`PermissionRequest`](https://code.claude.com/docs/ja/hooks#permissionrequest) などのフック | `hook_event`、`reason_code` |
 | `"auto_mode_block"` | auto モードの[分類器](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)が呼び出しをブロックした | `classifier_category` |
-| `"auto_mode_no_verdict"` | リクエストの失敗後など、使用可能な[分類器の判定](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)がない | `reason_code` |
-| `"safety_check"` | [作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外での Read、Edit、Write などに対する組み込みの安全チェック | `circuit_breaker` |
+| `"auto_mode_no_verdict"` | リクエストが失敗した後など、使用可能な[分類器の判定](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)がない | `reason_code` |
+| `"safety_check"` | [作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外での Read、Edit、Write に対するものなどの、組み込みの安全性チェック | `circuit_breaker` |
 | `"static_analysis"` | 分析するには複雑すぎるものなど、Bash または Monitor コマンドの書き方 | `reason_code` |
 | `"sandbox_override"` | [サンドボックス外でコマンドを実行する](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch)ためのプロンプト | `reason_code` |
-| `"user_rejected"` | [カテゴリのない](#prompts-with-no-category)プロンプトまたはフックのみが要求したプロンプトを誰かが拒否したか閉じた、または `canUseTool` コールバックや `--permission-prompt-tool` ツールがそれを拒否した | `decision_source` |
+| `"user_rejected"` | [カテゴリのない](#prompts-with-no-category)プロンプト、またはフックのみが要求したプロンプトを誰かが拒否したか閉じた、または `canUseTool` コールバックや `--permission-prompt-tool` ツールがそれを拒否した | `decision_source` |
 | `"sandbox_network"` | 呼び出しが実行され、[サンドボックスのネットワークプロキシ](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)が接続またはリクエストを拒否した | `sandbox_violation_count` |
-| `"sandbox_other"` | `"sandbox_network"` と同様だが、拒否された対象がホスト名や IP アドレスとして読み取れない | `sandbox_violation_count` |
+| `"sandbox_other"` | `"sandbox_network"` と同様だが、拒否された対象がいずれもホスト名や IP アドレスとして読み取れない | `sandbox_violation_count` |
 | `"hook_review"` | フックが[呼び出しの結果](https://code.claude.com/docs/ja/hooks.md#posttooluse-decision-control)または[ターンの終了](https://code.claude.com/docs/ja/hooks.md#stop-decision-control)をブロックした | `hook_event` |
 | `"other"` | 他のどの値にも当てはまらない拒否 | `reason_code` |
 
-任意の `category` でプロキシによる拒否を見つけるには、`sandbox_violation_count` が存在し、かつ `"0"` ではないものでフィルタリングしてください。
+任意の `category` でプロキシによる拒否を見つけるには、`sandbox_violation_count` が存在し、かつ `"0"` でないものをフィルタリングしてください。
 
-##### 安全イベントのない呼び出し
+##### 安全性イベントのない呼び出し
 
-[カテゴリのないプロンプト](#prompts-with-no-category)に誰も回答できなかったために拒否された呼び出しを見つけるには、`source` が `"config"` で `"reject"` を報告し、かつ同じ `tool_use_id` を持つ安全イベントがない [`tool_decision`](#tool-decision-event) イベントを探してください。このような拒否は、[`--permission-prompt-tool`](https://code.claude.com/docs/ja/cli-reference#cli-flags) も `--permission-prompts none` も指定されていない `-p` 実行で発生します。
+[カテゴリのないプロンプト](#prompts-with-no-category)に誰も応答できなかったために拒否された呼び出しを見つけるには、`source` が `"config"` で `"reject"` を報告し、かつ同じ `tool_use_id` を持つ安全性イベントがない [`tool_decision`](#tool-decision-event) イベントを探してください。このような拒否は、[`--permission-prompt-tool`](https://code.claude.com/docs/ja/cli-reference#cli-flags) と `--permission-prompts none` のどちらも指定されていない `-p` 実行で発生します。
 
-次のような呼び出しについては、`tool_decision` イベントを確認してください。これらの呼び出しには、実行後に送信される [`"sandbox_network"`、`"sandbox_other"`、`"hook_review"` イベント](#safety-event-categories)を除き、安全イベントがありません。
+次のような呼び出しについては、実行後に送信される [`"sandbox_network"`、`"sandbox_other"`、`"hook_review"` イベント](#safety-event-categories)を除いて安全性イベントがないため、`tool_decision` イベントを確認してください：
 
 * カテゴリのないプロンプトで承認された呼び出し
 * `PreToolUse` フックのみが要求したプロンプトで、`canUseTool` コールバックまたは `--permission-prompt-tool` ツールが承認した呼び出し
@@ -1201,13 +1207,13 @@ Claude Code は `claude_code.safety_event` の送信を停止しました。
 
 ##### カテゴリのないプロンプト
 
-作業ディレクトリ内での編集に対する `default` モードのプロンプトのように、どの [`category` の値](#safety-event-categories)もそのチェックを示さない場合、そのプロンプトにはカテゴリがありません。
+作業ディレクトリ内での編集に対する `default` モードのプロンプトのように、そのチェックを示す [`category` 値](#safety-event-categories)がない場合、プロンプトにはカテゴリがありません。
 
 #### 権限モード変更イベント
 
-`Shift+Tab` による切り替え、plan モードの終了、auto モードのゲートチェックなどによって権限モードが変更されたときに記録されます。
+権限モードが変更されたときにログに記録されます。たとえば、`Shift+Tab` による切り替え、plan モードの終了、auto モードのゲートチェックなどによる変更が該当します。
 
-各ツール呼び出しがチェックされた権限モードでツール呼び出しをグループ化するには、[ツール決定イベント](#tool-decision-event)の `permission_mode` を使用してください。
+各ツール呼び出しがチェックされた権限モードごとにツール呼び出しをグループ化するには、[ツール決定イベント](#tool-decision-event)の `permission_mode` を使用します。
 
 **イベント名**: `claude_code.permission_mode_changed`
 
@@ -1216,14 +1222,14 @@ Claude Code は `claude_code.safety_event` の送信を停止しました。
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"permission_mode_changed"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `from_mode`: 以前の権限モード。例: `"default"`、`"plan"`、`"acceptEdits"`、`"auto"`、`"bypassPermissions"`
-* `to_mode`: 新しい権限モード
-* `trigger`: 変更の原因。例: `"shift_tab"`、`"exit_plan_mode"`、`"auto_gate_denied"`。SDK が [`setPermissionMode()`](https://code.claude.com/docs/ja/agent-sdk/typescript#query-object) を通じて権限モードを設定した場合など、一部の変更では含まれません
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `from_mode`: 変更前の権限モード。たとえば `"default"`、`"plan"`、`"acceptEdits"`、`"auto"`、`"bypassPermissions"` など
+* `to_mode`: 変更後の権限モード
+* `trigger`: 変更の原因。たとえば `"shift_tab"`、`"exit_plan_mode"`、`"auto_gate_denied"` など。SDK が [`setPermissionMode()`](https://code.claude.com/docs/ja/agent-sdk/typescript#query-object) を通じて権限モードを設定した場合など、一部の変更では存在しません
 
 #### 認証イベント
 
-`/login` または `/logout` が完了したときに記録されます。
+`/login` または `/logout` が完了したときにログに記録されます。
 
 **イベント名**: `claude_code.auth`
 
@@ -1232,16 +1238,16 @@ Claude Code は `claude_code.safety_event` の送信を停止しました。
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"auth"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `action`: `"login"` または `"logout"`
 * `success`: `"true"` または `"false"`
-* `auth_method`: 認証方法。例: `"oauth"`
-* `error_category`: アクションが失敗した場合のエラーの種類のカテゴリ。生のエラーメッセージが含まれることはありません
-* `status_code`: アクションが HTTP エラーで失敗した場合の、文字列としての HTTP ステータスコード
+* `auth_method`: 認証方法。`"oauth"` など
+* `error_category`: アクションが失敗した場合のエラーの種類を示すカテゴリ。生のエラーメッセージが含まれることはありません
+* `status_code`: アクションが HTTP エラーで失敗した場合の HTTP ステータスコード（文字列）
 
 #### MCP サーバー接続イベント
 
-MCP サーバーが接続したとき、切断したとき、または接続に失敗したときにログに記録されます。
+MCP サーバーが接続、切断、または接続に失敗したときにログに記録されます。
 
 **イベント名**: `claude_code.mcp_server_connection`
 
@@ -1250,21 +1256,21 @@ MCP サーバーが接続したとき、切断したとき、または接続に�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"mcp_server_connection"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `status`: `"connected"`、`"failed"`、または `"disconnected"`
 * `transport_type`: サーバーのトランスポート。`"stdio"`、`"sse"`、`"http"` など
 * `server_scope`: サーバーが設定されているスコープ。`"user"`、`"project"`、`"local"` など
 * `duration_ms`: 接続試行の所要時間（ミリ秒）
 * `error_code`: 接続に失敗した場合のエラーコード
 * `is_plugin`: サーバーがプラグインによって提供されている場合は `true`、それ以外の場合は `false`
-* `plugin_id_hash`（`is_plugin` が `true` の場合）: プラグイン名とマーケットプレイスの安定したハッシュ。名前を公開せずにプラグインごとにイベントをグループ化するために使用します。Claude Code は[プラグイン読み込みイベント](#plugin-loaded-event)で説明されている方法で計算します
-* `plugin.name`（`is_plugin` が `true` の場合）: サーバーを提供するプラグインの名前。サードパーティプラグインの場合、`OTEL_LOG_TOOL_DETAILS=1` の場合を除き、この値はリテラル文字列 `"third-party"` になります。これにより、デフォルトではサードパーティプラグインの名前がログに表示されないよう保護されます。Anthropic の公式ソースからのプラグインは常に名前で識別されます。`plugin_id_hash` および `plugin.name` 属性はユーザー自身の監視バックエンドに送られ、Anthropic には送信されません
+* `plugin_id_hash`（`is_plugin` が `true` の場合）: プラグイン名とマーケットプレイスの安定したハッシュ。名前を公開せずにプラグインごとにイベントをグループ化するために使用します。Claude Code は[プラグイン読み込みイベント](#plugin-loaded-event)で説明している方法でこれを計算します
+* `plugin.name`（`is_plugin` が `true` の場合）: サーバーを提供するプラグインの名前。サードパーティプラグインの場合、`OTEL_LOG_TOOL_DETAILS=1` でない限り、これはリテラル文字列 `"third-party"` になります。これにより、デフォルトではサードパーティプラグインの名前がログに表示されないよう保護されます。Anthropic の公式ソースからのプラグインは常に名前で識別されます。`plugin_id_hash` 属性と `plugin.name` 属性はユーザー自身の監視バックエンドに送られ、Anthropic には送信されません
 * `server_name`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: 設定されたサーバー名
 * `error`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: 接続に失敗した場合の完全なエラーメッセージ
 
 #### 内部エラーイベント
 
-Claude Code が予期しない内部エラーを捕捉したときにログに記録されます。記録されるのはエラークラス名と errno 形式のコードのみです。エラーメッセージとスタックトレースが含まれることはありません。このイベントは、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry に対して実行している場合、あるいは `DISABLE_ERROR_REPORTING` が設定されている場合には出力されません。
+Claude Code が予期しない内部エラーを捕捉したときにログに記録されます。記録されるのはエラークラス名と errno 形式のコードのみです。エラーメッセージとスタックトレースが含まれることはありません。Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry に対して実行している場合、あるいは `DISABLE_ERROR_REPORTING` が設定されている場合、このイベントは出力されません。
 
 **イベント名**: `claude_code.internal_error`
 
@@ -1273,9 +1279,9 @@ Claude Code が予期しない内部エラーを捕捉したときにログに�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"internal_error"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `error_name`: エラークラス名。`"TypeError"` や `"SyntaxError"` など
-* `error_code`: エラーに存在する場合の Node.js errno コード。`"ENOENT"` など
+* `error_code`: エラーに存在する場合の Node.js の errno コード。`"ENOENT"` など
 
 #### プラグインインストールイベント
 
@@ -1288,8 +1294,8 @@ Claude Code が予期しない内部エラーを捕捉したときにログに�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"plugin_installed"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `marketplace.is_official`: マーケットプレイスが Anthropic の公式マーケットプレイスである場合は `"true"`、それ以外の場合は `"false"`
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `marketplace.is_official`: マーケットプレイスが Anthropic の公式マーケットプレイスの場合は `"true"`、それ以外の場合は `"false"`
 * `install.trigger`: `"cli"` または `"ui"`
 * `plugin.name`: インストールされたプラグインの名前。サードパーティのマーケットプレイスの場合、`OTEL_LOG_TOOL_DETAILS=1` の場合にのみ含まれます
 * `plugin.version`: マーケットプレイスのエントリで宣言されている場合のプラグインのバージョン。サードパーティのマーケットプレイスの場合、`OTEL_LOG_TOOL_DETAILS=1` の場合にのみ含まれます
@@ -1306,22 +1312,22 @@ Claude Code が予期しない内部エラーを捕捉したときにログに�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"plugin_loaded"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `plugin.name`: プラグインの名前。公式マーケットプレイスおよび組み込みバンドル以外のプラグインの場合、`OTEL_LOG_TOOL_DETAILS=1` の場合を除き、値は `"third-party"` になります
-* `marketplace.name`: 判明している場合、プラグインのインストール元のマーケットプレイス。`plugin.name` と同じ条件で `"third-party"` に秘匿化されます
-* `plugin.version`: プラグインマニフェストのバージョン。名前が秘匿化されておらず、かつマニフェストでバージョンが宣言されている場合にのみ含まれます
-* `plugin.scope`: プラグインの出所カテゴリ: `"official"`、`"community"`、`"org"`、`"user-local"`、または `"default-bundle"`
-* `enabled_via`: プラグインが有効化された方法: `"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"`、または `"user-install"`。`"admin-install"` の値は、プラグインが [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory)、または新しいレイアウトでは **Plugins** ページか **Marketplaces** ページで、必須または自動インストールに設定されていることを意味します。v2.1.246 より前では、Claude Code はこれらのプラグインを `"user-install"` または `"seed-mount"` として報告していました
-* `plugin_id_hash`: プラグイン名とマーケットプレイスの決定論的ハッシュ。設定したエクスポーターにのみ送信されます。名前を記録せずに、フリート全体で読み込まれた個別のサードパーティプラグインの数を数えることができます。[claude.ai から同期されたプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)の場合、Claude Code はプラグイン名を、claude.ai がそのプラグインについて報告するマーケットプレイス名と組み合わせてハッシュ化します。報告されない場合は `synced` と組み合わせます。v2.1.246 より前では、Claude Code はハッシュに claude.ai が報告するマーケットプレイス名を使用していませんでした
-* `has_hooks`: プラグインが[フック設定](https://code.claude.com/docs/ja/plugins/components.md#hooks)を通じて、または [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md#how-a-mod-works) としてフックを提供するかどうか
-* `has_mcp`: プラグインが MCP サーバーを提供するかどうか
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `plugin.name`: プラグインの名前。公式マーケットプレイスおよび組み込みバンドル以外のプラグインの場合、`OTEL_LOG_TOOL_DETAILS=1` でない限り、値は `"third-party"` になります
+* `marketplace.name`: プラグインのインストール元のマーケットプレイス（判明している場合）。`plugin.name` と同じ条件で `"third-party"` に秘匿化されます
+* `plugin.version`: プラグインマニフェストのバージョン。名前が秘匿化されておらず、マニフェストでバージョンが宣言されている場合にのみ含まれます
+* `plugin.scope`: プラグインの出所カテゴリ。`"official"`、`"community"`、`"org"`、`"user-local"`、または `"default-bundle"`
+* `enabled_via`: プラグインが有効化された方法。`"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"`、または `"user-install"`。`"admin-install"` の値は、プラグインが [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory)、または新しいレイアウトでは **Plugins** ページか **Marketplaces** ページで、必須または自動インストールに設定されていることを意味します。v2.1.246 より前の Claude Code では、これらのプラグインは `"user-install"` または `"seed-mount"` として報告されていました
+* `plugin_id_hash`: プラグイン名とマーケットプレイスの決定論的ハッシュ。設定したエクスポーターにのみ送信されます。名前を記録せずに、フリート全体で読み込まれた個別のサードパーティプラグインの数をカウントできます。[claude.ai から同期されたプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)の場合、Claude Code はプラグイン名を、claude.ai がそのプラグインについて報告するマーケットプレイス名、またはそれがない場合は `synced` とともにハッシュ化します。v2.1.246 より前の Claude Code では、claude.ai が報告するマーケットプレイス名はハッシュに使用されていませんでした
+* `has_hooks`: プラグインが [フック設定](https://code.claude.com/docs/ja/plugins/components.md#hooks)を通じて、または [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md#how-a-mod-works) としてフックを提供しているかどうか
+* `has_mcp`: プラグインが MCP サーバーを提供しているかどうか
 * `host_owned_mcp`: SDK ホストがこのプラグインの MCP 接続を管理し、Claude Code がプラグインの MCP サーバー設定の読み取りをスキップした場合は `true`、それ以外の場合は `false`
-* `skill_path_count`: プラグインが宣言するスキルディレクトリの数
-* `command_path_count`: プラグインが宣言するコマンドディレクトリの数
-* `agent_path_count`: プラグインが宣言するエージェントディレクトリの数
-* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。セーフモードでは、読み込まれないプラグインに対してもこのイベントが発生します。Claude Code v2.1.169 以降が必要です
+* `skill_path_count`: プラグインが宣言しているスキルディレクトリの数
+* `command_path_count`: プラグインが宣言しているコマンドディレクトリの数
+* `agent_path_count`: プラグインが宣言しているエージェントディレクトリの数
+* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。セーフモードでは、読み込まれないプラグインについてもこのイベントが発生します。Claude Code v2.1.169 以降が必要です
 
-#### スキル起動イベント
+#### スキル有効化イベント
 
 スキルが呼び出されたときにログに記録されます。Claude が Skill ツールを通じて呼び出した場合も、ユーザーが `/` コマンドとして実行した場合も対象です。
 
@@ -1332,19 +1338,19 @@ Claude Code が予期しない内部エラーを捕捉したときにログに�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"skill_activated"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `skill.name`: スキルの名前。ユーザー定義のスキルおよびサードパーティプラグインのスキルの場合、`OTEL_LOG_TOOL_DETAILS=1` の場合を除き、値はプレースホルダー `"custom_skill"` になります
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `skill.name`: スキルの名前。ユーザー定義のスキルおよびサードパーティプラグインのスキルの場合、`OTEL_LOG_TOOL_DETAILS=1` でない限り、値はプレースホルダー `"custom_skill"` になります
 * `invocation_trigger`: スキルがトリガーされた方法（`"user-slash"`、`"claude-proactive"`、または `"nested-skill"`）
-* `skill.source`: スキルの読み込み元（例: `"bundled"`、`"userSettings"`、`"projectSettings"`、`"plugin"`）
-* `skill.kind`: スキルがワークフロースキルである場合は `"workflow"`。それ以外の場合は存在しません
-* `plugin.name`（`OTEL_LOG_TOOL_DETAILS=1` の場合、またはプラグインが公式マーケットプレイスのものである場合）: スキルがプラグインによって提供されている場合、所有するプラグインの名前
-* `marketplace.name`（`OTEL_LOG_TOOL_DETAILS=1` の場合、またはプラグインが公式マーケットプレイスのものである場合）: スキルがプラグインによって提供されている場合、所有するプラグインのインストール元のマーケットプレイス
+* `skill.source`: スキルの読み込み元（たとえば `"bundled"`、`"userSettings"`、`"projectSettings"`、`"plugin"`）
+* `skill.kind`: スキルがワークフロースキルの場合は `"workflow"`。それ以外の場合は存在しません
+* `plugin.name`（`OTEL_LOG_TOOL_DETAILS=1` の場合、またはプラグインが公式マーケットプレイスからのものである場合）: スキルがプラグインによって提供されている場合の、所有するプラグインの名前
+* `marketplace.name`（`OTEL_LOG_TOOL_DETAILS=1` の場合、またはプラグインが公式マーケットプレイスからのものである場合）: スキルがプラグインによって提供されている場合の、所有するプラグインのインストール元のマーケットプレイス
 
 #### @ メンションイベント
 
-Claude Code がプロンプト内の `@` メンションを解決したときにログに記録されます。すべてのメンションがイベントを出力するわけではありません。権限の拒否、サイズが大きすぎるファイル、PDF 参照の添付、ディレクトリ一覧の取得失敗などの早期終了パスでは、ログを記録せずに戻ります。
+Claude Code がプロンプト内の `@` メンションを解決したときにログに記録されます。すべてのメンションがイベントを出力するわけではありません。権限の拒否、サイズが大きすぎるファイル、PDF 参照の添付、ディレクトリ一覧の取得失敗などの早期終了パスでは、ログに記録せずに処理を返します。
 
-Claude Code がプロンプトを読み取るたびに、`mention_type` が `"agent"` のイベントと `"mcp_resource"` のイベントをそれぞれ最大 100 件までログに記録します。いずれかの上限を超えたメンションも解決はされますが、イベントは出力されません。
+Claude Code はプロンプトを読み取るたびに、`mention_type` が `"agent"` のイベントを最大 100 件、`"mcp_resource"` のイベントを最大 100 件ログに記録します。いずれかの上限を超えたメンションも解決はされますが、イベントは出力されません。
 
 **イベント名**: `claude_code.at_mention`
 
@@ -1353,8 +1359,8 @@ Claude Code がプロンプトを読み取るたびに、`mention_type` が `"ag
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"at_mention"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `mention_type`: メンションの種類（`"file"`、`"directory"`、`"agent"`、`"mcp_resource"`、`"peer"`）。`"peer"` の値は、[ユーザーの他の Claude Code セッションのいずれか](https://code.claude.com/docs/ja/cross-session-messaging.md)をメンションしたことを意味します。Claude Code v2.1.232 以降が必要です
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `mention_type`: メンションの種類（`"file"`、`"directory"`、`"agent"`、`"mcp_resource"`、`"peer"`）。`"peer"` の値は、[自分の別の Claude Code セッション](https://code.claude.com/docs/ja/cross-session-messaging.md)をメンションしたことを意味します。Claude Code v2.1.232 以降が必要です
 * `success`: メンションが正常に解決されたかどうか（`"true"` または `"false"`）
 
 #### API 再試行上限到達イベント
@@ -1368,17 +1374,17 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"api_retries_exhausted"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `model`: 使用されたモデル
 * `error`: 最終的なエラーメッセージ
-* `status_code`: 数値としての HTTP ステータスコード。HTTP 以外のエラーの場合は存在しません。
-* `total_attempts`: 行われた試行の総数
+* `status_code`: HTTP ステータスコード（数値）。HTTP 以外のエラーの場合は存在しません。
+* `total_attempts`: 試行の合計回数
 * `total_retry_duration_ms`: すべての試行にわたる合計の実経過時間
 * `speed`: `"fast"` または `"normal"`
 
 #### フック登録イベント
 
-セッション開始時に、設定されたフックごとに 1 回ログに記録されます。実行ごとの `hook_execution_start` および `hook_execution_complete` イベントを補完するものとして、このイベントを使用してフリート全体でどのフックがアクティブかを把握できます。
+セッション開始時に、設定されたフックごとに 1 回ログに記録されます。実行ごとの `hook_execution_start` イベントおよび `hook_execution_complete` イベントを補完するものとして、このイベントを使用してフリート全体でどのフックがアクティブかを把握できます。
 
 **イベント名**: `claude_code.hook_registered`
 
@@ -1387,18 +1393,18 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"hook_registered"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `hook_event`: フックイベントの種類。`"PreToolUse"` や `"PostToolUse"` など
-* `hook_type`: フックの実装の種類: `"command"`、`"prompt"`、`"mcp_tool"`、`"http"`、または `"agent"`
-* `hook_source`: フックが定義されている場所: `"userSettings"`、`"projectSettings"`、`"localSettings"`、`"flagSettings"`、`"policySettings"`、または `"pluginHook"`
+* `hook_type`: フックの実装の種類。`"command"`、`"prompt"`、`"mcp_tool"`、`"http"`、または `"agent"`
+* `hook_source`: フックが定義されている場所。`"userSettings"`、`"projectSettings"`、`"localSettings"`、`"flagSettings"`、`"policySettings"`、または `"pluginHook"`
 * `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。Claude Code v2.1.169 以降が必要です
-* `hook_matcher`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: フック設定で matcher が設定されている場合、その matcher 文字列
-* `plugin.name`（`hook_source` が `"pluginHook"` の場合）: フックを提供するプラグインの名前。公式マーケットプレイスおよび組み込みバンドル以外のプラグインの場合、`OTEL_LOG_TOOL_DETAILS=1` の場合を除き、値は `"third-party"` になります
-* `plugin_id_hash`（`hook_source` が `"pluginHook"` の場合）: プラグイン名とマーケットプレイスの決定論的ハッシュ。設定したエクスポーターにのみ送信されます。名前を記録せずに、フックを提供する個別のプラグインの数を数えることができます。Claude Code は[プラグイン読み込みイベント](#plugin-loaded-event)で説明されている方法で計算します
+* `hook_matcher`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: フック設定の matcher 文字列（設定されている場合）
+* `plugin.name`（`hook_source` が `"pluginHook"` の場合）: フックを提供するプラグインの名前。公式マーケットプレイスおよび組み込みバンドル以外のプラグインの場合、`OTEL_LOG_TOOL_DETAILS=1` でない限り、値は `"third-party"` になります
+* `plugin_id_hash`（`hook_source` が `"pluginHook"` の場合）: プラグイン名とマーケットプレイスの決定論的ハッシュ。設定したエクスポーターにのみ送信されます。名前を記録せずに、フックを提供する個別のプラグインの数をカウントできます。Claude Code は[プラグイン読み込みイベント](#plugin-loaded-event)で説明している方法でこれを計算します
 
 #### フック実行開始イベント
 
-あるフックイベントに対して 1 つ以上のフックの実行が開始されたときにログに記録されます。
+フックイベントに対して 1 つ以上のフックの実行が開始されたときにログに記録されます。
 
 **イベント名**: `claude_code.hook_execution_start`
 
@@ -1407,7 +1413,7 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"hook_execution_start"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `hook_event`: フックイベントの種類。`"PreToolUse"` や `"PostToolUse"` など
 * `hook_name`: matcher を含む完全なフック名。`"PreToolUse:Write"` など
 * `num_hooks`: 一致したフックコマンドの数
@@ -1418,7 +1424,7 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 
 #### フック実行完了イベント
 
-あるフックイベントに対するすべてのフックが終了したときにログに記録されます。
+フックイベントのすべてのフックが終了したときにログに記録されます。
 
 **イベント名**: `claude_code.hook_execution_complete`
 
@@ -1427,20 +1433,20 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"hook_execution_complete"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `hook_event`: フックイベントの種類
 * `hook_name`: matcher を含む完全なフック名
 * `num_hooks`: 一致したフックコマンドの数
 * `num_success`: 正常に完了した数
-* `num_blocking`: ブロッキングの判定を返した数
+* `num_blocking`: ブロッキングの決定を返した数
 * `num_non_blocking_error`: ブロックせずに失敗した数
 * `num_cancelled`: 完了前にキャンセルされた数
 * `total_duration_ms`: 一致したすべてのフックの実経過時間
-* `stdout_chars`: 成功した一致フックにわたる stdout の合計文字数。Claude Code v2.1.280 以降が必要です
+* `stdout_chars`: 成功した一致フック全体の stdout の合計文字数。Claude Code v2.1.280 以降が必要です
 * `additional_context_chars`: 一致したフックが返した `additionalContext` の合計文字数。Claude Code v2.1.280 以降が必要です
 * `system_message_chars`: 一致したフックが返した `systemMessage` の合計文字数。Claude Code v2.1.280 以降が必要です
 * `initial_user_message_chars`: 一致したフックが返した `initialUserMessage` の合計文字数。Claude Code v2.1.280 以降が必要です
-* `num_outputs_persisted`: [10,000 文字の上限](https://code.claude.com/docs/ja/hooks.md#json-output)を超え、Claude Code がファイルに保存したフック出力の数。Claude Code v2.1.280 以降が必要です
+* `num_outputs_persisted`: [10,000 文字の上限](https://code.claude.com/docs/ja/hooks.md#json-output)を超えたため Claude Code がファイルに保存したフック出力の数。Claude Code v2.1.280 以降が必要です
 * `managed_only`: 管理ポリシーのフックのみが許可されている場合は `"true"`
 * `hook_source`: `"policySettings"` または `"merged"`
 * `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。Claude Code v2.1.169 以降が必要です
@@ -1448,7 +1454,7 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 
 #### フックプラグインメトリクスイベント
 
-公式マーケットプレイスのプラグインのフックが呼び出しごとのメトリクスを出力したときにログに記録されます。これを出力できるのは、Anthropic の公式マーケットプレイスからインストールされたプラグインのみです。このイベントを使用して、検出率、コスト、所要時間などのプラグインの動作を独自のオブザーバビリティスタックから監視できます。
+公式マーケットプレイスのプラグインのフックが呼び出しごとのメトリクスを出力したときにログに記録されます。これらを出力できるのは、Anthropic の公式マーケットプレイスからインストールされたプラグインのみです。このイベントを使用すると、検出率、コスト、所要時間などのプラグインの動作を独自のオブザーバビリティスタックで監視できます。
 
 **イベント名**: `claude_code.hook_plugin_metrics`
 
@@ -1457,7 +1463,7 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"hook_plugin_metrics"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `plugin_id`: `<name>@<marketplace>` 形式のプラグイン識別子
 * `hook_event`: メトリクスを出力したフックイベントの種類
 * プラグインが出力する最大 20 個のメトリクスキー。名前は `^[a-z][a-z0-9_]{0,39}$` に一致します。値はブール値または数値です。
@@ -1473,18 +1479,18 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"compaction"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `trigger`: `"auto"` または `"manual"`
 * `success`: `"true"` または `"false"`
 * `duration_ms`: 圧縮の所要時間
 * `pre_tokens`: 圧縮前のおおよそのトークン数
 * `post_tokens`: 圧縮後のおおよそのトークン数
-* `error`: 圧縮に失敗した場合のエラーメッセージ
-* `precompute_reuse`: `trigger` が `"manual"` の場合、または対話型ターミナルセッションでの[アイドル時の圧縮](https://code.claude.com/docs/ja/settings-reference.md#idlecompaction)で `trigger` が `"auto"` の場合にのみ設定されます。自動圧縮では、コンテキストウィンドウがいっぱいになる前にバックグラウンドで要約を準備しておくことができ、この属性は圧縮がその準備済みの要約を再利用したかどうかを記録します。`"hit"` は再利用されたことを意味します。`"miss_custom_instructions"`、`"miss_hook"`、`"miss_not_ready"` は、代わりに新しい要約が計算された理由を示します
+* `error`: 圧縮が失敗した場合のエラーメッセージ
+* `precompute_reuse`: `trigger` が `"manual"` の場合、または対話型ターミナルセッションでの[アイドル時の圧縮](https://code.claude.com/docs/ja/settings-reference.md#idlecompaction)で `trigger` が `"auto"` の場合にのみ設定されます。自動圧縮では、コンテキストウィンドウがいっぱいになる前にバックグラウンドで要約を準備できます。この属性は、圧縮でその準備済みの要約が再利用されたかどうかを記録します。`"hit"` は再利用されたことを意味し、`"miss_custom_instructions"`、`"miss_hook"`、`"miss_not_ready"` は代わりに新しい要約が計算された理由を示します
 
 #### サブエージェント完了イベント
 
-[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)が終了し、それを開始した会話に結果を返したときにログに記録されます。サブエージェントの種類ごとにツールの使用状況や実行時間を集計するために使用します。トークンやコストの集計には、`query_source` `"subagent"` でフィルタリングした[トークンカウンター](#token-counter)と[コストカウンター](#cost-counter)を使用してください。このイベントの `total_tokens` は最後のリクエストのみを対象としているためです。`"subagent"` カテゴリには、サブエージェントイベントを出力しないエージェントベースのフックからのリクエストも含まれます。
+[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)が終了し、それを開始した会話に結果を返したときにログに記録されます。サブエージェントの種類ごとにツールの使用と実行時間を集計するのに使用します。このイベントの `total_tokens` は最後のリクエストのみを対象とするため、トークンやコストを集計するには、`query_source` が `"subagent"` のものに絞り込んだ[トークンカウンター](#token-counter)と[コストカウンター](#cost-counter)を使用してください。`"subagent"` カテゴリには、サブエージェントイベントを出力しないエージェントベースのフックからのリクエストもカウントされます。
 
 **イベント名**: `claude_code.subagent_completed`
 
@@ -1493,18 +1499,18 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"subagent_completed"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `agent_type`: サブエージェントの種類。組み込みエージェントの名前と公式マーケットプレイスのプラグインからのエージェントはそのまま表示されます。その他のエージェント名は、`OTEL_LOG_TOOL_DETAILS=1` が設定されている場合を除き、`"custom"` に置き換えられます
-* `agent.source`: エージェント定義の出所: `built-in`、`plugin`、またはカスタムエージェントを定義した設定ソース（`userSettings` や `projectSettings` など）
-* `is_built_in`: サブエージェントが組み込みのエージェントタイプであるかどうか
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `agent_type`: サブエージェントの種類。組み込みエージェントの名前と公式マーケットプレイスのプラグインからのエージェントはそのまま表示されます。`OTEL_LOG_TOOL_DETAILS=1` が設定されていない限り、その他のエージェント名は `"custom"` に置き換えられます
+* `agent.source`: エージェント定義の取得元。`built-in`、`plugin`、またはカスタムエージェントを定義した設定ソース（`userSettings` や `projectSettings` など）
+* `is_built_in`: サブエージェントが組み込みのエージェントタイプかどうか
 * `is_async`: サブエージェントが[バックグラウンド](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)で実行されたかどうか
-* `total_tokens`: サブエージェントの最後の API リクエストのトークン量。その 1 回のリクエストの入力、キャッシュ作成、キャッシュ読み取り、出力トークンで、完了時点のサブエージェントのコンテキストサイズにおおよそ相当します。実行全体の合計ではありません
-* `total_tool_uses`: [`SubagentHandback`](https://code.claude.com/docs/ja/tools-reference) を除く、実行全体でサブエージェントが行ったツール呼び出しの数
+* `total_tokens`: サブエージェントの最後の API リクエストのトークン量。その 1 回のリクエストの入力、キャッシュ作成、キャッシュ読み取り、出力の各トークンで、完了時のサブエージェントのコンテキストサイズにおおよそ相当します。実行全体の合計ではありません
+* `total_tool_uses`: 実行全体を通じてサブエージェントが行ったツール呼び出しの数（[`SubagentHandback`](https://code.claude.com/docs/ja/tools-reference) を除く）
 * `duration_ms`: 実行時間（ミリ秒）
-* `model`: サブエージェントの実行用に解決されたモデル
-* `final_model`: サブエージェントの最終応答を生成したモデル。フォールバックなど実行途中での切り替えがあった場合、`model` とは異なります
-* `model_swapped`: サブエージェントのリクエストを複数のモデルが処理したかどうか
-* `plugin_id_hash`、`plugin.name`: プラグインが提供するエージェントの場合に存在します。公式マーケットプレイスのプラグイン名はそのまま表示されます。その他のプラグイン名は、`OTEL_LOG_TOOL_DETAILS=1` が設定されている場合を除き、`"third-party"` に置き換えられます
+* `model`: サブエージェントの実行に解決されたモデル
+* `final_model`: サブエージェントの最終的な応答を生成したモデル。フォールバックなど、実行途中で切り替えが発生した後は `model` と異なります
+* `model_swapped`: 複数のモデルがサブエージェントのリクエストを処理したかどうか
+* `plugin_id_hash`、`plugin.name`: プラグインが提供するエージェントの場合に存在します。公式マーケットプレイスのプラグイン名はそのまま表示されます。`OTEL_LOG_TOOL_DETAILS=1` が設定されていない限り、その他のプラグイン名は `"third-party"` に置き換えられます
 
 #### フィードバックアンケートイベント
 
@@ -1517,25 +1523,25 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"feedback_survey"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `event_type`: アンケートのライフサイクルイベント。例: `"appeared"`、`"responded"`、`"transcript_prompt_appeared"`
-* `appearance_id`: 1 つのアンケートインスタンスに対して出力されたイベントを結び付ける一意の ID
-* `survey_type`: イベントを生成したアンケート。`"session"` は「How is Claude doing?」評価プロンプトです
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event_type`: アンケートのライフサイクルイベント。たとえば `"appeared"`、`"responded"`、`"transcript_prompt_appeared"` など
+* `appearance_id`: 1 つのアンケートインスタンスについて出力されたイベントを関連付ける一意の ID
+* `survey_type`: イベントを生成したアンケート。`"session"` は「How is Claude doing?」の評価プロンプトです
 * `response`: `responded` イベントでのユーザーの選択
-* `enabled_via_override`: [`CLAUDE_CODE_ENABLE_FEEDBACK_SURVEY_FOR_OTEL`](https://code.claude.com/docs/ja/env-vars) が設定されている場合は `true`。文字列ではなくブール値として出力されます。`session` アンケートイベントに存在します。この属性でフィルタリングして、上書きがフリート全体に適用されていることを確認できます
+* `enabled_via_override`: [`CLAUDE_CODE_ENABLE_FEEDBACK_SURVEY_FOR_OTEL`](https://code.claude.com/docs/ja/env-vars) が設定されている場合は `true`。文字列ではなくブール値として出力されます。`session` アンケートイベントに存在します。この属性でフィルタリングすると、上書きがフリート全体に適用されていることを確認できます
 
 #### 保持期間スイープイベント
 
-保持期間のクリーンアップスイープが実行されるたびに 1 回ログに記録されます。このスイープは、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) 設定より古い[セッショントランスクリプトやその他のアプリケーションデータ](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)を削除します。Claude Code はスイープをセッションごとに最大 1 回バックグラウンドで実行し、何も削除しなかった実行でもイベントは出力されます。同じマシン上のいずれかのセッションで過去 24 時間以内に Claude Code がスイープを実行していた場合、このセッションのスイープは少なくとも 10 分遅延されるため、それより早く終了するセッションは何も出力しません。`claude -p` を `--bare` 付きで実行した場合、Claude Code はスイープを実行せず、何も出力しません。
+保持期間クリーンアップスイープの実行ごとに 1 回ログに記録されます。このスイープは、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) 設定よりも古い[セッショントランスクリプトやその他のアプリケーションデータ](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)を削除します。Claude Code はスイープをバックグラウンドでセッションごとに最大 1 回実行し、何も削除しなかった実行でもイベントを出力します。同じマシン上のいずれかのセッションで過去 24 時間以内に Claude Code がスイープを実行していた場合、このセッションのスイープは少なくとも 10 分遅延されるため、それより早く終了したセッションは何も出力しません。`--bare` を指定して `claude -p` を実行した場合、Claude Code はスイープを実行せず、何も出力しません。
 
-このページの他のすべての OTel イベントと同様に、このイベントはユーザーが設定したテレメトリバックエンドにのみ送信されます。Claude Code v2.1.227 以降が必要です。
+このページのすべての OTel イベントと同様に、このイベントは設定したテレメトリバックエンドにのみ送信されます。Claude Code v2.1.227 以降が必要です。
 
-`result` を読み取って、スイープが実行されたかどうかを確認します:
+スイープが実行されたかどうかを確認するには、`result` を参照します。
 
-* `"complete"`: スイープが実行され、イベントにはその件数が含まれます
-* `"skipped"`: Claude Code が保持期間を安全に判断できなかったため、スイープを一時停止しました。イベントには件数が含まれません。`skip_reason` が `"settings_unknowable"` または `"settings_invalid_key_set"` の場合は、後のセッションでスイープを実行できるように、そのマシンで `/status` が報告する設定エラーを修正してください
+* `"complete"`: スイープが実行され、イベントにそのカウントが含まれます
+* `"skipped"`: Claude Code が保持期間を安全に判断できなかったため、スイープを一時停止し、イベントにはカウントが含まれません。`skip_reason` が `"settings_unknowable"` または `"settings_invalid_key_set"` の場合は、そのマシンで `/status` が報告する設定エラーを修正して、後続のセッションでスイープを実行できるようにしてください
 
-[管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)で `cleanupPeriodDays` が設定されている場合、管理設定の値によって保持期間が固定され、優先度の低いスコープの設定ファイルが壊れていたり無効であったりしてもスイープは実行されます。
+[管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)で `cleanupPeriodDays` が設定されている場合、管理設定の値によって保持期間が固定され、優先度の低いスコープの設定ファイルが壊れていたり無効であったりしても、スイープは実行されます。
 
 **イベント名**: `claude_code.retention_sweep`
 
@@ -1544,35 +1550,35 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"retention_sweep"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
 * `result`: スイープが実行された場合は `"complete"`、Claude Code がスイープを一時停止した場合は `"skipped"`
-* `period_days`: スイープ開始時の保持期間（日数）: マージされた設定の `cleanupPeriodDays` に、[`settings.read` フック](https://code.claude.com/docs/ja/plugins/mods/events#settings-read-hook)による変更を適用したもの。その結果キーが未設定の場合は `30`。スキップされたイベントでは、Claude Code が読み取れた設定ソースから計算された、スイープが使用するはずだった値
+* `period_days`: スイープ開始時の保持期間（日数）。マージされた設定の `cleanupPeriodDays` に、[`settings.read` フック](https://code.claude.com/docs/ja/plugins/mods/events#settings-read-hook)による変更を適用したものです。その結果キーが未設定の場合は `30`。スキップされたイベントでは、Claude Code が読み取れた設定ソースから計算された、スイープが使用するはずだった値になります
 * `used_default`: `period_days` が `30` にフォールバックした場合は `"true"`、それ以外の場合は `"false"`。完了イベントでは、`"true"` は 30 日のデフォルトが適用されたことを意味します
-* `skip_reason`: Claude Code がスイープを一時停止した理由。`result` が `"skipped"` の場合にのみ存在します:
-  * `"user_source_disabled"`: ユーザー設定が除外されており（例: [`--setting-sources`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグや SDK の [`settingSources`](https://code.claude.com/docs/ja/agent-sdk/typescript#options) オプションによって）、有効なソースのいずれも `cleanupPeriodDays` を提供していない
-  * `"settings_unknowable"`: 設定ソースを読み取りまたは解析できなかったため、`cleanupPeriodDays` または `desktopSessionCleanupPeriodDays` が Claude Code から見えない値に設定されている可能性がある
-  * `"settings_invalid_key_set"`: 設定に検証エラーがあり、かつ `cleanupPeriodDays` または `desktopSessionCleanupPeriodDays` が明示的に設定されているため、デフォルトにフォールバックするとその設定に反してファイルを削除または保持する可能性がある
-  * `"remote_settings_unknowable"`: サードパーティデプロイ上の Claude Desktop の Code タブのセッションが[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を要求しました。使用可能なレスポンスを受信しなかったため、`cleanupPeriodDays` が Claude Code から見えない値に設定されている可能性がある
-* `transcripts_deleted`: スイープが削除したセッショントランスクリプト（トップレベルの `~/.claude/projects/*/*.jsonl` ファイル）の数
+* `skip_reason`: Claude Code がスイープを一時停止した理由。`result` が `"skipped"` の場合にのみ存在します。
+  * `"user_source_disabled"`: [`--setting-sources`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグや SDK の [`settingSources`](https://code.claude.com/docs/ja/agent-sdk/typescript#options) オプションなどによってユーザー設定が除外されており、有効なソースのいずれも `cleanupPeriodDays` を提供していない
+  * `"settings_unknowable"`: 設定ソースを読み取れなかったか解析できなかったため、`cleanupPeriodDays` または `desktopSessionCleanupPeriodDays` が Claude Code から見えない値に設定されている可能性がある
+  * `"settings_invalid_key_set"`: 設定に検証エラーがあり、かつ `cleanupPeriodDays` または `desktopSessionCleanupPeriodDays` が明示的に設定されているため、デフォルトにフォールバックすると、その設定に反してファイルを削除または保持してしまう可能性がある
+  * `"remote_settings_unknowable"`: サードパーティデプロイ上の Claude Desktop の Code タブのセッションが[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を要求したが、使用可能なレスポンスを受け取れなかったため、`cleanupPeriodDays` が Claude Code から見えない値に設定されている可能性がある
+* `transcripts_deleted`: スイープが削除したセッショントランスクリプト（最上位の `~/.claude/projects/*/*.jsonl` ファイル）の数
 * `transcripts_exempted_desktop`: 保持期間を過ぎているものの、[Claude Desktop と Cowork のルール](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)に基づいてスイープが保持したトランスクリプトの数。これらは `files_past_cutoff` にはカウントされません。Claude Code v2.1.248 以降が必要です
-* `session_files_deleted`: セッションファイルのスイープが削除したアーティファクトの数: トランスクリプトに加え、サイドカー、録画、ツール結果などのセッションごとの付随ファイル
-* `artifacts_deleted`: スイープが対象とするデータディレクトリ全体で削除した項目の合計（セッションファイルを含む）。一部のスイープは削除したディレクトリツリー全体を 1 項目としてカウントし、いくつかのクリーンアップ処理はカウンターに加算されないため、この値は正確なファイル数ではなく下限として扱ってください
-* `files_retained_fresh`: 検査されたものの、まだ保持期間内であるためそのまま残されたファイル。ファイル単位のスイープのみがこれをカウントするため、この値は下限です。0 以外の値が通常の定常状態です
-* `files_past_cutoff`: 保持期間より古いにもかかわらず、権限エラーやファイルが開かれたままであるなどの理由でスイープが削除に失敗したファイル。このカウントには、スイープが `skills/synced/` または `plugins/synced/` の下で見つけた古いフォルダも、ゴミ箱に移動したかどうかにかかわらず 1 つずつ含まれます。それらのフォルダを除けば、0 より大きい値は、設定された保持期間を過ぎても残っているファイルがあることを意味します。ただし、0 であってもそのようなファイルがないという証明にはなりません。ディレクトリ全体の削除に失敗した場合は、代わりに `error_count` にカウントされるためです
-* `error_count`: ファイルの一覧取得または削除中にスイープが遭遇したエラーの数
+* `session_files_deleted`: セッションファイルのスイープが削除したアーティファクトの数。トランスクリプトに加え、サイドカー、録画、ツール結果などのセッションごとの付随ファイルが含まれます
+* `artifacts_deleted`: スイープが対象とするデータディレクトリ全体で削除した項目の合計（セッションファイルを含む）。一部のスイープは削除したディレクトリツリー全体を 1 項目としてカウントし、いくつかのクリーンアップ処理はカウンターに寄与しないため、この値は正確なファイル数ではなく下限として扱ってください
+* `files_retained_fresh`: 検査されたものの、まだ保持期間内であるためそのまま残されたファイル。これらをカウントするのはファイル単位のスイープのみであるため、この値は下限です。0 以外の値は通常の定常状態です
+* `files_past_cutoff`: 保持期間より古いものの、権限エラーやファイルが開かれたままであることなどが原因でスイープが削除に失敗したファイル。このカウントには、`skills/synced/` または `plugins/synced/` の下でスイープが見つけた古いフォルダーも、ゴミ箱に移動したかどうかにかかわらず 1 つずつ含まれます。それらのフォルダーを除き、0 より大きい値は設定された保持期間を超えてファイルが残ったことを意味します。ただし、0 であってもそのようなファイルが存在しないことの証明にはなりません。ディレクトリ全体の削除に失敗した場合は、代わりに `error_count` にカウントされるためです
+* `error_count`: ファイルの一覧取得中または削除中にスイープが遭遇したエラーの数
 
 #### 管理設定解決イベント
 
-セッションが解決した[管理設定](https://code.claude.com/docs/ja/managed-settings.md)とともにログに記録されます。記録されるのは、セッション開始時に 1 回、セッション中に管理設定または[ポリシーヘルパー](https://code.claude.com/docs/ja/managed-settings.md#compute-the-policy-with-a-helper-program)の状態が変化したとき、そして `error.type` 属性に列挙されている理由のいずれかにより Claude Code が起動を拒否したりセッションを終了したりしたときです。
-このイベントを使用して、予期しない管理ソースで実行されているマシン、ポリシーヘルパーが失敗しているマシン、およびマシンが起動を拒否した理由を見つけることができます。
+セッションが解決した[管理設定](https://code.claude.com/docs/ja/managed-settings.md)とともにログに記録されます。セッション開始時に 1 回、セッション中に管理設定または[ポリシーヘルパー](https://code.claude.com/docs/ja/managed-settings.md#compute-the-policy-with-a-helper-program)の状態が変化したときに再度記録され、さらに `error.type` 属性に列挙されている理由のいずれかで Claude Code が起動を拒否した場合やセッションを終了した場合にも記録されます。
+このイベントを使用すると、予期しない管理ソースで実行されているマシン、ポリシーヘルパーが失敗しているマシン、およびマシンが起動を拒否した理由を特定できます。
 Claude Code v2.1.274 以降が必要です。
 
-デフォルトでは、このイベントには管理ソースとポリシーヘルパーの状態が含まれますが、設定そのものは含まれません。秘匿化された `managed_settings.settings` 属性と `managed_settings.resolved_sha256` ダイジェストを追加するには、`OTEL_LOG_MANAGED_SETTINGS=1` を設定します:
+デフォルトでは、このイベントには管理ソースとポリシーヘルパーの状態が含まれますが、設定そのものは含まれません。秘匿化された `managed_settings.settings` 属性と `managed_settings.resolved_sha256` ダイジェストを追加するには、`OTEL_LOG_MANAGED_SETTINGS=1` を設定します。
 
-* 管理設定、ユーザー設定、または `--settings` の `env` ブロック、あるいは Claude Code を起動する環境で設定してください。プロジェクト設定やローカル設定の値では有効になりません。クローンしたリポジトリがそれらを書き込める可能性があるためです。
-* サーバー管理設定では、[セキュリティ承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)を表示せずに設定できます。この変数は、組織がすでに受信しているイベントに組織自身の秘匿化されたポリシーを追加するだけだからです。
+* 管理設定、ユーザー設定、または `--settings` の `env` ブロックで設定するか、Claude Code を起動する環境で設定します。プロジェクト設定またはローカル設定の値ではオンになりません。クローンしたリポジトリがそれらを書き込めるためです。
+* サーバー管理設定では、[セキュリティ承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)を表示せずにこれを設定できます。この変数は、組織がすでに受け取っているイベントに組織自身の秘匿化されたポリシーを追加するだけだからです。
 
-[信頼](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)していないフォルダでの対話型セッションでは、Claude Code は拒否イベントをエクスポートしません。
+[信頼](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)していないフォルダーでの対話型セッションでは、Claude Code は拒否イベントをエクスポートしません。
 
 **イベント名**: `claude_code.managed_settings_resolved`
 
@@ -1581,40 +1587,40 @@ Claude Code v2.1.274 以降が必要です。
 * すべての[標準属性](#standard-attributes)
 * `event.name`: `"managed_settings_resolved"`
 * `event.timestamp`: ISO 8601 タイムスタンプ
-* `event.sequence`: イベントを順序付けるためのプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
-* `managed_settings.trigger`: セッション開始時のイベントの場合は `"startup"`、セッションの後半で管理設定またはポリシーヘルパーの状態が変化した場合は `"change"`、管理設定のポリシーがセッションを停止した場合は `"refused"`。Claude Code は、最後に送信したイベントと属性が異なる場合にのみ `change` イベントを送信します。設定値の変更は、`OTEL_LOG_MANAGED_SETTINGS` がオフの場合でもカウントされます
-* `error.type`: Claude Code がセッションを停止した理由。`refused` イベントにのみ存在します:
+* `event.sequence`: イベントの順序付けに使用するプロセスごとのカウンター。[イベント相関属性](#event-correlation-attributes)で説明しています
+* `managed_settings.trigger`: セッション開始時のイベントでは `"startup"`、セッションの後半で管理設定またはポリシーヘルパーの状態が変化した場合は `"change"`、管理設定のポリシーによってセッションが停止された場合は `"refused"`。Claude Code は、最後に送信したイベントと属性が異なる場合にのみ `change` イベントを送信します。`OTEL_LOG_MANAGED_SETTINGS` がオフであっても、設定値の変更はカウントされます
+* `error.type`: Claude Code がセッションを停止した理由。`refused` イベントにのみ存在します。
   * `"helper_failed"`: [ポリシーヘルパーの実行が失敗した](https://code.claude.com/docs/ja/settings-reference.md#helper-failures)
-  * `"policy_invalid"`: 管理設定に Claude Code の起動を妨げるエラーが含まれている、または読み取りの拒否以外の理由で管理ソースの読み込みに失敗したため、Claude Code が組織ログインやプロバイダーの強制を確認できない
-  * `"provider_not_allowed"`: セッションが、管理された [`allowedProviders`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) リストで許可されていない API プロバイダーを使用しようとした、またはプロバイダーのトラフィックを許可されていないホストに送信しようとした。Claude Code v2.1.285 以降が必要です
+  * `"policy_invalid"`: 管理設定に Claude Code の起動を妨げるエラーが含まれている、または読み取り拒否以外の理由で管理ソースの読み込みに失敗したため、Claude Code が組織ログインやプロバイダーの強制を確認できない
+  * `"provider_not_allowed"`: セッションが、管理設定の [`allowedProviders`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) リストで許可されていない API プロバイダーを使用しようとした、またはプロバイダーのトラフィックを許可されていないホストに送信しようとした。Claude Code v2.1.285 以降が必要です
   * `"consent_rejected"`: ユーザーがサーバー管理設定の[セキュリティ承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)を拒否した
-  * `"force_refresh_failed"`: [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/ja/settings-reference#forceremotesettingsrefresh) が必要とする設定の取得に失敗した
+  * `"force_refresh_failed"`: [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/ja/settings-reference#forceremotesettingsrefresh) が必要とする設定の取得が失敗した
   * `"gateway_rejected"`: [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)が管理設定の読み込みに HTTP 403 で応答した
-  * `"version_below_minimum"`: この Claude Code のバージョンが [`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion) より低い、または [`requiredMaximumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredmaximumversion) より高い
-  * `"_OTHER"`: 専用の値がない原因。たとえば、別の理由で失敗したゲートウェイ設定の読み込みなど
-* `managed_settings.sources`: 少なくとも 1 つの[ポリシーキー](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を提供するすべての管理ソース。優先度の高い順に並び、`first-wins` のもとでキーが有効にならないソースも含まれます。値は、`"remote"` のほか、MDM または OS レベルのポリシーの場合は `"plist"` または `"hklm"`、管理設定ファイルとドロップインの場合は `"file"`、[埋め込みホスト](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が設定を提供する場合は `"parent"`、Claude Code が [Windows HKCU レジストリ値](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)を[読み取る](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)場合は `"hkcu"` です。制御キーのみを含むソースや、Claude Code が読み取れなかったソースは一覧に含まれません。文字列の配列として出力され、ポリシーキーを提供する管理ソースがない場合は空になります
+  * `"version_below_minimum"`: このバージョンの Claude Code が [`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion) より低い、または [`requiredMaximumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredmaximumversion) より高い
+  * `"_OTHER"`: 専用の値を持たない原因。ゲートウェイ設定の読み込みが別の理由で失敗した場合など
+* `managed_settings.sources`: 少なくとも 1 つの[ポリシーキー](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を提供するすべての管理ソース。優先度の高い順に並び、`first-wins` の下でキーが有効にならないソースも含まれます。値は、MDM または OS レベルのポリシーについては `"remote"`、`"plist"`、または `"hklm"`、管理設定ファイルとドロップインについては `"file"`、[埋め込みホスト](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が設定を提供する場合は `"parent"`、Claude Code が[読み取る](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)場合の [Windows HKCU レジストリ値](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)については `"hkcu"` です。制御キーのみを含むソース、または Claude Code が読み取れなかったソースは列挙されません。文字列の配列として出力され、ポリシーキーを提供する管理ソースがない場合は空になります
 * `managed_settings.source_behavior`: Claude Code が読み取った [`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior) の値。`"first-wins"` または `"merge"`。どのソースもこのキーを設定していない場合は `"first-wins"`
-* `managed_settings.helper.state`: 選択された MDM またはファイルソースが設定するポリシーヘルパーの状態:
+* `managed_settings.helper.state`: 選択された MDM またはファイルソースが設定するポリシーヘルパーの状態。
   * `"ok"`: ヘルパーの出力が管理設定として使用されている
   * `"bad_path"`、`"not_a_file"`、`"exit_nonzero"`、`"timed_out"`、`"oversize"`、`"parse_failed"`、`"envelope_invalid"`、または `"schema_rejected"`: ヘルパーの最後の実行が失敗した。各ケースについては[ヘルパーの失敗](https://code.claude.com/docs/ja/settings-reference.md#helper-failures)で説明しています
-  * `"none"`: ヘルパーが設定されていないか、ヘルパーを設定しているソースが MDM ポリシーまたは管理設定ファイルではない
-* `managed_settings.helper.applied`: ヘルパー自身の出力が管理設定として使用されている間は `"output"`、使用されていない場合は `"none"`
+  * `"none"`: ヘルパーが設定されていない、またはヘルパーを設定しているソースが MDM ポリシーでも管理設定ファイルでもない
+* `managed_settings.helper.applied`: ヘルパー自身の出力が管理設定として使用されている間は `"output"`、そうでない場合は `"none"`
 * `managed_settings.helper.entry`: Claude Code が [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) を選択した場合は `"policyHelper"`。ヘルパーを選択しなかった場合は存在しません
-* `managed_settings.helper.path`: ヘルパーに設定された [`path`](https://code.claude.com/docs/ja/settings-reference#policyhelper-path)。Claude Code がヘルパーを選択した場合は、`OTEL_LOG_MANAGED_SETTINGS` が設定されているかどうかにかかわらず常に存在します
-* `managed_settings.resolved_sha256`（`OTEL_LOG_MANAGED_SETTINGS=1` の場合）: 秘匿化前の解決済み管理設定の SHA-256。キーを再帰的にソートし、空白を含まない JSON としてシリアライズしたものが対象です。同じダイジェストを持つマシンは、同じ管理設定を解決しています。短いポリシーは推測値をハッシュ化することで復元できるため、イベントにダイジェストが含まれるのはオプトインした場合のみです。解決された管理設定がない場合、および `refused` イベントでは存在しません
-* `managed_settings.settings`（`OTEL_LOG_MANAGED_SETTINGS=1` の場合）: 解決済み管理設定の名前と構造を、値を秘匿化した JSON 文字列として表したもの。`refused` イベントでは存在しません。Claude Code は設定スキーマに基づいてこれを構築します:
+* `managed_settings.helper.path`: ヘルパーに設定された [`path`](https://code.claude.com/docs/ja/settings-reference#policyhelper-path)。`OTEL_LOG_MANAGED_SETTINGS` が設定されているかどうかにかかわらず、Claude Code がヘルパーを選択した場合は常に存在します
+* `managed_settings.resolved_sha256`（`OTEL_LOG_MANAGED_SETTINGS=1` の場合）: 秘匿化前の解決済み管理設定の SHA-256。キーを再帰的にソートし、空白を含まない JSON としてシリアライズしたものです。同じダイジェストを持つマシンは、同じ管理設定に解決されています。短いポリシーは推測値をハッシュ化することで復元できるため、このイベントはオプトインした場合にのみダイジェストを含みます。管理設定が解決されなかった場合、および `refused` イベントでは存在しません
+* `managed_settings.settings`（`OTEL_LOG_MANAGED_SETTINGS=1` の場合）: 解決済み管理設定の名前と構造を、値を秘匿化した JSON 文字列として表したもの。`refused` イベントでは存在しません。Claude Code は設定スキーマに基づいてこれを構築します。
 
-  * スキーマが宣言している設定名はエクスポートされ、宣言していないキーは除外されます
-  * ブール値、数値、およびスキーマが固定の選択肢に制限している文字列値（`permissions.defaultMode` など）はそのままエクスポートされます。`sandbox.network.httpProxyPort` と `sandbox.network.socksProxyPort` は `"[REDACTED]"` としてエクスポートされます
-  * その他のすべての文字列（`model`、`apiKeyHelper`、すべての `env` 値、すべての URL、すべてのコマンドなど）は `"[REDACTED]"` としてエクスポートされます
-  * マップのエントリ名（`env` 変数名やプラグイン ID など）はそのままエクスポートされます。スキーマがエントリの型を定義していない設定（`vimInsertModeRemaps` など）は単一の `"[REDACTED]"` としてエクスポートされ、`sandbox.ignoreViolations` はコマンドパターンを除いたパスリストのリストとしてエクスポートされます
-  * リストは長さを保持し、各エントリは同じルールで秘匿化されます
-  * `permissions.allow`、`permissions.deny`、または `permissions.ask` のルールは、ツールがこのバージョンの Claude Code に組み込まれている場合、または `mcp__jira__create_issue` のような `mcp__` 参照である場合、内容を秘匿化したツール名（`Read([REDACTED])` など）としてエクスポートされます。それ以外のルールは `"[REDACTED]"` としてエクスポートされます
-  * フックも同じルールに従うため、`type` や `timeout` のような固定選択肢のフィールドや数値フィールドは表示され、各コマンド、URL、`matcher`、`if` 条件は `"[REDACTED]"` としてエクスポートされます
+  * スキーマで宣言されている設定名はエクスポートされ、宣言されていないキーは除外されます
+  * ブール値、数値、および `permissions.defaultMode` のようにスキーマで固定の選択肢に制限されている文字列値は、そのままエクスポートされます。`sandbox.network.httpProxyPort` と `sandbox.network.socksProxyPort` は `"[REDACTED]"` としてエクスポートされます
+  * `model`、`apiKeyHelper`、すべての `env` の値、すべての URL、すべてのコマンドなど、その他のすべての文字列は `"[REDACTED]"` としてエクスポートされます
+  * `env` の変数名やプラグイン ID などのマップのエントリ名は、そのままエクスポートされます。`vimInsertModeRemaps` のように、スキーマでエントリの型が定義されていない設定は単一の `"[REDACTED]"` としてエクスポートされ、`sandbox.ignoreViolations` はコマンドパターンを除いたパスリストのリストとしてエクスポートされます
+  * リストは長さが保持され、各エントリは同じルールで秘匿化されます
+  * `permissions.allow`、`permissions.deny`、または `permissions.ask` のルールは、ツールがこのバージョンの Claude Code に組み込まれている場合、または `mcp__jira__create_issue` のような `mcp__` 参照である場合、`Read([REDACTED])` のように内容を秘匿化したツール名としてエクスポートされます。その他のルールは `"[REDACTED]"` としてエクスポートされます
+  * フックも同じルールに従うため、`type` や `timeout` などの固定選択肢のフィールドと数値フィールドは表示されますが、各コマンド、URL、`matcher`、`if` 条件は `"[REDACTED]"` としてエクスポートされます
 
-  たとえば、`apiKeyHelper`、2 つの `env` 変数、および拒否ルールを含む管理設定は、`{"apiKeyHelper":"[REDACTED]","env":{"HTTPS_PROXY":"[REDACTED]","CLAUDE_CODE_ENABLE_TELEMETRY":"[REDACTED]"},"permissions":{"deny":["Read([REDACTED])"]}}` としてエクスポートされます。
+  たとえば、`apiKeyHelper`、2 つの `env` 変数、および deny ルールを含む管理設定は、`{"apiKeyHelper":"[REDACTED]","env":{"HTTPS_PROXY":"[REDACTED]","CLAUDE_CODE_ENABLE_TELEMETRY":"[REDACTED]"},"permissions":{"deny":["Read([REDACTED])"]}}` としてエクスポートされます。
 
-  Claude Code は値を UTF-8 で 8 KB の位置で切り詰め、切り詰められた値は有効な JSON ではありません
+  Claude Code は値を UTF-8 で 8 KB に切り詰めます。切り詰められた値は有効な JSON ではありません
 * `managed_settings.settings_truncated`（`managed_settings.settings` が存在する場合）: Claude Code が `managed_settings.settings` を 8 KB で切り詰めた場合は `true`、それ以外の場合は `false`。文字列ではなくブール値として出力されます
 
 ## メトリクスとイベントデータの解釈
@@ -1719,12 +1725,14 @@ export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_i
 
 ### MCP アクティビティを監査する
 
-完全なコール詳細で MCP サーバーアクティビティをキャプチャするには、ログエクスポーターを有効にし、`OTEL_LOG_TOOL_DETAILS=1` を設定します。その後、各 MCP 操作は、標準 ID 属性と共にサーバー名、ツール名、呼び出し引数を含む構造化イベントを生成します：
+呼び出しの詳細を含めて MCP サーバーアクティビティをキャプチャするには、ログエクスポーターを有効にし、`OTEL_LOG_TOOL_DETAILS=1` を設定します。
+
+これにより MCP 操作は、標準 ID 属性とともに、サーバー名、ツール名、呼び出し引数などの詳細を含む構造化イベントを生成します：
 
 | イベント | MCP に対して記録するもの |
 | - | - |
 | `mcp_server_connection` | `server_name`、`transport_type`、`server_scope`、およびエラー詳細を含むサーバー接続、切断、接続失敗 |
-| `tool_result` | `tool_name` および `mcp_server_scope` を含む各 MCP ツール呼び出し、`mcp_server_name` および `mcp_tool_name` を含む `tool_parameters` ペイロード、および呼び出し引数を含む `tool_input` ペイロード |
+| `tool_result` | 中断されずに実行された MCP ツール呼び出し。`tool_name` および `mcp_server_scope`、`mcp_server_name` および `mcp_tool_name` を含む `tool_parameters` ペイロード、および呼び出し引数を含む `tool_input` ペイロードを含みます |
 | `tool_decision` | 呼び出しが許可されたか拒否されたか、および決定が設定、フック、またはユーザーから来たかどうか、および `mcp_server_name` と `mcp_tool_name` を含む `tool_parameters` ペイロード |
 
 `OTEL_LOG_TOOL_DETAILS` がない場合、これらのイベントは識別詳細を削除します：

@@ -89,11 +89,11 @@ Claude がタスクを完了するか権限プロンプトで一時停止し、�
 
 tmux の外で SSH 経由で Ghostty、Kitty、または iTerm2 のデスクトップ通知を受け取るには、`preferredNotifChannel` をデフォルトの `"auto"` のままにしてください。v2.1.326 より前では、Claude Code を実行しているマシンでこれを `"iterm2"`、`"kitty"`、または `"ghostty"` に設定します。iTerm2 では転送を有効にする必要があります：
 
-**1. Open iTerm2 notification settings**
+**1. iTerm2 の通知設定を開く**
 
 Settings → Profiles → Terminal に移動します。
 
-**2. Enable alerts**
+**2. アラートを有効にする**
 
 「Notification Center Alerts」をチェックし、「Filter Alerts」をクリックして「Send escape sequence-generated alerts」を有効にします。
 

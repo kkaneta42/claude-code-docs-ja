@@ -64,7 +64,9 @@
 
 * **編集**: `--fix` を指定しない場合、レビューの指示は Claude にレポートのみを求めます。`--fix` を指定すると、指摘事項を作業ツリーに適用することも求めます。いずれの場合も、すべての編集は権限モードに従います。
 * **巻き戻し**: バックグラウンドのレビューは、`--fix` による編集をセッションの[チェックポイント](https://code.claude.com/docs/ja/checkpointing.md#subagent-edits-not-restored)の外で適用します。その後に `/rewind` を実行しても、Claude がすでに会話内で編集していたファイルしか復元されません。レビューによる他のファイルへの編集は残るため、git を使用して元に戻してください。レビューが[フォアグラウンドで実行される](#run-in-the-foreground)場合は、ユーザー自身のターン中に作業ツリーを編集するため、`/rewind` で通常どおりその編集を復元できます。
-* **指示**: レビューは、非対話の `-p` 実行を含め、`CLAUDE.md` に従います。`REVIEW.md` は読み取りません。このファイルは、GitHub プルリクエストに対するマネージドの [Code Review サービス](https://code.claude.com/docs/ja/code-review-customize.md#use-review-md-for-review-only-rules)を設定するものです。
+* **`CLAUDE.md`**: レビューは、非対話の `-p` 実行を含め、`CLAUDE.md` に従います。
+* **ルートの `REVIEW.md`**: レビューは、`origin` リモートのデフォルトブランチにあるルートの [`REVIEW.md`](https://code.claude.com/docs/ja/code-review-customize#use-review-md-for-review-only-rules) に、最後にフェッチした時点の内容で従います。Claude Code v2.1.333 以降が必要です。
+* **サブディレクトリの `REVIEW.md` ファイル**: コミット範囲を渡した場合、または[対象](#choose-what-to-review)を省略した場合、レビューは、コミット済みの変更がある[ほとんどのサブディレクトリ](https://code.claude.com/docs/ja/code-review-customize.md#when-a-subdirectory-review-md-doesnt-apply)について、デフォルトブランチの `REVIEW.md` ファイルにも従います。Claude Code v2.1.334 以降が必要です。
 
 ## 指摘事項の報告方法
 
