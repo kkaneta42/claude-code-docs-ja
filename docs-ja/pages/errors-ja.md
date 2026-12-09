@@ -97,6 +97,7 @@
 | `Remote Control didn't finish connecting` | [Remote Control セッションを開始する](https://code.claude.com/docs/ja/remote-control.md#start-a-remote-control-session) |
 | `Remote Control is disabled by your organization's policy` | [Remote Control のトラブルシューティング](https://code.claude.com/docs/ja/remote-control.md#remote-control-is-disabled-by-your-organizations-policy) |
 | `Remote Control was turned off by your organization's policy` | [Remote Control のトラブルシューティング](https://code.claude.com/docs/ja/remote-control.md#remote-control-was-turned-off-by-your-organizations-policy) |
+| `Trusted devices now required — run /remote-control to start a new session` | [Remote Control のトラブルシューティング](https://code.claude.com/docs/ja/remote-control.md#trusted-devices-now-required) |
 | `Didn't start session <id>` の後に `(its folder was picked on claude.ai)` が続くもの、または `Couldn't start —` で始まり、選択されたフォルダーに言及するセッションタイトル | メッセージまたはタイトルに修正方法が示されている場合は、それに従ってください。それ以外の場合は、サブフォルダーを選択せずに新しいセッションを開始してください。 |
 | `Session failed: working folder not found:` | [Remote Control のトラブルシューティング](https://code.claude.com/docs/ja/remote-control.md#working-folder-not-found) |
 | `The program file this Remote Control started from is gone` | [Remote Control のトラブルシューティング](https://code.claude.com/docs/ja/remote-control.md#program-file-is-gone) |
@@ -491,6 +492,7 @@
 | `cannot read file_path (...) — the file could not be examined, and no one can answer the approval card` | [ツールエラー](#reading-a-local-file-from-outside-the-connected-folders) |
 | `WebFetch cannot fetch localhost or other hostnames without a dot` | [ツールエラー](#webfetch-cannot-fetch-localhost) |
 | `Claude Code is unable to fetch from ...` | [ツールエラー](#claude-code-is-unable-to-fetch-from-a-host) |
+| `No data for <n>s. The site or this network isn't answering.` | サイトの応答が遅い場合は、環境変数 [`CLAUDE_CODE_WEBFETCH_SILENCE_MS`](https://code.claude.com/docs/ja/env-vars#variables) をミリ秒単位でより長い時間に設定してください。 |
 | `The safety check for domain ... is rate-limited` | [ツールエラー](#webfetch-domain-safety-check-failed) |
 | `The safety check for domain ... is temporarily rate-limited` | [ツールエラー](#webfetch-domain-safety-check-failed) |
 | `Unable to verify if domain ... is safe to fetch` | [ツールエラー](#webfetch-domain-safety-check-failed) |

@@ -6,15 +6,11 @@
 
 > Claude Code が CLAUDE.md、settings.json、hooks、skills、commands、subagents、workflows、rules、auto memory を読み込む場所。プロジェクト内の .claude ディレクトリとホームディレクトリの ~/.claude を探索します。
 
-Claude Code は、プロジェクトディレクトリとホームディレクトリの `~/.claude` から、指示、設定、スキル、サブエージェント、メモリを読み込みます。プロジェクトファイルを共有するには git にコミットします。`~/.claude` 内のファイルは、すべてのプロジェクトに適用される個人設定です。
-
-Windows では、`~/.claude` は `%USERPROFILE%\.claude` に解決されます。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) を設定した場合、このページのすべての `~/.claude` パスはそのディレクトリの下に存在します。同じことが `.claude.json` にも当てはまります。このファイルは、設定しない場合は `~/.claude.json` に配置されます。
-
-ほとんどのユーザーは `CLAUDE.md` と `settings.json` のみを編集します。リポジトリに他のコーディングエージェント用の `AGENTS.md` が既にある場合、Claude Code は `CLAUDE.md` の代わりに[それを読み込むことができます](https://code.claude.com/docs/ja/memory.md#agents-md)。ディレクトリの残りはオプションです。必要に応じてスキル、ルール、またはサブエージェントを追加してください。
+`.claude` は、指示、設定、スキル、サブエージェントなどの Claude Code の設定を保存するディレクトリです。
 
 ## ディレクトリを探索する
 
-ツリー内のファイルをクリックして、各ファイルの機能、読み込みタイミング、および例を確認してください。
+このファイルツリーは、プロジェクトの `.claude` ディレクトリ、ホームディレクトリにある [`~/.claude` ディレクトリ](#directory-locations)、および `CLAUDE.md` など、それらの隣にある関連ファイルを示しています。ツリー内のファイルをクリックして、各ファイルの機能、読み込みタイミング、および例を確認してください。
 
 Configuration files
 
@@ -215,6 +211,15 @@ Claude がセッションをまたいで保存するメモである[自動メモ
 
 `~/.claude` はまた、Claude Code があなたが作業する際に書き込むデータも保持しています。トランスクリプト、プロンプト履歴、ファイルスナップショット、キャッシュ、およびログです。下記の[アプリケーションデータ](#application-data)を参照してください。
 
+## ディレクトリの場所
+
+`.claude` ディレクトリは、配置する場所に応じて、1 つのプロジェクトまたはすべてのプロジェクトに適用されます。
+
+* **プロジェクト内**: `.claude/` は[そのプロジェクト](https://code.claude.com/docs/ja/settings.md#where-settings-live)に適用されます。git を使用している場合は、[ほとんどのファイル](#file-reference)をコミットして共有します。
+* **ホームディレクトリ内**: `~/.claude` は、このマシン上のすべてのプロジェクトに適用されます。Windows では、パスは `%USERPROFILE%\.claude` です。
+
+個人の設定、セッション履歴、プラグイン、`.claude.json` ファイルに Claude Code が別のディレクトリを使用するようにするには、[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) 環境変数を設定します。
+
 ## 適切なファイルを選択する
 
 異なる種類のカスタマイズは異なるファイルに存在します。
@@ -312,8 +317,9 @@ Claude Code は、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings
 | `file-history/<session>/` | Claude が変更したファイルの編集前スナップショット。[チェックポイント復元](https://code.claude.com/docs/ja/checkpointing.md)に使用されます。最新 100 個のチェックポイントのスナップショットを保持します。保持されたチェックポイントが参照していないスナップショットファイルは削除されます。ただし、各ファイルの最初のスナップショットは除きます |
 | `plans/` | [プランモード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)中に書き込まれたプランファイル |
 | `debug/` | セッションごとのデバッグログ。デバッグログが有効な場合に書き込まれます。例えば、[`--debug`](https://code.claude.com/docs/ja/cli-reference#cli-flags)で起動した場合や `/debug` を実行した場合 |
+| `child-logs/` | [`claude remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) のセッションごとのログ。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) 変数を設定した場合も、このディレクトリは `~/.claude` に残ります。 |
 | `paste-cache/` | 大きな貼り付けの内容 |
-| `image-cache/<session>/` | Claude Code v2.1.274 以前で保存された添付画像。それ以降のバージョンでは、貼り付けた画像と添付画像は `~/.claude` の外に保存されます。[`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/ja/env-vars)が制御する一時ディレクトリの下の各セッションの `images/` ディレクトリに保存されます。スイープは、年齢に関係なく、ここにある他のセッションの残されたディレクトリを削除します |
+| `image-cache/<session>/` | Claude Code v2.1.274 以前で保存された添付画像。それ以降のバージョンでは、貼り付けた画像と添付画像を、[`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/ja/env-vars) が制御する一時ディレクトリの下にあるセッションごとの `images/` ディレクトリに保存します。スイープは、`cleanupPeriodDays` の閾値を待たずに、`image-cache/` 内にある他のセッションの残されたディレクトリを削除します。 |
 | `uploads/<session>/` | Web またはモバイルアプリから添付したファイル、およびモバイルアプリから添付した写真。[リモートコントロール](https://code.claude.com/docs/ja/remote-control.md)セッションにメッセージを送信する場合。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)への添付は、代わりにそのセッション自身のクラウド環境に保存され、マシン上には保存されません |
 | `dev-mods/<session>/` | [Claude が作成した Mods](https://code.claude.com/docs/ja/plugins/mods/create.md#ask-claude-for-a-mod)。セッション中に作成されたもの |
 | `session-env/` | セッションごとの環境メタデータ |
@@ -354,15 +360,15 @@ Claude Code は、以下の場合に年齢ベースのスイープをスキッ�
 
 スクラッチパッドは、Claude Code が Claude に一時ファイル用に提供するセッションごとのディレクトリです。中間結果、ヘルパースクリプト、プロジェクトに属さないドラフトです。Claude が「スクラッチパッドに保存した」と言う場合、ファイルはそこにあります。Claude は `/tmp` の代わりにそれを使用し、権限プロンプトなしでそれ内のファイルを作成、編集、読み取ることができます。
 
-スクラッチパッドは `~/.claude` ではなく Claude Code の一時ディレクトリの下に存在します。各プラットフォームでのパスは次のとおりです：
+スクラッチパッドの正確なパスを知るには、Claude に尋ねてください。Claude Code は、スクラッチパッドを自身の一時ディレクトリ内に作成します。各プラットフォームでの一時ディレクトリのパスは次のとおりです：
 
-* **macOS**：`/private/tmp/claude-<uid>/<project>/<session-id>/scratchpad/`
-* **Linux**：`/tmp/claude-<uid>/<project>/<session-id>/scratchpad/`、またはシステムが設定する場合は `$TMPDIR` の下の同じ形状
-* **Windows**：`%TEMP%\claude\<project>\<session-id>\scratchpad\`
+* **macOS**：`/private/tmp/claude-<uid>/`
+* **Linux**：`/tmp/claude-<uid>/`、または `$TMPDIR` が設定されている場合は `$TMPDIR/claude-<uid>/`
+* **Windows**：`%TEMP%\claude\`
 
-`<project>` は、英字と数字以外のすべての文字が `-` に置き換えられた作業ディレクトリパスです。例えば、`-Users-you-my-project`。Windows では、`<project>` はその文字列の 16 文字のハッシュです。例えば、`73295dabccd14c56`。Desktop アプリのセッションでは、文字列そのものになる場合があります。正確なパスを知るには、Claude に尋ねてください。[`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/ja/env-vars) を設定する場合、ツリーはそのディレクトリの下に移動します。フックは現在のセッションのパスを [`scratchpad_dir`](https://code.claude.com/docs/ja/hooks#common-input-fields) として受け取ります。
+一時ディレクトリを移動するには、[`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/ja/env-vars) 環境変数を設定します。フックは、現在のセッションのスクラッチパッドのパスを [`scratchpad_dir`](https://code.claude.com/docs/ja/hooks#common-input-fields) フィールドで受け取ります。
 
-スクラッチパッドファイルはセッションのトランスクリプトと同じ期間続きます。[保持スイープ](#cleaned-up-automatically)はトランスクリプトを削除するときにディレクトリを削除し、[`claude purge`](#clear-local-data)は一時ディレクトリに触れません。ディレクトリはシステムの一時場所の下にあるため、オペレーティングシステムもそれをクリアできます。例えば、再起動時。Claude がそこに書き込んだものを保持するには、Claude にそれをプロジェクトに移動するよう依頼します。
+スクラッチパッドファイルはセッションのトランスクリプトと同じ期間続きます。[保持スイープ](#cleaned-up-automatically)はトランスクリプトを削除するときにスクラッチパッドを削除し、[`claude purge`](#clear-local-data)は一時ディレクトリに触れません。スクラッチパッドはシステムの一時場所の下にあるため、オペレーティングシステムもそれをクリアできます。例えば、再起動時。Claude がそこに書き込んだものを保持するには、Claude にそれをプロジェクトに移動するよう依頼します。
 
 セッションがスクラッチパッドを持つのは、以下のすべてが成り立つ場合のみです：
 
@@ -446,7 +452,7 @@ Dry run: 3 item(s) would be deleted.
 claude purge ~/work/my-repo
 ```
 
-コマンドは同じ計画を出力してから、`Delete 3 item(s) for /home/user/work/my-repo? This cannot be undone. [y/N]` と尋ね、`y` と答えた場合のみ削除します。
+コマンドは同じ計画を出力してから、`Delete 3 item(s) for /home/user/work/my-repo from this computer? This can't be undone. [y/N]` と尋ね、`y` と答えた場合のみ削除します。
 
 パスを省略して、対話的なリストからプロジェクトを選択します。
 
@@ -482,7 +488,8 @@ claude purge ~/work/my-repo --yes
 | `~/.claude/tasks/` | まだ使用中のものを含む[タスクリスト](https://code.claude.com/docs/ja/interactive-mode.md#task-list) |
 | `~/.claude/skills/.trash/`、`~/.claude/plugins/.trash/` | Claude Code が削除した[同期されたスキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)と[同期されたプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)を復元する機会 |
 | `~/.claude/plugins/installed_plugins.set-aside.<date>.<hash>.json`、`~/.claude/plugins/installed_plugins.unreadable.<date>.<hash>.kept` | Claude Code が削除したプラグインインストールレコード、または読み込めなかったファイルのコピー。何もそれらを読み込み直しません |
-| `~/.claude/debug/`、`~/.claude/plans/`、`~/.claude/session-env/`、`~/.claude/shell-snapshots/` | ユーザーに見える何もなし |
+| `~/.claude/session-env/` | フックが [`CLAUDE_ENV_FILE`](https://code.claude.com/docs/ja/hooks#persist-environment-variables) を通じて各セッション用に保存した環境変数 |
+| `~/.claude/debug/`、`~/.claude/plans/`、`~/.claude/shell-snapshots/` | ユーザーに見える何もなし |
 | `~/.claude/backups/` | [`~/.claude.json` の復元元](https://code.claude.com/docs/ja/errors#configuration-error-in-claude-json)として使える以前のコピー |
 | `~/.claude/todos/`、`~/.claude/statsig/`、`~/.claude/logs/`、`~/.claude/image-cache/` | なし。現在のバージョンで書き込まれていないレガシーディレクトリ |
 

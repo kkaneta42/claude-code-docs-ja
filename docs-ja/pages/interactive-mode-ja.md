@@ -164,7 +164,7 @@ Claude Code に含まれるコマンドの完全なリストについては、[�
 }
 ```
 
-各キーは連続して入力される正確に 2 つの印字可能文字で、`"<Esc>"` は唯一サポートされているターゲットです。異なる長さまたはターゲットを持つエントリは無視されます。
+各キーは連続して入力される正確に 2 つの印字可能文字で、`"<Esc>"` は唯一サポートされているターゲットです。
 
 シーケンスの最初の文字を入力すると、通常通り挿入されます。1 秒以内に 2 番目の文字を押すと、保留中の文字が削除され、NORMAL モードに切り替わり、入力に文字は残りません。1 秒のウィンドウの後、または異なるキーが続く場合、両方の文字はリテラルテキストとして残るため、2 つのキーの間で一時停止することで、シーケンスを含む単語を入力できます。
 
@@ -529,7 +529,7 @@ Claude Code は、入力中にプロンプト入力のスペルミスのある�
 ### 前提条件
 
 * [aspell](https://github.com/GNUAspell/aspell)、[hunspell](https://github.com/hunspell/hunspell)、または [ispell](https://en.wikipedia.org/wiki/Ispell) をインストールし、`PATH` に含まれていることを確認してください。Claude Code は、Windows の `.cmd` シムを含むすべてのプラットフォームで、見つかった 3 つのうち最初のものを実行します。
-* プログラムが `PATH` にあることを確認するには、ターミナルで `aspell --version`、`hunspell --version`、または `ispell -v` を実行してください。「command not found」エラーが表示される場合は、まだ `PATH` に含まれていません。
+* プログラムが `PATH` にあることを確認するには、ターミナルで `aspell --version`、`hunspell --version`、または `ispell -v` を実行してください。
 
 ### スペルチェックをオンまたはオフにする
 
@@ -575,11 +575,11 @@ Claude Code は [`spellcheck`](https://code.claude.com/docs/ja/settings-referenc
 
 Claude Code が実行する 3 つのプログラムのうちどれを実行するか、どの辞書を使用するか、または下線の色を選択するには、同じ場所で `enabled` の隣に次のフィールドのいずれかを追加してください。
 
-* `checker`: `aspell`、`hunspell`、または `ispell`。Claude Code は指定したチェッカーからフォールバックせず、他の値を `auto` として扱います。
+* `checker`: `aspell`、`hunspell`、または `ispell`。
 * `language`: チェッカーの形式の辞書名（`en_GB` など）。Claude Code は、パスや空白を含む名前など、プレーンな辞書名ではない値を無視し、チェッカーはデフォルト辞書を使用します。
 * `color`: `yellow` などの色名、または `#rrggbb`、`#rgb`、`rgb(r,g,b)`、`ansi256(n)`、または `ansi:<name>` 値。Claude Code はデフォルトではテーマのエラー色を使用し、認識しない値に対しても同様です。
 
-例えば、この `spellcheck` 設定は hunspell を `en_GB` 辞書で実行し、単語を黄色で下線を引きます。`~/.claude/settings.json`、`--settings` に渡すファイル、および管理設定で同じように機能します。
+例えば、この `spellcheck` 設定は hunspell を `en_GB` 辞書で実行し、単語を黄色で下線を引きます。
 
 ```json theme={null}
 {
@@ -688,11 +688,11 @@ Claude は、会話にすでに含まれている内容（ユーザーのメッ�
 [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md#use-the-prompt-box)のチャットパネルでは、`/btw` はこのセクションで説明するオーバーレイではなくパネルを開き、パネル内で直接フォローアップ質問をします。パネルのスレッドはウィンドウの再読み込みを通じて保持され、そのページで説明されている保持スケジュールに従います。拡張機能は v2.1.227 以降が必要です。以前の拡張機能バージョンは `/btw` を提供していません。
 
 * **Claude の作業中でも利用可能**: Claude が応答を処理している間でも `/btw` を実行できます。サイドクエスチョンは独立して実行され、メインのターンを中断しません。Claude がまだ書いている途中の返信を除き、これまでの会話のすべてを参照できます。
-* **ツールアクセスなし**：補足質問は既にコンテキストにあるものからのみ回答します。Claude は補足質問に回答する際に、ファイルを読み取ったり、コマンドを実行したり、検索したりすることはできません。Claude がテキストとしてツール呼び出しを書き出す場合でも、回答は何も実行されなかったというメモで終わります。
+* **ツールアクセスなし**：補足質問は既にコンテキストにあるものからのみ回答します。
 * **単一の応答**：オーバーレイにはフォローアップターンがありません。スレッドを続行するには、別の `/btw` 質問をしてください。ローカルセッションで完全なツールアクセスを続行するには、`f` を押してこの質問と回答を[バックグラウンドサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)にフォークします。
 * **低コスト**：会話の[プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)がウォーム状態の間、補足質問は回答自体を超えるコストはほとんどかかりません。
 
-5 つの最新の以前の補足質問は、現在の回答の上に薄い色のリストとして表示され、古いものの数がカウントされます。これらは会話履歴から除外されます。
+5 つの最新の以前の補足質問は、現在の回答の上に薄い色のリストとして表示され、古いものの数がカウントされます。
 
 オーバーレイを却下した後に戻るには、質問なしで `/btw` を実行します。オーバーレイは最新のやり取りで再度開きます。
 
@@ -702,7 +702,7 @@ Claude は、会話にすでに含まれている内容（ユーザーのメッ�
 | :- | :- |
 | `Space`、`Enter`、`Escape` | 回答を却下してプロンプトに戻る |
 | `Up` / `Down` | 回答をスクロール |
-| `Shift+Left` / `Shift+Right` | この回答と以前の `/btw` 回答の間をステップします。`Shift+Left` は古い回答に移動し、`Shift+Right` は現在の回答に戻ります。`[` と `]` も同じことを行い、ターミナルが矢印キーで `Shift` を報告しない場合に使用します。`Tab` / `Shift+Tab` は同じ回答をサイクルします。Claude Code v2.1.257 以降が必要です。v2.1.187 から v2.1.256 の間、キーはプレーン `Left` / `Right` でした |
+| `Shift+Left` / `Shift+Right` | この回答と以前の `/btw` 回答の間をステップします。`Shift+Left` は古い回答に移動し、`Shift+Right` は現在の回答に戻ります。`[` と `]` も同じことを行い、ターミナルが矢印キーで `Shift` を報告しない場合に使用します。`Tab` / `Shift+Tab` は同じ回答をサイクルします。Claude Code v2.1.257 以降が必要です |
 | `c` | 回答をクリップボードに生の Markdown としてコピーします。マウス選択の代わりにこれを使用してください。マウス選択はソーステキストではなく、ハードラップされたターミナルレンダリングをキャプチャします |
 | `f` | 親会話にこの質問と回答を継承する[フォークされたサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)を開始して、完全なツールアクセスで続行できるようにします。現在のセッションに留まり、プロンプトの下の[パネル](https://code.claude.com/docs/ja/sub-agents.md#observe-and-steer-running-forks)でフォークを見つけます。ローカルセッションでのみ利用可能 |
 | `x` | 現在の回答の上に表示される以前の `/btw` やり取りのリストをクリア |
@@ -724,7 +724,7 @@ Claude は、会話にすでに含まれている内容（ユーザーのメッ�
 リストは、タスク追跡ツールを持つセッションにのみ入力されます。Claude Code は [Opus 4.7、Sonnet 4.6、Haiku 4.5、およびそれ以前のモデル](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability) でデフォルトでこれらのツールを提供します。他のモデル（Claude Code が認識しないモデル ID を含む）では、`CLAUDE_CODE_ENABLE_TODO_TOOLS=1` でオプトインするか、[タスクツールの利用可能性](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability) の下にある他の方法のいずれかを使用しない限り、リストは空のままです。セッションにツールがある場合、タスクリストは次のように機能します。
 
 * `Ctrl+T` を押してタスクリストビューを切り替えます。表示は一度に最大 5 つのタスクを表示します。Claude がまだチェックリストアイテムを作成していない場合、表示するものがないため、切り替えは目に見える効果がありません
-* リストを展開したままにしておくと、Claude Code は `--resume` や `--continue` などでタスクがまだあるセッションを次回起動したときに、展開されたビューを復元します。タスクリストが空の場合、Claude Code はそれを折りたたまれた状態で開始します
+* リストを展開したままにしておくと、Claude Code は `--resume` や `--continue` などでタスクがまだあるセッションを次回起動したときに、展開されたビューを復元します
 * すべてのタスクを表示したり、クリアしたりするには、Claude に直接尋ねてください。「すべてのタスクを表示して」または「すべてのタスクをクリアして」
 * タスクはコンテキスト圧縮後も保持され、Claude がより大規模なプロジェクトで整理された状態を保つのに役立ちます
 * タスクリストをセッション間で共有するには、`CLAUDE_CODE_TASK_LIST_ID` を `~/.claude/tasks/` 内の名前付きディレクトリを使用するように設定します。`CLAUDE_CODE_TASK_LIST_ID=my-project claude`
@@ -804,7 +804,7 @@ Claude Code は以下の場合に待機をまったく提供しません。
 
 ### 自動続行をオフにする
 
-`/config` で**Continue automatically at usage limit** をオフにするか、ユーザー設定で [`autoContinueAtUsageLimit`](https://code.claude.com/docs/ja/settings-reference#autocontinueatusagelimit) を `false` に設定してください。`/config autoContinueAtUsageLimit=false` も機能します（`-p` を含む）が、`key=value` 形式は設定が無人実行を許可するため、オンに戻すことはできません。Claude Code がこのキーを読み込むどの設定ファイルかは、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md#autocontinueatusagelimit)に記載されています。
+`/config` で **Continue automatically at usage limit** をオフにするか、ユーザー設定で [`autoContinueAtUsageLimit`](https://code.claude.com/docs/ja/settings-reference#autocontinueatusagelimit) を `false` に設定してください。`/config autoContinueAtUsageLimit=false` も機能します（`-p` を含む）が、この設定は無人実行を許可するものであるため、`key=value` 形式でオンに戻すことはできません。
 
 ## PR レビューステータス
 
@@ -835,7 +835,7 @@ Claude Code は、SSH または tmux 経由でよく発生するターミナル�
 
 ### GitLab マージリクエスト
 
-オープンな GitLab マージリクエストを持つブランチで作業している場合、Claude Code はフッタースロットに `MR !N` バッジを表示します。このスロットは通常 GitHub PR リンクを保持しています。`!N` は GitLab 独自のマージリクエスト番号 N の参照構文です。色付きの下線はマージリクエストの状態を示します：
+オープンな GitLab マージリクエストを持つブランチで作業している場合、Claude Code は、通常は GitHub PR リンクが表示されるフッタースロットに、クリック可能な `MR !N` バッジを表示します。色付きの下線はマージリクエストの状態を示します：
 
 * 緑：GitLab がマージリクエストをマージ可能として報告
 * 黄：その他のオープン状態

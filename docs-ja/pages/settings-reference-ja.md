@@ -73,6 +73,7 @@
 | [`defaultToAgentsView`](#defaulttoagentsview) | 引数なしで `claude` を実行したときに、新しい会話ではなく[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)を開きます | グローバル設定 | Global config |
 | [`deniedMcpServers`](#deniedmcpservers) | URL、コマンド、または名前で特定の [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)をブロックします | MCP | Any file |
 | [`deniedModels`](#deniedmodels) | `availableModels` が許可するものも含め、[特定のモデルをブロック](https://code.claude.com/docs/ja/model-config.md#block-specific-models-or-versions)します | モデルと応答 | Managed |
+| [`desktopMcpServersListScope`](#desktopmcpserverslistscope) | [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)で追加されたサーバーに対して、管理された [MCP](https://code.claude.com/docs/ja/mcp.md) リストをどこに適用するかを選択します | MCP | Managed |
 | [`desktopSessionCleanupPeriodDays`](#desktopsessioncleanupperioddays) | [Claude Desktop と Cowork のトランスクリプト](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)の保持期限を日数で設定します | プライバシーとテレメトリ | User or managed |
 | [`dialogExpiry`](#dialogexpiry) | 転送されたダイアログに [Remote Control](https://code.claude.com/docs/ja/remote-control.md) または SDK ホストが応答するのを Claude Code が待機する時間を設定します。この時間を過ぎるとダイアログはキャンセルされます | インターフェースとターミナル | User or managed |
 | [`diffTool`](#difftool) | Claude が提案するファイル変更を [VS Code](https://code.claude.com/docs/ja/vs-code.md) または [JetBrains](https://code.claude.com/docs/ja/jetbrains.md#features) の差分ビューアーで開くか、ターミナルに表示したままにするかを選択します | グローバル設定 | Global config |
@@ -1060,8 +1061,6 @@ Claude Code はシェルコマンドを同じ方法では拒否しません。
 
 シェルパーサーが追跡できない Bash コマンド（複数回ディレクトリを変更するものやサブシェルを実行するものなど）は、auto モードおよび `bypassPermissions` モードでもプロンプトを表示します。プロンプトは、コマンドが作業ディレクトリ外のパスを指定していない場合でも表示されます。このプロンプトは、コマンドが[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)で実行され、サンドボックスがブロックを強制する場合には適用されません。
 
-また、[作業ディレクトリ外の最初の読み取り前に表示される auto モードのプロンプト](https://code.claude.com/docs/ja/permission-modes.md#first-read-outside-the-working-directories)でそのような読み取りをブロックすることを選択した場合も、Claude Code はここに `true` を書き込みます。
-
 * **スコープ**: [`Any file`](#scopes)。いずれかのファイルの `true` が適用されるため、リポジトリは自身に対してブロックをオンにできますが、ユーザーが設定したブロックを解除することはできません。
 * **タイプ**: ブール値
   * `true`: Claude のファイルツールは作業ディレクトリ外の読み取りを拒否します
@@ -1416,7 +1415,10 @@ Claude Code は、Bash 呼び出しが以下のような形状のいずれかを
 
 除外されたコマンドも通常の権限フローを通過します。除外は便宜的なものであり、セキュリティ境界ではありません。ツールが特定の場所にのみ書き込む必要がある場合は、[`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) を使えばサンドボックス化されたままにできます。
 
-サンドボックスが[管理者必須](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)でない限り、セッションが読み込む設定スコープのエントリは 1 つのリストに結合されます。管理者必須の間、Claude Code は `.claude/settings.json` と `.claude/settings.local.json` のエントリを無視するため、クローンしたリポジトリがコマンドをサンドボックスの外に出すことはできません。管理設定、`--settings`、および `~/.claude/settings.json` のエントリは引き続き適用され、このリストに対する管理設定専用のロックはありません。
+デフォルトでは、どの `excludedCommands` エントリが適用されるかは、サンドボックスが[管理者必須](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)かどうかによって異なります：
+
+* **管理者必須でない場合**：セッションが読み込む設定スコープのエントリが 1 つのリストに結合されます。
+* **管理者必須の場合**：Claude Code は `.claude/settings.json` と `.claude/settings.local.json` のエントリを無視するため、クローンしたリポジトリがコマンドをサンドボックスの外に出すことはできません。管理設定、`--settings`、および `~/.claude/settings.json` のエントリは引き続き適用されます。
 
 ### `sandbox.allowUnsandboxedCommands`
 
@@ -4014,7 +4016,7 @@ Claude Code v2.1.229 以降が必要です。
 
 ### `pluginTrustMessage`
 
-インストール前に Claude Code が表示するプラグインの信頼に関する警告に、組織独自のテキストを追加します。たとえば、社内マーケットプレイスのプラグインが審査済みであることを確認するために使用します。
+`/plugin` の詳細ペインに表示されるプラグインの信頼に関する警告に、組織独自のテキストを追加します。たとえば、社内マーケットプレイスのプラグインが審査済みであることを確認するために使用します。[git アドレスからインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-from-a-git-address)ユーザーには、インストールが成功した後にこのテキストが表示されます。
 
 * **スコープ**: [`Managed`](#scopes)
 * **型**: string
@@ -4553,6 +4555,28 @@ Claude Code が自身で取得する[claude.ai コネクタ](https://code.claude
 
 デニーリストは[`allowedMcpServers`](#allowedmcpservers)より優先されるため、両方のリストにあるサーバーはブロックされます。[ホワイトリストとデニーリストを使用したポリシーベースの制御](https://code.claude.com/docs/ja/managed-mcp.md#policy-based-control-with-allowlists-and-denylists)を参照してください。
 
+### `desktopMcpServersListScope`
+
+デスクトップアプリが、[ユーザーがデスクトップアプリに追加する MCP サーバー](https://code.claude.com/docs/ja/managed-mcp.md#local-servers-in-claude-desktop)を管理対象の [`allowedMcpServers`](#allowedmcpservers) リストおよび [`deniedMcpServers`](#deniedmcpservers) リストと照合する場所を選択します。Claude Desktop v6.28899.2 以降が必要です。
+
+* **スコープ**: [`Managed`](#scopes)。[Claude apps ゲートウェイポリシー](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#what-goes-in-cli)を除き、リストを保持する各ソースに同じ値で設定し、それ以外の場所には設定しないでください
+* **タイプ**: 文字列
+  * `"code"`: ローカルの Code タブセッションで、両方のリストを適用します
+  * `"all"`: ローカルの Code タブセッションで、両方のリストを適用します。Chat と Cowork でも、`claude_desktop_config.json` 内のサーバーに適用します（デスクトップ拡張機能は対象外）。Claude Desktop v7.37095.0 以降では、SSH セッションでも適用します
+  * `"off"`: ローカルの Code タブセッションで、拒否リストのみを適用します
+* **デフォルト**: 未設定。`"code"` として扱われます
+
+`"off"` を使用するには、サーバー管理設定、または MDM や OS レベルのポリシーで設定します。管理設定ファイルは、MDM や OS レベルのポリシーがなく、[HKCU レジストリに Claude Code の値](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)もないデバイスでのみ使用してください。それ以外の場所で設定した場合、またはいずれかの管理ソースで [`managedSourcesBehavior`](#managedsourcesbehavior) を `"merge"` に設定した場合、Claude Desktop は `"off"` を `"all"` として読み取ることがあります。
+
+この例では、Chat と Cowork の `claude_desktop_config.json` サーバーも許可リストと照合します。
+
+```json managed-settings.json theme={null}
+{
+  "allowedMcpServers": [{ "serverName": "tickets" }],
+  "desktopMcpServersListScope": "all"
+}
+```
+
 ### `disableDirectMcpSkills`
 
 組織の [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#turn-on-skills-for-an-organization)をオンまたはオフにします。このキーは claude.ai コネクタを除くすべてのサーバーを対象とします。コネクタについては、代わりに Owner が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) の **Skills over MCP** スイッチを使用します。MCP サーバーからのスキルには Claude Code v2.1.331 以降が必要です。
@@ -5012,10 +5036,10 @@ Claude Desktop は、デスクトップ設定から派生したポリシー（�
 
 [Remote Control](https://code.claude.com/docs/ja/remote-control.md) をオフにします。これにより Claude Code は `claude remote-control`、`--remote-control` フラグ、自動開始、およびセッション内トグルを拒否します。[管理設定](https://code.claude.com/docs/ja/managed-settings.md) に配置して、デバイスごとの MDM 強制を行います。
 
-* **Scope**: [`Any file`](#scopes)
+* **Scope**: [`Any file`](#scopes)。Claude Code v2.1.339 以降では、いずれかのスコープからの `true` は、より上位のスコープが `false` を設定している場合でも適用されます。
 * **Type**: Boolean
   * `true`: Claude Code は `claude remote-control`、`--remote-control` フラグ、自動開始、およびセッション内トグルを拒否します
-  * `false`: Remote Control は利用可能なままです
+  * `false`: 別の設定ソースがオフにしない限り、Remote Control は利用可能なままです
 * **Default**: `false`
 
 ```json settings.json theme={null}
@@ -5130,7 +5154,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
 
 * **Scope**: [`Any file`](#scopes)。Claude Code は古いバージョンによって `~/.claude.json` に残された値も読み取ります。
 * **Type**: Boolean
-  * `true`: Claude Code は各対話セッションの開始時に Remote Control を自動的に接続します
+  * `true`: [キーを設定した場所](https://code.claude.com/docs/ja/remote-control.md#enable-remote-control-for-all-sessions) に応じて、Claude Code は各対話セッションの開始時に Remote Control を自動的に接続します
   * `false`: Claude Code は `/remote-control` を待ちます
 * **Default**: 未設定なので、[自動接続デフォルト](https://code.claude.com/docs/ja/remote-control.md#enable-remote-control-for-all-sessions) が適用されます
 * **Per-session overrides**: `--remote-control` はこのキーが `false` の場合でも 1 つのセッションに対して Remote Control をオンにし、フラグは 1 つのセッションに対してそれをオフにしません

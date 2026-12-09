@@ -127,7 +127,7 @@ Claude は dev サーバーを起動し、Browser ペインで開いて変更を
 Browser ペインから、以下を実行できます：
 
 * Browser ペインで実行中のアプリと直接対話する
-* Claude が自動的に独自の変更を検証するのを監視する：スクリーンショットを撮影し、DOM を検査し、要素をクリックし、フォームに入力し、見つけた問題を修正します
+* Claude が自身の変更を検証する様子を確認できます。スクリーンショットを撮影し、DOM を検査し、要素をクリックし、フォームに入力し、見つけた問題を修正します
 * Browser ペインのヘッダーにある **Dev servers** メニューから、サーバーを開始または停止する、またはすべてのサーバーを一度に停止する
 * Browser ペインの **⋮** メニューにある **Keep cookies** で、アプリを終了した後も Browser がクッキーを保持するかどうかを選択し、開発中に再度サインインする必要がないようにする
 
@@ -2327,6 +2327,7 @@ HIPAA が有効になっている Enterprise 組織では、**Desktop** トグ�
 | `sshHostAllowlist` | [SSH セッション](#restrict-which-ssh-hosts-users-can-connect-to)を、解決されたホスト名がこれらのパターンのいずれかと一致するホストに制限します。管理設定からのみ読み取られます。サーバー管理設定を使用する場合は、[両方の場所で同じリストを設定してください](#which-ssh-host-allowlists-apply)。 |
 | `disableDesktopLocalSessions` | [デバイスで実行されるコードセッション](#local-sessions-on-managed-devices)をオフにするには`true`に設定します。他のホストへの SSH セッションとクラウドセッションは利用可能なままです。JSON ブール値`true`を使用してください。管理設定からのみ読み取られます。Claude Desktop v1.37937.0 以降が必要です。サーバー管理設定を使用する場合は、[両方の場所で設定してください](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
 | `disableSshSavedPasswords` | Desktop が SSH パスワードの保存を提案したり、以前に保存したパスワードを使用または表示したりしないようにするには、JSON ブール値`true`に設定します。オンにしても、保存済みのパスワードは削除されません。管理設定からのみ読み取られます。Claude Desktop v1.49585.0 以降が必要です。サーバー管理設定を使用する場合は、[両方の場所で設定してください](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
+| `desktopMcpServersListScope` | 管理設定の`allowedMcpServers`および`deniedMcpServers`リストを、[ユーザーがデスクトップアプリに追加する MCP サーバー](https://code.claude.com/docs/ja/managed-mcp.md#local-servers-in-claude-desktop)のどこに適用するかを選択します。Claude Desktop v6.28899.2 以降が必要です。 |
 | `managedMcpServers` | MCP サーバー設定をすべてのユーザーにプッシュします。サードパーティ（3P）Desktop デプロイでのみ利用可能です。各エントリで、`"http"`、`"sse"`、または`"stdio"`のトランスポート、接続詳細、およびオプションで、そのサーバーのどのツールをユーザーが呼び出せるかを制限する`toolPolicy`マップを設定します。管理設定ファイル、MDM、または Claude apps gateway ポリシーの[`desktop`ブロック](https://code.claude.com/docs/ja/claude-apps-gateway-config#claude-desktop-overlay)を通じて配信します。3P デプロイは管理コンソール設定を受け取らないためです。ゲートウェイを通じて配信するには、ゲートウェイサーバーで Claude Code v2.1.232 以降が必要です。これはデスクトップアプリ自体のキーです。Claude Code は、異なるエントリ形状を持つ、同じ名前の[管理設定](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings)を読み取ります。 |
 
 コンピューターの[最上位の MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)でこれら 4 つのキーのいずれかを使用して機能をオフにすると、そのコンピューターではその機能がオフのままになります：
@@ -2525,13 +2526,11 @@ sso.claude.com
 
 どちらのリストを使用する場合も、サインイン時の[hCaptcha](https://www.hcaptcha.com)チェックのために`hcaptcha.com`と`*.hcaptcha.com`も許可してください。hCaptcha ホストをブロックすると、「couldn't verify your browser」というメッセージでサインインが失敗することがあります。
 
+[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)は、[サードパーティホスト](https://code.claude.com/docs/ja/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries)からフォントや JavaScript ライブラリを読み込むこともできます。
+
 組織で Claude に対して[IP 許可リスト](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)が有効になっている場合は、`bridge.claudeusercontent.com`を`claude.ai`および`api.anthropic.com`と同じプロキシ出口を通じてルーティングしてください。そのようにルーティングできない場合は、プロキシがそのホストに使用する出口アドレスを組織の IP 許可リストに追加してください。ただし、そのアドレスが組織に専用されている場合のみです。共有プロキシ出口範囲は、プロキシベンダーの他の顧客も許可します。
 
 Anthropic は、到着元のアドレスを使用して、組織の IP 許可リストに対してそのホストへの接続をチェックします。プロキシがそのホストのトラフィックを、その許可リストにないアドレスを通じて送信する場合、Chrome の Claude およびブリッジを通じて接続する他の機能は機能しなくなりますが、アプリの残りの部分は機能し続けます。
-
-[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)が[Google Fonts](https://code.claude.com/docs/ja/artifacts.md#improve-the-visual-design)からタイプフェイスを読み込む場合、`fonts.googleapis.com`および`fonts.gstatic.com`もリクエストします。両方のホストはオプションです。それらをブロックする場合、アーティファクトはフォールバックタイプフェイスでレンダリングされます。フォントリクエストが即座に失敗するように、高速拒否でブロックしてください。ページの最初のレンダリングを遅延させるのではなく。
-
-アーティファクトは、React またはチャートパッケージなどの JavaScript ライブラリを`cdnjs.cloudflare.com`、`cdn.jsdelivr.net`、`cdn.tailwindcss.com`、`code.jquery.com`、および`unpkg.com`から読み込むこともできます。他の外部ホストからは読み込みません。それらのホストをブロックする場合、ライブラリに依存するアーティファクトの部分は機能しません。ブロックされたフォントとは異なり、ブロックされたライブラリにはフォールバックがありません。ここでも高速拒否でブロックしてください。ブロックされたライブラリリクエストが即座に失敗するように。タイムアウトするまでハングするのではなく。
 
 ### 認証と SSO
 

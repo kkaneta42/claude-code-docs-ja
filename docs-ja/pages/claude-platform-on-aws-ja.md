@@ -73,7 +73,7 @@ export ANTHROPIC_AWS_API_KEY=your-workspace-api-key
 
 > [!NOTE]
 >
-> `/login` および `/logout` コマンドは Claude.ai サブスクリプションに対して Claude Platform on AWS にサインインしません。認証は AWS 認証情報またはワークスペース API キーを通じて実行されます。
+> `/login` および `/logout` コマンドは、Claude Platform on AWS では claude.ai サブスクリプションへのサインインを行いません。認証は AWS 認証情報またはワークスペース API キーを通じて実行されます。
 
 ### Claude Code を設定する
 

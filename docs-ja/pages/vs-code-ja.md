@@ -6,7 +6,7 @@
 
 > Claude Code 拡張機能を VS Code にインストールして設定します。インラインの差分表示、@-メンション、プラン確認、キーボードショートカットを使用した AI コーディング支援を取得します。
 
-![VS Code エディタの右側に Claude Code 拡張機能パネルが開いており、Claude との会話が表示されている](https://mintcdn.com/claude-code/-YhHHmtSxwr7W8gy/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=-YhHHmtSxwr7W8gy\&q=85\&s=300652d5678c63905e6b0ea9e50835f8)
+![VS Code エディタの右側に Claude Code 拡張機能パネルが開いており、Claude との会話が表示されている](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=fdfd3aa45138ec91397478cf79199b35)
 
 VS Code 拡張機能は、Claude Code 用のネイティブグラフィカルインターフェースを提供し、IDE に直接統合されています。これは VS Code で Claude Code を使用する推奨方法です。
 
@@ -56,68 +56,61 @@ Claude Code は、ほかのエディタやコンテナでも動作します。
 
 ## はじめに
 
-インストールが完了したら、VS Code のインターフェースから Claude Code を使い始めることができます。
+VS Code で Claude との最初の会話を始めるには、次の手順に従います。
 
 **1. Claude Code パネルを開く**
 
-VS Code 全体を通して、Spark アイコンは Claude Code を表します: ![Spark アイコン](https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/images/vs-code-spark-icon.svg?fit=max\&auto=format\&n=c5r9_6tjPMzFdDDT\&q=85\&s=3ca45e00deadec8c8f4b4f807da94505)
+ファイルを開き、エディターの右上隅にある**エディターツールバー**の Spark アイコンをクリックします。
 
-Claude を開く最も簡単な方法は、**エディターツールバー**（エディターの右上隅）にある Spark アイコンをクリックすることです。このアイコンは、ファイルを開いているときにのみ表示されます。
-
-![エディターツールバーに Spark アイコンが表示されている VS Code エディター](https://mintcdn.com/claude-code/mfM-EyoZGnQv8JTc/images/vs-code-editor-icon.png?fit=max\&auto=format\&n=mfM-EyoZGnQv8JTc\&q=85\&s=eb4540325d94664c51776dbbfec4cf02)
-
-Claude Code を開くその他の方法：
-
-* **Activity Bar**：左サイドバーの Spark アイコンをクリックすると、セッション一覧が開きます。任意のセッションをクリックすると[優先する場所](#extension-settings)で開きます。新しいセッションを開始することもできます。このアイコンは Activity Bar に常に表示されています。
-* **Command Palette**：`Cmd+Shift+P`（Mac）または `Ctrl+Shift+P`（Windows/Linux）を押し、「Claude Code」と入力して、「Open in New Tab」などのオプションを選択します
-* **Status Bar**：ウィンドウ右下の **✻ Claude Code** をクリックします。これはファイルを開いていなくても機能します。
-
-Claude パネルはドラッグして VS Code 内の任意の場所に移動できます。詳しくは[ワークフローをカスタマイズする](#customize-your-workflow)を参照してください。
+![エディターツールバーに Spark アイコンが表示されている VS Code エディター](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-editor-icon.png?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=ba48a59d51bace601160154f5ad9c43f)
 
 **2. サインインする**
 
-初めてパネルを開くと、サインイン画面が表示されます。サインイン方法を選択し、ブラウザーで認可を完了してください。
+表示された画面でサインイン方法を選択し、ブラウザーで認可を完了してください。
 
-[API キーを作成せずに](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key) Console アカウントを使用するには、サインイン画面に **Anthropic Console (no API key)** ボタンが表示されている場合はそれを選択します。Claude Code v2.1.324 以降が必要です。
-
-後で **Not logged in · Please run /login** と表示された場合、拡張機能は自動的にサインイン画面を再度開きます。表示されない場合は、コマンドパレットから **Developer: Reload Window** を実行してウィンドウを再読み込みしてください。
-
-シェルで `ANTHROPIC_API_KEY` を設定しているにもかかわらずサインインプロンプトが表示される場合は、VS Code がシェル環境を引き継いでいない可能性があります。環境変数を引き継ぐようにターミナルから `code .` で VS Code を起動するか、代わりに Claude アカウントでサインインしてください。
-
-サインインすると、**Learn Claude Code** チェックリストが表示されます。**Show me** をクリックして各項目を順に進めるか、X で閉じてください。後で再度開くには、VS Code の設定の **Extensions > Claude Code** で **Hide Onboarding** のチェックを外します。
+[API キーを作成せずに](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key) Console アカウントを使用するには、画面に **Anthropic Console (no API key)** ボタンが表示されている場合はそれを選択します。Claude Code v2.1.324 以降が必要です。
 
 **3. プロンプトを送信する**
 
-仕組みの説明、問題のデバッグ、変更の実施など、コードやファイルに関する手助けを Claude に依頼しましょう。
+質問したいコードを選択すると、Claude は自動的にそれを認識します。次に、プロンプトボックスに質問やタスクを入力し、`Enter` を押します。
 
-> [!TIP]
->
-> Claude は選択したテキストを自動的に認識します。`Option+K`（Mac）/ `Alt+K`（Windows/Linux）を押すと、@メンション参照（`@file.ts#5-10` など）をプロンプトに挿入することもできます。
+次の例では、選択した 2 行について、プロンプト内でそれらの行を [@メンション](#automatic-context-from-your-selection-and-open-file)して質問しています。
 
-ファイル内の特定の行について質問する例を次に示します。
-
-![Python ファイルの 2〜3 行目が選択された VS Code エディターと、@メンション参照を使ってそれらの行について質問している Claude Code パネル](https://mintcdn.com/claude-code/FVYz38sRY-VuoGHA/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=FVYz38sRY-VuoGHA\&q=85\&s=ede3ed8d8d5f940e01c5de636d009cfd)
+![Python ファイルの 2〜3 行目が選択された VS Code エディターと、@メンション参照を使ってそれらの行について質問している Claude Code パネル](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=410d911568fce446c3efffbbbbd4ca4b)
 
 **4. 変更を確認する**
 
 プロンプトボックスの下部に表示されている[権限モード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in)を確認してください。
 
-* Auto または Accept edits モードでは、Claude はワークスペース内の[ほとんどのファイル](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)を確認なしで編集します。
-* Manual モードでは、Claude がファイルを編集しようとすると、元の内容と提案された変更を並べて比較表示し、権限を求めます。承認、拒否、または代わりに何をすべきかを Claude に伝えることができます。承認する前に差分ビューで提案内容を直接編集した場合は、変更したことが Claude に伝えられるため、Claude はファイルが元の提案と一致しているとは想定しません。
+* **Auto または Accept edits**：Claude はワークスペース内の[ほとんどのファイル](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)を確認なしで編集します。
+* **Manual**：Claude は[提案された編集の差分](#review-a-proposed-edit)を表示し、権限を求めます。承認、拒否、または代わりに何をすべきかを Claude に伝えることができます。
 
-  ![Claude が提案した変更の差分と、編集を行うかどうかを尋ねる権限プロンプトを表示している VS Code](https://mintcdn.com/claude-code/FVYz38sRY-VuoGHA/images/vs-code-edits.png?fit=max\&auto=format\&n=FVYz38sRY-VuoGHA\&q=85\&s=e005f9b41c541c5c7c59c082f7c4841c)
+  ![Claude が提案した変更の差分と、編集を行うかどうかを尋ねる権限プロンプトを表示している VS Code](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-edits.png?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=70102e023e5eff2f5279574f9d18f2fc)
 
-提案された編集を 1 つの変更ずつ確認するには、差分内の各変更の下にある **Accept this change** ボタンと **Reject this change** ボタンを使用します。変更を拒否すると提案内容からその変更が元に戻され、承認するとその変更は確認済みとしてマークされます。変更ごとの確認には Claude Code v2.1.275 以降が必要です。
+コマンドパレットから **Claude Code: Open Walkthrough** を実行すると、基本操作のガイド付きツアーを利用できます。パネルに **Learn Claude Code** チェックリストが表示されている場合は、項目の **Show me** をクリックして試してみてください。閉じたチェックリストを再表示するには、VS Code の設定の **Extensions > Claude Code** で **Hide Onboarding** のチェックを外します。
 
-ファイル全体を承認または拒否しても、引き続き確認を完了できます。100 を超える変更を含む差分は変更ごとのボタンなしで開かれるため、ファイル全体として確認してください。
+Claude に依頼できることのアイデアについては、[一般的なワークフロー](https://code.claude.com/docs/ja/common-workflows.md)を参照してください。
 
-同じ操作は、エディターのコンテキストメニューからカーソル位置で、またコマンドパレットから **Claude Code: Accept Change at Cursor** および **Claude Code: Reject Change at Cursor** として実行することもできます。
+### Claude Code を開くその他の方法
 
-Claude Code でできることのその他のアイデアについては、[一般的なワークフロー](https://code.claude.com/docs/ja/common-workflows.md)を参照してください。
+ファイルを開いているかどうかにかかわらず、VS Code の次の場所から Claude Code を開くこともできます。
 
-> [!TIP]
->
-> コマンドパレットから「Claude Code: Open Walkthrough」を実行すると、基本操作のガイド付きツアーを利用できます。
+* **Activity Bar**：左サイドバーの Spark アイコンをクリックすると、セッション一覧が開きます。任意のセッションをクリックすると[優先する場所](#extension-settings)で開きます。新しいセッションを開始することもできます。
+* **Command Palette**：`Cmd+Shift+P`（Mac）または `Ctrl+Shift+P`（Windows/Linux）を押し、「Claude Code」と入力して、**Open in New Tab** などのオプションを選択します。
+* **Status Bar**：ウィンドウ右下の **Claude Code** をクリックします。
+
+![Python ファイルが開かれ、下部の Status Bar の右端付近に Claude Code が表示されている VS Code ウィンドウ](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-status-bar.png?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=5ded3bac4d28ab565abafedfa08d7189)
+
+### 提案された編集を確認する
+
+Claude がファイルの編集の権限を求めたとき、承認する前に差分内で編集内容を変更したり、一部を拒否したりできます。
+
+* **提案内容を編集する**：差分ビューで直接入力します。編集を承認すると、内容を変更したことが Claude に伝えられます。
+* **1 つの変更ずつ確認する**：差分内の変更の下にある **Accept this change** ボタンと **Reject this change** ボタンを使用します。変更を拒否すると提案内容からその変更が元に戻され、承認するとその変更は確認済みとしてマークされます。Claude Code v2.1.275 以降が必要です。
+
+変更ごとの操作は、エディターのコンテキストメニューとコマンドパレットからも、**Claude Code: Accept Change at Cursor** および **Claude Code: Reject Change at Cursor** として実行できます。100 を超える変更を含む差分は、変更ごとのボタンなしで開かれます。
+
+確認を完了するには、権限プロンプトで **Yes** を選択して変更を反映した編集を適用するか、**No** を選択して編集全体を拒否します。
 
 ## プロンプトボックスを使用する
 
@@ -184,10 +177,10 @@ Claude Code でできることのその他のアイデアについては、[一�
 
   パスがネットワークホストを指しているファイルは、`\\server\share\report.md` のようにクリックできない完全なパスとして表示されます。そのファイルを開くとそのホストに接続することになり、Windows では [Windows の認証情報がそのホストに送信される可能性がある](https://code.claude.com/docs/ja/permissions.md#read-only-commands)ため、Claude Code はそのファイルをリンクにしません。
 * **コンテキストインジケーター**: 使用量が [`contextUsageThreshold`](#extension-settings)（デフォルトは 50%）を超えると、プロンプトボックスには Claude のコンテキストウィンドウをどれだけ使用しているかが表示されます。Claude は必要に応じて自動的に圧縮しますが、`/compact` を手動で実行することもできます。
-* **プロンプトキャッシュの時計**: プロンプトボックス内の時計アイコンは、会話の[プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)の有効期限が切れるまでの残り時間を推定して表示します。キャッシュの 5 分または 1 時間の[有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)からカウントダウンし、キャッシュを使用する応答があるたびにカウントダウンがリセットされます。コンテキスト圧縮を除き、[キャッシュを無効化するアクション](https://code.claude.com/docs/ja/prompt-caching.md#actions-that-invalidate-the-cache)では時計はリセットされないため、モデルを切り替えた後も残り時間が表示されることがあります。
-  * カウントダウンが終わるまで、アイコンには **12m** のように残りの分数が表示されます。
-  * カウントダウンが終わると、次の応答まで分数が消え、アイコンが赤色（またはテーマのエラーカラー）に変わります。キャッシュは期限切れになっている可能性が高いため、キャッシュが再構築される間、次のメッセージへの応答は遅く、コストも高くなる可能性があります。5 分の有効期間がメッセージの間に何度も切れてしまう場合は、[TTL を自分で選択する](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself)を参照してください。
-  * 会話が[圧縮](https://code.claude.com/docs/ja/prompt-caching.md#compacting-the-conversation)された直後も、キャッシュが圧縮後の会話をまだカバーしていないため、次の応答までアイコンは分数なしで赤色になります。
+* **プロンプトキャッシュの時計**: プロンプトボックス内の時計アイコンは、会話の[プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)の有効期限が切れるまでの残り時間を推定して表示します。キャッシュの 5 分または 1 時間の[有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)からカウントダウンし、キャッシュを使用する応答があるたびにカウントダウンがリセットされます。コンテキスト圧縮を除き、[キャッシュを無効化するアクション](https://code.claude.com/docs/ja/prompt-caching.md#actions-that-invalidate-the-cache)では時計はリセットされません。
+  * [**New Look** 設定](#turn-the-new-look-on-or-off)がオフの場合、カウントダウン中のアイコンには **12m** のように残りの分数が表示されます。
+  * **New Look** 設定がオンの場合、カウントダウン中はアイコンが非表示になるため、残りの分数を確認するにはプロンプトボックス内のモデル名にカーソルを合わせます。モデル、effort レベル、思考、または fast mode を変更した後もカウントダウンは続きますが、次の応答まで分数は表示されません。
+  * カウントダウンが終わったとき、または会話が[圧縮](https://code.claude.com/docs/ja/prompt-caching.md#compacting-the-conversation)された直後は、次の応答までアイコンが分数なしで表示されます。カウントダウン後はキャッシュが期限切れになっている可能性が高いため、キャッシュが再構築される間、次のメッセージへの応答は遅く、コストも高くなる可能性があります。5 分の有効期間がメッセージの間に何度も切れてしまう場合は、[TTL を自分で選択する](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself)を参照してください。
 * **エージェントマップ**: 会話に[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)が含まれている場合、プロンプトボックス下部に **2 agents** のようなエージェント数が表示されます。そのドットは、いずれかのサブエージェントが作業中か、ユーザーの権限を待っているかを示します。
 
   エージェント数をクリックするとエージェントマップが開き、会話のサブエージェントがメインエージェントの下にツリーとして描画され、それぞれのステータス、経過時間、トークン数が表示されます。サブエージェントをクリックすると、そのプロンプトとツール呼び出しを確認したり、読み取り専用のトランスクリプトを開いたり、実行中のサブエージェントを停止したりできます。Claude Code v2.1.269 以降が必要です。
@@ -286,7 +279,7 @@ Attach Selection がオフの状態でテキストを @メンションとして�
 
 ### 応答内の Mermaid 図
 
-Claude の応答内の `mermaid` コードブロックをチャットパネルで図として表示するには、デフォルトではオフになっている[新しい外観](#turn-the-new-look-on-or-off)をオンにします。図の表示には拡張機能のバージョン 2.1.334 以降が必要です。
+Claude の応答内の `mermaid` コードブロックをチャットパネルで図として表示するには、[**New Look** 設定](#turn-the-new-look-on-or-off)をオンにします。図の表示には拡張機能のバージョン 2.1.334 以降が必要です。
 
 `This diagram couldn’t be drawn. Showing its source.` と表示された場合は、図を修正または短くするか、フローチャートなど別の種類の図を使用するよう Claude に依頼してください。VS Code のスクリーンリーダーモードでは、**Show diagram** をクリックするまで、`mermaid` コードブロックはそのソースを表示します。
 
@@ -378,11 +371,12 @@ Cloud タブには [Remote Control](https://code.claude.com/docs/ja/remote-contr
 
 ### チェックポイントで巻き戻す
 
-VS Code 拡張機能はチェックポイントをサポートしています。チェックポイントは Claude によるファイル編集を追跡し、以前の状態に巻き戻せるようにします。任意のメッセージにカーソルを合わせると巻き戻しボタンが表示されるので、次の 3 つのオプションから選択します。
+[チェックポイント](https://code.claude.com/docs/ja/checkpointing.md)は Claude によるファイル編集を追跡し、以前の状態に巻き戻せるようにします。メッセージにカーソルを合わせて巻き戻しボタンをクリックし、オプションを選択します。
 
 * **Fork session from here**: すべてのコード変更をそのまま保持しつつ、このメッセージから新しい会話の分岐を開始します
 * **Rewind code to here**: 会話履歴全体を保持しつつ、ファイルの変更を会話のこの時点まで元に戻します
 * **Fork session and rewind code**: 新しい会話の分岐を開始し、ファイルの変更をこの時点まで元に戻します
+* **Rewind session to here**: コードの変更をそのまま保持しつつ、このセッションを、このメッセージの前で終わるコピーに置き換えます。以降のメッセージを読むには、[**Archived sessions**](#resume-past-conversations) で元のセッションを開きます。Claude Code v2.1.339 以降が必要で、[**New Look** 設定](#turn-the-new-look-on-or-off)がオンになっている必要があります。
 
 最新のメッセージからフォークするには、Claude の応答が完了した後にプロンプトボックスに `/fork` と入力します。`/fork try the other approach` のように追加したテキストは、送信されずにフォーク先のプロンプトボックスに入った状態で待機します。Claude Code v2.1.330 以降が必要です。
 
@@ -421,9 +415,11 @@ Claude パネルは VS Code のチャットフォント設定を使用します�
 
 Claude パネルとともに VS Code 全体を拡大縮小するには、Mac では `Cmd+=`、Windows と Linux では `Ctrl+=` でウィンドウをズームします。
 
-### 新しい外観をオンまたはオフにする
+### New Look 設定をオンまたはオフにする
 
-VS Code で Claude Code の新しい外観を使用するには、または以前の外観に戻すには、New Look 設定を変更してウィンドウをリロードします。Claude Code v2.1.333 以降が必要です。
+New Look は、チャットパネルとセッションリストのデザインを刷新したものです。[Mermaid 図](#mermaid-diagrams-in-responses)や[プロンプトとセッションを順にたどるコマンド](#vs-code-commands-and-shortcuts)などの機能が追加されます。デスクトップ版 VS Code でバージョン 2.1.339 以降の拡張機能を初めてインストールした場合、New Look は最初からオンになっています。それ以外の場合、デフォルトではオフです。
+
+New Look をオンまたはオフにするには、**New Look** 設定を変更します。Claude Code v2.1.333 以降が必要です。
 
 **1. User タブで設定を開く**
 
@@ -431,11 +427,11 @@ VS Code で Claude Code の新しい外観を使用するには、または以�
 
 **2. 設定をオンまたはオフにする**
 
-新しい外観を使用するにはチェックボックスをオンにし、以前の外観に戻すにはチェックを外します。v2.1.335 より前では、設定のドロップダウンから **On**（`true`）または **Off**（`false`）を選択します。
+チェックボックスをオンにするか、チェックを外します。v2.1.335 より前では、設定のドロップダウンから **On**（`true`）または **Off**（`false`）を選択します。
 
 **3. ウィンドウをリロードする**
 
-開いている各ウィンドウで、コマンドパレットから **Developer: Reload Window** を実行します。その後、チャットパネルとセッションリストに選択した外観が表示されます。新しい外観が表示されない場合は、VS Code と拡張機能を更新してから、もう一度リロードしてください。
+開いている各ウィンドウで、コマンドパレットから **Developer: Reload Window** を実行します。その後、チャットパネルとセッションリストに選択した外観が表示されます。チェックボックスをオンにしたのに外観が変わらない場合は、VS Code と拡張機能を更新してから、もう一度リロードしてください。
 
 ### リロード後に会話を続ける
 
@@ -491,9 +487,9 @@ VS Code の環境または [`environmentVariables` 設定](#extension-settings)�
 
 ### セッションリストをフィルタリングする
 
-アクティビティバーの長いセッションリストを絞り込むには、リスト上部にある 2 つのフィルターコントロールを使用します。Claude Code v2.1.271 以降が必要です。いずれかのフィルターがオンの間は、アーカイブされたセッションは表示されません。
+アクティビティバーの長いセッションリストを絞り込むには、リスト上部にあるフィルターを使用します。Claude Code v2.1.271 以降が必要です。いずれかのフィルターがオンの間は、アーカイブされたセッションは表示されません。
 
-* **Active**：このトグルをオンにすると、入力が必要なセッション、処理中のセッション、未読のセッションと、最後にフォーカスした Claude タブのセッションのみが表示されます。
+* **Active**：このトグルをオンにすると、入力が必要なセッション、処理中のセッション、未読のセッションと、最後にフォーカスした Claude タブのセッションのみが表示されます。トグルが表示されない場合は、代わりに **Filter by status** メニューで **Active** にチェックを入れてください。
 * **ステータスでフィルタリング**：じょうごアイコンをクリックし、**Needs input**、**Working**、または **Completed** にチェックを入れると、それらのいずれかの状態にあるセッションが表示されます。**Open** または **Closed** にチェックを入れると、セッションが開いているかどうかで絞り込めます。このウィンドウにタブがある場合、またはこのマシン上の別の Claude Code プロセス（ターミナルなど）で実行中の場合、セッションは開いているとみなされます。
 
 **Active** がオンの状態でステータス、**Open**、または **Closed** にチェックを入れると、チェックした条件に一致するすべてのセッションもリストに表示されます。設定したフィルターはウィンドウのリロード後も保持されます。
@@ -525,9 +521,9 @@ VS Code 拡張機能には、[プラグイン](https://code.claude.com/docs/ja/p
 * **Install for this project**: プロジェクトの共同作業者と共有（プロジェクトスコープ）
 * **Install locally**: 自分だけ、このリポジトリ内のみ（ローカルスコープ）
 
-インストールが完了すると、プラグインの[設定オプション](https://code.claude.com/docs/ja/plugins/components.md#user-configuration)のうち、まだ設定されていないものを入力するフォームが表示されます。後でオプションを確認または変更するには、プラグインの行にある歯車アイコンをクリックします。
+インストールが完了すると、プラグインの必須の[設定オプション](https://code.claude.com/docs/ja/plugins/components.md#user-configuration)のうち、まだ設定されておらずデフォルト値もないものを入力するフォームが表示されます。オプションを設定または変更するには、プラグインの行にある歯車アイコンをクリックします。
 
-機密性の高いテキストフィールドはマスクされ、以前に保存したシークレットには **(unchanged)** と表示されます。保存済みの値を維持するには、フィールドを空欄のままにします。変更を保存すると、開いているセッションがプラグインを再読み込みし、ダイアログに **Restart Claude to apply plugin changes** と表示されます。
+機密性の高いテキストフィールドはマスクされ、以前に保存したシークレットには **(unchanged)** と表示されます。保存済みの値を維持するには、フィールドを空欄のままにします。歯車アイコンから開くフォームで変更を保存すると、開いているセッションがプラグインを再読み込みし、ダイアログに **Restart Claude to apply plugin changes** と表示されます。
 
 ### プラグインをアンインストールする
 
@@ -572,7 +568,7 @@ GitHub の README や issue、その他一部の Markdown ホストでは、ス�
 
 * GitHub リポジトリ、URL、またはローカルパスを入力して、新しいマーケットプレイスを追加します
 * 更新アイコンをクリックして、マーケットプレイスのプラグインリストを更新します
-* ゴミ箱アイコンをクリックして、マーケットプレイスを削除します。削除すると[そこからインストールしたすべてのプラグインがアンインストールされる](https://code.claude.com/docs/ja/plugins/install.md#manage-marketplaces)ため、まず確認画面でそれらのプラグインが表示されます
+* ゴミ箱アイコンをクリックして、マーケットプレイスを削除します。マーケットプレイスを削除すると、ダイアログに表示されるプラグインが[アンインストールされる場合がある](https://code.claude.com/docs/ja/plugins/install.md#manage-marketplaces)ため、確定する前にそれらのプラグインを確認してください
 
 ダイアログで行ったプラグインの変更は、その VS Code ウィンドウで開いている Claude Code セッションにすぐに適用されます。
 
@@ -671,10 +667,10 @@ Claude がコードセルを置き換えると、ファイル内のセルのソ�
 
 #### サブエージェントの下に Run in background アクションが表示されない
 
-VS Code では、デフォルトでほとんどのサブエージェントにこのアクションは表示されません。特定のサブエージェントについてその理由を確認するには、[エージェントマップ](#use-the-prompt-box)でそのカードを開き、`Spawned by` の行を確認します：
+VS Code では、デフォルトでほとんどのサブエージェントにこのアクションは表示されません。特定のサブエージェントについてその理由を確認するには、[エージェントマップ](#use-the-prompt-box)でそのサブエージェントがどのエージェントから分岐しているかを確認します：
 
-* **`Spawned by the main agent`**：サブエージェントはバックグラウンドで開始されたため、Claude はその完了を待っておらず、操作は必要ありません。代わりに Claude にサブエージェントを待機させるには、[Claude にサブエージェントを待機させる](https://code.claude.com/docs/ja/sub-agents.md#let-claude-wait-for-a-subagent)を参照してください。
-* **`Spawned by` に別のサブエージェントの名前が表示される**：このアクションは、メインエージェントが起動したサブエージェントにのみ表示され、別のサブエージェントが待機している[ネストされたサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#let-subagents-spawn-their-own-subagents)には表示されません。ネストされたサブエージェントを早期に終了するには、そのカードで **Stop agent** をクリックします。待機していたサブエージェントは、その結果なしで処理を続行します。
+* **メインエージェント**：サブエージェントはバックグラウンドで開始されたため、Claude はその完了を待っておらず、そのまま作業を続けられます。代わりに Claude にサブエージェントを待機させるには、[Claude にサブエージェントを待機させる](https://code.claude.com/docs/ja/sub-agents.md#let-claude-wait-for-a-subagent)を参照してください。
+* **別のサブエージェント**：このアクションは、メインエージェントが起動したサブエージェントにのみ表示されます。[ネストされたサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#let-subagents-spawn-their-own-subagents)を早期に終了するには、マップでその行をクリックし、そのカードで **Stop agent** をクリックします。その後、そのサブエージェントを待機していたサブエージェントが処理を続行します。
 
 ### バックグラウンドプロセスを監視する
 
@@ -700,15 +696,18 @@ VS Code では、デフォルトでほとんどのサブエージェントにこ
 | - | - | - |
 | Focus Input | `Cmd+Esc`（Mac）/ `Alt+Y`（Windows）/ `Ctrl+Esc`（Linux） | エディターと Claude の間でフォーカスを切り替えます。Windows では[バージョン要件](#toggle-focus-and-open-tabs-on-windows)を確認してください |
 | Focus Last Message | - | キーボードフォーカスを会話内の最新のメッセージ、または待機中の権限プロンプトに移動し、そこからキーボードやスクリーンリーダーで読めるようにします。[ターミナルモード](#switch-to-terminal-mode)では使用できません。Claude Code v2.1.268 以降が必要です |
+| Go to Previous Prompt, Go to Next Prompt | `Cmd+Option+Up`、`Cmd+Option+Down`（Mac）/ `Ctrl+Alt+Up`、`Ctrl+Alt+Down`（Windows/Linux） | 会話を前または次のプロンプトまでスクロールします。ショートカットを使用するには Claude がフォーカスされている必要があります。Claude Code v2.1.339 以降で、[**New Look** 設定](#turn-the-new-look-on-or-off)がオンになっている必要があります |
 | Open in Side Bar | - | Claude をサイドバーで開きます。Claude Code v2.1.330 以降で新しい会話に事前入力するには、`"args": { "prompt": "Review this file" }` を指定して `claude-vscode.sidebar.open` にキーをバインドします |
 | Open in Terminal | - | Claude をターミナルモードで開きます |
 | Open in New Tab | `Cmd+Shift+Esc`（Mac）/ `Shift+Alt+Y`（Windows）/ `Ctrl+Shift+Esc`（Linux） | 新しい会話をエディタータブとして開きます。Windows では[バージョン要件](#toggle-focus-and-open-tabs-on-windows)を確認してください |
 | Open in New Window | - | 新しい会話を別のウィンドウで開きます |
 | New Session | `Cmd+N`（Mac）/ `Ctrl+N`（Windows/Linux） | 新しい会話を開始します。Claude がフォーカスされており、`enableNewConversationShortcut` が `true` に設定されている必要があります |
 | Reopen Closed Session | `Cmd+Shift+T`（Mac）/ `Ctrl+Shift+T`（Windows/Linux） | 最後に閉じた Claude セッションタブを再度開きます。最後に閉じたタブが Claude セッションでなかった場合は、VS Code の通常の「閉じたエディターを再度開く」動作になります。`enableReopenClosedSessionShortcut` で無効にできます |
+| Next Session, Previous Session | - | [セッション履歴](#resume-past-conversations)で現在のセッションの下または上にあるセッションに切り替えます。Claude Code v2.1.339 以降で、[**New Look** 設定](#turn-the-new-look-on-or-off)がオンになっている必要があります |
 | Insert @-Mention Reference | `Option+K`（Mac）/ `Alt+K`（Windows/Linux） | 現在のファイルと選択範囲への参照を挿入します（エディターがフォーカスされている必要があります） |
 | Add Cell to Chat | - | ノートブックのセル、そのテキスト出力またはエラー、およびノートブックへの @-メンションをプロンプトボックスに追加します。Claude Code v2.1.331 以降が必要です |
 | Resolve Merge Conflicts | - | コンフリクト解決のリクエストをプロンプトボックスに入力します。コンフリクトのあるファイルの **Editor Toolbar**、またはソース管理の **Merge Changes** にあるこのコマンドのボタンをクリックします。Claude Code v2.1.331 以降が必要です |
+| Review Session Changes | - | このセッションで Claude が編集したファイルの読み取り専用の差分タブを開きます。シェルコマンドによってのみ変更されたファイルなど、一部のファイルはタブに含まれません。[ターミナルモード](#switch-to-terminal-mode)では使用できません。Claude Code v2.1.334 以降が必要です |
 | Accept Change at Cursor | - | [提案された編集を変更ごとにレビュー](#get-started)しているときに、カーソル位置の変更を承認します。Claude Code v2.1.275 以降が必要です |
 | Reject Change at Cursor | - | 提案された編集を変更ごとにレビューしているときに、カーソル位置の変更を元に戻します。Claude Code v2.1.275 以降が必要です |
 | Toggle Focus View | `Ctrl+Option+F`（Mac）/ `Ctrl+Alt+F`（Windows/Linux） | 会話内のツールのアクティビティを非表示または表示にします。Claude パネルまたはサイドバーが表示されている間に機能します。Windows/Linux では、フォーカスがデバッグコンソールまたはエクスプローラーなどの検索可能なリストにある間は、`Ctrl+Alt+F` を押すと代わりに VS Code の検索が開きます。エディターまたは Claude パネルにフォーカスしてから、もう一度押してください。Claude Code v2.1.221 以降が必要です |
@@ -778,7 +777,7 @@ vscode://anthropic.claude-code/open?prompt=review%20my%20changes
 
 拡張機能は、VS Code の拡張機能設定と Claude Code の設定ファイルで構成します：
 
-* VS Code の**拡張機能設定**：VS Code 内での拡張機能の動作を制御します。`Cmd+,`（Mac）または `Ctrl+,`（Windows/Linux）で開き、**Extensions > Claude Code** に移動します。`/` と入力して **General config** を選択して設定を開くこともできます。
+* VS Code の**拡張機能設定**：VS Code 内での拡張機能の動作を制御します。`Cmd+,`（Mac）または `Ctrl+,`（Windows/Linux）で開き、**Extensions > Claude Code** に移動します。
 * `~/.claude/settings.json` の **Claude Code 設定**：拡張機能と CLI の間で共有されます。許可するコマンド、環境変数、フック、MCP サーバーに使用します。Claude Code v2.1.283 以降では、会話が開始される権限モードを決める入力の 1 つにもなります。それより前のバージョンでは、Pro、Max、Ultra、Team プランでのみ該当します。順序については[権限モードを切り替える](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を参照してください。詳細は[設定](https://code.claude.com/docs/ja/settings.md)を参照してください。
 
 > [!TIP]
@@ -814,8 +813,8 @@ VS Code は `initialPermissionMode` をユーザー設定から読み取り、�
 | `continueAfterReload` | `true` | ウィンドウの再読み込み後、Claude は復元されたセッションで[中断されたステップを続行](#continue-conversations-after-a-reload)します。Claude Code v2.1.274 以降が必要です |
 | `hideOnboarding` | `false` | オンボーディングチェックリスト（卒業帽アイコン）を非表示にします |
 | `focusView` | `false` | ツール呼び出し、ツールの結果、思考を展開可能な行の中に隠し、ユーザーのプロンプトと Claude の応答だけを残します。Claude の最新の To-Do リストは表示されたままになります。これには Claude Code v2.1.225 以降が必要です。コマンドメニューから Focus view を切り替えることもできます。Claude Code v2.1.221 以降が必要です |
-| `newLook` | `false` | [VS Code で Claude Code の新しい外観を使用します](#turn-the-new-look-on-or-off)。ウィンドウの再読み込みと Claude Code v2.1.333 以降が必要です |
-| `respectGitIgnore` | `true` | .gitignore のパターンをファイル検索および[選択コンテキスト](#selected-text-from-excluded-or-ignored-files)から除外します |
+| `newLook` | [インストールによって異なります](#turn-the-new-look-on-or-off) | [チャットパネルとセッションリストのデザインを切り替えます](#turn-the-new-look-on-or-off)。ウィンドウの再読み込みと Claude Code v2.1.333 以降が必要です |
+| `respectGitIgnore` | `true` | `.gitignore` のパターンに一致するファイルを、ワークスペース相対パスの @-メンション候補および[選択コンテキスト](#selected-text-from-excluded-or-ignored-files)から除外します |
 | `usePythonEnvironment` | `true` | Claude の実行時にワークスペースの Python 環境をアクティブ化します。Python 拡張機能が必要です。 |
 | `environmentVariables` | `[]` | Claude プロセスの環境変数を設定します。共有する構成には、代わりに Claude Code 設定を使用してください。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) のエントリは、値が絶対パスの場合にのみ適用されます。拡張機能は `~` を展開せず、相対パスの値は無視します。 |
 | `disableLoginPrompt` | `false` | 認証プロンプトをスキップします（サードパーティプロバイダーの構成向け） |
@@ -855,7 +854,7 @@ Mac では `Cmd+,`、Windows/Linux では `Ctrl+,` を押して VS Code の設�
 3. 表示されたゲートウェイ URL と証明書フィンガープリント（表示された場合）を、管理者が公開しているものと照合します。いずれかが異なる場合は、**Cancel sign-in** をクリックして管理者に連絡してください。一致している場合は、URL については **Sign in** を、フィンガープリントについては **Yes, trust this gateway** をクリックします。
 4. ブラウザで開いたページで、コードがパネルに表示されているものと一致することを確認します。一致している場合は、そのまま進んで職場のアカウントでサインインします。一致していない場合は、ページを閉じて管理者に連絡してください。
 
-画面に `Login is managed by your organization and must be completed in the terminal.` と表示された場合は、拡張機能を更新してください。更新せずにサインインするには、[CLI をインストール](https://code.claude.com/docs/ja/setup.md)し、**Run `claude` in terminal** をクリックして、そこで `/login` を実行します。
+サインイン画面に `managed by your organization and must be completed in the terminal.` で終わるメッセージが表示された場合は、拡張機能を更新してください。メッセージが消えない場合、または更新したくない場合は、[CLI をインストール](https://code.claude.com/docs/ja/setup.md)し、**Run `claude` in terminal** をクリックして、そこで `/login` を実行します。
 
 ## スクリーンリーダーを使用する
 
@@ -1014,8 +1013,9 @@ claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
 | 表示される内容 | 参照先 |
 | - | - |
 | サインイン後に `API Error: 403 Request not allowed` が表示される | [403 Forbidden after login](https://code.claude.com/docs/ja/troubleshoot-install.md#403-forbidden-after-login) |
+| `Not logged in · Please run /login` | [Claude Code パネルでサインインを求められる](#the-claude-code-panel-asks-you-to-sign-in) |
 | すでにサインインしたのに再度サインインを求められる | [Not logged in or token expired](https://code.claude.com/docs/ja/troubleshoot-install.md#not-logged-in-or-token-expired) |
-| `Login is managed by your organization and must be completed in the terminal.` | [Claude apps ゲートウェイにサインインする](#sign-in-to-a-claude-apps-gateway) |
+| `managed by your organization and must be completed in the terminal.` で終わるメッセージ | [Claude apps ゲートウェイにサインインする](#sign-in-to-a-claude-apps-gateway) |
 | クラウドプロバイダーの認証情報がターミナルでは機能するが拡張機能では機能しない | [Bedrock、Agent Platform、または Foundry の認証情報が読み込まれない](https://code.claude.com/docs/ja/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `SSL certificate verification failed` または `Self-signed certificate detected` | [SSL 証明書エラー](https://code.claude.com/docs/ja/errors.md#ssl-certificate-errors) |
 | プロキシの背後で `Dictation error: Couldn’t connect to the speech service` が表示される | [TLS インスペクションを行うプロキシの背後で音声入力または Cloud タブが失敗する](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
@@ -1035,6 +1035,13 @@ claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
 * VS Code に拡張機能をインストールする権限があることを確認してください
 * [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) から直接インストールしてみてください
 
+### Claude Code パネルでサインインを求められる
+
+Claude Code パネルは、サインイン済みの場合や、シェルに API キーを設定している場合でも、サインインを求めることがあります。
+
+* **Not logged in · Please run /login が表示される**: 拡張機能は自動的にサインイン画面を再度開きます。表示されない場合は、コマンドパレットから **Developer: Reload Window** を実行してください。
+* **シェルで `ANTHROPIC_API_KEY` を設定している**: VS Code がシェル環境を継承していない可能性があります。環境変数を継承するように、ターミナルから `code .` で VS Code を起動するか、Claude アカウントでサインインしてください。
+
 ### Spark アイコンが表示されない
 
 Spark アイコンは、ファイルを開いているときに **Editor Toolbar**（エディターの右上）に表示されます。表示されない場合は、次の手順を試してください。
@@ -1045,7 +1052,7 @@ Spark アイコンは、ファイルを開いているときに **Editor Toolbar
 4. **競合する拡張機能を無効にする**: 他の AI 拡張機能（Cline、Continue など）を一時的に無効にします
 5. **ワークスペースの信頼を確認する**: 拡張機能は制限モードでは動作しません
 
-または、ウィンドウ右下隅の **Status Bar** にある **✻ Claude Code** をクリックします。この方法はファイルを開いていなくても使えます。**Command Palette**（`Cmd+Shift+P` / `Ctrl+Shift+P`）を使用して「Claude Code」と入力することもできます。
+Editor Toolbar のアイコンを使わずに Claude Code を開くには、[Status Bar、Activity Bar、またはコマンドパレット](#other-ways-to-open-claude-code)を使用してください。
 
 ### macOS で Cmd+Esc を押しても何も起こらない
 
@@ -1055,7 +1062,7 @@ macOS Tahoe 以降では、システムの Game Overlay ショートカットが
 2. キーボード、キーボードショートカット、ゲームコントローラの順に移動します
 3. Game Overlay のチェックボックスをオフにします
 
-または、拡張機能を別のキーに割り当て直すこともできます。VS Code の [Keyboard Shortcuts エディター](https://code.visualstudio.com/docs/configure/keybindings)（`Cmd+K Cmd+S`）を開き、`Claude Code: Focus Input` を検索して、新しいキーボードショートカットを割り当ててください。検索結果にこのコマンドが 2 回表示される場合は、エディターと VS Code の Welcome ページの両方で機能するように、両方の行に同じキーボードショートカットを割り当ててください。
+または、拡張機能を別のキーに割り当て直すこともできます。VS Code の [Keyboard Shortcuts エディター](https://code.visualstudio.com/docs/configure/keybindings)（`Cmd+K Cmd+S`）を開き、`Claude Code: Focus Input` を検索して、新しいキーボードショートカットを割り当ててください。検索結果にこのコマンドが複数回表示される場合は、各行に同じキーボードショートカットを割り当ててください。
 
 ### プロンプトボックスで Ctrl+J を押すと改行が追加される
 
@@ -1103,7 +1110,7 @@ Claude Code パネルは開くものの、プロンプトボックスも含め�
 
 ### 再開した会話が最初は空白になる
 
-[過去の会話を再開](#resume-past-conversations)したときや、会話が[リロード後に復元](#continue-conversations-after-a-reload)されたとき、その会話の Claude Code プロセスが起動している間はメッセージが空白のままになることがあります。約 1 秒後、空白部分に `Waiting for your plugins…` が表示されます。
+[過去の会話を再開](#resume-past-conversations)したときや、会話が[リロード後に復元](#continue-conversations-after-a-reload)されたとき、その会話の Claude Code プロセスが起動している間はメッセージが空白のままになることがあります。約 1 秒後、空白部分に `Waiting for your plugins…` または `Starting Claude Code…` が表示されます。
 
 何もする必要はありません。プロセスが起動し、事前にメッセージを確認する必要のあるプラグインがないことが確認されると、メッセージが表示されます。起動に時間がかかる場合は 20 秒後に表示されます。
 
@@ -1121,7 +1128,7 @@ Claude の応答内の数式がまったく組版されない場合は、[数式
   * 単純な算術式を超える内容なのに、`$O(n log n)$` のように、数式であることを示す `=`、`+`、`^` などの文字が含まれていない
   * `$30$` や `$1/N$` のように、数字で始まり、そのような文字が含まれていない
   * `$ x^2 $` のように、ドル記号の内側にスペースがある
-  * 60 文字を超えている
+  * v2.1.339 以降では 1,024 文字、それより前のバージョンでは 60 文字を超えている
   * 2 行にまたがっている。2 行にまたがる `\(…\)` の数式も組版されません。
 * **数式に TeX の構文エラーがある**: エラーを修正して書き直すよう Claude に依頼してください。
 * **数式でマクロを定義している**: `\newcommand` や `\def` などのマクロ定義を含む数式は、書かれたまま表示されます。マクロを使わずに書き直すよう Claude に依頼してください。

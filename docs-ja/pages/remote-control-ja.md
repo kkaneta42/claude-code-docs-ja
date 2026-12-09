@@ -203,19 +203,22 @@ Claude Code は次のような場合にフォークを拒否します。
 自動接続がオンになっていない限り、Remote Control は `claude remote-control`、`claude --remote-control`、または `/remote-control` を明示的に実行したときにのみ有効になります。すべてのインタラクティブセッションで自動接続をオンにするには、Claude Code 内で `/config` を実行し、**Enable Remote Control for all sessions** を設定します。このトグルは 3 つの値を取ります。
 
 * **`on`**：インタラクティブセッションの開始時に自動的に接続します。
-* **`off`**：自動接続をオフにします。ただし、Claude Code はこの選択をユーザー設定に保存するため、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)の `true` がこれより優先されます。プロジェクト設定またはローカル設定（`.claude/settings.json`、`.claude/settings.local.json`）の `false` は、管理設定の `true` よりも優先して自動接続をオフにします。
-* **`default`**：選択をクリアし、組織の管理者によるデフォルトが設定されていればそれに従い、設定されていなければ Claude Code の現在のデフォルトに従います。`DISABLE_TELEMETRY` または `DO_NOT_TRACK` を設定している場合は、[`DISABLE_TELEMETRY` または `DO_NOT_TRACK` を設定した状態での自動接続](#auto-connect-with-disable-telemetry-or-do-not-track)を参照してください。
+* **`off`**：ユーザー設定で自動接続をオフにします。
+* **`default`**：選択をクリアし、組織の管理者によるデフォルトが設定されていればそれに従い、設定されていなければ Claude Code 自体のデフォルトに従います。適用されるデフォルトがオンの場合、Claude Code は自動接続をオンにする前にターミナルセッションで確認します。`DISABLE_TELEMETRY` または `DO_NOT_TRACK` を設定している場合は、[`DISABLE_TELEMETRY` または `DO_NOT_TRACK` を設定した状態での自動接続](#auto-connect-with-disable-telemetry-or-do-not-track)を参照してください。
 
 VS Code 拡張機能と Desktop アプリにも自動接続のトグルがあります。
 
 * **VS Code 拡張機能**：[コマンドメニュー](https://code.claude.com/docs/ja/vs-code.md#use-the-prompt-box)の Settings セクションにある **Enable Remote Control for all sessions**。
 * **Desktop アプリ**：**Settings > Code** または **Settings > Claude Code** にある **Connect new sessions to Remote Control**。[他のデバイスに表示するセッションを制御する](https://code.claude.com/docs/ja/desktop.md#control-which-sessions-appear-on-your-other-devices)を参照してください。
 
-代わりに設定ファイルから自動接続をオンにするには、ユーザーの `~/.claude/settings.json` または[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で [`remoteControlAtStartup`](https://code.claude.com/docs/ja/settings-reference#remotecontrolatstartup) を `true` に設定します。プロジェクト設定またはローカル設定（`.claude/settings.json`、`.claude/settings.local.json`）では、Claude Code は `false` を尊重してそのリポジトリの自動接続をオフにしますが、`true` は無視します。そのため、チェックインされたファイルによって、リポジトリを開くすべての人の Remote Control がオンになることはありません。
+代わりに設定から自動接続をオンにするには、[`remoteControlAtStartup`](https://code.claude.com/docs/ja/settings-reference#remotecontrolatstartup) を `true` に設定します。ターミナルセッションでは、結果はこのキーを設定する場所によって異なります。
+
+* **ユーザー設定**（`~/.claude/settings.json`）：[より優先順位の高いソース](https://code.claude.com/docs/ja/settings.md#settings-precedence)が `false` を設定している場合を除き、自動接続がオンになります。
+* **[Claude Code が適用する MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)**：`off` を選択した開発者に対しても、自動接続がオンになります。
+* **[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)**：管理者がこの設定でのみ `true` を設定した場合、`off` を選択した開発者の自動接続はオフのままです。自動接続をオンにする前に、Claude Code は `on` も `off` も選択していない開発者に確認します。Claude Code v2.1.339 以降が必要です。
+* **プロジェクト設定またはローカル設定**（`.claude/settings.json`、`.claude/settings.local.json`）：Claude Code は `true` を無視するため、チェックインされたファイルを使ってリポジトリを開くすべての人の Remote Control をオンにすることはできません。`false` は尊重され、管理設定の `true` よりも優先してそのリポジトリの自動接続をオフにします。
 
 自動接続は自分の claude.ai アカウントでサインインするため、自動接続で開始したセッションは自分のアカウントの Claude アプリにのみ表示され、他の誰にもアクセス権を与えません。
-
-この設定をオンにすると、各インタラクティブ Claude Code プロセスが 1 つのリモートセッションを登録します。複数のインスタンスを実行すると、それぞれが独自のリモートセッションを取得します。単一のプロセスから複数の同時セッションを実行するには、代わりに[サーバーモード](#start-a-remote-control-session)を使用してください。
 
 #### `DISABLE_TELEMETRY` または `DO_NOT_TRACK` を設定した状態での自動接続
 
@@ -289,7 +292,7 @@ Owner は claude.ai 組織設定から設定を有効にします。
 
 **2. 信頼できるデバイスを要求をオンにする**
 
-この設定は組織のすべてのメンバーと、トグルを有効にした後に開始された Remote Control セッションに適用されます。トグルがオンになる前に既に実行されていたセッションは遡及的に保護されず、終了するまでデバイス要件なしで続行されます。チームごとまたはプロジェクトごとのスコープは利用できません。
+この設定は組織のすべてのメンバーと、トグルを有効にした後に開始された Remote Control セッションに適用されます。トグルがオンになる前に既に実行されていたセッションは遡及的に保護されません。チームごとまたはプロジェクトごとのスコープは利用できません。
 
 **3. メンバーに何を期待するかを伝える**
 
@@ -554,6 +557,12 @@ Claude Code は前の Remote Control セッションを復元できず、自動�
 ### "Remote Control got an unexpected server response"
 
 Remote Control サーバーはリクエストを受け入れましたが、リモートセッションを作成するか認証情報を取得する際に、このバージョンの Claude Code が読み取れない形式で応答しました。同じバージョンで再試行すると同じ方法で失敗します。`claude update` を実行してから、`/remote-control` を実行して再接続してください。
+
+### "Trusted devices now required — run /remote-control to start a new session"
+
+このメッセージは、Remote Control セッションが [Trusted Devices](#trusted-devices) の要件なしで開始されたものの、現在はその要件がユーザーに適用されるようになったことを意味します。ローカルセッションは Remote Control なしで実行し続けます。
+
+`DISABLE_TELEMETRY` または `DO_NOT_TRACK` を設定している場合は、新しいセッションを開始する前に [これらの変数に関する Remote Control の要件](#requirements)を確認してください。ターミナルの Claude Code プロンプトで `/remote-control` を実行して、新しい Remote Control セッションを開始します。その後、スマートフォンまたはブラウザから[新しいセッションを開いてください](#connect-from-another-device)。新しいセッションの URL は異なり、スマートフォンやブラウザに会話の以前のメッセージが表示されない場合があります。
 
 ### "Your organization requires Trusted Devices for Remote Control, but this device is not enrolled"
 

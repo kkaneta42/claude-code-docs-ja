@@ -61,7 +61,7 @@ rules:
 
 このスターターポリシーを使用すると、各変更に 2 人を求めることができます。ポリシーを適用すると、プルリクエストには通常、作成者以外に 1 人のユーザーが必要で、Claude はコメントのみ行います。
 
-このポリシーでは、両方のルールが 2 人を求めます。最初のルールは `claude/code_review` を [`advisory`](https://code.claude.com/docs/ja/approvals-policy#advisory) の下に記載しているため、レビューは Code Review の設定に従います。
+このポリシーでは、最初のルールが `claude/code_review` を [`advisory`](https://code.claude.com/docs/ja/approvals-policy#advisory) の下に記載しているため、プルリクエストは[課金対象の Code Review](#what-approvals-costs) を受けることがあります。
 
 ```yaml theme={null}
 # .claude/approvals.yml
@@ -143,9 +143,14 @@ observe モードで表示される **Claude Approvals** チェックのタイ�
 
 Approvals は、ポリシーが開始するモデル実行に対して組織の使用クレジットを課金し、observe モードも課金されます。課金は、[使用クレジットがオフになっている間も開始され、継続します](https://code.claude.com/docs/ja/claude-ship.md#how-each-claude-ship-agent-is-billed)。どのポリシーファイルからも課金が開始されないようにするには、Owner が組織全体で [Approvals をオフにする](#turn-off-approvals)ことができます。
 
+ポリシーが開始する課金対象の実行は、次の方法で停止できます。
+
+* **分類器を削除する**: `claude/code_review` とその他の[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)をポリシーファイルから取り除きます。これにより承認が必要な人が変わる可能性があり、通常は[自動 Code Review も停止します](https://code.claude.com/docs/ja/approvals.md#keep-automatic-code-reviews)。
+* **ポリシーファイルを削除するか Approvals をオフにする**: リポジトリまたは組織について、[Approvals をオフにする](#turn-off-approvals)の順序に従います。その後、Code Review は[独自の設定](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)に従って実行され、それらのレビューは課金されます。
+
 ### Approvals のコスト
 
-`if` 条件に `claude/code_review` を含むポリシーは、プルリクエストが開かれたときとプッシュのたびに、[課金対象の Code Review](https://code.claude.com/docs/ja/code-review-costs.md) を開始する可能性があります。これらのレビューを停止するには、条件から `advisory` に移動します。`claude/code_review` が [`level`](https://code.claude.com/docs/ja/approvals-classifiers#read-a-classifier’s-answer-from-a-rule) なしで `advisory` の下にのみある場合、レビューは Code Review の設定に従います。
+`if` 条件または [`advisory`](https://code.claude.com/docs/ja/approvals-policy#advisory) の下で `claude/code_review` を指定すると、プルリクエストが開かれたときとプッシュのたびに、[Code Review の課金](https://code.claude.com/docs/ja/code-review-costs.md)が発生する可能性があります。
 
 ルールは他の[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)を読み取ることもできます。`claude/diff` とカスタム分類器では、[モデルを呼び出す実行](https://code.claude.com/docs/ja/approvals-classifiers.md#what-a-classifier-run-costs)ごとに課金されます。カスタム分類器の各実行を制限するには、その [`budget`](https://code.claude.com/docs/ja/approvals-classifiers#budget) キーを設定します。
 

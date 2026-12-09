@@ -100,7 +100,7 @@ Jamf、Iru、Intune、グループポリシー用のスターターテンプレ�
 
 キーはどこでも同じですが、各メカニズムはそれらを異なる場所と形式で保存します:
 
-* **サーバー管理**: Anthropic のサーバー、またはユーザーのゲートウェイがポリシーを保持します。Claude Code はローカルキャッシュを保持し、そのキャッシュを[起動時に適用でき](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)、[取得が成功するたびに置き換えます](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)。
+* **サーバー管理**: Anthropic のサーバー、またはユーザーのゲートウェイがポリシーを保持します。Claude Code はローカルキャッシュを保持し、そのキャッシュを[起動時に適用できます](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)。
 * **macOS 構成プロファイル**: `com.anthropic.claudecode` 管理環境設定ドメイン。`managed-settings.json` と同じトップレベルキーを使用し、ネストされた設定は辞書として、リストは plist 配列として記述します。
 * **Windows HKLM レジストリ**: `HKLM\SOFTWARE\Policies\ClaudeCode` の下にある `Settings` という名前の `REG_SZ` または `REG_EXPAND_SZ` 値としての JSON。
 * **ファイルベース**: システムディレクトリ内の `managed-settings.json`、オプションの `managed-settings.d/` ディレクトリ、および `managed-mcp.json`。システムディレクトリは、macOS では `/Library/Application Support/ClaudeCode/`、Linux と WSL では `/etc/claude-code/`、Windows では `C:\Program Files\ClaudeCode\` です。Claude Code は、従来の Windows パス `C:\ProgramData\ClaudeCode\managed-settings.json` を読み取りません。
@@ -301,7 +301,7 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 管理設定には次の制限もあります。
 
 * **ローカルの管理者権限**：マシンの管理者である開発者は管理ソース自体を編集できます。MDM ツールがプロファイルやファイルを定期的に再デプロイできるのも、HKLM レジストリや macOS の管理対象設定ドメインが存在するのもこのためです。
-* **サーバー管理設定のキャッシュ**：サーバー管理設定は Anthropic のサーバーから取得されるため、ローカルキャッシュへの編集は[次回の取得が成功するまでしか持続しません](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)。
+* **サーバー管理設定のキャッシュ**：開発者がローカルキャッシュを編集すると、その編集は[起動時に適用される場合があります](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)。
 * **その他のツール**：管理設定が適用されるのは Claude Code のみです。別のツールから API を呼び出す開発者は管理設定の対象外です。
 * **許可ルールと許可リスト**：開発者は `permissions.allow` や `allowedMcpServers` などのリストに[エントリを追加](https://code.claude.com/docs/ja/settings.md#lists-merge-instead-of-overriding)できるため、リストに [`allowManaged*Only` キー](#managed-only-settings)がある場合はそれをデプロイしてください。[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) を使用する場合は、依存している拒否ルールと確認ルールも管理設定に移動してください。
 
@@ -451,7 +451,7 @@ Claude Code は以下のキーをマネージドソースからのみ読み込�
 | [`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior) | Claude Code が最優先のマネージドソースのみを適用するか、[すべてのマネージドソースを構成する](#compose-every-managed-source)かどうか |
 | [`parentSettingsBehavior`](https://code.claude.com/docs/ja/settings-reference#parentsettingsbehavior) | ホスト提供の親設定がマネージドポリシーの下でマージされるかどうか |
 | [`pluginSuggestionMarketplaces`](https://code.claude.com/docs/ja/settings-reference#pluginsuggestionmarketplaces) | Claude Code がターミナルでユーザーに提案できるプラグインのマーケットプレイス |
-| [`pluginTrustMessage`](https://code.claude.com/docs/ja/settings-reference#plugintrustmessage) | インストール前に表示されるプラグイン信頼警告に追加されるカスタムメッセージ |
+| [`pluginTrustMessage`](https://code.claude.com/docs/ja/settings-reference#plugintrustmessage) | プラグイン信頼警告に追加されるカスタムメッセージ |
 | [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) | 起動時に管理設定を計算する実行可能ファイル。[ポリシーヘルパーで管理設定を計算する](https://code.claude.com/docs/ja/settings-reference.md#policyhelper)を参照してください |
 | [`sandbox.filesystem.allowManagedReadPathsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly) | `true` の場合、管理設定からの `filesystem.allowRead` パスのみが尊重されます。`denyRead` はすべてのソースからマージされます |
 | [`sandbox.network.allowManagedDomainsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowmanageddomainsonly) | マネージドの `allowedDomains` と `WebFetch(domain:...)` 許可ルールのみを尊重します。他のドメインはプロンプトなしでブロックします |

@@ -816,7 +816,7 @@ Claude Code は、OpenTelemetry のログ/イベントを介して以下のイ�
 | - | - |
 | `prompt.id` | ユーザープロンプトの処理中に生成されたすべてのイベントを関連付ける UUID v4 識別子 |
 | `event.sequence` | イベントの順序付けに使用する 0 始まりのカウンター。セッションごとではなく Claude Code プロセスごとにカウントされます |
-| `message.uuid` | セッショントランスクリプト（`~/.claude/projects/*/*.jsonl` ファイル）に保存されたメッセージの UUID。`assistant_response`、`api_response_body`、および [`user_prompt`](#user-prompt-event) に含まれます。ただし、`user_prompt` のうち、0 個または複数のメッセージを生成し得るコマンドディスパッチには含まれません。`api_response_body` と、[`tool_use_id` を持たない](#assistant-response-event) `assistant_response` イベントでは、これは応答の最後のトランスクリプトエントリであり、次のターンの `parentUuid` はここから連鎖します。`api_response_body` では Claude Code v2.1.274 以降が必要です |
+| `message.uuid` | セッショントランスクリプト（`~/.claude/projects/*/*.jsonl` ファイル）に保存されたメッセージの UUID。`assistant_response`、`api_response_body`、および [`user_prompt`](#user-prompt-event) に存在します。ただし、0 個または複数のメッセージを生成する可能性があるコマンドディスパッチは除きます。`api_response_body` と、[`tool_use_id` のない](#assistant-response-event) `assistant_response` イベントでは、これはレスポンスの最終トランスクリプトエントリであり、次のターンの `parentUuid` はここから連結されます。`api_response_body` では Claude Code v2.1.274 以降が必要です |
 | `request_id` | `request-id` レスポンスヘッダーから読み取られる、サーバーが割り当てた API リクエストの ID。例：`req_011...`。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) のように `request-id` ヘッダーのないレスポンスでは、代わりに `x-amzn-requestid` ヘッダーから値が取得されます。レスポンスがいずれかのヘッダーを持つ場合、`api_request`、`api_error`、`api_refusal`、`assistant_response`、`api_response_body`、[`tool_result`](#tool-result-event)、[`tool_decision`](#tool-decision-event) に含まれます。`llm_request` トレーススパンの同じ属性と一致します。`x-amzn-requestid` ソースには Claude Code v2.1.282 以降が必要です |
 | `client_request_id` | `x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。ファーストパーティの API 接続では `api_request` と `api_error` に含まれます。サードパーティのプロバイダーバックエンドの場合、およびリクエストが非ストリーミングのフォールバックを通じて再試行された場合は含まれません。リクエストとそのレスポンスを対応付け、サーバーの `request_id` が生成されなかったタイムアウトなどの失敗でも利用できます。`llm_request` トレーススパンの同じ属性と一致します |
 
@@ -908,7 +908,7 @@ Claude Code は、OpenTelemetry のログ/イベントを介して以下のイ�
   * MCP ツールの場合：`mcp_server_name`、`mcp_tool_name` を含みます
   * Skill ツールの場合：`skill_name` を含みます
   * Agent ツールまたは従来の Task ツールの場合：`subagent_type` を含みます
-* `tool_input`（`OTEL_LOG_TOOL_DETAILS=1` の場合）：JSON シリアライズされたツールの引数（MCP ツールを含む）。512 文字を超える値、深いネスト、大きなコレクションは切り詰められ、ペイロード全体は約 4 K 文字に制限されます。v2.1.332 以降では、[応答テキストを含めない](#assistant-response-event)限り、`SendUserMessage` および Cowork の `mcp__cowork__send_user_message` の `message` 引数は `<N chars; not recorded>` と表示されます。
+* `tool_input`（`OTEL_LOG_TOOL_DETAILS=1` の場合）：JSON シリアライズされたツールの引数（MCP ツールを含む）。512 文字を超える値、深いネスト、大きなコレクションは切り詰められ、ペイロード全体は約 4 K 文字に制限されます。v2.1.332 以降では、[応答テキストを含める](#assistant-response-event)設定にしていない限り、`SendUserMessage` および Cowork の `mcp__cowork__send_user_message` の `message` 引数は `<N chars; not recorded>` と表示されます。
 
 #### API リクエストイベント
 
@@ -1060,9 +1060,10 @@ API リクエストが `stop_reason: "refusal"` を返したときにログに�
     * エンタープライズの管理ポリシー
     * `--allowedTools` または `--disallowedTools` フラグ
     * アクティブな権限モード
-    * auto モードの分類器（その判定は同じイベントの `classifier_verdict` に記録されます）
-    * 同じ対話型 CLI セッションの以前の権限プロンプトで与えられた、セッションの残りの期間に対する許可
-    * 本質的に安全なツールであること
+    * auto モード分類器（その判定は同じイベントの `classifier_verdict` に記録されます）
+    * 同じインタラクティブ CLI セッション内の以前の権限プロンプトで付与された、セッションの残りの期間に対する付与
+    * ツールが本質的に安全であること
+    * [`decisionClassification: "config"`](https://code.claude.com/docs/ja/agent-sdk/typescript#permissionresult) で応答する Agent SDK の [`canUseTool`](https://code.claude.com/docs/ja/agent-sdk/typescript#canusetool) コールバックまたは [`--permission-prompt-tool`](https://code.claude.com/docs/ja/cli-reference#cli-flags) ツール。Claude Code v2.1.336 以降が必要です
 
     `source` の値は、これらのソースのうちどれが一致したかを示しません。`classifier_verdict` が含まれる場合は、それが呼び出しを決定した分類器の結果を示します。呼び出しを拒否した権限ルールや設定を示す `tool_decision` 属性はありません。
 
@@ -1598,7 +1599,7 @@ Claude Code v2.1.274 以降が必要です。
   * `"gateway_rejected"`: [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)が管理設定の読み込みに HTTP 403 で応答した
   * `"version_below_minimum"`: このバージョンの Claude Code が [`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion) より低い、または [`requiredMaximumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredmaximumversion) より高い
   * `"_OTHER"`: 専用の値を持たない原因。ゲートウェイ設定の読み込みが別の理由で失敗した場合など
-* `managed_settings.sources`: 少なくとも 1 つの[ポリシーキー](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を提供するすべての管理ソース。優先度の高い順に並び、`first-wins` の下でキーが有効にならないソースも含まれます。値は、MDM または OS レベルのポリシーについては `"remote"`、`"plist"`、または `"hklm"`、管理設定ファイルとドロップインについては `"file"`、[埋め込みホスト](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が設定を提供する場合は `"parent"`、Claude Code が[読み取る](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)場合の [Windows HKCU レジストリ値](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)については `"hkcu"` です。制御キーのみを含むソース、または Claude Code が読み取れなかったソースは列挙されません。文字列の配列として出力され、ポリシーキーを提供する管理ソースがない場合は空になります
+* `managed_settings.sources`: 少なくとも 1 つの[ポリシーキー](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を提供するすべての管理ソース。優先度の高い順に並び、`first-wins` の下でキーが有効にならないソースも含まれます。値は、`"remote"` のほか、MDM または OS レベルのポリシーについては `"plist"` または `"hklm"`、管理設定ファイルとドロップインについては `"file"`、[埋め込みホスト](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が設定を提供する場合は `"parent"`、Claude Code が[読み取る](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)場合の [Windows HKCU レジストリ値](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)については `"hkcu"` です。制御キーのみを含むソース、または Claude Code が読み取れなかったソースは列挙されません。文字列の配列として出力され、ポリシーキーを提供する管理ソースがない場合は空になります
 * `managed_settings.source_behavior`: Claude Code が読み取った [`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior) の値。`"first-wins"` または `"merge"`。どのソースもこのキーを設定していない場合は `"first-wins"`
 * `managed_settings.helper.state`: 選択された MDM またはファイルソースが設定するポリシーヘルパーの状態。
   * `"ok"`: ヘルパーの出力が管理設定として使用されている

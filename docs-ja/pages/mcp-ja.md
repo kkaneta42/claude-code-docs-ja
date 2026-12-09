@@ -2018,7 +2018,7 @@ Pro、Max、または Ultra プランで `/login` を使用してサインイン
 
 #### MCP スキルがサポートされている場所
 
-MCP スキルは、JetBrains IDE を含むターミナル、および Desktop アプリで開始したローカルセッションで使用できます。VS Code 拡張機能では段階的に展開中で、設定なしでオンになります。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) 経由で対話型のターミナルセッションを操作する場合は、コマンドを送信する代わりに、スキルを使用するよう Claude に依頼してください。
+MCP スキルは、JetBrains IDE を含むターミナル、および Desktop アプリで開始したローカルセッションで使用できます。VS Code 拡張機能では段階的に展開中で、設定なしでオンになります。
 
 また、Fable モデル、または Claude Opus 4.8、Sonnet 5、Haiku 5.5 以降と、[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)がオンになっている Anthropic への直接接続も必要です。設定が次のいずれかに該当する場合、MCP スキルはサポートされません。
 
@@ -2026,6 +2026,8 @@ MCP スキルは、JetBrains IDE を含むターミナル、および Desktop �
 * **Desktop アプリのサーバー**: コネクタ、Desktop 拡張機能、[`claude_desktop_config.json`](https://code.claude.com/docs/ja/desktop#mcp-servers-from-the-claude-desktop-chat-app) のサーバー
 * **接続**: クラウドプロバイダー、カスタムの `ANTHROPIC_BASE_URL`、`apiKeyHelper`、`ANTHROPIC_AUTH_TOKEN`
 * **コンプライアンス設定**: [HIPAA](https://code.claude.com/docs/ja/hipaa-setup.md) や[ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md)などの設定がある組織。コネクタの場合、これには[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)も含まれます。
+
+スマートフォンやブラウザから MCP スキルを使用するには、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) 経由で対話型のターミナルセッションに接続し、スキルを使用するよう Claude に依頼します。Claude Code v2.1.332 以降では、スキルのコマンドを送信することもできます。送信したコマンドには、Claude が読み込むスキルと同じ[承認](#approvals-for-mcp-skills)が必要です。
 
 ### MCP スキルの制限
 
@@ -2075,6 +2077,7 @@ MCP サーバーのスキルが見つからない場合は、[サポートされ
 | `scan cannot take it` または `scan stopped this version` | サーバーの所有者に伝えます |
 | コネクタにツールは表示されるが、スキルが表示されない | そのコネクタが Claude Code にスキルを提供しているかどうかをプロバイダーに問い合わせます。ベータ期間中、Anthropic は一部のコネクタでスキルをオフにしており、どの設定でも変更できません。 |
 | 接続済みサーバーの `/mcp` ページに **Protocol** 行がない | サーバーが HTTP または stdio 経由で [MCP リビジョン](#mcp-client-runtimes) 2026-07-28 以降をサポートしていることを確認します。stdio サーバーの起動に 3 秒以上かかる場合は、コマンドを `npx` からインストール済みのプログラムに変更し、**Reconnect** を選択します。 |
+| v2.1.331 で、接続済みサーバーの `/mcp` ページに **Protocol** 行はあるが **View skills** オプションがない | Claude Code v2.1.332 以降にアップデートします。一部のサーバーは、それより前のバージョンにはスキルを一覧表示しません。 |
 
 ## MCP ツール検索によるスケーリング
 

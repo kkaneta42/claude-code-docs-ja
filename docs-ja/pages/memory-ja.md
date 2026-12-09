@@ -111,15 +111,15 @@ CLAUDE.md ファイルは `@path/to/import` 構文を使用して追加ファイ
 - API conventions @Design\ Docs/api-conventions.md
 ```
 
-インポート解析はマークダウンコードスパンとフェンスコードブロックをスキップします。CLAUDE.md でパスをインポートせずに言及するには、バックティックで囲んでください。`` `@README` `` と書くとテキストはリテラルのままですが、バックティックの外の `@README` はファイルをインポートします。
+インポート解析はマークダウンコードスパンとフェンスコードブロックをスキップします。CLAUDE.md でパスをインポートせずに言及するには、バックティックで囲んでください。`` `@README.md` `` と書くとテキストはリテラルのままですが、バックティックの外の `@README.md` はファイルをインポートします。
 
 README、package.json、ワークフローガイドを取得するには、CLAUDE.md の任意の場所で `@` 構文を使用してそれらを参照してください。
 
 ```text theme={null}
-See @README for project overview and @package.json for available npm commands for this project.
+プロジェクトの概要については @README.md を、このプロジェクトで利用可能な npm コマンドについては @package.json を参照してください。
 
-# Additional Instructions
-- git workflow @docs/git-instructions.md
+# 追加の指示
+- git ワークフロー @docs/git-instructions.md
 ```
 
 バージョン管理にチェックインすべきではない個人的なプロジェクト固有の設定については、プロジェクトルートに `CLAUDE.local.md` を作成してください。これは `CLAUDE.md` と一緒にロードされ、同じ方法で扱われます。`CLAUDE.local.md` を `.gitignore` に追加して、コミットされないようにしてください。`CLAUDE_CODE_NEW_INIT=1` が設定されている場合、`/init` を実行して個人オプションを選択するとこれが自動的に行われます。
@@ -141,11 +141,20 @@ See @README for project overview and @package.json for available npm commands fo
 
 ### CLAUDE.md ファイルのロード方法
 
-Claude Code は、現在の作業ディレクトリとそれより上のすべてのディレクトリから `CLAUDE.md` と `CLAUDE.local.md` をロードします。`foo/bar/` で Claude Code を実行すると、`foo/bar/CLAUDE.md`、`foo/CLAUDE.md`、およびそれらと一緒にある `CLAUDE.local.md` ファイルから指示をロードします。
+Claude Code は、現在の作業ディレクトリとそれより上のディレクトリから `CLAUDE.md` と `CLAUDE.local.md` をロードします。Claude Code は親ディレクトリを確認する際にファイルシステムルートをスキップするため、`/app` で起動する場合は、指示を `/CLAUDE.md` ではなく `/app/CLAUDE.md` に配置してください。
 
-発見されたすべてのファイルは、互いに上書きするのではなく、コンテキストに連結されます。ディレクトリツリー全体で、コンテンツはファイルシステムルートから作業ディレクトリまで順序付けられます。`foo/bar/` の例では、`foo/CLAUDE.md` は `foo/bar/CLAUDE.md` の前にコンテキストに表示されるため、Claude を起動した場所に近い指示が最後に読まれます。各ディレクトリ内で、`CLAUDE.local.md` は `CLAUDE.md` の後に追加されるため、個人的なメモはそのレベルで Claude が読む最後のものです。
+発見されたすべてのファイルは、互いに上書きするのではなく、コンテキストに連結されます。ディレクトリツリー全体で、コンテンツは最上位のディレクトリから作業ディレクトリへと順序付けられるため、Claude を起動した場所に近い指示が最後に読まれます。各ディレクトリ内で、`CLAUDE.local.md` は `CLAUDE.md` の後に追加されるため、個人的なメモはそのレベルで Claude が読む最後のものです。
 
 Claude はまた、現在の作業ディレクトリの下のサブディレクトリで `CLAUDE.md` と `CLAUDE.local.md` ファイルを発見します。起動時にロードするのではなく、Claude がそのサブディレクトリ内の別のファイルを読み取り、書き込み、または編集した時点で、Claude Code はそれぞれをロードします。読み取りには、単一ファイルに対する `cat` や `head` など、[読み取りとしてカウントされる](https://code.claude.com/docs/ja/tools-reference.md#edit-tool-behavior) Bash コマンドでファイルを表示することも含まれます。`.claude/worktrees/` の下にある worktree 内のファイルについては、[worktree でサブエージェントを分離する](https://code.claude.com/docs/ja/worktrees.md#isolate-subagents-with-worktrees) を参照してください。
+
+たとえば、リポジトリが `shop/` で、`shop/api/` で Claude Code を起動した場合、ファイルは 2 つの異なるタイミングでロードされます。
+
+* **起動時**: Claude Code はまずリポジトリ全体の `shop/CLAUDE.md` をロードし、次に `shop/api/CLAUDE.md`、その後 `shop/api/CLAUDE.local.md` の個人的なメモをロードします。
+* **後で**: Claude が `tests/` 内の別のファイルを読み取り、書き込み、または編集した時点で、Claude Code は `shop/api/tests/CLAUDE.md` をロードします。
+
+この図は、これらの各ファイルの場所とロードされるタイミングを示しています。
+
+![ネストされたディレクトリ shop、api、tests の図。api で起動すると、起動時に 3 つのファイルが最上位のディレクトリから順にロードされる。tests 内のファイルは、Claude がそこでファイルを読み取り、書き込み、または編集した時点でロードされる。](https://mintcdn.com/claude-code/ZNZmIlCWqdNcjk7m/images/claude-md-load-order.svg?fit=max\&auto=format\&n=ZNZmIlCWqdNcjk7m\&q=85\&s=1536891041de9e323ea3387fe592a716)
 
 大規模なモノレポで他のチームの CLAUDE.md ファイルが取得される場合は、[`claudeMdExcludes`](#exclude-specific-claude-md-files) を使用してそれらをスキップしてください。ルートおよびディレクトリごとの CLAUDE.md ファイルとルールの完全なレイアウトについては、[モノレポと大規模リポジトリ](https://code.claude.com/docs/ja/large-codebases.md) を参照してください。
 
@@ -256,7 +265,7 @@ Claude Code は予算を超えるパターンを展開されていない状態�
 
 #### シンボリックリンクを使用してプロジェクト間でルールを共有する
 
-`.claude/rules/` ディレクトリはシンボリックリンクをサポートしているため、共有ルールセットを保持し、複数のプロジェクトにリンクできます。循環シンボリックリンクは検出され、適切に処理されます。
+`.claude/rules/` ディレクトリはシンボリックリンクをサポートしているため、共有ルールセットを保持し、複数のプロジェクトにリンクできます。
 
 Claude Code は、ターゲットが作業ディレクトリの外にあるシンボリックリンクを [外部インポート](#import-additional-files) のように扱います。リンクされたルールは、プロジェクトの外部インポートを承認するまでロードされず、その後は [`paths` フィールド](#path-specific-rules) のないものだけがロードされます。
 
@@ -370,12 +379,12 @@ Claude Code は [`AGENTS.md`](https://code.claude.com/docs/ja/glossary#agents-md
 
 既定では、Claude はワーキングディレクトリまたはその上位ディレクトリに `CLAUDE.md` がない場合にのみ `AGENTS.md` を読み込みます。このチェックに該当するファイルは以下の通りです。
 
-* **該当するため、Claude は `AGENTS.md` の代わりにこれらを読み込む**: ワーキングディレクトリまたはその上位ディレクトリにある `CLAUDE.md`、`.claude/CLAUDE.md`、または `CLAUDE.local.md`
+* **該当するため、Claude は `AGENTS.md` の代わりにこれらを読み込む**: 作業ディレクトリまたはその上位ディレクトリにある `CLAUDE.md`、`.claude/CLAUDE.md`、または `CLAUDE.local.md`
 * **該当しないため、`AGENTS.md` と一緒に読み込み続ける**: `~/.claude/CLAUDE.md`、組織が管理する `CLAUDE.md`、および `.claude/rules/` ファイル
 
-該当するものがない場合、Claude が読み込むものと確認方法は以下の通りです。
+該当するものがない場合、Claude が読み込むものは以下の通りです。
 
-* **セッション開始時**: ワーキングディレクトリとその上位ディレクトリ内のすべての `AGENTS.md` と `.claude/AGENTS.md`。インタラクティブセッションでは、会話に `no CLAUDE.md found; AGENTS.md loaded: /home/you/repo/AGENTS.md` のような行が表示されます
+* **セッション開始時**: 作業ディレクトリとその上位ディレクトリ内のすべての `AGENTS.md` と `.claude/AGENTS.md`
 * **Claude がサブディレクトリで作業するとき**: Claude が Read ツールでそこにファイルを開き、そのサブディレクトリに 3 つの `CLAUDE.md` ファイルのいずれも含まれていない場合、サブディレクトリの `AGENTS.md`
 * **各 `AGENTS.md` 内**: [`@path` インポート](#import-additional-files) が展開され、[`claudeMdExcludes`](#exclude-specific-claude-md-files) パターンが適用され、[プロジェクト指示なしで起動する](https://code.claude.com/docs/ja/sub-agents.md#what-loads-at-startup) サブエージェントは、これらのファイルもなしで起動します
 * **読み込まれない**: `AGENTS.local.md`、`AGENTS.override.md`、または `.agents/` ディレクトリ下のすべてのもの
@@ -463,7 +472,7 @@ ln -s AGENTS.md CLAUDE.md
 コマンドは成功時に出力を出力しません。シンボリックリンクをインポートより選択する前に、これらの制約を確認してください。
 
 * **編集**: Claude はリンクを通じて `CLAUDE.md` を読み込みますが、Edit および Write ツールは [シンボリックリンクを通じた書き込みを拒否](https://code.claude.com/docs/ja/errors.md#refusing-after-a-symlink-changed) し、拒否はリンクのターゲットである `AGENTS.md` を代わりに編集するよう Claude に指示します
-* **Windows**: リポジトリをクローンする人が Windows で作業する場合は、`@AGENTS.md` インポートを代わりに使用してください。そこでシンボリックリンクを作成するには管理者権限または開発者モードが必要であり、`core.symlinks` が有効になっていない限り Git はコミットされたシンボリックリンクをプレーンテキストファイルとしてチェックアウトします。これにより、そのクローンに指示の代わりに 1 行の `CLAUDE.md` が残ります
+* **Windows**: 自分自身、またはリポジトリをクローンする誰かが Windows で作業する場合は、代わりに `@AGENTS.md` インポートを使用してください。Windows でシンボリックリンクを作成するには管理者権限または開発者モードが必要です。また、`core.symlinks` が有効になっていない限り、Git はコミットされたシンボリックリンクをプレーンテキストファイルとしてチェックアウトするため、そのクローンには指示の代わりに 1 行だけの `CLAUDE.md` が残ることになります
 
 どちらのアプローチでも、次のセッションで `/context all` を実行し、**Memory files** の下に `CLAUDE.md` が表示されることを確認してください。
 
@@ -607,7 +616,7 @@ Claude が指示に従わない場合は、以下の手順が役立ちます：
 
 リポジトリに `AGENTS.md` があり、Claude がそれが何を言っているかを知らないようである場合、通常の原因はプロジェクトパスのどこかに `CLAUDE.md` があることです。デフォルトでは、Claude は、作業ディレクトリまたはそれより上のディレクトリに `CLAUDE.md` または `CLAUDE.local.md` がない場合にのみ `AGENTS.md` を読み込みます。以下の順序で確認します：
 
-1. 作業ディレクトリまたはそれより上のディレクトリ（`~/.claude/CLAUDE.md` を除く）で `CLAUDE.md`、`.claude/CLAUDE.md`、または `CLAUDE.local.md` を探します。見つかった場合、**Project instructions** を `claude-md-and-agents-md` に設定しない限り、Claude はそれを `AGENTS.md` の代わりに読み込みます。
+1. 作業ディレクトリまたはその上位のディレクトリに、`~/.claude/CLAUDE.md` 以外の `CLAUDE.md`、`.claude/CLAUDE.md`、または `CLAUDE.local.md` がないか確認します。見つかった場合、**Project instructions** を `claude-md-and-agents-md` に設定している場合を除き、Claude は `AGENTS.md` の代わりにそのファイルを読み込みます。
 2. `claude --version` を実行し、v2.1.277 以降であることを確認します。v2.1.281 より前では、Amazon Bedrock 上のセッションやテレメトリが無効なセッションなど、一部のセッションも [`AGENTS.md` を読み込むことができない](#when-agents-md-support-is-unavailable) ため、これらのバージョンでは v2.1.281 以降に更新してください。
 3. セッションで `/config` を入力して設定パネルを開き、**Project instructions** が `claude-md` または `managed-only` に設定されていないことを確認します。そこに設定が表示されない場合、セッションは [`AGENTS.md` を読み込むことができない](#when-agents-md-support-is-unavailable) セッションです。
 

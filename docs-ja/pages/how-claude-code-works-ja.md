@@ -61,7 +61,7 @@ Claude は、プロンプトと作業の途中で得た情報に基づいて、�
 
 ディレクトリで `claude` を実行すると、Claude Code は以下にアクセスできるようになります。
 
-* **プロジェクト。** ディレクトリとサブディレクトリ内のファイル、および許可を得た他の場所のファイル。
+* **プロジェクト。** ディレクトリとサブディレクトリ内のファイル、および [権限モード](https://code.claude.com/docs/ja/permission-modes.md) に応じて他の場所にあるファイル。
 * **ターミナル。** ユーザーが実行できるあらゆるコマンド：ビルドツール、git、パッケージマネージャー、システムユーティリティ、スクリプト。コマンドラインからできることは、Claude にもできます。
 * **git の状態。** 現在のブランチ、コミットされていない変更、最近のコミット履歴。
 * **[CLAUDE.md](https://code.claude.com/docs/ja/memory.md)。** プロジェクト固有の指示、規約、Claude が毎回のセッションで知っておくべきコンテキストを保存するマークダウンファイル。リポジトリに他のコーディングエージェント用の AGENTS.md がある場合、Claude は CLAUDE.md の代わりに [それを読むことができます](https://code.claude.com/docs/ja/memory.md#agents-md)。
@@ -72,7 +72,7 @@ Claude はプロジェクト全体を把握しているため、プロジェク�
 
 ## 環境とインターフェース
 
-[エージェント型ループ](#the-agentic-loop)、[ツール](#tools)、および機能は、Claude Code をどこで使用しても同じです。変わるのは、コードが実行される場所と、それを操作する方法です。
+実行環境とは、Claude がファイルを編集しコマンドを実行するマシンです。インターフェースとは、ターミナルやデスクトップアプリなど、Claude にプロンプトを送信してその作業を確認する場所です。
 
 ### 実行環境
 
@@ -86,7 +86,7 @@ Claude Code は 3 つの環境で動作し、コードが実行される場所�
 
 ### インターフェース
 
-Claude Code には、ターミナル、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)、[IDE 拡張機能](https://code.claude.com/docs/ja/vs-code.md)、[claude.ai/code](https://claude.ai/code)、[Remote Control](https://code.claude.com/docs/ja/remote-control.md)、[CI/CD パイプライン](https://code.claude.com/docs/ja/github-actions.md) を通じてアクセスできます。インターフェースは Claude の表示方法と相互作用方法を決定しますが、基盤となるエージェント型ループは同じです。一覧については、[Claude Code をどこでも使用する](https://code.claude.com/docs/ja/overview.md#use-claude-code-everywhere) を参照してください。
+Claude Code には、ターミナル、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)、[IDE 拡張機能](https://code.claude.com/docs/ja/vs-code.md)、[claude.ai/code](https://claude.ai/code)、[Remote Control](https://code.claude.com/docs/ja/remote-control.md)、[CI/CD パイプライン](https://code.claude.com/docs/ja/github-actions.md) を通じてアクセスできます。一覧については、[Claude Code をどこでも使用する](https://code.claude.com/docs/ja/overview.md#use-claude-code-everywhere) を参照してください。
 
 ## セッションで作業する
 
@@ -164,7 +164,7 @@ Claude が確認なしで実行できる操作を設定するには、権限モ�
 * **Auto**: 分類器がバックグラウンドでほとんどのアクションをレビューし、確認を求める代わりにリスクのあるものをブロックします。Claude Code v2.1.283 以降では、インタラクティブターミナルと VS Code セッションの [組み込みの開始権限モード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in) です。以前のバージョンでは、Pro、Max、Ultra、Team プランでのみ組み込みの開始権限モードになります。
 * **Manual**: Claude はファイル編集とシェルコマンドの前に確認します
 * **Accept edits**: Claude は質問なしでファイルを編集し、`mkdir` や `mv` などの一般的なファイルシステムコマンドを実行します。クラウドセッション以外では、読み取り専用ではないその他のコマンドについて引き続き質問します
-* **Plan**: Claude はソースファイルを編集せずに探索し、計画を提案します
+* **Plan**: Claude は作業を開始する前に探索し、計画を提案します
 
 `.claude/settings.json` で特定のコマンドを許可して、Claude が毎回確認しないようにすることもできます。これは `npm test` や `git status` などの信頼できるコマンドに便利です。設定のスコープは、組織全体のポリシーから個人の好みまで設定できます。詳細については、[権限](https://code.claude.com/docs/ja/permissions.md)を参照してください。
 

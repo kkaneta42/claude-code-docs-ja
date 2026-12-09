@@ -289,7 +289,16 @@ Claude Desktop と claude.ai は、一部のコネクタが提供する [MCP App
 
 [Google Fonts](https://code.claude.com/docs/ja/artifacts.md#improve-the-visual-design) から書体を読み込む[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)は、`fonts.googleapis.com` と `fonts.gstatic.com` にもリクエストを送信します。どちらのホストも任意です。これらをブロックすると、アーティファクトはフォールバックの書体でレンダリングされます。フォントのリクエストがページの初回レンダリングを遅らせずに即座に失敗するよう、黙ってドロップするのではなく、すぐに拒否する方法でブロックしてください。
 
-アーティファクトは、React やチャート作成パッケージなどの JavaScript ライブラリを `cdnjs.cloudflare.com`、`cdn.jsdelivr.net`、`cdn.tailwindcss.com`、`code.jquery.com`、`unpkg.com` から読み込むこともでき、それ以外の外部ホストからは読み込めません。これらのホストをブロックすると、アーティファクトのうちライブラリに依存する部分は動作しません。また、ブロックされたフォントとは異なり、ブロックされたライブラリにはフォールバックがありません。ここでも、ブロックされたライブラリのリクエストがタイムアウトするまで待機し続けるのではなく即座に失敗するよう、すぐに拒否する方法でブロックしてください。
+アーティファクトは、React やチャート作成パッケージなどの JavaScript ライブラリを次のホストから読み込むこともでき、それ以外の外部ホストからは読み込めません。
+
+* `cdnjs.cloudflare.com`
+* `cdn.jsdelivr.net`
+* `cdn.tailwindcss.com`
+* `code.jquery.com`
+* `unpkg.com`
+* `cdn.plot.ly`
+
+これらのホストをブロックすると、アーティファクトのうちライブラリに依存する部分は動作しません。また、ブロックされたフォントとは異なり、ブロックされたライブラリにはフォールバックがありません。ここでも、ブロックされたライブラリのリクエストが即座に失敗するよう、すぐに拒否する方法でブロックしてください。
 
 ## 追加リソース
 

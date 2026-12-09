@@ -70,6 +70,36 @@ Remote Control がアクティブな場合、長時間実行されるタスク�
 
 Dispatch は、自身が起動した Code セッションが完了したとき、または承認が必要になったときに独自の通知を送信します。詳細は [Dispatch からのセッション](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)で説明しています。
 
+### リンクからセッションを開始する
+
+プロンプト、リポジトリ、ブランチ、権限モード、またはモデルが入力された状態で Claude モバイルアプリの新規セッションページに誰かを誘導するには、`https://claude.ai/code/new` にパラメーターを追加します。
+
+次のリンクは、`acme/web-gateway` が選択され、plan モードがオンになり、ボックスにプロンプトが入力された状態でページを開きます。そのまま確認して送信できます。
+
+```text theme={null}
+https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20deploy%20failed
+```
+
+各値は URL エンコードし、スペースは `+` ではなく `%20` として記述します。
+
+| パラメーター | 値 |
+| :- | :- |
+| `q` | プロンプトボックスに入れるテキスト。エイリアス `prompt` も使用できます |
+| `repo` | 選択する GitHub リポジトリ。`owner/name` の形式で記述します |
+| `branch` | 選択する、そのリポジトリのブランチ。`repo` が必要です |
+| `mode` | `plan` で [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)を選択します。`code` では、クラウドセッションの場合は Accept edits モード、[Remote Control](#continue-a-local-session-with-remote-control) セッションの場合は Manual モードを選択します |
+| `model` | `claude-sonnet-5-5` などのモデル ID。セッションはそのモデルで実行され、リンクを開いたユーザーのデフォルトモデルは変更されません。iOS 版 Claude アプリのバージョン 1.261109 以降、または Android 版のバージョン 1.261118 以降が必要です |
+
+次のいずれかに該当する場合、アプリは `model` を無視し、その人のデフォルトモデルを維持します。
+
+* その人がモデルピッカーでリンク先のモデルを選択できない
+* その人の組織がモデルを設定している
+* リンク先のモデルが [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)をサポートしているが、その人のデフォルトモデルはサポートしていない。アプリはリンクによって誰かに auto モードへのアクセスを与えることを許可しないためです
+
+一部の Android アカウントでは、アプリは `mode=code` と、auto モードをサポートしていないリンク先のモデルも無視します。
+
+アプリがインストールされていない場合、リンクは代わりにブラウザで開きます。ブラウザは [claude.ai/code のプレフィルパラメーター](https://code.claude.com/docs/ja/web-quickstart.md#pre-fill-sessions)を読み取り、`branch`、`mode`、`model` を無視します。
+
 ## 制限事項
 
 モバイルクライアントはセッションに必要な機能のほとんどをカバーしていますが、いくつかの制限があります。

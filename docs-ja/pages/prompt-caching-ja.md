@@ -287,7 +287,7 @@ TTL を自分で選択しない限り、Claude Code は Claude サブスクリ�
 * **メイン会話**: [`promptCacheTtl`](https://code.claude.com/docs/ja/settings-reference#promptcachettl) 設定、または `CLAUDE_CODE_PROMPT_CACHE_TTL` [環境変数](https://code.claude.com/docs/ja/env-vars.md)
 * **その他すべて**: [`subagentPromptCacheTtl`](https://code.claude.com/docs/ja/settings-reference#subagentpromptcachettl) 設定、または `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` 環境変数
 
-両方の設定と両方の環境変数には Claude Code v2.1.242 以降が必要です。API キーで署名するか、クラウドプロバイダーを使用する場合は、`promptCacheTtl` を `1h` に設定して、メイン会話に 1 時間のキャッシュを与えます。その外のリクエストは、そのバケットに対しても TTL を選択するまで 5 分のデフォルトを保ちます。
+両方の設定と両方の環境変数には Claude Code v2.1.242 以降が必要です。API キーでサインインするか、クラウドプロバイダーを使用する場合は、`promptCacheTtl` を `1h` に設定して、メイン会話に 1 時間のキャッシュを与えます。その外のリクエストは、そのバケットに対しても TTL を選択するまで 5 分のデフォルトを保ちます。
 
 複数のコントロールが適用される場合、Claude Code はこの順序で最初にマッチするものを取ります。
 

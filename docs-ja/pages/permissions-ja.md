@@ -22,7 +22,7 @@ Claude Code は、パワーと安全性のバランスを取るために、段�
 
 権限プロンプトには、Claude が実行しようとしている内容が表示され、その後に選択肢が続きます。次の例は、Manual モードのセッションにおける Bash コマンドのプロンプトです。
 
-![Bash command というタイトルの Claude Code の権限プロンプト。auto モードに関するヒントの下に、説明「Run the test suite」、コマンド npm test、「This command requires approval」という行が表示され、続いて「Do you want to proceed?」と尋ね、4 つのオプション（Yes、Yes, and don't ask again for: npm test \*、Yes, and switch to auto mode、No）が表示されています。フッターには 2 つのキー（キャンセルする Esc と修正する Tab）が記載されています。](https://mintcdn.com/claude-code/oa7CKjMeIChox26S/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oa7CKjMeIChox26S\&q=85\&s=87585d008a29304873466399f7b476f6)
+![Bash command というタイトルの Claude Code の権限プロンプト。説明「Run the test suite」とコマンド npm test が表示され、続いて「Do you want to proceed?」と尋ね、4 つのオプション（Yes、Yes, and don't ask again for: npm test \*、Yes, and switch to auto mode、No）が表示されています。フッターには Tab to amend と Esc to cancel が含まれています。](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
 
 3 番目のオプションである **Yes, and switch to auto mode** は、[すべてのプロンプトに表示されるわけではありません](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)。
 
@@ -715,7 +715,7 @@ macOS のバックグラウンドセッションでは、セッションホス�
 
 `bypassPermissions` を含むすべての権限モードで、Claude のファイルツールが作業ディレクトリ外のパスを拒否するようにするには、次のキーの一方または両方を `true` に設定します。
 
-* **[`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories)**: Claude Code 自体が必要とするファイルを除き、ファイルツールはそこでの読み取りを拒否します。auto モードでは、Claude が初めて[作業ディレクトリの外部を読み取る](https://code.claude.com/docs/ja/permission-modes.md#first-read-outside-the-working-directories)ときに、Claude Code がこの設定をオンにするよう提案することがあります。
+* **[`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories)**：Claude Code 自体が必要とするファイルを除き、ファイルツールはそこでの読み取りを拒否します。
 * **[`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockwritesoutsideworkingdirectories)**：`Write`、`Edit`、`NotebookEdit` ツールは、プランファイルなど Claude Code 自身の一部のファイルを除き、作業ディレクトリ外への書き込みを拒否します。このキーはシェルコマンド、MCP ツール、フックが実行するプログラムを制限しないため、シェルコマンドが書き込む場所を制限するには[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)を使用してください。Claude Code v2.1.314 以降が必要です。
 
 いずれかのキーが `true` の間も外部のディレクトリの 1 つにアクセスできるようにするには、[そのディレクトリを作業ディレクトリとして追加](https://code.claude.com/docs/ja/settings-reference.md#let-one-directory-through-the-read-or-write-block)します。

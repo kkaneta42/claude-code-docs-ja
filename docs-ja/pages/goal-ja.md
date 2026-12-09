@@ -184,6 +184,6 @@ Claude Code は、評価器がフックシステムの一部であるため、[�
 ## 関連項目
 
 * [プロンプトを `/loop` で繰り返し実行する](https://code.claude.com/docs/ja/scheduled-tasks#run-a-prompt-repeatedly-with-%2Floop)：条件が成立するまでではなく、時間間隔で再実行する
-* [プロンプトベースの hook](https://code.claude.com/docs/ja/hooks-guide.md#prompt-based-hooks)：カスタム評価ロジックが必要な場合は、独自の Stop hook を作成する
+* [プロンプトベースのフック](https://code.claude.com/docs/ja/hooks-guide.md#prompt-based-hooks)：カスタム評価ロジックが必要な場合は、独自の Stop hook を作成する
 * [自動モード](https://code.claude.com/docs/ja/auto-mode-config.md)：ツール呼び出しを自動的に承認して、各ゴール ターンが無人で実行されるようにする
 * [スケジューリング比較](https://code.claude.com/docs/ja/scheduled-tasks.md#compare-scheduling-options)：開いているセッションとは無関係にスケジュールで作業を実行する

@@ -573,12 +573,6 @@ Claude Code は、慣例的な変数である `AWS_ACCESS_KEY_ID`、`AWS_SECRET_
 
 サンドボックスが最後に設定を構築した時点で `HEAD` ファイルまたはシンボリックリンクが存在していた場合、新しい `objects` または `refs` フォルダーは、代わりに `<name>.claude-sandbox-quarantine-<hex>` という名前に変更されます。その内容はそのまま保持されます。フォルダーを保持する方法や、名前が変更されたフォルダーを復元する方法については、[コマンドの実行後に `objects` または `refs` という名前のフォルダーが消える](#a-folder-named-objects-or-refs-disappears-after-a-command)を参照してください。
 
-#### シンボリックリンクを経由する拒否パス
-
-macOS では、拒否されたパスがシンボリックリンクを経由する場合（dotfiles リポジトリへのリンクである `~/.claude` など）、サンドボックスはそのパスの実際の場所も拒否します。これは、サンドボックス自体による拒否と、ユーザーがリテラルで記述した `denyWrite` および `denyRead` エントリに適用されます。
-
-`*`、`?`、または `[` を含む `denyWrite` エントリも、これらの文字のうち最初に現れるものより前にあるフォルダーがシンボリックリンクである場合は対象となります。たとえば、`~/.claude/*.json` は `~/.claude` の実際の場所の下でも拒否されます。
-
 ### ネットワークの分離
 
 サンドボックス化されたコマンドには、ネットワークへの直接の経路がありません。
@@ -790,7 +784,7 @@ Claude Code はサンドボックスの外、ユーザーのマシン上でサ�
 サンドボックスが管理者必須である間も、次の設定は引き続き適用されます。
 
 * **リポジトリのファイル内**：deny エントリと `autoAllowBashIfSandboxed` の値。リポジトリによる変更を防ぐには、管理設定でこのキーを設定してください
-* **開発者自身の設定内**：表にある設定は、`allowManagedDomainsOnly` などの管理専用ロックの対象でない限り、`~/.claude/settings.json` または `--settings` から引き続き適用されます。`excludedCommands` や `filesystem.allowWrite` など、そのほとんどには管理専用ロックがありません
+* **開発者自身の設定内**：表にある設定は、`allowManagedDomainsOnly` などの管理専用ロックの対象でない限り、`~/.claude/settings.json` または `--settings` から引き続き適用されます。`filesystem.allowWrite` など、そのほとんどには管理専用ロックがありません
 
 [管理設定でサンドボックス化を実施する](#enforce-sandboxing-with-managed-settings)の設定により、サンドボックスは管理者必須になります。リポジトリからは指定できないため、承認済みのツールに必要な `excludedCommands`、`allowWrite`、およびソケットのエントリは管理設定に追加してください。
 

@@ -139,8 +139,6 @@ Claude は新しいサブエージェントに委譲し、コードベースを�
 
 Claude が新しいサブエージェントを見つけられない場合は、Claude Code を再起動してもう一度試してください。
 
-これで、マシン上のプロジェクトでコードベースを分析し、改善を提案するために使用できるサブエージェントができました。
-
 > [!NOTE]
 >
 > `/agents` を実行すると、Claude に依頼するか、`.claude/agents/` および `~/.claude/agents/` を直接編集するよう促すメッセージが表示されます。
@@ -290,7 +288,7 @@ Bash コマンドについては、Claude Code はコマンド自体もチェッ
 
 複数の単語からなるフィールド名は `maxTurns` や `disallowedTools` のように camelCase を使用し、表と完全に一致させる必要があります。Claude Code は認識できないフィールドをエラーを報告せずに無視します。
 
-* 読み込まれたサブエージェント内のスペルミスのあるフィールドを見つけるには、シェルで [`claude --debug`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を実行し、`~/.claude/debug/<session-id>.txt` にあるデバッグログで `does not recognize or apply` を検索します。デバッグログには、サブエージェントのファイル内で Claude Code が認識しないトップレベルフィールドが最大 5 つ示され、サポートされているフィールドに近い場合は意図されたと思われる名前も示されます。Claude Code v2.1.296 以降が必要です。
+* 読み込まれたサブエージェント内のスペルミスのあるトップレベルフィールドを見つけるには、シェルで [`claude --debug`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を実行し、`~/.claude/debug/<session-id>.txt` にあるデバッグログで `does not recognize or apply` を検索します。Claude Code v2.1.296 以降が必要です。
 * サブエージェントファイルが読み込まれなかった理由を調べるには、[Claude Code がスキップするサブエージェントファイル](#subagent-files-claude-code-skips)を参照してください。
 
 | フィールド | 必須 | 説明 |
@@ -575,12 +573,12 @@ tools: Agent, Read, Bash
 name: browser-tester
 description: Tests features in a real browser using Playwright
 mcpServers:
-  # Inline definition: scoped to this subagent only
+  # インライン定義: このサブエージェントのみにスコープされます
   - playwright:
       type: stdio
       command: npx
       args: ["-y", "@playwright/mcp@latest"]
-  # Reference by name: reuses an already-configured server
+  # 名前による参照: 設定済みのサーバーを再利用します
   - github
 ---
 
@@ -741,7 +739,7 @@ Claude Code は、stdin を介してフックコマンドに[フック入力を 
 INPUT=$(cat)
 COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
 
-# Block SQL write operations (case-insensitive)
+# SQL の書き込み操作をブロックする（大文字と小文字を区別しない）
 if echo "$COMMAND" | grep -iE '\b(INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|TRUNCATE)\b' > /dev/null; then
   echo "Blocked: Only SELECT queries are allowed" >&2
   exit 2
@@ -993,10 +991,10 @@ Claude が待機している間も作業を続けるには、ターミナルで 
 
 Claude Code は、サブエージェントの終了の仕方に応じて、次の 2 つのいずれかの方法で、プロンプト入力の下にあるサブエージェントパネルからバックグラウンドサブエージェントの行を消去します。
 
-* サブエージェントが正常に終了すると、Claude Code はその行を直ちに削除し、[スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md)の場合を除き、フッターに `/tasks to see subagents` を 30 秒間表示します。この 30 秒の間に [`/tasks`](https://code.claude.com/docs/ja/commands) を実行し、サブエージェント上で `Enter` を押すと、そのトランスクリプトを開けます。v2.1.232 より前では、Claude Code は失敗したサブエージェントと同様に、終了後 30 秒間その行を保持し、フッターのヒントは表示していませんでした。
+* サブエージェントが正常に終了すると、Claude Code はその行を直ちに削除します。[スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md)の場合を除き、フッターに `/tasks to see subagents` を 30 秒間表示します。この 30 秒の間に [`/tasks`](https://code.claude.com/docs/ja/commands) を実行し、サブエージェント上で `Enter` を押すと、そのトランスクリプトを開けます。
 * サブエージェントが失敗した場合、またはユーザーが停止した場合、Claude Code はその行を 30 秒間保持します。もっと早く行を消去するには、行を選択して `x` を押します。
 
-完了したバックグラウンドサブエージェントは、完了済みとしてマークされ、実行中の作業の下に並べられた状態で、30 秒間（そのサブエージェントにメッセージを送った場合はそれ以上）[`/tasks`](https://code.claude.com/docs/ja/commands) に一覧表示されたままになります。サブエージェントが終了しても、その詳細ビューは開いたままです。失敗したサブエージェントやユーザーが停止したサブエージェントは一覧から消えます。v2.1.208 より前では、完了したサブエージェントは終了した瞬間に一覧から消え、詳細ビューも閉じていました。
+完了したバックグラウンドサブエージェントは、完了済みとしてマークされ、実行中の作業の下に並べられた状態で、30 秒間（そのサブエージェントにメッセージを送った場合はそれ以上）[`/tasks`](https://code.claude.com/docs/ja/commands) に一覧表示されたままになります。サブエージェントが終了しても、その詳細ビューは開いたままです。失敗したサブエージェントやユーザーが停止したサブエージェントは一覧から消えます。
 
 一覧から消えた一部のサブエージェントについては、トランスクリプトを再度開くことができます。ターミナルで `/tasks` を実行します。詳細ビューが開いた場合は、そのビューで `go back` と表示されているキーを押します。次に **Earlier in this session** の行を開き、サブエージェント上で `Enter` を押します。Claude Code v2.1.319 以降が必要です。
 
@@ -1148,8 +1146,6 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 
 メインの会話は、これらのサブエージェントの結果を読むときにも引き続き CLAUDE.md を保持しているため、ほとんどのルールはサブエージェント自体に届く必要はありません。「`vendor/` ディレクトリを無視する」のように、ルールをどうしても届ける必要がある場合は、委任時に Claude に与えるプロンプトでそれを改めて伝えてください。
 
-どのサブエージェントが Git ステータスを受け取るかは変更できません。
-
 メインの会話の一部の状態は、フォークではないサブエージェントには一切届きません。
 
 * **出力スタイル**: サブエージェントは独自のシステムプロンプトで実行されるため、[フォーク](#fork-the-current-conversation)の場合を除き、[出力スタイル](https://code.claude.com/docs/ja/output-styles.md)はその応答に影響しません。
@@ -1293,7 +1289,7 @@ autoCompactWindow: 200000
 フォークまたはサブエージェントのトランスクリプトが開いている場合、フォローアップメッセージと[スキル](https://code.claude.com/docs/ja/skills.md)はそのエージェントに送信されます。Claude Code v2.1.314 以降では、[`/btw`](https://code.claude.com/docs/ja/interactive-mode#ask-btw-about-a-subagent) は開いているトランスクリプトに基づいて回答します。その他の組み込みコマンドはメイン会話に送信されます。ただし、次の安全策があります：
 
 * `/compact`、`/clear`、`/rewind` はメイン会話に対して動作するため、このビューからこれらのいずれかを実行する前に、Claude Code は確認を求めます。
-* `/model` と `/fast` は、表示しているエージェントではなくメイン会話のモデルと fast mode を設定するため、このビューからは実行されません。その理由は通知で表示されます。
+* `/model` と `/fast` は、表示しているエージェントではなくメイン会話のモデルと fast mode を設定するため、このビューからは実行されません。
 
 表示しているエージェントが待機中の作業が完了する前にメッセージを読むようにするには、[`Ctrl+Enter` または `Ctrl+X Ctrl+S`](https://code.claude.com/docs/ja/keybindings#chat-actions) で送信します。エージェントが待機しているシェルコマンドやサブエージェントのうち、[バックグラウンド](https://code.claude.com/docs/ja/tools-reference.md#background-commands)に移動できるものはバックグラウンドに移動し、実行を続けます。エージェントが応答を書いている場合、またはバックグラウンドに移動できない作業を待っている場合は、そのまま処理を続け、それが完了した時点でメッセージを読みます。Claude Code v2.1.286 以降が必要です。
 
@@ -1470,25 +1466,25 @@ When asked to analyze data:
 You cannot modify data. If asked to INSERT, UPDATE, DELETE, or modify schema, explain that you only have read access.
 ```
 
-Claude Code は[hook 入力を JSON として](https://code.claude.com/docs/ja/hooks.md#pretooluse-input)stdin を通じて hook コマンドに渡します。検証スクリプトはこの JSON を読み取り、実行されるコマンドを抽出し、SQL 書き込み操作のリストに対してチェックします。書き込み操作が検出された場合、スクリプトは[終了コード 2](https://code.claude.com/docs/ja/hooks.md#exit-code-2-behavior-per-event)で終了して、stderr を通じて Claude にエラーメッセージを返します。
+Claude Code は、stdin を介して[フック入力を JSON として](https://code.claude.com/docs/ja/hooks.md#pretooluse-input)フックコマンドに渡します。検証スクリプトはこの JSON を読み取り、実行されようとしているコマンドを抽出し、SQL の書き込み操作のリストと照合します。書き込み操作が検出された場合、スクリプトは[コード 2 で終了](https://code.claude.com/docs/ja/hooks.md#exit-code-2-behavior-per-event)して実行をブロックし、stderr を介して Claude にエラーメッセージを返します。
 
 プロジェクト内の任意の場所に検証スクリプトを作成します。パスは hook 設定の `command` フィールドと一致する必要があります：
 
 ```bash theme={null}
 #!/bin/bash
-# Blocks SQL write operations, allows SELECT queries
+# SQL 書き込み操作をブロックし、SELECT クエリを許可する
 
-# Read JSON input from stdin
+# stdin から JSON 入力を読み取る
 INPUT=$(cat)
 
-# Extract the command field from tool_input using jq
+# jq を使用して tool_input から command フィールドを抽出する
 COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
 
 if [ -z "$COMMAND" ]; then
   exit 0
 fi
 
-# Block write operations (case-insensitive)
+# 書き込み操作をブロックする（大文字と小文字を区別しない）
 if echo "$COMMAND" | grep -iE '\b(INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|TRUNCATE|REPLACE|MERGE)\b' > /dev/null; then
   echo "Blocked: Write operations not allowed. Use SELECT queries only." >&2
   exit 2
@@ -1504,8 +1500,6 @@ chmod +x ./scripts/validate-readonly-query.sh
 ```
 
 Windows では、検証スクリプトを PowerShell で記述し、hook エントリに `shell: powershell` を追加します。[PowerShell で hooks を実行する](https://code.claude.com/docs/ja/hooks.md#windows-powershell-tool)を参照してください。
-
-終了コードの詳細については[Hooks](https://code.claude.com/docs/ja/hooks.md#exit-code-output)を、完全な入力スキーマについては[フック入力](https://code.claude.com/docs/ja/hooks.md#pretooluse-input)を参照してください。
 
 > [!NOTE]
 >

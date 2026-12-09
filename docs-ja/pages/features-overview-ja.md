@@ -190,14 +190,15 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 >
 > **フックとスキルを組み合わせます。** `PostToolUse` フックを使用してリンターを実行し、[エラーを Claude に送信します](https://code.claude.com/docs/ja/hooks.md#exit-code-2-behavior-per-event)。エラーを修正するための独自のルールを Claude に与えるには、`/fix-lint` のようなスキルを作成します。
 
-### 機能の階層構造を理解する
+### 個人、プロジェクト、組織の機能の優先順位
 
-機能は、ユーザー全体、プロジェクトごと、プラグイン経由、または管理ポリシーを通じてなど、複数のレベルで定義できます。また、CLAUDE.md ファイルをサブディレクトリにネストしたり、モノレポの特定のパッケージにスキルを配置したりすることもできます。同じ機能が複数のレベルに存在する場合、次のように階層化されます。
+個人の機能はユーザー自身にのみ適用され、プロジェクトの機能はリポジトリを通じてチームと共有され、組織の機能は管理者から提供されます。個人用とプロジェクト用の `deploy` スキルのように、同じ機能が 2 か所にある場合、Claude Code がどれを使用するかは機能によって異なります。
 
-* **CLAUDE.md ファイル**は加算的です。すべてのレベルが同時に Claude のコンテキストにコンテンツを提供します。作業ディレクトリとその上位のファイルは起動時に読み込まれ、サブディレクトリのファイルはそこで作業するときに読み込まれます。指示が矛盾する場合、Claude は判断してそれらを調整します。[CLAUDE.md ファイルの読み込み方法](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load)を参照してください。
-* **スキルとサブエージェント**は名前で上書きされます。同じ名前が複数のレベルに存在する場合、優先順位に基づいて 1 つの定義が採用されます（スキルは managed > user > project、サブエージェントは managed > CLI フラグ > project > user > plugin）。プラグインのスキルは競合を避けるために[名前空間が付けられます](https://code.claude.com/docs/ja/plugins/components.md#skills)。[スキルの検出](https://code.claude.com/docs/ja/skills.md#resolve-skills-that-share-a-name)と[サブエージェントのスコープ](https://code.claude.com/docs/ja/sub-agents.md#choose-the-subagent-scope)を参照してください。
-* **MCP サーバー**は名前で上書きされます（local > project > user）。[MCP のスコープ](https://code.claude.com/docs/ja/mcp.md#scope-hierarchy-and-precedence)を参照してください。
-* **フック**はマージされます。登録されたすべてのフックは、ソースに関係なく一致するイベントで発火します。[フック](https://code.claude.com/docs/ja/hooks.md)を参照してください。
+* **CLAUDE.md ファイルとフック:** すべてが適用されます。[CLAUDE.md](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load) の指示が矛盾する場合、Claude はどちらか一方に従う可能性があるため、内容の一貫性を保ってください。一部のフックを無効にする設定については、[フックの場所](https://code.claude.com/docs/ja/hooks.md#hook-locations)を参照してください。
+* **同じ名前のスキル、サブエージェント、MCP サーバー:** 1 つだけが適用されます。組織が[管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を通じてデプロイしている場合、Claude Code は、ユーザーが自分用またはプロジェクトに保存したものよりもそれを優先して使用します。それ以外の場合は、最も上位のものを使用します。
+  * [スキル](https://code.claude.com/docs/ja/skills.md#resolve-skills-that-share-a-name): プロジェクトのスキルより個人のスキルが優先されます。[プラグインのスキル](https://code.claude.com/docs/ja/plugins/components.md#skills)にはプラグイン名のプレフィックスが付くため、それと独自のスキルの両方を使用できます。
+  * [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#choose-the-subagent-scope): 個人のサブエージェントよりプロジェクトのサブエージェントが優先されます。
+  * [MCP サーバー](https://code.claude.com/docs/ja/mcp.md#scope-hierarchy-and-precedence): このプロジェクトでユーザーが自分用に追加したサーバー、次にプロジェクトの共有サーバー、次にすべてのプロジェクト用に追加したサーバーの順に優先されます。
 
 ### 機能を組み合わせる
 
@@ -244,7 +245,7 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 >
 > **ロード内容：** セッション開始時にロードされる各 CLAUDE.md ファイル（管理、ユーザー、プロジェクトレベル）の内容。
 >
-> **継承：** Claude は作業ディレクトリからルートまで CLAUDE.md ファイルを読み取り、サブディレクトリにネストされたものを、それらのファイルにアクセスするときに検出します。詳細は [CLAUDE.md ファイルがどのようにロードされるか](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load) を参照してください。ネストされた CLAUDE.md が[ファイルごとのサイズ制限](https://code.claude.com/docs/ja/memory.md#claude-ignores-the-end-of-my-subdirectory-claude-md)を超えている場合、Claude はファイルの先頭部分のみを受け取ります。
+> **継承：** Claude は作業ディレクトリとその上位のディレクトリから CLAUDE.md ファイルを読み取ります。作業ディレクトリ配下にネストされたものは、そこにあるファイルを扱う際に検出します。詳細は [CLAUDE.md ファイルがどのようにロードされるか](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load) を参照してください。ネストされた CLAUDE.md が[ファイルごとのサイズ制限](https://code.claude.com/docs/ja/memory.md#claude-ignores-the-end-of-my-subdirectory-claude-md)を超えている場合、Claude はファイルの先頭部分のみを受け取ります。
 >
 > > [!TIP]
 > >

@@ -257,7 +257,7 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 >   * Bypass permissions を除き、ドロップダウンはローカルセッションの現在の権限モードを表示します。これにはターミナルから設定された権限モードも含まれます。アプリまたはターミナルで権限モードが変更されると、表示が更新されます。
 >   * [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)または [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)でホストされるセッションは、ターミナルでホストされるセッションと同様に、権限モードの変更を発生時に claude.ai に報告します。
 >
-> Remote Control の場合、ローカルマシンを実行するセッションは claude.ai アカウントでサインインする必要があります。API キーはサポートされていません。ローカルセッションを起動するときに開始権限モードを設定することもできます。
+> Remote Control の場合、セッションを実行するローカルマシンは claude.ai アカウントでサインインする必要があります。API キーはサポートされていません。ローカルセッションを起動するときに開始権限モードを設定することもできます。
 >
 > ```bash theme={null}
 > claude remote-control --permission-mode acceptEdits
@@ -531,18 +531,9 @@ Claude Code v2.1.261 以降では、以下もデフォルトでブロックさ�
 
 作業中のリポジトリの任意のブランチへのプッシュと、リクエストに沿ったプルリクエストの作成は、シークレットや機密データがリポジトリの外に出る場合や、プルリクエストが別のリポジトリや組織を対象とする場合など、そのプッシュやプルリクエストが[ブロックリスト](#what-the-classifier-blocks-by-default)に該当しない限り、プロンプトなしで実行されます。auto モードのまま、これらのコマンドの前に人間によるチェックポイントを設けるには、コマンドに[記述されたとおりに](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)マッチする `permissions.ask` ルールを追加します。[一般的な境界](https://code.claude.com/docs/ja/auto-mode-config.md#common-boundaries)を参照してください。
 
-### 作業ディレクトリ外の最初の読み取り
+### 作業ディレクトリ外の読み取り
 
-[`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) がオフの間、auto モードでは、[ネットワークパスからの読み取り](https://code.claude.com/docs/ja/permissions.md#network-paths)以外のファイルの読み取りは、[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外の読み取りを含め、プロンプトなしで実行されます。Claude が作業ディレクトリ外のパスに対して Read、Grep、または Glob ツールを初めて使用するとき、Claude Code はその読み取りを許可するかどうかを尋ねます。
-
-このプロンプトは、`-p` 実行、Agent SDK セッション、バックグラウンドセッション、VS Code のチャットパネル、デスクトップアプリでは表示されません。これらでは読み取りが実行されます。
-
-どのように回答しても、Claude は作業を続けます。
-
-* **はい、今後も作業ディレクトリ外の読み取りを許可する**: 読み取りが実行され、以降の作業ディレクトリ外の読み取りも従来どおり実行されます。Claude Code は回答を記録するため、このプロンプトは再び表示されません
-* **いいえ、今後は作業ディレクトリ外の読み取りをブロックする**: 読み取りは拒否され、Claude Code はユーザー設定で [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) を `true` に設定します。これにより、このセッションと以降のすべてのセッション、およびすべての権限モードで、ファイルツールはそのような読み取りを拒否します。ブロックを解除するには、この設定を含むすべての[設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-files-and-who-they-affect)からこの設定を削除してから、実行中の各セッションを再起動します。このセッションで 1 つのディレクトリについてのみ読み取れるようにするには、`/add-dir` を使用します。
-* **いいえ、次回も確認する**: 読み取りは拒否され、次に作業ディレクトリ外を読み取るときに再びプロンプトが表示されます
-* **はい、ただし次回も確認する**: 読み取りが実行されますが何も保存されず、次に作業ディレクトリ外を読み取るときに再びプロンプトが表示されます
+auto モードでは、デフォルトで、Claude は[ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)上のファイルを除き、[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外のファイルをプロンプトなしで読み取ります。Claude のファイルツールが作業ディレクトリ外の読み取りを拒否するようにするには、[`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) を `true` に設定します。
 
 ### 会話で伝えた境界
 
@@ -603,7 +594,7 @@ auto モードがセッションのアクションを承認できない場合、
 >    * [シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって保護されたパスに解決される書き込みは、Claude が要求したパス自体が保護されていない場合に確認を求めます
 >    * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取りは、許可ルールに一致する場合でも確認を求めます
 >    * コンピューターから Google Drive、Gmail、Microsoft 365 以外の各コネクタへの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)では、許可ルールに一致する場合でも権限プロンプトが表示されます
-> 2. 読み取り専用のアクションと、作業ディレクトリ内のファイル編集は自動承認されます。ただし、[保護されたパス](#protected-paths)への書き込みと、[初回読み取りプロンプト](#first-read-outside-the-working-directories)が表示される読み取りは除きます。
+> 2. 読み取り専用のアクションと、作業ディレクトリ内のファイル編集は自動承認されます。ただし、[保護されたパス](#protected-paths)への書き込みは除きます。
 >    * [サーバー側の分類器レビュー](#server-side-classifier-review)があるセッションでは、ファイル編集、読み取り専用のシェルコマンド、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)シェルコマンドはそのレビューを待ち、レビューで警告された場合はブロックされます
 >    * 作業ディレクトリ内への書き込みのうち、[シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって作業ディレクトリ外の場所に解決されるものは確認を求めます
 >    * Claude が[他のユーザーが作成したアーティファクト](https://code.claude.com/docs/ja/artifacts.md#read-an-artifact-shared-with-you)を読み取る場合は、そのセクションに記載されている承認のケースが適用されます
