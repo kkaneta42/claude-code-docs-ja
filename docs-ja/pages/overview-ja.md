@@ -22,7 +22,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 > >
 > > **macOS、Linux、WSL：**
 > >
-> > ```bash theme={null}
+> > ```bash theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > curl -fsSL https://claude.ai/install.sh | bash
 > > ```
 > >
@@ -30,13 +30,13 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 > >
 > > **Windows PowerShell：**
 > >
-> > ```powershell theme={null}
+> > ```powershell theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > irm https://claude.ai/install.ps1 | iex
 > > ```
 > >
 > > **Windows CMD：**
 > >
-> > ```batch theme={null}
+> > ```batch theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd
 > > ```
 > >
@@ -54,7 +54,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 >
 > > [tab] Homebrew
 > >
-> > ```bash theme={null}
+> > ```bash theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > brew install --cask claude-code
 > > ```
 > >
@@ -66,7 +66,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 >
 > > [tab] WinGet
 > >
-> > ```powershell theme={null}
+> > ```powershell theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
 > > winget install Anthropic.ClaudeCode
 > > ```
 > >
@@ -111,7 +111,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 > * [Windows ARM64](https://claude.ai/api/desktop/win32/arm64/setup/latest/redirect?utm_source=claude_code\&utm_medium=docs)
 > * Ubuntu または Debian では、アプリはベータ版です。[Linux インストール手順](https://code.claude.com/docs/ja/desktop-linux.md)に従って apt でインストールしてください。
 >
-> インストール後、Claude を起動し、サインインして、**Code** タブをクリックしてコーディングを開始します。アプリには Claude Code が含まれているため、CLI を別途インストールする必要はありません。[有料サブスクリプション](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=overview_desktop_pricing)が必要です。
+> インストール後、Claude を起動し、サインインして、**Code** タブをクリックしてコーディングを開始します。アプリには Claude Code が含まれています。claude.ai アカウントでサインインする場合、Code タブを使用するには[有料サブスクリプション](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=overview_desktop_pricing)が必要です。
 >
 > [デスクトップアプリについて詳しく →](https://code.claude.com/docs/ja/desktop-quickstart.md)
 

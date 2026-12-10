@@ -67,7 +67,7 @@ GHES インスタンスの GitHub App ページから、Claude がアクセス�
 | Checks | 読み取りと書き込み | コードレビューチェック実行の投稿 |
 | Actions | 読み取り | 自動修正の CI ステータスの読み取り |
 | Commit statuses | 読み取り | チェック実行の代わりにコミットステータスを報告するプロバイダーから CI ステータスを読み取る |
-| Repository hooks | 読み取りと書き込み | [**組織設定 > プラグイン & スキル**](https://claude.ai/admin-settings/skills?tab=marketplaces)（新しいレイアウトでは **マーケットプレイス** ページ）でマーケットプレイスの **自動同期** がオンになっている場合、プラグインマーケットプレイスリポジトリに webhook を作成する |
+| Repository hooks | 読み取りと書き込み | [claude.ai の **組織設定** にある **マーケットプレイス** タブまたはページ](https://claude.ai/admin-settings/skills?tab=marketplaces)でマーケットプレイスの **自動同期** 設定がオンになっている場合に、プラグインマーケットプレイスリポジトリに webhook を作成する |
 | Merge queues | 読み取り | マージキュー内のコミットの読み取りと `merge_group` イベントの受信 |
 | Metadata | 読み取り | GitHub がすべてのアプリに必須としている権限 |
 | Organization members | 読み取り | github.com の Claude GitHub App と一致させるため。インストールをリンクするときに接続ユーザーの組織ロールを確認するために使用します |

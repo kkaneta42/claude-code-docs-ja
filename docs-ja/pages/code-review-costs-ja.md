@@ -45,7 +45,7 @@ Code Review は、プランに含まれる使用量とは別に、[使用クレ�
 
 ## 支出を制限する
 
-Code Review の月間支出上限を設定するには、[claude.ai/admin-settings/usage](https://claude.ai/admin-settings/usage) に移動し、Claude Code Review サービスの上限を構成します。この上限は組織全体に適用されます。
+Code Review には、上限が設定されるまで、プランのトライアル中を含め、独自の月間支出上限はありません。Code Review の月間支出上限を設定するには、[claude.ai/admin-settings/usage](https://claude.ai/admin-settings/usage) に移動し、Claude Code Review サービスの上限を構成します。この上限は組織全体に適用されます。
 
 次のいずれかが尽きると、Code Review はレビューをスキップします。
 

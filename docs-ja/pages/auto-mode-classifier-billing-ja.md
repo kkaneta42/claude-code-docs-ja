@@ -4,9 +4,11 @@
 
 # auto モード分類器リクエスト料金
 
-> Claude Code の通知「このセッションは auto モードの無料分類器リクエストの対象ではありません」を解決する：その意味、表示される理由、対処方法。
+> Claude Code の auto モードで表示される、このセッションは対象外であるという通知を解決します：その意味、表示される理由、対処方法。
 
-[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、シェルコマンドやネットワークリクエストなどのアクションが実行される前に、分類器がそれらをチェックします。[サーバー側のチェックが有効](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)な環境では、サーバーがセッション自体のモデルリクエストの一部としてこれらのチェックを無料で実行します。この通知は、サーバーのチェックがセッションに届いていないため、Claude Code が代わりに独自の分類器リクエストを行っていることを意味します。
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、シェルコマンドやネットワークリクエストなどのアクションが実行される前に、分類器がそれらをチェックします。[サーバー側のチェックが有効](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)な環境では、サーバーがセッション自体のモデルリクエストの一部としてこれらのチェックを実行します。
+
+この通知は、サーバーのチェックがセッションに届いていないため、Claude Code が代わりに独自の分類器リクエストを行っていることを意味します：
 
 ```text theme={null}
 We're changing auto mode to no longer charge for classifier requests in Claude Code. However, this session isn't eligible.

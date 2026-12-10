@@ -8,7 +8,7 @@
 
 Bash サンドボックスは、Claude がユーザーのマシン上で実行するシェルコマンドの周囲に、オペレーティングシステムが適用する境界です。これらのコマンドがアクセスできるファイルとネットワークドメインを設定すると、その制限は Bash、PowerShell、Monitor の各コマンドと、それらが起動するプロセスに適用されます。サンドボックス化されたコマンドも通常の権限フローを経由します。ただし、[自動許可モード](#sandbox-modes)を選択した場合は除きます。このモードでは、ユーザーに確認せずにコマンドを実行できます。
 
-サンドボックスの対象はシェルコマンドのみです。Claude のファイルツール、MCP サーバー、フックは[サンドボックスの外で実行されます](#what-runs-outside-the-sandbox)。
+サンドボックスの対象はシェルコマンドのみです。Claude のファイルツール、MCP サーバー、コマンドフックは[サンドボックスの外で実行されます](#what-runs-outside-the-sandbox)。
 
 サンドボックスは macOS、Linux、WSL2 で動作します。ネイティブ Windows では、Claude Code はコマンドをサンドボックス化せずに実行します。Windows マシンでサンドボックスを使用するには、WSL2 ディストリビューション内で Claude Code を実行してください。
 
@@ -29,7 +29,7 @@ Bash サンドボックスは、Claude がユーザーのマシン上で実行�
 | アクセス | デフォルト | 変更方法 |
 | :- | :- | :- |
 | 書き込み | 作業ディレクトリ、ユーザーごとの一時ディレクトリ、および[追加したディレクトリ](https://code.claude.com/docs/ja/permissions.md#additional-directories-grant-file-access-not-configuration)。[保護されたパス](#protected-paths)は書き込みが拒否されたままです | [`filesystem.allowWrite`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowwrite)、[`filesystem.denyWrite`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-denywrite) |
-| 読み取り | `~/.ssh` や `~/.aws/credentials` などの認証情報ファイルを含む、マシンの大部分 | [`filesystem.denyRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-denyread)、[`credentials`](#protect-credentials) |
+| 読み取り | `~/.ssh` や `~/.aws` などの[一般的な認証情報の保存場所](#credentials-hidden-by-default)を除く、マシンの大部分 | [`filesystem.denyRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-denyread)、[`filesystem.allowRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowread)、[`credentials`](#protect-credentials) |
 | ネットワーク | 外部への直接のルートはありません。接続はマシン上のプロキシを経由し、プロキシが各ホストを許可ドメインと照合します。許可ドメインは最初は空です。[その他のホストの扱い](#hosts-outside-your-allowed-domains)は権限モードによって決まります | [`network.allowedDomains`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-alloweddomains)、[`network.deniedDomains`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-denieddomains) |
 | 環境変数 | Claude Code から継承され、その環境内のシークレットも含まれます | [`credentials`](#protect-credentials)、[`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/ja/env-vars) |
 
@@ -293,8 +293,8 @@ CLI の [`--setting-sources`](https://code.claude.com/docs/ja/cli-reference) や
 | ルールの例 | 結果 |
 | :- | :- |
 | `"denyRead": ["~/"]` と `"allowRead": ["~/projects"]` | `~/projects` は読み取り可能で、ホームディレクトリの残りはブロックされたままになります。より狭い許可が、拒否された領域のその部分を再び開きます |
-| `"allowRead": ["~/"]` と `"denyRead": ["~/.env"]` | `~/.env` はブロックされたままで、ホームディレクトリの残りは読み取り可能です。拒否はより広い許可の内側でも維持されるため、広範な許可によってシークレットが気付かないうちに再び公開されることはありません |
-| `"allowRead": ["~/"]` と `"denyRead": ["~/**/.env"]` | ホームディレクトリ配下のすべての `.env` はブロックされたままで、残りは読み取り可能です。[ワイルドカードによる拒否](https://code.claude.com/docs/ja/settings-reference.md#sandbox-path-prefixes)も、正確なパスと同じようにより広い許可の内側で維持されます |
+| `"allowRead": ["~/"]` と `"denyRead": ["~/.env"]` | `~/.env` はブロックされたままです。拒否はより広い許可の内側でも維持されるため、広範な許可によってシークレットが気付かないうちに再び公開されることはありません |
+| `"allowRead": ["~/"]` と `"denyRead": ["~/**/.env"]` | ホームディレクトリ配下のすべての `.env` はブロックされたままです。[ワイルドカードによる拒否](https://code.claude.com/docs/ja/settings-reference.md#sandbox-path-prefixes)も、正確なパスと同じようにより広い許可の内側で維持されます |
 
 以下の例では、現在のプロジェクトからの読み取りを許可しつつ、ホームディレクトリ全体からの読み取りをブロックします。相対パス `.` がプロジェクトルートに解決されるのは設定がプロジェクト設定にある場合のみなので、この設定はプロジェクトの `.claude/settings.json` に配置してください。
 
@@ -381,7 +381,7 @@ Claude Code は、Bash と Monitor の各呼び出しに対してエントリを
 ファイルシステム分離をオフにすると、サンドボックス化されたコマンドができることが広がるため、Claude Code は以下の設定ソースからの `filesystem.disabled` のみを尊重します。
 
 * ユーザー設定、管理設定、および `--settings` CLI フラグで設定できます。`.claude/settings.json` と `.claude/settings.local.json` のプロジェクト設定では設定できません。
-* 管理設定が `sandbox.filesystem` を何らかの形で設定している場合、または `"mode": "deny"` の `sandbox.credentials.files` エントリを記載している場合は、管理設定のみがこのキーを設定できます。全員に対してファイルシステム分離をオフにするには、管理設定で `"disabled": true` を設定します。
+* 管理設定が `sandbox.filesystem` を何らかの形で設定している場合、`"mode": "deny"` の `sandbox.credentials.files` エントリを記載している場合、または [`sandbox.credentials.preset`](https://code.claude.com/docs/ja/settings-reference#sandbox-credentials-preset) を `"standard"` に設定している場合は、管理設定のみがこのキーを設定できます。全員に対してファイルシステム分離をオフにするには、管理設定で `"disabled": true` を設定します。
 * [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/ja/env-vars) が設定されている場合、Claude Code は管理設定を含むすべてのソースからの `filesystem.disabled` を無視します。
 
 [有効な](https://code.claude.com/docs/ja/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` エントリは、起動時に Claude Code がそのエントリについて [`deny` にフォールバック](#mask-credential-files)した場合でも、このキーを固定しません。認証情報ディレクトリのようにマスクできないパスは、管理設定で明示的な `deny` エントリとして記載してください。これによりキーが固定されます。
@@ -392,7 +392,7 @@ Claude Code は、Bash と Monitor の各呼び出しに対してエントリを
 
 | 保護 | ファイルシステム分離がオフの場合 |
 | - | - |
-| `filesystem.denyRead` と [`credentials.files`](#protect-credentials) の `deny` による読み取りブロック | 適用されません。どちらもファイルシステムレイヤーが適用しています |
+| `filesystem.denyRead` と [`credentials.files`](#protect-credentials) の `deny` による読み取りブロック、および[デフォルトで隠される場所](#credentials-hidden-by-default) | 適用されません。これらはファイルシステムレイヤーが適用しています |
 | `credentials.envVars` の `deny` と `mask` エントリ | 適用されます。環境変数の除去はファイルシステムレイヤーから独立しています |
 | マスクとして適用された [`credentials.files` の `mask` エントリ](#mask-credential-files) | 適用されます。マスキングはファイルシステムレイヤーから独立しています。[`deny` にフォールバックした](#mask-credential-files)エントリは、他の `deny` エントリと同様に適用されません |
 
@@ -402,11 +402,70 @@ Linux では、親シェルでこの変数が設定されていないことが�
 
 ### 認証情報を保護する
 
+サンドボックスはデフォルトで一般的な認証情報の場所を隠します。その他の認証情報については、[独自のエントリを追加](#add-your-own-credential-entries)できます。
+
+#### デフォルトで隠される認証情報
+
+macOS、Linux、WSL2 では、サンドボックスはデフォルトで以下の認証情報の場所をサンドボックス化されたコマンドから隠します。これには[セルフホストランナー](https://code.claude.com/docs/ja/self-hosted-environments)上のサンドボックス化されたコマンドも含まれます。Claude Code v2.1.341 以降が必要です。[一部の Claude Desktop セッション](#hidden-credentials-in-claude-desktop)では、これらの場所は読み取り可能なままです。
+
+| 認証情報 | 隠される場所 |
+| :- | :- |
+| SSH | `~/.ssh`（`known_hosts`、`allowed_signers`、および最大 100 個の `*.pub` ファイルを除く） |
+| AWS | `~/.aws` |
+| Google Cloud | `~/.config/gcloud` |
+| Azure | `~/.azure` |
+| Okta | `~/.okta` |
+| Vault | `~/.vault-token` |
+| Terraform | `~/.terraform.d/credentials.tfrc.json` と `~/.terraformrc` |
+| GnuPG | `~/.gnupg` |
+| Claude Code | Claude Code のサインイントークンファイル |
+
+> [!WARNING]
+>
+> この一覧はサンドボックス化されたコマンドにのみ適用されます。Claude の Read ツール、サンドボックス外での再試行、および[サンドボックスの外で実行されるその他のもの](#what-runs-outside-the-sandbox)は、引き続きこれらの場所を読み取れます。Read ツールをブロックするには、`Read(~/.aws/**)` のような[拒否ルール](https://code.claude.com/docs/ja/permissions.md)を追加してください。
+
+npm、GitHub CLI、HTTPS 経由の Git、Docker、Kubernetes の認証情報は、日常的なコマンドが使用するため読み取り可能なままです。環境変数、macOS キーチェーン、`~/.claude.json` に保存された API キー、およびその他の場所に保存された認証情報は対象外です。WSL2 では、Windows プロファイル内の認証情報も対象外です。別のファイルや環境変数を保護するには、[独自のエントリを追加](#add-your-own-credential-entries)してください。
+
+サンドボックス化されたコマンドがある場所を再び読み取れるようにするには、ユーザー設定の [`filesystem.allowRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowread) にその正確なパスを追加します。
+
+```json ~/.claude/settings.json theme={null}
+{
+  "sandbox": {
+    "filesystem": {
+      "allowRead": ["~/.aws"]
+    }
+  }
+}
+```
+
+一覧全体をオフにするには、[`sandbox.credentials.preset`](https://code.claude.com/docs/ja/settings-reference#sandbox-credentials-preset) を `"none"` に設定します。Claude Code は、`preset` と、これらの場所のいずれかに対する `allowRead` エントリを、ユーザー設定、管理設定、および `--settings` フラグからのみ尊重します。組織が [`allowRead` を管理設定に制限している](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)場合は、管理者に変更を依頼してください。
+
+この一覧はファイルシステムレイヤーの一部であるため、[ファイルシステム分離を無効にした](#disable-filesystem-isolation)場合は適用されません。また、ある場所の中で Claude Code を起動した場合や、`filesystem.allowWrite` や `--add-dir` などでその場所に書き込みアクセスを付与した場合も、その場所は読み取り可能になります。Linux と WSL2 では、一覧のその他の制限として以下があります。
+
+* **環境変数の除去**: [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/ja/env-vars#what-the-subprocess-environment-scrub-removes) を設定すると、この一覧は適用されません
+* **マスクされたファイル**: 隠されたディレクトリ内の[ファイルをマスク](#mask-credential-files)すると、そのディレクトリの残りの部分が読み取り可能になる場合があります
+* **すでに実行中のコマンド**: コマンドは、そのコマンドの開始後に作成または置き換えられた場所を読み取れます
+
+#### Claude Desktop での認証情報の非表示
+
+Claude Desktop の **Code** タブの一部のセッションでは、[`sandbox.credentials.preset`](https://code.claude.com/docs/ja/settings-reference#sandbox-credentials-preset) を `"standard"` に設定していても、サンドボックス化されたコマンドが[デフォルトで隠される認証情報の場所](#credentials-hidden-by-default)を読み取れます。
+
+どの Desktop セッションでこれらの場所が隠されるかは変わる可能性があるため、サンドボックス化されたコマンドがすでに動作している場合でも、隠す必要がある場所や読み取り可能にする必要がある場所をそれぞれ設定してください。Desktop セッションとターミナルセッションの両方でサンドボックス化されたコマンドが読み取れるものを選択するには、セッションを実行するマシン上の `~/.claude/settings.json` を編集します。
+
+* **場所を隠すには**: その場所のパス（`~/.aws` や `~/.claude/.credentials.json` など）について、[`sandbox.credentials.files`](#add-your-own-credential-entries) に `deny` エントリを追加します
+* **セッションがデフォルトで隠す場所をコマンドが読み取れるようにするには**: その正確なパスを [`sandbox.filesystem.allowRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowread) に追加します。組織が Claude Desktop の [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) ポリシーまたは [`allowManagedReadPathsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly) 設定を設定している場合は、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)に `allowRead` エントリを追加するよう管理者に依頼してください。
+
+管理者の場合は、管理設定を追加する前に、[Desktop が渡すポリシーを Claude Code がいつ適用するか](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)を確認してください。[最も優先度の高い管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)が [`parentSettingsBehavior`](https://code.claude.com/docs/ja/settings-reference#parentsettingsbehavior) を `"merge"` に設定している場合を除き、Claude Code はそのポリシーを破棄することがあり、Desktop だけがサンドボックスをオンにしていた場合はサンドボックスがオフになります。Windows では、管理設定ファイルを作成すると、[許可する](https://code.claude.com/docs/ja/admin-setup.md#wsl-sessions-in-claude-code-desktop)までユーザーは WSL セッションも使えなくなります。
+
+既存の管理設定で `parentSettingsBehavior` を `"merge"` に設定すると、Claude Code は[それまで破棄していた Desktop のポリシーを適用し始めます](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)。これにはフォルダーの制限、ネットワークの制限、許可ルールが含まれる場合があります。
+
+#### 独自の認証情報エントリを追加する
+
 `sandbox.credentials` 設定では、サンドボックス化されたコマンドから保護する認証情報ファイルと環境変数を宣言します。各エントリには、ファイルパスまたは環境変数と、`mode` を指定します。専用の `credentials` ブロックを使うことで、認証情報のルールをまとめて、一般的なファイルシステムのルールとは分けて管理できます。
 
 `"mode": "deny"` のエントリでは、ファイルパスはサンドボックス内での読み取りが拒否され（`filesystem.denyRead` が適用するのと同じ制限）、環境変数はサンドボックス化された各コマンドの実行前に未設定にされます。ファイルの保護はファイルシステムレイヤーの一部であるため、[ファイルシステム分離を無効にした](#disable-filesystem-isolation)場合は適用されませんが、環境変数の保護は引き続き適用されます。
 
-以下の例では、AWS の認証情報ファイルと SSH ディレクトリの読み取りをブロックし、サンドボックス化されたコマンドの環境から `GITHUB_TOKEN` と `NPM_TOKEN` を削除します。
+以下の例では、`~/.npmrc` と `~/.kube` ディレクトリの読み取りをブロックし、サンドボックス化されたコマンドの環境から `GITHUB_TOKEN` と `NPM_TOKEN` を削除します。
 
 ```json theme={null}
 {
@@ -414,8 +473,8 @@ Linux では、親シェルでこの変数が設定されていないことが�
     "enabled": true,
     "credentials": {
       "files": [
-        { "path": "~/.aws/credentials", "mode": "deny" },
-        { "path": "~/.ssh", "mode": "deny" }
+        { "path": "~/.npmrc", "mode": "deny" },
+        { "path": "~/.kube", "mode": "deny" }
       ],
       "envVars": [
         { "name": "GITHUB_TOKEN", "mode": "deny" },
@@ -437,9 +496,9 @@ Claude Code は、セッションが読み込むすべての[設定スコープ]
 * **プロジェクト設定またはローカル設定**: Claude Code はそれらの `credentials` エントリをいずれも適用しません。Claude Code v2.1.246 以降が必要です。
 * **ユーザー設定**: Claude Code は `~/.claude/settings.json` 内の `deny` エントリを引き続き適用し、[ファイルの `mask` エントリ](#mask-credential-files)も制限として維持します（ただし、それらはプロキシが実際の値に置換することを認可しなくなります）が、[環境変数の `mask` エントリ](#mask-environment-variables)は破棄します。
 
-組み込みの認証情報拒否リストはないため、制限されるのは記載したファイルと変数のみです。
+[デフォルトで隠される場所](#credentials-hidden-by-default)以外では、制限されるのは記載したファイルと変数のみです。
 
-`sandbox.credentials` は、サンドボックス化された Bash コマンドにのみ影響します。サンドボックス化にかかわらずすべてのサブプロセスから認証情報を除去するには、[`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/ja/env-vars) を設定します。
+`sandbox.credentials` は、サンドボックス化された Bash コマンドにのみ影響します。サンドボックス化にかかわらずすべてのサブプロセスから認証情報を除去するには、[`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/ja/env-vars) を設定します。Linux と WSL2 では、この変数を設定すると[デフォルトで隠される場所](#credentials-hidden-by-default)の一覧がオフになります。
 
 ### 認証情報をマスクする
 
@@ -496,7 +555,7 @@ Claude Code は、慣例的な変数である `AWS_ACCESS_KEY_ID`、`AWS_SECRET_
 
 認証情報ファイルをマスクするには、その `credentials.files` エントリに `"mode": "mask"` を設定します。ファイルのマスキングには Claude Code v2.1.221 以降が必要です。サンドボックス化されたコマンドに何が見えるかは、プラットフォームによって異なります。
 
-* **Linux と WSL2**: サンドボックス化されたコマンドはファイルの[センチネル](#mask-credentials)コピーを読み取り、プロキシが送信リクエストで実際の値に置換します。
+* **Linux と WSL2**: サンドボックス化されたコマンドはファイルの[センチネル](#mask-credentials)コピーを読み取り、プロキシが送信リクエストで実際の値に置換します。[デフォルトで隠される](#credentials-hidden-by-default)ディレクトリ内のファイルをマスクすると、そのディレクトリの残りの部分が読み取り可能になる場合があります。
 * **macOS**: サンドボックス化されたコマンドはファイルをまったく読み取れません。Claude Code はセンチネルコピーを作成しないため、そのファイルを使って認証するツールはサンドボックス内で動作しません。これは `deny` と同じ効果です。[ファイルシステム分離を無効にした](#disable-filesystem-isolation)場合でも、読み取りブロックは維持されます。
 
 以下の例では、`~/.config/gh/hosts.yml` に保存された GitHub トークンをマスクします。`extract` パターンはファイルのどの部分がシークレットであるかを示すため、Linux と WSL2 では `gh` が設定の残りの部分を引き続き解析できます。
@@ -540,7 +599,7 @@ Claude Code は、慣例的な変数である `AWS_ACCESS_KEY_ID`、`AWS_SECRET_
 サンドボックス化された Bash ツールは、ファイルシステムへのアクセスを特定のディレクトリに制限します。
 
 * **デフォルトの書き込み動作**: 現在の作業ディレクトリとそのサブディレクトリ、`--add-dir`、`/add-dir`、または [`permissions.additionalDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-additionaldirectories) で追加したディレクトリ、さらに `$TMPDIR` が指すユーザーごとの一時ディレクトリへの読み取りおよび書き込みアクセス
-* **デフォルトの読み取り動作**: 特定の拒否されたディレクトリを除き、コンピューター全体への読み取りアクセス。このデフォルトでは認証情報ファイルの読み取りも許可されるため、コマンドに読み取らせたくない[認証情報を保護](#protect-credentials)してください。
+* **デフォルトの読み取り動作**: 特定の拒否されたディレクトリを除き、コンピューター全体への読み取りアクセス。一般的な認証情報の保存場所は[デフォルトで非表示](#credentials-hidden-by-default)になっています。コマンドに読み取らせたくないその他の[認証情報を保護](#protect-credentials)してください。
 * **読み取りブロック**: [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) をオンにすると、サンドボックス化されたコマンドは、[ブロック下のサンドボックス化されたコマンド](https://code.claude.com/docs/ja/settings-reference.md#sandboxed-commands-under-the-block)に記載されたパスを除き、ホームディレクトリおよびユーザーファイルを保持するその他のディレクトリへの読み取りアクセスも失います。このセクションでは、ブロックのこの部分が適用されない場合についても説明しています。
 * **Git worktree**: 作業ディレクトリが[リンクされた git worktree](https://code.claude.com/docs/ja/worktrees.md) である場合、サンドボックスはメインリポジトリの共有 `.git` ディレクトリへの書き込みも許可するため、`git commit` などのコマンドで ref やインデックスを更新できます。そのディレクトリ内の `hooks/` と `config` への書き込みは引き続き拒否されます。
 
@@ -675,7 +734,7 @@ Claude Code はサンドボックスの外、ユーザーのマシン上でサ�
 * **権限ルール**は Claude Code が使用できるツールを制御し、ツールが実行される前に評価されます。Bash、Read、Edit、WebFetch、MCP、およびその他のツールに適用されます。拒否ルールまたは確認ルールは、他のツールが残っている間は [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) をブロックできません。
 * **サンドボックス化**は OS レベルの強制を提供し、シェルコマンドがファイルシステムおよびネットワークレベルでアクセスできるものを制限します。Bash、PowerShell、および [Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) ツールのコマンドとその子プロセスに適用されます。
 
-この 2 つのレイヤーは、強制方法も異なります。Claude Code は、コマンド文字列に基づいて、またはオートモードでは別の分類器がコマンドが安全かどうかについての判断に基づいて、コマンドが実行される前に権限の決定を評価します。オペレーティングシステムは、実行中のプロセスにサンドボックス境界を強制するため、モデルが実行することを選択したものに関係なく、また許可されたコマンドがその名前が示唆するもの以上のことを行う場合でも、それが保持されます。
+この 2 つのレイヤーは、強制方法も異なります。Claude Code は、コマンド文字列に基づいて、さらに auto モードでは別の分類器の、コマンドが安全かどうかについての判断に基づいて、コマンドが実行される前に権限の決定を評価します。オペレーティングシステムは、実行中のプロセスにサンドボックス境界を強制するため、モデルが実行することを選択したものに関係なく、また許可されたコマンドがその名前が示唆するもの以上のことを行う場合でも、それが保持されます。
 
 ファイルシステムおよびネットワーク制限は、サンドボックス設定と権限ルールの両方を通じて構成されます。
 
@@ -683,7 +742,7 @@ Claude Code はサンドボックスの外、ユーザーのマシン上でサ�
 | :- | :- |
 | `sandbox.filesystem.allowWrite` | 作業ディレクトリ外のパスへのサブプロセス書き込みアクセスを許可します |
 | `sandbox.filesystem.denyWrite` および `sandbox.filesystem.denyRead` | 特定のパスへのサブプロセスアクセスをブロックします |
-| `sandbox.filesystem.allowRead` | `denyRead` 領域内の特定のパスの読み取りを再度許可します |
+| `sandbox.filesystem.allowRead` | `denyRead` 領域内の特定のパス、または[デフォルトで非表示](#credentials-hidden-by-default)になっている場所の読み取りを再度許可します |
 | [`sandbox.filesystem.disabled`](#disable-filesystem-isolation) | ネットワーク分離を維持しながら、ファイルシステムレイヤーを完全にオフにします |
 | `Edit` allow ルール | `sandbox.filesystem.allowWrite` と同じ方法で、特定のパスへの書き込みアクセスを許可します |
 | `Read` および `Edit` deny ルール | 特定のファイルまたはディレクトリへのアクセスをブロックします |
@@ -735,7 +794,7 @@ Claude Code はサンドボックスの外、ユーザーのマシン上でサ�
 これらと併せて、次の追加を検討してください。
 
 * 分離なしで実行する必要がある組織承認済みのツールについて `excludedCommands` を追加します。この設定により、[リポジトリの設定でコマンドをサンドボックスの外に出すことができなくなる](#repository-settings-under-an-admin-required-sandbox)ためです
-* `~/.aws` や `~/.ssh` などの認証情報ディレクトリと、秘密の環境変数について [`sandbox.credentials`](#protect-credentials) エントリを追加します。デフォルトの読み取りポリシーではこれらが引き続き許可されるためです
+* 秘密の環境変数と、`~/.aws` や `~/.ssh` などの認証情報ディレクトリについて [`sandbox.credentials`](#protect-credentials) エントリを追加します。開発者は[デフォルトで非表示](#credentials-hidden-by-default)になっている場所を開くことができ、そのリストには Claude Code v2.1.341 以降が必要です。一部の Claude Desktop セッションは、[`sandbox.credentials.preset`](https://code.claude.com/docs/ja/settings-reference#sandbox-credentials-preset) に関係なくそのリストを無視します。[管理設定が Desktop に与える影響](#hidden-credentials-in-claude-desktop)を確認してから、非表示にする場所について管理設定の [`deny` エントリ](#add-your-own-credential-entries)を追加してください。
 
 この設定は Claude が実行するコマンドをサンドボックス化します。開発者は依然として [`!` シェルモードプロンプト](https://code.claude.com/docs/ja/interactive-mode#shell-mode-with-prefix)でコマンドを入力し、Claude Code の外の任意のターミナルで既に持っているのと同じアクセス権でサンドボックス外で実行できます。入力されたコマンドがサンドボックス内で実行されるセッションについては、[strict サンドボックスモード](#turn-off-the-retry-with-strict-sandbox-mode)を参照してください。
 
@@ -759,7 +818,7 @@ Claude Code はサンドボックスの外、ユーザーのマシン上でサ�
 
 管理設定で `allowManagedReadPathsOnly` を `true` に設定して、管理設定からの `allowRead` エントリのみが尊重されるようにします。ネットワークドメインを同じ方法で管理値にロックするには、[`allowManagedDomainsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowmanageddomainsonly) を設定します。`allowManagedDomainsOnly` がオンの場合、[プロキシポート](#custom-proxy-configuration)を設定できるのは管理設定のみです。
 
-管理設定が `sandbox.filesystem` を設定するか、`"mode": "deny"` を含む `sandbox.credentials.files` エントリをリストする場合、管理設定のみが [`filesystem.disabled`](#disable-filesystem-isolation) を設定できるため、開発者はそのキーでファイルシステム分離をオフにすることはできません。[有効な](https://code.claude.com/docs/ja/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` エントリはキーをロックしません。[どの設定がそれを無効にできるか](#which-settings-can-disable-it)を参照してください。
+管理設定が `sandbox.filesystem` を設定する場合、`"mode": "deny"` を含む `sandbox.credentials.files` エントリをリストする場合、または [`sandbox.credentials.preset`](https://code.claude.com/docs/ja/settings-reference#sandbox-credentials-preset) を `"standard"` に設定する場合、[`filesystem.disabled`](#disable-filesystem-isolation) を設定できるのは管理設定のみです。そのため、開発者はそのキーでファイルシステム分離をオフにすることはできません。[有効な](https://code.claude.com/docs/ja/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` エントリはキーをロックしません。[どの設定がそれを無効にできるか](#which-settings-can-disable-it)を参照してください。
 
 #### 管理者必須のサンドボックスにおけるリポジトリ設定
 
@@ -922,6 +981,16 @@ Claude がテキストをこれらのツールの 1 つにパイプする場合�
 
 v2.1.315 より前では、フォルダが中身ごと削除されることがありました。以前のバージョンを使用している場合は、[Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)してください。
 
+### ホームディレクトリがシンボリックリンクの先にあると、許可されたパスへの書き込みが失敗する
+
+ホームディレクトリへのパスがシンボリックリンクを経由する場合、サンドボックス化されたコマンドは、[`allowWrite`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowwrite)、[`permissions.additionalDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-additionaldirectories)、または [`Edit` ルール](https://code.claude.com/docs/ja/permissions#read-and-edit)で許可した `~/` パスに書き込めません。Claude Code v2.1.341 以降では、CLI が `Sandboxed commands can't write through your symlinked home folder` という警告を表示します。影響を受けるパスを一覧表示するには、CLI セッションで `/status` を実行してください。
+
+書き込みを許可するには、`~/` の許可エントリと拒否エントリをそのまま残し、それらの実際のパスを追加してください。管理者がサンドボックス設定を管理している場合は、これらの手順に従うよう依頼してください。許可されたパスより先に拒否エントリを更新してください：
+
+1. シェルで `cd ~ && /bin/pwd -P` を実行して、ホームディレクトリの実際のパス（`/data/you` など）を確認します。
+2. 許可されたパスに一致する、許可されたパスを含む、または許可されたパスの内側にある拒否エントリごとに、そのエントリの実際のパスを横に追加します。そうしないと、サンドボックスがそのエントリを適用しない可能性があります。各[設定ファイル](https://code.claude.com/docs/ja/settings.md)の [`denyRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-denyread)、[`denyWrite`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-denywrite)、[`credentials.files`](https://code.claude.com/docs/ja/settings-reference#sandbox-credentials-files)、および `Read` と `Edit` の拒否ルールを確認してください。権限ルールでは、`Read(//data/you/work/secrets/**)` のように、実際のパスを `//` で始めます。
+3. 許可された各 `~/` パスの実際のパスを追加します。たとえば、`allowWrite` では `~/work` の横に `/data/you/work` を、または `Edit(~/work/**)` の横に `Edit(//data/you/work/**)` を追加します。それらのパスの内側にある [`allowRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowread) エントリについても同様にします。
+
 ### Bubblewrap がコンテナ内で起動に失敗する
 
 非特権コンテナでは、[bubblewrap](#os-level-enforcement) は新しい `/proc` ファイルシステムをマウントできないため、サンドボックス化されたコマンドは `bwrap` エラー（`Can't mount proc on /newroot/proc: Operation not permitted` など）で失敗します。[`enableWeakerNestedSandbox`](https://code.claude.com/docs/ja/settings-reference#sandbox-enableweakernestedsandbox) を `true` に設定して、サンドボックスが代わりにコンテナの既存の `/proc` をバインドマウントするようにしてください。この設定は、外部コンテナが既に必要な分離境界を提供する場合にのみ使用してください。新しい `/proc` マウントであれば隠されるプロセス情報を、この設定はサンドボックス化されたコマンドに公開するためです。
@@ -965,13 +1034,15 @@ Linux と WSL2 では、サンドボックスはサンドボックス化され�
 
 macOS では、SSH リモートに対する `git fetch`、`git pull`、`git push` は、ホストが許可されていてもサンドボックス内で失敗することがあります。
 
-Linux と WSL2 では、ホストが許可されれば動作します。それでも接続が失敗する場合は、以下を確認してください：
+Linux と WSL2 では、接続が失敗する場合は以下を確認してください：
 
 * **ホストがポート 22 で許可されている**：`"git.example.com"` のようにポートを指定しない `allowedDomains` エントリで対象になります
 * **企業プロキシがポート 22 を許可している**：ネットワークでアップストリームプロキシが必要な場合、接続もそれを経由します
-* **鍵がファイルとして読み取り可能である**：サンドボックスは `ssh-agent` ソケットをブロックする場合があり、`~/.ssh` に対する `denyRead` または `credentials` エントリは鍵ファイルを隠します
+* **鍵がファイルとして読み取り可能である**：サンドボックスは `ssh-agent` ソケットをブロックする場合があり、`~/.ssh` は公開ファイルを除いて[デフォルトで隠されています](#credentials-hidden-by-default)。Git が鍵ファイルを使用できるようにするには、そのファイルと、使用している場合は `~/.ssh/config` を、ユーザー設定の `filesystem.allowRead` に追加してください。これにより、サンドボックス化されたどのコマンドもその鍵を読み取れるようになります。組織が [`allowRead` を管理設定に制限している](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)場合は、管理者に問い合わせてください。
 
-macOS では、リモートを HTTPS に切り替えてください。これには個人用アクセストークンなどの HTTPS 認証情報が必要です：
+macOS では、`~/.ssh` が[デフォルトで隠されている](#credentials-hidden-by-default)ため、Git が `Permission denied (publickey)` を報告することがあります。このエラーが表示された場合は、鍵ファイルと `~/.ssh/config` をユーザー設定の [`filesystem.allowRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowread) に追加してください。これにより、サンドボックス化されたどのコマンドもその鍵を読み取れるようになります。組織が [`allowRead` を管理設定に制限している](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)場合は、管理者に問い合わせてください。
+
+macOS でそれでも接続が失敗する場合は、それらの `allowRead` エントリを削除し、リモートを HTTPS に切り替えてください。これには個人用アクセストークンなどの HTTPS 認証情報が必要です：
 
 ```bash theme={null}
 git remote set-url origin https://git.example.com/example-org/example-repo.git
@@ -990,6 +1061,26 @@ SSH リモートを維持する必要がある場合は、[`excludedCommands`](#
 これらのエントリは `git push origin main` に一致します。`cd` を追加する呼び出し、`git -C` を使用する呼び出し、またはコマンド置換を含む呼び出しは、サンドボックス内のままです。除外された git コマンドは、`allowedDomains` にあるホストだけでなく、任意のホストに到達できます。
 
 SSH 経由の単純な `ssh`、`scp`、`rsync` は、[データベースクライアントの項目](#a-database-client-or-other-non-http-tool-fails-to-reach-an-allowed-host)で説明している理由で失敗します。
+
+### コマンドがログインしていないと報告する
+
+`aws`、`gcloud`、`az`、`vault` などのコマンドは、ログインしているにもかかわらず、サンドボックス内で認証情報がないと報告することがあります。サンドボックスは[保存された認証情報をデフォルトで隠す](#credentials-hidden-by-default)ため、再度ログインしても解決しません。macOS では、同じ理由で `gcloud` が `gcloud failed to load` で失敗することがあります。
+
+[ツールの場所](#credentials-hidden-by-default)をユーザー設定の [`filesystem.allowRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowread) に追加してください。これにより、サンドボックス化されたどのコマンドもその場所を読み取れるようになります。組織が [`allowRead` を管理設定に制限している](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)場合は、管理者に問い合わせてください。コマンドによっては、それ以上の設定や別のエントリが必要です：
+
+* **`gcloud` と `az`**：`gcloud projects list` や `az account show` など、必要なコマンドを [`excludedCommands`](#run-commands-outside-the-sandbox-with-excludedcommands) に追加します。これにより、それらはユーザーの完全なアクセス権で実行されます。`~/.config/gcloud` や `~/.azure` への書き込みは許可しないでください。サンドボックス化されたコマンドがそこにコードを残し、そのツールが後でそのコードをサンドボックス外で実行する可能性があるためです。
+* **ロールを引き受ける、または SSO を使用する AWS プロファイル**：`~/.aws/cli/cache` も作成し、[`filesystem.allowWrite`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowwrite) に追加します。SSO の場合は、`~/.aws/sso/cache` も追加します。これにより、サンドボックス化されたどのコマンドも、キャッシュされた認証情報を置き換えたり、後で `aws` にサンドボックス外のファイルを書き込ませるシンボリックリンクをそこに残したりできるようになります。
+* **SSH 鍵ファイルで署名されたコミット**：これらは `No private key found` というメッセージで失敗します。秘密鍵ファイルを `filesystem.allowRead` に追加してください。
+
+コマンドを [`excludedCommands`](#run-commands-outside-the-sandbox-with-excludedcommands) に追加して、サンドボックス外で実行することもできます。`--profile` または `AWS_PROFILE=` プレフィックスを伴う `aws` コマンドは `aws *` パターンではサンドボックス内のままになるため、`allowRead` と `allowWrite` を使用してください。`git push` については、[SSH 経由の `git` が失敗する](#git-over-ssh-fails-with-the-sandbox-on)を参照してください。
+
+> [!WARNING]
+>
+> Linux と WSL2 では、サンドボックス化されたコマンドが[隠されたフォルダ](#credentials-hidden-by-default)に書き込んだファイルは、エラーなしで破棄されます。ログインコマンドはサンドボックス外で実行してください。Git リポジトリがそのフォルダ内のファイルを追跡している場合、サンドボックス化された `git` はそれらを削除済みとして表示し、`git commit -a` はその削除をコミットします。
+
+### GPG 署名付きコミットが `No secret key` で失敗する
+
+`~/.gnupg` が[デフォルトで隠されている](#credentials-hidden-by-default)ため、GPG 署名付きコミットは `gpg: signing failed: No secret key` で失敗することがあります。コミットはサンドボックス外で行ってください。自分のターミナルで `git commit` を実行するか、Claude が[サンドボックス外での再試行](#the-unsandboxed-retry-escape-hatch)を提案した場合はそれを承認してください。
 
 ### データベースクライアントやその他の非 HTTP ツールが許可されたホストに到達できない
 

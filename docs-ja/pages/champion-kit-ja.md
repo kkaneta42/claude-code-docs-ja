@@ -70,14 +70,14 @@
 ```
 
 ```text theme={null}
-Stop hook を設定して、長いタスクが完了したときにデスクトップ通知を受け取るようにしました。
+Stop フックを設定して、長いタスクが完了したときにデスクトップ通知を受け取るようにしました。
 リファクタリングを開始し、立ち去り、完了したときに通知されました。
 設定はスレッドにあります。
 ```
 
 ```text theme={null}
 plan モードがあるからこそ、重要なコードでも安心してこれを使えます。
-「plan」が表示されるまで Shift+Tab を押してください。ソースを編集せずに、
+「plan」が表示されるまで Shift+Tab を押してください。Claude は作業を始める前に、
 提案する変更を示してくれます。
 ```
 
@@ -106,7 +106,7 @@ plan モードがあるからこそ、重要なコードでも安心してこれ
 | 質問 | 推奨される応答 | フォローアップリソース |
 | - | - | - |
 | 「最初に何を試すべきですか？」 | 実際だが限定的なタスク、理想的には退屈だが難しくないため、その人が延期している bug または chore を推奨します。 | [Common workflows](https://code.claude.com/docs/ja/common-workflows.md) |
-| 「自分のコードを任せても大丈夫ですか？」 | plan モードを紹介します。`Shift+Tab` を押すと plan モードに切り替わり、Claude はソースを編集せずに調査を行い、変更を提案します。 | [Permissions](https://code.claude.com/docs/ja/permissions.md) |
+| 「自分のコードを任せても大丈夫ですか？」 | plan モードを紹介します。`Shift+Tab` を押すと plan モードに切り替わり、Claude は作業を始める前に調査を行い、変更を提案します。 | [Permissions](https://code.claude.com/docs/ja/permissions.md) |
 | 「セットアップの価値はありますか？」 | インストールには約 2 分かかり、ターミナルで実行され、IDE 拡張機能は不要です。`/init` を 1 回実行するだけで、作業を開始するのに十分です。 | [Quickstart](https://code.claude.com/docs/ja/quickstart.md) |
 | 「不正な結果が生成されました。」 | 失敗を Claude に戻すことを奨励します。エラーメッセージまたは失敗したテストを貼り付けることは、元のリクエストを言い換えるよりもはるかに効果的です。 | [Common workflows](https://code.claude.com/docs/ja/common-workflows.md) |
 | 「コードベースの規約を理解していません。」 | `/init` を実行して `CLAUDE.md` ファイルを生成し、チームの規約、テストコマンド、および変更しないディレクトリを追加することを提案します。 | [Memory](https://code.claude.com/docs/ja/memory.md) |
@@ -179,7 +179,7 @@ plan モードがあるからこそ、重要なコードでも安心してこれ
 | 技術 | 適用方法 |
 | - | - |
 | 適切なコンテキストを提供する | `@file` または `@directory/` 参照を使用するか、エラーまたはログ出力を直接貼り付けます。関連するコンテキストを提供することは、精巧なプロンプトよりも効果的です。 |
-| 編集前に計画を確認する | `Shift+Tab` を押して plan モードに入ります。Claude はソースを編集せずに調査を行い、変更を提案します。 |
+| 編集前に計画を確認する | `Shift+Tab` を押して plan モードに入ります。Claude は作業を開始する前に調査を行い、変更を提案します。 |
 | リポジトリに教える | `/init` を実行して `CLAUDE.md` ファイルを生成し、規約、テストコマンド、および変更しないディレクトリを追加します。[Memory](https://code.claude.com/docs/ja/memory.md) を参照してください。 |
 | ワークフローを再利用する | `.claude/skills/<name>/` に `SKILL.md` ファイルを保存して、チーム全体が使用できる `/name` スキルを作成します。[Skills](https://code.claude.com/docs/ja/skills.md) を参照してください。 |
 | 長いタスク中に情報を得る | Stop hook を設定して、長時間実行されるタスクが完了したときにデスクトップ通知を受け取ります。[Hooks](https://code.claude.com/docs/ja/hooks-guide.md) を参照してください。 |

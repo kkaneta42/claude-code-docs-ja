@@ -888,19 +888,19 @@ login_notice: This gateway is for Example Corp staff. For access questions, emai
 
 ```yaml theme={null}
 admin:
-  # Named static API keys for the admin endpoints, sent as x-api-key.
-  # The id appears in the audit log as admin-key:<id> so each key is
-  # attributable. Array for rotation: add the new key, roll clients,
-  # remove the old.
+  # 管理エンドポイント用の名前付き静的 API キー。x-api-key として送信されます。
+  # id は監査ログに admin-key:<id> として記録されるため、各キーの
+  # 使用元を特定できます。ローテーション用の配列: 新しいキーを追加し、クライアントを切り替え、
+  # 古いキーを削除します。
   write_keys:
     - { id: terraform, key: "${GATEWAY_ADMIN_WRITE_KEY_TF}" }
     - { id: ci,        key: "${GATEWAY_ADMIN_WRITE_KEY_CI}" }
   read_keys:
     - { id: reporting, key: "${GATEWAY_ADMIN_READ_KEY}" }
-  # IdP groups granted full admin via the normal gateway JWT (no API key).
+  # 通常のゲートウェイ JWT を介して完全な管理者権限が付与される IdP グループ（API キーなし）。
   admin_groups: [platform-finops]
   blocked_message: request an increase at https://go.example.com/claude-limits
-  # Try eng-platform's pooled budget first, then eng-all's, then any other group's.
+  # まず eng-platform のプール予算を試し、次に eng-all、次にその他のグループの予算を試します。
   pooled_conflict_rule: priority_list
   pooled_priority_order: [eng-platform, eng-all]
 ```
@@ -913,7 +913,7 @@ admin:
 | `blocked_message` | いいえ | ブロックされたデベロッパーが見る `429 billing_error` に逐語的に追加されます。URL や Slack チャンネルなど、完全な指示を記述してください。設定されていない場合、ゲートウェイはデフォルトメッセージのみを送信します。[強制の仕組み](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md#how-enforcement-works) を参照してください。 |
 | `audit_retention_days` | いいえ | デフォルト `365`。古い `admin_audit` 行は削除されます。 |
 | `spend_retention_months` | いいえ | デフォルト `13`。この期間より古い `spend` カウンター行は削除されます。デフォルトは前年比レポート用に完全な 1 年と現在の部分月を保持します。 |
-| `identity_retention_days` | いいえ | デフォルト `90`。`principal_emails` 行の最終確認からの TTL。この行は各デベロッパーのメール、表示名、グループ（PII）を保持します。意図的に支出保持より短くしているため、プロビジョニング解除されたアイデンティティは期限切れになりますが、その匿名支出カウンターは残ります。 |
+| `identity_retention_days` | いいえ | デフォルトは `90`。`principal_emails` 行の最終確認からの TTL です。この行には、各開発者のメールアドレス、表示名、グループ（PII）が保持されます。プロビジョニング解除された ID は期限切れになり、その支出カウンターは残るように、意図的に支出の保持期間より短くしています。 |
 | `group_limit_mode` | いいえ | `min`（デフォルト）または `max`。デベロッパーがキャップのある複数のグループに属する場合、`min` は最も制限的なものを強制し、`max` は最も制限の緩いものを強制します。強制と `/effective` の両方で使用されます。 |
 | `pooled_conflict_rule` | いいえ | `default_order`（デフォルト）または `priority_list`。ゲートウェイが開発者のプール予算を試す順序です。[プール予算の順序](#pooled-budget-order) を参照してください。v2.1.319 以降が必要です。 |
 | `pooled_priority_order` | `priority_list` の場合 | 最大 50 個のグループ名。それぞれ 1 回だけ、IdP が送信する表記どおりに記載します。ゲートウェイが最初にプール予算を試すグループです。[プール予算の順序](#pooled-budget-order) を参照してください。v2.1.319 以降が必要です。 |
@@ -1006,14 +1006,14 @@ v2.1.271 より前のゲートウェイサーバーは、`multiplier` を 1 よ�
 `models` ブロックはオプションの管理者キュレーション済みモデルリストで、`/v1/models` で提供され、上流ごとにモデル ID を変換するために使用されます。これは、米国以外の Amazon Bedrock リージョン、Amazon Bedrock プロビジョニング済みスループット ARN、および Microsoft Foundry のデプロイ名に必須です。
 
 ```yaml theme={null}
-auto_include_builtin_models: true   # false: expose only the list below
+auto_include_builtin_models: true   # false: 以下のリストのみを公開
 models:
   - id: claude-opus-4-8
     label: Claude Opus 4.8
-    # description: optional text shown in clients that surface it
+    # description: これを表示するクライアントで表示されるオプションのテキスト
     upstream_model:
       anthropic: claude-opus-4-8
-      bedrock: us.anthropic.claude-opus-4-8   # or an inference-profile ARN
+      bedrock: us.anthropic.claude-opus-4-8   # または推論プロファイル ARN
       foundry: your-opus-deployment-name
 ```
 
@@ -1028,17 +1028,17 @@ models:
 ```yaml theme={null}
 managed:
   policies:
-    # Specific groups first.
+    # 特定のグループを先に記述します。
     - match: { groups: [eng-contractors] }
       cli:
         availableModels: [claude-sonnet-4-6]
         permissions: { deny: ["WebFetch", "WebSearch"] }
-    # Default catch-all last: matches everyone who authenticated.
+    # デフォルトのキャッチオールは最後に: 認証済みの全員に一致します。
     - match: {}
       cli:
         availableModels: [claude-opus-4-8, claude-sonnet-4-6, claude-haiku-4-5]
-        # Make the Default option in /model resolve inside each policy's
-        # list. The eng-contractors policy inherits enforceAvailableModels.
+        # /model の Default オプションが各ポリシーの
+        # リスト内で解決されるようにします。eng-contractors ポリシーは enforceAvailableModels を継承します。
         enforceAvailableModels: true
 ```
 
@@ -1149,7 +1149,7 @@ managed:
         enforceAvailableModels: true
         model: restricted-claude-opus-4-8
         env:
-          ANTHROPIC_DEFAULT_OPUS_MODEL: restricted-claude-opus-4-8   # opus and Default resolve to the ID too
+          ANTHROPIC_DEFAULT_OPUS_MODEL: restricted-claude-opus-4-8   # opus と Default もこの ID に解決されます
 ```
 
 #### ゲートウェイをブート時に停止させる matcher 値
@@ -1219,27 +1219,27 @@ managed:
   policies:
     - match: {}
       cli:
-        # Model access (also enforced server-side at /v1/messages)
+        # モデルアクセス（/v1/messages でサーバー側でも適用）
         availableModels: [claude-opus-4-8, claude-sonnet-4-6, claude-haiku-4-5]
-        enforceAvailableModels: true              # Default resolves inside the list
+        enforceAvailableModels: true              # Default はリスト内で解決される
 
-        # Permission policy
+        # 権限ポリシー
         permissions:
           deny:
             - "WebFetch"
             - "Read(./.env)"
             - "Read(./secrets/**)"
-          disableBypassPermissionsMode: disable   # blocks --dangerously-skip-permissions
-        allowManagedPermissionRulesOnly: true     # ignore user/project permission rules
+          disableBypassPermissionsMode: disable   # --dangerously-skip-permissions をブロック
+        allowManagedPermissionRulesOnly: true     # ユーザー/プロジェクトの権限ルールを無視
 
-        # Environment pushed into the CLI process. DISABLE_UPDATES blocks
-        # background and manual updates; DISABLE_AUTOUPDATER stops only
-        # background updates.
+        # CLI プロセスに送られる環境変数。DISABLE_UPDATES は
+        # バックグラウンド更新と手動更新をブロックし、DISABLE_AUTOUPDATER は
+        # バックグラウンド更新のみを停止します。
         env:
-          DISABLE_UPDATES: "1"                    # pin versions via your own distribution
+          DISABLE_UPDATES: "1"                    # 独自の配布方法でバージョンを固定
 
-        # Org-wide hooks. Hook commands run on developer machines, not the
-        # gateway, so the path must exist on every client OS in the policy.
+        # 組織全体のフック。フックコマンドはゲートウェイではなく開発者のマシンで実行されるため、
+        # パスはポリシー内のすべてのクライアント OS に存在する必要があります。
         hooks:
           PostToolUse:
             - matcher: "Edit|Write"
@@ -1536,7 +1536,7 @@ telemetry:
     - url: https://otel-collector.internal.example.com
       headers:
         Authorization: ${OTLP_TOKEN}
-      # Per-signal opt-in. Default: metrics only.
+      # シグナルごとのオプトイン。デフォルト: メトリクスのみ。
       metrics: true
       logs: false
       traces: false
@@ -1722,8 +1722,8 @@ Claude Code はシグナルを直接エクスポートする前にエンドポ�
 ```yaml theme={null}
 load_test_mode:
   enabled: true
-  reply_tokens: 750     # roughly how many tokens of text each canned reply carries
-  reply_seconds: 9.5    # how long a streamed reply takes
+  reply_tokens: 750     # 各定型応答に含まれるテキストのおおよそのトークン数
+  reply_seconds: 9.5    # ストリーミング応答にかかる時間
 ```
 
 | フィールド | 必須 | 説明 |

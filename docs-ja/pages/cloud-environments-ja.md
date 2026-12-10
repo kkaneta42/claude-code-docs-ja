@@ -51,7 +51,7 @@
 
 [claude.ai/code](https://claude.ai/code) で新しいセッションを開始する画面のメッセージボックスの下にある環境セレクターから、環境を追加、編集、アーカイブできます。この画面にアクセスするには、[Web オンボーディング](https://code.claude.com/docs/ja/web-quickstart.md) を完了してください。Desktop アプリについては、[クラウドセッション](https://code.claude.com/docs/ja/desktop.md#cloud-sessions) を参照してください。作成した環境はアカウントに個人的なものです。Owner が作成した [共有環境](#organization-shared-environments) も、それらと並んでセレクターに表示されます。設定なしで利用可能な内容については、[インストール済みツール](#installed-tools) を参照してください。
 
-セレクターは、新しいセッションの最初のメッセージを送信するまでしか表示されません。実行中の自分のクラウドセッションの環境を編集するには、上部のセッションタイトルの後にあるキャレットを選択し、**クラウド環境を編集** を選択します。
+セレクターは、新しいセッションの最初のメッセージを送信するまでしか表示されません。実行中の自分のクラウドセッションの環境を編集するには、上部のセッションタイトルの後にある **⋯** メニューを開き、**環境を編集** を選択します。
 
 **1. 環境セレクターを開く**
 
@@ -459,7 +459,12 @@ apt update && apt install -y shellcheck
 
 キャッシュはファイルシステムスナップショットであるため、セットアップスクリプトがディスクに書き込むものを保持し、実行中のみのものを失います。インストールするパッケージ、プルする Docker イメージ、書き込むファイルはすべて引き継がれます。スクリプトが開始したデータベース、`docker compose up` スタック、またはその他のバックグラウンドプロセスは引き継がれません。これらはセッションごとに Claude に依頼するか、[SessionStart フック](#setup-scripts-vs-sessionstart-hooks) で開始します。
 
-セットアップスクリプトは、環境のセットアップスクリプトまたは許可されたネットワークホストを変更するとき、およびキャッシュが約 7 日後に有効期限に達するときに再度実行され、キャッシュを再構築します。Anthropic ホスト環境では、セッションの VM が [アイドル後に復元](#set-environment-variables) されるときに、セットアップスクリプトは実行されません。そのため、スクリプトへの変更は、その VM が [回収](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired) されて再構築されるときにのみ既存のセッションに到達します。変更をすぐに適用するには、セッションでコマンドを実行するか、新しいセッションを開始します。
+セットアップスクリプトは、たとえば次のような場合に再度実行され、キャッシュを再ビルドします。
+
+* 環境のセットアップスクリプトまたは許可されたネットワークホストを変更したとき
+* 約 2 日後にキャッシュの有効期限が切れたとき
+
+Anthropic ホスト環境では、セッションの VM が [アイドル後に復元](#set-environment-variables) されるときに、セットアップスクリプトは実行されません。スクリプトへの変更が既存のホスト型セッションに反映されるのは、その VM が [回収](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired) されて再構築される場合のみです。変更をすぐに適用するには、セッションでコマンドを実行するか、新しいセッションを開始します。
 
 キャッシングを有効にするか、スナップショットを自分で管理する必要はありません。
 
@@ -519,14 +524,14 @@ cd "$CLAUDE_PROJECT_DIR" || exit 1
 hashes=node_modules/.install_pkgs.sha256
 
 if ! sha256sum --check --status "$hashes" 2>/dev/null; then
-  # Delete the old hashes first, so a failed install runs again next time
+  # 失敗したインストールが次回再実行されるよう、先に古いハッシュを削除する
   rm -f "$hashes"
   if npm install; then
     sha256sum scripts/install_pkgs.sh package.json package-lock.json > "$hashes" || rm -f "$hashes"
   fi
 fi
 
-# pip skips requirements that are already satisfied
+# pip はすでに満たされている要件をスキップする
 pip install -r requirements.txt
 exit 0
 ```

@@ -208,7 +208,7 @@ Claude Code は次のような場合にフォークを拒否します。
 
 VS Code 拡張機能と Desktop アプリにも自動接続のトグルがあります。
 
-* **VS Code 拡張機能**：[コマンドメニュー](https://code.claude.com/docs/ja/vs-code.md#use-the-prompt-box)の Settings セクションにある **Enable Remote Control for all sessions**。
+* **VS Code 拡張機能**：[コマンドメニュー](https://code.claude.com/docs/ja/vs-code-settings.md#command-menu)の Settings セクションにある **Enable Remote Control for all sessions**。
 * **Desktop アプリ**：**Settings > Code** または **Settings > Claude Code** にある **Connect new sessions to Remote Control**。[他のデバイスに表示するセッションを制御する](https://code.claude.com/docs/ja/desktop.md#control-which-sessions-appear-on-your-other-devices)を参照してください。
 
 代わりに設定から自動接続をオンにするには、[`remoteControlAtStartup`](https://code.claude.com/docs/ja/settings-reference#remotecontrolatstartup) を `true` に設定します。ターミナルセッションでは、結果はこのキーを設定する場所によって異なります。
@@ -300,12 +300,12 @@ Owner は claude.ai 組織設定から設定を有効にします。
 
 ### メンバーが見るもの
 
-登録はデバイスごとに 1 回限りのステップです。その後、唯一の目に見える変化は時折のバイオメトリック プロンプトです。
+登録はデバイスごとに 1 回限りのステップです。
 
 * **各デバイスでの初回使用**: メンバーは登録するよう求められます。サインインが最近でない場合は、SSO が設定されている場合を含む通常のフローを通じてサインインしてから、登録を確認します。
 * **日々**: 登録されたデバイスと最近のサインインを持つメンバーはプロンプトを見ません。サインインが 18 時間を超えて経過すると、次の Remote Control インタラクションは単一の Face ID、Touch ID、Windows Hello、またはパスキー プロンプトを表示します。
 * **登録されていないデバイス**: デバイスが登録されるまで、Remote Control セッションを表示または操作することはできません。そのデバイスでの通常の Claude チャットは影響を受けません。
-* **プラットフォーム認証器がない**: Face ID、Touch ID、または Windows Hello がないマシン上のメンバーは、ハードウェアセキュリティキーを使用するか、段階的認証の代わりにサインインできます。
+* **プラットフォーム認証器がない**: Claude Desktop では、Face ID、Touch ID、または Windows Hello がないメンバーは、求められたときに再度サインインします。ブラウザでは、再度サインインするか、すでに[パスキーとして追加した](https://claude.ai/settings/account#passkey)ハードウェアセキュリティキーを使用できます。
 * **ターミナルで**: Claude Code を実行しているマシンは、開発者が CLI にサインインするときに独自の認証情報を自動的に受け取ります。
 
 ### 登録されたデバイスを管理する

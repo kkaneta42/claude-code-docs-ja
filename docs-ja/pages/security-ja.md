@@ -90,7 +90,7 @@ Claude Code を Model Context Protocol（MCP）サーバーに接続できます
 
 ## IDE セキュリティ
 
-IDE で Claude Code を実行する場合の詳細については、[組み込みの IDE MCP サーバー](https://code.claude.com/docs/ja/vs-code.md#the-built-in-ide-mcp-server)を参照してください。
+IDE で Claude Code を実行する場合の詳細については、[組み込みの IDE MCP サーバー](https://code.claude.com/docs/ja/vs-code-settings.md#the-built-in-ide-mcp-server)を参照してください。
 
 ## クラウド実行セキュリティ
 

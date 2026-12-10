@@ -50,13 +50,11 @@ Explore と Plan は、調査を高速かつ低コストに保つために、CLA
 
 > [tab] Plan
 >
-> [プランモード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)中にプランを提示する前にコンテキストを収集するために使用される研究エージェント。
+> [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)中に Claude が実装を設計するために使用できる計画エージェント。
 >
 > * **モデル**: [親の会話](#which-model-a-nested-subagent-runs-on)から継承されます。ただし、`CLAUDE_CODE_SUBAGENT_MODEL` を設定して[すべてのサブエージェントに強制](#run-every-subagent-on-one-model)する場合を除きます。
 > * **ツール**: Bash と MCP ツールを含みます。Edit、Write、NotebookEdit は含みません
-> * **目的**: 計画のためのコードベース研究
->
-> プランモード中で Claude がコードベースを理解する必要がある場合、探索出力が別のコンテキストウィンドウに留まるように、Plan サブエージェントに研究を委譲し、メイン会話は読み取り専用のままです。
+> * **目的**: 実装計画の設計
 
 > [tab] General-purpose
 >
@@ -637,7 +635,7 @@ Claude Code は、次の 2 種類のサーバーについては、エージェ�
 | `auto` | [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode): バックグラウンドの分類器がコマンドと保護されたディレクトリへの書き込みをレビューします |
 | `dontAsk` | プロンプトを表示することになる呼び出しを自動的に拒否します。ただし、インストールした [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) は[それらの呼び出しの一部](https://code.claude.com/docs/ja/permissions.md#precedence-among-rules-hooks-and-mods)を引き続き承認できます。明示的に許可されたツールは引き続き機能します。`AskUserQuestion`、[`requiresUserInteraction`](https://code.claude.com/docs/ja/mcp#require-approval-for-a-specific-tool) とマークされた MCP ツール、[ネットワークパスからの読み取り](https://code.claude.com/docs/ja/permissions.md#network-paths)、および[組織が `ask` に設定した](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools)コネクタツール（その設定が Claude Code に届くセッションの場合）は、許可していても拒否されます |
 | `bypassPermissions` | [権限プロンプトをスキップします](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。サブエージェントがこのモードで実行されるのは、メインの会話がこのモードの場合のみです |
-| `plan` | plan モード（読み取り専用の探索） |
+| `plan` | [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode) |
 
 #### サブエージェントにスキルをプリロードする
 
@@ -737,7 +735,10 @@ Claude Code は、stdin を介してフックコマンドに[フック入力を 
 # ./scripts/validate-readonly-query.sh
 
 INPUT=$(cat)
-COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
+
+# jq が入力を読み取れない場合は終了コード 2 で終了する。
+# command がない場合は空文字列になるため、スクリプトは呼び出しをブロックしない。
+COMMAND=$(echo "$INPUT" | jq -er '.tool_input.command // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 # SQL の書き込み操作をブロックする（大文字と小文字を区別しない）
 if echo "$COMMAND" | grep -iE '\b(INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|TRUNCATE)\b' > /dev/null; then
@@ -973,7 +974,7 @@ claude --agent my-plugin:security-reviewer
 
 3. 先に結果が必要な場合は、Claude に待機するよう依頼します。たとえば「run the reviewer subagent and wait for its report」のように依頼します。
 
-Claude が待機している間も作業を続けるには、ターミナルで **Ctrl+B** を押すか、VS Code で [**Run in background**](https://code.claude.com/docs/ja/vs-code.md#move-a-running-command-or-subagent-to-the-background) をクリックします。
+Claude が待機している間も作業を続けるには、ターミナルで **Ctrl+B** を押すか、VS Code で [**Run in background**](https://code.claude.com/docs/ja/vs-code-guide.md#move-a-running-command-or-subagent-to-the-background) をクリックします。
 
 フォークモードをオフにする代わりに [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/ja/env-vars) 環境変数を `1` に設定した場合、Claude は続行する前にサブエージェントが終了するのを待ちます。バックグラウンドコマンドもオフになり、**Ctrl+B** を押しても何もバックグラウンドに移動しません。
 
@@ -1009,7 +1010,7 @@ Claude Code は、サブエージェントの終了の仕方に応じて、次�
 使用制限や繰り返し発生するサーバーエラーなどの API エラーで実行が終了したサブエージェントは、その失敗を Claude に報告します。Claude が受け取る内容は、サブエージェントがどこで実行されていたかによって異なります。
 
 * **フォアグラウンド**: すでにテキスト出力を生成していたサブエージェントがレート制限、過負荷、またはサーバーエラーによって途中で途切れた場合、Agent ツールはその部分的な出力を、サブエージェントが途中で途切れてタスクを完了しなかったという注記とともに返します。何も生成しなかったサブエージェント、または出力がツール呼び出しのみだったサブエージェントは、[`Agent terminated early due to an API error`](https://code.claude.com/docs/ja/errors#agent-terminated-early-due-to-an-api-error) とそれに続くエラーの詳細で失敗します。
-* **バックグラウンド**: サブエージェントは失敗としてマークされ、終了時に Claude が受け取るメッセージには API エラーの名前とサブエージェントの最後の出力が含まれます。
+* **バックグラウンド**: サブエージェントは失敗としてマークされ、終了すると、Claude は API エラーの名前とサブエージェントの最後の出力を含むメッセージを受け取ります。
 
 サブエージェントのレポートが次の行で始まっている場合、そのサブエージェントはフォールバックモデルで終了しています。
 
@@ -1478,7 +1479,9 @@ Claude Code は、stdin を介して[フック入力を JSON として](https://
 INPUT=$(cat)
 
 # jq を使用して tool_input から command フィールドを抽出する
-COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
+# jq が入力を読み取れない場合はコード 2 で終了する。
+# command がない場合は空文字列になるため、スクリプトは呼び出しをブロックしない。
+COMMAND=$(echo "$INPUT" | jq -er '.tool_input.command // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 if [ -z "$COMMAND" ]; then
   exit 0

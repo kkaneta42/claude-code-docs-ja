@@ -115,7 +115,9 @@ Claude が質問をしてセッションがアイドル状態になっても、[
 claude --permission-mode plan
 ```
 
-plan モードでは、Claude はファイルを読み、調査のためにコマンドを実行し、ソースコードを編集せずに計画を提案します。納得できたら、クラウド VM がクローンできるように、計画をリポジトリに保存してコミットし、プッシュします。その後、自律的に実行するためのクラウドセッションを開始します。
+plan モードでは、Claude はファイルを読み、調査のためにコマンドを実行し、作業を開始する前に計画を提案します。納得できたら、クラウド VM がクローンできるように、計画をリポジトリに保存してコミットし、プッシュします。
+
+その後、自律的に実行するためのクラウドセッションを開始します。
 
 ```bash theme={null}
 claude --cloud "Execute the migration plan in docs/migration-plan.md"
@@ -179,7 +181,7 @@ claude -p "your message" --cloud <session-id>
 
 CLI はメッセージをセッションのキューに追加し、返信を待たずに終了します。長時間実行されるセッションを誘導したり、現在のステップがまだ完了処理の途中である間に次のステップをキューに追加したり、[CI スクリプト](https://code.claude.com/docs/ja/self-hosted-environments-testing.md#run-the-test-loop)からフォローアップを送信したりするのに使用できます。メッセージを引数として渡す代わりに、標準入力からパイプで渡すこともできます: `echo "your message" | claude -p --cloud <session-id>`。
 
-`<session-id>` には、`session_...` や `cse_...` などの ID そのもの、またはセッションの `claude.ai/code/<id>` URL（スキームやクエリ文字列の有無は問いません）を渡します。ID は claude.ai/code のセッション一覧で確認できます。
+`<session-id>` には、`session_...` や `cse_...` などの ID そのもの、またはセッションの `claude.ai/code/<id>` URL（スキームやクエリ文字列の有無は問いません）を渡します。ID をコピーするには、claude.ai/code のサイドバーでセッションにカーソルを合わせ、**⋯** メニューを開いて **Copy > Session ID** を選択します。
 
 > [!NOTE]
 >
@@ -287,7 +289,7 @@ claude.ai または Desktop でコンピューターの接続を解除するに�
 
 Claude がブランチに変更をプッシュすると、チャットの横のパネルにある **Changes** カードに、`+42 -18` のように追加および削除された行数が表示されます。**Changes** カードの行数をクリックすると差分ビューが開きます。
 
-* パネルが非表示のときに表示するには、セッションのタイトルバーにある **Activity panel** または **Show session rail** をクリックするか、バーの **⋮** メニューにある **Show session rail** をクリックします。
+* パネルが非表示のときに表示するには、セッションのタイトルバーにある **Activity panel** または **Show session rail** をクリックします。どちらのボタンも表示されない場合は、バーの **⋯** メニューの **View options** にある **Show session rail** を選択します。
 * [**Changes** をペインとして開く](https://code.claude.com/docs/ja/desktop.md#arrange-your-workspace)こともできます。
 
 差分ビューでは、行にコメントしたり、別のブランチと比較したりできます：
@@ -376,15 +378,15 @@ Claude がすでにメッセージを読んでいる場合、それは会話に�
 
 #### アーカイブされたセッションを見つける
 
-アーカイブされたセッションを表示するには、[claude.ai/code/sessions](https://claude.ai/code/sessions) に移動して **Archived** タブを開きます。セッションをサイドバーのセッションリストに戻すには、そのタブでセッションにマウスを合わせ、**⋮** メニューを開いて **Unarchive** を選択します。
+アーカイブされたセッションを表示するには、claude.ai/code の[アーカイブ済みセッションのリスト](https://claude.ai/code/sessions?surface=archived)に移動します。セッションをサイドバーのセッションリストに戻すには、セッションにマウスを合わせ、**⋯** メニューを開いて **Unarchive** を選択します。
 
 ### セッションを削除
 
 セッションを削除すると、セッションとそのデータが永続的に削除されます。このアクションは取り消せません。セッションは、サイドバー、セッションメニュー、またはすでにアーカイブしている場合は **Archived** タブから削除できます：
 
 * **サイドバーから**：セッションにマウスを合わせ、**⋯** メニューを開いて **Delete** を選択します
-* **セッションメニューから**：セッションを開き、セッションタイトルの横のドロップダウンを選択し、**Delete** を選択します
-* **Archived タブから**：[**Archived** タブ](#find-an-archived-session)でセッションにマウスを合わせ、**⋮** メニューを開いて **Delete** を選択します
+* **セッションメニューから**：セッションを開き、セッションタイトルの横にある **⋯** メニューを開いて、**Delete** を選択します
+* **Archived から**：[アーカイブされたセッションを見つけ](#find-an-archived-session)、そのセッションにマウスを合わせ、**⋯** メニューを開いて **Delete** を選択します
 
 セッションが削除される前に確認するよう求められます。
 
@@ -398,12 +400,12 @@ Claude はプルリクエストを監視し、CI 失敗とレビューコメン�
 
 PR がどこから来たか、どのデバイスを使用しているかに応じて、auto-fix をオンにするにはいくつかの方法があります：
 
-* **クラウドセッションで作成された PR**：claude.ai/code でセッションを開き、[**Changes** カード](#review-changes)でプルリクエストを見つけます。プルリクエストのタイトルの横にある **⋮** メニューを開き、**Auto-fix** をオンにします
+* **クラウドセッションで作成された PR**：claude.ai/code でセッションを開き、[**Changes** カード](#review-changes)でプルリクエストを見つけます。プルリクエストのタイトルの横にある **⋯** メニューを開き、**Auto-fix** をオンにします
 * **ターミナルから**：PR のブランチにいる間に [`/autofix-pr`](https://code.claude.com/docs/ja/commands) を実行します。Claude Code は `gh` で開いている PR を検出し、クラウドセッションをスポーンし、1 ステップで auto-fix をオンにします
 * **モバイルアプリから**：Claude に PR を auto-fix するよう指示します。例えば「watch this PR and fix any CI failures or review comments」
 * **既存の PR**：PR URL をセッションに貼り付けて、Claude に auto-fix するよう指示します
 
-監視を停止するには、セッションの [**Changes** カード](#review-changes)にあるプルリクエストの **⋮** メニューで **Auto-fix** をオフにするか、Claude に PR の監視を停止するよう指示します。
+監視を停止するには、セッションの [**Changes** カード](#review-changes)にあるプルリクエストの **⋯** メニューで **Auto-fix** をオフにするか、Claude に PR の監視を停止するよう指示します。
 
 PR Steward がプルリクエストを処理しているリポジトリでは、**Auto-fix** トグルは使用できません。PR Steward が監視しているプルリクエストを auto-fix するリクエストは失敗します。[Auto-fix が利用できない](https://code.claude.com/docs/ja/pr-steward-troubleshooting.md#auto-fix-is-unavailable)を参照してください。
 

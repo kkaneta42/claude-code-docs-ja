@@ -194,6 +194,8 @@ WSL では `/etc/claude-code` もユーザーが書き込み可能です。Windo
 
 [`allowedProviders`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) には独自のルールがあります。その項目のスコープに関する注記で、マシンで設定されたリストがサーバー管理のリストとどのように組み合わされるかを説明しています。Claude Code v2.1.285 以降が必要です。
 
+マシンの管理設定にある `customHeadersHelper` コマンドがサーバー管理設定より優先される場合については、[設定リファレンスにあるそのキーのスコープに関する注記](https://code.claude.com/docs/ja/settings-reference.md#customheadershelper)を参照してください。
+
 管理ソースが `allowManagedMcpServersOnly` または `allowedMcpServers` リストを設定しているものの、その値が有効になっていない場合、`/status` と `claude doctor` はそのソースとキーを表示します。
 
 #### どの管理ソースがログインキーを提供するか
@@ -223,7 +225,7 @@ MDM ポリシーまたは管理設定ファイルがあるマシンでは、[リ
 | 制限用の許可リスト | それを設定している最上位のソースからリスト全体を取得し、下位のソースのエントリは追加しません | `availableModels`、`allowedMcpServers`、`strictKnownMarketplaces`、`allowedChannelPlugins`、および `fallbackModel` チェーン |
 | 値全体を取得するもの | それを設定している最上位のソースから値全体を取得し、下位のソースのエントリやフィールドは組み合わせません | `sandbox.credentials.awsPairs`、`sandbox.ripgrep` |
 | 提供される MCP サーバー | すべてのソースのサーバー名を組み合わせます。2 つのソースが同じ名前を設定している場合は、上位のソースのエントリ全体を適用します | `managedMcpServers` |
-| 最上位のソースからのみ読み取られるキー | 最上位のソースでそのキーが未設定であっても、下位のすべてのソースにあるそのキーを無視します | `modelPicker`、`permissions.defaultMode`、および `apiKeyHelper` などの認証情報ヘルパー |
+| 最上位のソースからのみ読み取られるキー | 最上位のソースでそのキーが未設定であっても、下位のすべてのソースにあるそのキーを無視します | `modelPicker`、`permissions.defaultMode`、および `apiKeyHelper` などの認証情報ヘルパー。`customHeadersHelper` に適用される例外については、[そのスコープに関する注記](https://code.claude.com/docs/ja/settings-reference.md#customheadershelper)を参照してください。 |
 | `env` | どちらの設定でも、[すべての管理ソースから読み取られるキー](#keys-read-from-every-admin-source)で説明しているとおり、管理ソース全体で変数ごとにマージします | |
 | ログインキー | どちらの設定でも、MDM ポリシーまたは管理設定ファイルのうち、[ポリシーキー](#how-claude-code-combines-managed-sources)を含む上位の方から、[リモート設定より優先して](#which-managed-source-supplies-login-keys)取得します | `forceLoginOrgUUID`、`forceLoginMethod`、および[ゲートウェイのログインキー](#choose-a-delivery-mechanism) |
 | その他の文字列、数値、ブール値 | それを設定している最上位のソースから値を取得します | `model`、`cleanupPeriodDays` |

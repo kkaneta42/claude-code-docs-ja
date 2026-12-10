@@ -350,6 +350,48 @@ Claude Code は、`/login` 時にゲートウェイに接続する前にこの�
 
 宣言したブロックはサインインできる対象を絞り込みますが、マシンの所在を証明するものではありません。そのため、組織が管理しているアドレス空間だけを宣言してください。クラウドプロバイダーのパブリック範囲など、他のテナントと共有しているブロックを宣言すると、そのブロック内の誰もが同じチェックに合格してしまいます。
 
+### 短期トークンを追加のヘッダーで送信する
+
+ゲートウェイの前段にあるプロキシが追加のヘッダーで短期トークンを要求する場合は、[`customHeadersHelper`](https://code.claude.com/docs/ja/settings-reference#customheadershelper) 設定キーに、そのヘッダーを出力するスクリプトを設定します。Claude Code はトークンを更新するために[スクリプトを再実行します](https://code.claude.com/docs/ja/settings-reference.md#when-the-customheadershelper-command-reruns)。開発者のマシンに Claude Code v2.1.341 以降が必要です。
+
+この構成では、Claude Code はサインイン時、サインインの更新時、設定の取得時、モデルの呼び出し時にヘッダーを送信します。開発者が Amazon Bedrock などのクラウドプロバイダーを選択した場合は、そのプロバイダーにもヘッダーが送信されます。[`bootstrapUrl` を通じて接続された](#connect-claude-desktop) Claude Desktop セッションはヘッダーを送信しないため、ヘッダーを必須とするプロキシはそれらのセッションをブロックします。
+
+**1. スクリプトを作成する**
+
+各開発者のマシンに、ヘッダーを JSON として出力する実行可能なスクリプトをインストールします。
+
+次の例では `X-Workspace-Token` ヘッダーを出力します。`get-workspace-token` は、トークンを発行するコマンドに置き換えてください。
+
+```bash /usr/local/bin/gateway-headers.sh theme={null}
+#!/bin/sh
+token=$(get-workspace-token) || exit 1
+printf '{"X-Workspace-Token": "%s"}\n' "$token"
+```
+
+**2. 管理設定にスクリプトを追加する**
+
+サインイン時にヘッダーを送信するには、[ゲートウェイの URL を設定した](#set-the-gateway-url)各[管理設定](https://code.claude.com/docs/ja/managed-settings.md)ファイル、macOS プロファイル、またはレジストリポリシーに `customHeadersHelper` キーを追加します。
+
+```json managed-settings.json theme={null}
+{
+  "forceLoginMethod": "gateway",
+  "forceLoginGatewayUrl": "https://claude-gateway.internal.example.com",
+  "parentSettingsBehavior": "merge",
+  "customHeadersHelper": "/usr/local/bin/gateway-headers.sh"
+}
+```
+
+**3. ブラウザのサインインとテレメトリのパスを除外する**
+
+ブラウザでのサインインとテレメトリが機能し続けるよう、プロキシが次のリクエストをヘッダーなしで受け入れるようにしてください。
+
+* `/device`、`/device/deny`、`/oauth/callback` へのブラウザのサインインリクエスト
+* `/v1/metrics`、`/v1/logs`、`/v1/traces` への[テレメトリのエクスポート](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#telemetry)
+
+**4. 設定を確認する**
+
+プロキシがヘッダーを受け入れることを確認するには、開発者のマシンで `/login` を実行し、プロンプトを送信します。プロキシがリクエストを拒否する場合は、除外したパスと[スクリプトが失敗していないか](https://code.claude.com/docs/ja/settings-reference.md#when-the-customheadershelper-command-fails)を確認してください。
+
 ### Claude Desktop セッションにポリシーを配信する
 
 Claude Desktop は埋め込みの Claude Code セッション上で各タブを実行し、それらのモデルリクエストをゲートウェイ経由で送信します。Claude Desktop は、ゲートウェイが `/user/bootstrap` で提供する設定をもとにポリシーを構築し、それらの各セッションに渡します。この設定には、一致したポリシーの `cli` または `code` ブロックから導出されたモデル許可リスト、無効化されたツール、送信先許可リストに加えて、[`desktop` オーバーレイ](https://code.claude.com/docs/ja/claude-apps-gateway-config#claude-desktop-overlay)が含まれます。
@@ -442,7 +484,7 @@ HKLM のレジストリポリシーや管理対象設定の plist などの OS �
 
 * **ネットワークドメイン**: 管理対象のドメインリストが空のままロックすると、サンドボックス化されたすべての送信トラフィックがブロックされます。
 * **MCP サーバー**: このロックがサーバーをブロックするのは、管理ソースまたは親が提供する設定に `allowedMcpServers` リストが含まれている場合だけです。
-* **読み取りパス**: `allowRead` エントリは `denyRead` の範囲内にあるパスを再許可するだけなので、管理対象の `denyRead` と組み合わせてください。
+* **読み取りパス**: `allowRead` エントリは、管理対象の `denyRead` や[デフォルトで非表示になる認証情報](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)のリストなどによって拒否されているパスを再許可するだけです。
 
 #### ロックの対象外となる設定
 

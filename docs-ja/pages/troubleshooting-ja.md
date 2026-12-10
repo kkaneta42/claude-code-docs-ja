@@ -23,7 +23,7 @@
 | `API Error: 5xx`、`529 Overloaded`、`429`、リクエスト検証エラー | [エラーリファレンス](https://code.claude.com/docs/ja/errors.md) |
 | `model not found` または `you may not have access to it` | [エラーリファレンス](https://code.claude.com/docs/ja/errors.md#theres-an-issue-with-the-selected-model) |
 | Claude が実行するコマンドが `Disk full:`、`Disk quota used up:`、`Nearly out of inodes:`、`The command was not started:`、`Your disk quota is full`、`is full (ENOSPC)`、または `Command output was lost` で失敗する | [エラーリファレンス](https://code.claude.com/docs/ja/errors.md#disk-quota-or-temp-filesystem-is-full) |
-| VS Code 拡張機能が接続されていない、または Claude を検出していない | [VS Code 統合](https://code.claude.com/docs/ja/vs-code.md#fix-common-issues) |
+| VS Code 拡張機能が接続されていない、または Claude を検出していない | [VS Code 統合](https://code.claude.com/docs/ja/vs-code-troubleshooting.md#fix-common-issues) |
 | VS Code または SDK アプリで `Claude Code process exited with code 1` | [エラーリファレンス](https://code.claude.com/docs/ja/errors.md#claude-code-process-exited-with-code-n) |
 | JetBrains プラグインまたは IDE が検出されない | [JetBrains 統合](https://code.claude.com/docs/ja/jetbrains.md#troubleshooting) |
 | CPU またはメモリ使用量が多い、応答が遅い、ハング、検索がファイルを見つけられない | [パフォーマンスと安定性](#performance-and-stability)（下記） |

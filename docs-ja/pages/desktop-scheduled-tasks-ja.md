@@ -53,9 +53,9 @@ Claude Code は、定期的または 1 回限りの作業をスケジュール�
 
 **2. 新しいタスクを開始する**
 
-**New task** をクリックして **New scheduled task** ダイアログを開きます。先に進む前に、次の画面が表示されていないか確認してください。
+**New task** または **New** をクリックして **New scheduled task** ダイアログを開きます。先に進む前に、次の画面が表示されていないか確認してください。
 
-* **Create with Claude** と **Set up manually** を含むメニューが開いた場合は、**Set up manually** を選択してダイアログを開きます。
+* **Set up manually** を含むメニューが開いた場合は、**Set up manually** を選択してダイアログを開きます。
 * ダイアログの上部に **Only on this computer** がある場合は、何かを入力する前に[上部に Only on this computer があるダイアログ](#dialog-with-only-on-this-computer-at-the-top)に進んでください。
 * **Local** と **Cloud** を含むメニューが開いた場合、またはダイアログの代わりにフルページが開いた場合は、[フルページフォーム](#full-page-form)に進んでください。
 

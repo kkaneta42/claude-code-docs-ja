@@ -57,7 +57,7 @@ Claude Code は、さまざまな制限レベルをサポートしています�
 
 ### managed-mcp.json をデプロイする
 
-`managed-mcp.json` はスタンドアロンファイルであるため、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を通じて配信することはできません。マネージドセットなしで管理設定を通じてサーバーを配信するには、代わりに[「`managedMcpServers`」](#provide-servers-through-managed-settings)を使用してください。
+`managed-mcp.json` はスタンドアロンファイルであるため、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を通じて配信することはできません。排他的な制御なしで管理設定を通じてサーバーを配信するには、代わりに[「`managedMcpServers`」](#provide-servers-through-managed-settings)を使用してください。
 
 管理者権限を持つシステムパスに書き込むことができるすべてのプロセスがファイルをデプロイできます。フリート全体では、通常は Jamf などのデバイス管理ツール、macOS 上の構成プロファイル、Windows 上のグループポリシーまたは Intune、または Linux 上の選択したフリート管理を通じて行われます。Claude Code は以下のパスのいずれかでファイルを探します。
 
@@ -111,14 +111,12 @@ Claude Code が読み取って解析できる `managed-mcp.json` がデプロイ
 
 ### 許可リストと拒否リストがマネージドセットに適用される方法
 
-拒否リストは `managed-mcp.json` 内のサーバーをさらにフィルタリングできます。
+`managed-mcp.json` のサーバーが読み込まれないようにするには、管理設定またはユーザー設定に、一致する `deniedMcpServers` エントリを追加してください。ファイル内のサーバーに `allowedMcpServers` エントリが必要になるのは、そのサーバーが `env` 以外で[「`${VAR}` 展開」](https://code.claude.com/docs/ja/mcp#environment-variable-expansion-in-mcp-json)を使用する場合のみです。
 
-* `deniedMcpServers` はマネージドサーバーにも適用されるため、エントリに一致するマネージドサーバーは読み込まれません。
-* ユーザー独自の `deniedMcpServers` は設定からマージされるため、ユーザーはマネージドサーバーを自分自身でブロックできます。
+ユーザーが v2.1.304 以前からアップグレードする前に、`allowedMcpServers` リストによってブロックされている `managed-mcp.json` サーバーを特定してください。それらのサーバーを管理設定の `deniedMcpServers` リストに追加するか、ユーザーグループごとに別の `managed-mcp.json` ファイルをデプロイしてください。そうしないと、これらのサーバーは通知なしで読み込まれます。
 
-`managed-mcp.json` 内のサーバーには `allowedMcpServers` エントリは不要ですが、1 つの例外があります。サーバーが `env` 以外で[「`${VAR}` 展開」](https://code.claude.com/docs/ja/mcp#environment-variable-expansion-in-mcp-json)を使用する場合、Claude Code はそのサーバーを許可リストに対してチェックします。v2.1.305 より前では、`env` 内でのみ `${VAR}` 展開を使用するサーバーもチェックしていました。また v2.1.259 より前では、許可リストが設定されている場合は常にすべてのマネージドサーバーをチェックしていました。どのフィールドが `${VAR}` チェックをトリガーするか、およびチェックの完全な順序については、[「サーバーがどのように評価されるか」](#how-a-server-is-evaluated)を参照してください。
-
-`allowedMcpServers` を使用して独自の `managed-mcp.json` サーバーの一部が読み込まれないようにしていた場合は、ユーザーがアップグレードする前に、それらのサーバーに対する `deniedMcpServers` エントリを追加するか、グループごとに別の `managed-mcp.json` をデプロイしてください。`env` 以外で `${VAR}` 展開を使用しない限り、これらのサーバーは、それらをチェックしないバージョンを各ユーザーが初めて起動したときに、プロンプトや通知なしで読み込まれ始めます。
+* **v2.1.259 以降**: `${VAR}` 展開を使用しないサーバー
+* **v2.1.305 以降**: `env` 内でのみ展開を使用するサーバー
 
 ### 構成を検証する
 
@@ -206,7 +204,7 @@ Claude アプリゲートウェイは起動時に同じチェックを実行し�
 * 提供されたサーバーは、ローカル、プロジェクト、またはユーザースコープ内の同じ名前のサーバーよりも優先され、同じ URL を指すプラグインサーバーまたは claude.ai コネクタよりも優先されます。
 * `managed-mcp.json` もデプロイする場合、Claude Code はそのサーバーと提供されたサーバーを一緒に読み込み、両方が名前を定義する場合はファイルのエントリが優先されます。
 * [`strictPluginOnlyCustomization`](https://code.claude.com/docs/ja/settings-reference#strictpluginonlycustomization) が `mcp` サーフェスをロックしても、提供されたサーバーは引き続き読み込まれます。
-* `deniedMcpServers` はユーザー自身の設定からのエントリを含む提供されたサーバーに適用されるため、ユーザーは自分自身のためにそれをブロックできます。提供されたサーバーは `allowedMcpServers` エントリを必要としません。
+* 提供されたサーバーをブロックするには、管理設定またはユーザー設定に一致する `deniedMcpServers` エントリを追加します。提供されたサーバーは `allowedMcpServers` のチェックをスキップします。
 
 `managed-mcp.json` もデプロイしていない場合、実行ごとのフラグはその意味を保持します。
 
@@ -248,19 +246,9 @@ Claude Code は、サードパーティデプロイメント上の Claude Deskto
 
 ## 許可リストと拒否リストによるポリシーベースの制御
 
-許可リストと拒否リストは、設定済みのサーバーのうちどれの読み込みを許可するかをフィルタリングします。これらはレジストリではありません。どちらのリストが適用されるにしても、その前にサーバーがユーザー、プラグイン、または組織によって追加されている必要があります。
+`allowedMcpServers` リストと `deniedMcpServers` リストは、設定済みのサーバーのうちどれを読み込めるかをフィルタリングします。[一部のサーバーは許可リストをスキップします](#servers-that-skip-the-allowlist-check)。どちらのリストも、インプロセスの `type: "sdk"` エントリを除き、ユーザーが [`--mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグで渡すサーバーもフィルタリングします。`--strict-mcp-config` フラグはどちらのリストも回避しません。
 
-組織が `managedMcpServers` を通じて配信するサーバーは許可リストのエントリなしで読み込まれます。`managed-mcp.json` のサーバーについては[許可リストのチェックをスキップするサーバー](#servers-that-skip-the-allowlist-check)で説明しています。拒否リストは、インプロセスの `type: "sdk"` エントリを除き、出所に関係なくすべてのサーバーに適用されます。
-
-ユーザーにサーバーをデプロイするには、[`managed-mcp.json`](#exclusive-control-with-managed-mcp-json) または [`managedMcpServers`](#provide-servers-through-managed-settings) を使用します。どちらのリストも、インプロセスの `type: "sdk"` エントリを除き、ユーザーが [`--mcp-config` CLI フラグ](https://code.claude.com/docs/ja/cli-reference#cli-flags)で渡すサーバーもフィルタリングします。`--strict-mcp-config` は読み込まれる設定ファイルを制限するものであり、どちらのリストも回避しません。
-
-許可リストを確定的なものにするには、サーバー管理設定やデプロイされた `managed-settings.json` ファイルなどの[管理設定ソース](https://code.claude.com/docs/ja/admin-setup.md#decide-how-settings-reach-devices)で、`allowedMcpServers` と `allowManagedMcpServersOnly: true` を併せて設定します。
-
-このロックは管理者が制御するすべての管理ソースから適用されるため、MCP に言及していないサーバー管理設定が併用されている場合でも、デプロイされたファイルでのロックダウンは引き続き適用されます。ロックが有効な間、管理許可リストは、許可リストを設定している管理者ソースのうち最も順位の高いものから取得されます。ソースをまたいでロックと許可リストを読み取るには、Claude Code v2.1.273 以降が必要です。
-
-設定方法は[許可リストを管理設定のみに制限する](#restrict-the-allowlist-to-managed-settings-only)を参照してください。
-
-`allowManagedMcpServersOnly` がない場合、ユーザー自身の `~/.claude/settings.json` を含むすべての設定スコープの許可リストがマージされるため、ユーザーは許可リストで許可される範囲を広げることができます。拒否リストはいずれにしてもすべてのスコープからマージされます。
+許可リストを確定的なものにするには、[管理設定ソース](https://code.claude.com/docs/ja/admin-setup.md#decide-how-settings-reach-devices)で `allowedMcpServers` と `allowManagedMcpServersOnly: true` を併せて設定します。`allowManagedMcpServersOnly` 設定をオフのままにすると、ユーザーは `~/.claude/settings.json` を含む任意の設定ファイルから許可リストを広げることができます。[許可リストを管理設定のみに制限する](#restrict-the-allowlist-to-managed-settings-only)を参照してください。
 
 > [!NOTE]
 >
@@ -360,8 +348,8 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 
 `managed-mcp.json` のサーバーを含め、サーバーを読み込む前に、Claude Code は以下の 3 つのチェックを順に実行します。ユーザーが `/mcp` でサーバーを再接続したり、無効化されたサーバーを再びオンにしたりした場合にも、これらのチェックが再度実行されます。[セッションを開始したアプリが登録する](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)インプロセスの `type: "sdk"` サーバーは、3 つのチェックすべてをスキップします。
 
-1. **リストをマージする。** すべての設定スコープの許可リストと拒否リストのエントリが、1 つの許可リストと 1 つの拒否リストに統合されます。`allowManagedMcpServersOnly` が `true` の場合、管理許可リストのみが保持されます。拒否リストは常にすべてのスコープからマージされます。複数の管理ソースが存在する場合、どのソースが管理スコープのリストを提供するかについては、[すべての管理者ソースから読み取られるキー](https://code.claude.com/docs/ja/managed-settings.md#keys-read-from-every-admin-source)を参照してください。
-2. **拒否リストをチェックする。** URL、コマンド、または名前によっていずれかの拒否リストエントリに一致するサーバーはブロックされます。拒否リストへの一致を上書きするものはありません。
+1. **リストをマージする。** すべての設定スコープの許可リストのエントリが統合されます。管理設定で `allowManagedMcpServersOnly` を `true` に設定した場合、管理設定以外の許可リストは考慮されません。複数の管理ソースを使用する場合、どのソースが管理許可リストと管理拒否リストを提供するかについては、[すべての管理者ソースから読み取られるキー](https://code.claude.com/docs/ja/managed-settings.md#keys-read-from-every-admin-source)を参照してください。
+2. **拒否リストをチェックする。** 管理設定、ユーザー設定、または `--settings` フラグの `deniedMcpServers` エントリに一致するサーバーはブロックされます。許可リストに含まれている場合でも、ブロックされたままです。
 3. **許可リストをチェックする。** [一部のサーバーはこのチェックをスキップします](#servers-that-skip-the-allowlist-check)。`allowedMcpServers` リストが設定されている場合、サーバーが一致する必要のある対象は、下の表に示すとおりそのタイプによって異なります。
 
 | サーバータイプ | 許可される条件 |
@@ -378,7 +366,7 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 * [Claude Tag](https://code.claude.com/docs/ja/claude-tag.md) セッションの Slack ツール：スレッドを読み取り返信を投稿するために使用するサーバーは、許可リストのエントリなしで読み込まれます。
 * セルフホストランナー上の `claude-code-remote` サーバー：一致するエントリがない場合は、[リポジトリツールのみ](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)を有効にした状態で読み込まれます。
 
-コマンド、引数、URL、またはヘッダーで `${VAR}` 展開を使用する `managed-mcp.json` サーバーは、引き続きチェックされます。Claude Code は、ユーザー、プラグイン、または claude.ai が追加するすべてのサーバー、およびユーザーが `--mcp-config` で渡すすべてのサーバーもチェックします。チェック対象となる `managed-mcp.json` サーバーが変更されたバージョンや、サーバーの読み込みを防ぐ方法については、[許可リストと拒否リストが管理セットにどのように適用されるか](#how-allowlists-and-denylists-apply-to-the-managed-set)を参照してください。
+チェック対象となる `managed-mcp.json` サーバーが変更されたバージョンや、サーバーの読み込みを防ぐ方法については、[許可リストと拒否リストが管理セットにどのように適用されるか](#how-allowlists-and-denylists-apply-to-the-managed-set)を参照してください。
 
 ### 設定例
 
@@ -404,7 +392,7 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 
 * **3 行目**：最初の `serverUrl` エントリ。これが 1 つでも存在すると、すべてのリモートサーバーが URL パターンに一致する必要があるため、ユーザーは許可された名前を付けることでリストにないリモートサーバーを通すことはできません。
 * **5 行目**：最初の `serverCommand` エントリ。stdio サーバーに対して同じ効果があり、すべてのローカルサーバーがリストにあるコマンドに完全に一致する必要があります。
-* **11 行目**：拒否リスト内の `serverName` エントリ。拒否リストのエントリは常に適用されるため、`dangerous-server` という名前のサーバーは、その URL やコマンドに関係なくブロックされます。
+* **11 行目**：拒否リスト内の `serverName` エントリ。このエントリが管理設定にある場合、`dangerous-server` という名前のサーバーは名前だけでブロックされます。
 
 この許可リストに `serverName` エントリを追加しても、どちらのトランスポートタイプにもすでにより厳格なエントリがあるため、何にも一致しません。
 
@@ -515,7 +503,7 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 }
 ```
 
-`allowManagedMcpServersOnly` が `true` の場合、ユーザー設定、プロジェクト設定、ローカル設定の許可リストは無視されます。拒否リストは引き続きすべての設定スコープからマージされるため、ユーザーはいつでも自分でサーバーをブロックできます。
+ユーザーは引き続き、ユーザー設定の `deniedMcpServers` エントリでサーバーをブロックできます。
 
 ### ユーザーが Claude Desktop に追加するサーバーに管理リストがどのように適用されるか
 

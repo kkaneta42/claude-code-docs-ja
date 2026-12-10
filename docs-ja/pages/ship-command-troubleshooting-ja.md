@@ -67,6 +67,7 @@ Claude Code が表示したメッセージを探すには、このページで�
 | メッセージ | 対処方法 |
 | :- | :- |
 | `GitHub CLI (gh) isn't installed` または `GitHub CLI (gh) isn't signed in` | インストールし、シェルで `gh auth login` を実行してから、コマンドを再度実行します |
+| `Claude Code can't find GitHub CLI (gh)`（[ネイティブ Windows](https://code.claude.com/docs/ja/setup.md#install-on-native-windows) の場合） | まだインストールしていない場合は、GitHub CLI をインストールします。Claude Code と、それを実行しているターミナル、エディター、またはアプリを終了します。新しいターミナルで `gh auth login` を実行してから、Claude Code を起動してコマンドを再度実行します |
 | `gh couldn't tell me about a pull request here` | 括弧内の語句が失敗した内容を示しています。`gh` 自体のエラーを確認するには、シェルで `gh pr view` を実行します。原因の 1 つとして、チェックアウトのリモートがいずれも、`gh` がサインインしている GitHub ホスト上にないことが挙げられます。GitHub Enterprise の場合は、シェルで `gh auth login --hostname HOST` を実行します |
 | `I can't watch the branch with git alone` | チェックアウトのリモートがいずれも、`gh` がサインインしている GitHub ホスト上にありません。GitHub Enterprise の場合は、シェルで `gh auth login --hostname HOST` を実行してから、コマンドを再度実行します。別のホストでは、コロンの後の語句に、先にブランチをプッシュするなど、修正すべき内容が示されています。[別のホスト上のブランチを監視する](https://code.claude.com/docs/ja/ship-command.md#watch-a-branch-on-another-host)を参照してください |
 

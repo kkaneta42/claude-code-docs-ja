@@ -89,7 +89,7 @@ claude:
     - echo "$AI_FLOW_INPUT for $AI_FLOW_CONTEXT on $AI_FLOW_EVENT"
     - >
       claude
-      -p "${AI_FLOW_INPUT:-'Review this MR and implement the requested changes'}"
+      -p "Task: ${AI_FLOW_INPUT:-'Review this MR and implement the requested changes'}"
       --permission-mode acceptEdits
       --allowedTools "Bash Read Edit Write mcp__gitlab"
       --debug
@@ -244,9 +244,9 @@ claude-bedrock:
   before_script:
     - apk add --no-cache bash curl jq git aws-cli
     - curl -fsSL https://claude.ai/install.sh | bash
-    # The installer places claude in ~/.local/bin, which isn't on PATH in this image
+    # インストーラーは claude を ~/.local/bin に配置しますが、このイメージではそこが PATH に含まれていません
     - export PATH="$HOME/.local/bin:$PATH"
-    # Exchange the job's OIDC token for AWS credentials
+    # ジョブの OIDC トークンを AWS 認証情報と交換します
     - export AWS_WEB_IDENTITY_TOKEN_FILE="/tmp/oidc_token"
     - printf "%s" "$GITLAB_OIDC_TOKEN" > "$AWS_WEB_IDENTITY_TOKEN_FILE"
     - >
@@ -262,7 +262,7 @@ claude-bedrock:
     - /bin/gitlab-mcp-server || true
     - >
       claude
-      -p "${AI_FLOW_INPUT:-'Implement the requested changes and open an MR'}"
+      -p "Task: ${AI_FLOW_INPUT:-'Implement the requested changes and open an MR'}"
       --permission-mode acceptEdits
       --allowedTools "Bash Read Edit Write mcp__gitlab"
       --debug
@@ -307,11 +307,11 @@ claude-vertex:
   before_script:
     - apt-get update && apt-get install -y git && apt-get clean
     - curl -fsSL https://claude.ai/install.sh | bash
-    # The installer places claude in ~/.local/bin, which isn't on PATH in this image
+    # インストーラーは claude を ~/.local/bin に配置しますが、このイメージではそこが PATH に含まれていません
     - export PATH="$HOME/.local/bin:$PATH"
-    # Write the job's OIDC token where credential_source expects it
+    # credential_source が想定する場所にジョブの OIDC トークンを書き込みます
     - printf "%s" "$GITLAB_OIDC_TOKEN" > /tmp/oidc_token
-    # Write the WIF credential configuration to a file (no downloaded keys)
+    # WIF 認証情報設定をファイルに書き込みます（ダウンロードしたキーは使用しません）
     - |
       cat > /tmp/cred.json <<EOF
       {
@@ -325,9 +325,9 @@ claude-vertex:
         "service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${GCP_SERVICE_ACCOUNT}:generateAccessToken"
       }
       EOF
-    # Expose the credentials to Claude Code via Application Default Credentials
+    # Application Default Credentials を通じて認証情報を Claude Code に公開します
     - export GOOGLE_APPLICATION_CREDENTIALS=/tmp/cred.json
-    # Authenticate the gcloud CLI with the same credential configuration
+    # 同じ認証情報設定で gcloud CLI を認証します
     - gcloud auth login --cred-file=/tmp/cred.json
     - gcloud config set project "$GCP_PROJECT_ID"
   script:
@@ -335,7 +335,7 @@ claude-vertex:
     - >
       CLOUD_ML_REGION="${CLOUD_ML_REGION:-us-east5}"
       claude
-      -p "${AI_FLOW_INPUT:-'Review and update code as requested'}"
+      -p "Task: ${AI_FLOW_INPUT:-'Review and update code as requested'}"
       --permission-mode acceptEdits
       --allowedTools "Bash Read Edit Write mcp__gitlab"
       --debug

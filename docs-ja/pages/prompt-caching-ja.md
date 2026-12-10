@@ -102,9 +102,9 @@ v2.1.260 より前では、API キーまたは Claude サブスクリプショ�
 
 ### fast mode のオン
 
-[fast mode](https://code.claude.com/docs/ja/fast-mode.md) と標準速度はそれぞれ別のキャッシュを保持するため、fast mode をオンまたはオフにした後の次のリクエストは、もう一方の速度でキャッシュされた内容を使用できません。会話で初めて fast mode をオンにすると、次のリクエストはそれまでの会話全体をキャッシュなしで [fast mode の料金](https://code.claude.com/docs/ja/fast-mode.md#understand-the-cost-tradeoff) で読み込みます。このコストを小さく抑えるには、セッションの開始時にオンにしてください。
+[fast mode](https://code.claude.com/docs/ja/fast-mode.md) と標準速度はそれぞれ別のキャッシュを保持するため、fast mode をオンまたはオフにした後の次のリクエストは、もう一方の速度でキャッシュされた内容を使用できません。会話で初めて fast mode をオンにすると、それまでの会話全体が [fast mode の料金](https://code.claude.com/docs/ja/fast-mode.md#understand-the-cost-tradeoff) で [キャッシュ書き込み](https://platform.claude.com/docs/en/about-claude/pricing#prompt-caching) として課金されます。このコストを小さく抑えるには、セッションの開始時にオンにしてください。
 
-* Claude が作業中にオンにした場合、そのターンは標準速度で完了し、キャッシュされていない読み込みのコストは次のターンの最初のリクエストで支払います。
+* Claude が作業中にオンにした場合、そのターンは標準速度で完了し、この料金は次のターンの最初のリクエストに適用されます。
 * `/fast` を実行すると [モデルも切り替わる](https://code.claude.com/docs/ja/fast-mode.md#toggle-fast-mode) 場合、その [モデルスイッチ](#switching-models) 自体が、実行中のターンの次のリクエストから新しいキャッシュを開始します。
 
 以降の各切り替えでは、切り替え先の速度にキャッシュされていない内容がキャッシュなしで読み込まれます。レート制限後の [標準速度へのフォールバック](https://code.claude.com/docs/ja/fast-mode.md#handle-rate-limits) や、その後の fast mode への復帰など、Claude Code が自動的に行う速度変更も切り替えとしてカウントされます。
@@ -114,9 +114,7 @@ v2.1.260 より前では、API キーまたは Claude サブスクリプショ�
 ツール定義はシステムプロンプトレイヤーに存在するため、リクエスト内のツール定義のセットがターン間で変更されるとキャッシュが無効化されます。[アドバイザーツール](https://code.claude.com/docs/ja/advisor.md) の切り替えは例外です。その定義はキャッシュブレークポイントの後に存在するため、`/advisor` を有効または無効にするとキャッシュされたプレフィックスはそのまま保持されます。[MCP サーバー](https://code.claude.com/docs/ja/mcp.md) の変更がこれを行うかどうかは、[ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search) がセッションの MCP ツールを遅延させるかどうかによります。これはサポートされているモデルのデフォルトです。
 
 * **ツール遅延**: Claude Code は会話の最初のリクエストからツールリストを保持するため、セッション中にサーバーが接続または切断されても、既にキャッシュされているものは何も影響を受けません。最初のリクエスト後に接続を完了するサーバーは、Claude がオンデマンドで読み込む遅延定義としてそのツールを提供します。
-* **ツール事前読み込み**: 定義を追加するとキャッシュが無効化され、意図的に削除してもそうなります。これは、ツール検索が [オフまたは利用不可](https://code.claude.com/docs/ja/mcp.md#configure-tool-search) である場合に適用されます。例えば、次のような場合です。
-  * Opus 4.5、Sonnet 4.5、Haiku 4.5 より前の Google Cloud の Agent Platform モデル
-  * Microsoft Foundry の [Azure でホストされているデプロイ](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options) で、Claude Code がそのデプロイがツール検索を拒否することを検出した場合
+* **ツール事前読み込み**: 定義を追加するとキャッシュが無効化され、意図的に削除してもそうなります。これは、Opus 4.5、Sonnet 4.5、Haiku 4.5 より前の Google Cloud の Agent Platform モデルなど、ツール検索が [オフまたは利用不可](https://code.claude.com/docs/ja/mcp.md#configure-tool-search) である場合に適用されます。
 
 ツール検索がない場合、セッション中のサーバー変更がキャッシュを無効化するかどうかは、何が変更されたかによります。各変更について、このテーブルはキャッシュが保持されるかどうか、および次のリクエストのツール定義に何が起こるかを示します。
 
@@ -147,7 +145,7 @@ Claude Code は、プラグインのスキル、コマンド、エージェン�
 
 #### プラグイン変更が適用されるタイミング
 
-`/plugin` メニューで行った変更は [`/reload-plugins`](https://code.claude.com/docs/ja/plugins/cli-reference#reload-plugins) を通じて行われます。これは Claude Code がメニューを閉じるときに実行します。コストは、追加されたアナウンスメントまたは完全な再読み込みのいずれかで、変更が適用された後の最初のターンで支払われます。Claude Code は変更を独自に適用することもできます。
+`/plugin` メニューで行った変更は [`/reload-plugins`](https://code.claude.com/docs/ja/plugins/cli-reference#reload-plugins) を通じて行われます。これは Claude Code がメニューを閉じるときに実行します。コストが発生するのは、変更が適用された後の最初のターンです。Claude Code は変更を独自に適用することもできます。
 
 * `command` ソースを持つプラグインの場合、Claude Code は [プラグイン自体を再読み込みできます](https://code.claude.com/docs/ja/plugins/loading.md#when-a-command-source-re-runs)。
 * [`/plugin` インターフェースからプラグインをインストール](https://code.claude.com/docs/ja/plugins/install#install-a-plugin) する場合、Claude Code はインストール中にそれを有効化できます。インストール概要は、それが行われたかどうかを示します。
@@ -156,9 +154,7 @@ Claude Code は、プラグインのスキル、コマンド、エージェン�
 
 `/reload-plugins` が実行され、再読み込みが完全な再読み込みをトリガーする場合、Claude Code は警告を表示し、再読み込みを適用しません。それでも適用するには `/reload-plugins --force` を実行します。
 
-`/reload-plugins` は、デスクトップアプリ、Agent SDK、および [`-p` を使用した非対話モード](https://code.claude.com/docs/ja/headless) など、対話的なターミナルのないセッションでも、セッションに直接入力した場合に実行されます。Claude Code v2.1.260 以降が必要です。
-
-これらのセッションでは、再読み込みはプラグイン MCP サーバー変更を除くすべてを適用します。これらは [次のセッションで有効になり](https://code.claude.com/docs/ja/plugins/cli-reference.md#reload-plugins)、セッション中に完全な再読み込みのコストが発生することはありません。
+`/reload-plugins` は、デスクトップアプリ、Agent SDK、`-p` を使用した [非対話モード](https://code.claude.com/docs/ja/headless.md) など、対話的なターミナルのないセッションでも、セッションに直接入力した場合に実行されます。Claude Code v2.1.260 以降が必要です。これらのセッションでは、再読み込みは [プラグイン MCP サーバーの変更](https://code.claude.com/docs/ja/plugins/cli-reference.md#reload-plugins) を除くすべてを適用します。
 
 #### セッション内で有効にしてから無効にするプラグイン
 
@@ -273,7 +269,7 @@ Claude Code はリクエストごとに TTL を決定し、すべてのリクエ
 
 TTL を自分で選択しない限り、Claude Code は Claude サブスクリプション内でプランに含まれる使用量内でのみ 1 時間の TTL をリクエストします。そこでメイン会話に対して 1 時間をリクエストし、Anthropic がサーバー側で制御する小さなヘルパーリクエストセットをリクエストします。このテーブルは、両方の種類の請求下での各バケットのデフォルト TTL を示しています。
 
-| リクエストバケット | Claude サブスクリプション、プラン使用量内 | 使用クレジット、API キー、またはクラウドプロバイダー |
+| リクエストバケット | Claude サブスクリプション、プラン使用量内 | プランの上限を超えた使用クレジット、API キー、またはクラウドプロバイダー |
 | - | - | - |
 | メイン会話 | 1 時間 | 5 分 |
 | その他すべて | 5 分（ただし、サーバー制御のヘルパーリクエストは 1 時間） | 5 分 |
@@ -336,6 +332,19 @@ Claude Code では、キャッシュは事実上 1 つのマシンとディレ�
 
 組織全体の可視性については、OpenTelemetry エクスポーターはユーザーとセッションごとにキャッシュ読み取りと作成トークンを報告します。メトリックとイベント属性リファレンスについては、[使用状況の監視](https://code.claude.com/docs/ja/monitoring-usage.md)を参照してください。
 
+### VS Code でプロンプトキャッシュを確認する
+
+[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)では、チャットパネルのプロンプトボックスでプロンプトキャッシュの残り時間を追跡できます。
+
+**プロンプトキャッシュクロック**: プロンプトボックス内の時計アイコンは、会話の[プロンプトキャッシュ](#how-the-cache-is-organized)が期限切れになるまでの残り時間を推定します。キャッシュの 5 分または 1 時間の[有効期間](#cache-lifetime)からカウントダウンし、キャッシュを使用する応答があるたびにカウントダウンが最初からやり直されます。コンテキスト圧縮を除き、[キャッシュを無効にするアクション](#actions-that-invalidate-the-cache)によってクロックがリセットされることはありません。
+
+カウントダウンの残り分数が表示される場所は、**New Look** 設定によって異なります。
+
+* [**New Look** 設定](https://code.claude.com/docs/ja/vs-code-settings.md#turn-the-new-look-on-or-off)がオフの場合、アイコンにはカウントダウン中の残り分数が **12m** のように表示されます。
+* **New Look** 設定がオンの場合、カウントダウン中はアイコンが非表示になるため、プロンプトボックス内のモデル名にカーソルを合わせて残り分数を確認します。モデル、effort レベル、思考、または fast mode を変更した後もカウントダウンは続きますが、次の応答まで残り分数は表示されません。
+
+カウントダウンが終了したとき、または会話が[圧縮](#compacting-the-conversation)された直後は、次の応答までアイコンが分数なしで表示されます。カウントダウン終了後はキャッシュが期限切れになっている可能性が高いため、キャッシュの再構築中は次のメッセージへの応答が遅くなり、コストも高くなる場合があります。5 分の有効期間がメッセージの間に繰り返し切れてしまう場合は、[TTL を自分で選択する](#choose-the-ttl-yourself)を参照してください。
+
 ## サブエージェントとキャッシュ
 
 [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)は、親とは別に、独自のシステムプロンプトとツールセットを持つ独自の会話を開始します。最初のリクエストは親のキャッシュを読み取りません。2 つのプリフィックスが異なるためです。また、独自のターン全体で独自のキャッシュを温めます。サブエージェントはメイン会話の [TTL バケット](#which-ttl-each-request-gets)の外にあるため、サブスクリプション上でも 5 分間の TTL を取得します。[より長い TTL を選択](#choose-the-ttl-yourself)するまでです。
@@ -364,8 +373,6 @@ Claude Code では、キャッシュは事実上 1 つのマシンとディレ�
 | `DISABLE_PROMPT_CACHING_FABLE` | Fable のみに対して無効にする |
 
 `DISABLE_PROMPT_CACHING_HAIKU` はデフォルトの Haiku モデル、`haiku` エイリアスが解決するモデルに適用されます。そのモデルがメインモデルである場合のメイン会話を含め、そのモデルが実行される場所ならどこでもキャッシングを無効にします。メイン会話をカバーするには Claude Code v2.1.283 以降が必要です。
-
-この変数は、メインモデルと異なる場合、非推奨の `ANTHROPIC_SMALL_FAST_MODEL` 変数で設定したバックグラウンドモデルもカバーします。
 
 メインモデルとしてピン留めした別の Haiku バージョンはキャッシングを保持します。それに対してキャッシングを無効にするには `DISABLE_PROMPT_CACHING` を設定してください。
 

@@ -24,7 +24,7 @@ AI コーディングエージェント向けに作成するプロジェクト�
 
 ### Agentic coding
 
-AI がファイルを読み取り、コマンドを実行し、自律的に変更を加えることができるワークフロー。あなたが見守ったり、リダイレクトしたり、立ち去ったりできます。これは、テキストのみで応答するチャットベースのアシスタントとは異なり、自分で適用する必要があります。Claude Code は agentic です。なぜなら、アドバイスするだけでなく、行動できる [tools](#tool) を持っているからです。
+AI がファイルを読み取り、コマンドを実行し、自律的に変更を加えることができるワークフロー。あなたが見守ったり、方向を修正したり、立ち去ったりできます。これは、自分で適用する必要があるテキストのみで応答するチャットベースのアシスタントとは異なります。Claude Code は agentic です。なぜなら、アドバイスするだけでなく、行動できる [tools](#tool) を持っているからです。
 
 詳細情報: [How Claude Code works](https://code.claude.com/docs/ja/how-claude-code-works.md)
 
@@ -36,7 +36,7 @@ AI がファイルを読み取り、コマンドを実行し、自律的に変�
 
 ### Agentic loop
 
-Claude がすべてのタスクで実行するサイクル: コンテキストを収集し、アクションを実行し、結果を検証し、完了するまで繰り返します。各ツール使用は次のステップに情報を提供します。ループはいつでも中断してリダイレクトできます。[hooks](#hook)、[skills](#skill)、[MCP](#mcp-model-context-protocol) を含むほとんどの拡張ポイントは、このループの特定のフェーズにプラグインします。
+Claude がすべてのタスクで実行するサイクル: コンテキストを収集し、アクションを実行し、結果を検証し、完了するまで繰り返します。各ツール使用は次のステップに情報を提供します。ループはいつでも中断して方向を修正できます。[hooks](#hook)、[skills](#skill)、[MCP](#mcp-model-context-protocol) を含むほとんどの拡張ポイントは、このループの特定のフェーズにプラグインします。
 
 詳細情報: [How Claude Code works](https://code.claude.com/docs/ja/how-claude-code-works.md#the-agentic-loop)
 
@@ -143,7 +143,7 @@ Claude Code で設定するのではなく、claude.ai アカウントに追加�
 
 ### Dispatch
 
-電話で開始されたタスクルーター。Claude モバイルアプリからコーディングタスクを送信すると、Desktop アプリで Claude Code セッションを生成します。プロンプトは自動的に正しいツールにルーティングされます。提供終了予定のため、新規ユーザーは利用できません。
+スマートフォンから開始するタスクルーター。Claude モバイルアプリからコーディングタスクを送信すると、Desktop アプリで Claude Code セッションを生成します。プロンプトは自動的に正しいツールにルーティングされます。提供終了予定のため、新規ユーザーは利用できません。
 
 詳細情報: [Sessions from Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)
 
@@ -187,7 +187,7 @@ Claude Code のライフサイクルの特定のポイント（ツール実行�
 
 ### Managed settings
 
-IT または DevOps によって組織全体で実施される設定。Anthropic のサーバーから管理コンソール経由で配信されるか、`~/.claude` の外の OS レベルパスにデバイスにデプロイされます。ユーザーおよびプロジェクト設定は managed settings をオーバーライドすることはできません。サーバー管理配信は[対象となる構成](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)に適用されます。[セキュリティに関する考慮事項](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)を参照してください。セキュリティポリシー、コンプライアンス要件、またはフロート全体の標準化されたツールに使用します。
+IT または DevOps によって組織全体で実施される設定。Anthropic のサーバーから管理コンソール経由で配信されるか、`~/.claude` の外の OS レベルパスにデバイスにデプロイされます。ユーザーおよびプロジェクト設定は managed settings をオーバーライドすることはできません。サーバー管理配信は[対象となる構成](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)に適用されます。[セキュリティに関する考慮事項](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)を参照してください。セキュリティポリシー、コンプライアンス要件、またはフリート全体の標準化されたツールに使用します。
 
 詳細情報: [Server-managed settings](https://code.claude.com/docs/ja/server-managed-settings.md) · [Settings files](https://code.claude.com/docs/ja/settings.md#where-settings-live)
 
@@ -213,7 +213,7 @@ Claude に [MCP](#mcp-model-context-protocol) 経由でツール、プロンプ�
 
 ### Non-interactive mode
 
-単一のプロンプトを実行して会話セッションなしで終了するモード。`-p` または `--print` で呼び出されます。CI、スクリプト、パイピングに使用されます。`--no-session-persistence` を渡さない限り、実行は再開可能なセッションとして保存されます。[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) は Python および TypeScript の同等物です。以前は headless mode と呼ばれていました。
+単一のプロンプトを実行して対話プロンプトなしで終了するモード。`-p` または `--print` で呼び出されます。CI、スクリプト、パイピングに使用されます。`--no-session-persistence` を渡さない限り、実行は再開可能なセッションとして保存されます。[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) は Python および TypeScript の同等物です。以前は headless mode と呼ばれていました。
 
 詳細情報: [Run Claude Code programmatically](https://code.claude.com/docs/ja/headless.md)
 
@@ -243,7 +243,7 @@ Claude Code が Claude に与える指示を変更して、応答動作、トー
 
 ### Plan mode
 
-[permission mode](#permission-mode) の一種。Claude はソースファイルを編集せずに変更を研究および提案します。読み取り、検索、探索コマンドを実行でき、その後、何かに触れる前に承認用の計画を提示します。`/plan` を入力するか、`Shift+Tab` を押して plan mode に入ります。
+Claude が調査を行い、変更を提案する [権限モード](#permission-mode)。読み取り、検索、探索コマンドの実行を行い、作業を開始する前に承認用の計画を提示します。`/plan` を入力するか、`Shift+Tab` を押して plan モードに入ります。
 
 詳細情報: [編集前に分析する（plan mode）](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)
 
@@ -269,7 +269,7 @@ skills、hooks、subagents、MCP servers のバンドル。単一のインスト
 
 ### Remote Control
 
-ローカル Claude Code セッションを電話またはブラウザから claude.ai 経由で続行する方法です。コード実行とファイルはマシンに留まります。インターフェースはリモートです。クラウドサンドボックスで実行される [cloud session](https://code.claude.com/docs/ja/claude-code-on-the-web.md) とは異なります。
+ローカル Claude Code セッションをスマートフォンまたはブラウザから claude.ai 経由で続行する方法です。コード実行とファイルはマシンに留まります。インターフェースはリモートです。クラウドサンドボックスで実行される [cloud session](https://code.claude.com/docs/ja/claude-code-on-the-web.md) とは異なります。
 
 詳細情報: [Remote Control](https://code.claude.com/docs/ja/remote-control.md)
 

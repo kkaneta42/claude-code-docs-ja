@@ -59,7 +59,7 @@ Claude のプッシュおよびプルリクエストコマンドの前に人間�
 
 ## 分類器が設定を読み込む場所
 
-分類器は Claude 自体が読み込む同じ [CLAUDE.md](https://code.claude.com/docs/ja/memory.md) コンテンツを読み込むため、プロジェクトの CLAUDE.md に「force push を絶対にしない」のような指示があれば、Claude と分類器の両方を同時に制御します。プロジェクト規約と動作ルールについては、ここから始めてください。
+分類器は、起動時に読み込まれる [CLAUDE.md](https://code.claude.com/docs/ja/memory.md) のコンテンツを読み込みます。作業ディレクトリのサブディレクトリにある CLAUDE.md や [パススコープのルール](https://code.claude.com/docs/ja/memory.md#path-specific-rules) など、[オンデマンドで読み込まれる](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load) ファイルは、読み込まれてもそのコンテンツには追加されません。Claude と分類器の両方を制御するには、「force push を絶対にしない」のような指示をプロジェクトルートの CLAUDE.md に記述してください。
 
 複数のプロジェクトに適用されるルール（信頼できるインフラストラクチャや組織全体の拒否ルールなど）については、`autoMode` 設定ブロックを使用してください。分類器は以下のスコープから `autoMode` を読み込みます。
 

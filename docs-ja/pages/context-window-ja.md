@@ -61,24 +61,27 @@ Claude Code のコンテキストウィンドウには、セッションにつ�
 | メカニズム | 圧縮後 |
 | :- | :- |
 | システムプロンプトと出力スタイル | 両方とも引き続き適用されます |
-| プロジェクトルート CLAUDE.md とスコープなしルール | ディスクから再度注入されます |
-| 自動メモリ | ディスクから再度注入されます |
-| スキルの説明 | 現在の[スキル](https://code.claude.com/docs/ja/skills.md)から再構築され、再度注入されます。Claude Code v2.1.304 以降が必要です |
+| プロジェクトルート CLAUDE.md とスコープなしルール | ディスクから再度読み込まれます |
+| 自動メモリ | ディスクから再度読み込まれます |
+| スキルの説明 | 現在の[スキル](https://code.claude.com/docs/ja/skills.md)から再構築され、再度読み込まれます。Claude Code v2.1.304 以降が必要です |
 | [Git ステータススナップショット](https://code.claude.com/docs/ja/settings-reference.md#includegitinstructions) | セッション開始時にスナップショットがあった場合、Claude Code はリポジトリから新しいものを読み込みます |
-| [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)で Claude が作成したプラン | ディスクから再度注入されます |
+| [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)で Claude が作成したプラン | ディスクから再度読み込まれます |
 | `paths:` フロントマターを持つルール | Claude Code が[必要に応じて](https://code.claude.com/docs/ja/memory.md#path-specific-rules)再度読み込みます |
 | サブディレクトリ内のネストされた CLAUDE.md | Claude Code が[必要に応じて](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load)再度読み込みます |
-| Claude が読み込んだまたは編集したファイル | Claude Code は最大 5 つを再度読み込みます。最近変更されたものが最初です |
-| 呼び出されたスキル本体 | 再度注入されます。スキルあたり 5,000 トークン、合計 25,000 トークンでキャップされます。最も古いものが最初にドロップされます |
+| Claude が読み込んだまたは編集したファイル | Claude は最近変更されたファイルを最大 5 つまで取り戻します。ファイルのテキスト、またはファイルを再度読み込めるようにファイルのパスのいずれかを受け取ります |
+| 呼び出されたスキル本体 | スキルごとおよび合計の[トークン上限](https://code.claude.com/docs/ja/skills.md#skill-content-lifecycle)まで再度追加されます。最も古いものが最初にドロップされます |
 | [バックグラウンドコマンド](https://code.claude.com/docs/ja/interactive-mode.md#background-bash-commands)とバックグラウンド[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) | 実行を続けます。Claude Code は Claude に対して、どのコマンドがまだ実行中であるかを通知し、重複を開始しないようにします |
 | フックが以前に追加したコンテキスト | 会話の残りの部分と一緒にまとめられます |
 | `compact` ソースと一致する [SessionStart フック](https://code.claude.com/docs/ja/hooks-guide.md#re-inject-context-after-compaction) | Claude Code がそれらを実行し、その出力を圧縮されたコンテキストに追加します |
 
-圧縮直後に、Claude Code はセッション内で Claude が読み込んだまたは編集したファイルのうち最大 5 つを再度読み込みます。最近変更されたものを選択します。5,000 トークンを超えるファイルはパス参照として戻ります。その内容なしで、`Read` ではなく `Referenced file` として表示されます。
+Claude が読み込んだまたは編集したファイルを取り戻すと、ターミナルには 2 つのラベルのいずれかに続けてファイル名が表示されます。
+
+* **`Read`**: Claude はファイルのテキストを保持しています。
+* **`Referenced file`**: Claude はファイルのパスのみを保持しています。たとえば、5,000 トークンを超えるファイルの場合にこうなります。
 
 パススコープ付きルールとネストされた CLAUDE.md ファイルは、Claude がそのトリガーファイルを読み込む、書き込む、または編集するときにメッセージ履歴に読み込まれるため、圧縮によって他のすべてのものと一緒にまとめられて消えます。ルールを圧縮後も保持する必要がある場合は、`paths:` フロントマターを削除するか、プロジェクトルート CLAUDE.md に移動してください。
 
-スキル本体は圧縮後に再度注入されますが、大きなスキルはスキルあたりのキャップに収まるようにトリミングされ、合計予算を超えると最も古い呼び出されたスキルがドロップされます。トリミングはファイルの開始を保持するため、`SKILL.md` の上部に最も重要な指示を配置してください。
+スキル本体は圧縮後に再度追加されますが、大きなスキルはスキルあたりの上限に収まるようにトリミングされ、合計予算を超えると最も古い呼び出されたスキルがドロップされます。トリミングはファイルの開始部分を保持するため、`SKILL.md` の上部に最も重要な指示を配置してください。
 
 ## コンテキストがいっぱいになったとき
 

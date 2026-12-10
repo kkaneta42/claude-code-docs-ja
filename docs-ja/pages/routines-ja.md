@@ -33,7 +33,7 @@
 >
 > クラウドではなくマシン上で作業をスケジュールする機能が他に 2 つあります。[Desktop スケジュールタスク](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)と [`/loop`](https://code.claude.com/docs/ja/scheduled-tasks) です。3 つの中から選ぶには、[スケジューリングオプションを比較する](https://code.claude.com/docs/ja/scheduled-tasks.md#compare-scheduling-options)を参照してください。
 
-Team および Enterprise の Owner は、[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) の **Scheduled tasks (Was Routines)** または **Routines** トグルを使用して、すべてのメンバーのスケジュールタスクをオフにできます。トグルがオフの場合、既存のスケジュールタスクは実行を停止し、メンバーは新しいスケジュールタスクを作成できません。
+Team および Enterprise の Owner は、[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) の **Scheduled tasks** トグルを使用して、すべてのメンバーのスケジュールタスクをオフにできます。トグルがオフの場合、既存のスケジュールタスクは実行を停止し、メンバーは新しいスケジュールタスクを作成できません。
 
 Enterprise 組織が[カスタムロール](https://support.claude.com/en/articles/13930452)でアクセスを管理している場合は、スケジュールタスクの権限を含むロールも必要です。Owner は [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) でロールの **Remote sessions** セクションにこの権限を追加できます。
 
@@ -50,7 +50,7 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 
 ## スケジュールタスクを作成する
 
-スケジュールタスクは、[claude.ai/code/routines](https://claude.ai/code/routines) の Web、Desktop アプリ、または CLI から作成できます。3 つのサーフェスはすべて同じクラウドアカウントに書き込むため、どれかで作成したスケジュールタスクは他のサーフェスにもすぐに表示されます。Desktop アプリの **Code** タブで、サイドバーまたはサイドバーの **More** メニューにある **Scheduled** をクリックしてから **New task** をクリックし、[Web から作成する](#create-from-the-web)の手順に進みます。
+スケジュールタスクは、[claude.ai/code/routines](https://claude.ai/code/routines) の Web、Desktop アプリ、または CLI から作成できます。3 つのサーフェスはすべて同じクラウドアカウントに書き込むため、どれかで作成したスケジュールタスクは他のサーフェスにもすぐに表示されます。Desktop アプリの **Code** タブで、サイドバーまたはサイドバーの **More** メニューにある **Scheduled** をクリックしてから **New task** または **New** をクリックし、[Web から作成する](#create-from-the-web)の手順に進みます。
 
 スケジュールタスクは完全な Claude Code クラウドセッションとして自律的に実行されます。セッションはシェルコマンドを実行し、[スキル](https://code.claude.com/docs/ja/skills.md)を使用し、含めたコネクタを呼び出します。これらのスキルには、クローンされたリポジトリにコミットされたスキルも含まれます。プロジェクト内のタスクについては、[どのスレッドがそれらを読み込むか](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)を確認してください。タスクの作成時に権限モードは選択しません。実行が停止してユーザーを待つ場合については、[実行中の権限プロンプト](#permission-prompts-during-a-run)を参照してください。
 
@@ -68,10 +68,10 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 
 **1. 作成ダイアログを開く**
 
-[claude.ai/code/routines](https://claude.ai/code/routines) にアクセスし、**New task** をクリックして **New scheduled task** ダイアログを開きます。先に進む前に、次の画面が表示されていないか確認してください。
+[claude.ai/code/routines](https://claude.ai/code/routines) にアクセスし、**New task** または **New** をクリックして **New scheduled task** ダイアログを開きます。先に進む前に、次の画面が表示されていないか確認してください。
 
 * Desktop アプリで **Local** と **Cloud** のメニューが開いた場合は、[全画面フォーム](#full-page-form)に進みます。
-* **Create with Claude** と **Set up manually** のメニューが開いた場合は、**Set up manually** を選択してダイアログを開きます。**Create with Claude** を選ぶと、代わりにチャットでタスクを説明し、Claude に作成させることができます。
+* **Set up manually** のメニューが開いた場合は、**Set up manually** を選択してダイアログを開きます。
 * ダイアログの代わりに全画面のページが開いた場合は、[全画面フォーム](#full-page-form)に進みます。
 
 ダイアログを開いた時点で **Repositories** と **Environment** がすでに表示されている場合は、[そのダイアログの違い](#dialog-with-repositories-and-environment-in-the-main-view)を参照してください。
@@ -341,7 +341,7 @@ GitHub トリガーは、接続されたリポジトリで一致するイベン�
 
 ### 実行を表示して操作する
 
-任意の実行をクリックして、フルセッションとして開きます。そこから Claude が何をしたかを確認し、変更をレビューし、プルリクエストを作成するか、会話を続けることができます。各実行セッションは他のセッションと同じように機能します。セッションタイトルの横のドロップダウンメニューを使用して、名前変更、アーカイブ、または削除を行います。
+任意の実行をクリックして、フルセッションとして開きます。そこから Claude が何をしたかを確認し、変更をレビューし、プルリクエストを作成するか、会話を続けることができます。実行のセッションの名前変更、アーカイブ、または削除を行うには、セッションタイトルの横にある **⋯** メニューを使用します。
 
 タスクの詳細ページの **History** では、完了した各実行の行の末尾に、実行が失敗した場合は **Error**、キャンセルされた場合は **Cancelled** と表示され、成功した場合はどちらも表示されません。**Status** フィルターでは、同じ 3 つの結果を **Failed**、**Cancelled**、**Succeeded** と呼びます。これらの結果はセッションがどのように終了したかを示すものであり、プロンプトに記述された作業を Claude が完了したかどうかを示すものではありません。何が起こったかを確認するには、実行を開いてトランスクリプトを読んでください。
 
@@ -490,7 +490,6 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 * **Web アドレス**: `claude.ai/code/routines`
 * **CLI**: `/schedule` のエイリアス `/routines`
 * **API**: `/fire` エンドポイントのパス、そのベータヘッダー、レスポンスの `type`、`<routine-fire-payload>` タグ、および [API 経由でルーティンをトリガーする](https://platform.claude.com/docs/en/api/claude-code/routines-fire)リファレンスページ
-* **組織設定**: **Scheduled tasks (Was Routines)** または **Routines** トグル
 
 ## トラブルシューティング
 
@@ -505,7 +504,7 @@ API トリガーや GitHub トリガーによって開始された実行を含�
   シェルで `ANTHROPIC_API_KEY` または `ANTHROPIC_AUTH_TOKEN` が設定されている場合、または `settings.json` で `apiKeyHelper` が設定されている場合は、これらが claude.ai ログインより優先されるため、削除してください。プロフィールまたはフェデレーション認証情報を使用している場合は、それもオフにしてください
 * 完全にサインアウトしており、API キーやその他の認証情報がない。フィーチャーフラグの取得が有効な場合、`/schedule` を送信すると `/schedule requires a claude.ai subscription. Run /login to sign in with your claude.ai account.` と表示されます。v2.1.268 より前は、サインアウトしたセッションでは Console API キーの場合と同じ Claude for Enterprise のメッセージが表示されていました
 * クラウドセッション内にいる。この場合、`/schedule` を送信すると、その環境ではコマンドを使用できないという応答が返されます。代わりに [Web UI](https://claude.ai/code/routines) からスケジュールタスクを管理してください
-* 組織のポリシーが、スケジュールタスクに必要な[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を無効にしている。この場合、`/schedule` を送信すると代わりに [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/ja/errors#cloud-sessions-are-disabled-by-your-organizations-policy) と応答されます。v2.1.268 より前は、`Unknown command: /schedule` が返されていました
+* 組織のポリシーが、`/schedule` に必要な[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を無効にしている。この場合、`/schedule` を送信すると代わりに [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/ja/errors#cloud-sessions-are-disabled-by-your-organizations-policy) と応答されます。v2.1.268 より前は、`Unknown command: /schedule` が返されていました
 * Owner が Team または Enterprise 組織の[スケジュールタスクをオフにした](#routines-are-disabled-by-your-organizations-policy)。v2.1.227 より前は、このケースでもコマンドが表示されており、Claude がタスクを作成または実行しようとしたときに claude.ai がそれを拒否していました
 * Enterprise 組織が[カスタムロール](https://support.claude.com/en/articles/13930452)でアクセスを管理しており、どのロールにも **Remote sessions** のスケジュールタスク権限が含まれていない。いずれかのロールにこの権限を追加するよう Owner に依頼してください
 
@@ -513,7 +512,7 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 
 ### 組織でスケジュールタスクがオフになっている
 
-組織でクラウドのスケジュールタスクがオフになっており、これはローカルの設定から変更することはできません。[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) の **Scheduled tasks (Was Routines)** または **Routines** トグルをオンにできるかどうか、Team または Enterprise の Owner に問い合わせてください。
+組織でクラウドのスケジュールタスクがオフになっており、これはローカルの設定から変更することはできません。[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) の **Scheduled tasks** トグルをオンにできるかどうか、Team または Enterprise の Owner に問い合わせてください。
 
 ### 使用クレジットの通知とともにスケジュールタスクがオフになった
 

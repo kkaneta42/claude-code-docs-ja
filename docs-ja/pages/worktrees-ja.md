@@ -101,6 +101,10 @@ worktree 内で[分離](#how-claude-code-enforces-isolation)された状態の�
 >
 > v2.1.212 より前は、非対話的な再開は開始ディレクトリにとどまり、`ExitWorktree` は終了するアクティブな worktree セッションがないと報告していました。
 
+### VS Code で worktree セッションを再開する
+
+VS Code 拡張機能で worktree セッションを再開するには、[会話を再度開きます](https://code.claude.com/docs/ja/vs-code-guide.md#resume-past-conversations)。会話を再度開いたとき、または拡張機能が[ウィンドウの再読み込み後に会話を再度開いた](https://code.claude.com/docs/ja/vs-code-guide.md#continue-conversations-after-a-reload)とき、Claude Code が `.claude/worktrees/` の下に worktree を作成しており、その worktree がまだ存在する場合は、worktree 内で再開されます。worktree を新しい VS Code ウィンドウで開くには、チャットパネルの worktree バナーにある **Open** または **Open worktree** ボタンをクリックします。
+
 ### トランスクリプトの場所
 
 Claude Code が git で作成した worktree に Claude が入るか出ると、トランスクリプトもそれに追従します。Claude Code は [`/cd`](https://code.claude.com/docs/ja/commands) と同じ方法で、セッションの新しい作業ディレクトリの下にセッションを記録するため、`/desktop` と `--resume` はそこでセッションを見つけます。終了すると同じ方法で元に戻ります。[`WorktreeCreate` フック](#non-git-version-control)によって作成された worktree は、トランスクリプトを起動ディレクトリに保持します。
@@ -235,6 +239,10 @@ config/secrets.json
 ### worktree 名を再利用する
 
 `--worktree` に渡した名前の worktree が既に存在する場合、Claude Code は新しい worktree を作成する代わりにその worktree を開きます。Claude Code が `belongs to a different repository` または `is a leftover worktree` を含むエラーで停止した場合は、[worktree ディレクトリが `belongs to a different repository` となる](#belongs-to-a-different-repository)を参照してください。
+
+> [!WARNING]
+>
+> `git worktree remove` で worktree を削除し、後でその名前を再利用すると、Claude Code はマージされていないコミットを確認せずに `worktree-<name>` ブランチを上書きします。先にそれらのコミットをプッシュまたはマージしてください。既にコミットを失っている場合は、`git fsck --no-reflogs` でそれらを探すよう Claude に依頼してください。
 
 Claude Code は worktree を古いチップで再度開くか、リポジトリのデフォルトブランチにリセットします。リセットには、デフォルトの `"fresh"` [ベース](#choose-the-base-branch)であることに加え、以下のすべての条件が必要です。
 

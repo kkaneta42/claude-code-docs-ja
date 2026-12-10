@@ -674,7 +674,7 @@ npm uninstall -g @anthropic-ai/claude-code
 >
 > 設定ファイルを削除すると、すべての設定、許可されたツール、MCP サーバーの設定、セッション履歴が削除されます。
 
-VS Code 拡張機能、JetBrains プラグイン、Desktop アプリも `~/.claude/` に書き込みます。これらのいずれかがまだインストールされている場合、次回実行時にディレクトリが再作成されます。Claude Code を完全に削除するには、これらのファイルを削除する前に、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md#uninstall-the-extension)、JetBrains プラグイン、Desktop アプリをアンインストールしてください。
+VS Code 拡張機能、JetBrains プラグイン、Desktop アプリも `~/.claude/` に書き込みます。これらのいずれかがまだインストールされている場合、次回実行時にディレクトリが再作成されます。Claude Code を完全に削除するには、これらのファイルを削除する前に、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-settings.md#uninstall-the-extension)、JetBrains プラグイン、Desktop アプリをアンインストールしてください。
 
 Claude Code の設定とキャッシュデータを削除するには：
 

@@ -258,7 +258,12 @@ Cowork またはクラウドセッションでは、Claude Code は claude.ai �
 
 Claude はスキルを呼び出すときにのみそのスキルのダウンロードを待つため、同期によって起動が遅れることはありません。そのため、短い[非対話型](https://code.claude.com/docs/ja/headless.md)の実行は、新しく追加されたスキルのダウンロード前に終了することがあり、その場合は後のセッションでダウンロードされます。非対話型の実行でスキルをダウンロードし、プロンプトに応答する前に一覧を待つようにするには、[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) を `1` に設定します。v2.1.273 より前は、ターミナルセッションでスキルがダウンロードされるのは、この変数を設定した `-p` 実行の場合のみでした。
 
-[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) なしで同期するには、ターミナルセッションが[機能フラグを取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)し、claude.ai の `/login` でサインインしている必要があります。[プロファイルまたはフェデレーション認証情報](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials)がログインより優先される場合、または `ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN`、`apiKeyHelper` を設定した場合、この自動同期はオフになります。`CLAUDE_CODE_SYNC_SKILLS` の有無にかかわらず、次のターミナルセッションは同期しません。
+[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) なしでスキルを同期するには、ターミナルセッションに次の両方が必要です。
+
+* claude.ai アカウントでの `/login` によるサインイン
+* [機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)。取得をオフにする `DISABLE_TELEMETRY` または `DO_NOT_TRACK` のみを設定している場合は、v2.1.341 以降であれば引き続き同期できます。さらに `ANTHROPIC_BASE_URL` を Anthropic 以外のホストに向けている場合は同期できません
+
+`CLAUDE_CODE_SYNC_SKILLS` がない場合、[プロファイルまたはフェデレーション認証情報](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials)がログインより優先されるとき、または `ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN`、`apiKeyHelper` を設定したときは、ターミナルセッションはスキルを同期しません。`CLAUDE_CODE_SYNC_SKILLS` の有無にかかわらず、同期しないターミナルセッションには次のものがあります。
 
 * `~/.claude.json` にアカウントがなく `CLAUDE_CODE_OAUTH_TOKEN` のみがあるセッション、または API キーのみのセッションなど、claude.ai の認証情報がないセッション
 * [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) のセッション、Amazon Bedrock などの[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)上のセッション、または `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` を設定したセッション

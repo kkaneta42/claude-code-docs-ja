@@ -21,7 +21,7 @@ Claude Code v2.1.283 以降では、auto モードはインタラクティブタ
 | [`plan`](#analyze-before-you-edit-with-plan-mode) | 読み取り、および [auto モード](#eliminate-prompts-with-auto-mode)が利用可能な場合は分類器が承認したコマンド | 変更前のコードベースの調査 |
 | [`auto`](#eliminate-prompts-with-auto-mode) | すべて（バックグラウンドの安全性チェック付き） | 長時間のタスク、プロンプト疲れの軽減 |
 | [`dontAsk`](#allow-only-pre-approved-tools-with-dontask-mode) | 作業ディレクトリ内のファイル読み取りと事前承認済みのツール。プロンプトが表示されるはずの操作はすべて拒否されますが、インストールした [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) がそれらの呼び出しの一部を承認することはできます | 厳重に制限された CI やスクリプト |
-| [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | すべて | 隔離されたコンテナや VM のみ |
+| [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | すべて（いくつかの例外あり） | 隔離されたコンテナや VM のみ |
 
 CLI では値を入力する箇所であればどこでも `manual` を `default` のエイリアスとして受け付けます（例: `claude --permission-mode manual` や `"defaultMode": "manual"`）。
 
@@ -54,7 +54,7 @@ Claude Code は、`could not fully check your permission rules` としてフラ�
 | :- | :- | :- | :- |
 | 権限プロンプトに自分で応答する | Manual モード：`claude --permission-mode default` | なし | 機密作業、不慣れなコード |
 | ローカルで反復、分類器なしでプロンプトを減らす | Manual モード + [auto-allow モード](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)の Bash サンドボックス：`claude --permission-mode default`、その後 `/sandbox` を実行して auto-allow を選択 | 組み込み Bash サンドボックス、macOS、Linux、WSL2 上 | 拒否ルールは依然として適用され、`Bash(git push *)` のようなコマンドに名前を付ける ask ルールは依然としてプロンプトを表示します。プロンプトを表示する可能性があるその他のコマンドについては、[auto-allow モード](https://code.claude.com/docs/ja/sandboxing.md#auto-allow-mode)で説明しています。代わりに設定ファイルからサンドボックスをオンにするには、[`sandbox.enabled`](https://code.claude.com/docs/ja/settings-reference#sandbox-enabled) と [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/ja/settings-reference#sandbox-autoallowbashifsandboxed) を `true` に設定します |
-| 何かを変更する前に探索 | `claude --permission-mode plan` | なし | Claude Code は[計画を承認](#review-and-approve-a-plan)するまで編集をブロックします |
+| 何かを変更する前に探索 | `claude --permission-mode plan` | なし | [計画を確認して承認する](#review-and-approve-a-plan)を参照してください |
 | auto モードでハンズオフで作業 | `claude --permission-mode auto`、v2.1.283 以降の[組み込み開始権限モード](#which-mode-a-session-starts-in) | なし。サンドボックスまたはコンテナは防御の深さを追加 | [サポートされているモデル](#eliminate-prompts-with-auto-mode)が必要で、組織は [auto モードをオフ](#eliminate-prompts-with-auto-mode)にできます |
 | 正確な許可リストで CI で実行 | `claude -p "run the test suite" --permission-mode dontAsk --allowedTools "Bash(npm test)" "Read"` | CI ランナーが提供するもの以外はなし | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は設定ファイルから `dontAsk` を無視します |
 | コンテナ内で完全に無人で実行 | `claude -p "<prompt>" --dangerously-skip-permissions` | 必須：コンテナ、VM、または[サンドボックスランタイム](https://code.claude.com/docs/ja/sandbox-environments.md#sandbox-runtime)。Linux と macOS では、[非 root ユーザー](#skip-all-checks-with-bypasspermissions-mode)として実行 | クラウドセッションは設定ファイルからこのモードを無視します。この `-p` 実行では、[依然としてプロンプトが表示される少数の呼び出し](#skip-all-checks-with-bypasspermissions-mode)は代わりに拒否されます |
@@ -210,7 +210,7 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 > | Auto | `auto` |
 > | Bypass permissions | `bypassPermissions` |
 >
-> **デフォルトとして**：権限モード会話が開始するようにピンするには、VS Code ユーザー設定で `claudeCode.initialPermissionMode` を `default`、`manual`、`acceptEdits`、`plan`、または `bypassPermissions` に設定します。設定は `auto` を受け入れません。Auto で開始するには、設定を解除したままにして、以下の項目 2 で説明されているようにモード指示器から **Auto** を 1 回選択します。拡張機能は以下の最初に適用されるものでそれぞれの新しい会話を開始します。
+> **デフォルトとして**：会話が開始する権限モードを固定するには、VS Code の[ユーザー設定またはリモート設定](https://code.claude.com/docs/ja/vs-code-settings.md#permission-and-context-settings)で `claudeCode.initialPermissionMode` を `default`、`manual`、`acceptEdits`、`plan`、または `bypassPermissions` に設定します。設定は `auto` を受け入れません。Auto で開始するには、設定を解除したままにして、以下の項目 2 で説明されているようにモード指示器から **Auto** を 1 回選択します。拡張機能は以下の最初に適用されるものでそれぞれの新しい会話を開始します。
 >
 > 1. `claudeCode.initialPermissionMode`
 > 2. モード指示器から最後に選択したモード（Manual、Accept edits、または Auto の場合）。Plan または Bypass permissions を選択すると、その会話のみに適用されます
@@ -225,7 +225,7 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 >
 > Bypass permissions には拡張機能設定の **Allow dangerously skip permissions** トグルが必要です。それなしでは、権限モードは指示器に表示されず、項目 1 または項目 3 からの `bypassPermissions` 値は会話を Manual で開始します。同様に、auto モードが利用できない場合、項目からの Auto は会話を Manual で開始します。
 >
-> 拡張機能固有の詳細については、[VS Code ガイド](https://code.claude.com/docs/ja/vs-code.md)を参照してください。
+> 拡張機能固有の詳細については、[VS Code ガイド](https://code.claude.com/docs/ja/vs-code-guide.md#switch-permission-modes)を参照してください。
 
 > [tab] JetBrains
 >
@@ -291,7 +291,7 @@ claude --permission-mode acceptEdits
 
 ## plan モードで編集前に分析する
 
-plan モードは、Claude に変更を加えずに調査と変更の提案を行うよう指示します。Claude はファイルを読み取り、シェルコマンドを実行して調査し、計画を作成しますが、ソースは編集しません。[bypass permissions が利用可能](#skip-all-checks-with-bypasspermissions-mode)なインタラクティブなターミナルセッションを除き、計画を承認するまで編集はブロックされたままです。
+plan モードは、作業を始める前に調査と変更の提案を行うよう Claude に指示します。Claude はファイルを読み取り、シェルコマンドを実行して調査し、計画を作成します。Claude のファイルツールによる編集は通常、その編集または計画を承認するまでブロックされますが、計画中に実行されるシェルコマンドによってファイルが変更される可能性があります。
 
 計画中のシェルコマンドがどう扱われるかはセッションによって異なり、以下のケースのうち最初に該当するものが適用されます。
 
@@ -323,7 +323,7 @@ claude --permission-mode plan
 
 ### plan モードをデフォルトに設定する
 
-プロジェクトのターミナルセッションで plan モードをデフォルトにするには、[別の権限モードで開始する](#start-in-a-different-mode)の例に示すように、`.claude/settings.json` で `defaultMode` を `plan` に設定します。[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)が開始する会話は、開始時の権限モードについてプロジェクト設定を読み取りません。その場合は、代わりに VS Code のユーザー設定で `claudeCode.initialPermissionMode` を `plan` に設定してください。
+プロジェクトのターミナルセッションで plan モードをデフォルトにするには、[別の権限モードで開始する](#start-in-a-different-mode)の例に示すように、`.claude/settings.json` で `defaultMode` を `plan` に設定します。[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)が開始する会話は、開始時の権限モードについてプロジェクト設定を読み取りません。その場合は、代わりに VS Code の[ユーザー設定またはリモート設定](https://code.claude.com/docs/ja/vs-code-settings.md#permission-and-context-settings)で `claudeCode.initialPermissionMode` を `plan` に設定してください。
 
 ## auto モードで権限プロンプトを排除する
 
@@ -681,7 +681,7 @@ claude --permission-mode dontAsk
 
 ## bypassPermissions モードですべてのチェックをスキップする
 
-`bypassPermissions` モードは権限プロンプトとセーフティチェックを無効にするため、[保護されたパス](#protected-paths)への書き込みを含むツール呼び出しが即座に実行されます。
+`bypassPermissions` モードはほとんどの権限プロンプトとセーフティチェックを無効にするため、[保護されたパス](#protected-paths)への書き込みを含むツール呼び出しが即座に実行されます。
 
 `bypassPermissions` モードでも、[どのモードでも自動承認されないアクション](#actions-no-mode-auto-approves)はそれぞれ、プロンプトが表示されるか拒否されます。ただし、[危険な `rm` コマンドに対するプロンプトはオフにできます](#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode)。Artifact ツールは、この会話で承認していない[別の組織の公開アーティファクト](https://code.claude.com/docs/ja/artifacts.md#read-an-artifact-shared-with-you)を読み取れません。[PowerShell の Remove-Item](#remove-item-in-powershell) の拒否もこのモードで適用されます。
 
@@ -737,7 +737,7 @@ Linux と macOS では、Claude Code は root として、または `sudo` の�
 
 > [!WARNING]
 >
-> `bypassPermissions` はプロンプトインジェクションまたは意図しないアクションに対する保護を提供しません。権限プロンプトがはるかに少ないバックグラウンドセーフティチェックの場合は、代わりに[オートモード](#eliminate-prompts-with-auto-mode)を使用してください。管理者は [管理設定](https://code.claude.com/docs/ja/managed-settings.md)で `permissions.disableBypassPermissionsMode` を `"disable"` に設定することでこのモードをブロックできます。
+> `bypassPermissions` モードではほとんどのツール呼び出しがレビューなしで実行されるため、プロンプトインジェクションや意図しないアクションがチェックされないままになる可能性があります。権限プロンプトがはるかに少ないバックグラウンドセーフティチェックの場合は、代わりに [auto モード](#eliminate-prompts-with-auto-mode)を使用してください。管理者は [管理設定](https://code.claude.com/docs/ja/managed-settings.md)で `permissions.disableBypassPermissionsMode` を `"disable"` に設定することでこのモードをブロックできます。
 
 ### restricted モードでは bypassPermissions が拒否される
 
@@ -798,6 +798,7 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
   * `--restricted` なしで開始されたセッションにおける、`~/.claude/projects/<project>/memory/` などのプロジェクトの[自動メモリ](https://code.claude.com/docs/ja/memory.md#storage-location)ディレクトリ内の markdown ファイル
   * `--restricted` なしで開始されたセッションにおける、`.claude/agent-memory/` などの[サブエージェントメモリ](https://code.claude.com/docs/ja/sub-agents.md#enable-persistent-memory)ディレクトリ内の markdown ファイル
 * [`--plugin-dir`](https://code.claude.com/docs/ja/plugins/mods/create#change-a-mod-with-claude) で読み込んだディレクトリ。ファイルが変更されると、Claude Code がそこから mod のコードを再読み込みして実行するためです
+* ローカルマーケットプレイスから[その場で読み込まれる](https://code.claude.com/docs/ja/plugins/loading.md#in-place-and-copied-plugins)有効なプラグインのフォルダ、またはそのフォルダ内で Claude Code を起動した場合はプラグインの[コンポーネント](https://code.claude.com/docs/ja/plugins/components.md)。`plan` モードが保護されたパスへの書き込みを分類器にルーティングする場合、プラグインのファイルへの編集では代わりにプロンプトが表示されることがあります。Claude Code v2.1.339 以降が必要です
 * `~/.claude/dev-mods/`、または [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) が指すディレクトリ内の `dev-mods/`。Claude が[ユーザーのために作成した mod](https://code.claude.com/docs/ja/plugins/mods/create.md#ask-claude-for-a-mod) を保存する場所です
 
 保護されたファイルには以下が含まれます：
@@ -994,7 +995,9 @@ Claude Code が重要なパスの削除に対して行うことは、権限モ�
 * **`bypassPermissions`**: ターミナルプロンプトに時間制限がなくなり、VS Code のチャットパネルでは承認を求めます
 * **`auto`**: ターミナル、VS Code のチャットパネル、`-p` 実行、Agent SDK セッションで、[分類器](#eliminate-prompts-with-auto-mode)が判断します
 
-この変数は、Claude Code の設定ファイルではなく、シェルや SDK の `env` オプションなど、Claude Code を起動する環境で設定します。チャットパネルの場合は、VS Code 自体のユーザー `settings.json` の [`claudeCode.environmentVariables`](https://code.claude.com/docs/ja/vs-code#extension-settings) に追加してから、新しい会話を開始します。
+この変数は、Claude Code の設定ファイルではなく、シェルや SDK の `env` オプションなど、Claude Code を起動する環境で設定します。
+
+チャットパネルの場合は、VS Code 自体のユーザー `settings.json` の [`claudeCode.environmentVariables`](https://code.claude.com/docs/ja/vs-code-settings#extension-settings) に変数を追加してから、新しい会話を開始します。
 
 ```json theme={null}
 {

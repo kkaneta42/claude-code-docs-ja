@@ -96,7 +96,7 @@ Claude Code をゲートウェイに認証するには、環境変数に認証�
 Claude Code が実行されるすべての場所で設定を適用し、[バックグラウンドエージェント](https://code.claude.com/docs/ja/agent-view.md#how-background-sessions-are-hosted)を含めるには、シェルに依存するのではなく、[設定ファイル](https://code.claude.com/docs/ja/settings.md)の `env` ブロックで変数を設定します。設定ファイルはスコープが異なります：
 
 * `~/.claude/settings.json` はすべてのプロジェクトに適用されます。Windows ではパスは `%USERPROFILE%\.claude\settings.json` です
-* `.claude/settings.local.json` は 1 つのプロジェクトに適用されます。Claude Code はそこに設定を保存するときに gitignore に追加します。自分で作成する場合または Claude に書かせる場合は、認証情報を誤ってコミットしないように、最初に gitignore に手動で追加してください
+* `.claude/settings.local.json` は 1 つのプロジェクトに適用されます。Claude Code はそこに設定を保存するときにグローバル gitignore に追加します。自分で作成する場合または Claude に書かせる場合は、認証情報を誤ってコミットしないように、最初に gitignore に手動で追加してください
 
 > [!WARNING]
 >
@@ -297,6 +297,8 @@ options = ClaudeAgentOptions(
 ```
 
 これらのようなルーティングおよびテナントヘッダー名は、[承認が必要なヘッダー](https://code.claude.com/docs/ja/server-managed-settings.md#environment-variables-and-the-approval-dialog)としてカウントされます。ヘッダーがプロジェクト設定ファイルから取得される場合、Claude Code は[`env`値を適用する場合のルール](https://code.claude.com/docs/ja/settings-reference#when-claude-code-applies-env-values)に従ってそれらを適用します。
+
+追加ヘッダーで短期間有効なトークンを送信するには、[`customHeadersHelper`](https://code.claude.com/docs/ja/settings-reference#customheadershelper)設定キーに、ヘッダーを JSON として出力するコマンドを設定します。`Authorization`または`x-api-key`に含める認証情報には、[`apiKeyHelper`](#rotate-credentials-with-apikeyhelper)キーを使用します。
 
 ### ゲートウェイモデルをモデルピッカーに追加する
 

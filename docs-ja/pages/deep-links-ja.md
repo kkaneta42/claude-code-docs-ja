@@ -165,7 +165,7 @@ Claude Code は、macOS、Linux、Windows で次のいずれかを行ったと�
 
 ## ターミナルの代わりに VS Code タブを開く
 
-VS Code 拡張機能は `vscode://anthropic.claude-code/open` で独自のハンドラーを登録し、ターミナルウィンドウではなく Claude Code エディタータブを開きます。その URL のパラメーターについては、[他のツールから VS Code タブを起動する](https://code.claude.com/docs/ja/vs-code.md#launch-a-vs-code-tab-from-other-tools)を参照してください。
+VS Code 拡張機能は `vscode://anthropic.claude-code/open` で独自のハンドラーを登録し、ターミナルウィンドウではなく Claude Code エディタータブを開きます。その URL のパラメーターについては、[他のツールから Claude Code タブを開く](https://code.claude.com/docs/ja/vs-code-settings.md#launch-a-vs-code-tab-from-other-tools)を参照してください。
 
 ## SSH 接続で Claude Desktop セッションを開く
 

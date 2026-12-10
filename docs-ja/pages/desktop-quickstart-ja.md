@@ -8,21 +8,21 @@
 
 デスクトップアプリでは、Claude Code をグラフィカルインターフェースで利用できます。ターミナルを使わずに、コンピューター上のフォルダ内のコードに対する作業を Claude に依頼し、その変更内容を自分で確認できます。
 
-Claude Code は、アプリのサイドバー上部にある **Code** タブにあります。このページでは、アプリのインストールと、そこで最初のセッションを開始する方法について説明します。Claude Code には [Pro、Max、Ultra、Team、または Enterprise サブスクリプション](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=desktop_quickstart_pricing)が必要です。
+Claude Code は、アプリのサイドバー上部にある **Code** タブにあります。このページでは、アプリのインストールと、そこで最初のセッションを開始する方法について説明します。手順を進めるには [Pro、Max、Ultra、Team、または Enterprise サブスクリプション](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=desktop_quickstart_pricing)が必要です。
 
 > [card] [macOS 用にダウンロード](https://claude.ai/claude-code/desktop-download?platform=mac\&utm_source=claude_code\&utm_medium=docs)
 >
 > Intel と Apple Silicon 向けのユニバーサルビルド
 
-> [card] [Windows 用にダウンロード](https://claude.ai/claude-code/desktop-download?platform=win-x64\&utm_source=claude_code\&utm_medium=docs)
+> [card] [Windows 用にダウンロード](https://claude.ai/claude-code/desktop-download?platform=win\&utm_source=claude_code\&utm_medium=docs)
 >
-> x64 プロセッサ向け
+> x64 プロセッサ向け、および Windows 11 の ARM64 向け
 
 > [card] [Linux 用 Claude を入手（ベータ版）](https://code.claude.com/docs/ja/desktop-linux.md)
 >
 > Ubuntu と Debian 向けの apt または .deb
 
-Windows ARM64 の場合は、[ARM64 インストーラー](https://claude.ai/claude-code/desktop-download?platform=win-arm64\&utm_source=claude_code\&utm_medium=docs)をダウンロードしてください。Linux では apt でインストールします。[Claude Desktop on Linux](https://code.claude.com/docs/ja/desktop-linux.md)を参照してください。
+ARM64 プロセッサ搭載の Windows 10 にインストールするには、[ARM64 インストーラー](https://claude.ai/claude-code/desktop-download?platform=win-arm64\&utm_source=claude_code\&utm_medium=docs)をダウンロードしてください。Linux では apt でインストールします。[Claude Desktop on Linux](https://code.claude.com/docs/ja/desktop-linux.md)を参照してください。
 
 > [!NOTE]
 >
@@ -30,6 +30,7 @@ Windows ARM64 の場合は、[ARM64 インストーラー](https://claude.ai/cla
 >
 > * **既にセットアップ済み**: [Claude Code Desktop を使用する](https://code.claude.com/docs/ja/desktop.md)で Code タブが実行できるすべての機能を参照してください
 > * **ターミナルで `claude` を使用したい**: [CLI](https://code.claude.com/docs/ja/quickstart.md) を別途インストールしてください
+> * **Anthropic Console の API キーまたはサードパーティプロバイダーを使用している**: Claude サブスクリプションが必要な機能の[デスクトップアプリに関する例外](https://code.claude.com/docs/ja/feature-availability.md#features-that-require-a-claude-subscription)を参照してください
 > * **Chat または Cowork を使用している**: [Claude ヘルプセンター](https://support.claude.com/)を参照してください
 > * **デスクトップアプリのインストールやデプロイについて詳しく知りたい**: [Claude Desktop サポート記事](https://support.claude.com/en/collections/16163169-claude-desktop)を参照してください
 
@@ -81,7 +82,7 @@ Claude に何をさせたいかを入力します。
 * `Add tests for the main function`
 * `Create a CLAUDE.md with instructions for this codebase`
 
-[セッション](https://code.claude.com/docs/ja/desktop.md#work-in-parallel-with-sessions)は、コードについての Claude との会話です。各セッションは独自のコンテキストと変更を追跡します。
+[セッション](https://code.claude.com/docs/ja/desktop.md#work-in-parallel-with-sessions)は、コードについての Claude との会話です。
 
 **4. 変更を確認して受け入れる**
 
@@ -113,7 +114,7 @@ Manual モードでは、以下が表示されます。
 * **Auto**: 分類器がバックグラウンドでアクションを確認し、ユーザーに確認を求める代わりにリスクの高いアクションをブロックします。
 * **Manual**: Claude はファイルの編集やコマンドの実行の前に確認を求めます。
 * **Accept edits**: Claude はファイルの編集を自動的に受け入れ、反復作業を高速化します。
-* **Plan**: Claude はファイルを編集せずにアプローチを提案します。大規模なリファクタリングの前に役立ちます。
+* **Plan**: Claude は作業を開始する前にアプローチを提案します。大規模なリファクタリングの前に役立ちます。
 
 **より多くの機能のためにプラグインを追加する。** スキル、エージェント、MCP サーバーなどを追加する[プラグイン](https://code.claude.com/docs/ja/desktop.md#install-plugins)をインストールします。
 

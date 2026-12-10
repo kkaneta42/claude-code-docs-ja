@@ -190,7 +190,7 @@ v2.1.280 より前は、デフォルトで `y` も `confirm:yes` に、`n` も `
 | アクション | デフォルト | 説明 |
 | :- | :- | :- |
 | `permission:toggleDebug` | （未割り当て） | Claude Code はこのアクションに反応しません。このアクションを指定した `keybindings.json` も引き続き有効です |
-| `permissionPrompt:reportUnwanted` | Ctrl+X R, Ctrl+X Ctrl+R | 権限プロンプトに `report unwanted prompt` のヒントが表示されている場合に、そのプロンプトを不要なものとして報告します。プロンプトは引き続き応答を待ちます。このアクションを再バインドするには、`PermissionPrompt` コンテキストを使用し、文字キーのみを、最初のキーに Ctrl または Alt を付けて指定します。v2.1.335 以降が必要です。デフォルトの Ctrl+X Ctrl+R には v2.1.337 以降が必要です |
+| `permissionPrompt:reportUnwanted` | Ctrl+X R, Ctrl+X Ctrl+R | 権限プロンプトに `report unwanted prompt` のヒントが表示されている場合に、そのプロンプトを不要なものとして報告します。プロンプトは引き続き応答を待ちます。このアクションを再バインドするには、`PermissionPrompt` コンテキストを使用し、英字キーのみを、最初のキーに Ctrl または Alt を付けて指定します。v2.1.335 以降が必要です。デフォルトの Ctrl+X Ctrl+R には v2.1.337 以降が必要です |
 
 ### トランスクリプトアクション
 
@@ -585,7 +585,7 @@ Claude Code は、`ctrl+x` プレフィックスに以下のデフォルトの c
 
 * `Chat`：`ctrl+x ctrl+k`、`ctrl+x ctrl+e`、`ctrl+x enter`、`ctrl+x ctrl+a`、`ctrl+x ctrl+s`、`ctrl+x tab`、`ctrl+x ctrl+=`、`ctrl+x ctrl+-`、`ctrl+x ctrl+_`、`ctrl+x =`、`ctrl+x -`
 * `Task`：`ctrl+x ctrl+b`
-* `PermissionPrompt`：v2.1.335 以降では `ctrl+x r`、v2.1.337 以降では `ctrl+x ctrl+r`
+* `PermissionPrompt`：`ctrl+x r`（v2.1.335 以降）および `ctrl+x ctrl+r`（v2.1.337 以降）
 * `DiffPanel`：`ctrl+x b`
 * `Pane`：`ctrl+x left`、`ctrl+x right`、`ctrl+x up`、`ctrl+x down`、`ctrl+x x`
 * `PaneField`：`ctrl+x x`
@@ -693,7 +693,7 @@ Claude Code は、`ctrl+x` プレフィックスに以下のデフォルトの c
 
 ## Vim モードの相互作用
 
-`/config` のエディタモード設定で Vim モードを有効にすると、キーボードショートカットと Vim モードは独立して動作します。
+`/config` の Editor mode 設定で Vim モードを有効にすると、キーボードショートカットと Vim モードは独立して動作します。
 
 * **Vim モード**はテキスト入力レベルで入力を処理します：カーソル移動、モード、モーション
 * **キーボードショートカット** はコンポーネントレベルでアクションを処理します（todo の切り替えやメッセージの送信など）

@@ -8,7 +8,7 @@
 
 [セッション](https://code.claude.com/docs/ja/glossary.md#session)は、プロジェクトディレクトリに紐付けられた保存済みの会話です。Claude Code は作業中にセッションをローカルに保存するため、中断したところから再開したり、別のアプローチを試すために分岐したり、タスク間を切り替えたりできます。
 
-[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#work-in-parallel-with-sessions)、[Web 上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md)、および [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md#resume-past-conversations)はそれぞれ独自のセッション履歴を保持しており、デスクトップアプリは [CLI セッションを再開](https://code.claude.com/docs/ja/desktop.md#coming-from-the-cli)することもできます。このページでは CLI について説明します。
+[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#work-in-parallel-with-sessions)、[claude.ai/code](https://code.claude.com/docs/ja/claude-code-on-the-web.md)、および [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#resume-past-conversations)はそれぞれ独自のセッション一覧を保持しており、デスクトップアプリは [CLI セッションを再開](https://code.claude.com/docs/ja/desktop.md#coming-from-the-cli)することもできます。このページでは CLI について説明します。
 
 ## セッションを再開する
 
@@ -76,7 +76,7 @@ Claude Code が再開されたセッションをどの権限モードで開始�
 
 * ターミナル：`claude --continue`、`claude --resume <session-id>`、または `claude --resume <name>`（名前が 1 つのセッションと一致する場合）で `-p` なし。Claude Code はセッションが使用していた権限モードを復元します。ただし、表に記載されている場合は除きます。復元されたモードを上書きするには、`--permission-mode` または `--dangerously-skip-permissions` を渡します。
 * 非対話型：`claude -p --resume` または `claude -p --continue`。Claude Code は新しい `claude -p` 実行が開始される権限モードで実行を開始します。ただし、plan モードで終了したセッションは、[以下の条件](#resume-in-plan-mode-with-p)を満たす場合に plan モードで再開されます。
-* VS Code：拡張機能の会話パネル。表は、plan モードで終了した会話のみを扱います。その他については、[過去の会話を再開](https://code.claude.com/docs/ja/vs-code.md#resume-past-conversations)を参照してください。
+* VS Code：拡張機能の会話パネル。表は、plan モードで終了した会話のみを扱います。その他については、[過去の会話を再開](https://code.claude.com/docs/ja/vs-code-guide.md#resume-past-conversations)を参照してください。
 * 起動時のセッションピッカー：[セッションピッカー](#use-the-session-picker)から選択したセッション。`claude --resume` だけで開いたか、`claude --from-pr` で開いたか、複数のセッションと一致する名前で開いたかに関わらず。Claude Code は、同じコマンドラインから新しいセッションを開始する場合の権限モードでセッションを開始します。ただし、plan モードで終了したセッションは plan モードで再開されます。`--permission-mode`、`--dangerously-skip-permissions`、または `--fork-session` を渡した場合、Claude Code は plan モードを復元しません。それ以外の保存された権限モードは復元されません。
 * セッション内の `/resume`（引数の有無を問わず）：切り替え先の会話は、現在のセッションの権限モードで続行されます。ただし、plan モードで終了した会話は、`--permission-mode` または `--dangerously-skip-permissions` で Claude Code を起動した場合でも plan モードで再開されます。その会話がこの Claude Code の実行中にすでに開かれていた場合（開始時の会話や、`/clear` または `/resume` で離れた会話など）は、代わりに現在の権限モードで続行されます。
 
@@ -96,7 +96,7 @@ Claude Code が再開されたセッションをどの権限モードで開始�
 | Manual | ターミナル | 新しいセッションが [組み込みデフォルト](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in)により auto モードで開始される場合は Manual。設定ファイルの `defaultMode` が [有効になる](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in)場合、Claude Code は代わりに再開されたセッションをそのモードで開始します |
 | `plan` | 非対話型。[以下の条件](#resume-in-plan-mode-with-p)を満たす場合 | plan モード |
 | 任意のモード | 非対話型。その他の場合 | 新しい `claude -p` 実行が開始される権限モード |
-| `plan` | VS Code | plan モード。ただし [VS Code ページに記載の例外](https://code.claude.com/docs/ja/vs-code.md#resume-past-conversations)あり |
+| `plan` | VS Code | plan モード。ただし [VS Code の例外](https://code.claude.com/docs/ja/vs-code-troubleshooting.md#plan-mode-is-off-after-you-resume)あり |
 
 ##### `-p` で plan モードで再開する
 

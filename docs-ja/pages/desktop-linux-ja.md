@@ -163,7 +163,6 @@ Cowork でこれらのメッセージのいずれかが表示される場合は�
 ## Linux ベータ版にまだ含まれていない機能
 
 * **Computer Use**: [アプリと画面の操作](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer)は Linux では利用できません。
-* **Dictation**: 音声入力は Linux デスクトップアプリでは利用できません。代わりに CLI で[音声ディクテーション](https://code.claude.com/docs/ja/voice-dictation.md)を使用してください。
 * **Quick Entry のグローバルホットキー**: X11 で動作します。ネイティブ Wayland では、デスクトップ環境の GlobalShortcuts ポータルが必要です。
 * **Fedora と RHEL**: 現在、Debian ベースのディストリビューションのみがサポートされています。
 

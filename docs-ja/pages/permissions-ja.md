@@ -75,7 +75,7 @@ Claude Code は、ツール呼び出しの承認方法を制御するいくつ�
 | :- | :- |
 | `default` | ほとんどの編集、シェルコマンド、ネットワークリクエストの前に確認を求めます。CLI、VS Code と JetBrains 拡張機能、およびデスクトップアプリでは Manual とラベル付けされており、Claude Code は `manual` をエイリアスとして受け入れます |
 | `acceptEdits` | ファイル編集と一般的なファイルシステムコマンド（`mkdir`、`touch`、`mv`、`cp` など）を、作業ディレクトリまたは `additionalDirectories` 内のパスに対して自動的に受け入れます |
-| `plan` | Claude はファイルを読み取り、読み取り専用シェルコマンドを実行して探索しますが、ソースファイルを編集しません。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)が利用可能な場合は、分類器が承認したコマンドも実行されます。CLI および VS Code 拡張機能では Plan とラベル付けされています |
+| `plan` | Claude はファイルを読み取り、[セッションで許可される範囲で](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)シェルコマンドを実行して探索します。CLI および VS Code 拡張機能では Plan とラベル付けされています |
 | `auto` | ルーチンプロンプトなしで実行されます。シェルコマンドやネットワークリクエストなどのアクションが実行される前に、バックグラウンド[分類器](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)がそれらがリクエストと一致することを確認します |
 | `dontAsk` | その他の場合はプロンプトを表示するすべての呼び出しを自動的に拒否します。ただし、[一部の構成](#precedence-among-rules-hooks-and-mods)では、インストールした [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) がそれらの呼び出しの一部を承認することは引き続き可能です。作業ディレクトリ内のファイル読み取りおよび承認が不要なその他のアクションは実行されます。`/permissions` または `permissions.allow` ルール経由で事前に承認されたツールも実行されます。`AskUserQuestion` と[その他の一部の呼び出し](https://code.claude.com/docs/ja/permission-modes.md#allow-only-pre-approved-tools-with-dontask-mode)は、許可していても拒否されます |
 | `bypassPermissions` | 権限プロンプトをスキップします。ただし、[どのモードも自動承認しないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)は除きます |
@@ -249,11 +249,14 @@ Bash ルールはコマンドテキスト全体に対してマッチし、`*` �
 
 Bash ルールをマッチさせる前に、Claude Code は固定されたラッパーのセットを取り除きます。そのため、`Bash(npm test *)` のようなルールは `timeout 30 npm test` にもマッチします。取り除かれるラッパーは `timeout`、`time`、`nice`、`nohup`、`stdbuf`、さらにシェル組み込みの `command` と `builtin`、および zsh の `noglob` です。これらはいずれも引数を実際のコマンドとして実行します。関連する 2 つの形式は取り除かれません。コマンドを実行するのではなく検索するクエリ形式の `command -v` と、zsh の `nocorrect` です。
 
-Claude Code は、特定の既知の安全な環境変数の先頭での代入も取り除くため、`Bash(npm test *)` は `NODE_ENV=test npm test` にマッチします。許可ルールは、それ以外の変数の代入を越えてマッチすることはありません。拒否ルールまたは確認ルールは先頭のあらゆる代入を越えてマッチするため、deny にある `Bash(rm *)` は `FOO=bar rm -rf tmp/` にも引き続きマッチします。
+Claude Code は次のプレフィックスも取り除きます。
 
-フラグなしの `xargs` も取り除かれるため、`Bash(grep *)` は `xargs grep pattern` にマッチします。取り除きが適用されるのは `xargs` にフラグがない場合のみです。`xargs -n1 grep pattern` のような呼び出しは `xargs` コマンドとしてマッチされるため、内側のコマンド向けに書かれたルールではカバーされません。
+* **環境変数の代入**: 許可ルールは特定の既知の安全な変数の代入のみを越えてマッチするため、`Bash(npm test *)` は `NODE_ENV=test npm test` にマッチします。拒否ルールまたは確認ルールは先頭のあらゆる代入を越えてマッチするため、deny にある `Bash(rm *)` は `FOO=bar rm -rf tmp/` にも引き続きマッチします。
+* **フラグなしの `xargs`**: `Bash(grep *)` のような許可ルールは `xargs grep pattern` にマッチしますが、`xargs -n1 grep pattern` にはマッチしません。
 
-このラッパーリストは組み込みであり、設定できません。`direnv exec`、`devbox run`、`mise exec`、`npx`、`docker exec` などの開発環境ランナーはリストに含まれていません。これらのツールは引数をコマンドとして実行するため、`Bash(devbox run *)` のようなルールは `run` の後に続くものすべてにマッチし、`devbox run rm -rf .` も含まれます。環境ランナー内での作業を承認するには、`Bash(devbox run npm test)` のように、ランナーと内側のコマンドの両方を含む具体的なルールを書いてください。許可したい内側のコマンドごとに 1 つのルールを追加します。
+Claude Code は、`direnv exec`、`devbox run`、`mise exec`、`npx`、`docker exec` などの開発環境ランナーは取り除きません。これらのツールは引数をコマンドとして実行するため、`Bash(devbox run *)` のようなルールは `run` の後に続くものすべてにマッチし、`devbox run rm -rf .` も含まれます。
+
+環境ランナー内での作業を承認するには、`Bash(devbox run npm test)` のように、ランナーと内側のコマンドの両方を含む具体的なルールを書いてください。
 
 #### exec ラッパーと `find` アクション
 
@@ -358,7 +361,7 @@ Claude のファイルツールによるファイルやディレクトリの読�
 
 #### `Read` ルールと `Edit` ルールの対象
 
-`Edit` ルールは、ファイルを編集するすべての組み込みツールに適用されます。Claude は、Grep や Glob のようなファイルを読み取るすべての組み込みツールに対して、`Read(path)` 拒否ルールをベストエフォートで適用しようとします。同様に、プロンプト内の `@file` メンション、および接続された [IDE](https://code.claude.com/docs/ja/vs-code.md#the-built-in-ide-mcp-server) が Claude と共有する選択範囲や開いているファイルのコンテキストに対しても、`Read(path)` 拒否ルールの適用を試みます。
+`Edit` ルールは、ファイルを編集するすべての組み込みツールに適用されます。Claude は、Grep や Glob のようなファイルを読み取るすべての組み込みツールに対して、`Read(path)` 拒否ルールをベストエフォートで適用しようとします。同様に、プロンプト内の `@file` メンション、および接続された [IDE](https://code.claude.com/docs/ja/vs-code-settings.md#the-built-in-ide-mcp-server) が Claude と共有する選択範囲や開いているファイルのコンテキストに対しても、`Read(path)` 拒否ルールの適用を試みます。
 
 `Read(path)` 拒否ルールは、プロンプトに貼り付けた画像パスや @ メンションしたディレクトリにも適用されます。
 

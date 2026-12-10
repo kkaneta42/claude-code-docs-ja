@@ -92,7 +92,9 @@ fast mode は標準速度よりもトークンあたりの価格が高くなり�
 
 fast mode の価格は 1M トークンのコンテキストウィンドウ全体で一定です。比較対象となる標準レートについては、[Claude 価格リファレンス](https://platform.claude.com/docs/ja/about-claude/pricing)を参照してください。
 
-会話で初めて fast mode を有効にすると、会話コンテキスト全体に対して、fast mode のキャッシュされていない入力トークンの価格を全額支払います。会話が進んでいるほどこのコストは高くなるため、最初に fast mode を有効にしたときに請求額が最も小さくなります。fast mode と標準速度は[別々のキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md#turning-on-fast-mode)を保持するため、その後切り替えるたびに、会話の一部または全体が再びキャッシュなしで読み込まれます。
+> [!NOTE]
+>
+> 会話で初めて fast mode を有効にすると、それまでの会話が fast mode の価格で[キャッシュ書き込み](https://platform.claude.com/docs/ja/about-claude/pricing#prompt-caching)として請求されます。この料金は会話の開始時が最も小さくなります。fast mode と標準速度は[別々のキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md#turning-on-fast-mode)を保持するため、その後切り替えるたびに、会話の一部または全体が再び請求されます。
 
 ### 高速モード支出がどこに表示されるかを確認する
 

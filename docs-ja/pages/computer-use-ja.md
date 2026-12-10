@@ -182,7 +182,7 @@ CLI と Desktop の各サーフェスは同じコンピューター操作エン�
 | :- | :- | :- |
 | プラットフォーム | macOS および Windows | macOS のみ |
 | 有効化 | [設定](https://code.claude.com/docs/ja/desktop.md#enable-computer-use)で切り替え | `/mcp` で `computer-use` を有効化 |
-| 個人用の拒否アプリリスト | 設定で構成可能 | 利用不可 |
+| 拒否したアプリ | [設定](https://code.claude.com/docs/ja/desktop.md#app-permissions)の **Denied apps** で設定 | Desktop アプリのリストを使用します。Claude Code v2.1.339 以降が必要です。 |
 | 非表示アプリの自動再表示の切り替え | 任意 | 常にオン |
 | Dispatch 連携 | Pro、Max、Ultra プランでは、Dispatch から起動されたセッションでコンピューター操作を使用可能 | 該当なし |
 

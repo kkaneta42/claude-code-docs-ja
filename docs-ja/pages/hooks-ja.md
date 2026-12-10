@@ -98,7 +98,13 @@ Claude Code は、セッション中の特定のポイントでフックを実�
 > ```bash theme={null}
 > #!/bin/bash
 > # .claude/hooks/block-rm.sh
-> COMMAND=$(jq -r '.tool_input.command')
+>
+> # jq が入力を読み取れない場合はツール呼び出しを拒否します。
+> # command がない場合は空文字列になるため、スクリプトは決定を行いません。
+> COMMAND=$(jq -er '.tool_input.command // ""') || {
+>   echo '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Hook could not read its input"}}'
+>   exit 0
+> }
 >
 > if echo "$COMMAND" | grep -q 'rm -rf'; then
 >   jq -n '{
@@ -109,7 +115,7 @@ Claude Code は、セッション中の特定のポイントでフックを実�
 >     }
 >   }'
 > else
->   exit 0  # no decision; normal permission flow applies
+>   exit 0  # 決定なし。通常の権限フローが適用されます
 > fi
 > ```
 >
@@ -163,7 +169,15 @@ Claude Code は、セッション中の特定のポイントでフックを実�
 >
 > ```powershell theme={null}
 > # .claude/hooks/block-rm.ps1
-> $callInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+>
+> # PowerShell が入力を読み取れない場合はツール呼び出しを拒否します。
+> $callInput = $null
+> try { $callInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
+> if ($null -eq $callInput) {
+>   '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Hook could not read its input"}}'
+>   exit 0
+> }
+>
 > $command = $callInput.tool_input.command
 >
 > if ($command -match 'rm -rf|Remove-Item.*-Recurse') {
@@ -175,7 +189,7 @@ Claude Code は、セッション中の特定のポイントでフックを実�
 >     }
 >   } | ConvertTo-Json
 > } else {
->   exit 0  # no decision; normal permission flow applies
+>   exit 0  # 決定なし。通常の権限フローが適用されます
 > }
 > ```
 
@@ -506,7 +520,7 @@ Claude Code が Bash 入力をサブコマンドに分割できない場合、�
 
 | フィールド | 必須 | 説明 |
 | :- | :- | :- |
-| `url` | はい | POST リクエストを送信する URL |
+| `url` | はい | POST リクエストを送信する URL。[Bash サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がオンの場合は、URL のホストを [`sandbox.network.allowedDomains`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-alloweddomains) に追加してください |
 | `headers` | いいえ | キー値ペアとしての追加 HTTP ヘッダー。値は `$VAR_NAME` または `${VAR_NAME}` 構文を使用した環境変数補間をサポートします。`allowedEnvVars` にリストされている変数のみが解決されます |
 | `allowedEnvVars` | いいえ | ヘッダー値に補間される可能性のある環境変数名のリスト。リストされていない変数への参照は空の文字列に置き換えられます。環境変数補間が機能するために必須 |
 | `onFailure` | いいえ | フックが失敗したときに、フックをトリガーしたアクションを続行するかどうか。`"continue"` または `"block"`。`"block"` の場合と、このフィールドを未設定のままにした場合については、[フックが失敗したときにアクションをブロックする](#block-the-action-when-a-hook-fails)を参照してください。Claude Code v2.1.295 以降が必要です |
@@ -857,13 +871,16 @@ macOS と Linux では、コマンド フックは制御ターミナルのない
 * **スキーマ検証に合格するその他の JSON**: Claude Code は [JSON 出力](#json-output)フィールドを引き続き読み取ります。`permissionDecision` が `"allow"` であっても、アクションは通過しません。`Elicitation` と `ElicitationResult` では、終了 2 のフックの `hookSpecificOutput` は無視されます。
 * **スキーマ検証に失敗する JSON**: フックは引き続きブロックします。Claude Code は stderr をブロッキング理由として使用し、検証の失敗をデバッグ ログに記録します。
 
-このスクリプトは終了 2 によって `rm` コマンドをブロックし、それ以外のすべてのコマンドは通常の権限フローに任せます。
+このスクリプトは、`rm` で始まるコマンドと `jq` で読み取れない入力を終了 2 によってブロックし、それ以外のすべてのコマンドは通常の権限フローに任せます。
 
 ```bash theme={null}
 #!/bin/bash
 # stdin から JSON 入力を読み取り、コマンドを確認する
 input=$(cat)
-command=$(jq -r '.tool_input.command' <<<"$input")
+
+# jq が入力を読み取れない場合は 2 で終了する。
+# コマンドがない場合は空文字列になるため、スクリプトは決定を行わない。
+command=$(jq -er '.tool_input.command // ""' <<<"$input") || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 if [[ "$command" == rm* ]]; then
   echo "Blocked: rm commands are not allowed" >&2
@@ -3039,6 +3056,8 @@ Claude Code は連続 8 回の継続上限を適用します。Stop フックが
 }
 ```
 
+Claude が JSON スキーマに一致する[構造化出力](https://code.claude.com/docs/ja/headless.md#get-structured-output)を返すと、ターンは終了します。`Stop` フックは実行されますが、Claude に作業を続行させることはできません。
+
 ### StopFailure
 
 API エラーによってターンが終了したときに、[Stop](#stop) の代わりに実行されます。Claude Code は、[`terminalSequence`](#emit-terminal-notifications) を除き、フックの出力と終了コードを無視します。失敗をログに記録したり、アラートを送信したり、復旧のためのアクションを実行したりするために使用します。
@@ -3573,11 +3592,17 @@ Claude Code は、`[1m]` サフィックスを無視して、セッションの�
 
 たとえば [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)だけが知っているカスタムモデル ID のように、Claude Code が切り替え先の正規名を特定できない場合は、matcher に関係なくすべての PreModelSwitch フックを実行します。したがって、ブロックを行うフックは matcher だけに頼らず、入力の `to_model` を確認する必要があります。
 
-matcher は、完全な名前、`claude-opus-4-6|claude-opus-5` のような `|` 区切りのリスト、または `.*opus.*` のような正規表現で記述します。次の例では完全な名前の matcher を使用し、さらにフックの入力の `to_model` も確認しています。これにより、終了コード 2 で終了して Opus 4.6 への切り替えを拒否し、それ以外の切り替え先は通過させます。
+matcher は次のいずれかの形式で記述します。
+
+* 完全一致の名前
+* `claude-opus-4-6|claude-opus-5` のような `|` 区切りのリスト
+* `.*opus.*` のような正規表現
+
+次の例は完全一致の名前の matcher を使用し、さらにフック入力の `to_model` も確認して、`opus-4-6` を含むモデル ID への切り替えを終了コード 2 で終了することで拒否します。
 
 > [tab] macOS/Linux
 >
-> このコマンドは `jq` で `to_model` を確認します。
+> このコマンドは `jq` で `to_model` を読み取り、`jq` が入力を読み取れない場合は切り替えをブロックします。
 >
 > ```json theme={null}
 > {
@@ -3588,7 +3613,7 @@ matcher は、完全な名前、`claude-opus-4-6|claude-opus-5` のような `|`
 >         "hooks": [
 >           {
 >             "type": "command",
->             "command": "jq -e '.to_model | test(\"opus-4-6\")' > /dev/null && { echo 'Opus 4.6 is retired for this project. Use a newer model.' >&2; exit 2; }; exit 0"
+>             "command": "TO_MODEL=$(jq -er '.to_model // \"\"') || { echo \"Blocked: can't read hook input\" >&2; exit 2; }; case \"$TO_MODEL\" in *opus-4-6*) echo 'Opus 4.6 is retired for this project. Use a newer model.' >&2; exit 2;; esac"
 >           }
 >         ]
 >       }
@@ -3629,7 +3654,14 @@ matcher は、完全な名前、`claude-opus-4-6|claude-opus-5` のような `|`
 > このスクリプトをプロジェクト内の `.claude/hooks/block-opus-46.ps1` に保存します。
 >
 > ```powershell theme={null}
-> $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+> # PowerShell が入力を読み取れない場合は 2 で終了します。
+> $hookInput = $null
+> try { $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
+> if ($null -eq $hookInput) {
+>   [Console]::Error.WriteLine("Blocked: can't read hook input")
+>   exit 2
+> }
+>
 > if ($hookInput.to_model -match 'opus-4-6') {
 >   [Console]::Error.WriteLine('Opus 4.6 is retired for this project. Use a newer model.')
 >   exit 2
@@ -3904,14 +3936,20 @@ Claude Code は、どの `action` を返した場合でも、Elicitation フッ�
 
 複数のフックが同じリクエストに一致した場合、いずれかのフックによる辞退は、ほかのフックの `accept` や `cancel` を上書きします。
 
-次のスクリプトは、URL モードのリクエストを辞退し、フォームのリクエストはダイアログに任せます。
+次のスクリプトは、URL モードのリクエストと読み取れないリクエストを辞退し、フォームのリクエストはダイアログに任せます。
 
 ```bash theme={null}
 #!/bin/bash
-if [ "$(jq -r '.mode')" = "url" ]; then
+# jq が入力を読み取れない場合は 2 で終了します。
+# mode がない場合は空文字列になるため、スクリプトはリクエストをダイアログに任せます。
+MODE=$(jq -er '.mode // ""') || exit 2
+
+if [ "$MODE" = "url" ]; then
   exit 2
 fi
 ```
+
+このスクリプトを使用する前に `jq` をインストールしてください。`jq` がないと、スクリプトは受け取ったすべてのリクエストを辞退します。
 
 Claude Code は stderr も `reason` も表示しないため、ユーザーもサーバーもフックが辞退した理由を知ることはできません。
 

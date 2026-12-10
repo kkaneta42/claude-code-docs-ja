@@ -456,43 +456,32 @@ Claude Code は、デフォルトで stdio サーバーにそのリビジョン�
 
 ### MCP ツール呼び出しの時間制限
 
-MCP ツール呼び出しの実行時間を制限するには、次のようにします。
+MCP ツール呼び出しの実行時間を制限するには、ミリ秒単位で値を設定します。
 
-* **サーバーごと**: そのサーバーの設定エントリにミリ秒単位の `timeout` フィールドを追加します
-* **サーバー全体**: [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) を設定します
+* **サーバーごと**: そのサーバーの設定エントリに 1000 以上の `timeout` を追加します。これは、サーバーが進捗を報告している間も含めて呼び出し全体の上限となり、`MCP_TOOL_TIMEOUT` を上書きします
+* **全サーバー共通**: [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) を設定します。この変数が未設定の場合、制限は約 28 時間です
+* **アイドル状態の呼び出し**: [`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) を設定するか、アイドル制限をなくすには `0` を使用します。デフォルトでは、応答や進捗のない呼び出しは、stdio サーバーでは 30 分後、HTTP、SSE、WebSocket、および [claude.ai コネクタ](#use-mcp-servers-from-claude-ai)サーバーでは 5 分後に失敗します。サーバーにそれより長い `timeout` を設定した場合、その呼び出しはその時間までアイドル状態を続けられます。IDE および SDK のインプロセスサーバーにはアイドル制限はありません
 
-サーバーごとの `timeout` は、ツール呼び出しごとの厳格な実時間制限であり、サーバーからの進捗通知によって延長されることはありません。1000 未満の値は無視され、`MCP_TOOL_TIMEOUT` に、またはその変数が未設定の場合はそのデフォルトである約 28 時間にフォールバックします。HTTP、SSE、または [claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)のサーバーには、各リクエストについてサーバーのレスポンスの最初のバイトまでをカバーする、リクエストごとの 2 つ目のタイマーもあります。Claude Code はそのタイマーを、60 秒、サーバーに適用されるツールタイムアウト、`MCP_TIMEOUT` の 3 つの値のうち最大のものに設定します。未設定の `MCP_TOOL_TIMEOUT` のデフォルトである 28 時間はこの比較には含まれず、60 秒未満の値でタイマーが短くなることはありません。stdio サーバーと WebSocket サーバーには、リクエストごとのタイマーはありません。
-
-1000 以上のサーバーごとの `timeout` は、以下で説明するアイドルタイムアウトの下限としても機能します。Claude Code は、サーバーごとの `timeout` より早く、アイドル状態を理由にそのサーバーのツール呼び出しを中止することはありません。
-
-アイドル期間中にレスポンスも進捗通知も送信しない MCP サーバーへのツール呼び出しは、実時間制限を待たずにエラーで中止されます。アイドルタイムアウトは、IDE サーバーと SDK のインプロセスサーバーを除くすべてのサーバータイプに適用されます。アイドル期間のデフォルトは、HTTP、SSE、WebSocket、[claude.ai コネクタ](#use-mcp-servers-from-claude-ai)のサーバーでは 5 分、stdio サーバーでは 30 分です。
-
-アイドル期間を変更するには [`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) 環境変数をミリ秒単位で設定し、チェックを無効にするには `0` に設定します。
-
-これらのタイムアウトは呼び出しを実行できる時間の上限であり、必ずしもセッションをブロックする時間の上限ではありません。2 分を超えて実行されるメイン会話の呼び出しは、先にバックグラウンドタスクに移行します。[長いツール呼び出しの自動バックグラウンド化](#automatic-backgrounding-of-long-tool-calls)を参照してください。
+HTTP、SSE、または claude.ai コネクタのサーバーに、各リクエストへの応答を開始するまでにデフォルトの 60 秒より長い時間を与えるには、[`MCP_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) またはサーバーの `timeout` フィールドを `60000` より大きく設定します。
 
 ### 長いツール呼び出しの自動バックグラウンド化
 
-[`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) にあるバックグラウンド呼び出しの詳細ビューに、終了後も呼び出しが実行され続けると表示される場合は、[サーバー上で実行される MCP タスク](#mcp-tasks-that-run-on-the-server)を参照してください。
+メインの会話内で 2 分を超えて実行される MCP ツール呼び出しは、バックグラウンドタスクに移行します。Claude は作業を続け、呼び出しが終了したときに結果を受け取ります。[Code Mode](https://code.claude.com/docs/ja/code-mode.md) では、コードからの呼び出しは、コードが結果を受け取れるように、バックグラウンドタスクになるまで最大 10 分間待機します。
 
-メイン会話内の MCP ツール呼び出しが 2 分経過してもまだ実行中の場合、その呼び出しはセッションをブロックする代わりにバックグラウンドタスクに移行します。Claude はすぐにタスク ID を受け取って作業を続け、呼び出しが完了するとタスク通知として結果が届きます。
-
-タスクは [`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) に表示され、そこで停止することもできます。タスクはセッションを終了すると残りません。タスクのエントリには、サーバーが報告した最新の進捗が表示されます。タスクを停止すると、Claude Code は呼び出しをキャンセルし、結果が届かないことを Claude に伝えます。停止してもサーバーが停止するとは限りません。サーバーはすでに作業の一部を行っている可能性があり、最後まで完了する可能性もあります。
-
-呼び出しがバックグラウンドで実行されている間も、呼び出しごとの制限は引き続き適用されます。つまり、サーバーごとの `timeout` または [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) で設定された実時間制限と、[`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) で設定されたアイドルタイムアウトです。
+タスクを追跡または停止するには、[`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) を実行します。停止した場合、Claude は結果を受け取りませんが、サーバーが作業を完了させる可能性はあります。タスクはセッションを終了すると終了します。リモートサーバー上の [MCP タスク](#mcp-tasks-that-run-on-the-server)は実行を続けます。
 
 次の環境変数で、自動バックグラウンド化を変更したりオフにしたりできます。
 
-* しきい値を変更するには [`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`](https://code.claude.com/docs/ja/env-vars) 環境変数をミリ秒単位で設定し、自動バックグラウンド化をオフにするには `0` に設定します。`0` の場合、対話型ターミナルセッションでは Claude は [MCP タスクも待機します](#make-claude-wait-for-the-result-of-an-mcp-task)
-* 自動バックグラウンド化と[バックグラウンドコマンド](https://code.claude.com/docs/ja/tools-reference.md#background-commands)をオフにするには、[`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/ja/env-vars) を `1` に設定します
+* **しきい値を変更する**: [`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`](https://code.claude.com/docs/ja/env-vars) をミリ秒単位で設定します。値を下げても、Code Mode でのコードからの呼び出しは引き続き最大 10 分間待機します
+* **オフにする**: その変数を `0` に設定します
+* **[バックグラウンドコマンド](https://code.claude.com/docs/ja/tools-reference.md#background-commands)とあわせてオフにする**: [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/ja/env-vars) を `1` に設定します
 
-一部の呼び出しは、バックグラウンドに移行しません。
+次の呼び出しはバックグラウンドに移行しません。
 
 * [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)からの呼び出し（[クラウドでの MCP タスク](#mcp-tasks-in-the-cloud)を除く）
 * IDE サーバーへの呼び出し
-* [非対話モード](https://code.claude.com/docs/ja/headless.md)での呼び出し（`CLAUDE_AUTO_BACKGROUND_TASKS` が `1` に設定されている場合を除く）。1 回限りの実行は結果が届く前に終了する可能性があるためです
-
-開いている[エリシテーションダイアログ](#respond-to-mcp-elicitation-requests)を待っている呼び出しは、ダイアログが開いている間はバックグラウンド化されません。サーバーは遅いのではなく入力を待ってブロックされているため、Claude Code はダイアログが閉じるまで移行を延期します。
+* [非対話モード](https://code.claude.com/docs/ja/headless.md)での呼び出し（`CLAUDE_AUTO_BACKGROUND_TASKS` が `1` に設定されている場合を除く）
+* [elicitation ダイアログ](#respond-to-mcp-elicitation-requests)が開いている呼び出し（ダイアログを閉じるまで）
 
 ### サーバー上で実行される MCP タスク
 
@@ -570,14 +559,14 @@ MCP タスクは、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-cod
 
 * **デスクトップアプリの claude.ai コネクタ**: ローカルセッションではタスクを利用できません
 * **`claude_desktop_config.json` のサーバー**: こちらもタスクを利用できないため、先に [CLI に追加](#installing-mcp-servers)してください
-* **質問するタスク**：リクエストを受け入れる [`Elicitation` フック](https://code.claude.com/docs/ja/hooks#elicitation)を設定している場合を除き、タスクは質問した時点で終了する可能性があります：
-  * **VS Code**：回答できないため、Claude Code はサーバーにタスクのキャンセルを要求します
-  * **デスクトップアプリ**：Claude がまだメッセージに応答している間にタスクが質問した場合、回答を求めるプロンプトが開くことがあります。プロンプトが開かない場合、または拒否した場合、Claude Code はサーバーにタスクのキャンセルを要求します。
+* **質問をするタスク**: リクエストを受け入れる [`Elicitation` フック](https://code.claude.com/docs/ja/hooks#elicitation)を設定している場合を除き、拒否した場合、またはフォームやプロンプトが開かない場合、Claude Code はサーバーにタスクのキャンセルを求めます。次の場合はターミナルなしで回答できます。
+  * **VS Code**: Claude Code v2.1.339 以降で [**New Look** 設定](https://code.claude.com/docs/ja/vs-code-settings.md#turn-the-new-look-on-or-off)がオンの場合、フォームが開くことがあります
+  * **デスクトップアプリ**: Claude がまだメッセージに応答している間にタスクが質問した場合、プロンプトが開くことがあります
 
-サーバーがジョブを受け付けると、VS Code の [`/tasks`](https://code.claude.com/docs/ja/vs-code#monitor-background-processes) またはデスクトップアプリの [**Background tasks** ペイン](https://code.claude.com/docs/ja/desktop.md#watch-background-tasks)で、タスクを確認または停止できます。Claude が呼び出しを待っている間に行が表示されない場合、またはツールが失敗した場合は、次の原因を確認してください。
+サーバーがジョブを受け付けると、VS Code の [`/tasks`](https://code.claude.com/docs/ja/vs-code-guide#monitor-background-processes) またはデスクトップアプリの [**Background tasks** ペイン](https://code.claude.com/docs/ja/desktop.md#watch-background-tasks)でタスクを確認したり停止したりできます。Claude が呼び出しを待っている間に行が表示されない場合、またはツールが失敗する場合は、次の原因を確認してください。
 
 * **`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` が `0`、または `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND` が `1`**: たとえば [`settings.json`](https://code.claude.com/docs/ja/settings) の `env` からそれを削除し、新しいセッションを開始します
-* **Claude Code が v2.1.331 より前**: [VS Code](https://code.claude.com/docs/ja/vs-code.md#install-the-extension) または[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#claude-code-version-in-the-code-tab)でバージョンを確認し、拡張機能またはアプリを更新して新しいセッションを開始します。最新のアップデートでもそれより前のバージョンが含まれている場合は、v2.1.331 以降を含むアップデートが提供されるまで、ターミナルセッションを使用してください。
+* **Claude Code が v2.1.331 より前**: [VS Code](https://code.claude.com/docs/ja/vs-code-troubleshooting.md#a-button-or-command-is-missing) または[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#claude-code-version-in-the-code-tab)でバージョンを確認してから、拡張機能またはアプリを更新して新しいセッションを開始します。最新の更新でもそれより前のバージョンが含まれている場合は、更新で v2.1.331 以降が提供されるまでターミナルセッションを使用してください。
 * **アップデート後の最初のセッション**: そのセッションでは MCP タスクが[利用できない場合がある](https://code.claude.com/docs/ja/env-vars.md#first-session-after-an-install-or-upgrade)ため、別のセッションを開始します
 
 これらを確認しても呼び出しがタスクにならない場合は、ターミナルセッションを使用してください。そこでもタスクにならない場合は、[呼び出しが MCP タスクになるための要件](#requirements-for-mcp-tasks)を参照してください。
@@ -1447,7 +1436,7 @@ claude mcp list
 
 **1. claude.ai で MCP サーバーを設定する**
 
-[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でサーバーを追加します。Team および Enterprise プランでは、[オーナーが組織用にサーバーを追加できます](https://claude.com/docs/connectors/custom/add-unlisted)。ターミナルから始めるには、[ターミナルからコネクタを追加する](#add-a-connector-from-your-terminal)を参照してください。
+[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でサーバーを追加します。Team および Enterprise プランでは、[Owner が組織用にサーバーを追加できます](https://claude.com/docs/connectors/custom/add-unlisted)。ターミナルから始めるには、[ターミナルからコネクタを追加する](#add-a-connector-from-your-terminal)を参照してください。
 
 **2. MCP サーバーを認証する**
 
@@ -1463,7 +1452,7 @@ Claude Code で、次のコマンドを使用します。
 
 claude.ai からのサーバーはリストに表示され、claude.ai から来たことを示すインジケーターが付きます。
 
-Anthropic は、ユーザーやオーナーが追加しなくても、いくつかのコネクタを自ら提供しています。[Claude Docs](https://code.claude.com/docs/ja/artifacts.md#write-a-document-with-claude-docs) が利用可能なアカウントでは、`/mcp` にセットアップなしで `claude.ai Claude Docs` が表示され、他の人向けのドキュメントを依頼すると Claude がそれを使用します。このコネクタだけをオフにするには、[claude.ai コネクタを無効にする](#disable-claude-ai-connectors)を参照してください。
+Anthropic は、ユーザーや Owner が追加しなくても、いくつかのコネクタを自ら提供しています。[Claude Docs](https://code.claude.com/docs/ja/artifacts.md#write-a-document-with-claude-docs) が利用可能なアカウントでは、`/mcp` にセットアップなしで `claude.ai Claude Docs` が表示され、他の人向けのドキュメントを依頼すると Claude がそれを使用します。このコネクタだけをオフにするには、[claude.ai コネクタを無効にする](#disable-claude-ai-connectors)を参照してください。
 
 Claude Code は、組織が claude.ai で認証を管理している場合、`/mcp` および [`/plugin`](https://code.claude.com/docs/ja/plugins/install) マネージャーで connector を `managed` としてマークします。Managed ステータスは、Claude Code が connector に接続する方法や、組織の [tool controls](#organization-controls-on-connector-tools) を適用する方法を変更しません。
 
@@ -1542,11 +1531,11 @@ Claude Code でコネクタの使用を停止するには、[claude.ai コネク
 
 #### Team または Enterprise プランでコネクタを追加する
 
-Team または Enterprise プランでは、オーナーが組織用にコネクタを追加し、メンバーがそれを接続します。`claude mcp add --web` を実行すると、Claude Code はアドレスを組織のコネクタおよびコネクタディレクトリと照合します。[ステップ 2](#add-a-connector-from-your-terminal) の代わりに、該当するケースに従ってください。
+Team または Enterprise プランでは、Owner が組織用にコネクタを追加し、メンバーがそれを接続します。`claude mcp add --web` を実行すると、Claude Code はアドレスを組織のコネクタおよびコネクタディレクトリと照合します。[ステップ 2](#add-a-connector-from-your-terminal) の代わりに、該当するケースに従ってください。
 
 * **組織がそのアドレスで追加したコネクタの場合**: 開いたページでサインインするか、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で接続します。その後、[ステップ 3](#add-a-connector-from-your-terminal) から続行します。
-* **組織が追加していない検証済みリスティングの場合**: claude.ai に **Request** ボタン、または誰が追加できるかについての注記が表示されます。コネクタを追加できる場合は、リスティングから追加して接続し、[ステップ 3](#add-a-connector-from-your-terminal) から続行します。それ以外の場合は、**Request** をクリックするか、オーナーに依頼します。コマンドがまだ待機している場合は Enter を押すと、`claude.ai doesn't list` で終了します。組織が追加した後に、コマンドを再度実行します。
-* **その他のアドレスの場合、または `Claude Code couldn't check this address` というメッセージが表示された場合**: コマンドは停止します。[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタを探してください。見つかった場合は接続し、開いているセッションで `/reload-plugins` を実行するか、新しいセッションを開始します。見つからない場合は、claude.ai の [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で追加するようオーナーに依頼するか、可能であれば自分でそこで追加します。その後、コマンドを再度実行します。
+* **組織が追加していない検証済みリスティングの場合**: claude.ai に **Request** ボタン、または誰が追加できるかについての注記が表示されます。コネクタを追加できる場合は、リスティングから追加して接続し、[ステップ 3](#add-a-connector-from-your-terminal) から続行します。それ以外の場合は、**Request** をクリックするか、Owner に依頼します。コマンドがまだ待機している場合は Enter を押すと、`claude.ai doesn't list` で終了します。組織が追加した後に、コマンドを再度実行します。
+* **その他のアドレスの場合、または `Claude Code couldn't check this address` というメッセージが表示された場合**: コマンドは停止します。[claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタを探してください。見つかった場合は接続し、開いているセッションで `/reload-plugins` を実行するか、新しいセッションを開始します。見つからない場合は、claude.ai の [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で追加するよう Owner に依頼するか、可能であれば自分でそこで追加します。その後、コマンドを再度実行します。
 
 #### `claude mcp add --web` のメッセージ
 
@@ -1571,13 +1560,13 @@ Team または Enterprise プランでは、オーナーが組織用にコネク
 | `Your organization manages this computer's MCP servers` | [マネージド設定](https://code.claude.com/docs/ja/managed-mcp.md)にサーバーを追加するよう管理者に依頼します |
 | `Your MCP settings or your organization's policy don't allow` | [`deniedMcpServers` と `allowedMcpServers`](https://code.claude.com/docs/ja/managed-mcp#policy-based-control-with-allowlists-and-denylists) を確認するか、管理者に問い合わせます |
 | `A connector at that address is on your claude.ai account, but Claude Code can't use it` | コマンドを実行したプロジェクトで `/mcp` を実行し、コネクタをオンにします。MCP 設定または組織のポリシーによってブロックされている場合は、`deniedMcpServers` と `allowedMcpServers` を確認するか、管理者に問い合わせます。 |
-| `turned off by your organization's connector settings` | コネクタへのアクセスをオーナーに依頼します |
+| `turned off by your organization's connector settings` | コネクタへのアクセスを Owner に依頼します |
 | `Stopped waiting after 10 minutes` | メッセージの残りの部分の指示に従います |
 | `claude.ai doesn't list` | 組織がコネクタを追加した後に、コマンドを再度実行します |
 | `works without a sign-in, but claude.ai hasn't marked it as connected` | Claude Code はコネクタのツールを読み込みません。`--transport http` でサーバーを Claude Code の設定に追加します。 |
 | `claude.ai didn't say whether` | [claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタが接続されていることを確認してから、`/reload-plugins` を実行します |
 | `Claude Code can't tell if` | [claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタが接続されていることを確認してから、`/reload-plugins` を実行します |
-| `Claude Code couldn't check the claude.ai connector directory` | コマンドは続行されます。コマンドが出力するリンクは、ディレクトリに掲載されているサーバーであってもカスタムコネクタのフォームを開きます。追加する前に名前とアドレスを確認してください。 |
+| `Claude Code couldn't check the claude.ai connector directory` | コマンドは続行されます。ディレクトリに掲載されているサーバーであっても、コマンドはカスタムコネクタのフォームを開くリンクを表示します。追加する前に名前とアドレスを確認してください。 |
 | `Your claude.ai account already has a connector` | コマンドは続行されます。claude.ai でアドレスがすでに追加済みと表示された場合は、代わりにそのコネクタを接続します。 |
 | `MCP server has the same address` | コマンドは続行されます。対話型セッションでは引き続き Claude Code の設定にあるサーバーが使用されるため、コネクタを使用するには、そのサーバーを削除するか[オフにします](#disable-a-server-without-removing-it)。 |
 | `isn't connected yet` | メッセージが `Stopped waiting` で始まる場合を除き、コマンドは続行されます。Claude Code がサインインしているアカウントと組織で claude.ai での操作を完了します。 |
@@ -1629,7 +1618,7 @@ claude.ai コネクタをどの設定が制御するかは、セッションの�
 * **コネクタ**: claude.ai で [Anthropic Directory](https://claude.ai/directory) から追加したもの。Google Drive、Gmail、Microsoft 365 は、代わりに独自のファイルツールを使用します。
 * **ファイルサイズ**: 最大 499 MiB
 
-Team および Enterprise プランでは、[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) の **File uploads to connectors** 設定をオンにするよう[オーナー](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)にも依頼してください。オーナーがこの設定をオンにできない場合は、[ファイル転送を使用できない組織](https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them#h_b21b85d4ad)を参照してください。オーナーは、この設定で Google Drive、Gmail、Microsoft 365 へのアップロードをブロックすることはできません。
+Team および Enterprise プランでは、[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) の **File uploads to connectors** 設定をオンにするよう [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) にも依頼してください。Owner がこの設定をオンにできない場合は、[ファイル転送を使用できない組織](https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them#h_b21b85d4ad)を参照してください。Owner は、この設定で Google Drive、Gmail、Microsoft 365 へのアップロードをブロックすることはできません。
 
 #### コネクタに送信するファイルを承認する
 
@@ -2002,7 +1991,7 @@ Skills over MCP を使用すると、サーバーはツールに加えて[スキ
 Anthropic は一部のコネクタのスキルをスキャンしますが、[例外と制限](#limitations-of-mcp-skills)があります。次のコネクタでは、バージョンはスキャンに合格した後にのみ読み込まれます。
 
 * claude.ai で追加したサードパーティの [Directory](https://claude.ai/directory) コネクタ
-* Enterprise 組織が [**Organization settings > Plugins & skills > Policy**](https://claude.ai/admin-settings/skills?tab=policy) で **Skill and plugin security scanning** をオンにしている間のカスタムコネクタ。新しいレイアウトでは、この設定は **Organization settings > Policy** の **Plugin security scanning** です
+* Enterprise 組織が [**Organization settings** の **Policy** タブまたはページ](https://claude.ai/admin-settings/skills?tab=policy)でセキュリティスキャンをオンにしている間のカスタムコネクタ。この設定の名前は **Plugin security scanning** または **Skill and plugin security scanning** です。
 
 Anthropic は、`claude mcp add` で追加した Directory サーバーを含め、その他のコネクタやサーバーのスキルはスキャンしません。
 

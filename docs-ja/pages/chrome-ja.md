@@ -6,7 +6,7 @@
 
 > Claude Code を Chrome ブラウザに接続して、Web アプリをテストし、コンソールログでデバッグし、フォーム入力を自動化し、Web ページからデータを抽出します。
 
-Claude Code は [Claude in Chrome ブラウザ拡張機能](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) と統合され、CLI または [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md#automate-browser-tasks-with-chrome) からブラウザ自動化機能を提供します。コードをビルドしてから、コンテキストを切り替えることなくブラウザでテストおよびデバッグできます。
+Claude Code は [Claude in Chrome ブラウザ拡張機能](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) と統合され、CLI または [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome) からブラウザ自動化機能を提供します。コードをビルドしてから、コンテキストを切り替えることなくブラウザでテストおよびデバッグできます。
 
 Claude はブラウザタスク用に新しいタブを開き、ブラウザのログイン状態を共有するため、既にサインインしているサイトにアクセスできます。ブラウザアクションはリアルタイムで表示される Chrome ウィンドウで実行されます。Claude がログインページまたは CAPTCHA に遭遇した場合、一時停止して手動で処理するよう求めます。
 
@@ -78,11 +78,9 @@ type "hooks", and tell me what results appear
 
 ブラウザアクションの前に Claude Code が権限を求めた場合は、承認してください。ダイアログは `Claude in Chrome wants to` で始まり、そのサイトでのすべてのアクションをセッション中許可するオプションが表示されます。Claude は新しいタブを開いてタスクを開始します。
 
-いつでも `/chrome` を実行して、接続ステータスの確認、権限の管理、拡張機能の再接続、または使用する接続済みブラウザの選択を行えます。
+いつでも `/chrome` を実行して、接続ステータスの確認、権限の管理、拡張機能の再接続、または使用する接続済みブラウザの選択を行えます。VS Code については、[VS Code でのブラウザ自動化](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome)を参照してください。
 
 複数のブラウザが接続されている場合は、Claude が使用するブラウザを選択します。選択する前にブラウザアクションが開始されると、Claude はいずれかを選択するよう促します。後でブラウザを切り替えるには、`/chrome` を実行して別のブラウザを選択します。別のブラウザが接続された場合でも、Claude は選択したブラウザを使い続けます。
-
-VS Code については、[VS Code でのブラウザ自動化](https://code.claude.com/docs/ja/vs-code.md#automate-browser-tasks-with-chrome) を参照してください。
 
 ### Claude から求められたときに拡張機能をインストールする
 
@@ -101,7 +99,7 @@ VS Code については、[VS Code でのブラウザ自動化](https://code.cla
 
 ### Chrome をデフォルトで有効にする
 
-毎回 `--chrome` を渡さずに Chrome に接続するには、CLI セッションで `/chrome` を実行し、Chrome をデフォルトでオンにするオプションを選択します。[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md#automate-browser-tasks-with-chrome)では、プロンプトボックスに `/chrome` と入力して **Enabled by default** スイッチをオンにします。CLI と VS Code は 1 つの設定を共有しています。
+毎回 `--chrome` を渡さずに Chrome に接続するには、CLI セッションで `/chrome` を実行し、Chrome をデフォルトでオンにするオプションを選択します。[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome)では、プロンプトボックスに `/chrome` と入力して **Enabled by default** スイッチをオンにします。CLI と VS Code は 1 つの設定を共有しています。
 
 この設定がオンで Claude Code v2.1.287 以降を使用している場合、各 VS Code セッションは開始時にブラウザに接続するため、`@browser` と入力する前から Claude がブラウザを使用できます。それより前のバージョン、または設定がオフの場合、VS Code セッションは `@browser` と入力したときに接続します。
 
@@ -109,7 +107,7 @@ Chrome が実行されていない場合でも、Claude Code は通常どおり�
 
 > [!NOTE]
 >
-> Chrome をデフォルトで有効にすると、ブラウザツールとその指示が常にロードされるため、コンテキスト使用量が増加します。コンテキスト消費の増加に気付いた場合は、この設定をオフにして、必要なときにのみ接続してください。CLI では `--chrome` を使用し、VS Code ではプロンプトボックスに [`@browser`](https://code.claude.com/docs/ja/vs-code#automate-browser-tasks-with-chrome) と入力します。
+> Chrome をデフォルトで有効にすると、ブラウザツールとその指示が常にロードされるため、コンテキスト使用量が増加します。コンテキスト消費の増加に気付いた場合は、この設定をオフにして、必要なときにのみ接続してください。CLI では `--chrome` を使用し、VS Code ではプロンプトボックスに [`@browser`](https://code.claude.com/docs/ja/vs-code-guide#automate-browser-tasks-with-chrome) と入力します。
 
 設定をオンのままにして 1 つの CLI セッションだけを Chrome なしで開始するには、ターミナルで [`claude --no-chrome`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を実行します。
 
@@ -349,7 +347,7 @@ Windows では、以下の問題が発生する可能性があります。
 ## 関連項目
 
 * [コンピュータ使用](https://code.claude.com/docs/ja/computer-use.md)：ブラウザでタスクを実行できない場合にネイティブ macOS アプリを制御します
-* [VS Code で Claude Code を使用する](https://code.claude.com/docs/ja/vs-code.md#automate-browser-tasks-with-chrome)：VS Code 拡張機能でのブラウザ自動化
+* [VS Code で Claude Code を使用する](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome)：VS Code 拡張機能でのブラウザ自動化
 * [CLI リファレンス](https://code.claude.com/docs/ja/cli-reference.md)：`--chrome` を含むコマンドラインフラグ
 * [一般的なワークフロー](https://code.claude.com/docs/ja/common-workflows.md)：Claude Code を使用するその他の方法
 * [データとプライバシー](https://code.claude.com/docs/ja/data-usage.md)：Claude Code がデータを処理する方法

@@ -277,7 +277,7 @@ When you are using compact, please focus on test output and code changes
 
 ### 適切なモデルを選択する
 
-Sonnet はほとんどのコーディングタスクをうまく処理でき、Opus よりもコストが低くなります。複雑なアーキテクチャの決定や多段階の推論には Opus を予約します。`/model` を使用してセッション中にモデルを切り替えるか、`/config` でデフォルトを設定します。Opus への切り替えは [セッションのモデルを継承するサブエージェント](https://code.claude.com/docs/ja/model-config.md#setting-your-model) にも適用されます。シンプルなサブエージェントタスクの場合は、[サブエージェント設定](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model) で `model: haiku` を指定します。
+ほとんどのコーディングやその他の複雑な多段階の作業には Opus から始め、より軽量で範囲が明確なタスクには Opus よりもコストが低い Sonnet に切り替えます。`/model` を使用してセッション中にモデルを切り替えるか、`/config` でデフォルトを設定します。Opus への切り替えは [セッションのモデルを継承するサブエージェント](https://code.claude.com/docs/ja/model-config.md#setting-your-model) にも適用されます。シンプルなサブエージェントタスクの場合は、[サブエージェント設定](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model) で `model: haiku` を指定します。
 
 ### MCP サーバーのオーバーヘッドを削減する
 
@@ -327,7 +327,7 @@ MCP ツール定義は [デフォルトで遅延](https://code.claude.com/docs/j
 > input=$(cat)
 > cmd=$(echo "$input" | jq -r '.tool_input.command')
 >
-> # If running tests, keep only the last 100 lines
+> # テストを実行している場合は、最後の 100 行のみを保持します
 > pattern='^(npm test|pytest|go test)( [^;&|<>`$#\\[:cntrl:]]*)?$'
 > if [[ "$cmd" =~ $pattern ]]; then
 >   filtered_cmd="$cmd 2>&1 | tail -n 100"

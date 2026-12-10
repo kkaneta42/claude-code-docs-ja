@@ -39,11 +39,13 @@
 | `The request to <model> failed with HTTP <status>, so auto mode cannot determine the safety of...` | [サーバーエラー](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Auto mode could not evaluate this action and is blocking it for safety` | [サーバーエラー](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Not run · auto mode's check had no usable answer` | [サーバーエラー](#auto-mode-cannot-determine-the-safety-of-an-action) |
+| `Agent's <tool> not run · auto mode's check had no usable answer` / `<N> agent actions not run · auto mode's check had no usable answer` | [サーバーエラー](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Auto mode classifier transcript exceeded context window` | [サーバーエラー](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Agent aborted: auto mode classifier request refused by the safety safeguard` | [サーバーエラー](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `The server-side auto mode classifier gave no verdict` | [サーバーエラー](#the-server-returned-no-safety-verdict) |
 | `Something on the network between this self-hosted runner and Anthropic may be blocking auto mode's safety check` | [セッションを対象にする](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible) |
 | `Auto mode fell back to billed classifier requests` | [`denyInsteadOfPrompting` が停止するその他の操作](https://code.claude.com/docs/ja/settings-reference#what-else-denyinsteadofprompting-stops) |
+| `Auto mode's built-in safety check ends by <date>` | [サーバー側分類器のレビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review) |
 | `<tool> was not reviewed and did not run: the conversation is too long for auto mode's classifier` | [サーバーエラー](#was-not-reviewed-and-did-not-run) |
 | `Auto mode is unavailable — the server returned no safety verdict for the last 10 responses` | [サーバーエラー](#the-server-returned-no-safety-verdict) |
 | `Agent terminated early due to an API error` | [サーバーエラー](#agent-terminated-early-due-to-an-api-error) |
@@ -114,6 +116,8 @@
 | `Warning: this sign-in` | [保存されたログインの終了日時を確認する](https://code.claude.com/docs/ja/authentication.md#check-when-a-stored-login-ends) |
 | `The browser can't return the sign-in to Claude Code automatically` | [認証](#couldnt-start-the-local-sign-in-listener) |
 | `Couldn't start the local listener that receives the browser sign-in. Try again.` | [認証](#couldnt-start-the-local-sign-in-listener) |
+| `The sign-in service couldn't finish signing you in (HTTP <status>)` | [ログインと認証](https://code.claude.com/docs/ja/troubleshoot-install.md#login-and-authentication) |
+| `Couldn't get an answer from the sign-in service` | [ネットワークアクセス要件](https://code.claude.com/docs/ja/network-config.md#network-access-requirements) |
 | `Failed to start OAuth callback server` | [認証](#failed-to-start-oauth-callback-server) |
 | `Claude login not accepted · Run /login, then try again` | [認証](#claude-login-not-accepted) |
 | `Artifacts need a claude.ai login` | [認証](#artifacts-need-a-claude-ai-login) |
@@ -142,6 +146,7 @@
 | `Your account is on hold and can't use Claude Code. View details or appeal: https://claude.ai/restricted` | [認証](#your-account-is-on-hold) |
 | `This account is on hold and can't sign in` / `This Claude Design account is on hold` / `The account signed in to Claude Design is on hold` | メッセージ内のリンクを開いて、詳細を確認するか異議を申し立ててください。 |
 | `Your account is on hold and can't sign in to Claude Code. View details or appeal: https://claude.ai/restricted` | [認証](#your-account-is-on-hold) |
+| `[ACTION REQUIRED] We've updated our Consumer Terms and Privacy Policy` / `[ACTION REQUIRED] An update to our Consumer Terms and Privacy Policy has taken effect` | メッセージに示されている方に応じて、`claude` を実行するかリンクを開いてください。メッセージにアカウントが示されている場合は、そのアカウントで claude.ai にサインインしてください。 |
 | `Anthropic profile login expired · Re-authenticate your Anthropic profile` | [認証](#anthropic-profile-login-expired) |
 | `Login expired · Run /login to sign in again, or re-authenticate your Anthropic profile` | [認証](#anthropic-profile-login-expired) |
 | `Anthropic profile login expired · Run /login to use your claude.ai account instead, or re-authenticate the profile` | [認証](#anthropic-profile-login-expired) |
@@ -154,6 +159,7 @@
 | `MCP server "<name>" requires re-authorization (token expired)` | [認証](#mcp-server-needs-you-to-sign-in-again) |
 | `Couldn't read the stored credentials for MCP server "<name>", so the request didn't run` | [認証](#couldnt-read-the-stored-credentials-for-mcp-server) |
 | `A request to MCP server "<name>" was sent without your stored credentials` | [認証](#couldnt-read-the-stored-credentials-for-mcp-server) |
+| `Couldn't remove the saved sign-in for "<name>"` / `Couldn't confirm the sign-out from "<name>"` | [コマンドラインから認証する](https://code.claude.com/docs/ja/mcp.md#authenticate-from-the-command-line) |
 | `This server's URL is missing or not a valid URL, so sign-in can't start` | [認証](#mcp-server-url-is-missing-or-not-a-valid-url) |
 | `This service doesn't accept sign-ins from Claude Code` / `Incompatible auth server: does not support dynamic client registration` | [事前設定された OAuth 認証情報を使用する](https://code.claude.com/docs/ja/mcp.md#use-pre-configured-oauth-credentials) |
 | `Issuer mismatch in authorization response (RFC 9207)` | [認証](#issuer-mismatch-in-authorization-response) |
@@ -187,6 +193,7 @@
 | `SSL certificate verification failed` | [ネットワーク](#ssl-certificate-errors) |
 | ログインまたは起動時の `SSL certificate error (...)` | [ネットワーク](#ssl-certificate-errors) |
 | `unable to get local issuer certificate` | [ネットワーク](#ssl-certificate-errors) |
+| `API Error: Request blocked before it reached Anthropic's API (HTTP 403)` | プロキシを使用している場合は [プロキシ設定](https://code.claude.com/docs/ja/network-config.md#proxy-configuration)、地域については [サポート対象の国](https://www.anthropic.com/supported-countries) |
 | クラウドセッションまたはクラウドのスケジュールタスクでの `x-deny-reason: host_not_allowed` 付きの `403` | [ネットワーク](#host-not-allowed-in-a-cloud-session) |
 | `proxy refused the connection` | [ネットワーク](#the-proxy-refused-the-connection) |
 | クラウドセッションでの `GitHub GraphQL is not available from Claude Code sessions` 付きの `403` | [GitHub プロキシ](https://code.claude.com/docs/ja/cloud-environments.md#github-proxy) |
@@ -203,6 +210,7 @@
 | `Prompt is too long` / `Input is too long for requested model` | [リクエストエラー](#prompt-is-too-long) |
 | `Prompt is too long · automatic compaction failed:` | [リクエストエラー](#prompt-is-too-long) |
 | `Prompt is too long · this conversation is a single exchange` / `A single-exchange conversation cannot be compacted` | [リクエストエラー](#prompt-is-too-long) |
+| `Prompt is too long · the provider said:` | [リクエストエラー](#prompt-is-too-long) |
 | `Context limit reached · /compact or /clear to continue` | [リクエストエラー](#prompt-is-too-long) |
 | `Context limit reached · /clear to continue` | [リクエストエラー](#prompt-is-too-long) |
 | `Could not compact` | メッセージで示されたコマンドを実行してください。コマンドが示されていない場合は、表示されたエラーを修正してから `/compact` を実行してください。 |
@@ -237,10 +245,12 @@
 | `Claude Code ... is older than the minimum version required by your organization's policy` | [リクエストエラー](#claude-code-does-not-support-this-model) |
 | `Model ... is restricted by your organization's settings` | [リクエストエラー](#model-is-restricted-by-your-organizations-settings) |
 | `Model ... is not available. Your organization restricts model selection.` | [リクエストエラー](#model-is-restricted-by-your-organizations-settings) |
+| `Couldn't check whether your account can use this model` | [モデルを設定する](https://code.claude.com/docs/ja/model-config.md#setting-your-model) |
 | `Can't switch to the default model` | [リクエストエラー](#cant-switch-to-the-default-model) |
 | `Model switch ... blocked by a PreModelSwitch hook` | [リクエストエラー](#model-switch-was-blocked-by-a-premodelswitch-hook) |
 | `couldn't save it as your default` / `couldn't confirm it was saved as your default` | [リクエストエラー](#couldnt-save-it-as-your-default) |
 | `is less capable than the current main model` / `Advisor will not activate on the main model` / `cannot advise` | [リクエストエラー](#advisor-is-less-capable-than-the-current-main-model) |
+| `Fast mode needs Vertex region global, us or eu` | [Agent Platform で fast mode を使用する](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform) |
 | `thinking.type.enabled is not supported for this model` | [リクエストエラー](#thinking-type-enabled-is-not-supported-for-this-model) |
 | `Effort '<level>' isn't available with thinking turned off on this model` | [リクエストエラー](#effort-isnt-available-with-thinking-turned-off) |
 | `effort '<level>' is not supported when thinking is disabled` | [リクエストエラー](#effort-isnt-available-with-thinking-turned-off) |
@@ -285,6 +295,7 @@
 | `Cloud sessions aren't available with this Console sign-in. They need a claude.ai sign-in.` | [組織 UUID を取得できない](https://code.claude.com/docs/ja/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
 | `Cloud sessions need a claude.ai sign-in` | [組織 UUID を取得できない](https://code.claude.com/docs/ja/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
 | `Nothing was stashed: "<path>" is now a folder in place of a tracked file or link` / `are now folders in place of tracked files or links` | [コマンドラインエラー](#nothing-was-stashed-because-a-folder-replaced-a-tracked-file) |
+| `Nothing was stashed: this checkout has a MERGE_AUTOSTASH record` / `Nothing was stashed: refs/stash is set, but git lists no stash entries` / `the stash list holds something /teleport did not put there` | [Teleport の要件](https://code.claude.com/docs/ja/claude-code-on-the-web.md#teleport-requirements) |
 | `Error: --json-schema is not a valid JSON Schema` | [コマンドラインエラー](#the-json-schema-value-is-not-a-valid-json-schema) |
 | `Error: Invalid --agents configuration:` | [コマンドラインエラー](#invalid-agents-configuration) |
 | `Error: --agents takes a JSON object, or a file path only with --print (-p)` | [コマンドラインエラー](#invalid-agents-configuration) |
@@ -330,6 +341,8 @@
 | `This skill, command or hook and the arguments filled into it add up to more than 4,000,000 characters` | [コマンドラインエラー](#skill-command-or-hook-over-the-4000000-character-limit) |
 | `Input must be provided either through stdin or as a prompt argument when using --print` | [コマンドラインエラー](#input-must-be-provided-when-using-print) |
 | `Claude Code can't read the keyboard here: stdin is not a terminal` | [コマンドラインエラー](#claude-code-cant-read-the-keyboard-here) |
+| `claude purge` からの `Claude Code can't prompt here: stdin and stdout are both piped or redirected` | [ローカルデータを消去する](https://code.claude.com/docs/ja/claude-directory.md#clear-local-data) |
+| `Git would use a repository that Claude Code cannot match to this project or to one you trusted` / `Claude Code cannot tell which repository git would use here` | [ワークスペースの信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust) |
 | `Error: Input contained only whitespace` | [コマンドラインエラー](#input-contained-only-whitespace) |
 | `Blank prompt — the message was only whitespace, so nothing was sent to the model.` | [コマンドラインエラー](#input-contained-only-whitespace) |
 | `Error: stream-json input carried over 256M characters with no newline` | [コマンドラインエラー](#stream-json-input-carried-over-256m-characters-with-no-newline) |
@@ -363,15 +376,19 @@
 | `Failed to open Claude Desktop. Please try opening it manually.` | [コマンドラインエラー](#couldnt-open-claude-desktop) |
 | `Couldn't read your Zed keymap` / `Couldn't back up your Zed keymap` / `Couldn't update your Zed keymap` / `Your Zed keymap is a symbolic link` | [コマンドラインエラー](#terminal-setup-left-your-zed-keymap-unchanged) |
 | `Your Zed keymap isn't a readable list of keybindings` | [コマンドラインエラー](#terminal-setup-left-your-zed-keymap-unchanged) |
+| `--desktop requires signing in with a Claude account` | [CLI から移行する場合](https://code.claude.com/docs/ja/desktop.md#coming-from-the-cli) |
 | `Skill usage reports are not available on this connection.` | [コマンドラインエラー](#skill-usage-reports-are-not-available-on-this-connection) |
 | `Custom output styles can't be selected over Remote Control or from a relayed message` | [コマンドラインエラー](#custom-output-styles-cant-be-selected-over-remote-control) |
 | `Output styles are saved to local settings (.claude/settings.local.json), which this session doesn't load` | [コマンドラインエラー](#output-styles-are-saved-to-local-settings-which-this-session-doesnt-load) |
 | `/recap only runs when you ask for it yourself in this session` | [コマンドラインエラー](#recap-only-runs-when-you-ask-for-it-yourself) |
 | `/feedback is disabled by your organization's policy`、または `/bug` や `/share` に対する同様のメッセージ | [コマンドラインエラー](#feedback-is-disabled-by-your-organizations-policy) |
+| `Sandbox settings not changed: <path> couldn't be updated` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#%2Fsandbox-prints-sandbox-settings-not-changed) |
+| `Voice mode is turned off by` / `Voice mode is turned on by` | [設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence) |
 | `` `plugin eval` is currently in early access `` / `` `plugin eval` is currently unavailable `` | [プラグインエラー](#plugin-eval-is-currently-in-early-access) |
 | `credential store on this machine holds a symbolic link inside it` | [ツールを付与する](https://code.claude.com/docs/ja/plugin-evals.md#grant-tools) |
 | `claude plugin eval` からの `cannot be disallowed` | 組み込みツールの[正確な名前](https://code.claude.com/docs/ja/plugin-evals.md#disallow-tools)を使用し、[ターゲットを `--disallow-tools` の前に置いてください](https://code.claude.com/docs/ja/plugin-evals#choose-what-to-evaluate) |
 | `cannot be evaluated where sessions load it` | [eval でプラグインをテストする](https://code.claude.com/docs/ja/plugin-evals.md#cannot-be-evaluated-where-sessions-load-it) |
+| `--output-dir was given an empty path` | [コマンドオプション](https://code.claude.com/docs/ja/plugin-evals.md#command-options) |
 | `Marketplace "<name>" is registered from an untrusted source` | [プラグインエラー](#marketplace-is-registered-from-an-untrusted-source) |
 | `Claude Code refuses the marketplace name "<name>"` | [プラグインエラー](#claude-code-refuses-the-marketplace-name) |
 | `Marketplace name impersonates an official Anthropic/Claude marketplace` | [プラグインエラー](#claude-code-refuses-the-marketplace-name) |
@@ -388,10 +405,12 @@
 | `Monitor "<name>" from plugin <plugin> references ${user_config.*} in its command` | [プラグインエラー](#plugin-command-references-user-config) |
 | `headersHelper for MCP server '<name>' references ${user_config.*}` | [プラグインエラー](#plugin-command-references-user-config) |
 | `Plugin archive integrity check failed` | [プラグインエラー](#plugin-archive-integrity-check-failed) |
+| `SHA pin verification failed: submodule` / `Could not confirm that this repository's submodules are on their recorded commits` | [マーケットプレイスリポジトリ内の Git サブモジュール](https://code.claude.com/docs/ja/plugins/marketplace-reference.md#git-submodules-in-the-marketplace-repository) |
 | `An npm plugin source must name a registry package` | [プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md#an-npm-plugin-source-must-name-a-registry-package) |
 | `The packages it lists are not installed` / `The packages it lists were not installed, because` | [プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md#the-packages-it-lists-are-not-installed) |
 | `does not load (...), so Claude Code ignores the whole file` | [プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md#does-not-load-so-claude-code-ignores-the-whole-file) |
 | `path escapes plugin directory` | [プラグインエラー](#path-escapes-plugin-directory) |
+| `path not loaded: <path> — it leads into .mcpb-cache` | [包含と存在](https://code.claude.com/docs/ja/plugins/manifest-reference.md#containment-and-existence) |
 | `path not read: <path> is absolute or has a ".." part` | [プラグインエラー](#server-file-path-not-read) |
 | `Plugin path not found: <path>` | セッションの開始時に指定したプラグインのパスを修正します。claude.ai から同期されたプラグインの場合は、Claude Code を再起動します。 |
 | `commands path not found: <path>` | [プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md#commands-path-not-found) |
@@ -403,12 +422,15 @@
 | `Plugin source path refused` | [プラグインエラー](#marketplace-entry-path-does-not-stay-inside-the-marketplace-directory) |
 | `Failed to load marketplace configuration` | [プラグインエラー](#failed-to-load-marketplace-configuration) |
 | `Marketplace configuration file is corrupted` | [プラグインエラー](#failed-to-load-marketplace-configuration) |
+| `Not enabled because its enabledPlugins entry is a version list` | [`enabledPlugins`](https://code.claude.com/docs/ja/settings-reference#enabledplugins) |
 | `Plugin "<name>@synced" is required by your organization and can't be disabled here` | [プラグインエラー](#plugin-is-required-by-your-organization) |
 | `"<plugin>" was not uninstalled: it is still switched on in <file>` | [プラグインエラー](#plugin-was-not-uninstalled) |
 | `"<plugin>" was not uninstalled: <file> is there and could not be read` | [プラグインエラー](#plugin-was-not-uninstalled) |
 | `Plugin "<plugin>" was not uninstalled: installed_plugins.json` | [プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md#installed-plugins-json-holds-a-record-this-version-cannot-read) |
 | `was updated or removed, so this hook did not run` | [プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-directory-does-not-exist) |
 | `Plugin directory does not exist: <path>` | [プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-directory-does-not-exist) |
+| `Plugin "<name>" set this session's agent` / ``A plugin's `agent` setting is deprecated`` | [`agent` 設定](https://code.claude.com/docs/ja/settings-reference#agent) |
+| `Language server "<name>" couldn't start` | [プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md#language-server-doesnt-start) |
 | `Skipping connection (recent failure cached; retries automatically in 15 min, or edit the plugin config to retry now)` | [プラグインエラー](#skipping-connection-recent-failure-cached) |
 | `is not added on this machine, so your organization's marketplace policy keeps its plugins off` | [マーケットプレイスを追加する](https://code.claude.com/docs/ja/plugins/install.md#add-a-marketplace) |
 | `A mod's http.fetch hook stopped this request` | [mod をオンまたはオフにする](https://code.claude.com/docs/ja/plugins/mods/overview.md#turn-mods-on-or-off) |
@@ -421,6 +443,7 @@
 | `changed a slash command's typed line` | [コマンド引数を変更する](https://code.claude.com/docs/ja/plugins/mods/events.md#change-command-arguments) |
 | `no prompt.submit in flight carries an attachment under that id` | 渡す `id` が `e.attachments` に含まれている `prompt.submit` フック内で `$.prompt.media` を呼び出してください。`$.prompt.media` は[使用しているビルドの型](https://code.claude.com/docs/ja/plugins/mods/create.md#get-the-types-for-your-build)で確認してください。 |
 | `Error: No such tool available: <tool name>` | [ツールエラー](#no-such-tool-available) |
+| `Claude couldn't run /<name>. It runs only when you type it at the prompt.` | [スキルを呼び出せるユーザーを制御する](https://code.claude.com/docs/ja/skills.md#control-who-invokes-a-skill) |
 | `MCP server "<name>" connection closed before the tool call was answered` | [ツールエラー](#connection-closed-before-the-tool-call-was-answered) |
 | `No file was sent: the first time that Claude Code sends a file to a connector` | [コネクタに送信されるファイルを承認する](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector) |
 | `No file was sent: an organization policy doesn't allow sending files to claude.ai connectors` / `Your organization's settings don't allow sending files to connectors` | [コネクタにファイルを送信する](https://code.claude.com/docs/ja/mcp.md#send-files-to-a-connector) |
@@ -431,6 +454,7 @@
 | `Permission prompt tool returned an invalid result` | [ツールエラー](#permission-prompt-tool-returned-an-invalid-result) |
 | `would be spawned with zero tools — refusing` | [ツールエラー](#agent-would-be-spawned-with-zero-tools) |
 | `File is covered by a Read deny rule in your permission settings` | [ツールエラー](#file-is-covered-by-a-read-deny-rule) |
+| `Not run · permission denied` / `<N> actions not run · permission denied` | [権限を管理する](https://code.claude.com/docs/ja/permissions.md#manage-permissions) |
 | `<path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories` | [ツールエラー](#setting-blocks-writes-outside-the-working-directories) |
 | `<path>: Writes outside the working directories are blocked (permissions.blockWritesOutsideWorkingDirectories)` | [ツールエラー](#setting-blocks-writes-outside-the-working-directories) |
 | `Writes to Claude Code settings files are blocked while permissions.blockWritesOutsideWorkingDirectories is on` | [ツールエラー](#writes-to-claude-code-settings-files-are-blocked) |
@@ -443,10 +467,17 @@
 | `Cannot read this as an image: <path> is a pipe or a device` | [ツールエラー](#file-is-too-large-to-read-as-an-image) |
 | `could not fully check your permission rules` | [どのモードでも自動承認されないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves) |
 | `subagent_type is required: the general-purpose agent is not available in this session` | [ツールエラー](#subagent-type-is-required) |
+| `Blocked: standalone sleep <N>` / `Blocked: sleep <N> followed by:`、または `Start-Sleep` での同様のメッセージ | [Monitor ツール](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) |
+| `Permission to use Monitor has been denied: it runs code as Bash does, and a rule denies Bash.` | [WebSocket の監視を拒否または確認する Bash ルール](https://code.claude.com/docs/ja/tools-reference.md#bash-rules-that-deny-or-prompt-for-websocket-watches) |
 | `Error: this write left the memory index at MEMORY.md at ..., over its ... read limit` | [ツールエラー](#memory-index-is-over-its-read-limit) |
+| `Working directory "<dir>" no longer exists, so this command was not run` | [コマンド間で保持されるもの](https://code.claude.com/docs/ja/tools-reference.md#what-persists-between-commands) |
+| `the settings passed with --settings or the SDK's settings option configure the sandbox but failed validation` | [サンドボックス設定](https://code.claude.com/docs/ja/settings-reference.md#sandbox-settings) |
 | `Sandbox is required but failed to initialize: <reason>` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#commands-refused-with-sandbox-is-required) |
 | `too long for macOS, which limits their total size` / `one path in the sandbox's rules is longer than macOS accepts` | パスリストを短くする、使用していない git worktree を削除するなど、メッセージに示された修正方法に従います。 |
 | `Sandbox is required (sandbox.failIfUnavailable) and stopped being available in this session: <reason>` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#commands-refused-with-sandbox-is-required) |
+| `could not apply the sandbox's protections to this session's worktree` | [サンドボックス設定](https://code.claude.com/docs/ja/settings-reference.md#sandbox-settings) |
+| `Cannot create worktree "<name>": git could write outside this repository` | [Claude Code が worktree の使用を拒否する](https://code.claude.com/docs/ja/worktrees.md#claude-code-refuses-to-use-a-worktree) |
+| `The session was not moved: <path> leads to another folder through a symlink` | [Claude Code が worktree の使用を拒否する](https://code.claude.com/docs/ja/worktrees.md#claude-code-refuses-to-use-a-worktree) |
 | `pkill: refusing to run` | [ツールエラー](#pkill-pattern-matches-the-claude-code-process) |
 | `Sandbox settings can't be changed here` / `Sandbox settings are overridden by a higher-priority configuration` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#sandbox-settings-overridden) |
 | `GH_HOST names a host other than github.com` / `GH_REPO names a host other than github.com` | `gh api --hostname ghe.example.com repos/my-org/my-repo/pulls` のように、`gh api` コマンドに `--hostname <host>` を渡すよう Claude に依頼します。`GH_REPO` の場合は、コマンドの `{owner}` と `{repo}` を実際の名前に置き換えるようにも Claude に依頼します。 |
@@ -496,6 +527,7 @@
 | `The safety check for domain ... is rate-limited` | [ツールエラー](#webfetch-domain-safety-check-failed) |
 | `The safety check for domain ... is temporarily rate-limited` | [ツールエラー](#webfetch-domain-safety-check-failed) |
 | `Unable to verify if domain ... is safe to fetch` | [ツールエラー](#webfetch-domain-safety-check-failed) |
+| `This design system moved to Claude` / `This design system is moving to Claude` | [スタンドアロンの Claude Design から Claude に移行する](https://support.claude.com/en/articles/17440474-migrate-from-standalone-claude-design-to-claude) |
 | `MCP tool "<tool>" on server "<server>" gave no answer that could be read` / `answered without its text` | [MCP ツールフックの結果の読み取り方法](https://code.claude.com/docs/ja/hooks.md#how-the-tools-result-is-read) |
 | `Can't open MCP settings while no terminal is attached to this background session` | [バックグラウンドセッションのエラー](#commands-refused-in-a-background-session) |
 | `Can't open MCP settings in a background session` | [バックグラウンドセッションのエラー](#commands-refused-in-a-background-session) |
@@ -520,13 +552,20 @@
 | `This session restarted <time> after its next /loop wakeup was due, so that wakeup will not fire` | [バックグラウンドセッションのエラー](#restarted-after-its-next-loop-wakeup-was-due) |
 | `No LLM gateway: a gateway set in your shell isn't passed to a session opened from another folder` | [バックグラウンドセッションのエラー](#no-llm-gateway-opened-from-another-folder) |
 | `No LLM gateway: opened from another folder · respawn from <folder>` | [バックグラウンドセッションのエラー](#no-llm-gateway-opened-from-another-folder) |
+| `the background service doesn't have this session's API key, token or workload identity` / `this background session can't use its API key, token or workload identity here` | [シェルからセッションを管理する](https://code.claude.com/docs/ja/agent-view.md#manage-sessions-from-the-shell) |
+| `Nothing was sent: this session's profile isn't here` / `crashed and not restarted, because a restart could change its profile` | [Anthropic プロファイル](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials) |
+| `this session was saved by an older version, which didn't keep its sign-in` / `the background service that is running is an older version, which can't keep this session's profile` | [状態の保存場所](https://code.claude.com/docs/ja/agent-view.md#where-state-is-stored) |
+| `CLAUDE_CODE_OAUTH_TOKEN wouldn't reach a background session` | [認証の優先順位](https://code.claude.com/docs/ja/authentication.md#authentication-precedence) |
 | `CLAUDE_CODE_PROCESS_WRAPPER: launcher ...` | [バックグラウンドセッションのエラー](#claude_code_process_wrapper-launcher-errors) |
 | `EUNKNOWN: unknown error, uv_spawn` | [バックグラウンドセッションのエラー](#eunknown-when-starting-a-background-session) |
+| `lacks this shell's LLM gateway` / `doesn't see the LLM gateway that your shell sets` / `can't say whether it would keep your shell's LLM gateway` | メッセージに示された手順に従ってください。 |
 | `EACCES: permission denied, posix_spawn` | [バックグラウンドセッションのエラー](#eacces-when-starting-a-background-session) |
 | `exited before it became reachable` | [バックグラウンドセッションのエラー](#background-service-exited-before-it-became-reachable) |
 | `Couldn't start a background session (working directory no longer exists or is not accessible: ...)` | [バックグラウンドセッションのエラー](#working-directory-no-longer-exists-when-starting-a-background-session) |
 | バックグラウンドセッションの開始時または再起動時の `Workspace not trusted.` | [バックグラウンドセッションのエラー](#workspace-not-trusted-when-dispatching-a-background-session) |
 | `Claude Code is being updated by npm on this machine (still not runnable after 2 min, ...)` | [バックグラウンドセッションのエラー](#eacces-when-starting-a-background-session) |
+| ``Couldn't start the session. Run `claude daemon stop --any` `` | [シェルからセッションを管理する](https://code.claude.com/docs/ja/agent-view.md#manage-sessions-from-the-shell) |
+| `daemon binary was deleted (upgrade in progress)` | [シェルからセッションを管理する](https://code.claude.com/docs/ja/agent-view.md#manage-sessions-from-the-shell) |
 | `Claude Code process exited with code N` | [ラッパーと IDE のエラー](#claude-code-process-exited-with-code-n) |
 | `Subprocess initialization did not complete within 60000ms` | [ラッパーと IDE のエラー](#subprocess-initialization-did-not-complete-within-60000ms) |
 | `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting` | [ラッパーと IDE のエラー](#subprocess-initialization-did-not-complete-within-60000ms) |
@@ -546,8 +585,10 @@
 | Desktop アプリの SSH セッションでの `Couldn’t create a worktree on <host>` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
 | Desktop アプリの SSH セッションでの `Couldn’t start Claude Code on the remote host` / `Claude Code is missing on the remote host` | [SSH セッションが停止する、または開始できない](https://code.claude.com/docs/ja/desktop.md#ssh-session-stops-or-fails-to-start) |
 | `Could not locate the Claude CLI on PATH` | [ラッパーと IDE のエラー](#could-not-locate-the-claude-cli-on-path) |
-| `Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build` | [`claudeCode.claudeProcessWrapper`](https://code.claude.com/docs/ja/vs-code#extension-settings) を設定している場合は、`<build>` 向けにビルドされたプログラムを指すように設定してください。それ以外の場合は、`<build>` 向けの VS Code 拡張機能パッケージをインストールしてください。 |
+| `Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build` | [`claudeCode.claudeProcessWrapper`](https://code.claude.com/docs/ja/vs-code-settings#extension-settings) を設定している場合は、`<build>` 向けにビルドされたプログラムを指定してください。それ以外の場合は、`<build>` 用の VS Code 拡張機能パッケージをインストールしてください。 |
 | `The Claude Code program for this computer, the <build> build, could not be found` / `Claude Code couldn’t start. The program for this computer, the <build> build, couldn’t be found` | [ラッパーと IDE のエラー](#the-claude-code-program-for-this-computer-could-not-be-found) |
+| `Claude Code could not be started from <command> (permission denied)` | [ラッパーと IDE のエラー](#wrapper-and-ide-errors) |
+| `Couldn't save your change to session groups` | [セッションをグループに整理する](https://code.claude.com/docs/ja/vs-code.md#organize-sessions-into-groups) |
 | `Restored the code, but skipped N files` | [巻き戻しの警告とエラー](#restored-the-code-but-skipped-files) |
 | `No files were restored: N files failed (backup missing, or the file could not be updated)` | [巻き戻しの警告とエラー](#no-files-were-restored) |
 | `Couldn't restore N files: the backup is missing or the file can't be written` | 失敗したファイルを書き込み可能にしてから、バージョン管理から復元してください。 |
@@ -574,14 +615,17 @@
 | `Remote managed settings are still loading` | [設定の警告](#remote-managed-settings-failed-to-load) |
 | `Remote managed settings did not load` | [設定の警告](#remote-managed-settings-failed-to-load) |
 | `Claude Code couldn't load your organization's settings` / `Claude Code couldn't reach Anthropic to load your organization's settings` / `requires them before a session can start` | [設定の警告](#couldnt-load-your-organizations-settings) |
+| `Claude Code does not use ALL_PROXY to load your organization's settings` | [取得とキャッシュの動作](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior) |
 | `Claude Code can't start this session yet` | [設定の警告](#couldnt-load-your-organizations-settings) |
 | `Your Claude session has expired. Sign in again to continue (claude auth login).` | [設定の警告](#couldnt-load-your-organizations-settings) |
+| `Couldn't load settings from Cloud gateway <url>` | [フェイルクローズ起動を強制する](https://code.claude.com/docs/ja/server-managed-settings.md#enforce-fail-closed-startup) |
 | `Managed settings were not approved; exiting without applying them.` | [設定の警告](#managed-settings-were-not-approved) |
 | `Your organization's managed settings need your approval, which couldn't be asked for here.` | [設定の警告](#managed-settings-need-your-approval) |
 | `Your organization may apply global configuration to Claude Code` | [セキュリティ承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs) |
 | `Claude Code can't start: your organization's managed settings block the default model` / `Claude Code can't start: your organization allows only the models listed in "availableModels"` | [設定の警告](#managed-settings-block-the-default-model) |
 | `Your organization's managed settings allow Claude Code to use: <providers>` | [設定の警告](#managed-settings-dont-allow-this-api-provider) |
 | `Your organization's managed settings allow Claude Code to use no API provider at all` | [設定の警告](#managed-settings-dont-allow-this-api-provider) |
+| `Your organization's managed settings (allowedProviders) leave no sign-in you can use here` | [`allowedProviders`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) |
 | `MCP server <name> is blocked by enterprise managed policy` | [設定の警告](#mcp-server-is-blocked-by-enterprise-managed-policy) |
 | `"<name>" is a reserved MCP server name and was not loaded` | [設定の警告](#mcp-server-name-is-reserved) |
 | `Managed settings document could not be parsed as a JSON object; none of its settings are in effect. Fix or remove it.` | [設定の警告](#managed-settings-document-could-not-be-parsed) |
@@ -594,6 +638,8 @@
 | `apply_flag_settings: nothing in this request was applied and earlier settings stay in force. Fix or remove these invalid settings and send it again` | [`applyFlagSettings()`](https://code.claude.com/docs/ja/agent-sdk/typescript#applyflagsettings) |
 | `Invalid JSON provided to --settings` / `Invalid JSON provided to the settings option` | [`--settings` フラグ](https://code.claude.com/docs/ja/cli-reference#cli-flags) または [`settings` オプション](https://code.claude.com/docs/ja/agent-sdk/typescript#options) |
 | `"crossSessionInbound" must be one of "accept", "hold", "refuse"` | [設定の警告](#crosssessioninbound-must-be-one-of-accept-hold-refuse) |
+| `"teammateMode" must be one of "auto", "tmux", "iterm2", "in-process"` | [`teammateMode`](https://code.claude.com/docs/ja/settings-reference#teammatemode) |
+| `The approved plan was saved to <path>, which this session uses from now on` / `The approved plan could not be saved to <path>` | [`plansDirectory`](https://code.claude.com/docs/ja/settings-reference#plansdirectory) |
 | `API Error: ANTHROPIC_FOUNDRY_RESOURCE must be a Foundry resource name` | [設定の警告](#anthropic-foundry-resource-must-be-a-foundry-resource-name) |
 | `headersHelper not run — this workspace has no persisted trust` | [設定の警告](#headershelper-not-run) |
 | `Invalid permission rule "..." was skipped: Malformed Tool(content) rule` | [設定の警告](#malformed-tool-content-rule) |
@@ -601,6 +647,7 @@
 | `lets <tool> run without asking only in the working directories` / `adds nothing to <tool>'s default` | [作業ディレクトリ外でファイルツールを許可する](https://code.claude.com/docs/ja/permissions.md#allow-a-file-tool-outside-the-working-directories) |
 | `... is not matched by file permission checks` | [設定の警告](#is-not-matched-by-file-permission-checks) |
 | `Write(<path>) never matches · use Edit(<path>)` / `Glob(<path>) never matches · use Read(<path>)` | [設定の警告](#is-not-matched-by-file-permission-checks) |
+| `... has a * in a variable's value` / `allows any command at the * in its value · use an exact value` | [ワイルドカードパターン](https://code.claude.com/docs/ja/permissions.md#wildcard-patterns) |
 | `... has a wildcard before the rest of the command` | [設定の警告](#has-a-wildcard-before-the-rest-of-the-command) |
 | `allows any option at its * · use an exact value` | [設定の警告](#has-a-wildcard-before-the-rest-of-the-command) |
 | `Denying Bash also turns off the PowerShell tool, so Claude has neither` | [設定の警告](#denying-bash-also-turns-off-the-powershell-tool) |
@@ -1422,7 +1469,7 @@ Routines are off for your organization. …
 
 **対処方法：**
 
-* Team または Enterprise の Owner に、[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) にある **Scheduled tasks (Was Routines)** または **Routines** というラベルのトグルをオンにできるか確認します
+* Team または Enterprise の Owner に、[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) にある **Scheduled tasks** というラベルのトグルをオンにできるか確認してください
 
 ### Remote Control requires the Anthropic API
 
@@ -2218,7 +2265,7 @@ Connection dropped (ECONNRESET)
 Request timed out. Check your internet connection and proxy settings
 ```
 
-Claude Code が認識しないコードは、`Unable to connect to API` の後に括弧内のコードが続く形で表示されます。これらのメッセージの中には、複数のコードを表示し得るものがあります。たとえば、`Connection refused` は `ConnectionRefused` または `ECONNREFUSED` を、`Can't reach the API server` は `ENOTFOUND` または `FailedToOpenSocket` を表示することがあります。
+Claude Code が認識できないコードは、`Unable to connect to API` の後に括弧付きでそのコードが表示されます。一部のメッセージでは、複数のコードが表示される場合があります。たとえば、`Connection refused` では `ConnectionRefused` または `ECONNREFUSED` が表示され、`Can't reach the API server` では `ENOTFOUND` または `FailedToOpenSocket` が表示されることがあります。
 
 v2.1.227 より前は、これらのコード付きメッセージはいずれも `Unable to connect to API` の後にコードが続く形式でした（例: `Unable to connect to API (ECONNREFUSED)`）。
 
@@ -4135,7 +4182,9 @@ Diff is too large for ultrareview: 812 files, 96,410 lines changed (limits: 500 
 
 ### Could not find merge-base with the base branch
 
-`/code-review ultra` と `claude ultrareview` サブコマンドは、ブランチとベースブランチの間の差分をレビューします。これには両者が共有するコミットが必要です。`git merge-base` がそのようなコミットを見つけられない場合、Claude Code はクラウドセッションの開始前にレビューを拒否します。完全であることを Claude Code が確認でき、少なくとも 1 つのブランチを持つクローンでは、拒否する代わりに[追跡対象のすべてのファイルをレビューする](https://code.claude.com/docs/ja/ultrareview.md#diff-limits-and-fallbacks)方式にフォールバックします。この拒否が表示されるのは、ベースブランチがまったく見つからない場合、クローンが完全であることを Claude Code が確認できない場合、または SHA-256 オブジェクト形式のようにツリー全体の差分を取得できないまれなリポジトリの場合です。
+`/code-review ultra` と `claude ultrareview` サブコマンドは、現在のブランチとベースブランチとの差分をレビューするため、両者に共通するコミットが必要です。`git merge-base` がそのようなコミットを見つけられない場合、Claude Code はクラウドセッションの開始前にレビューを拒否します。Claude Code が完全であると確認できるクローンで、ブランチが 1 つ以上ある場合は、拒否する代わりに[追跡対象のすべてのファイルのレビュー](https://code.claude.com/docs/ja/ultrareview.md#diff-limits-and-fallbacks)にフォールバックします。
+
+Claude Code がクローンの完全性を確認できない場合に、この拒否が表示されます。また、Claude Code が追跡対象のすべてのファイルの差分を取得できないリポジトリでも表示されます。
 
 ```text theme={null}
 Could not find merge-base with main. Pass the base branch explicitly (e.g. `/code-review ultra develop`) or make sure you're in a git repo with a main branch.
@@ -4485,7 +4534,7 @@ Output styles are saved to local settings (.claude/settings.local.json), which t
 中継されたメッセージは、自分で書いたものであっても通知の対象になります。Claude Code は、中継されたメッセージや自動化されたメッセージが、セッションを実行しているアカウントの所有者から送られたものかどうかを判断できないため、要約の代わりにこの通知で応答します。
 
 ```text theme={null}
-/recap only runs when you ask for it yourself in this session: from the terminal, the Claude app or claude.ai/code, or over Remote Control. A message relayed from Slack, Teams or a project thread, or sent by a routine or another program, can't request it.
+/recap only runs when you ask for it yourself in this session: from the terminal, the Claude app or claude.ai/code, or over Remote Control. A message relayed from Slack, Teams or a project thread, or sent by a scheduled task or another program, can't request it.
 ```
 
 `claude -p` に渡した `/recap`、または自分の [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) アプリケーションが起動したセッションに送信する `/recap` は、自分自身の入力として扱われます。
@@ -4494,6 +4543,8 @@ Output styles are saved to local settings (.claude/settings.local.json), which t
 
 * 自分でセッションを開き、そこで `/recap` を実行します。実行場所は、そのセッションのターミナル、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)や[モバイルアプリ](https://code.claude.com/docs/ja/mobile.md)、[claude.ai/code](https://claude.ai/code)、または [Remote Control](https://code.claude.com/docs/ja/remote-control.md) 経由です
 * クラウドスケジュールタスクや別のプログラムが送信した場合は、そのプロンプトから `/recap` を削除します
+
+v2.1.332 より前は、通知には `sent by a routine or another program` と記載されていました。
 
 ### /feedback is disabled by your organization's policy
 
@@ -6001,7 +6052,7 @@ v2.1.273 より前では、拡張機能は何も失われていないにもか�
 [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md) は、Windows で統合ターミナルで Claude Code を開き、ターミナルのシェルが PowerShell で、拡張機能がインストールされた `claude` 実行ファイルを PATH で見つけられない場合、このエラーを表示します。拡張機能は、インストールされた `claude` を PATH で見つけるまで Claude Code の起動を拒否します。
 
 ```text theme={null}
-Failed to run Claude Code: Error: Could not locate the Claude CLI on PATH. Launching by name in a PowerShell terminal would run a 'claude' from the open folder instead of the installed CLI, so the launch was blocked. Make sure the Claude CLI's install directory is on your system PATH (not only your PowerShell profile), then restart VS Code and try again. VS Code reads PATH when it starts, so PATH changes take effect only after a restart.
+Could not locate the Claude CLI on PATH. You can install it or add it to your system PATH (not only your PowerShell profile), then restart your editor.
 ```
 
 **対応方法：**
@@ -6028,7 +6079,7 @@ Claude Code couldn’t start. The program for this computer, the Linux (linux-x6
 
 * 拡張機能が保持しているビルドがメッセージに示されている場合、別のプラットフォーム向けの拡張機能パッケージがインストールされています。メッセージに示されているビルド向けに作られたパッケージをインストールしてください
 * 拡張機能が保持しているビルドがメッセージに示されていない場合は、エディターの Extensions ビューから Claude Code 拡張機能を再インストールしてください
-* または、いずれの場合も、[`claudeCode.claudeProcessWrapper`](https://code.claude.com/docs/ja/vs-code#extension-settings) を別途インストールした `claude` バイナリに設定してください
+* または、いずれの場合も、[`claudeCode.claudeProcessWrapper`](https://code.claude.com/docs/ja/vs-code-settings#extension-settings) を別途インストールした `claude` バイナリに設定してください
 
 v2.1.290 より前では、これは `Unsupported platform: <platform>-<arch>. No compatible Claude Code binary found.` として表示されていました。
 

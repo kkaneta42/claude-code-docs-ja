@@ -75,7 +75,7 @@ PR Steward によるプッシュから保護したいほかのブランチにも
 
 **Steward** スイッチの下にある **Runs for** で、PR Steward が誰のプルリクエストで作業するかを設定します。**All eligible authors** を選択するか、少人数で試験運用する場合は **Listed users only** を選択して、対象者の GitHub ユーザー名を入力します。
 
-GitHub Enterprise Server では、**All eligible authors** を選択してください。GitHub Enterprise Server では、リストを指定すると PR Steward が開始されないためです。
+リポジトリが GitHub Enterprise Server インスタンス上にある場合は、各ユーザーがそのインスタンスで使用しているユーザー名を入力してください。github.com 上のリポジトリでもプルリクエストを作成するユーザーについては、両方のユーザー名を入力してください。
 
 **3. 組織で PR Steward をオンにする**
 
@@ -158,6 +158,12 @@ PR Steward を実行する環境として、[セルフホスト環境](https://c
 > セルフホスト環境では、Claude は[セッションが読み取れる任意の GitHub 認証情報](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment)を使用して GitHub に直接アクセスできます。この方法で行われた承認を Anthropic のサービスが拒否することはできません。GitHub は、その承認を必須の承認数にカウントすることがあります。
 
 セルフホスト環境では、PR Steward はランナーからも、ランナーがチェックアウトしたプルリクエストからも、`CLAUDE.md` やルールファイルを読み込みません。[管理された `CLAUDE.md`](https://code.claude.com/docs/ja/memory#deploy-organization-wide-claude-md) も読み込みません。PR Steward に従わせたい内容は、[リポジトリのデフォルトブランチ](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository)に配置してください。
+
+> [!NOTE]
+>
+> PR Steward の最小バージョン以上を維持するには、Claude Code の新しいリリースが公開されるたびに[ランナーをアップグレード](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#pin-the-version)してください。
+>
+> ランナーで [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) を `0` に設定している場合は、プロキシやゲートウェイが [auto モードのサーバーレビューを通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ことを確認してから、この変数を削除してください。これは一時的な設定です。
 
 ### Claude Tag バンドルから PR Steward に認証情報を渡す
 

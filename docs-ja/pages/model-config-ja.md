@@ -32,8 +32,8 @@ Claude Code の `model` 設定には、次のいずれかを設定できます�
 | **`default`** | `--model` フラグまたは `/model` コマンドで使用すると、[アカウントのランタイムデフォルト](#default-model-setting)に戻ります |
 | **`best`** | `opus` と同じモデルを使用します |
 | **`fable`** | 最も難しく長時間実行されるタスク向けに、[プロバイダーの Fable モデル](#fable-alias-resolution)を使用します |
-| **`sonnet`** | 日常的なコーディングタスク向けに最新の Sonnet モデルを使用します |
-| **`opus`** | 複雑な推論タスク向けに最新の Opus モデルを使用します |
+| **`sonnet`** | 軽量で範囲が明確なタスクに適した Sonnet を使用します |
+| **`opus`** | ほとんどのコーディングやその他の複雑なマルチステップの作業において推奨される出発点である Opus を使用します |
 | **`haiku`** | シンプルなタスク向けに高速で効率的な Haiku モデルを使用します |
 | **`sonnet[1m]`** | 長いセッション向けに [100 万トークンのコンテキストウィンドウ](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)を備えた Sonnet を使用します。`sonnet` がネイティブで 1M ウィンドウを持つ Sonnet 5.5 または Sonnet 5 にすでに解決される場合は効果がありません |
 | **`opus[1m]`** | 長いセッション向けに [100 万トークンのコンテキストウィンドウ](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)を備えた Opus を使用します。`opus` がネイティブで 1M ウィンドウを持つ Opus 4.7 以降にすでに解決される場合は効果がありません |
@@ -389,7 +389,7 @@ Team プランでは、メンバーは Cowork のピッカーとリモートで�
 
 * **`availableModels`**: ユーザーが切り替えられる名前付きモデルを制限します
 * **`enforceAvailableModels`**: `availableModels` 許可リストを Default オプションに拡張します
-* **`deniedModels`** と **`availableModelsMatch`**: `availableModels` エントリがなければ許可されてしまう[特定のバージョンをブロック](#block-specific-models-or-versions)します
+* **`deniedModels`** と **`availableModelsMatch`**: `availableModels` エントリで本来なら許可される[特定のバージョンをブロック](#block-specific-models-or-versions)します
 * **`model`**: セッション開始時の初期モデル選択を設定します
 * **`ANTHROPIC_DEFAULT_SONNET_MODEL`** / **`ANTHROPIC_DEFAULT_OPUS_MODEL`** / **`ANTHROPIC_DEFAULT_HAIKU_MODEL`** / **`ANTHROPIC_DEFAULT_FABLE_MODEL`**: `sonnet`、`opus`、`haiku`、`fable` エイリアスが何に解決されるか、および[アカウントタイプのデフォルト](#default-model-setting)がどのバージョンを使用するかを制御します
 
@@ -932,6 +932,17 @@ Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超え�
 
 どの方法でウィンドウを設定しても、Claude Code はウィンドウの上限をモデルのコンテキストウィンドウに制限します。
 
+#### クラウドセッション用の自動圧縮ウィンドウを保存する
+
+[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)の自動圧縮ウィンドウを設定するには、ターミナル、VS Code、[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)、または claude.ai/code のセッション中に、サイズを指定して [`/autocompact`](#set-the-auto-compact-window) を実行します。claude.ai サブスクリプションでサインインしている場合、Claude Code はそのサイズを現在のモデル用としてアカウントに保存します。
+
+このコマンドは、[プロジェクトスレッド](https://code.claude.com/docs/ja/claude-projects.md)の外で、`CLAUDE_CODE_AUTO_COMPACT_WINDOW` 環境変数が設定されていないセッションで実行してください。ターミナルまたは VS Code では、[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)を有効にした状態で Claude Code v2.1.340 以降を使用してください。現在のモデルの保存済みサイズをクリアするには、`/autocompact auto` を実行します。
+
+クラウドセッションがアカウントに保存されたサイズを使用するかどうかは、セッションの種類によって異なります。
+
+* **claude.ai/code から開始するセッションなど、自分で開始するほとんどのクラウドセッション**：これらのセッションは、上書きされていない限り、アカウントに保存されたサイズを使用します。上書きの例としては、リポジトリの `.claude/settings.json` や、[クラウド環境の](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables) `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 変数があります
+* **[プロジェクトスレッド](https://code.claude.com/docs/ja/claude-projects.md)、[クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md)、[セルフホストセッション](https://code.claude.com/docs/ja/self-hosted-environments)**：これらのセッションはアカウントに保存されたサイズを使用しません
+
 #### `CLAUDE_CODE_AUTO_COMPACT_WINDOW` の値と警告
 
 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` の値を引用した警告は、セッションがその値を設定したとおりには使用していないことを意味します。警告を止めるには、`CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` のような数値を設定してください。Claude Code v2.1.304 以降では、`200k` や `1M` のように、千を表す `k` または百万を表す `M` を付けて数値を記述することもできます。
@@ -977,7 +988,7 @@ This session is on auto, which now autocompacts near 400k tokens instead of 1m t
 
   Desktop アプリを実行するコンピューターにまだ管理設定がない場合は、[Desktop 独自のポリシー](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が引き続き適用されるように、[`parentSettingsBehavior`](https://code.claude.com/docs/ja/settings-reference#parentsettingsbehavior) も `"merge"` に設定してください。Windows の Desktop ユーザーが WSL で作業している場合は、[WSL セッションも許可](https://code.claude.com/docs/ja/admin-setup.md#wsl-sessions-in-claude-code-desktop)してください。Desktop は管理対象デバイスで WSL セッションをオフにします。
 
-* **クラウドセッションで 1M 全体を使用する**：現在の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#manage-context)で `/autocompact 1M` を実行します。1 つのリポジトリでの以降のセッションについては、同じ `modelSettings` エントリをそのリポジトリの `.claude/settings.json` にコミットします。または、クラウド環境の[変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)に `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` を追加します。これはすべてのモデルに適用されます。[プロジェクトのスレッド](https://code.claude.com/docs/ja/claude-projects.md#choose-models-and-let-claude-manage-context)は独自のウィンドウを維持します。
+* **クラウドセッションで 1M 全体を使用する**：[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#manage-context)で `/autocompact 1M` を実行します。[このコマンドが以降のクラウドセッション用にもサイズを保存する場合](#save-a-window-for-cloud-sessions)を参照してください。1 つのリポジトリでの以降のセッションについては、同じ `modelSettings` エントリをそのリポジトリの `.claude/settings.json` にコミットします。または、クラウド環境の[変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)に `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` を追加します。これはすべてのモデルに適用されます。[プロジェクトのスレッド](https://code.claude.com/docs/ja/claude-projects.md#choose-models-and-let-claude-manage-context)は独自のウィンドウを維持します。
 
 * **すべてのモデルまたはスクリプトでサイズを設定する**：[自動圧縮ウィンドウを設定する](#set-the-auto-compact-window)を参照してください。
 
@@ -995,7 +1006,9 @@ This session is on auto, which now autocompacts near 400k tokens instead of 1m t
 | 現在のモデルのみ **Apply** | そのモデルは `auto` に移行します。その他のモデルは保存済みのサイズを維持するか、`auto` だった場合は 1M が保存されます。 |
 | **Keep** | 保存済みのサイズは維持され、`/model` ピッカー内で `auto` だったモデルには 1M が保存されます。後からリリースされたモデルバージョンに切り替えた場合、そのモデルには保存済みのサイズがありません。 |
 
-プロンプトを閉じた場合は設定が変更されないため、`auto` のモデルは 400K 付近で圧縮します。クラウドセッションでは、回答はそのセッションの間のみ有効です。後で回答を変更するには、使用中のモデルで `/autocompact 1M` または `/autocompact auto` を実行します。
+プロンプトを閉じた場合は設定が変更されないため、`auto` のモデルは 400K 付近で圧縮します。後で回答を変更するには、使用中のモデルで `/autocompact 1M` または `/autocompact auto` を実行します。
+
+claude.ai サブスクリプションでサインインしている場合、**Apply** または **Keep** の回答はクラウドセッションにも引き継がれることがあります。新しいクラウドセッションが回答に従わない場合は、[クラウドセッション用の自動圧縮ウィンドウを保存またはクリア](#save-a-window-for-cloud-sessions)してください。
 
 #### デフォルトで 400K を超えて実行されるセッション
 

@@ -368,7 +368,7 @@ Completed
 
 エージェントビューの下部の入力にプロンプトを入力して `Enter` キーを押すと、新しいバックグラウンドセッションが開始されます。セッションはプロンプトから自動的に名前が付けられます。後で `Ctrl+R` で名前を変更できます。
 
-自動名は [Haiku クラスのモデル](https://code.claude.com/docs/ja/model-config.md) が書いた短いラベルです。セッションが後から取得した名前もその行に表示されます。これには、そのセッションで [プランを承認](https://code.claude.com/docs/ja/permission-modes.md#review-and-approve-a-plan) したときにセッションに付けられる [生成されたタイトル](https://code.claude.com/docs/ja/sessions.md#name-your-sessions) も含まれます。
+自動名は [Haiku クラスのモデル](https://code.claude.com/docs/ja/model-config.md) が書いた短いラベルです。後で [セッションの名前を変更](https://code.claude.com/docs/ja/sessions.md#name-your-sessions) すると、新しい名前がその行に表示されます。
 
 プロンプトに画像を貼り付けて、スクリーンショットや図をタスクに含めることができます。
 

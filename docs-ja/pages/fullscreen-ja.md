@@ -137,8 +137,6 @@ Copy on select がオフの場合、`Ctrl+Shift+c` を押して手動でコピ�
 | `Ctrl+End` | 最新メッセージにジャンプして自動フォローを再度有効化 |
 | マウスホイール | 一度に数行スクロール |
 
-[コンパクション](https://code.claude.com/docs/ja/context-window.md#what-survives-compaction)されたセッションを閉じてから[再開](https://code.claude.com/docs/ja/sessions.md#what-a-resumed-session-restores)すると、上へのスクロールは `Conversation compacted` 行で止まり、それ以前のメッセージはディスク上の[トランスクリプトファイル](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)に残ります。それらのメッセージから詳細を取得するには、そのファイル内を調べるよう Claude に依頼してください。
-
 MacBook キーボードのような専用の `PgUp`、`PgDn`、`Home`、`End` キーがないキーボードでは、`Fn` キーを矢印キーと一緒に押してください。`Fn+↑` は `PgUp` を送信し、`Fn+↓` は `PgDn` を送信し、`Fn+←` は `Home` を送信し、`Fn+→` は `End` を送信します。`Ctrl+Fn+→` は macOS の Claude Code に到達しないため、MacBook キーボードはデフォルトでは下部へのジャンプコードが機能しません。代わりに、以下のいずれかのオプションを使用してください。
 
 * [下部へジャンプボタン](#auto-follow)をクリック。

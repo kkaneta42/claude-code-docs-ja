@@ -54,7 +54,7 @@ VS Code 拡張機能またはデスクトップアプリでは、[プラグイ�
 /plugin install claude-security@claude-plugins-official
 ```
 
-このコマンドを実行するとプラグインの詳細が開き、そこで[インストールスコープ](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)を選択するとインストールが開始されます。すべてのプロジェクトでプラグインを使用するには、ユーザースコープを選択してください。
+[インストールスコープ](https://code.claude.com/docs/ja/plugins/install.md#choose-an-install-scope)を尋ねられた場合は、すべてのプロジェクトでプラグインを使用できるようにユーザースコープを選択してください。
 
 インストールが失敗した場合は、Claude Code が表示するメッセージに応じて対処してください。
 

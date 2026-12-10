@@ -124,6 +124,12 @@ SIGTERM では、Claude Code はまだ実行中の Bash コマンドのプロセ
 
 `claude -p` または Agent SDK セッションの作業ディレクトリがセッション中に削除された場合、セッションは実行を続けます。ディレクトリが見つからない間にターンが開始されると、Claude Code は `stream-json` 出力で [警告メッセージ](https://code.claude.com/docs/ja/agent-sdk/typescript.md#sdkinformationalmessage) を発行し、ディレクトリが再度存在するまでシェルコマンドは失敗します。
 
+### サンドボックス化されたコマンドが認証情報を見つけられない場合
+
+[Bash サンドボックス](https://code.claude.com/docs/ja/sandboxing.md) をオンにしていると、`aws` や SSH 署名付きの `git commit` などのコマンドが `claude -p` の実行で失敗することがあります。Claude Code v2.1.341 以降では、サンドボックスは [一般的な認証情報の場所をデフォルトで非表示にします](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)。[サンドボックス外でのコマンドの再試行](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch) に承認が必要で、承認する人が誰もいない場合、再試行は拒否されます。
+
+サンドボックス化されたすべてのコマンドが `~/.aws` などの場所を読み取れるようにするには、スクリプトを実行するマシンの `~/.claude/settings.json` で、その場所を [`sandbox.filesystem.allowRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowread) に追加します。ツールによっては別のエントリが必要であり、組織がこの設定をロックしている場合もあります。[コマンドがログインしていないと表示する場合](https://code.claude.com/docs/ja/sandboxing.md#a-command-says-you-aren’t-logged-in) を参照してください。
+
 ## 例
 
 これらの例は、一般的な CLI パターンを紹介しています。`auth.py` や `build-error.txt` などのファイルを指定するコマンドの場合は、自分のプロジェクトのファイルに置き換えてください。CI やその他のスクリプト環境では、[`--bare`](#start-faster-with-bare-mode) を追加して、Claude Code がフック、自動メモリ、または `CLAUDE.md` を読み込まずに起動するようにしてください。

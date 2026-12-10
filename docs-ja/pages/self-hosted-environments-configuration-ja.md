@@ -51,6 +51,8 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 | `CLAUDE_CODE_OAUTH_TOKEN` | 子がモデル推論に使用する短期 OAuth アクセストークン。約 30 分の有効期限があります。ランナーは有効期限前に再発行し、子の stdin を介して更新を配信するため、[stdin を接続したままにしない](#keep-stdin-and-file-descriptor-3-attached) ラッパーは初期値のみを見ます。組織の IP 許可リストに依存してこのトークンの使用を制限しないでください。リークした場合に約 30 分間使用可能なままのベアラー認証情報として扱い、ログに記録したり、ディスクに書き込んだり、セッションコンテナの外に転送したりしないでください。 |
 | `CLAUDE_RUNNER_ALIVE_EVERY_MS` | [子の初期化前にターンが開始した](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#session-startup-timeout)場合に、子が生存を報告する間隔（ミリ秒）をランナーが設定します。ラッパーが子の環境を再構築する場合は、この変数を引き継いでください。引き継がないと、ランナーがそのターン中にセッションを解放し、`no child output for <n> — releasing` をログに記録する可能性があります。ランナーと子の両方で v2.1.309 以降が必要です。 |
 | `CLAUDE_RUNNER_REPORT_READY_IDLE` | ランナーはこの変数を `1` に設定し、セッションが実行するものがない状態で読み込まれたときに子がそれを報告するようにします。ラッパーが子の環境を再構築する場合は、この変数を引き継いでください。引き継がないと、`ready_idle_sessions` [メトリクス](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#prometheus-metrics)が `0` のままになります。ランナーと子の両方で v2.1.337 以降が必要です。 |
+| `SESSION_INGRESS_URL`, `CLAUDE_RUNNER_API_BASE_URL` | セッションスコープの呼び出しに使用する Anthropic API のアドレス。ラッパーが子の環境を再構築する場合は、両方の変数を引き継いでください。ラッパーは v2.1.339 以降のランナーから `CLAUDE_RUNNER_API_BASE_URL` を受け取ります。 |
+| `CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN` | 設定されている場合、ランナーの[プロキシ認可リスナー](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#what-the-runner-changes-while-a-proxy-authorization-flag-is-set)のアドレス。ラッパーが子の環境を再構築する場合は、この変数を引き継いでください。ランナーと子の両方で v2.1.339 以降が必要です。 |
 
 ラッパーはこどもの管理環境の残りの部分も継承します。これには、サーバーが提供する環境変数が含まれます。`exec` はすべてを自動的に伝播します。ラッパーが別の方法でこどもをスポーンする場合、完全な環境を転送します。
 
@@ -58,7 +60,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 ### 設定されない可能性のある変数にデフォルト値を与える
 
-スクリプトで `set -u` を使用している場合は、`CCR_SESSION_ACCOUNT_EMAIL`、`CLAUDE_RUNNER_CLIENT_PLATFORM`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_URL`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_TS`、`CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID` を `"${CCR_SESSION_ACCOUNT_EMAIL:-}"` のようにデフォルト値付きで展開してください。これらはそれぞれ設定されない場合があり、`set -u` の下では、設定されていない変数を展開すると Bash は `unbound variable` で停止します。
+スクリプトで `set -u` を使用している場合は、`CCR_SESSION_ACCOUNT_EMAIL`、`CLAUDE_RUNNER_CLIENT_PLATFORM`、`CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_URL`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_TS`、`CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID` を `"${CCR_SESSION_ACCOUNT_EMAIL:-}"` のようにデフォルト値付きで展開してください。これらはそれぞれ設定されない場合があり、`set -u` の下では、設定されていない変数を展開すると Bash は `unbound variable` で停止します。
 
 ### スクリプトが展開する引数と変数を引用符で囲む
 

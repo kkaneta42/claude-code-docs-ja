@@ -231,12 +231,13 @@ Claude Code には以下の URL へのアクセスが必要です。特にコン
 
 | URL | 必要な用途 |
 | - | - |
-| `api.anthropic.com` | Claude API リクエスト（WebFetch の[ドメイン安全性チェック](https://code.claude.com/docs/ja/data-usage.md#webfetch-domain-safety-check)、機能フラグの取得、テレメトリイベントのログ記録を含む） |
+| `api.anthropic.com` | Claude API リクエスト（WebFetch の[ドメイン安全性チェック](https://code.claude.com/docs/ja/data-usage.md#webfetch-domain-safety-check)、機能フラグの取得、テレメトリイベントのログ記録を含む）。プロキシが URL パスによってモデルリクエストを許可または検査する場合は、`/v1/messages` プレフィックスで照合してください。Claude Code は `/v1/messages/` 配下のパスにもモデルリクエストを送信することがあるためです |
 | `claude.ai` | claude.ai アカウントの認証 |
 | `claude.com` | claude.ai アカウントのサインイン時にブラウザで `claude.com` のページが開き、`claude.ai` にリダイレクトされます。また、事前承認された WebFetch のドキュメント参照も CLI からこのホストにアクセスします |
 | `platform.claude.com` | Anthropic Console アカウントの認証。claude.ai アカウントの OAuth トークンの交換、更新、失効もこのホストに送信されるため、Console と claude.ai のどちらのサインインにも必要です |
 | `sso.claude.com` | シングルサインオン（SSO）を使用する組織向けのブラウザサインインフローの一部。プロキシがこのホストをブロックすると、それらのサインインが失敗する可能性があります |
 | `hcaptcha.com`、`*.hcaptcha.com` | claude.ai および Anthropic Console アカウントで、サインインに使用するブラウザ内で実行される hCaptcha チェック。プロキシがこれらのホストをブロックすると、「couldn't verify your browser」というメッセージでサインインが失敗する可能性があります |
+| `challenges.cloudflare.com` | claude.ai がページの読み込み前にブラウザに表示することがある Cloudflare のブラウザチェック（claude.ai アカウントのサインイン時を含む）。プロキシがこのホストをブロックすると、チェックが完了せず、「Incompatible browser extension or network configuration」と表示されます |
 | `mcp-proxy.anthropic.com` | [claude.ai の MCP コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)（組織の管理者が設定したコネクタを含む）。コネクタのトラフィックはこのプロキシを経由します。claude.ai で認証されたユーザーでは、コネクタはデフォルトで有効になっています。Claude Code がこれらを取得しないようにするには、[`ENABLE_CLAUDEAI_MCP_SERVERS=false`](https://code.claude.com/docs/ja/env-vars) または [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/settings-reference#disableclaudeaiconnectors) 設定を指定します |
 | `downloads.claude.ai` | プラグインの実行ファイルのダウンロード、ネイティブインストーラー、ネイティブ自動アップデーター、および更新バージョンのチェック |
 | `storage.googleapis.com` | `/plugin` に表示されるプラグインのインストール数とメタデータ |

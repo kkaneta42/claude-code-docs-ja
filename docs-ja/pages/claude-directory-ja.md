@@ -415,7 +415,7 @@ Claude Code は、以下の場合に年齢ベースのスイープをスキッ�
 * `history.jsonl` の一致するプロンプト行
 * `~/.claude.json` のプロジェクトエントリ
 
-プロジェクトのセッションで貼り付けた、または添付した画像、および各セッションの[スクラッチパッド](#session-scratchpad-directory)は、`~/.claude` ではなく Claude Code の一時ディレクトリの下に保存されるため、パージは削除しません。[保持スイープ](#cleaned-up-automatically)は、`cleanupPeriodDays` より古くなると画像を削除します。パージされたセッションのスクラッチパッドは、削除するか、オペレーティングシステムが一時ディレクトリをクリアするまで残ります。
+プロジェクトのセッションで貼り付けた、または添付した画像、および各セッションの[スクラッチパッド](#session-scratchpad-directory)は、Claude Code の[一時ディレクトリ](#session-scratchpad-directory)にあるため、パージでは削除されません。[保持スイープ](#cleaned-up-automatically)は、`cleanupPeriodDays` より古くなった画像を削除します。
 
 コマンドは完全な削除計画を出力し、何かを削除する前に確認を求めます。
 

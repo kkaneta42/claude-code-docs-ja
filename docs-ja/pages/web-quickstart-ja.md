@@ -181,7 +181,7 @@ Claude が完了したら、変更をレビューし、特定の行にフィー�
 
 Claude が変更をブランチにプッシュすると、チャットの横にあるパネルの **Changes** カードに、セッション全体で追加および削除された行が表示されます（例：`+42 -18`）。これらの数値をクリックすると差分ビューが開きます。
 
-* パネルが非表示になっているときに表示するには、セッションのタイトルバーにある **Activity panel** または **Show session rail** をクリックするか、バーの **⋮** メニューにある **Show session rail** をクリックします。
+* パネルが非表示になっているときに表示するには、セッションのタイトルバーにある **Activity panel** または **Show session rail** をクリックします。どちらのボタンも表示されない場合は、バーの **⋯** メニューにある **View options** で **Show session rail** を選択します。
 * [**Changes** をペインとして開く](https://code.claude.com/docs/ja/desktop.md#arrange-your-workspace)こともできます。
 
 差分はデフォルトではセッションの変更をベースブランチと比較します。別のブランチと比較するには、**Compare against** を選択して 1 つを選びます。ベースブランチと比較する場合、差分には[まだプッシュされていない変更が含まれないことがあります](https://code.claude.com/docs/ja/claude-code-on-the-web.md#troubleshoot-a-missing-file-in-the-diff-view)。

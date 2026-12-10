@@ -30,7 +30,7 @@ github.com で `@claude steward` とコメントしたのに PR Steward が開�
 | プルリクエストがドラフトである | レビュー準備完了としてマークします。ドラフトでの作業については、[**Include my draft PRs**](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#choose-what-pr-steward-works-on) を参照してください |
 | プルリクエストがフォークからのものである、ボットが作成した、または作成者がリポジトリへの書き込み権限を持っていない | 失敗しているチェックの修正とレビューコメントへの対応を自分で行います |
 | 説明に `<!-- claude-pr-steward-disable -->` が含まれている | 説明からこのマーカーを削除し、`@claude steward` とコメントします |
-| 別の Claude セッションがすでにプルリクエストを監視している（たとえば [auto-fix](https://code.claude.com/docs/ja/claude-code-on-the-web.md#auto-fix-pull-requests) がオンになっているクラウドセッション） | そのセッションで auto-fix をオフにしてから、もう一度 `@claude steward` とコメントします |
+| Claude 組織内の別の Claude セッションがすでにプルリクエストを監視している（たとえば [auto-fix](https://code.claude.com/docs/ja/claude-code-on-the-web.md#auto-fix-pull-requests) がオンになっているクラウドセッション） | そのセッションで auto-fix をオフにしてから、もう一度 `@claude steward` とコメントします |
 
 ### 設定によって PR Steward がオフになっている
 

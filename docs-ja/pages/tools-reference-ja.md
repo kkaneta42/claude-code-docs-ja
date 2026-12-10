@@ -134,7 +134,7 @@ subagent の権限プロンプトが表示される場所は、foreground で実
 
 ## AskUserQuestion ツールの動作
 
-Claude は `AskUserQuestion` を使用して、決定や確認が必要な場合に複数選択肢の質問をします。オプションを選択して回答するか、`Other` 行またはメモフィールドを通じて独自のテキストを入力してください。
+Claude は `AskUserQuestion` を使用して、決定や確認が必要な場合に複数選択肢の質問をします。オプションを選択して回答するか、`Other` 行を通じて独自のテキストを入力してください。
 
 ### 質問の自動継続タイムアウト
 
@@ -465,7 +465,7 @@ NotebookEdit は、Windows-1252 のノートブックなど、一部の [UTF-8 �
 
 ### セルを置換すると、ファイル内の保存済み出力がクリアされる
 
-NotebookEdit がコード セルを置換すると、その実行カウントと保存済みの出力がクリアされます。出力を元に戻すには、そのセルと、そのセルが定義する関数や変数を使用するすべてのセルを再実行してください。VS Code でのワークフローについては、[Jupyter ノートブックを操作する](https://code.claude.com/docs/ja/vs-code.md#work-with-jupyter-notebooks)を参照してください。
+NotebookEdit がコード セルを置換すると、その実行カウントと保存済みの出力がクリアされます。出力を元に戻すには、そのセルと、そのセルが定義する関数や変数を使用するすべてのセルを再実行してください。VS Code でのワークフローについては、[Jupyter ノートブックを編集する](https://code.claude.com/docs/ja/vs-code-guide.md#work-with-jupyter-notebooks)を参照してください。
 
 ## PowerShell ツール
 
@@ -619,7 +619,7 @@ Claude Code はローカルドラフトに作業ディレクトリを保持し�
 
 ### Claude が作成したフィードバックをオフにする
 
-`/config` で **Claude が作成したフィードバック** を `off` に設定します。これにより [`feedbackDrafts`](https://code.claude.com/docs/ja/settings-reference#feedbackdrafts) 設定が書き込まれるか、1 つのセッションに対して [`CLAUDE_CODE_SEND_FEEDBACK=0`](https://code.claude.com/docs/ja/env-vars) を設定します。どちらでも、Claude はドラフトをキューに入れることができません。カードなしでドラフトを続行するには、代わりに `feedbackDrafts` を `quiet` に設定します。管理者は [管理設定](https://code.claude.com/docs/ja/managed-settings.md) で `feedbackDrafts` を設定でき、これは独自の設定よりも優先されます。
+`/config` で **Claude-drafted feedback** を `off` に設定する（これにより [`feedbackDrafts`](https://code.claude.com/docs/ja/settings-reference#feedbackdrafts) 設定が書き込まれます）か、1 つのセッションに対して [`CLAUDE_CODE_SEND_FEEDBACK=0`](https://code.claude.com/docs/ja/env-vars) を設定します。どちらでも、Claude はドラフトをキューに入れることができません。カードなしでドラフトを続行するには、代わりに `feedbackDrafts` を `quiet` に設定します。管理者は [管理設定](https://code.claude.com/docs/ja/managed-settings.md) で `feedbackDrafts` を設定でき、これは独自の設定よりも優先されます。
 
 ### Claude が作成したフィードバックなしのセッション
 

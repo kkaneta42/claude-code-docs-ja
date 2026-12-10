@@ -192,11 +192,12 @@ Enterprise プランでは、どちらのモードを使用していても、cla
 
 サーバー管理設定には次の制限があります。
 
-* Team プランでは、設定は組織内のすべてのユーザーに一律に適用されます。[グループ設定](#give-groups-different-settings)には Enterprise プランが必要です。
+* Team プランでは、設定は組織内のすべてのユーザーに一律に適用されます。[グループ設定](#give-groups-different-settings)には Enterprise プランが必要です。Enterprise から Team に移行する前に、メンバーに必要な設定を[組織全体の設定](https://claude.ai/admin-settings/claude-code/managed-settings/org-wide)にコピーしてから、[組織全体モードに切り替えて](#give-groups-different-settings)すべてのユーザーに適用してください。
 * [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp) ファイルをサーバー管理設定で配布することはできません。代わりに、`allowedMcpServers` および `deniedMcpServers` ポリシーキーをそこで配信してください。Claude Code v2.1.259 以降では、[`managedMcpServers`](https://code.claude.com/docs/ja/managed-mcp#provide-servers-through-managed-settings) でリモートサーバーを提供することもできます。これは `http` および `sse` サーバーのみを受け付け、ファイルのように排他的な制御は行いません。
 
   Claude Code は、[システムパス](https://code.claude.com/docs/ja/managed-mcp.md#exclusive-control-with-managed-mcp-json)にデプロイされた `managed-mcp.json` を管理設定の階層とは別に読み取るため、サーバー管理設定が有効な場合でもこのファイルは引き続き適用されます。
 * `policyHelper` や `wslInheritsWindowsSettings` など、OS レベルのポリシーソースに限定された設定は反映されません。代わりに MDM またはシステムの `managed-settings.json` ファイルでデプロイしてください。その方法でデプロイされた `policyHelper` は、そのソースが[管理階層内の優先順位](https://code.claude.com/docs/ja/managed-settings.md#precedence-within-the-managed-tier)に従って選択されたものである場合にのみ実行されます。
+* SCIM ディレクトリを置き換えた場合、そのグループの設定は新しいディレクトリのグループに引き継がれないため、[再度追加してください](#give-groups-different-settings)。
 
 ## 設定の配信
 
@@ -226,7 +227,7 @@ Enterprise プランでは、どちらのモードを使用していても、cla
   * **認証情報と組み合わされたルーティング**: `apiKeyHelper` や `otelHeadersHelper` など、選択されたソースでのみ有効な認証情報キーとルーティング変数を組み合わせているソースは、そのスロットで優先された場合にのみ、それらのルーティング変数を提供します。
 * **`allowedProviders`**: マシン上で設定されたリストとサーバー管理のリストは、[その項目のスコープに関する注記](https://code.claude.com/docs/ja/settings-reference.md#allowedproviders)に記載されているとおりに組み合わされます。Claude Code v2.1.285 以降が必要です
 * **ファーストパーティのサインインキー**: [`forceLoginOrgUUID`](https://code.claude.com/docs/ja/settings-reference#forceloginorguuid) と、[`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) の `"claudeai"` および `"console"` 値です。MDM ポリシーまたは管理設定ファイルもデプロイしている場合は、すべてのクライアントが v2.1.299 以降を実行するまで、そこと claude.ai のサーバー管理設定の両方でこれらを設定してください。その後にキーを設定する場所と、どのソースの値が適用されるかについては、[ログインキーを提供する管理ソース](https://code.claude.com/docs/ja/managed-settings.md#which-managed-source-supplies-login-keys)を参照してください。
-* **[`enforceAnthropicSignIn`](https://code.claude.com/docs/ja/settings-reference#enforceanthropicsignin) と [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/ja/settings-reference#allowedadminconsoleorguuids)**: どのソースがキーを提供するかは、それぞれの項目のスコープに関する注記に記載されています
+* **[`customHeadersHelper`](https://code.claude.com/docs/ja/settings-reference#customheadershelper)、[`enforceAnthropicSignIn`](https://code.claude.com/docs/ja/settings-reference#enforceanthropicsignin)、[`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/ja/settings-reference#allowedadminconsoleorguuids)**: どのソースがキーを提供するかは、それぞれの項目のスコープに関する注記に記載されています
 * **ゲートウェイのサインインキー**: Claude Code は、[`forceLoginGatewayUrl`](https://code.claude.com/docs/ja/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/ja/settings-reference#gatewayinternalnetworks)、または [`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) の `"gateway"` 値をサーバー管理設定から読み取ることはありません。そのため、サーバー管理設定にある値は適用されず、MDM ポリシーや管理設定ファイルで設定された値を隠すこともありません。マシン上のどの管理者ソースがこれらを提供するかについては、[`managedSourcesBehavior` の項目](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior)を参照してください。
 
 #### マシンの `apiKeyHelper` が有効でない場合
@@ -358,7 +359,7 @@ Claude Code は、サーバーから配信された値をキャッシュされ�
 
 * **シェルコマンドの設定**: `apiKeyHelper`、`statusLine`、`otelHeadersHelper` など、シェルコマンドを実行する設定
 * **サンドボックスのバイナリ設定**: `sandbox.bwrapPath`、`sandbox.socatPath`、`sandbox.ripgrep`。これらの各設定は実行ファイルを指しており、Claude Code はその実行ファイルを実行します
-* **サンドボックスのネットワークおよび分離の設定**: サンドボックスのプロキシがトラフィックを読み取る、経路を変更する、または認証することを可能にする、あるいはサンドボックスの分離を弱める[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)設定です: `sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets`、`sandbox.network.allowMachLookup`。`deny` ルールのみを含む `sandbox.credentials` ブロックは、プロキシに認証情報を与えずにサンドボックスを制限するだけなので、承認は不要です。v2.1.251 より前では、Claude Code はこれらの設定を承認なしで適用していました
+* **サンドボックスのネットワークおよび分離の設定**: サンドボックスのプロキシがトラフィックを読み取る、経路を変更する、または認証することを可能にする、あるいはサンドボックスの分離を弱める[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)設定です: `sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets`、`sandbox.network.allowMachLookup`。`deny` ルールまたは `"preset": "standard"` のみを含む `sandbox.credentials` ブロックは、プロキシに認証情報を与えずにサンドボックスを制限するだけなので、承認は不要です。v2.1.251 より前では、Claude Code はこれらの設定を承認なしで適用していました
 * **カスタム環境変数**: プロキシやベース URL の変数など、ユーザーの承認を必要とする配信された `env` 変数。[環境変数と承認ダイアログ](#environment-variables-and-the-approval-dialog)を参照してください
 * **フックの設定**: すべてのフック定義
 
@@ -425,7 +426,7 @@ Claude Code は、[`API_FORCE_IDLE_TIMEOUT`](https://code.claude.com/docs/ja/env
 
 ## プラットフォームの可用性
 
-サーバー管理設定は `api.anthropic.com` への直接接続が必要です。配信にはセッションが以下のいずれかの認証情報で認証される必要があります。
+サーバー管理設定には `api.anthropic.com` への接続が必要です。配信には、以下のいずれかの認証情報も必要です。
 
 * Team または Enterprise OAuth ログイン
 * `CLAUDE_CODE_OAUTH_TOKEN` を通じて提供される OAuth トークン
@@ -438,6 +439,8 @@ Claude Code は、[`API_FORCE_IDLE_TIMEOUT`](https://code.claude.com/docs/ja/env
 
 * **OAuth トークン**：[`claude setup-token`](https://code.claude.com/docs/ja/authentication#generate-a-long-lived-token) でトークンを生成し、Team または Enterprise 組織に対して認可したうえで、ジョブの環境で `CLAUDE_CODE_OAUTH_TOKEN` として設定します。`ANTHROPIC_API_KEY` など、トークンより[優先される](https://code.claude.com/docs/ja/authentication.md#authentication-precedence)認証情報はその環境から削除してください。
 * **エンドポイント管理設定**：ジョブを実行するマシンに[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)をデプロイします。
+
+メンバーに紐付かない[組織サービスキー](https://code.claude.com/docs/ja/model-config.md#organization-model-restrictions)を使用するセッションは、サーバー管理設定を受け取りません。たとえば、Slack チャンネルの [Claude Tag セッション](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)はサーバー管理設定を受け取りません。
 
 Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) セッションでは、ユーザーが Team または Enterprise アカウントでサインインしている場合でも、Claude Code は claude.ai 管理コンソールからサーバー管理設定をフェッチしません。[ポリシーが適用される場所と時期](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies) では、ユーザーのマシン上の Cowork セッションとリモート Cowork セッションにどのポリシーが適用されるかについて説明しています。claude.ai は、Cowork ユーザーが claude.ai の git リポジトリからマーケットプレイスを追加するか、Cowork の **Customize** から追加する場合、[`strictKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#strictknownmarketplaces) および [`blockedMarketplaces`](https://code.claude.com/docs/ja/settings-reference#blockedmarketplaces) リストを自身で適用します。[制限がどのように機能するか](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install) がそのチェックについて説明しています。
 

@@ -166,7 +166,7 @@ Microsoft Entra ID、またはそれが発行したベアラートークンで�
 
 ## 1M トークンのコンテキストウィンドウ
 
-Microsoft Foundry では、Fable モデル、Sonnet 5 以降、Opus 4.7 以降は、デフォルトで [1M トークンのコンテキストウィンドウ](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)で動作します。デプロイがどのモデルを提供しているかを Claude Code が判別できる限り、`[1m]` サフィックスは不要です。
+Microsoft Foundry では、Fable モデル、Sonnet 5 以降、Haiku 5.5、Opus 4.7 以降は、デフォルトで [1M トークンのコンテキストウィンドウ](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)で動作します。これらのモデルでは、Claude Code がモデルと照合できるデプロイ名であれば、`[1m]` サフィックスを省略できます。
 
 > [!NOTE]
 >

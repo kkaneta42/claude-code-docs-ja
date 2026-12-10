@@ -255,7 +255,10 @@ Claude の `Edit` ツールと `Write` ツールが、`.env`、`package-lock.jso
 # protect-files.sh
 
 INPUT=$(cat)
-FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
+
+# jq が入力を読み取れない場合は終了コード 2 で終了する。
+# file_path がない場合は空文字列になるため、スクリプトは呼び出しをブロックしない。
+FILE_PATH=$(echo "$INPUT" | jq -er '.tool_input.file_path // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 # 以下のパターンがマッチするように、Windows のバックスラッシュ区切り文字を正規化する
 FILE_PATH="${FILE_PATH//\\//}"
@@ -304,7 +307,7 @@ chmod +x .claude/hooks/protect-files.sh
 
 **4. フックをテストする**
 
-`.env` ファイルにコメントを追加するよう Claude に依頼します。Claude Code は編集が実行される前にブロックし、スクリプトの `Blocked:` メッセージをフィードバックとして Claude に渡します。
+`.env` ファイルにコメントを追加するよう Claude に依頼します。Claude Code は編集が実行される前にブロックし、スクリプトの `matches protected pattern` メッセージをフィードバックとして Claude に渡します。
 
 それでも Claude は、シェルコマンドを使って保護されたファイルを変更できます。そうしたコマンドの一部をブロックするには、`.claude/settings.json` の `permissions.deny` の下に、パスごとに [`Edit` 拒否ルール](https://code.claude.com/docs/ja/permissions#what-read-and-edit-rules-cover)を追加します。たとえば、プロジェクトルートの `.env` には `Edit(/.env)` を指定します。
 
@@ -580,14 +583,17 @@ Claude が `rm -rf /tmp/build` を実行しようとすると、両方のフッ�
 ```bash theme={null}
 #!/bin/bash
 INPUT=$(cat)
-COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command')
+
+# jq が入力を読み取れない場合は終了コード 2 で終了します。
+# command がない場合は空文字列になるため、スクリプトは判定を行いません。
+COMMAND=$(echo "$INPUT" | jq -er '.tool_input.command // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 if echo "$COMMAND" | grep -q "drop table"; then
-  echo "Blocked: dropping tables is not allowed" >&2  # stderr becomes Claude's feedback
-  exit 2 # exit 2 = block the action
+  echo "Blocked: dropping tables is not allowed" >&2  # stderr が Claude へのフィードバックになる
+  exit 2 # exit 2 = アクションをブロック
 fi
 
-exit 0  # exit 0 = no decision; the normal permission flow applies
+exit 0  # exit 0 = 判定なし。通常の権限フローが適用される
 ```
 
 終了コードが 0 と 2 以外で、有効な JSON 出力がない場合、ほとんどのイベントではアクションが続行されます。ただし、そのフックが [失敗時にアクションをブロックする](https://code.claude.com/docs/ja/hooks.md#block-the-action-when-a-hook-fails) フックである場合は除きます。`onFailure` が `"block"` に設定されたフックがその一例です。異議がないことを伝えるには終了コード 0 で、アクションをブロックするには終了コード 2 で終了します。

@@ -284,7 +284,7 @@ context:
 
 スキルが MCP ツールを呼び出すプラグインを評価できます。その背後にある実際のサービスなしで。スイート全体の場合は `evals/mocks/<server>/<tool>.md` の下に 1 つのツールごとに 1 つの Markdown ファイルを配置するか、1 つのケースの場合はケース独自の `mocks/` ディレクトリの下に配置します。`<server>` はプラグインの [MCP 設定](https://code.claude.com/docs/ja/plugins/components.md#mcp-servers) のサーバーの名前です。
 
-実行は、要求しない限り、プラグインの実際の MCP サーバーを開始しません。Claude Code は各サーバー独自の名前で代替サーバーを登録します。モックファイルを持つツールはそのファイルから回答し、`--allow-tools` 付与なしで許可されます。モックファイルを持たないツールは Claude で利用できません。モックがまったくないサーバーは、ケースの `mocked:` 進捗行に `plugin_<plugin>_<server>[not started: no mock]` として表示されます。
+デフォルトでは、Claude Code はプラグインのサーバー名で代替サーバーを登録します。代替サーバーでは、モックファイルを持つツールはそのファイルから回答し、`--allow-tools` 付与なしで許可されます。モックファイルを持たないツールは Claude で利用できません。モックがない代替サーバーは、ケースの `mocked:` 進捗行に `plugin_<plugin>_<server>[not started: no mock]` として表示されます。代替サーバーはプラグインをサンドボックス化しません。プラグインは[ユーザー自身として実行されます](#security)。
 
 ファイルの本文は、ツールが Claude に返すものです。このモックは `tracker` という名前のサーバー上の `create_issue` ツールの代わりになり、Claude が送信する入力をチェックし、タイトルをエコーバックします。`evals/mocks/tracker/create_issue.md` として保存します。
 
@@ -352,7 +352,12 @@ Created issue #4821: {{input.title}}
 claude plugin eval . --allow-tools Write Edit "Bash(npm test *)"
 ```
 
-ケースが付与しなかったツールを要求した場合、進捗出力は `not granted` としてリストします。[モックされた](#mock-mcp-servers) MCP サーバー上のツールは許可が不要です。実際のプラグイン MCP サーバー上のツールは、サーバーが開始されている必要があります（`--allow-real-servers` または `--mocks off` で）、および `--allow-tools "mcp__plugin_my-plugin_github__*"` などの名前による付与。プラグインの MCP ツールは `mcp__plugin_<plugin>_<server>__<tool>` という名前です。
+ケースが付与しなかったツールを要求した場合、進捗出力は `not granted` としてリストします。
+
+Claude は[モックされた](#mock-mcp-servers) MCP ツールを付与なしで呼び出せます。Claude に実際のサーバーを呼び出させるには、次の両方を行います。
+
+* `--allow-real-servers` を渡してモックファイルのないサーバーを開始するか、`--mocks off` を渡してすべてのサーバーを開始します。
+* それらのツールを `mcp__plugin_<plugin>_<server>__<tool>` の形式で名前を指定して付与します（例：`--allow-tools "mcp__plugin_my-plugin_github__*"`）。
 
 #### 別のパスからの読み取りを事前承認する
 
@@ -404,7 +409,7 @@ claude plugin eval . --disallow-tools Agent TaskStop
 | `--disallow-tools <tools...>` | なし | すべてのケースから組み込みツールを削除します。[実行から組み込みツールを削除する](#disallow-tools) を参照してください。 |
 | `--scaffold` | オフ | 各ケースの [`scaffold_script`](#add-setup-or-history-with-case-yaml) を実行します。 |
 | `--trust-plugin` | オフ | 自分で実行するコードとスイートを持つプラグインの最初の実行信頼プロンプトをスキップします。CI でジョブがプロンプトで拒否されたり待機したりしないようにそれを渡します。[実行がアクセスできるもの](#security) を参照してください。 |
-| `--mocks <mode>` | `record` | `record` は [モック](#mock-mcp-servers) から MCP ツール呼び出しに答え、プラグインの実際のサーバーを開始せず、再生用にエージェントモック回答を保存します。`off` はモックを無視し、プラグインの実際の MCP サーバーを開始します。 |
+| `--mocks <mode>` | `record` | `record` は [モック](#mock-mcp-servers) から MCP ツール呼び出しに答え、再生用にエージェントモック回答を保存します。`off` はモックを無視し、プラグインの実際の MCP サーバーを開始します。 |
 | `--allow-real-servers` | オフ | `--mocks record` で、モックを持たないサーバーのプラグインの実際の MCP サーバーも開始します。 |
 | `--json [path]` | オフ | [結果ドキュメント](#json-result) を stdout に出力するか、`.json` で終わるパスに書き込みます。実行は静かです。進捗行またはサマリーテーブルはありません。 |
 | `--output-dir <dir>` | `<eval dir>/results/<timestamp>/` | `aggregate-result.json` と `report.html` が行く場所 |
@@ -504,11 +509,10 @@ Claude Code セッションが開始した実行（Claude にスイートを実�
 
 * ケースの [`scaffold_script`](#add-setup-or-history-with-case-yaml) は `--scaffold` で実行されます
 * [読み取り専用セット以外のツール](#grant-tools)は `--allow-tools` で実行されます
-* プラグインの[実際の MCP サーバー](#mock-mcp-servers)は `--allow-real-servers` または `--mocks off` で実行されます
 
 ケースの `allowed_tools` とスキル自体の `allowed-tools` フロントマターは、これらのいずれも拡大することはできません。
 
-自分で作成していないフックがプラグインに含まれている場合、または実際の MCP サーバーを開始する場合は、コンテナや CI ランナーなどの分離された環境で実行しない限り、スコアを参考情報として扱ってください。フックとサーバーはエージェントのサンドボックスの外で実行され、グレーダーが読み取るファイルを変更する可能性があるためです。
+プラグインの一部でも他者が作成したものである場合、またはその[実際の MCP サーバー](#mock-mcp-servers)を開始する場合は、スコアを参考情報として扱ってください。フックとサーバーはエージェントのサンドボックスの外で実行され、グレーダーが読み取るファイルを変更する可能性があります。
 
 ### 実行がどのように分離されるか
 
@@ -521,7 +525,7 @@ Claude Code セッションが開始した実行（Claude にスイートを実�
 * **管理ポリシーは引き続き実行を制限できます。** 管理者がマシンに展開した[管理設定](https://code.claude.com/docs/ja/managed-settings.md)の制限は実行内に適用されるため、管理マシン上の結果は、そのポリシーによって管理されていないマシンと異なる場合があります。
 * **Artifact ツールはオフです。** [アーティファクト](https://code.claude.com/docs/ja/artifacts.md)を公開するスキルは、そのステップの前に生成するものについてのみグレード可能です。
 * **ケース定義はエージェントから隠されています。** 実行は eval ディレクトリを読み取ることができないため、Claude はケースのプロンプト、グレーダー、または兄弟ケースを見ることができません。
-* **シェルコマンド外のネットワークサンドボックスはありません。** 付与するシェルコマンドはサンドボックスのネットワークルールの下で実行されます。`WebFetch(domain:…)` 付与はそのドメインに直接到達し、プラグイン自体のフックと開始する実際の MCP サーバーは任意のホストに到達できます。
+* **シェルコマンド外のネットワークサンドボックスはありません。** 付与するシェルコマンドはサンドボックスのネットワークルールの下で実行されます。`WebFetch(domain:…)` 付与はそのドメインに直接到達し、プラグイン自体のフックと実際の MCP サーバーは任意のホストに到達できます。
 
 ## Eval スイートリファレンス
 
@@ -617,7 +621,7 @@ evals/
 | `regex` | `pattern`、`flags`、`match`、`target` | JavaScript regex `pattern` がターゲットで見つかります。`match: not_contains` を設定して不在を要求するか、`match: "count:N"` を設定して正確に N 回のマッチを要求します。大文字小文字を区別しないようにするには `flags: i` に配置します。インライン `(?i)` はサポートされていません |
 | `tool_used` | `tool`、`input_match`、`min`、`max` | JSON エンコードされた入力がオプションの `input_match` regex にマッチする `tool` への呼び出し数が `min`（デフォルト 1）と `max`（デフォルト無制限）の間です。ツールが呼び出されなかったことを主張するには、`min: 0` と `max: 0` の両方を設定します |
 | `tool_order` | `before`、`after` | 両方のツールが呼び出され、最初にマッチする `before` 呼び出しが最初にマッチする `after` 呼び出しより前です。各々はツール名または `{ tool, input_match }` です |
-| `file_exists` | `path`、`exists` | Claude が作成したファイルが `path` グロブにマッチするか、`exists: false` で何もマッチしません。実行中に作成されたファイルのみがカウントされます |
+| `file_exists` | `path`、`exists` | Claude が作成したファイルが `path` の glob に一致する、または `exists: false` の場合は一致するファイルがない。実行中に作成されたファイルのみが対象となる |
 | `llm` | `criteria`、`focus` | ジャッジモデルが少なくとも 3 回中 2 回のルーブリックで PASS に投票します。`.md` レイアウトではファイル本文が criteria です |
 | `baseline` | `baseline_file`、`criteria` | ジャッジが実行が `baseline_file`（ケースディレクトリ内の `.jsonl`）の参照トランスクリプトと同じくらい criteria を満たしていることを検出します |
 
@@ -726,7 +730,9 @@ Error: formatter@my-marketplace cannot be evaluated where sessions load it: no s
 
 ### ツールが拒否される、MCP ツールが見つからない、または Bash が実行されない
 
-読み取り専用セット以外のすべてのものには、`--allow-tools Bash Write` などの許可が必要です。個人用 MCP サーバーは実行中に読み込まれません。プラグイン自体のサーバーは、[オプトイン](#mock-mcp-servers)しない限り開始されず、それらのツールは `--allow-tools "mcp__plugin_<plugin>_<server>__*"` 許可も必要です。モック化されたツールはどちらも必要ありません。
+組み込みツールのうち読み取り専用セット以外のものには、`--allow-tools Bash Write` などの許可が必要です。
+
+個人用 MCP サーバーは実行中に読み込まれません。実行ではデフォルトで[モック](#mock-mcp-servers)が使用されるため、見つからないプラグイン MCP ツールについてはモックファイルを追加してください。モックの代わりにプラグインの実際のサーバーを使用するには、[ツールを許可する](#grant-tools)の手順に従ってください。モック化されたケースは [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp#exclusive-control-with-managed-mcp-json) ファイルがあるマシンでは失敗するため、このファイルがないマシンでスイートを実行してください。
 
 Bash を許可したにもかかわらず実行が拒否される場合は、完全なエラーを確認してください。実行ごとの進行状況の行ではエラーが途中で切り詰められます。完全なエラーは、サマリーテーブルの `NOTES` 列、または `--json` 指定時は実行の `error` フィールドにあります。完全なエラーに管理設定の名前が示されている場合は[管理対象マシンでシェル許可が拒否される](#shell-grants-refused-on-a-managed-machine)を、示されていない場合は[シェル許可にはサンドボックスが必要](#shell-grants-need-a-sandbox)を参照してください。
 

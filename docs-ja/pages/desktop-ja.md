@@ -12,15 +12,15 @@ Claude Desktop アプリでは、Claude Code は **Code** タブです。アプ�
 >
 > Intel と Apple Silicon 向けのユニバーサルビルド
 
-> [card] [Windows 用にダウンロード](https://claude.ai/claude-code/desktop-download?platform=win-x64\&utm_source=claude_code\&utm_medium=docs)
+> [card] [Windows 用にダウンロード](https://claude.ai/claude-code/desktop-download?platform=win\&utm_source=claude_code\&utm_medium=docs)
 >
-> x64 プロセッサ向け
+> x64 プロセッサ向け、および Windows 11 の ARM64 向け
 
 > [card] [Linux 用 Claude を入手（ベータ版）](https://code.claude.com/docs/ja/desktop-linux.md)
 >
 > Ubuntu と Debian 向けの apt または .deb
 
-Windows ARM64 の場合は、[ARM64 インストーラー](https://claude.ai/claude-code/desktop-download?platform=win-arm64\&utm_source=claude_code\&utm_medium=docs)をダウンロードしてください。Linux では apt でインストールします。[Claude Desktop on Linux](https://code.claude.com/docs/ja/desktop-linux.md)を参照してください。
+ARM64 プロセッサ搭載の Windows 10 にインストールするには、[ARM64 インストーラー](https://claude.ai/claude-code/desktop-download?platform=win-arm64\&utm_source=claude_code\&utm_medium=docs)をダウンロードしてください。Linux では apt でインストールします。[Claude Desktop on Linux](https://code.claude.com/docs/ja/desktop-linux.md)を参照してください。
 
 インストール後、Claude を起動してサインインし、**Code** タブをクリックします。最初のセッションのウォークスルーについては、[はじめにガイド](https://code.claude.com/docs/ja/desktop-quickstart.md)を参照してください。
 
@@ -90,7 +90,7 @@ Claude にファイルを渡すには、プロンプトボックスでファイ�
 | - | - | - |
 | **Manual** | `default` | Claude はファイルの編集またはコマンドの実行の前に確認を求めます。差分を確認し、各変更を受け入れるか拒否できます。 |
 | **Accept edits** | `acceptEdits` | Claude はファイル編集と`mkdir`、`touch`、`mv`などの一般的なファイルシステムコマンドを自動的に受け入れますが、クラウドセッション以外では、読み取り専用ではないその他のターミナルコマンドの実行前には引き続き確認を求めます。ファイル変更を信頼し、より高速な反復を望む場合に使用します。 |
-| **Plan** | `plan` | Claude はファイルを読み取り、コマンドを実行して探索してから、ソースコードを編集せずにプランを提案します。アプローチを最初に確認したい複雑なタスクに適しています。 |
+| **Plan** | `plan` | Claude はファイルを読み取り、コマンドを実行して探索してから、作業を開始する前にプランを提案します。アプローチを最初に確認したい複雑なタスクに適しています。 |
 | **Auto** | `auto` | Claude は日常的なプロンプトなしで実行されます。シェルコマンドやネットワークリクエストなどのアクションが実行される前に、バックグラウンド分類器がリクエストとの整合性を確認します。[auto モードが利用可能](#auto-mode-availability)な場合に表示されます。設定用の個別トグルはありません。 |
 | **Bypass permissions** | `bypassPermissions` | Claude は権限プロンプトなしで実行されます。ただし、[どのモードも自動承認しないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)、Claude が[外部サイトで機能する](#browse-external-sites)場合の安全分類器、またはセッションの削除などのデスクトップアクション（[セッションのアーカイブ](#work-across-sessions)は含みません）は除きます。CLI の`--dangerously-skip-permissions`と同等です。Pro、Max、および Ultra プランでは、**Settings > Code** または **Settings > Claude Code** の「Allow bypass permissions mode」で有効にします。Team および Enterprise プランでは設定トグルはなく、組織ポリシーで制御されます。サンドボックス化されたコンテナまたは VM でのみ使用してください。 |
 
@@ -129,13 +129,11 @@ Browser ペインから、以下を実行できます：
 * Browser ペインで実行中のアプリと直接対話する
 * Claude が自身の変更を検証する様子を確認できます。スクリーンショットを撮影し、DOM を検査し、要素をクリックし、フォームに入力し、見つけた問題を修正します
 * Browser ペインのヘッダーにある **Dev servers** メニューから、サーバーを開始または停止する、またはすべてのサーバーを一度に停止する
-* Browser ペインの **⋮** メニューにある **Keep cookies** で、アプリを終了した後も Browser がクッキーを保持するかどうかを選択し、開発中に再度サインインする必要がないようにする
-
-SSH セッションでは、Desktop を終了するとペインのクッキーは失われます。これは **Keep cookies** で変更することはできません。
+* Browser ペインの **⋯** メニューにある **Keep cookies** で、Desktop を終了した後も Browser がクッキーを保持するかどうかを選択する。SSH セッションでは、どちらのオプションを選択してもクッキーは失われます。
 
 Claude はプロジェクトに基づいて初期サーバー設定を作成します。アプリがカスタム dev コマンドを使用する場合、`.claude/launch.json`を編集してセットアップに合わせます。完全なリファレンスについては、[プレビューサーバーを設定する](#configure-preview-servers)を参照してください。
 
-Browser の保存データをクリアするには、Browser ペインの **⋮** メニューで **Clear browsing data** を選択します。Browser を完全にオフにするには、**Settings > Code** または **Settings > Claude Code** で **Browser tools** をオフにします。
+Browser の保存データをクリアするには、Browser ペインの **⋯** メニューで **Clear browsing data** を選択します。**Browser tools** をオンまたはオフにするには、**Settings > Code** に移動します。
 
 #### SSH および WSL セッションで HTML ファイルをプレビューする
 
@@ -179,7 +177,7 @@ Browser ペインと [**Files** ペイン](#open-and-edit-files)で [SSH およ�
 
 Browser ペインはタブ付きブラウザなので、ドキュメント、issue トラッカー、または実行中のアプリの横に他のサイトを開くことができます。Browser を開くには、macOS で**Cmd+Shift+B**、Windows で**Ctrl+Shift+B**を押すか、[**Browser** を選択](#arrange-your-workspace)します。Google OAuth などのポップアップサインインフローを含め、ペイン内でサイトにサインインできます。
 
-チャットで外部リンクを初めてクリックすると、リンクを Browser ペインで開くかデフォルトのブラウザで開くかを尋ねるダイアログが表示されます。後で選択を変更するには、Browser ペインの **⋮** メニューにある **Open links in built-in browser** を使用します。見当たらない場合は、そのメニューで **More settings** を開きます。macOS で **Cmd** キーを押しながらクリックするか、Windows で **Ctrl** キーを押しながらクリックすると、デフォルトのブラウザでリンクが直接開きます。
+チャットで外部リンクを初めてクリックすると、リンクを Browser ペインで開くかデフォルトのブラウザで開くかを尋ねるダイアログが表示されます。後で選択を変更するには、Browser ペインの **⋯** メニューにある **Open links in built-in browser** を使用します。見当たらない場合は、そのメニューで **More settings** を開きます。macOS で **Cmd** キーを押しながらクリックするか、Windows で **Ctrl** キーを押しながらクリックすると、デフォルトのブラウザでリンクが直接開きます。
 
 Claude は[アプリを検証](#preview-your-app)するために使用するのと同じツールを使用して外部ページを読み取り、対話できます。2 つの追加の安全チェックがあります：
 
@@ -243,7 +241,7 @@ Claude はコメントを読み取り、要求された変更を加えます。�
 
 ### プルリクエストステータスを監視する
 
-Claude に失敗したチェックを修正させる、または GitHub にプルリクエストをマージさせるには、**Auto-fix** または **Merge when ready** をオンにします。プルリクエストを開くと、そのプルリクエストが CI チェックのステータスとともに[セッション詳細パネル](#see-session-details)の **Changes** カードに表示されます。タイトルの横にある **⋮** メニューを開きます：
+Claude に失敗したチェックを修正させる、または GitHub にプルリクエストをマージさせるには、**Auto-fix** または **Merge when ready** をオンにします。プルリクエストを開くと、そのプルリクエストが CI チェックのステータスとともに[セッション詳細パネル](#see-session-details)の **Changes** カードに表示されます。タイトルの横にある **⋯** メニューを開きます：
 
 * **Auto-fix**：ローカルセッションでは、ユーザー以外の人が残した新しいレビューコメントにも Claude が対応します。コメントの作成者は、リポジトリのオーナー、組織のメンバー、コラボレーター、または GitHub App である必要があります。
 * **Merge when ready**：PR に対して GitHub の auto-merge をオンにします。ローカルセッションでは、ベースブランチがマージキューを使用していない限り、Desktop はスカッシュマージを要求します。
@@ -266,9 +264,9 @@ Code タブはペインを任意のレイアウトで配置できるように構
 別のペインを開くには、セッション上部のアイコンにホバーして、**Terminal**や**Show side panel**など、各ボタンの名前を確認します。次に、表示されているボタンに応じて以下の手順に従います：
 
 * **Show side panel**または**Hide side panel**：パネルが非表示の場合は表示し、パネルの一覧または**+**メニューからペインを選択します。
-* **Terminal**、diff ビューの**Changes**、**Browser**、**Files**：ペインのボタンをクリックします。ペインにボタンがない場合は、ボタンの横にある**⋮**メニューから選択します。
+* **Terminal**、diff ビューの**Changes**、**Browser**、**Files**：ペインのボタンをクリックします。ペインにボタンがない場合は、セッションタイトルの後にある**⋯**メニューの**View options**から選択します。
 
-**Background tasks**または**Plan**を開くには、それらに表示する内容がセッションに生じた後、サイドパネルまたは**⋮**メニューから選択します。
+**Background tasks**または**Plan**を開くには、それらに表示する内容がセッションに生じた後、サイドパネルまたは**View options**から選択します。
 
 複数の画面で作業するには、diff やターミナルなどのペインをポップアウトして独立したウィンドウにし、完了したらドックバックします。Claude はメインウィンドウで作業を続けます。
 
@@ -284,7 +282,7 @@ Code タブはペインを任意のレイアウトで配置できるように構
 
 #### セッション詳細パネルを表示または非表示にする
 
-パネルを表示または非表示にするには、セッションのタイトルバー、またはバーの**⋮**メニューで、**Hide session rail**または**Show session rail**をクリックします。どちらの名前も表示されない場合は、タイトルバーの**Activity panel**をクリックします。それでもパネルが表示されない場合は、[使用している Code タブのレイアウトを確認してください](#check-which-layout-you-have)。
+パネルを表示または非表示にするには、セッションのタイトルバーで、またはバーの**⋯**メニューの**View options**で、**Hide session rail**または**Show session rail**をクリックします。タイトルバーに代わりに**Activity panel**ボタンが表示されている場合は、それをクリックします。それでもパネルが表示されない場合は、[使用している Code タブのレイアウトを確認してください](#check-which-layout-you-have)。
 
 mod の[バックドロップ](https://code.claude.com/docs/ja/plugins/mods/interface.md#put-a-backdrop-behind-the-conversation)が表示されたときにパネルが消えた場合は、**Show session rail**または**Activity panel**をクリックして元に戻します。
 
@@ -318,7 +316,7 @@ Claude が言及したファイルを開くには、チャット内のそのパ�
 
 #### ファイルペインで編集内容を保存する
 
-デフォルトでは、ファイルペインでの編集は自動的に保存されるため、ペインに**Save**ボタンは表示されません。編集内容を自分で保存するには、ペインの**⋮**メニューで**Auto save**のチェックを外します。**Auto save**がオフの場合は、ファイルを変更した後に**Save**をクリックして編集内容を書き込むか、**Cancel**をクリックして元に戻します。
+デフォルトでは、ファイルペインでの編集は自動的に保存されるため、ペインに**Save**ボタンは表示されません。編集内容を自分で保存するには、ペインの**⋯**メニューで**Auto save**のチェックを外します。**Auto save**がオフの場合は、ファイルを変更した後に**Save**をクリックして編集内容を書き込むか、**Cancel**をクリックして元に戻します。
 
 ファイルがディスク上で変更されたことをペインが警告した場合は、その警告の中で、ディスク上のバージョンを編集内容で上書き保存するか、編集内容を破棄するかを選択します。
 
@@ -333,7 +331,9 @@ Claude が言及したファイルを開くには、チャット内のそのパ�
 
 ### ビューモードを切り替える
 
-ビューモードは、チャットトランスクリプトに表示される詳細の量を制御します。ビューモードを切り替えるには、セッションタイトルの横のキャレットからセッションメニューを開いて**Transcript view**を選択するか、macOS または Windows で**Ctrl+O**を押してモードをサイクルします。Thinking モードは、表示しているセッションで Claude が思考を生成した後にのみメニューに表示されます。
+ビューモードは、チャットトランスクリプトに表示される詳細の量を制御します。ビューモードを切り替えるには、セッションタイトルの後にある**⋯**メニューを開き、**Transcript view**を選択してモードを選びます。メニューに代わりに**View options**が表示されている場合は、それを選択し、**Transcript view**の下でモードを選びます。
+
+モードをサイクルするには、macOS または Windows で**Ctrl+O**を押します。Thinking モードは、表示しているセッションで Claude が思考を生成した後にのみメニューに表示されます。
 
 | モード | 表示内容 |
 | - | - |
@@ -544,13 +544,13 @@ worktree があるセッションをアーカイブする前に、[セッショ�
 * **`.env` など Git が無視するファイルが必要な場合**：セッションがアーカイブされる前に、worktree の外にあるフォルダにコピーします。これらは変更として扱われないため、Desktop が worktree を削除できます
 * **Desktop が変更について確認してきた場合**：**Archive anyway** を選択して変更を破棄するか、キャンセルしてコミットします
 * **変更が追跡されていないファイルのみの場合**：セッション内で Claude が作成したプルリクエストがマージされる前に、保持したいファイルをコミットします。マージ後は Desktop が確認なしにそれらを削除できるためです
-* **コミットされていない変更があるその他の場合**：worktree は変更とともにディスク上に残ります。ローカルセッションの場合、Desktop はセッションがアーカイブされた時点または最後にセッションを開いた時点のいずれか遅いほうから約 30 日後に、その両方を削除します。変更を保持するには、[**Archived** タブ](#organize-and-find-sessions)からセッションを開き、**Unarchive** を選択します
+* **コミットされていない変更があるその他の場合**：worktree は変更とともにディスク上に残ります。ローカルセッションの場合、Desktop はセッションがアーカイブされた時点または最後にセッションを開いた時点のいずれか遅いほうから約 30 日後に、その両方を削除します。変更を保持するには、[アーカイブ済みセッション](#organize-and-find-sessions)からセッションを開き、**Unarchive** を選択します
 
 ### セッションを整理して見つける
 
 セッションのグループ化、並べ替え、検索は、サイドバーのセッションリストにあるアイコンから行います：
 
-* **現在のレイアウト**：セッションリストの見出しにマウスを合わせると **Group and sort** アイコンが表示されるので、それをクリックします。アーカイブ済みセッションを見つけるには、メニューの最後の行である **View all** を選択し、**Archived** タブを開きます。
+* **現在のレイアウト**：セッションリストの見出しにマウスを合わせると **Group and sort** アイコンが表示されるので、それをクリックします。アーカイブ済みセッションを見つけるには、メニューの最後の行である **View all** を選択し、**Archived** タブを開きます。**Archived** タブが表示されない場合は、**Active** メニューを開いて **Archived** を選択します。
 * **[以前のレイアウト](#check-which-layout-you-have)**：**Filter** アイコンはマウスを合わせなくても表示されます。これをクリックし、**Group by** または **Sort by** でリストを整理します。アーカイブ済みセッションを表示するには、**Status** を選択し、次に **Archived** を選択します。
 
 セッション名を変更するには、セッションを開いてタイトルバーのセッションタイトルをクリックします。
@@ -622,7 +622,7 @@ Claude Code はセッション間で 3 つの安全動作を適用します：
 
 ### 別のサーフェスで続行する
 
-セッションを別の場所で続行するには、セッションタイトルの横のキャレット、またはサイドバーのセッションの行からセッションメニューを開きます：
+セッションを別の場所で続行するには、セッションタイトルの後ろ、またはサイドバーのセッションの行にある **⋯** メニューを開きます：
 
 * **Continue in cloud** を選択すると、会話を要約として引き継いだ[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を開始します。確定する前に、ファイルも移動するかどうか、およびクラウドセッションの準備ができた時点でこのセッションがアーカイブされるかどうかがダイアログに表示されます。[SSH](#ssh-sessions) 経由または [WSL](https://code.claude.com/docs/ja/desktop-wsl.md) で実行されるセッションは、この方法で移動できません。
 * **Open in** を選択し、続いてインストール済みのエディタまたはファイルマネージャーを選択すると、セッションのフォルダをそのアプリで開きます
@@ -747,7 +747,7 @@ Claude は開発サーバーのセットアップを自動的に検出し、セ�
 
 `autoVerify` が有効になっている場合、Claude はファイルを編集した後にコードの変更を自動的に検証します。応答を完了する前に、スクリーンショットを撮り、エラーをチェックし、変更が機能することを確認します。
 
-自動検証はデフォルトでオンになっています。プロジェクトごとに無効にするには、`.claude/launch.json` に `"autoVerify": false` を追加するか、Browser ペインの **⋮** メニューで **Auto-verify changes** をオフにします。見つからない場合は、そのメニューで **More settings** を開きます。
+自動検証はデフォルトでオンになっています。プロジェクトごとに無効にするには、`.claude/launch.json` に `"autoVerify": false` を追加するか、Browser ペインの **⋯** メニューで **Auto-verify changes** をオフにします。見つからない場合は、そのメニューで **More settings** を開きます。
 
 ```json theme={null}
 {
@@ -2326,7 +2326,7 @@ HIPAA が有効になっている Enterprise 組織では、**Desktop** トグ�
 | `sshHostCommands` | ユーザー自身の接続に加えて、[ホストがコマンドから取得される SSH 接続](#distribute-commands-to-your-team)をユーザーに提供します。Desktop はこれをコンピューター上の管理設定ファイルまたは MDM ポリシーから読み取り、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)では無視します。macOS または Linux では Claude Desktop v3.6556.0 以降、Windows では v4.16336.0 以降が必要で、Claude アカウントでサインインしている必要があります。Windows では、Desktop が[OpenSSH クライアントを通じて接続する](#use-your-ssh-configuration)必要もあります。 |
 | `sshHostAllowlist` | [SSH セッション](#restrict-which-ssh-hosts-users-can-connect-to)を、解決されたホスト名がこれらのパターンのいずれかと一致するホストに制限します。管理設定からのみ読み取られます。サーバー管理設定を使用する場合は、[両方の場所で同じリストを設定してください](#which-ssh-host-allowlists-apply)。 |
 | `disableDesktopLocalSessions` | [デバイスで実行されるコードセッション](#local-sessions-on-managed-devices)をオフにするには`true`に設定します。他のホストへの SSH セッションとクラウドセッションは利用可能なままです。JSON ブール値`true`を使用してください。管理設定からのみ読み取られます。Claude Desktop v1.37937.0 以降が必要です。サーバー管理設定を使用する場合は、[両方の場所で設定してください](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
-| `disableSshSavedPasswords` | Desktop が SSH パスワードの保存を提案したり、以前に保存したパスワードを使用または表示したりしないようにするには、JSON ブール値`true`に設定します。オンにしても、保存済みのパスワードは削除されません。管理設定からのみ読み取られます。Claude Desktop v1.49585.0 以降が必要です。サーバー管理設定を使用する場合は、[両方の場所で設定してください](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
+| `disableSshSavedPasswords` | Desktop が SSH パスワードの保存を提案したり、接続時に保存済みのパスワードを使用したりしないようにするには、JSON ブール値`true`に設定します。オンにしても、保存済みのパスワードは削除されません。管理設定からのみ読み取られます。Claude Desktop v1.49585.0 以降が必要です。サーバー管理設定を使用する場合は、[両方の場所で設定してください](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
 | `desktopMcpServersListScope` | 管理設定の`allowedMcpServers`および`deniedMcpServers`リストを、[ユーザーがデスクトップアプリに追加する MCP サーバー](https://code.claude.com/docs/ja/managed-mcp.md#local-servers-in-claude-desktop)のどこに適用するかを選択します。Claude Desktop v6.28899.2 以降が必要です。 |
 | `managedMcpServers` | MCP サーバー設定をすべてのユーザーにプッシュします。サードパーティ（3P）Desktop デプロイでのみ利用可能です。各エントリで、`"http"`、`"sse"`、または`"stdio"`のトランスポート、接続詳細、およびオプションで、そのサーバーのどのツールをユーザーが呼び出せるかを制限する`toolPolicy`マップを設定します。管理設定ファイル、MDM、または Claude apps gateway ポリシーの[`desktop`ブロック](https://code.claude.com/docs/ja/claude-apps-gateway-config#claude-desktop-overlay)を通じて配信します。3P デプロイは管理コンソール設定を受け取らないためです。ゲートウェイを通じて配信するには、ゲートウェイサーバーで Claude Code v2.1.232 以降が必要です。これはデスクトップアプリ自体のキーです。Claude Code は、異なるエントリ形状を持つ、同じ名前の[管理設定](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings)を読み取ります。 |
 
@@ -2524,7 +2524,10 @@ sso.claude.com
 *.claudemcpcontent.com
 ```
 
-どちらのリストを使用する場合も、サインイン時の[hCaptcha](https://www.hcaptcha.com)チェックのために`hcaptcha.com`と`*.hcaptcha.com`も許可してください。hCaptcha ホストをブロックすると、「couldn't verify your browser」というメッセージでサインインが失敗することがあります。
+どちらのリストを使用する場合も、ブラウザチェックのために次のサードパーティホストも許可してください：
+
+* **`hcaptcha.com`と`*.hcaptcha.com`**：サインイン時の[hCaptcha](https://www.hcaptcha.com)チェックに使用されます。これらのホストをブロックすると、「couldn't verify your browser」というメッセージでサインインが失敗することがあります。
+* **`challenges.cloudflare.com`**：claude.ai がページ（サインインページを含む）の読み込み前に表示することがある Cloudflare チェックに使用されます。このホストをブロックすると、チェックが完了しません。
 
 [アーティファクト](https://code.claude.com/docs/ja/artifacts.md)は、[サードパーティホスト](https://code.claude.com/docs/ja/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries)からフォントや JavaScript ライブラリを読み込むこともできます。
 
@@ -2642,7 +2645,7 @@ Desktop アプリは、`claude_desktop_config.json` から MCP サーバーを�
 
 > [!NOTE]
 >
-> スタンドアロン CLI は `claude_desktop_config.json` を読み込みません。macOS と WSL では、`claude mcp add-from-claude-desktop` を実行して、それらのサーバーを `~/.claude.json` にコピーします。[Claude Desktop から MCP サーバーをインポート](https://code.claude.com/docs/ja/mcp.md#import-mcp-servers-from-claude-desktop)を参照して、インポートフローとスコープオプションを確認してください。
+> スタンドアロン CLI は `claude_desktop_config.json` から MCP サーバーを読み込みません。macOS と WSL では、`claude mcp add-from-claude-desktop` を実行して、それらのサーバーを `~/.claude.json` にコピーします。[Claude Desktop から MCP サーバーをインポート](https://code.claude.com/docs/ja/mcp.md#import-mcp-servers-from-claude-desktop)を参照して、インポートフローとスコープオプションを確認してください。
 
 ### 機能比較
 

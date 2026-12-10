@@ -159,7 +159,7 @@ OTLP エクスポーターのクライアント証明書の設定方法は、そ
 
 以下の環境変数は、カーディナリティを管理するためにメトリクスとイベントに含める属性を制御します。
 
-| 環境変数 | 説明 | デフォルト値 | 無効にする例 |
+| 環境変数 | 説明 | デフォルト値 | デフォルトを上書きする値 |
 | - | - | - | - |
 | `OTEL_METRICS_INCLUDE_SESSION_ID` | メトリクスとイベントに session.id 属性と、クラウドセッションでは ccr.session.id 属性を含めます | `true` | `false` |
 | `OTEL_METRICS_INCLUDE_VERSION` | メトリクスとイベントに app.version 属性を含めます | `false` | `true` |
@@ -1318,7 +1318,7 @@ Claude Code が予期しない内部エラーを捕捉したときにログに�
 * `marketplace.name`: プラグインのインストール元のマーケットプレイス（判明している場合）。`plugin.name` と同じ条件で `"third-party"` に秘匿化されます
 * `plugin.version`: プラグインマニフェストのバージョン。名前が秘匿化されておらず、マニフェストでバージョンが宣言されている場合にのみ含まれます
 * `plugin.scope`: プラグインの出所カテゴリ。`"official"`、`"community"`、`"org"`、`"user-local"`、または `"default-bundle"`
-* `enabled_via`: プラグインが有効化された方法。`"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"`、または `"user-install"`。`"admin-install"` の値は、プラグインが [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory)、または新しいレイアウトでは **Plugins** ページか **Marketplaces** ページで、必須または自動インストールに設定されていることを意味します。v2.1.246 より前の Claude Code では、これらのプラグインは `"user-install"` または `"seed-mount"` として報告されていました
+* `enabled_via`: プラグインが有効化された方法: `"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"`、または `"user-install"`。`"admin-install"` 値は、プラグインが [**Organization settings**](https://claude.ai/admin-settings/skills?tab=inventory) で必須または自動インストールに設定されていることを意味します。v2.1.246 より前では、Claude Code はこれらのプラグインを `"user-install"` または `"seed-mount"` として報告していました
 * `plugin_id_hash`: プラグイン名とマーケットプレイスの決定論的ハッシュ。設定したエクスポーターにのみ送信されます。名前を記録せずに、フリート全体で読み込まれた個別のサードパーティプラグインの数をカウントできます。[claude.ai から同期されたプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)の場合、Claude Code はプラグイン名を、claude.ai がそのプラグインについて報告するマーケットプレイス名、またはそれがない場合は `synced` とともにハッシュ化します。v2.1.246 より前の Claude Code では、claude.ai が報告するマーケットプレイス名はハッシュに使用されていませんでした
 * `has_hooks`: プラグインが [フック設定](https://code.claude.com/docs/ja/plugins/components.md#hooks)を通じて、または [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md#how-a-mod-works) としてフックを提供しているかどうか
 * `has_mcp`: プラグインが MCP サーバーを提供しているかどうか

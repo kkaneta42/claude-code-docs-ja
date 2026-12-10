@@ -276,7 +276,7 @@ Claude Code がサーバーの承認を求めてきた場合は、承認して�
 
 * **Claude Code デスクトップアプリ**：[Connectors UI](https://code.claude.com/docs/ja/desktop.md#connect-external-tools)を通じてサーバーを追加します。
 * **Claude Desktop チャットアプリ**：Claude Code とは別のアプリです。`claude_desktop_config.json` からサーバーを CLI にコピーするには、macOS または WSL で `claude mcp add-from-claude-desktop` を実行します。
-* **VS Code**：[MCP で外部ツールに接続する](https://code.claude.com/docs/ja/vs-code.md#connect-to-external-tools-with-mcp)を参照してください。
+* **VS Code**：[MCP で外部ツールに接続する](https://code.claude.com/docs/ja/vs-code-guide.md#connect-to-external-tools-with-mcp)を参照してください。
 * **クラウドセッション**：[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)のスレッド以外では、リポジトリに `.mcp.json` をコミットします。1 つのリポジトリを持つセッションはそれを読み込みます。プロジェクト内のクラウドスレッドは、代わりに claude.ai のコネクタを使用します。[.mcp.json を直接編集する](#edit-mcp-json-directly)と[セットアップから引き継がれるもの](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)を参照してください。
 * **Claude.ai**：[claude.ai/customize/connectors](https://claude.ai/customize/connectors)で追加したコネクタは、そのアカウントでサインインするとき CLI に自動的に読み込まれます。[Claude.ai から MCP サーバーを使用する](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)を参照してください。
 

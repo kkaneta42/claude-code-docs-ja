@@ -60,6 +60,15 @@ Summarize up to here を選択すると、入力が空の状態で会話の末�
 >
 > 要約は同じセッションにとどまったままコンテキストを圧縮するもので、対象を絞った `/compact` のように機能します。元のセッションをそのまま保持しつつ分岐して別のアプローチを試すには、代わりに [`/branch`](https://code.claude.com/docs/ja/sessions#branch-a-session) または `claude --continue --fork-session` を使用してください。
 
+### VS Code での巻き戻し
+
+[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)では、チャットパネルから巻き戻しができます。メッセージにカーソルを合わせ、その巻き戻しボタンをクリックしてから、次のいずれかのオプションを選びます。
+
+* **Rewind code to here**：[制限事項](#limitations)の範囲内で、ファイルの変更をこのメッセージより前の状態に戻し、会話はすべて保持します。
+* **Fork session from here**：このメッセージの時点で会話の新しい分岐を開始し、ファイルの変更は保持します。
+* **Fork session and rewind code**：会話の新しい分岐を開始し、ファイルの変更をこのメッセージより前の状態に戻します。
+* **Rewind session to here**：コードの変更をそのまま維持しつつ、このセッションをこのメッセージの前で終わるコピーに置き換えます。以降のメッセージを読むには、[**Archived sessions**](https://code.claude.com/docs/ja/vs-code-guide.md#archive-or-restore-a-session) から元のセッションを開きます。Claude Code v2.1.339 以降が必要で、[**New Look** 設定](https://code.claude.com/docs/ja/vs-code-settings.md#turn-the-new-look-on-or-off)がオンになっている必要があります。
+
 ## 一般的なユースケース
 
 チェックポイントは以下の場合に特に便利です。
