@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -21,9 +29,9 @@ Claude Code は、どこでも同じ基盤となるエンジンを実行しま�
 | [Web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | あまり操作が必要ない長時間実行タスク、またはオフラインの場合も続行すべき作業 | クラウド、Anthropic 管理（デフォルト）、切断後も続行 |
 | [Mobile](https://code.claude.com/docs/ja/mobile.md) | コンピューターから離れている間にタスクを開始および監視 | iOS および Android 用 Claude アプリからのクラウドセッション、ローカルセッション用の[Remote Control](https://code.claude.com/docs/ja/remote-control.md) |
 
-CLI はターミナルネイティブな作業に最も完全なサーフェスです。スクリプティングと Agent SDK は CLI のみです。サードパーティプロバイダーは[VS Code](https://code.claude.com/docs/ja/vs-code.md#use-third-party-providers)でも[JetBrains](https://code.claude.com/docs/ja/feature-availability.md#features-available-on-every-provider)でも機能します。JetBrains は IDE のターミナルで CLI を実行します。Enterprise [Desktop](https://code.claude.com/docs/ja/desktop.md) デプロイメントは Google Cloud の Agent Platform をサポートしており、Desktop は[ゲートウェイプロバイダー](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)をサポートしています。Amazon Bedrock または Microsoft Foundry の場合は、CLI または IDE 拡張機能を使用するか、[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)を使用してください。これは、それらのプロバイダーで Code タブを実行します。Desktop と IDE 拡張機能は、CLI のみの機能の一部をビジュアルレビューとより緊密なエディター統合と引き換えにします。Web はクラウドで実行されるため、切断後もタスクが続行されます。モバイルは、これらの同じクラウドセッションへのシンクライアント、または Remote Control 経由のローカルセッションへのシンクライアントであり、Dispatch で Desktop にタスクを送信できます。
+CLI はターミナルネイティブな作業に最も完全なサーフェスです。スクリプティングと Agent SDK は CLI のみです。Desktop と IDE 拡張機能は、CLI のみの機能の一部をビジュアルレビューとより緊密なエディター統合と引き換えにします。同じプロジェクトで複数のサーフェスを混在させることができます。設定、プロジェクトメモリ、MCP サーバーはローカルサーフェス全体で共有されます。
 
-同じプロジェクトで複数のサーフェスを混在させることができます。設定、プロジェクトメモリ、MCP サーバーはローカルサーフェス全体で共有されます。
+サードパーティプロバイダーは CLI、[VS Code](https://code.claude.com/docs/ja/vs-code.md#use-third-party-providers)、[JetBrains](https://code.claude.com/docs/ja/feature-availability.md#features-available-on-every-provider) で機能します。JetBrains は IDE のターミナルで CLI を実行します。[Desktop](https://code.claude.com/docs/ja/desktop.md) は [LLM ゲートウェイ経由で接続](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)できます。Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry で Desktop の Code タブを実行するには、[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) を使用してください。
 
 ## ツールを接続する
 
@@ -41,7 +49,7 @@ CLI はターミナルネイティブな作業に最も完全なサーフェス�
 
 ## ターミナルから離れているときに作業する
 
-Claude Code は、ターミナルにいない時に作業するための複数の方法を提供しています。これらは、何が作業をトリガーするか、Claude がどこで実行されるか、そしてセットアップにどの程度の手間が必要かが異なります。[Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) は廃止予定であり、新規ユーザーには提供されていません。
+Claude Code は、ターミナルにいない時に作業するための複数の方法を提供しています。これらは、何が作業をトリガーするか、Claude がどこで実行されるか、そしてセットアップにどの程度の手間が必要かが異なります。
 
 | | トリガー | Claude が実行される場所 | セットアップ | 最適な用途 |
 | :- | :- | :- | :- | :- |
@@ -57,7 +65,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 ### プラットフォーム
 
 * [CLI クイックスタート](https://code.claude.com/docs/ja/quickstart.md)：ターミナルでインストールして最初のコマンドを実行
-* [Desktop](https://code.claude.com/docs/ja/desktop.md)：ビジュアル Diff レビュー、並列セッション、コンピューター使用、Dispatch
+* [Desktop](https://code.claude.com/docs/ja/desktop.md)：ビジュアルな差分レビュー、並列セッション、コンピューター使用
 * [VS Code](https://code.claude.com/docs/ja/vs-code.md)：エディター内の Claude Code 拡張機能
 * [JetBrains](https://code.claude.com/docs/ja/jetbrains.md)：IntelliJ、PyCharm、およびその他の JetBrains IDE の拡張機能
 * [Web](https://code.claude.com/docs/ja/claude-code-on-the-web.md)：切断後も実行し続ける claude.ai/code のクラウドセッション

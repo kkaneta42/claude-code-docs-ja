@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -70,7 +78,7 @@ rules:
 
 変更された各ファイルについて、Approvals はそのファイルのディレクトリから上へたどります。変更されたファイルをカバーし、かつそのファイルに[適用される](#how-rules-combine-into-one-verdict) `verdict` キー付きのルールを含む、最初の適用モードのポリシーファイルが、そのファイルについて判断します。
 
-* **最も近いポリシーファイルが判断する**: ルートのポリシーファイルより少ない要件にすることもできます。それより上位では、`nested: inherit` が指定されたルールのみが引き続きカウントされます。
+* **最も近いポリシーファイルが判断する**: ルートのポリシーファイルより少ない要件にすることもできます。それより上位では、`nested: inherit` が指定されたルールが引き続きカウントされます。親のポリシーファイルは、`nested: bypass` で[それをバイパス](#how-rules-combine-into-one-verdict)できます。
 * **`paths` はそのディレクトリを起点とする**: `services/billing/.claude/approvals.yml` では、`services/billing/api/` 配下のファイルにマッチさせるには `api/**` と記述します
 * **`locals` は下位に届く**: ポリシーファイルでは、その上位にあるポリシーファイルの locals を使用できます
 * **各ポリシーファイルは独自の `mode` を持つ**: ルートのポリシーファイルが observe モードの間、ディレクトリの適用モードのポリシーファイルの下では、`nested: inherit` ルールも含め、そのルールは一切カウントされません
@@ -94,7 +102,7 @@ rules:
 | `version` | はい | `1` | | スキーマのバージョン。引用符なしの数値で指定します |
 | `rules` | はい | [ルール](#rule-keys)のリスト | | ルールの順序は関係ありません |
 | `mode` | いいえ | `enforce`、`observe` | `enforce` | `observe` はルールがどのような判定を下すかを表示し、ファイル内のすべてのルールに適用されます。それでも中立にならないチェックや、他のブランチへのプルリクエストについては、[observe モードでの承認](https://code.claude.com/docs/ja/approvals-pull-requests.md#approvals-in-observe-mode)を参照してください |
-| `nested` | いいえ | `overwrite`、`inherit` | `overwrite` | このファイルのルールのデフォルトです。[サブディレクトリ内のポリシーファイル](#policy-files-in-subdirectories)を参照してください |
+| `nested` | いいえ | `overwrite`、`inherit`、[`bypass`](#organization-rules-and-repository-rules) | `overwrite` | このファイルのルールのデフォルトです。[サブディレクトリ内のポリシーファイル](#policy-files-in-subdirectories)を参照してください |
 | `run` | いいえ | `sequential`、`parallel` | `sequential` | このファイルのルールのデフォルトです。[分類器が実行されるタイミング](https://code.claude.com/docs/ja/approvals-classifiers.md#when-a-classifier-runs)を参照してください |
 | `locals` | いいえ | 名前と値のマップ | | 再利用する値です。[`locals` と `use`](#locals-and-use) を参照してください |
 
@@ -110,13 +118,13 @@ rules:
 | [`paths`](#paths) | パターンのリスト | 必須 | ルールが一致する変更済みファイル |
 | [`verdict`](#verdict) | マップ | | Claude が何をするか、および誰が承認する必要があるか |
 | [`if`](#if) | 条件 | `true` | 条件が true の間だけルールが適用される |
-| [`override`](#override) | リスト | | それぞれ条件付きの別の verdict |
+| [`override`](#override) | リスト | | それぞれ条件付きの別の判定 |
 | [`advisory`](#advisory) | 分類器のリスト | | 実行されるが何も決定しない分類器 |
 | [`reuse`](#reuse) | 条件またはマップ | 何も保持しない | 差分を変更するプッシュの後も引き続き有効なもの |
 | [`findings`](#findings) | マップ | リストなし | 分類器の指摘をクローズできる人 |
 | [`use`](#locals-and-use) | `"@name"` のリスト | | キーがルールにコピーされるローカル |
 | `mode` | `enforce`、`observe` | ファイルの値 | enforce モードのルールだけが、ファイルに[適用されるか、ファイルをカバーする](#how-rules-combine-into-one-verdict) |
-| `nested` | `overwrite`、`inherit` | ファイルの値 | `inherit` は、下位のポリシーファイルのもとでもルールを有効に保つ |
+| `nested` | `overwrite`、`inherit`、`bypass` | ファイルの値 | `inherit` は、下位のポリシーファイルのもとでもルールを有効に保つ。`verdict` を持つルールでは、[`bypass`](#organization-rules-and-repository-rules) は、下位のポリシーファイルのルールおよびこのファイルの `overwrite` ルールに代えて、このルールを適用する |
 | `run` | `sequential`、`parallel` | ファイルの値 | ルール自身の分類器を順番に開始するか、同時に開始するか |
 
 ### `paths`
@@ -125,7 +133,7 @@ rules:
 
 | パターン | 一致するもの |
 | :- | :- |
-| `*` | 1 つのフォルダ内の任意の文字 |
+| `*` | 1 つのフォルダ内の任意の文字列 |
 | `**` | 任意の数のフォルダ（ドットフォルダも含む）。`**/*.go` のように、セグメント全体である必要がある |
 | `{a,b}`、`[ab]`、`?` | 選択肢、集合のうち 1 文字、任意の 1 文字 |
 | `infra/**` | フォルダ内のすべてのファイル。単なる `infra` はその中のどのファイルにも一致せず、`infra/` は拒否される |
@@ -138,11 +146,11 @@ rules:
 
 * **演算子**: `=`、`!=`、`<`、`<=`、`>`、`>=`
 * **結合**: 大文字の `AND` と `OR`。両者を混在させる場合は括弧を使用します。
-* **リスト**: `pr/authors` と `pr/approved_by` の前には `ANY` または `ALL` を記述します。条件がより緩い verdict につながる場合は `ALL` を使用します。`ANY` では、リストに含まれる作成者が 1 人いるだけで、他の全員のコミットに対してもルールが緩和されてしまいます。より厳しい verdict につながる場合は `ANY` を使用します。`ALL` では、リストに含まれない作成者が 1 人いるだけでルールが無効になってしまいます。空のリストをテストするには、`"pr/approved_by = empty"` のようにどちらも記述しません。
+* **リスト**: `pr/authors` と `pr/approved_by` の前には `ANY` または `ALL` を記述します。条件がより緩い判定につながる場合は `ALL` を使用します。`ANY` では、リストに含まれる作成者が 1 人いるだけで、他の全員のコミットに対してもルールが緩和されてしまいます。より厳しい判定につながる場合は `ANY` を使用します。`ALL` では、リストに含まれない作成者が 1 人いるだけでルールが無効になってしまいます。空のリストをテストするには、`"pr/approved_by = empty"` のようにどちらも記述しません。
 * **引用符**: ログイン名、ブランチパターン、または[人のリスト](#people-lists)内の `!` 付き項目全体は、`"ANY pr/authors = [humans, '!acme/interns']"` のように単一引用符で囲みます。チーム、`bot:` 名、`!` のないファクトは、`"ALL pr/authors = ['ana-acme', acme/payments]"` のように引用符で囲みません。
 * **分類器**: `claude/code_review = pass`、`repo/change_risk <= medium`、および[ルールから分類器の回答を読み取る](https://code.claude.com/docs/ja/approvals-classifiers.md#read-a-classifier’s-answer-from-a-rule)に記載されているその他の形式
 
-ファクトはプルリクエスト自体から得られます。
+ファクトはプルリクエストまたはそのリポジトリから得られます。
 
 | ファクト | 例 | 保持する内容 |
 | :- | :- | :- |
@@ -153,6 +161,7 @@ rules:
 | `pr/opened_by` | `"pr/opened_by = acme/release"` | プルリクエストを作成したアカウント。bot のプルリクエストに他の誰かがプッシュすると、`pr/opened_by = bot:dependabot` に対する上書きは、ルールが求めるものを引き下げなくなる |
 | `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 現在の差分を承認した、書き込み権限を持つ人。作成者と bot は含まれない。`ANY` や `ALL` なしで `= empty` と `!= empty` も使用できる |
 | `pr/base` | `"pr/base = 'release/**'"` | プルリクエストの対象ブランチ |
+| `settings/repo_visibility` | `"settings/repo_visibility = public"` | リポジトリの可視性: `public`、`internal`、`private` のいずれか。 |
 
 ### `verdict`
 
@@ -182,11 +191,11 @@ rules:
 | `pr/authors`、`pr/opened_by` | そのファクトが保持するアカウント |
 | `"!pr/authors"` | アカウントを除外する。引用符で囲み（条件内では単一引用符）、`!` のない項目と並べて記述する |
 
-セットの `from` リストが Claude を含む場合（たとえば `bots`、`everyone`、`bot:claude` を通じて）、かつ適用されるすべての verdict が `approves` を指定している場合、Approvals は Claude をそのセットにカウントできます。その結果、**Claude Approvals** チェックは人によるレビューなしに合格する可能性があります。
+セットの `from` リストが Claude を含む場合（たとえば `bots`、`everyone`、`bot:claude` を通じて）、かつ適用されるすべての判定が `approves` を指定している場合、Approvals は Claude をそのセットにカウントできます。その結果、**Claude Approvals** チェックは人によるレビューなしに合格する可能性があります。
 
 ### `override`
 
-上書きは、上書き自身の `if` が true の間、そのルールの verdict を変更します。Approvals は `override` リストを上から読み取り、最初に true となった上書きが適用されます。
+上書きは、上書き自身の `if` が true の間、そのルールの判定を変更します。Approvals は `override` リストを上から読み取り、最初に true となった上書きが適用されます。
 
 | キー | 必須 | 説明 |
 | :- | :- | :- |
@@ -197,17 +206,19 @@ rules:
 
 上書きの `if` が分類器を読み取る場合、**Claude Approvals** チェックは分類器の実行を待ちます。
 
-* **実行がまだ進行中の場合**: チェックは進行中のままです。ルールがまだ選択し得るすべての verdict を承認がすでに満たしている場合は早く完了することがありますが、分類器の `tools` に [`reviewers`](https://code.claude.com/docs/ja/approvals-classifiers#reviewers) が含まれている場合を除きます。サブディレクトリにポリシーファイルがある場合は、[そのような分類器は `advisory` の下にのみ記述してください](#policy-files-in-subdirectories)
-* **実行が回答なしで終了した場合**: 読み取りはその上書きで停止し、ルール自身の `verdict` が適用されます。このため、厳しい verdict はルール側に記述してください。
+* **実行がまだ進行中の場合**: チェックは進行中のままです。ルールがまだ選択し得るすべての判定を承認がすでに満たしている場合は早く完了することがありますが、分類器の `tools` に [`reviewers`](https://code.claude.com/docs/ja/approvals-classifiers#reviewers) が含まれている場合を除きます。サブディレクトリにポリシーファイルがある場合は、[そのような分類器は `advisory` の下にのみ記述してください](#policy-files-in-subdirectories)
+* **実行が回答なしで終了した場合**: 読み取りはその上書きで停止し、ルール自身の `verdict` が適用されます。このため、厳しい判定はルール側に記述してください。
 * **回答がないことを検出したい場合**: 回答を読み取る上書きよりも上に、`= error` または `= incomplete` に対する上書きを置きます
 
 ルール自身の `if` では、回答のない比較は、条件の他の部分で結果が確定する場合を除き、誰が承認してもチェックを失敗させます。
 
 ### `advisory`
 
-`advisory` の下には、`[claude/code_review, repo/change_risk]` のように分類器名または呼び出しを記述します。ここに記述された `repo/` 分類器は[実行される可能性があり](https://code.claude.com/docs/ja/approvals-classifiers.md#when-a-classifier-runs)、実行ごとに課金されます。`verdict` を持つルールに記述してください。
+`advisory` の下には、`[claude/code_review, repo/change_risk]` のように分類器名または呼び出しを記述します。ここに記述された `repo/` 分類器は[実行される可能性があり](https://code.claude.com/docs/ja/approvals-classifiers.md#when-a-classifier-runs)、実行ごとに課金されます。`claude/code_review` を記述すると、Code Review がオフになっている場合や[レビューの頻度を下げるよう設定されている](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)場合でも、[プッシュごとにレビューが課金される](https://code.claude.com/docs/ja/approvals-setup.md#what-approvals-costs)ことがあります。
 
-Code Review の自動レビューを維持するには、レビュー対象にしたいファイルに一致し、`verdict` を持つルールで、`claude/code_review` をここに記述するか、`if` で読み取ってください。
+プッシュの後に Approvals が分類器の以前のレビューまたは回答を再利用できるようにするには、enforce モードのルールで、その分類器に対する条件を [`reuse`](#reuse) の下に記述します。それでも、一部のプッシュでは新たな課金対象のレビューが行われることがあります。
+
+Code Review の自動レビューを維持するには、レビュー対象にしたいファイルに一致するルールで、`claude/code_review` を `advisory` の下に記述するか、`if` で読み取ってください。分類器を指定するルールが `if` を持つか observe モードである場合は、そのルールに `verdict` を指定してください。
 
 ### `reuse`
 
@@ -235,7 +246,7 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 * **ファイルに一致するすべてのルール**: それぞれに `reuse` を記述します
 * **`claude/diff` が回答を返さない場合**: それを読み取る条件は何も保持しません
 * **却下または強制プッシュの後**: 変更されたファイルのルールがこの例を使用している場合、プッシュ時に GitHub が却下した承認はカウントされなくなります。また、リベース、amend、squash のように、差分を変更して承認済みのコミットを置き換える強制プッシュの後もカウントされなくなります。`"claude/diff <= same_intent"` のように、唯一の分類器が `claude/diff` である `seats` 条件を使えば、それらの承認を保持できます。
-* **以前の作成者もカウントされる**: `reuse` キーが承認を保持する場合、以前のコミット時点で[承認せずにカウントされた](#whether-a-pull-request’s-author-counts)人も引き続きカウントされることがあります。そのような作成者 2 人で、誰も承認しないまま `seats: 2` を満たせてしまいます。これを防ぐには、`seats: [{ count: 2, from: [humans, "!pr/authors"] }]` のように、ルールの verdict と上書きで作成者を除外してください。
+* **以前の作成者もカウントされる**: `reuse` キーが承認を保持する場合、以前のコミット時点で[承認せずにカウントされた](#whether-a-pull-request’s-author-counts)人も引き続きカウントされることがあります。そのような作成者 2 人で、誰も承認しないまま `seats: 2` を満たせてしまいます。これを防ぐには、`seats: [{ count: 2, from: [humans, "!pr/authors"] }]` のように、ルールの判定と上書きで作成者を除外してください。
 * **他のファイルへのプッシュ**: ポリシーファイルに `reuse` キーがあると、ある人の承認がカウントされ得なかったファイルだけを変更するプッシュの後も、その承認は引き続きカウントされることがあります。どのルールにもカバーされていないファイルはその一例です。
 
 ### `findings`
@@ -275,7 +286,7 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 
 値を再利用するには、ポリシーファイルの先頭にある `locals` の下で名前を付けます。その後、値を置く場所に `"@name"` と記述するか、`use` でマップ全体をルールにコピーします。
 
-この例では、`payments_owner` が 1 つの人のセットに名前を付け、`strict` が最初のルールで `use` によってコピーされる verdict 全体に名前を付けています。
+この例では、`payments_owner` が 1 つの人のセットに名前を付け、`strict` が最初のルールで `use` によってコピーされる判定全体に名前を付けています。
 
 ```yaml theme={null}
 # .claude/approvals.yml
@@ -305,12 +316,12 @@ Approvals は、適用される判定のうち最も厳しいものを採用し�
 
 * **マッチする**: ルールの `paths` がファイルを含み、どの `"!"` 項目もそれを除外しない場合、ルールは変更ファイルにマッチします
 * **適用される**: ルールがマッチし、その [`mode`](#rule-keys) が `enforce` で、その `if` が true であるか存在しない場合、ルールは変更ファイルに適用されます
-* **カバーする**: ルールがマッチし、その `mode` が `enforce` で、`verdict` を持つ場合、`if` の内容にかかわらず、ルールは変更ファイルをカバーします
+* **カバーする**: ルールがマッチし、その `mode` が `enforce` で、`verdict` を持つ場合、`if` がリポジトリの公開範囲を除外する場合を除き、`if` の内容にかかわらず、ルールは変更ファイルをカバーします
 
 Approvals は、ポリシーファイル、ルール、判定の順に選択します。
 
 1. **ポリシーファイル**: 変更された各ファイルについて、それをカバーし、かつ適用される `verdict` キーを持つルールを含む、[最も近い enforce モードのポリシーファイル](#policy-files-in-subdirectories)。
-2. **ルール**: 変更された各ファイルに適用されるルールのうち、そのポリシーファイルにあるもの、または上位のポリシーファイルで `nested: inherit` と指定されたもの。
+2. **ルール**: 変更された各ファイルに適用されるルールのうち、そのポリシーファイルにあるもの、または上位のポリシーファイルで `nested: inherit` と指定されたもの。`verdict` を持つ [`nested: bypass`](#rule-keys) ルールが適用される場合、そのルールのポリシーファイル内の `overwrite` ルールと、それより下位のポリシーファイルにあるすべてのルールがバイパスされます。
 3. **各ルールの判定**: ルール自身の判定、または最初に true になった [`override`](#override)。
 4. **プルリクエストに対する 1 つの判定**: 変更されたすべてのファイルを通じて最も厳しいもの。1 人が複数のルールの枠を埋めることができ、最も短い `max_age` が適用されます。
 
@@ -328,8 +339,6 @@ Approvals は、ポリシーファイル、ルール、判定の順に選択し�
 ## 人の承認のカウント方法
 
 承認は、書き込み権限を持つアカウントが GitHub のレビューまたは [`@claude approve`](https://code.claude.com/docs/ja/approvals-pull-requests#comment-commands-for-approvals) コメントで行った場合にカウントされます。最新のコミット、または[引き続きカウントされる](#earlier-approvals-after-a-new-push)以前のコミットに対するものである必要があります。
-
-カバーされたファイルを含むプルリクエストで、書き込み権限を持つ人が変更をリクエストしている間は、他に何もチェックを保留していなければ、**Claude Approvals** チェックは通常 **Changes requested** を示します。
 
 ### プルリクエストの作成者がカウントされるかどうか
 
@@ -377,6 +386,92 @@ Approvals が求める人は、プルリクエストの作成者であっても�
 ### Claude が保護されたファイルへの変更を承認するタイミング
 
 Claude は、保護されたファイルを変更するプルリクエストを、そのファイルにルールが適用され、かつ適用されるすべてのルールが `approves` を示す場合にのみ承認します。`"**"` に対するルールもカウントされます。ルールの内容にかかわらず、Claude は `.gitattributes` ファイル、シンボリックリンク、サブモジュールポインターを変更するプルリクエストを承認しません。
+
+## 組織ポリシー
+
+GitHub 組織全体に同じルールを適用するには、ルールを組織ポリシーに記述します。組織ポリシーとは、1 つの構成リポジトリで管理するポリシーファイルです。
+
+1. `claude-config` という名前のリポジトリを作成し、組織のすべてのリポジトリに [Claude GitHub App](https://code.claude.com/docs/ja/approvals-setup.md#prerequisites) をインストールします。ルールは App がインストールされているリポジトリでのみ適用されます。
+
+2. `claude-config` のデフォルトブランチを保護します。そこにプッシュできるユーザーは誰でも、他のリポジトリのルールを変更できます。
+
+3. `claude-config` で、`.claude/approvals.yml` にルールを記述します。各 `paths` パターンは、`"org:*/src/**"` のように `org:` とリポジトリ名またはワイルドカードで始めます。ファイルを除外するには `"!org:*/docs/**"` のように記述します。
+
+   組織ルールで Code Review またはカスタム分類器を使用する場合、observe モードであっても、そのルールに一致するすべてのリポジトリで[実行に対して課金される可能性があります](https://code.claude.com/docs/ja/approvals-setup.md#what-approvals-costs)。
+
+4. ルールでカスタム分類器を使用する場合は、[`claude-config` に保存します](#share-locals-and-classifiers-across-repositories)。組織ポリシーからは `repo/<name>` として参照できます。他のリポジトリからは `org/<name>` として参照します。
+
+5. `.claude/approvals.yml` を `claude-config` のデフォルトブランチにマージします。組織ポリシーはデフォルトでオンになっているため、ファイルが無効な場合、observe モードであっても他のリポジトリでも **Claude Approvals** チェックが失敗します。
+
+以下のパターンは、リポジトリとそのファイルを一致させる方法を示しています。
+
+| パターン | 一致対象 |
+| :- | :- |
+| `"org:**"` | すべてのリポジトリのすべてのファイル |
+| `"org:web-*/src/**"` | 名前が `web-` で始まるリポジトリの最上位の `src` フォルダ |
+| `"org:**/.claude/**"` | すべてのリポジトリ内の、任意の深さにある `.claude` フォルダ |
+| `"!org:sandbox/**"` | `sandbox` リポジトリをこのルールから除外 |
+| `"src/**"` | 構成リポジトリの `src` フォルダのみ |
+
+この例では、デフォルトで 2 人の承認を求め、`REVIEW.md` または `.claude/` 配下の変更には `acme/security` のメンバーの承認を求めます。
+
+```yaml theme={null}
+# claude-config 内の .claude/approvals.yml
+version: 1
+mode: observe  # enforce モードにするにはこの行を削除します
+rules:
+  - purpose: "By default, a change takes two people."
+    paths: ["org:**", "!org:sandbox/**"]
+    verdict: { claude: comments, seats: 2 }
+  - purpose: "A change to the review rules takes someone from security."
+    paths: ["org:**/.claude/**", "org:**/REVIEW.md", "!org:sandbox/**"]
+    nested: inherit
+    verdict: { claude: comments, seats: [{ count: 1, from: [acme/security, "!pr/authors"] }] }
+```
+
+`.claude/approvals.yml` をマージしたら、ルールをテストしてから enforce モードにします。
+
+1. ポリシーファイルのないリポジトリで、ルールに一致するファイルを変更するプルリクエストを作成し、**Claude Approvals** チェックを確認します。
+2. `claude-config` で、ファイルに `mode: observe` 行がある場合は削除します。
+3. ルールに一致する各リポジトリで[チェックを必須にします](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)。
+
+### 組織ルールとリポジトリルール
+
+組織ポリシーは各リポジトリのルートポリシーファイルの親であるため、`nested` は[任意の親ポリシーファイル](#policy-files-in-subdirectories)と同様に機能します。
+
+どのルールを優先するかを選択するには、組織のルールに `nested` を設定します。
+
+| `nested` | 結果 |
+| :- | :- |
+| `overwrite`（デフォルト） | `verdict` を持つリポジトリ独自のルールがファイルに適用される場合、Approvals は、より厳しいかより緩いかにかかわらず、組織のルールの代わりにそのルールを使用します |
+| `inherit` | プルリクエストは、組織のルールとリポジトリのルールの両方を満たす必要があります |
+| `bypass` | 組織のルールに `verdict` があり、それがファイルに適用される場合、そのファイルについてはリポジトリのルール（より厳しいルールや `inherit` が指定されたルールを含む）をバイパスします。また、組織の `overwrite` ルールもバイパスします |
+
+### ローカルと分類器をリポジトリ間で共有する
+
+複数のリポジトリのポリシーファイルでローカルまたは分類器を使用するには、まずそれを構成リポジトリにマージします。
+
+* **[ローカル](#locals-and-use)**：組織のポリシーファイルでローカルを定義し、リポジトリのポリシーファイルに `"@name"` と記述します
+* **[カスタム分類器](https://code.claude.com/docs/ja/approvals-classifiers.md#add-a-custom-classifier)**：構成リポジトリの `.claude/classifiers/<name>/` フォルダに分類器を保存し、別のリポジトリのポリシーファイルに `org/<name>` と記述します
+
+共有のローカルまたは分類器を削除する前に、それへの参照を削除してください。削除しないと、Approvals はそれらのポリシーファイルを拒否します。
+
+### 組織ポリシーを変更またはオフにする
+
+別の構成リポジトリを使用する場合、または組織のルールの適用を停止する場合は、次の手順に従います。
+
+1. リポジトリのポリシーファイルで、現在の構成リポジトリへの各 `"@name"` および `org/<name>` 参照を削除します。ただし、同じ名前を定義している構成リポジトリに移行する場合は除きます。
+2. ルールがなくなる各リポジトリで、[GitHub が古い承認をどのように扱うかを確認し、**Claude Approvals** チェックを必須にするのをやめます](https://code.claude.com/docs/ja/approvals-setup.md#turn-off-approvals)。
+3. [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)で [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動し、GitHub 組織の行で **Edit** をクリックします。別の **Config repository** を選択するか、**Organization policy** をオフにします。
+4. ルールがなくなった各リポジトリで、オープンなプルリクエストに対する Claude の承認レビューを却下します。
+
+**Organization policy** スイッチがオフの間、ポリシーファイルのないリポジトリでは、デフォルトブランチで必須になっている **Claude Approvals** チェックは通常 neutral で終了します。GitHub はこれを合格として扱います。
+
+組織のポリシーファイルを削除した場合、または構成リポジトリから Claude GitHub App を削除した場合も、組織のルールは適用されなくなります。いずれかを行う前に手順 1 と 2 を完了し、その後に手順 4 を行ってください。
+
+### 複数の GitHub ホストのユーザーを指定する
+
+複数の GitHub ホスト間で共有するポリシーファイルでユーザーを指定するには、各ログインとチームをホストごとに 1 回ずつ列挙します。github.com の場合は名前の前に `github:` を付け、その他のホストの場合はホスト名を付けます（例：`[github:acme/security, acme.ghe.com:corp/security]`）。`bot:claude` と `bot:github-actions` 以外のボットの場合は、`github:bot:renovate` のようにホストを先頭に置きます。単一のホストでは、プレフィックスなしで名前を記述します。
 
 ## ポリシーファイルのサイズと数の上限
 

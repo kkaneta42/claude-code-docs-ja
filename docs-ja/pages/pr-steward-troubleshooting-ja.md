@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -27,7 +35,7 @@ github.com で `@claude steward` とコメントしたのに PR Steward が開�
 
 | 原因 | 対処方法 |
 | :- | :- |
-| プルリクエストがドラフトである | レビュー準備完了としてマークします。ドラフトでの作業については、[**Include my draft PRs**](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#choose-what-pr-steward-works-on) を参照してください |
+| プルリクエストがドラフトである | レビュー準備完了としてマークします。ドラフトでの作業については、[**Include your draft PRs**](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#choose-what-pr-steward-works-on) を参照してください |
 | プルリクエストがフォークからのものである、ボットが作成した、または作成者がリポジトリへの書き込み権限を持っていない | 失敗しているチェックの修正とレビューコメントへの対応を自分で行います |
 | 説明に `<!-- claude-pr-steward-disable -->` が含まれている | 説明からこのマーカーを削除し、`@claude steward` とコメントします |
 | Claude 組織内の別の Claude セッションがすでにプルリクエストを監視している（たとえば [auto-fix](https://code.claude.com/docs/ja/claude-code-on-the-web.md#auto-fix-pull-requests) がオンになっているクラウドセッション） | そのセッションで auto-fix をオフにしてから、もう一度 `@claude steward` とコメントします |

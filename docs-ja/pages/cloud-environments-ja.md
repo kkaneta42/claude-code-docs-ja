@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,9 +16,9 @@
 
 > [!NOTE]
 >
-> クラウド環境は [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) に適用されます。これは Pro、Max、Ultra、Team プランで利用可能であり、[プレミアムシートまたは Chat + Claude Code シートを持つ](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan) Enterprise ユーザー向けです。
+> クラウド環境は [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) に適用されます。これは Pro、Max、Ultra、Team プランで利用可能であり、[Claude Code を含むシートを持つ](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan) Enterprise ユーザー向けです。
 
-各 [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) はクラウド環境で実行されます。環境を設定して [ネットワークアクセス](#access-levels) を許可または拒否し、セッション用に [環境変数を設定](#set-environment-variables) し、セッションが内容を見ずに使用できる [ネットワークシークレット](#add-network-secrets) を保存し、Claude が作業を開始する前に [セットアップスクリプト](#setup-scripts) を実行できます。
+各 [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) はクラウド環境で実行されます。環境を設定して [ネットワークアクセス](#access-levels) を許可または拒否し、セッション用に [環境変数を設定](#set-environment-variables) し、[ネットワークシークレット](#add-network-secrets) を保存し、Claude が作業を開始する前に [セットアップスクリプト](#setup-scripts) を実行できます。
 
 同じ環境は、クラウドセッションを開始する場所に関係なく適用されます。
 
@@ -62,7 +70,7 @@
 * **環境を追加する**: メニュー下部の **新しい環境** を選択して **新しい環境** ダイアログを開きます。フォームに入力し、**環境を追加** を選択します。新しいセッションでは、追加した環境が使用されます。
 * **環境を編集する**: **Cloud** の下でその環境の行を見つけます。**Cloud** が 1 行だけの場合は、それを選択してリストを開きます。環境が **Cloud** の下に表示されていない場合は、その見出しの下の **その他** 行を選択します。環境の行にホバーし、右側に表示される設定アイコンを選択してダイアログを開きます。
 
-環境を追加する場合、または自分の環境を編集する場合は、ダイアログの [**ネットワークアクセス**](#network-access)、[**セットアップスクリプト**](#add-a-setup-script)、または [**環境変数**](#set-environment-variables) 行を選択して、その設定を開きます。最後の変更が終わったら、新しい環境の場合は **環境を追加**、既存の環境の場合は **変更を保存** で保存します。セッションがキーを見ることなく使用できるようにキーを保存するには、[ネットワークシークレットを追加する](#add-network-secrets) を参照してください。
+環境を追加する場合、または自分の環境を編集する場合は、ダイアログの [**ネットワークアクセス**](#network-access)、[**セットアップスクリプト**](#add-a-setup-script)、または [**環境変数**](#set-environment-variables) 行を選択して、その設定を開きます。最後の変更が終わったら、新しい環境の場合は **環境を追加**、既存の環境の場合は **変更を保存** で保存します。API キーをセッションの外部に保存するには、[ネットワークシークレットを追加する](#add-network-secrets) を参照してください。
 
 ### 環境変数を設定する
 
@@ -91,7 +99,7 @@ Anthropic ホスト型環境では、セッションは環境の値をセッシ�
 
 ### ネットワークシークレットを追加する
 
-ネットワークシークレットは、クラウド環境に保存する API キーまたはトークンで、Claude が環境内の任意のセッションからそのキーを見ることなく API を呼び出すことができます。Anthropic のエージェントプロキシは、各リクエストがセッションの VM を離れた後、リストしたホストへのリクエストにキーを追加するため、キー自体は VM の外部にとどまります。
+ネットワークシークレットは、Claude がその API を呼び出せるようにクラウド環境に保存する API キーまたはトークンです。キーはセッションの VM の外部に保存され、Anthropic のエージェントプロキシは、各リクエストが VM を離れた後、リストしたホストへのリクエストにキーを追加します。
 
 ネットワークシークレットは Pro、Max、Ultra、Team、Enterprise プランで利用可能です。自分で追加できるかどうかを確認するには、[要件](#requirements) を参照してください。
 
@@ -129,7 +137,9 @@ Anthropic ホスト型環境では、セッションは環境の値をセッシ�
 
 **追加** を選択します。シークレットはリストにホストと共に表示され、ダイアログの **変更を保存** ボタンなしで保存されます。保存後に値を再度表示することはできません。
 
-シークレットが機能することを確認するには、環境でセッションを開始して Claude に API を呼び出すよう依頼します。例えば `curl` を使用します。API はキーがリクエストにあるかのように応答し、キーはセッションの環境変数またはファイルに表示されません。リストがシークレットを **送信されていません** とマークしている場合、その下のメモは理由と対処方法を説明しています。ホストが正確に一致せずに重複する 2 つのシークレットはマーカーを取得せず、エージェントプロキシはそのうちの 1 つだけを送信します。
+シークレットが機能することを確認するには、環境でセッションを開始して Claude に API を呼び出すよう依頼します。例えば `curl` を使用します。API はキーがリクエストにあるかのように応答し、キーはセッションの環境変数に表示されません。
+
+シークレットのリストでシークレットに **送信されていません** と表示されている場合、その下のメモに理由と対処方法が示されます。2 つのシークレットが共有するホストについては、エージェントプロキシはそのうちの 1 つだけを送信します。
 
 #### Admin または User ロールでシークレットを追加する
 
@@ -184,7 +194,7 @@ Owner は 2 つの方法のいずれかで環境を組織で利用可能にし�
 
 Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) で組織の [デフォルト環境](#the-default-environment) を別途選択します。
 
-共有環境のセッションに読み取れないキーを提供するには、**クラウド環境** ページで環境を編集する際に [ネットワークシークレット](#add-network-secrets) を追加します。すべてのメンバーのセッションが変数を読み取るため、変数にシークレットを含めないでください。
+共有環境のセッションで API キーを使用できるようにするには、**クラウド環境** ページで環境を編集する際に [ネットワークシークレット](#add-network-secrets) を追加します。すべてのメンバーのセッションが変数を読み取るため、変数にシークレットを含めないでください。
 
 ### Claude Tag チャネルが使用する環境を設定する
 
@@ -267,6 +277,8 @@ Anthropic ホスト環境のクラウドセッションは、セキュリティ�
 * 悪意のあるリクエストに対する保護
 * レート制限と不正使用防止
 
+Anthropic ホストセッションで、`curl` が `CONNECT tunnel failed, response 403` を報告する場合、または Chrome が `net::ERR_TUNNEL_CONNECTION_FAILED` を報告する場合は、[ネットワークアクセス](#network-access) がそのホストを許可していることを確認してください。
+
 ## クラウドセッションで利用可能な機能
 
 Anthropic ホスト環境では、各セッションは独自のオペレーティングシステムと CPU アーキテクチャに関係なく、Ubuntu 24.04 を x86\_64 で実行する新しい仮想マシン（VM）を取得し、リポジトリがクローンされ、一般的なツールチェーンが事前にインストールされています。依存関係が Ruby ネイティブ拡張機能付きの gem やプリビルド Python wheels などのプリコンパイル済みバイナリを提供する場合は、VM に合わせて x86\_64 Linux ビルドを使用してください。このセクションでは、Anthropic ホストのデフォルト、組み込み GitHub ツール、[テストとサービスの実行](#run-tests-start-services-and-add-packages)方法、各 VM が取得する[リソース制限](#resource-limits)、および[時間制限](#time-limits)について説明します。
@@ -288,15 +300,16 @@ Anthropic ホスト環境では、各セッションは独自のオペレーテ�
 | | クラウドセッションで利用可能 | 理由 |
 | :- | :- | :- |
 | リポジトリの `CLAUDE.md` | はい | クローンの一部 |
-| リポジトリの `.claude/settings.json` フックと権限ルール | はい、1 つのリポジトリを持つセッションの場合 | クローンの一部。複数のリポジトリを持つセッションについては、[読み取られる設定](https://code.claude.com/docs/ja/settings.md#settings-in-cloud-sessions)を参照してください |
+| リポジトリの `.claude/settings.json` フック、および `deny` と `ask` の権限ルール | はい、1 つのリポジトリを持つセッションの場合 | クローンの一部。複数のリポジトリを持つセッションについては、[読み取られる設定](https://code.claude.com/docs/ja/settings.md#settings-in-cloud-sessions)を参照してください |
+| リポジトリの `.claude/settings.json` の `allow` ルールと [`additionalDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-additionaldirectories) | いいえ、Anthropic ホスト環境の場合 | これらには[ワークスペースの信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)が必要ですが、セッションはそれなしで開始されます |
 | リポジトリの `.mcp.json` MCP サーバー | はい、1 つのリポジトリを持つセッションの場合 | クローンの一部、セッションの作業ディレクトリから検出されます。セルフホスト環境については、[どのリポジトリの設定が適用されるか](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories)を参照してください |
 | リポジトリの `.claude/rules/` | はい | クローンの一部 |
 | リポジトリの `.claude/skills/`、`.claude/agents/`、`.claude/commands/` | はい | クローンの一部 |
 | リポジトリの `.claude/settings.json` で宣言されたマーケットプレイス | いいえ、Anthropic ホスト環境の場合 | セッションは、リポジトリが [`extraKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#extraknownmarketplaces) の下にリストしているマーケットプレイスを追加しません。セルフホスト環境については、[どのリポジトリの設定が適用されるか](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories)を参照してください |
-| 組織の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) | はい、[Claude Tag](https://claude.com/docs/claude-tag/overview) セッションを除く | セッション開始時に Anthropic のサーバーから取得されます。クラウドセッションで `availableModels` がどのように適用されるかについては、[Surface coverage](https://code.claude.com/docs/ja/model-config.md#surface-coverage) を参照してください。MDM または管理設定ファイルを通じてデバイスにデプロイされた設定は適用されません。セッションは Anthropic 管理 VM で実行されるためです。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、セッションはランナーイメージの管理設定ファイルも読み取ります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)に従います |
+| 組織の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) | はい、ただし [Claude Tag](https://claude.com/docs/claude-tag/overview) セッションと、[Amazon Bedrock または Google Cloud の Agent Platform を使用する](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#what-differs-from-sessions-on-the-anthropic-api)セルフホストランナーを除く | セッション開始時に Anthropic のサーバーから取得されます。クラウドセッションで `availableModels` がどのように適用されるかについては、[Surface coverage](https://code.claude.com/docs/ja/model-config.md#surface-coverage) を参照してください。MDM または管理設定ファイルを通じてデバイスにデプロイされた設定はクラウド環境に届きません。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、セッションはランナーイメージの管理設定ファイルも読み取ります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)に従います |
 | ユーザー `~/.claude/CLAUDE.md` | いいえ | マシンに存在し、リポジトリには存在しません。[リポジトリにコミットせずに個人設定を追加する](#add-personal-preferences-without-committing-to-the-repo)を参照してください |
 | ユーザー `~/.claude/skills/`、`~/.claude/agents/`、`~/.claude/commands/` | いいえ | マシンに存在し、リポジトリには存在しません。代わりにリポジトリの `.claude/` ディレクトリにコミットしてください。クラウドセッションは [claude.ai で有効にしたスキル](https://code.claude.com/docs/ja/skills.md#skills-in-cowork-and-cloud-sessions)を自動的に読み込みます |
-| ユーザー設定でのみ有効なプラグイン | いいえ | ユーザースコープの `enabledPlugins` はマシンの `~/.claude/settings.json` に存在します。使用するには、[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の **Cloud session** タブを参照してください |
+| ユーザー設定でのみ有効なプラグイン | いいえ | ユーザースコープの `enabledPlugins` はマシンの `~/.claude/settings.json` に存在します。使用するには、[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の **クラウドセッション** タブを参照してください |
 | デフォルトのローカルスコープまたはユーザースコープで `claude mcp add` を使用して追加した MCP サーバー | いいえ | これらのスコープでは、コマンドはマシンの `~/.claude.json` に書き込みます。リポジトリの [`.mcp.json`](https://code.claude.com/docs/ja/mcp#project-scope) に書き込むには、リポジトリのルートから `claude mcp add --scope project` を実行し、そのファイルをコミットしてください。1 つのリポジトリを持つセッションはそれを読み込みます |
 | リポジトリの `.claude/settings.json` `env` ブロック内のトランスポート変数（`NODE_EXTRA_CA_CERTS` や[mTLS クライアント証明書変数](https://code.claude.com/docs/ja/network-config.md#mtls-authentication)など） | いいえ | ホスティング環境がセッションの API 接続を管理するため、Claude Code はこれらのキーを無視し、セッションのデバッグログで無視された各キーを記録します |
 | Claude が呼び出すサービスの API キーとトークン | Anthropic ホスト環境では、[ネットワークシークレット](#add-network-secrets)として | キーを環境に一度追加すると、エージェントプロキシがリストしたホストへのリクエストにそれを添付します。エージェントプロキシが[添付できない](#requests-that-never-get-the-credential)キーは環境変数に留まります |
@@ -329,7 +342,7 @@ EOF
 | カテゴリ | 含まれるもの |
 | :- | :- |
 | **Python** | Python 3.x（pip、poetry、uv、black、mypy、pytest、ruff 付き） |
-| **Node.js** | 20、21、22（npm、yarn、pnpm、bun¹、eslint、prettier、chromedriver 付き） |
+| **Node.js** | 22（デフォルト）と 24（npm、yarn、pnpm、bun¹、eslint、prettier、chromedriver 付き）。24 を使用するには、`node` と同じコマンド内で `/opt/node24/bin` を `PATH` の先頭に置いてください |
 | **Ruby** | 3.1、3.2、3.3（gem、bundler、rbenv 付き） |
 | **PHP** | 8.3（Composer 付き） |
 | **Java** | OpenJDK 21（Maven と Gradle 付き） |
@@ -344,8 +357,6 @@ EOF
 ¹ Bun はインストールされていますが、パッケージ取得の[プロキシ互換性の問題](#install-dependencies-with-a-sessionstart-hook)が既知です。
 
 このテーブルのほとんどのツールのバージョンを取得するには、クラウドセッションで `check-tools` を実行するよう Claude に依頼してください。これは `/` で入力するコマンドではなく、セッション VM にインストールされたシェルコマンドです。[Claude がすべての VM コマンドを実行するため](#run-tests-start-services-and-add-packages)、Claude に依頼します。Ruby、PHP、bun、PostgreSQL、Redis など、報告されないツールについては、Claude にそのツール独自のバージョンコマンド（例：`psql --version`）を実行するよう依頼してください。
-
-Node.js バージョンは `/opt/node20`、`/opt/node21`、`/opt/node22` にインストールされ、デフォルトでは 22 が `PATH` にあります。別のバージョンで作業するには、Claude にそのバージョンの `bin` ディレクトリ（例：`/opt/node20/bin`）を `PATH` の先頭に追加するよう依頼してください。
 
 このリストの外のツールチェーン（.NET SDK など）は、パッケージレジストリが[デフォルト許可リスト](#default-allowed-domains)にある場合でも、事前にインストールされていません。[セットアップスクリプト](#setup-scripts)でインストールしてください。
 

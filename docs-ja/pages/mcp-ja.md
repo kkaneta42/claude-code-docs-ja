@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -114,7 +122,7 @@ claude mcp add --transport sse private-api https://api.company.com/sse \
 
 stdio サーバーは、マシン上のローカルプロセスとして実行されます。直接のシステムアクセスを必要とするツールやカスタムスクリプトに最適です。
 
-Claude Code は、起動したサーバーの環境で `CLAUDE_PROJECT_DIR` をプロジェクトルートに設定するため、サーバーは作業ディレクトリに依存せずにプロジェクト相対パスを解決できます。これは、フックが `CLAUDE_PROJECT_DIR` 変数で受け取るディレクトリと同じです。サーバープロセス内から読み取ってください。たとえば Node では `process.env.CLAUDE_PROJECT_DIR`、Python では `os.environ["CLAUDE_PROJECT_DIR"]` を使用します。
+Claude Code は、起動したサーバーの環境に `CLAUDE_PROJECT_DIR` を設定します。その値は、[フックがこの変数で受け取る](https://code.claude.com/docs/ja/hooks.md#reference-scripts-by-path)ディレクトリと同じです。作業ディレクトリに依存せずにパスを解決するには、サーバープロセス内からこの変数を読み取ります。たとえば、Node では `process.env.CLAUDE_PROJECT_DIR`、Python では `os.environ["CLAUDE_PROJECT_DIR"]` を使用します。
 
 この変数は Claude Code 自身の環境ではなくサーバーの環境で設定されるため、プロジェクトスコープの `.mcp.json` エントリ、または `~/.claude.json` 内のローカルスコープもしくはユーザースコープのサーバーエントリの `command` や `args` で `${VAR}` 展開を使って参照するには、`${CLAUDE_PROJECT_DIR:-.}` のようなデフォルト値が必要です。プラグインが提供する MCP 設定は `${CLAUDE_PROJECT_DIR}` を直接置換するため、デフォルト値は不要です。
 
@@ -576,6 +584,7 @@ MCP タスクは、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-cod
 MCP タスクは、[プロトコルリビジョン 2026-07-28](#mcp-client-runtimes) でタスクをサポートしている [claude.ai コネクタ](#use-mcp-servers-from-claude-ai)を使って、クラウドで動作します。ツール呼び出しは、次の場所でタスクになることがあります。
 
 * Anthropic がホストする環境で自分で開始した[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
+* 自分で作成し、Anthropic がホストする環境で実行する Claude Code の[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)
 * Pro、Max、Ultra、Team プランの[統合された Claude エクスペリエンス](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude)での新しいチャット
 
 既存のすべてのチャットでタスクを利用できるわけではありません。これらのプランのいずれかで、タスクとしてのみ動作するツールが既存のチャットで失敗する場合は、新しいチャットを試してください。
@@ -594,7 +603,7 @@ MCP タスクは、[プロトコルリビジョン 2026-07-28](#mcp-client-runti
 
 * [Project](https://code.claude.com/docs/ja/claude-projects.md) のスレッド
 * シークレットチャット
-* Claude Code の[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)
+* [セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)での Claude Code のクラウドスケジュールタスク
 
 タスクが利用できるクラウドセッションとチャットでは、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)の呼び出しもタスクになることがあります。これには、メイン会話が開始し、かつ[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)ではないサブエージェントである必要があります。タスクが 2 分以内に終了した場合は、サブエージェントが結果を受け取ります。それより長いタスクの場合、[結果](#mcp-task-results-in-the-cloud)はメイン会話に送られます。
 
@@ -602,7 +611,7 @@ MCP タスクは、[プロトコルリビジョン 2026-07-28](#mcp-client-runti
 
 クラウドセッションまたはチャットでタスクが質問してきた場合は、権限プロンプトで **Allow** を選択し、開いたフォームで回答します。プロンプトが拒否された場合や、回答する前にフォームが閉じた場合も、タスクは待機し続けるため、質問を再度表示するよう Claude に依頼してください。
 
-**Cowork** オプションやスケジュールした定期的な作業では回答できません。そこで、またはその他のセッションやチャットで、質問によってタスクがキャンセルされたと Claude が報告した場合は、対話型ターミナルセッションからタスクを再度開始してください。
+**Cowork** オプション、Claude Code の[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)、またはチャットや Cowork からスケジュールする定期的な作業では回答できません。そこで、またはその他のセッションやチャットで、質問によって MCP タスクがキャンセルされたと Claude が報告した場合は、対話型のターミナルセッションから MCP タスクを再び開始してください。
 
 #### クラウドで MCP タスクを確認または停止する
 
@@ -1576,18 +1585,17 @@ Team または Enterprise プランでは、Owner が組織用にコネクタを
 
 ### Connector が Claude Code に到達する方法
 
-claude.ai コネクタをどの設定が制御するかは、セッションの実行場所によって異なります。claude.ai からコネクタを自ら取得するのは一部のセッションだけだからです。以下の各行は、セッションの種類ごとにコネクタがどのように届くか、そこで何がコネクタを制御するかを示しています。デスクトップアプリの WSL セッションについては、コネクタが[まだ順次提供中](https://code.claude.com/docs/ja/desktop-wsl.md#check-for-the-terminal-and-connectors)であるため、行がありません。
+次の表は、claude.ai コネクタが各種類のセッションにどのように届くか、そしてそこでどの設定がコネクタを制御するかを示しています。デスクトップアプリの WSL セッションについては、コネクタが[まだ順次提供中](https://code.claude.com/docs/ja/desktop-wsl.md#check-for-the-terminal-and-connectors)であるため、行がありません。
 
 | セッションが実行される場所 | Connector がどのように到達するか | 何が connector を管理するか |
 | :- | :- | :- |
 | Terminal、[VS Code](https://code.claude.com/docs/ja/vs-code.md)、[JetBrains](https://code.claude.com/docs/ja/jetbrains.md)、および [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/claude-code-features.md) セッション | Claude Code が claude.ai から取得 | このセクションの設定および [managed MCP configuration](https://code.claude.com/docs/ja/managed-mcp.md) |
 | [Cloud sessions](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | クラウドホストが渡す | claude.ai 組織設定、および [allowlist と denylist](https://code.claude.com/docs/ja/managed-mcp.md#policy-based-control-with-allowlists-and-denylists) 設定がセッションに到達し、セッションを実行するホスト上の `managed-mcp.json` |
-| [desktop app](https://code.claude.com/docs/ja/desktop.md) のローカルおよび SSH セッション | デスクトップアプリが in-process で配信 | 組織の [connector tool controls](#organization-controls-on-connector-tools) の `blocked` エントリ |
+| [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)のローカルセッションおよび SSH セッション | デスクトップアプリがインプロセスで配信する | 組織の[コネクタツールコントロール](#organization-controls-on-connector-tools)の `blocked` エントリ、および管理設定の [`disableClaudeAiConnectors`](#disable-claude-ai-connectors) |
 
-[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)、`ENABLE_CLAUDEAI_MCP_SERVERS`、および [`allowAllClaudeAiMcps`](https://code.claude.com/docs/ja/settings-reference#allowallclaudeaimcps) は最初の行のみに作用します。Claude Code が自体で取得する connector です。他の 2 つの行は次の点で異なります。
+クラウドセッションでは、クラウドホストが別の URL でコネクタを渡すことがあるため、コネクタの URL に対する許可リストや拒否リストのエントリが一致しない場合があります。そこでコネクタをブロックするには、たとえば[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)で、自分のサーバーだけを `serverUrl` または `serverCommand` で列挙する[管理設定に限定した許可リスト](https://code.claude.com/docs/ja/managed-mcp.md#restrict-the-allowlist-to-managed-settings-only)を設定します。
 
-* **Cloud sessions**: セッションに到達する `allowedMcpServers` および `deniedMcpServers` エントリ（例えば [server-managed settings](https://code.claude.com/docs/ja/server-managed-settings.md) を通じて）は、配信された connector もフィルタリングします。セッションのプロキシは各 connector の URL を書き直すため、connector 自体の URL 用に書かれた `serverUrl` パターンはそれと一致しません。自己ホスト環境で URL allowlist と共に配信された connector を許可するには、[Connector traffic leaves your network](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#connector-traffic-leaves-your-network) の下にリストされている `serverUrl` エントリを追加します。セッションを実行するホスト（例えば [self-hosted runner host](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#mcp-servers)）に `managed-mcp.json` が存在する場合、Claude Code は配信された connector をドロップします。`allowAllClaudeAiMcps` を設定するかどうかに関わらず。
-* **Desktop app local and SSH sessions**: デスクトップアプリは connector を in-process `type: "sdk"` サーバーとして登録し、MCP 設定または `managed-mcp.json` は到達しません。ユーザーは [claude.ai/customize/connectors](https://claude.ai/customize/connectors) で connector を切断することで、自分のセッションから connector を除外します。組織は connector の [tools](#organization-controls-on-connector-tools) をブロックするか、[Claude Code in the desktop app](https://code.claude.com/docs/ja/desktop.md#admin-console-controls) を完全にオフにします。
+デスクトップアプリのローカルセッションおよび SSH セッションでは、許可リストと `managed-mcp.json` はコネクタをフィルタリングしません。Claude Desktop v19.9903.0 以降では、管理設定の拒否リストのエントリでそこでのコネクタをブロックできます。
 
 ### Connector tools の組織コントロール
 
@@ -1628,7 +1636,7 @@ Google Drive、Gmail、Microsoft 365 以外の各コネクタについて、コ�
 
 ### claude.ai connector を無効にする
 
-Claude Code は [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/settings-reference#disableclaudeaiconnectors) を、[自体で取得する](#how-connectors-reach-claude-code) connector のみに適用し、クラウドホストまたはデスクトップアプリが配信する connector には適用しません。取得する connector をオフにするには、任意の設定スコープで設定を `true` に設定します。
+Claude Code が[自ら取得する](#how-connectors-reach-claude-code) claude.ai コネクタをオフにするには、任意の設定スコープで [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/settings-reference#disableclaudeaiconnectors) 設定を `true` に設定します。
 
 ```json theme={null}
 {
@@ -1636,15 +1644,15 @@ Claude Code は [`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/se
 }
 ```
 
-この設定は any-source-true セマンティクスを使用します。いずれかの設定ソースで `true` が指定されていればそれが優先されるため、ユーザーレベルまたはポリシーレベルの `true` で無効にしたコネクタを、プロジェクトレベルの `false` で再度有効にすることはできません。`--mcp-config` で明示的に渡されたサーバーは影響を受けません。
-
 `ENABLE_CLAUDEAI_MCP_SERVERS` 環境変数を `false` に設定することもできます。これは現在のシェルセッションに対して同じ効果があります。
 
 ```bash theme={null}
 ENABLE_CLAUDEAI_MCP_SERVERS=false claude
 ```
 
-すべての claude.ai connector をブロックする代わりに個別の claude.ai connector をブロックするには、名前または URL パターンで [`deniedMcpServers`](https://code.claude.com/docs/ja/managed-mcp) に追加します。例えば、`serverName` エントリ `"claude.ai Slack"` は Slack connector をブロックします。また、`/mcp` を実行して、Claude Code が取得する任意の connector を現在のプロジェクトのみでオン/オフに切り替えることもできます。
+クラウドホストが配信するコネクタは、`disableClaudeAiConnectors` を設定してもオンのままです。デスクトップアプリのローカルセッションおよび SSH セッションでは、この設定は[そのセッションに届く管理設定](https://code.claude.com/docs/ja/desktop.md#managed-settings)からのものだけが適用され、Claude Desktop v6.6395.0 以降が必要です。Claude Docs など、Anthropic がサインインなしで追加する一部のコネクタは、これらのセッションではオンのままです。
+
+Claude Code が取得するコネクタを個別にブロックするには、それらを [`deniedMcpServers`](https://code.claude.com/docs/ja/managed-mcp#how-servername-entries-match) リストに追加します。また、`/mcp` を実行して、Claude Code が取得する任意のコネクタを現在のプロジェクトに限りオンまたはオフに切り替えることもできます。
 
 ## Claude Code を MCP サーバーとして使用する
 
@@ -1944,7 +1952,7 @@ MCP Apps UI リソースとは、`ui://` URI または `text/html;profile=mcp-ap
 
 ## MCP サーバーのスキルを使用する
 
-Skills over MCP を使用すると、サーバーはツールに加えて[スキル](https://code.claude.com/docs/ja/skills.md)を提供できます。これは [claude.ai コネクタ](#use-mcp-servers-from-claude-ai)、[自分で追加したサーバー](#installing-mcp-servers)、[プラグインのサーバー](#plugin-provided-mcp-servers)で機能します。自分で構築するサーバーからスキルを提供するには、サーバーがスキルを一覧表示して配信する方法を定義する MCP の拡張機能である [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview) を実装します。
+Skills over MCP を使用すると、サーバーはツールに加えて[スキル](https://code.claude.com/docs/ja/skills.md)を提供できます。これは [claude.ai コネクタ](#use-mcp-servers-from-claude-ai)、[自分で追加したサーバー](#installing-mcp-servers)、[プラグインのサーバー](#plugin-provided-mcp-servers)で機能します。自分で構築するサーバーからスキルを提供するには、サーバーがスキルを一覧表示して配信する方法を定義する MCP の拡張機能である [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview) を実装します。プラグインも公開している場合は、[プラグインスキルと MCP スキルのどちらを使うかを選択する](#choose-between-plugin-skills-and-mcp-skills)を参照して、各スキルの配置先を決めてください。
 
 > [!NOTE]
 >
@@ -2031,7 +2039,7 @@ MCP スキルは、JetBrains IDE を含むターミナル、および Desktop �
 `/login` でサインインする Team または Enterprise のメンバーに対して MCP スキルをオンにするには、次のようにします。
 
 * **コネクタ**: [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で **Skills over MCP** 設定をオンにします。組織の [**Skills** 設定](https://claude.ai/admin-settings/skills?tab=policy)もオンになっている必要があります。新しいレイアウトでは、**Skills** 設定は **Organization settings > Policy** の **Plugins** 設定です。
-* **その他のサーバー**: 使用している最上位の[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で、[`disableDirectMcpSkills`](https://code.claude.com/docs/ja/settings-reference#disabledirectmcpskills) を `false` に設定します
+* **プラグインサーバーを含むその他のサーバー**: 使用している最上位の[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で、[`disableDirectMcpSkills`](https://code.claude.com/docs/ja/settings-reference#disabledirectmcpskills) を `false` に設定します
 
 > [!WARNING]
 >
@@ -2052,6 +2060,21 @@ MCP スキルは、JetBrains IDE を含むターミナル、および Desktop �
 * **[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)**: Claude Code が取得するコネクタを、そのスキルとツールを含めてオフにします
 
 スキルをオフにしても、MCP サーバーからの通常の[リソース読み取り](#use-mcp-resources)は引き続き許可されます。
+
+### プラグインスキルと MCP スキルのどちらを使うかを選択する
+
+[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)と MCP サーバーの両方を公開している場合、スキルがすべてのユーザーで同じであれば、そのスキルをプラグインに含めます。アカウントの組織、ロール、設定など、自社サービスにおけるユーザーのアカウントによってスキルの内容が変わる場合は、サーバーからスキルを提供します。プラグインスキルを取得するには、サーバーに接続するユーザーもプラグインを必要とします。
+
+選択する前に、各種類のスキルを誰が使用できるか、どのように公開および変更するか、その中でどの機能を使用できるかを比較してください。
+
+| 観点 | [プラグインスキル](https://code.claude.com/docs/ja/plugins/components.md#skills) | MCP スキル |
+| :- | :- | :- |
+| 使用できるユーザー | プラグインが[読み込まれている](https://code.claude.com/docs/ja/plugins/loading.md#check-which-stage-a-plugin-reached)ユーザー | サーバーに接続するユーザー（MCP スキルが[そのユーザーで利用可能](#requirements-for-skills-from-mcp-servers)で、[サーバーのスキルが読み込まれる](#troubleshoot-mcp-skills)場合） |
+| 公開方法 | プラグインの `skills/` ディレクトリに保存します | [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview) の説明に従って、すべてのファイルをその SHA-256 ダイジェストとともに一覧表示します |
+| 変更方法 | [プラグインのアップデート](https://code.claude.com/docs/ja/plugins/publish.md#ship-updates-to-users)をリリースします | 自分でホストしているサーバーであれば、そこで変更します |
+| `allowed-tools` フィールドと [`!` コマンド](https://code.claude.com/docs/ja/skills#inject-dynamic-context) | 使用できます | 使用できません。その他の制限については、[MCP サーバーのスキル](https://code.claude.com/docs/ja/skills.md#skills-from-mcp-servers)を参照してください |
+
+両方にあるスキルは 2 回表示される可能性があるため、各スキルはプラグインとサーバーのどちらか一方に配置します。たとえば、`my-plugin` と、ユーザーが `docs` として追加するサーバーの両方に `pdf` スキルがある場合、ユーザーと Claude には `my-plugin:pdf` と `docs:pdf` が表示されることがあります。
 
 ### MCP スキルのトラブルシューティング
 

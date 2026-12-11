@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -23,7 +31,7 @@ Team と Enterprise ダッシュボードには以下が含まれます。
 
 * **使用メトリクス**：受け入れられたコード行数、提案受け入れ率、日次アクティブユーザー数とセッション数
 * **貢献メトリクス**：[GitHub 統合](#enable-contribution-metrics)を使用した Claude Code 支援による PR とシップされたコード行数
-* **リーダーボード**：Claude Code 使用量でランク付けされたトップコントリビューター
+* **リーダーボード**：プルリクエスト数またはコード行数によるトップコントリビューター
 * **データエクスポート**：カスタムレポート用に貢献データを CSV としてダウンロード
 
 ユーザーごとのトークン数とコスト推定については、[OpenTelemetry エクスポート](https://code.claude.com/docs/ja/monitoring-usage.md)を構成するか、組織の分析設定から[支出レポート](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)をエクスポートしてください。これはユーザーごと、モデルごとのトークン使用量と推定使用クレジット支出を一覧表示します。

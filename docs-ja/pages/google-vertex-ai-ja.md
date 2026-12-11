@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -64,7 +72,7 @@ Claude Code は Google Cloud の Agent Platform の[グローバル](https://clo
 
 ウィザードの代わりに環境変数を通じて Google Cloud の Agent Platform を設定するには、例えば CI またはスクリプト化されたエンタープライズロールアウトで、以下の手順に従ってください。
 
-### Agent Platform API を有効にする
+### 1. Agent Platform API を有効にする
 
 GCP プロジェクトで Google Cloud の Agent Platform API を有効にします。`YOUR-PROJECT-ID` を GCP プロジェクト ID に置き換えてください。以下の設定手順でも同じように置き換えます。
 
@@ -76,7 +84,7 @@ gcloud config set project YOUR-PROJECT-ID
 gcloud services enable aiplatform.googleapis.com
 ```
 
-### モデルアクセスをリクエストする
+### 2. モデルアクセスをリクエストする
 
 Google Cloud の Agent Platform で Claude モデルへのアクセスをリクエストします。
 
@@ -85,7 +93,7 @@ Google Cloud の Agent Platform で Claude モデルへのアクセスをリク�
 3. 目的の Claude モデルへのアクセスをリクエストします（例：Claude Sonnet 4.6）
 4. 承認を待ちます（24 ～ 48 時間かかる場合があります）
 
-### GCP 認証情報を設定する
+### 3. GCP 認証情報を設定する
 
 Claude Code は標準的な Google Cloud 認証を使用します。
 
@@ -116,7 +124,7 @@ Claude Code は `gcpAuthRefresh` 設定を通じて GCP の自動認証情報更
 
 Claude Code はコマンドの出力を表示しますが、コマンドに対話的な入力を送信することはできません。これは、CLI が URL を表示し、ブラウザで認証を完了するブラウザベースの認証フローに適しています。認証が完了しない場合、更新コマンドは 3 分後にタイムアウトします。`.claude/settings.json` などのプロジェクト設定で `gcpAuthRefresh` を設定した場合、Claude Code は設定ファイルの [ワークスペース信頼ルールと同じルール](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)の下でそれを実行します。これには、信頼したことのないフォルダ内の `-p` セッションが含まれます。
 
-### Claude Code を設定する
+### 4. Claude Code を設定する
 
 次の環境変数を設定します。
 
@@ -152,7 +160,7 @@ Claude Code は、[MCP ツール検索](https://code.claude.com/docs/ja/mcp.md#s
 
 すべてのモデルでツール検索を無効にするには、`ENABLE_TOOL_SEARCH=false` を設定します。
 
-### モデルバージョンをピン留めする
+### 5. モデルバージョンをピン留めする
 
 > [!WARNING]
 >
@@ -199,7 +207,7 @@ export ANTHROPIC_MODEL='claude-opus-4-8'
 export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 ```
 
-### 設定を確認する
+### 6. 設定を確認する
 
 Claude Code を起動して `/status` を実行し、セットアップを確認します。`API provider` 行は `Google Vertex AI` を表示し、`GCP project`、`Default region`、および `Model` 行はプロジェクト ID、リージョン、および解決されたモデルを表示します。プロバイダー行が見つからない場合、環境変数がプロセスに到達していません。`claude` を起動したシェルでエクスポートされているか、[設定ファイル](https://code.claude.com/docs/ja/settings.md)の `env` ブロックで設定されていることを確認してください。
 

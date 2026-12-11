@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -671,9 +679,9 @@ Claude Tag チャネルセッションでは、Claude はメンバーではな�
 
 #### リポジトリ属性
 
-`OTEL_METRICS_INCLUDE_REPOSITORY=true` を設定すると、メトリクスとイベントにセッションのリポジトリの識別情報がタグ付けされ、共有コレクターでリポジトリごとに使用量を集計できるようになります。Claude Code v2.1.269 以降が必要です。
+`OTEL_METRICS_INCLUDE_REPOSITORY=true` を設定すると、メトリクスとイベントにセッションのリポジトリの識別情報がタグ付けされ、共有コレクターでリポジトリごとに使用量を集計できるようになります。Claude Code v2.1.269 以降が必要です。Claude Code は、これらの属性をリポジトリの `origin` リモートからセッションごとに 1 回導出します。
 
-Claude Code は、これらの属性をセッションごとに 1 回、リポジトリの `origin` リモートから導出します。GitHub、GitLab、Bitbucket Cloud のように、リポジトリの HTTPS リモートと SSH リモートが同じホストと同じパスを指している場合、どちらからも同一の値が得られます：
+GitHub や GitLab のように、リポジトリの HTTPS リモートと SSH リモートが同じホストと同じパスを指している場合、どちらも同一の値を生成します。
 
 | 属性 | 値 |
 | - | - |
@@ -681,6 +689,8 @@ Claude Code は、これらの属性をセッションごとに 1 回、リポ�
 | `vcs.owner.name` | オーナーまたはグループのパス。例：`example-org`。リモートのパスが単一のセグメントの場合は省略されます |
 | `vcs.repository.name` | リポジトリ名のみ。例：`example-repo` |
 | `vcs.provider.name` | Claude Code がリモートのホストまたは URL の形式を `github`、`gitlab`、`bitbucket`、`gitea` のいずれかのプロバイダーとして認識した場合はその値。それ以外の場合は省略されます |
+
+`ssh.bitbucket.org` 上の Bitbucket Cloud リモートは、ホストは異なるものの、`bitbucket.org` 上のリモートと同じ値を生成します。v2.1.335 より前は、このリモートの `vcs.repository.url.full` はホスト `ssh.bitbucket.org` を使用し、`vcs.provider.name` は省略されていました。
 
 値は小文字に変換され、リモート URL の認証情報、クエリ文字列、フラグメントが含まれることはありません。セッションに `origin` リモートがない場合、リモートが URL 形式でない場合、または囲んでいる唯一のリポジトリがホームディレクトリである場合、これらの属性は省略されます。
 

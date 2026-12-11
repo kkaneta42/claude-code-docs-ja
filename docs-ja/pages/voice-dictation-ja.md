@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -92,7 +100,7 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 * **3 語以上**: Claude Code がプロンプトを自動的に送信します。
 * **それより少ない語数**: トランスクリプトは挿入されますが送信されないため、誤ってタップしても余計な単語が送信されることはありません。
 
-3 語のしきい値は、スペースなしで書かれた言語の単語をカウントします。日本語、中国語、タイ語の文字起こしは個々の単語をカウントするため、タップモードおよび `autoSubmit` を使用したホールドモードで自動送信されます。
+3 語のしきい値は、日本語のトランスクリプトでも個々の単語をカウントします。
 
 [シェルモード](https://code.claude.com/docs/ja/interactive-mode.md#shell-mode-with-prefix)では、タップモードでも `autoSubmit` 設定がオンの場合でも、Claude Code はトランスクリプトを挿入し、`Enter` が押されるのを待ちます。Claude Code v2.1.333 以降が必要です。
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -283,7 +291,7 @@ Claude は下書きおよび閉じられたプルリクエスト、レビュー�
 
 ### スケジュールで実行
 
-`prompt` 入力を使用すると、Claude Code GitHub Action は cron スケジュールを含む任意の GitHub イベントで自動化モードで実行されます。プレーンテキストプロンプトの場合、Claude は `claude_args` の `--allowedTools` または `settings` 入力の [`permissions.allow` ルール](https://code.claude.com/docs/ja/permissions#permission-rule-syntax) でプロンプトが必要とするツールを付与するまで、シェルまたは GitHub API アクセスを持ちません。代わりにスキルを呼び出す場合、Claude は [`allowed-tools` frontmatter](https://code.claude.com/docs/ja/skills#pre-approve-tools-for-a-skill) が付与するツールを使用できます。GitHub はスケジュール済みワークフローをデフォルトブランチからのみ実行し、パブリックリポジトリではリポジトリアクティビティがない 60 日後にスケジュールを無効にします。
+cron スケジュールで Claude Code GitHub Action を実行するには、`schedule` トリガーと `prompt` 入力を追加します。GitHub はスケジュール済みワークフローをデフォルトブランチからのみ実行し、パブリックリポジトリではリポジトリアクティビティがない状態が 60 日続くとスケジュールを無効にします。
 
 このワークフローは毎日 09:00 UTC にワークフロー実行ログでレポートを生成します。その `claude_args` 行は [CLI 引数を渡す](#pass-cli-arguments) ことで、モデルを選択し、2 つの GitHub MCP ツールを許可します。Claude はこれらのツールで GitHub API を通じてコミットとイシューを読み取るため、チェックアウトステップを省略できます。
 
@@ -411,8 +419,10 @@ claude_args: "--max-turns 5 --model claude-sonnet-5 --mcp-config /path/to/config
 * `--max-turns`: 会話ターン数を制限します
 * `--model`: 使用するモデル。例えば `claude-sonnet-5`。この引数がない場合、Claude Code GitHub Action は Claude Code の[デフォルト モデル](https://code.claude.com/docs/ja/model-config.md)を使用します
 * `--mcp-config`: [MCP 設定](https://code.claude.com/docs/ja/mcp.md)へのパス
-* `--allowedTools`: 許可されたツールのカンマ区切りリスト。`--allowed-tools` エイリアスも機能します
+* `--allowedTools`: 事前承認するツールのカンマ区切りリスト。`--allowed-tools` エイリアスも機能します
 * `--debug`: デバッグ出力を有効にします
+
+設定を通じて組み込みツールを事前承認するには、`settings` 入力に [`permissions.allow` ルール](https://code.claude.com/docs/ja/permissions#permission-rule-syntax)を追加します。
 
 ## ベータ版からアップグレード
 

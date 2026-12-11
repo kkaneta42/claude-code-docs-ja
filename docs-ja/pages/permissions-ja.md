@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -6,13 +14,13 @@
 
 > きめ細かい権限ルール、モード、管理ポリシーを使用して、Claude Code がアクセスして実行できる内容を制御します。
 
-Claude Code は、エージェントが実行できることと実行できないことを正確に指定できるようにするため、きめ細かい権限をサポートしています。権限設定はバージョン管理にチェックインでき、組織内のすべての開発者に配布できるほか、個々の開発者がカスタマイズできます。
+権限ルールを使用すると、特定の Claude Code アクションを事前に承認したり、拒否したり、承認を必須にしたりできます。どのルールにも一致しないアクションでも、[権限モード](#permission-modes)などの設定によっては実行される場合があります。
 
 ## 権限システム
 
 Claude Code は、パワーと安全性のバランスを取るために、段階的な権限システムを使用しています。表は、各ツールタイプについて、Manual モードがアクションの実行前に確認するかどうかを示しています。その他の[権限モード](#permission-modes)は、これらのどれがあなたに確認するかを変更します。auto モードでは、分類器があなたの代わりにアクションをレビューし、[分類器がアクションをどのように評価するか](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)は、それが見るアクションをリストアップしています。
 
-| ツールタイプ | 例 | 承認が必要 | 「はい、今後は聞かない」の動作 |
+| ツールの種類 | 例 | 承認が必要か | 「Yes, and don't ask again」の動作 |
 | :- | :- | :- | :- |
 | 読み取り専用 | ファイル読み取り、Grep | いいえ、[作業ディレクトリと追加ディレクトリ](#working-directories)内 | N/A |
 | Bash コマンド | シェル実行 | はい、[読み取り専用コマンド](#read-only-commands)の組み込みセットを除く | リポジトリとコマンドごとに永続的 |
@@ -26,7 +34,7 @@ Claude Code は、パワーと安全性のバランスを取るために、段�
 
 3 番目のオプションである **Yes, and switch to auto mode** は、[すべてのプロンプトに表示されるわけではありません](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)。
 
-「はい、今後は聞かない」を選択し、承認が永続的に保存される場合（Bash コマンドや WebFetch ドメインなど）、Claude Code はルールを git リポジトリのルートにある `.claude/settings.local.json` に保存します。これは[worktrees](https://code.claude.com/docs/ja/worktrees.md)を通じてメインチェックアウトに解決されます。ルールは、そのリポジトリ内のサブディレクトリで開始されたセッションや worktrees 内のセッションを含む、そのリポジトリ内の将来のセッションに適用されます。ファイル変更の承認はファイルに保存されません。表が示すように、セッション終了まで続きます。git リポジトリの外部や Windows 上など、場合によっては Claude Code はリポジトリルートを使用しません。[Claude Code が各ファイルを探す場所](https://code.claude.com/docs/ja/settings.md#where-claude-code-looks-for-each-file)は、これらのケースと代わりにルールを保存する場所をリストアップしています。
+「Yes, and don't ask again」を選択し、Bash コマンドや WebFetch ドメインの場合のように承認が永続的に保存される場合、Claude Code はルールを git リポジトリのルートにある `.claude/settings.local.json` に保存します。このルートは [worktree](https://code.claude.com/docs/ja/worktrees.md) を介してメインのチェックアウトに解決されます。このルールは、そのリポジトリ内のあらゆる場所での今後のセッションに適用され、サブディレクトリや worktree で開始したセッションも含まれます。ファイル変更の承認はファイルに保存されません。表に示すとおり、セッションが終了するまで有効です。git リポジトリの外や Windows 上など、Claude Code がリポジトリのルートを使用しない場合もあります。そのような場合と、代わりにルールが保存される場所については、[Claude Code が各ファイルを探す場所](https://code.claude.com/docs/ja/settings.md#where-claude-code-looks-for-each-file)を参照してください。
 
 場合によっては、権限プロンプトは 1 回限りの承認のみを提供し、「今後は聞かない」オプションもセッションの残りの部分のアクションを許可するオプションもありません。Claude Code はプロンプトがそれらが許可するすべてのものを表示できる場合にのみ、これらのオプションを提供するため、プロンプトから保存するルールは、その名前のオプションが許可するものだけをカバーします。プロンプトが 1 回限りの承認のみを提供する場合、アクションを 1 回承認するか、[`/permissions`](#manage-permissions)でルール自体を追加してください。`watch` などの exec ラッパーで始まるコマンドや、`-delete` などのアクションを含む `find` コマンドのプロンプトを表示しないようにするには、[exec ラッパーと `find` アクション](#exec-wrappers-and-find-actions)を参照してください。
 
@@ -100,7 +108,7 @@ Claude Code は、ツール呼び出しの承認方法を制御するいくつ�
 | :- | :- |
 | `Bash` | すべての Bash コマンドをマッチさせます |
 | `WebFetch` | すべてのウェブフェッチリクエストをマッチさせます |
-| `Read` | すべてのファイル読み取りをマッチさせます |
+| `Read` | すべての `Read` ツール呼び出しをマッチさせます |
 
 `Bash(*)` は `Bash` と同等で、すべての Bash コマンドをマッチさせます。拒否ルールとして、両方の形式は Claude のコンテキストからツールを削除します。
 
@@ -207,7 +215,7 @@ Claude が質問なしで実行するコマンドを記述し、変わる部分�
 
 `:*` サフィックスは末尾のワイルドカードを記述する同等の方法であるため、`Bash(ls:*)` は `Bash(ls *)` と同じコマンドをマッチさせます。
 
-権限ダイアログは、コマンドプレフィックスに対して「はい、今後は聞かない」を選択すると、スペース区切り形式を書き込みます。`:*` 形式はパターンの末尾でのみ認識されます。`Bash(git:* push)` のようなパターンでは、コロンはリテラル文字として扱われ、git コマンドにはマッチしません。
+コマンドのプレフィックスに対して "Yes, and don't ask again" を選択すると、権限ダイアログは空白区切りの形式で記述します。`:*` 形式はパターンの末尾でのみ認識されます。`Bash(git:* push)` のようなパターンでは、コロンはリテラル文字として扱われ、git コマンドには一致しません。
 
 ### ツール名ワイルドカード
 
@@ -307,7 +315,7 @@ Manual モードでは、このセットに含まれるコマンドでも、次�
 
 > [!WARNING]
 >
-> コマンドの引数を制限しようとする Bash 権限パターンは脆弱です。たとえば、`Bash(curl http://github.com/ *)` は curl を GitHub の URL に制限することを意図していますが、次のようなバリエーションにはマッチしません。
+> コマンドの引数を制限しようとする Bash 権限パターンは脆弱です。`Bash(curl http://github.com/*)` を許可しても、このルールは一部の GitHub リクエストを事前承認しません。たとえば次のようなものです。
 >
 > * URL の前のオプション: `curl -X GET http://github.com/...`
 > * 異なるプロトコル: `curl https://github.com/...`
@@ -324,14 +332,14 @@ Manual モードでは、このセットに含まれるコマンドでも、次�
 
 #### リダイレクト
 
-Claude Code が[解析できる](#read-only-commands)コマンドが出力または入力をリダイレクトする場合、Claude Code はリダイレクト先をチェックします。
+[通常の権限フロー](#how-permissions-interact-with-sandboxing)では、Claude Code が[解析できる](#read-only-commands)コマンドが出力または入力をリダイレクトする場合、Claude Code はリダイレクト先をチェックします。
 
 * **出力リダイレクト**: `> file`、`>> file`、`2> file` の場合、チェックは `Edit` の許可ルールと拒否ルール、[保護されたパス](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)、および[作業ディレクトリ](#working-directories)を対象とします。`Bash(git commit *)` のようなルールはコマンドを許可するものであり、リダイレクト先を許可するものではありません。`~` で始まる、または glob 文字を含むリダイレクト先には承認が必要です。
 * **入力リダイレクト**: `< file` の場合、チェックは `Read` の許可ルールと拒否ルール、および作業ディレクトリを対象とします。作業ディレクトリ外のリダイレクト先には、許可ルールでカバーされていない限り承認が必要です。glob パターンを含むリダイレクト先、または同じコマンド内の `cd` の後に続く相対パスは、許可ルールでカバーされていても承認が必要です。Claude Code は v2.1.257 以降で入力先をチェックします。
 
 背後にファイルが存在しないリダイレクト先はチェックされません。`/dev/null`、`2>&1` や `<&3` のようなファイルディスクリプタ形式、およびヒアドキュメントとヒアストリングがこれに該当します。
 
-Claude Code は、`make | tee build.log` のようなパイプライン内を含め、`tee` コマンドが書き込むファイルもチェックします。チェックは `Edit` の許可ルールと拒否ルール、[保護されたパス](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)、および[作業ディレクトリ](#working-directories)を対象とします。`Bash(tee *)` のような許可ルールは、作業ディレクトリ外の書き込み先をカバーしません。Claude Code は v2.1.269 以降で `tee` の書き込み先をチェックします。
+通常の権限フローでは、Claude Code は、`make | tee build.log` のようなパイプライン内を含め、`tee` コマンドが書き込むファイルもチェックします。チェックは `Edit` の許可ルールと拒否ルール、[保護されたパス](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)、および[作業ディレクトリ](#working-directories)を対象とします。`Bash(tee *)` のような許可ルールは、作業ディレクトリ外の書き込み先をカバーしません。Claude Code は v2.1.269 以降で `tee` の書き込み先をチェックします。
 
 ### PowerShell
 
@@ -363,7 +371,7 @@ Claude のファイルツールによるファイルやディレクトリの読�
 
 `Edit` ルールは、ファイルを編集するすべての組み込みツールに適用されます。Claude は、Grep や Glob のようなファイルを読み取るすべての組み込みツールに対して、`Read(path)` 拒否ルールをベストエフォートで適用しようとします。同様に、プロンプト内の `@file` メンション、および接続された [IDE](https://code.claude.com/docs/ja/vs-code-settings.md#the-built-in-ide-mcp-server) が Claude と共有する選択範囲や開いているファイルのコンテキストに対しても、`Read(path)` 拒否ルールの適用を試みます。
 
-`Read(path)` 拒否ルールは、プロンプトに貼り付けた画像パスや @ メンションしたディレクトリにも適用されます。
+`Read(path)` 拒否ルールは、ターミナルで貼り付けた画像パスや @ メンションしたディレクトリにも適用されます。
 
 * **画像パス**: ターミナルでプロンプトに画像のパスを貼り付けたり画像ファイルをドラッグしたりしたときに、ルールがそのパスにマッチする場合、Claude Code は画像を添付しません。貼り付けた内容に他の画像が含まれていない場合、パスはテキストとしてプロンプトに残ります。
 * **ディレクトリ**: [Claude が受け取る一覧](https://code.claude.com/docs/ja/common-workflows.md#reference-files-and-directories)から、ルールにマッチするファイル名とディレクトリ名が除外されます。
@@ -374,7 +382,7 @@ Claude Code は v2.1.290 以降で、貼り付けられた画像パスとディ�
 
 > [!WARNING]
 >
-> Read と Edit の拒否ルールは、Claude の組み込みファイルツールに適用されます。Claude Code が[解析できる](#read-only-commands) Bash コマンドでは、[リダイレクト](#redirections)の対象や、`cat`、`head`、`tail`、`sed`、`tee` など Claude Code が認識するファイルコマンドにも適用されます。
+> Read と Edit の拒否ルールは、Claude の組み込みファイルツールに適用されます。Claude Code が[分析できる](#read-only-commands) Bash コマンドでは、[リダイレクト](#redirections)先や、`cat`、`head`、`tail`、`sed`、`tee` など Claude Code が認識するファイルコマンドにも適用される場合があります。
 >
 > Bash では、一部のコマンドが拒否されたファイルを依然として読み取ったり変更したりできます。たとえば次のようなものです。
 >
@@ -394,7 +402,7 @@ Claude Code は、ファイル権限を `Edit(path)` ルールと `Read(path)` �
 
 #### パスパターンのマッチ方法
 
-Read ルールと Edit ルールはどちらも、4 つの異なるパターンタイプを持つ [gitignore](https://git-scm.com/docs/gitignore) パターン構文を使用します。
+Claude のファイルツールについては、Read ルールと Edit ルールはどちらも、4 つの異なるパターンタイプを持つ [gitignore](https://git-scm.com/docs/gitignore) パターン構文を使用します。
 
 | パターン | 意味 | 例 | マッチするもの |
 | - | - | - | - |
@@ -471,7 +479,7 @@ Windows では、パスはマッチング前に POSIX 形式に正規化され�
 
 > [!NOTE]
 >
-> gitignore パターンでは、`*` は単一のパスセグメント内でマッチし、パターン内の任意の位置に置くことができます。一方、`**` はディレクトリをまたいでマッチします。
+> gitignore パターンでは、`*` は単一のパスセグメント内でマッチし、パターン内の任意の位置に置くことができます。一方、`**` はディレクトリをまたいでマッチします。ディレクトリにマッチするパターンはその配下のファイルにもマッチするため、`Edit(src/*)` ルールは `src/deep/` と `src/deep/a.ts` にマッチします。
 
 #### 特殊文字と `!` による否定
 
@@ -565,7 +573,7 @@ WebFetch ルールは `domain:` プレフィックスを使用し、要求され
 * `WebFetch(domain:*.example.com)` は、`api.example.com` や `a.b.example.com` など任意の深さのサブドメインにマッチしますが、`example.com` 自体にはマッチしません
 * `WebFetch(domain:*)` はすべてのドメインにマッチします。これは単独の `WebFetch` ルールとは異なります。[すべての取得を許可または拒否する](#allow-or-deny-every-fetch)を参照してください
 
-先頭の `*.` または単独の `*` 以外の位置では、ワイルドカードは 2 つのドットの間のテキストにのみマッチします。`WebFetch(domain:example.*)` は `*` が `org` になる `example.org` にはマッチしますが、`*` が `evil.com` になってドットをまたぐ必要がある `example.evil.com` にはマッチしません。これにより、末尾のワイルドカードが攻撃者が登録しうるドメインにマッチすることを防ぎます。
+先頭の `*.` または単独の `*` 以外の位置では、ワイルドカードは 2 つのドットの間のテキストにのみマッチします。`WebFetch(domain:example.*)` は `*` が `org` になる `example.org` にはマッチしますが、`*` が `evil.com` になってドットをまたぐ必要がある `example.evil.com` にはマッチしません。
 
 `WebFetch` ルールのワイルドカードで取得をマッチさせるには、Claude Code v2.1.172 以降が必要です。
 
@@ -577,7 +585,7 @@ WebFetch ルールは `domain:` プレフィックスを使用し、要求され
 
 | ルール | `allow` の場合 | `deny` の場合 |
 | :- | :- | :- |
-| `WebFetch` | Claude は確認なしで取得します。サンドボックス化されたコマンドが到達できるホストは変わりません。 | Claude Code は `WebFetch` ツールを削除するため、Claude は一切取得できません。サンドボックス化されたコマンドが到達できるホストは変わりません。 |
+| `WebFetch` | Claude は確認なしで取得します。サンドボックス化されたコマンドが到達できるホストは変わりません。 | Claude Code は `WebFetch` ツールを削除します。サンドボックス化されたコマンドが到達できるホストは変わりません。 |
 | `WebFetch(domain:*)` | Claude は確認なしで取得し、サンドボックス化されたコマンドは任意のホストに到達できます。 | Claude Code はツールを保持したまま各取得を拒否し、サンドボックス化されたコマンドはどのホストにも到達できません。 |
 
 2 つの形式は、Artifact ツールが claude.ai に公開するページである[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)の読み取りについても異なります。単独の `WebFetch` 拒否ルールまたは確認ルールは、Artifact ツールによる読み取りには適用されません。`WebFetch(domain:claude.ai)` や `WebFetch(domain:*)` のように、`claude.ai` または `*.claudeusercontent.com` コンテンツホストをカバーする `domain:` ルールは、各読み取りを拒否するか、その前に確認を求めます。
@@ -624,7 +632,7 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 
 ### Agent（サブエージェント）
 
-`Agent(AgentName)` ルールを使用して、Claude が使用できる[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)を制御します。
+`Agent(AgentName)` 拒否ルールを使用して、Claude が使用できる[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)を制御します。
 
 * `Agent(Explore)` は Explore サブエージェントにマッチします
 * `Agent(Plan)` は Plan サブエージェントにマッチします
@@ -779,7 +787,7 @@ Claude Code は現在の作業ディレクトリとその親、`~/.claude/` の�
 * **権限**は、Claude Code が使用できるツールと、アクセスできるファイルやドメインを制御します。権限は Bash、Read、Edit、WebFetch、MCP、およびその他のツールに適用されます。他のツールが 1 つでも残っている間は、拒否ルールや確認ルールで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) をブロックすることはできません。
 * **サンドボックス化**は、シェルコマンドのファイルシステムおよびネットワークへのアクセスを制限する OS レベルの強制を提供します。これは Bash、PowerShell、[Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) ツールのコマンドとその子プロセスに適用されます。
 
-多層防御のために両方を使用してください。プロンプトインジェクションによって Claude の意思決定が回避された場合でも、サンドボックスの制限は引き続き適用されるためです。サンドボックス設定のパスとドメインも、権限ルールのパスとドメインも、[最終的なサンドボックス設定にマージされます](https://code.claude.com/docs/ja/sandboxing.md#permission-rules)。
+多層防御のために両方を使用してください。プロンプトインジェクションによって Claude の意思決定が回避された場合でも、サンドボックスの制限は引き続き適用されるためです。Claude Code は、サンドボックス設定のパスとドメイン、および[設定内の権限ルール](https://code.claude.com/docs/ja/sandboxing.md#permission-rules)のパスとドメインを、最終的なサンドボックス設定にマージします。
 
 サンドボックス化を有効にし、[`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/ja/settings-reference#sandbox-autoallowbashifsandboxed) を `true` に設定すると、サンドボックス化された Bash コマンドは確認なしで実行されます。これは、単独の `Bash` ask ルールや[同等の `Bash(*)` 形式](#match-all-uses-of-a-tool)がある場合にも適用されます。サンドボックスの境界が、そのツール全体に対する確認の代わりとなるためです。
 

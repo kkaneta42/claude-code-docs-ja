@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -1183,27 +1191,7 @@ npm install -g @anthropic-ai/claude-code@latest
 
 ### この組織はアクティブなサブスクリプションで無効になっています
 
-アクティブな Claude サブスクリプションがあるにもかかわらず `API Error: 400 ... "This organization has been disabled"` が表示される場合、`ANTHROPIC_API_KEY` 環境変数がサブスクリプションをオーバーライドしています。これは、前の雇用主またはプロジェクトからの古い API キーがシェルプロファイルに設定されている場合に一般的に発生します。
-
-`ANTHROPIC_API_KEY` が存在し、承認されている場合、Claude Code はサブスクリプションの OAuth 認証情報の代わりにそのキーを使用します。`-p` フラグを使用した非対話モードでは、存在する場合、キーは常に使用されます。[認証の優先順位](https://code.claude.com/docs/ja/authentication.md#authentication-precedence) を参照して、完全な解決順序を確認してください。
-
-代わりにサブスクリプションを使用するには、環境変数を設定解除し、シェルプロファイルから削除してください：
-
-> [tab] macOS/Linux
->
-> ```bash theme={null}
-> unset ANTHROPIC_API_KEY
-> claude
-> ```
-
-> [tab] Windows PowerShell
->
-> ```powershell theme={null}
-> Remove-Item Env:ANTHROPIC_API_KEY
-> claude
-> ```
-
-`~/.zshrc`、`~/.bashrc`、または `~/.profile` で `export ANTHROPIC_API_KEY=...` 行を確認して削除し、変更を永続的にしてください。Windows では、`$PROFILE` の PowerShell プロファイルと `ANTHROPIC_API_KEY` のユーザー環境変数を確認してください。Claude Code 内で `/status` を実行して、どの認証方法がアクティブであるかを確認してください。
+Claude Code が送信した認証情報が無効化された組織に属しているため、API がリクエストを拒否しました。その認証情報は、サブスクリプションのログインを上書きする API キーである可能性があります。それを見つけて置き換えるには、エラーリファレンスの [This organization has been disabled](https://code.claude.com/docs/ja/errors.md#this-organization-has-been-disabled) を参照してください。
 
 ### WSL2、SSH、またはコンテナでの OAuth ログイン失敗
 

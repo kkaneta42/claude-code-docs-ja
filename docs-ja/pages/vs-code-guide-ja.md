@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -61,7 +69,7 @@ Claude が作業中でプロンプトボックスが空のときは、矢印が�
 
 ### プロンプトにコンテキストを追加する
 
-デフォルトでは、Claude は開いているファイルと選択したテキストを確認できます。ファイル、行、ターミナル出力、添付ファイルは次の方法で追加できます。
+デフォルトでは、Claude はどのファイルを開いているかと、選択したテキストを確認できます。ファイル、行、ターミナル出力、添付ファイルは次の方法で追加できます。
 
 * **ファイルまたはフォルダー**：プロンプトボックスに `@` と名前の一部を入力し、一致する候補を選択します。たとえば、`@auth` は `auth.js` と `AuthService.ts` に一致します。VS Code のエクスプローラーでファイルまたはフォルダーを右クリックし、**Claude Code: Add to Chat** を選択することもできます。
 * **特定の行**：エディターで行を選択し、`Option+K`（Mac）または `Alt+K`（Windows/Linux）を押すと、`@app.ts#5-10` のような参照が挿入されます
@@ -133,7 +141,7 @@ VS Code 拡張機能は、Claude Code CLI と同じ場所から[権限ルール]
 * **Effort**：[effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)を選択します。`max` レベルはこのセッションの間だけ有効で、それ以外のレベルはそのモデルのデフォルトになります。
 * **Ultracode**：このスイッチをオンにすると、このセッション内の実質的なタスクごとに、Claude がマルチエージェントの[ワークフロー](https://code.claude.com/docs/ja/workflows.md#let-claude-decide-with-ultracode)を計画します。[動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)が必要です。
 
-[拡張思考](https://code.claude.com/docs/ja/model-config.md#extended-thinking)を使うと、Claude は複雑な問題の推論により多くの時間をかけられます。拡張思考を使用できるモデルでこれをオフにするには、プロンプトボックスに `/` と入力し、**Thinking** スイッチをオフにします。
+[拡張思考](https://code.claude.com/docs/ja/model-config.md#extended-thinking)を使うと、Claude は複雑な問題の推論により多くの時間をかけられます。拡張思考をオフにできるモデルでこれをオフにするには、プロンプトボックスに `/` と入力し、**Thinking** スイッチをオフにします。
 
 ### Claude の応答を活用する
 
@@ -298,7 +306,7 @@ Activity Bar の長いセッション一覧を絞り込むには、一覧上部�
 ウィンドウを再読み込みしたり VS Code を再起動したりした後に会話が再び開くかどうかは、会話をどこで開いていたかによって異なります。
 
 * **エディタータブ**：会話はタブとともに戻ります
-* **サイドバー**：ユーザーまたは Claude が過去 10 分以内に書き込んでいた場合、会話は戻ります。それ以外の場合は、[会話を再開します](#resume-past-conversations)
+* **サイドバー**：ユーザーまたは Claude が過去 10 分以内に書き込んでいた場合、会話は戻ります。それ以外の場合は、[会話を再開してください](#resume-past-conversations)
 
 再読み込みによって過去 1 時間以内に Claude が中断された場合、別の Claude Code プロセスがそのセッションを開いている場合を除き、Claude はデフォルトで中断されたステップを続行します。再読み込み後に Claude がユーザーを待つようにするには、[`continueAfterReload` 設定](https://code.claude.com/docs/ja/vs-code-settings#extension-settings)のチェックを外します。`CLAUDE_CODE_RESUME_` で始まる[変数](https://code.claude.com/docs/ja/env-vars.md#variables)は、VS Code の環境または [`environmentVariables` 設定](https://code.claude.com/docs/ja/vs-code-settings#startup-settings)で設定した場合、チャットパネルでは効果がありません。
 

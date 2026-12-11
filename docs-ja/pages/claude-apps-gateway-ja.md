@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -541,7 +549,7 @@ Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェ
   * [Claude Desktop が起動する](#connect-claude-desktop)埋め込みセッションでは、CLI はエクスポートを設定済みの `OTEL_EXPORTER_OTLP_ENDPOINT` に送信します。CLI がそれらのエクスポートにゲートウェイのセッショントークンを付加するのは、そのエンドポイントがゲートウェイ自体を指している場合だけです。
   * あるシグナルに送信先が設定されていない場合、ゲートウェイはそのシグナルを受け入れて破棄します。
   * すでに Claude Code のテレメトリを直接収集している場合は、コレクターを `forward_to` の送信先として追加するか、ポリシーでコレクターを指定して中継を省略してください。
-* **認証情報**: ゲートウェイのトークンがセッションの唯一の認証情報です。サインイン中は [Anthropic プロファイル](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials)や以前の claude.ai ログインは無視されます。設定済みの `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`apiKeyHelper` の認証情報、または以前の Claude Console ログインで保存された API キーについては、[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) を参照してください。
+* **認証情報**: Claude Code は、[Anthropic プロファイル](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials)や以前の claude.ai ログインではなく、ゲートウェイのトークンでモデルリクエストを認証します。設定済みの `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`apiKeyHelper` の認証情報、または以前の Claude Console ログインで保存された API キーについては、[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) を参照してください。
 * **管理設定**: ロックされたキーはローカルで上書きできません。CLI は起動時にポリシーを適用し、[次回の起動時にのみ適用される変更](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)を除き、1 時間ごとのポーリングで変更を適用します。
 * **ゲートウェイに到達できない場合の起動**: サインイン済みのセッションは、設定なしで起動するのではなく、約 10 秒後にエラーとともに起動時に終了します。
 * **ゲートウェイがセッションを終了した後の起動**: ゲートウェイからサインアウトした状態で開く起動と、ゲートウェイが `401` を返したときに終了する起動については、[フェイルクローズの起動を強制する](https://code.claude.com/docs/ja/server-managed-settings.md#enforce-fail-closed-startup)を参照してください。

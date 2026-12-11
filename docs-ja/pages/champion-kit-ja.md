@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -121,7 +129,7 @@ plan モードがあるからこそ、重要なコードでも安心してこれ
 
 | パターン | 実行方法 | 必要な労力 |
 | - | - | - |
-| 専用チャネル | `#claude-code` チャネルを作成し（または既存のチャネルで定期的なスレッド）、[Quickstart](https://code.claude.com/docs/ja/quickstart.md) リンクと 1 つの強い例をピンで留め、公開で質問に答えて、各答えがすべての視聴者に利益をもたらすようにします。 | セットアップに約 5 分、その後は環境 |
+| 専用チャネル | `#claude-code` チャネルを作成し（または既存のチャネルで定期的なスレッド）、[Quickstart](https://code.claude.com/docs/ja/quickstart.md) リンクと 1 つの強い例をピンで留め、公開で質問に答えて、各答えがすべての視聴者に利益をもたらすようにします。 | セットアップに約 5 分、その後は合間に見る程度 |
 | 週次のショーアンドテルスレッド | 毎週金曜日に「Claude は今週何を手伝いましたか？」と投稿します。準備、スライド、またはミーティングは不要です。スクリーンショットと短い説明で十分です。 | 週あたり約 2 分 |
 | カスタムスキルを共有する | 最も有用な `.claude/skills/<name>/SKILL.md` ファイルを 1 行の説明とともに投稿します。例えば、コミット前にテストと lint を実行する `/precommit` スキルなどです。スキルはプレーン Markdown であるため、同僚はすぐに採用できます。 | スキルあたり約 5 分 |
 | 自分の使用からセットアップガイドを生成する | 実際の時間を費やしたプロジェクトで `/team-onboarding` を実行します。Claude は最近のセッション、コマンド、MCP サーバーをスキャンし、新しいチームメイトが最初のメッセージとして貼り付けてセットアップを再生できるガイドを生成します。チャネルにピンで留めます。 | 約 2 分 |

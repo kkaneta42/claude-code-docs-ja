@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -796,7 +804,7 @@ secrets:
 
 **1. ファイルのパスを選ぶ**
 
-`/var/lib/claude-hold/hold-idle` など、セッションが書き込めないディレクトリ（親ディレクトリを含む）にあるローカルの通常ファイルを選び、セッションがそのファイルに書き込めないようにします。ランナーとそのセッションは 1 つの OS ユーザーを共有するため、まずそのディレクトリを `root` などの別のユーザーの所有で、モード `755` で作成します。
+`/var/lib/claude-hold/hold-idle` など、セッションが書き込めないディレクトリ（すべての上位ディレクトリを含む）にあるローカルの通常ファイルを選び、セッションがそのファイルに書き込めないようにします。ランナーとそのセッションは 1 つの OS ユーザーを共有するため、まずそのディレクトリを `root` などの別のユーザーの所有で、モード `755` で作成します。
 
 **2. ランナーを起動する**
 
@@ -1056,7 +1064,7 @@ claude self-hosted-runner doctor
 * **フラグの組み合わせ**: [Anthropic git プロキシ](#use-the-anthropic-git-proxy)には `--capacity 1` が必要です。このページのレシピではより大きな容量を使用しているため、いずれかのレシピにプロキシを追加する場合は容量を下げてください。
 * **サービスの環境から到達できるもの**: ランナーを手動で起動すると成功するのに、スーパーバイザーの下では失敗する場合は、ユーザー、ホームディレクトリ、`PATH`、メモリ制限を比較してください。`--configure-git` と Anthropic git プロキシには、`PATH` 上の git と書き込み可能な `~/.gitconfig` が必要です。
 * **環境シークレット**: シークレットを取り消したか、入力を誤った場合、ランナーは `RegisterRunner auth failed` を含む行を出力します。
-* **環境の Activity タブ**: 環境を開き、**Activity** を選択します。そこに新しいランナーが次々と表示され、どれも作業をピックアップしていない場合は、スーパーバイザーがランナーを再起動しています。
+* **環境の Activity タブ**: [**Cloud environments** ページ](https://claude.ai/admin-settings/cloud-environments)で環境を開き、**Activity** を選択してから、**Runners** ビューを選択します。そこに新しいランナーが次々と表示され、どれも作業をピックアップしていない場合は、スーパーバイザーがランナーを再起動しています。
 
 ランナーホストでガイド付きの診断を行うには、[doctor サブコマンド](#troubleshooting)を実行してください。
 
@@ -1096,6 +1104,70 @@ GET https://api.anthropic.com/v1/code/sessions/<session-id>/worker/events/stream
 #### セッションの再試行を止める
 
 セッションはメッセージを保留したままにし、セッションの所有者に対応できるランナーがセッションを再びピックアップします。プロキシを変更するまで、セッションは毎回同じように待機します。これを止めるには、claude.ai/code でセッションをアーカイブしてください。
+
+### auto モードのサーバー側レビューがセッションに届いているか確認する
+
+[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)がランナー上のセッションに届いているかどうかを確認するには、テストセッションを実行してランナーのログを読みます。ランナーとセッションの両方で Claude Code v2.1.341 以降が必要です。
+
+レビューがない場合、auto モードのセッションは停止して承認を求めたり、アクションが拒否されたり、[一部のアカウントで課金される](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md)分類器リクエストにフォールバックしたりすることがあります。
+
+**1. テストランナーを起動する**
+
+[テスト環境](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)内の唯一のランナーとして、ランナーを 1 つ自分で起動します。フリート内のランナーと同じようにセットアップしてください。
+
+**2. auto モードでセッションを開始する**
+
+claude.ai/code で、そのテスト環境でセッションを開始し、モードのドロップダウンで **Auto** を選択します。
+
+**3. ファイルを書き込むコマンドを実行する**
+
+`touch /tmp/auto-mode-check` など、ファイルを書き込むシェルコマンドを実行するよう Claude に依頼します。
+
+**4. ランナーのログを検索する**
+
+ランナーの stdout または [`--log-file`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) ファイルで `auto mode server check` を検索します。自分のセッションの行を見つけるには、セッションの claude.ai/code URL から ID を取得し、その `session_` プレフィックスを `cse_` に置き換えます。
+
+この例のように、セッションに一致する各行が `on` で終わる場合、セッションはレビューが届いたと報告しています:
+
+```text theme={null}
+[runner:session] <session-id> auto mode server check, as the session reports it: on
+```
+
+Anthropic が [Claude Tag](https://claude.com/docs/claude-tag/overview) セッションに対してレビューをオンにしていない場合、それらのセッションはレビューなしで動作し、`off reason=anthropic` または `off reason=set_by_server` と表示されることがあります。
+
+`auto mode server check` 行の文言は、どのリリースでも変更される可能性があります。
+
+#### `auto mode server check` 行が `off` を示す場合
+
+`off reason=<reason>` で終わる行は、セッション内の少なくとも 1 つのモデルリクエストがレビューなしで処理されたことを意味します。
+
+修正方法が変数の削除である場合は、まずテストランナーで削除してください。その後、そのランナーを再起動し、新しいセッションで再度テストします。
+
+次の表は、理由ごとの対処方法を示しています:
+
+| 理由 | 対処方法 |
+| :- | :- |
+| `network_or_provider` | プロキシまたはゲートウェイが[レビューのリクエストと結果を通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ようにしてください。経路にプロキシもゲートウェイもない場合は、[問題を報告](#report-an-issue)して、使用しているプロバイダーとリージョンでレビューが利用できるかどうかを確認してください。 |
+| `variable_off` | プロキシまたはゲートウェイが原因で [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) をオフにしていた場合は、まずプロキシまたはゲートウェイが[レビューを通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ようにしてください。その後、[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)、ランナーの環境変数、[`env` 設定](https://code.claude.com/docs/ja/settings-reference#env)など、変数が設定されている場所から削除してください。 |
+| `betas_off` | プロキシまたはゲートウェイがベータ機能を受け入れるようになったら、設定されている場所から [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/ja/llm-gateway-protocol#disable-pre-release-capabilities) を削除してください。変数が設定されていない場合は、[問題を報告](#report-an-issue)してください。 |
+| `anthropic`、`set_by_server`、`rules_too_large`、またはその他の理由 | Anthropic が Claude Tag セッションに対してレビューをオンにしておらず、そのいずれかのセッションが `anthropic` または `set_by_server` を示している場合は、セットアップをそのままにしてください。それ以外の場合は、後でもう一度テストし、理由が繰り返される場合はセッションの ID を添えて問題を報告してください。 |
+
+#### ランナーのログに `auto mode server check` 行がない場合
+
+ランナーのログにそのセッションの `auto mode server check` 行がない場合、テストでは結論が出ません。原因を見つけるには、セッション、プロキシまたはゲートウェイ、ラッパースクリプト、ランナーの警告を確認してください:
+
+1. セッションが Claude Code v2.1.341 以降の auto モードでコマンドを実行したことを確認します。
+
+2. コマンドの実行前にターンが失敗した場合は、プロキシまたはゲートウェイがレビューを求めるモデルリクエストを拒否していないか確認します。拒否している場合は、[レビューのリクエストと結果を通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ようにしてください。拒否によって、ランナーのログに警告が出ないままターンが失敗することがあります。
+
+3. ラッパースクリプトがある場合は、それが[ファイル記述子 3 を接続したままにしている](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)ことを確認します。
+
+4. ランナーが最後に起動して以降のログで次の `[runner:warn]` 行を検索し、出力されるアドバイスに従います:
+
+   * **`auto mode's server-side safety check`**: レビューを求めたモデルリクエストが失敗したか、レビューなしで返されました
+   * **`Claude Code started without`**: ラッパースクリプトまたは [`command` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#command)が、ランナーが渡す変数またはファイル記述子を削除したか、古い Claude Code を起動しました。この行は、以前のセッションの ID の下に表示されることがあります。
+
+5. これらのチェックで原因が見つからない場合は、[問題を報告](#report-an-issue)し、セッションの ID を含めてください。
 
 ## 次のステップ
 

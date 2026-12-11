@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -98,7 +106,7 @@
 * **テレメトリは管理設定または個人設定に入ります。** Claude Code は、リポジトリの設定ファイルの [OpenTelemetry エクスポーター変数](https://code.claude.com/docs/ja/settings-reference.md#variables-claude-code-ignores-in-env)を無視します。ただし、テレメトリをオフにする一部の値は除きます。組織の[管理設定](https://code.claude.com/docs/ja/monitoring-usage.md#administrator-configuration)、または各ユーザーの `~/.claude/settings.json` で設定してください。
 * **許可ルールは信頼を待ちます。** 許可ルールと `extraKnownMarketplaces` エントリは、各ユーザーが[このフォルダ自体を信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)した後に有効になります。親フォルダだけではなく、このフォルダ自体を信頼する必要があります。拒否ルールと確認ルールは、信頼されているセッションでもそうでないセッションでも、すべてのセッションで適用されます。
 * **hook はリポジトリ内のスクリプトです。** このファイルの hook は `.claude/hooks/block-rm.sh` を実行します。[hook がどのように解決されるか](https://code.claude.com/docs/ja/hooks.md#how-a-hook-resolves)では、これを書く方法について説明しています。
-* **ルールはコマンドとパスを記述されたとおりにマッチします。** `Bash(git push *)` は [`git -C . push`](https://code.claude.com/docs/ja/permissions#bash-rule-limits) にはマッチしません。サンドボックスの外では、一部の Bash コマンドが [`Read` 拒否ルールの対象となるファイルを引き続き読み取れます](https://code.claude.com/docs/ja/permissions#what-read-and-edit-rules-cover)。たとえば、そのファイルを含むディレクトリから実行した `grep -r` などです。
+* **ルールはコマンドとパスを記述されたとおりにマッチします。** `Bash(git push *)` は [`git -C . push`](https://code.claude.com/docs/ja/permissions#bash-rule-limits) にはマッチしません。一部の Bash コマンドは、[`Read` 拒否ルールの対象となるファイルを引き続き読み取れます](https://code.claude.com/docs/ja/permissions#what-read-and-edit-rules-cover)。たとえば、そのファイルを含むディレクトリから実行した `grep -r` などです。
 
 > [tab] コピー可能な設定ファイル
 >
@@ -303,7 +311,7 @@
 > }
 > ```
 
-> [tab] 各キーの役割
+> [tab] 各キーの機能
 >
 > 同じファイルで、各キーの上にコメントを付けたものです。ここで内容を確認し、コピーはもう一方のタブから行ってください。Claude Code は設定ファイル内のコメントを受け付けないためです。
 >
@@ -349,7 +357,7 @@
 >       "repo": "acme-corp/approved-plugins"
 >     }
 >   ],
->   // Claude が実行するすべてのコマンドをサンドボックス化し、サンドボックスをセットアップできない場合は
+>   // サンドボックスをオンにし、サンドボックスをセットアップできない場合は
 >   // 起動を拒否し、ブロックされたコマンドをサンドボックス外で再試行させない。ネットワークは
 >   // npm と GitHub に制限し、ユーザーはドメインを追加できない
 >   "sandbox": {

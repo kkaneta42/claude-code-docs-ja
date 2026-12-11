@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -27,7 +35,7 @@ Claude Code を設定する前に、以下が必要です。
 
 ## セットアップ
 
-### AWS 認証情報を設定する
+### 1. AWS 認証情報を設定する
 
 Claude Code は AWS 上の Claude Platform に対して 2 つの認証方法をサポートしています。チームがアクセスを管理する方法に合った方法を選択してください。
 
@@ -75,7 +83,7 @@ export ANTHROPIC_AWS_API_KEY=your-workspace-api-key
 >
 > `/login` および `/logout` コマンドは、Claude Platform on AWS では claude.ai サブスクリプションへのサインインを行いません。認証は AWS 認証情報またはワークスペース API キーを通じて実行されます。
 
-### Claude Code を設定する
+### 2. Claude Code を設定する
 
 Claude Code をデフォルトの Anthropic API ではなく AWS 上の Claude Platform を通じてルーティングする環境変数を設定します。
 
@@ -91,7 +99,7 @@ Claude Code はベース URL を AWS リージョンから `https://aws-external
 
 AWS 上の Claude Platform は、環境に AWS 認証情報が存在する場合でもオプトインです。Amazon Bedrock と Microsoft Foundry はプロバイダールーティングで優先されるため、設定されている場合は `CLAUDE_CODE_USE_BEDROCK` と `CLAUDE_CODE_USE_FOUNDRY` をアンセットします。
 
-### モデルバージョンをピン留めする
+### 3. モデルバージョンをピン留めする
 
 AWS 上の Claude Platform は、直接 Claude API と同じモデル ID を使用します。
 
@@ -112,7 +120,7 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-4-5
 
 メインの会話と Claude Code が実行するリクエストに異なる TTL を設定するには、[TTL を自分で選択](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself) してください。
 
-### 起動して検証する
+### 4. 起動して検証する
 
 Claude Code を起動し、ルーティングを確認します。
 

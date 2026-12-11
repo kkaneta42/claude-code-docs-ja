@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 デフォルトでは、Claude Code を実行している誰もが、選択した任意の [MCP サーバー](https://code.claude.com/docs/ja/mcp.md) に接続できます。Anthropic は、[Anthropic Directory](https://claude.ai/directory) に追加する前に、コネクターを [リスティング基準](https://claude.com/docs/connectors/building/review-criteria) に照らして確認しますが、MCP サーバーのセキュリティ監査や管理は行いません。管理者として、組織内で実行されるサーバーを制限できます。固定された承認済みセットのデプロイから MCP 全体の無効化まで、すべてのユーザーにサーバーを提供することもできます。
 
-これらの制限は、Claude Code が自身で読み込むサーバー（claude.ai から取得するコネクターを含む）に適用されます。デスクトップアプリがローカルセッションと SSH セッションに配信するコネクターはプロセス内で到着し、代わりに claude.ai 組織設定から管理されます。[コネクターが Claude Code に到達する方法](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code) は、クラウドセッションを含む各種セッションのコネクターに適用される制御を示しています。
+これらの制限は、Claude Code が自身で読み込むサーバー（claude.ai から取得するコネクタを含む）に適用されます。クラウドセッションとデスクトップアプリのセッションにおけるコネクタの制御については、[コネクタが Claude Code に到達する方法](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code) を参照してください。
 
 このページでは、以下の方法について説明します。
 
@@ -283,7 +291,7 @@ Claude Code は、サードパーティデプロイメント上の Claude Deskto
 
 `serverName` の検証は 2 つのリストで異なります。
 
-* `deniedMcpServers` では、`serverName` は先頭または末尾に空白のない空でない任意の文字列を受け付けるため、[claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)を表示名でブロックできます。たとえば、`{ "serverName": "claude.ai Slack" }` は Slack コネクタをブロックします。名前の変更に左右されない拒否が必要な場合や、コネクタ名が衝突して ` (N)` サフィックスが付く場合は、`serverUrl` エントリを優先してください。
+* `deniedMcpServers` では、`serverName` は先頭または末尾に空白のない空でない任意の文字列を受け付けるため、[claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)を表示名でブロックできます。たとえば、`{ "serverName": "claude.ai Slack" }` は、その名前どおりに表示されている Slack コネクタをブロックします。
 * `allowedMcpServers` では、`serverName` は英字、数字、ハイフン、アンダースコアに限られます。Claude Code 自身が取得する claude.ai コネクタを許可リストに追加するには `serverUrl` を使用してください。クラウドホストがセルフホストのセッションに配信するコネクタについては、代わりに[コネクタのトラフィックはネットワーク外に出る](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#connector-traffic-leaves-your-network)に記載されているエントリを使用してください。
 
 Claude Code 自身が取得するすべての claude.ai コネクタをオフにするには、[`disableClaudeAiConnectors`](https://code.claude.com/docs/ja/mcp#disable-claude-ai-connectors) を参照してください。
@@ -324,7 +332,7 @@ URL は `*` ワイルドカードをサポートしており、スキーム全�
 
 #### `serverCommand` および `serverUrl` エントリー内の環境変数
 
-`serverCommand` と `serverUrl` の値は照合の前に展開されます。ポリシーエントリとサーバーに設定された値の両方が [`${VAR}` および `${VAR:-default}` の展開](https://code.claude.com/docs/ja/mcp#environment-variable-expansion-in-mcp-json)を経るため、`["${HOME}/bin/server"]` と記述されたエントリは、同じ参照を使用するサーバー設定にも、展開後のパスを使用するサーバー設定にも一致します。`serverName` の値はリテラルとして照合され、展開されることはありません。
+`serverCommand` と `serverUrl` の値は照合の前に展開されます。ポリシーエントリとサーバーに設定された値の両方が [`${VAR}` および `${VAR:-default}` の展開](https://code.claude.com/docs/ja/mcp#environment-variable-expansion-in-mcp-json)を経ます。`["${HOME}/bin/server"]` と記述されたエントリは、同じ参照を使用する `.mcp.json` のサーバーにも、展開後のパスを使用する `.mcp.json` のサーバーにも一致します。
 
 両者は異なる環境を読み取ります。
 
@@ -346,7 +354,7 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 
 ### サーバーの評価方法
 
-`managed-mcp.json` のサーバーを含め、サーバーを読み込む前に、Claude Code は以下の 3 つのチェックを順に実行します。ユーザーが `/mcp` でサーバーを再接続したり、無効化されたサーバーを再びオンにしたりした場合にも、これらのチェックが再度実行されます。[セッションを開始したアプリが登録する](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)インプロセスの `type: "sdk"` サーバーは、3 つのチェックすべてをスキップします。
+`managed-mcp.json` のサーバーを含め、サーバーを読み込む前に、Claude Code は以下の 3 つのチェックを順に実行します。ユーザーが `/mcp` でサーバーを再接続したり、無効化されたサーバーを再びオンにしたりした場合にも、これらのチェックが再度実行されます。デスクトップアプリのコネクタについては、[コネクタが Claude Code に届く仕組み](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)を参照してください。セッションを開始したアプリが登録するその他のインプロセスの `type: "sdk"` サーバーは、3 つのチェックすべてをスキップします。
 
 1. **リストをマージする。** すべての設定スコープの許可リストのエントリが統合されます。管理設定で `allowManagedMcpServersOnly` を `true` に設定した場合、管理設定以外の許可リストは考慮されません。複数の管理ソースを使用する場合、どのソースが管理許可リストと管理拒否リストを提供するかについては、[すべての管理者ソースから読み取られるキー](https://code.claude.com/docs/ja/managed-settings.md#keys-read-from-every-admin-source)を参照してください。
 2. **拒否リストをチェックする。** 管理設定、ユーザー設定、または `--settings` フラグの `deniedMcpServers` エントリに一致するサーバーはブロックされます。許可リストに含まれている場合でも、ブロックされたままです。
@@ -359,7 +367,7 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 
 #### 許可リストのチェックをスキップするサーバー
 
-[3 つのチェックすべて](#how-a-server-is-evaluated)をスキップするインプロセスの `type: "sdk"` サーバーに加えて、次のグループのサーバーが許可リストのチェックをスキップします。
+インプロセスの `type: "sdk"` サーバーに加えて、次のグループのサーバーが許可リストのチェックをスキップします。
 
 * 組織自身のサーバー：すべての `managedMcpServers` エントリ、および `env` 以外の値で `${VAR}` 展開を使用していない `managed-mcp.json` エントリ。
 * 一部の組み込みサーバー：実行中の VS Code または JetBrains IDE で Claude Code が接続する `ide` サーバーや、ターミナルセッションでの Claude in Chrome など。

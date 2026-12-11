@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -78,7 +86,7 @@
 | `Invalid auth token · Fix external auth token` | [認証](#invalid-request-header-value) |
 | `Invalid ANTHROPIC_CUSTOM_HEADERS · Fix the environment variable` | [認証](#invalid-request-header-value) |
 | `Invalid request header from the environment · Fix the environment variable` | [認証](#invalid-request-header-value) |
-| `This organization has been disabled` | [認証](#this-organization-has-been-disabled) |
+| `This organization has been disabled` / `Your ANTHROPIC_API_KEY belongs to a disabled organization` | [認証](#this-organization-has-been-disabled) |
 | `Your organization has disabled API key authentication` | [認証](#your-organization-has-disabled-api-key-authentication) |
 | `Your organization has disabled Claude subscription access` | [認証](#your-organization-has-disabled-claude-subscription-access) |
 | `Claude Code can't use your Claude subscription, usually because a payment is past due` | メッセージ内の修正方法に従ってください。 |
@@ -215,7 +223,7 @@
 | `Context limit reached · /clear to continue` | [リクエストエラー](#prompt-is-too-long) |
 | `Could not compact` | メッセージで示されたコマンドを実行してください。コマンドが示されていない場合は、表示されたエラーを修正してから `/compact` を実行してください。 |
 | Claude apps gateway セッションでの `capability_rejected: prompt_too_long` | [リクエストエラー](#prompt-is-too-long) |
-| VS Code での `Your message was too long to send to Claude in full, so it was saved to a file for Claude to read.` | Claude の応答が、メッセージで求めたすべての内容に対応しているか確認してください。 |
+| `Your message was too long to send to Claude in full, so it was saved to a file for Claude to read.` | Claude の応答が、メッセージで求めた内容をすべて網羅しているか確認してください。 |
 | Claude apps gateway セッションでの `upstream rejected the request` / `request too large for this upstream` | [アップストリームのエラーメッセージ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstream-error-messages) |
 | Claude apps gateway セッションでの `upstream rate limit exceeded` | [アップストリームのエラーメッセージ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstream-error-messages) |
 | Claude apps gateway セッションでの `all upstreams failed (N attempted)` | [アップストリームのエラーメッセージ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstream-error-messages) |
@@ -342,6 +350,7 @@
 | `Input must be provided either through stdin or as a prompt argument when using --print` | [コマンドラインエラー](#input-must-be-provided-when-using-print) |
 | `Claude Code can't read the keyboard here: stdin is not a terminal` | [コマンドラインエラー](#claude-code-cant-read-the-keyboard-here) |
 | `claude purge` からの `Claude Code can't prompt here: stdin and stdout are both piped or redirected` | [ローカルデータを消去する](https://code.claude.com/docs/ja/claude-directory.md#clear-local-data) |
+| `Couldn't delete 1 item` / `Couldn't delete <N> items`（`claude purge` から） | [失敗した `claude purge` を完了する](https://code.claude.com/docs/ja/claude-directory#finish-a-failed-claude-purge) |
 | `Git would use a repository that Claude Code cannot match to this project or to one you trusted` / `Claude Code cannot tell which repository git would use here` | [ワークスペースの信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust) |
 | `Error: Input contained only whitespace` | [コマンドラインエラー](#input-contained-only-whitespace) |
 | `Blank prompt — the message was only whitespace, so nothing was sent to the model.` | [コマンドラインエラー](#input-contained-only-whitespace) |
@@ -448,7 +457,7 @@
 | `No file was sent: the first time that Claude Code sends a file to a connector` | [コネクタに送信されるファイルを承認する](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector) |
 | `No file was sent: an organization policy doesn't allow sending files to claude.ai connectors` / `Your organization's settings don't allow sending files to connectors` | [コネクタにファイルを送信する](https://code.claude.com/docs/ja/mcp.md#send-files-to-a-connector) |
 | `MCP server "<name>" is disabled — re-enable it via /mcp to use its tools` | [ツールエラー](#mcp-server-is-disabled) |
-| `Computer use is disabled by your organization's policy` / `Couldn't verify your organization's policy for computer use` / `Computer use is off because Claude Code couldn’t read your organization’s app list` | メッセージに修正方法が示されている場合は、それに従ってください。Team および Enterprise の要件については、[Computer use](https://code.claude.com/docs/ja/computer-use.md) を参照してください。 |
+| `Computer use is disabled by your organization's policy` / `Couldn't verify your organization's policy for computer use` / `Computer use is off because Claude Code couldn’t read your organization’s app list` | メッセージに修正方法が示されている場合は、それに従ってください。Team および Enterprise の要件については、[コンピュータ使用](https://code.claude.com/docs/ja/computer-use.md) を参照してください。 |
 | `MCP server "<name>" tool "<tool>" timed out after <N>s. The server asked the user a question, and no answer came before the time limit.` | [ツールエラー](#mcp-tool-call-timed-out-with-the-servers-question-unanswered) |
 | `The server's response is not a valid MCP response, so it was not read` | 再試行する前に、リクエストが実行されたかどうかを確認してください。このエラーを MCP サーバーの作成者に報告してください。 |
 | `Permission prompt tool returned an invalid result` | [ツールエラー](#permission-prompt-tool-returned-an-invalid-result) |
@@ -935,9 +944,9 @@ Auto mode could not evaluate this action and is blocking it for safety — run w
 Auto mode could not evaluate this action and is blocking it for safety — a safety check separate from auto mode blocked this request because of earlier conversation content — it isn't about the action itself — run with --debug for details
 ```
 
-Claude Code はアクションを拒否しますが、Claude にこれはアクションが安全でないという判断ではなく、再試行するのではなく他のタスクを続行するよう伝えます。これらの拒否は [auto モードの一時停止しきい値](https://code.claude.com/docs/ja/permission-modes.md#when-auto-mode-falls-back) にカウントされません。[非対話](https://code.claude.com/docs/ja/headless.md) `-p` 実行では、Claude Code は実行を停止しません。Claude が受け取るものは、アクションを要求した場所によって異なります。
+Claude Code はアクションを拒否しますが、Claude にこれはアクションが安全でないという判断ではなく、再試行するのではなく他のタスクを続行するよう伝えます。これらの拒否は [auto モードの一時停止しきい値](https://code.claude.com/docs/ja/permission-modes.md#when-auto-mode-falls-back) にカウントされません。[`permissions.denyInsteadOfPrompting`](https://code.claude.com/docs/ja/settings-reference#permissions-denyinsteadofprompting) がオフの [非対話](https://code.claude.com/docs/ja/headless.md) `-p` 実行では、Claude はエラー結果またはその拒否のいずれかを受け取ります。
 
-* `--input-format stream-json` なしの `-p` 実行における [バックグラウンドサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) に対しては、Claude Code は `Agent aborted: auto mode classifier request refused by the safety safeguard in headless mode` を含むエラー結果を返します
+* `-p` 実行内の [バックグラウンドサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) がアクションを要求した場合は、代わりにアクションが失敗することがあります。そのエラー結果には `Agent aborted: auto mode classifier request refused by the safety safeguard in headless mode` が含まれ、サブエージェントは続行します
 * 対話セッションと `-p` 実行のメイン会話を含む、その他すべての場所では、Claude Code はその拒否を Claude に返します
 
 v2.1.225 より前では、Claude Code はこれらの拒否を一時停止しきい値にカウントし、本物の分類器ブロックと同じ拒否メッセージを返していました。
@@ -958,8 +967,8 @@ Auto mode classifier transcript exceeded context window — falling back to manu
 アクションに何が起こるかは、Claude がそれを要求した場所によって異なります。
 
 * 対話セッションでは、auto モードはそのアクションに対して通常の権限プロンプトにフォールバックするため、手動で承認または拒否できます
-* `--input-format stream-json` なしの [非対話](https://code.claude.com/docs/ja/headless.md) `-p` 実行における [バックグラウンドサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) に対しては、Claude Code は `Agent aborted: auto mode classifier transcript exceeded context window in headless mode` を含むエラー結果を返し、実行は続行されます
-* [`--permission-prompt-tool`](https://code.claude.com/docs/ja/cli-reference#cli-flags) なしの `-p` 実行の他の場所では、フォールバックするプロンプトがないため、アクションは実行されず、実行は続行されます
+* `-p` 実行にプロンプトに応答する [権限ホスト](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs) がない場合は、[PermissionRequest フック](https://code.claude.com/docs/ja/hooks.md#permissionrequest) でアクションを許可してください。そうしないと、アクションは実行されません
+* その実行内の [バックグラウンドサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) がアクションを要求した場合は、代わりにアクションが失敗することがあります。そのエラー結果には `Agent aborted: auto mode classifier transcript exceeded context window in headless mode` が含まれ、サブエージェントと実行は続行します
 
 **対応方法：**
 
@@ -1074,7 +1083,7 @@ claude.ai サブスクリプションでサインインしたインタラクテ�
 **対処方法:**
 
 * エラーに表示されたリセット時刻まで待ちます
-* [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)の Code タブでは、セッション制限のカードに **Auto-continue when limits reset** チェックボックスが表示されます。週間制限のカードには表示されません。チェックを入れると、デスクトップアプリはリセット後に中断されたターンを再試行し、カードに再試行時刻を表示します。デスクトップのチェックボックスと、CLI の `/config` にある **Continue automatically at usage limit** 設定は別々のものなので、それぞれ個別にオフにしてください。
+* [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)の Code タブでは、セッション制限のカードに **Auto-continue when limits reset** チェックボックスが表示されます。チェックを入れると、デスクトップアプリはリセット後に中断されたターンを再試行し、カードに再試行時刻を表示します。自動続行をオフにするには、チェックボックスのチェックを外し、さらに [CLI でもオフにしてください](https://code.claude.com/docs/ja/interactive-mode.md#turn-automatic-continue-off)。
 * Opus 制限または Sonnet 制限の場合は、`/model` を実行してそのファミリー外のモデルに切り替えれば作業を続けられます。モデルごとに独自のプロンプトキャッシュがあるため、次のリクエストではキャッシュヒットなしで会話全体が再度読み込まれます。[モデルの切り替え](https://code.claude.com/docs/ja/prompt-caching.md#switching-models)を参照してください
 * `/usage` を実行して、プランの制限とリセット時刻を確認します
 * `/usage-credits` を実行すると、Pro、Max、Ultra では追加の使用量を購入でき、Team と Enterprise では管理者に追加の使用量を要求できます。課金方法については[有料プランの使用クレジット](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)を参照してください。
@@ -1395,7 +1404,7 @@ Invalid auth token · Fix external auth token · Invalid Authorization header va
 
 ### This organization has been disabled
 
-Claude Code が、無効化された Console 組織の古い `ANTHROPIC_API_KEY` を使用しています。保存済みのサブスクリプションログインがある場合は、キーがそれを上書きします。
+Claude Code が送信した認証情報が無効化された組織に属しているため、API がリクエストを拒否しました。
 
 ```text theme={null}
 Your ANTHROPIC_API_KEY belongs to a disabled organization · Unset the environment variable to use your subscription instead
@@ -1403,16 +1412,38 @@ Your ANTHROPIC_API_KEY belongs to a disabled organization · Update or unset the
 API Error: 400 ... This organization has been disabled.
 ```
 
-`·` の後のヒントは、保存済みの認証情報によって異なります。1 つ目の形式は、キーの設定を解除した後に保存済みの `/login` が引き継げる場合に表示され、2 つ目の形式は、キーが唯一の認証情報である場合に表示されます。
+確認すべき認証情報は、メッセージの始まり方によって異なります。
 
-シェルプロファイルでキーをエクスポートしているか、`.env` からキーを読み込んでいる場合、Pro、Max、Ultra のサブスクリプションが有効であっても、Claude Code は `/login` の代わりにそのキーを使用します。非対話モード（`-p`）では、キーが存在すれば常に使用されます。
+* **`Your ANTHROPIC_API_KEY`**: 以前の勤務先やプロジェクトのものなど、古いキーが `ANTHROPIC_API_KEY` 変数に入っていないか確認します
+* **`API Error: 400`**: 保存済みのログインや [`apiKeyHelper`](https://code.claude.com/docs/ja/settings-reference#apikeyhelper) のキーなど、その他の認証情報を確認します
+
+シェルプロファイルで `ANTHROPIC_API_KEY` 環境変数をエクスポートしている場合や `.env` から読み込んでいる場合、リクエストは有効なサブスクリプションの代わりにそのキーを使用することがあります。解決順序については、[認証の優先順位](https://code.claude.com/docs/ja/authentication.md#authentication-precedence)を参照してください。
 
 **対処方法：**
 
-* 現在のシェルで `ANTHROPIC_API_KEY` の設定を解除してシェルプロファイルから削除し、`claude` を再起動します
-* メッセージに `Update or unset` とある場合、フォールバック先となる保存済みのログインはありません。キーの設定を解除して `/login` を実行するか、キーを有効な Console 組織のキーに置き換えます。
-* その後 `/status` を実行して、有効な認証情報がサブスクリプションであることを確認します
-* 環境変数が設定されていないのにエラーが続く場合は、サポートに連絡するか、別のアカウントでサインインしてください。
+メッセージに `to use your subscription instead` が含まれている場合は、シェルで変数の設定を解除して再起動します。
+
+> [tab] macOS/Linux
+>
+> ```bash theme={null}
+> unset ANTHROPIC_API_KEY
+> claude
+> ```
+
+> [tab] Windows PowerShell
+>
+> ```powershell theme={null}
+> Remove-Item Env:ANTHROPIC_API_KEY
+> claude
+> ```
+
+変更を恒久的にするには、`~/.zshrc`、`~/.bashrc`、または `~/.profile` に `export ANTHROPIC_API_KEY=...` の行がないか確認し、削除します。Windows では、`$PROFILE` にある PowerShell プロファイルとユーザー環境変数に `ANTHROPIC_API_KEY` がないか確認します。Claude Code 内で `/status` を実行して、どの認証方法が有効かを確認します。
+
+変数の設定を解除した後にメッセージが再び表示される場合や、別の形式で表示される場合は、次の対処方法が当てはまります。
+
+* **同じメッセージが再び表示される**: 読み込んでいるすべての `.env` ファイルと、[設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)の `env` ブロックから `ANTHROPIC_API_KEY` を削除します
+* **メッセージに `Update or unset` と表示される**: Claude Code はフォールバック先となる claude.ai のログインを見つけられませんでした。シェルでキーの設定を解除してセッションで `/login` を実行するか、キーを有効な Console 組織のものに置き換えます。[bare モード](https://code.claude.com/docs/ja/headless.md#start-faster-with-bare-mode)では、キーを置き換えます。
+* **メッセージが `API Error: 400` で始まる**: セッションで `/status` を実行して使用中の認証情報を確認し、置き換えます。保存済みのログインの場合は、別のアカウントでサインインするか、サポートに問い合わせます。
 
 ### Your organization has disabled API key authentication
 
@@ -3453,7 +3484,7 @@ Cloud sessions are disabled by your organization's policy. Contact your organiza
 
 **対処方法:**
 
-* 組織の [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) に、[claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) の Claude Code 管理設定でクラウドセッションを有効にするよう依頼してください
+* ローカルセッションで作業を続けます
 
 ### Cloud sessions use your claude.ai login
 
@@ -3960,7 +3991,7 @@ This server (Java MCP SDK 0.17.0 or older) rejected Claude Code's elicitation ca
 }
 ```
 
-再起動後、`/mcp` にはサーバーが接続済みとして表示されます。Claude Code はそのサーバーに対してのみ form モードを宣言するため、サーバーをアップグレードしたらこのフィールドを削除してください。
+再起動後、`/mcp` にサーバーが接続済みとして表示されます。サーバーをアップグレードしたら、このフィールドを削除してください。
 
 サーバーが、`Unrecognized field "form"` を含むものなど、独自のエラーテキストで失敗することもあります。同じ対処方法が適用されます。
 
@@ -4630,7 +4661,7 @@ Claude Code refuses the marketplace name "anthropic-plugins-v2"
 
 模倣する名前の場合、マーケットプレイス自体のエラーは `Claude Code refuses this marketplace's name: it looks like one of Anthropic's own` と読みます。`claude plugin marketplace add` は、`Marketplace name impersonates an official Anthropic/Claude marketplace` で任意の偽装名を拒否します。
 
-v2.1.282 より前では、`claude plugin list` と `/plugin` は、マーケットプレイスの名前が原因として名前を付けずに、模倣する名前のプラグインを読み込みに失敗したものとして報告していました。
+v2.1.282 より前では、`claude plugin list` と `/plugin` は、マーケットプレイスの名前を原因として示さずに、模倣する名前のプラグインを読み込みに失敗したものとして報告していました。
 
 **対処方法：**
 
@@ -4657,7 +4688,7 @@ Marketplace "acme-tools" is already added from a different source (github:acme/p
 
 ### プラグインコマンドがシェルコマンドで user\_config を参照しています
 
-プラグインフック、[monitor](https://code.claude.com/docs/ja/plugins/components.md#monitors)、または MCP [`headersHelper`](https://code.claude.com/docs/ja/mcp#use-dynamic-headers-for-custom-authentication)コマンドは、`${user_config.KEY}` [プラグインオプション](https://code.claude.com/docs/ja/plugins/manifest-reference.md#user-configuration)を参照し、置換された文字列はシェルに渡されます。`$(...)` を含む設定値、バックティック、または `;` はそこでコードとして実行されるため、Claude Code は値を置換する代わりにコンポーネントの開始を拒否します。チェックはコマンドテンプレートで実行されるため、値がまだ設定されていない場合でもエラーが表示されます。v2.1.207 より前では、値はシェルコマンドに置換されていました。
+プラグインフック、[monitor](https://code.claude.com/docs/ja/plugins/components.md#monitors)、または MCP [`headersHelper`](https://code.claude.com/docs/ja/mcp#use-dynamic-headers-for-custom-authentication)コマンドは、`${user_config.KEY}` [プラグインオプション](https://code.claude.com/docs/ja/plugins/manifest-reference.md#user-configuration)を参照し、置換された文字列がシェルに渡されることになります。`$(...)`、バックティック、または `;` を含む設定値はそこでコードとして実行されてしまうため、Claude Code は値を置換する代わりにコンポーネントの開始を拒否します。チェックはコマンドテンプレートで実行されるため、値がまだ設定されていない場合でもエラーが表示されます。v2.1.207 より前では、値はシェルコマンドに置換されていました。
 
 表現は、どの表面がオプションを参照したかによって異なります。シェル形式フックは以下を報告します：
 
@@ -4768,7 +4799,7 @@ Plugin not loaded: its manifest /home/user/my-marketplace/my-plugin/.claude-plug
 
 ### パスをチェックできませんでした
 
-Claude Code はプラグインパスが存在するかどうかをオペレーティングシステムに尋ね、「見つかりません」以外のエラーを取得したため、パスが名前を付けるものを読み込みません。プラグインの読み込み量は、どのパスが失敗したかによって異なります：
+Claude Code はプラグインパスが存在するかどうかをオペレーティングシステムに尋ね、「見つかりません」以外のエラーを取得したため、パスが指すものを読み込みません。プラグインの読み込み量は、どのパスが失敗したかによって異なります：
 
 * プラグインの[デフォルトコンポーネント位置](https://code.claude.com/docs/ja/plugins/manifest-reference.md#standard-layout)の 1 つ（`skills/` フォルダ、`monitors/monitors.json` ファイル、またはプラグインルートの [`SKILL.md`](https://code.claude.com/docs/ja/plugins/components#skills)）：プラグインの他のコンポーネントは引き続き読み込まれます
 * プラグイン自体のディレクトリ：そのプラグインから何も読み込まれません
@@ -4803,7 +4834,7 @@ v2.1.265 より前では、Claude Code はチェックできないデフォル�
 * 絶対的なエントリパス、`..` でマーケットプレイスから登ります、またはネットワークパスのようにスペルされています
 * macOS と Linux では、先頭の `./` の後のどこかにバックスラッシュを含むエントリパス
 * git または URL などのリモートソースから取得されたマーケットプレイス内のエントリ。マーケットプレイスディレクトリの外に解決するシンボリックリンクを通じてターゲットに到達します
-* マーケットプレイスの `marketplace.json` への直接 URL から追加された相対エントリ：Claude Code はそのファイルのみをダウンロードするため、パスが名前を付けるローカルプラグインファイルは存在しません。[相対パスを持つプラグインが URL ベースのマーケットプレイスで失敗します](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugins-with-relative-paths-fail-in-url-based-marketplaces)を参照してください
+* `marketplace.json` への直接 URL から追加されたマーケットプレイス内の相対エントリ：Claude Code はそのファイルのみをダウンロードするため、パスが指すローカルプラグインファイルは存在しません。[相対パスを持つプラグインが URL ベースのマーケットプレイスで失敗します](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugins-with-relative-paths-fail-in-url-based-marketplaces)を参照してください
 
 `claude plugin install` は拒否を次のように報告します：
 
@@ -4839,7 +4870,7 @@ v2.1.246 より前では、`claude plugin install` はこの失敗を報告し�
 
 **対処方法：**
 
-* `~/.claude/plugins/known_marketplaces.json` を開き、JSON を修復するか、メッセージが名前を付けるエントリをレジストリスキーマと一致するように修正してください
+* `~/.claude/plugins/known_marketplaces.json` を開き、JSON を修復するか、メッセージが示すエントリをレジストリスキーマと一致するように修正してください
 * 修復できない場合は、ファイルを削除するか、その内容を `{}` に置き換えてから、`claude plugin marketplace add <source>` で各マーケットプレイスを再度追加してください。Claude Code は、信頼したフォルダで次回起動するときに、ユーザーまたは管理設定が [`extraKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#extraknownmarketplaces) で宣言するマーケットプレイスを再登録します。
 
 ### プラグインは組織で必須です
@@ -4852,7 +4883,7 @@ Plugin "<name>@synced" is required by your organization and can't be disabled he
 
 Claude Code は何も保存せず、プラグインは有効なままです。
 
-必須プラグインが依存するプラグインを無効にしようとすると、Claude Code は同じ方法で拒否し、それを必要とする必須プラグインに名前を付けるメッセージを表示します。
+必須プラグインが依存するプラグインを無効にしようとすると、Claude Code は同じ方法で拒否し、それを必要とする必須プラグインの名前を示すメッセージを表示します。
 
 **対処方法：**
 
@@ -4868,7 +4899,7 @@ Claude Code がプラグインのエントリを `enabledPlugins` から削除�
 ✘ Failed to uninstall plugin "formatter": "formatter" was not uninstalled: it is still switched on in /home/user/project/.claude/settings.local.json, although the settings change reported no error. It is still installed. Take it out of "enabledPlugins" in that file yourself, then uninstall it again.
 ```
 
-メッセージの中央はファイルと原因に名前を付けます：
+メッセージの中央はファイルと原因を示します：
 
 * `it is still switched on in <file>, although the settings change reported no error`：設定の書き込みは成功を報告しましたが、エントリはファイルを読み直すときにまだそこにあります
 * `it is still switched on in <file>, and the settings change failed (<error>)`：ファイルを保存できませんでした。括弧内の理由のため
@@ -4879,7 +4910,7 @@ Claude Code がプラグインのエントリを `enabledPlugins` から削除�
 
 **対処方法：**
 
-* メッセージの最後の文に従ってください：それが名前を付ける設定ファイルを修復または置き換えるか、そのファイルの `enabledPlugins` からプラグインのエントリを自分で削除してから、アンインストールを再度実行してください
+* メッセージの最後の文に従ってください：それが示す設定ファイルを修復または置き換えるか、そのファイルの `enabledPlugins` からプラグインのエントリを自分で削除してから、アンインストールを再度実行してください
 
 ### Skipping connection (recent failure cached; retries automatically in 15 min, or edit the plugin config to retry now)
 
@@ -5284,7 +5315,7 @@ v2.1.236 より前は、Claude Code はこれらの送信が送信されたと�
 
 ### Cross-session message was dropped at the recipient session's inbox
 
-Claude は [クロスセッションメッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md) をこのマシン上の別のセッションに送信し、そのセッションのインボックスは Claude がそのセッションで読む前にそれを破棄しました。行は受信者のアドレスを指定し、受信者が理由を与えた場合、ダッシュの後に理由を追加します。
+Claude は [クロスセッションメッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md) をこのマシン上の別のセッションに送信し、そのセッションのインボックスは Claude がそのセッションで読む前にそれを破棄しました。行は受信者を示し、受信者が理由を与えた場合、ダッシュの後に理由を追加します。
 
 ```text wrap theme={null}
 Cross-session message was dropped at the recipient session's inbox (recipient: uds:/tmp/cc-socks/13605.sock) and not delivered — its queue of undelivered peer messages was full. Claude was told not to resend right away.
@@ -6183,7 +6214,7 @@ Transcript writes are failing (disk full — ENOSPC) · recent messages may not 
 警告は、エラーに応じて異なるポイントで表示されます：
 
 * 自動的にクリアされない条件での最初の失敗：ディスクがいっぱい、ディスククォータを超過、ファイルシステムが読み取り専用、パスがファイルシステムの長さ制限を超過、または macOS と Linux では権限エラー
-* 少なくとも 1 分間にわたる繰り返しの失敗（Windows での権限エラーを含む、ウイルス対策スキャンが単一の書き込みに失敗してから再試行で成功する場合など）
+* それ以外のすべての場合は、少なくとも 1 分間にわたる繰り返しの失敗の後（Windows での権限エラーを含む。Windows ではウイルス対策スキャンにより単一の書き込みが失敗しても、再試行で成功することがあります）
 
 v2.1.217 より前では、Claude Code は失敗した書き込みを警告なしにドロップし、後で `--resume` で最近のメッセージが見つからないことが最初の兆候でした。
 
@@ -6945,7 +6976,7 @@ Claude の回答がいつもより能力が低いように見えるが、エラ�
 
 上記を確認した後も品質がまだおかしいように見える場合は、`/feedback` を実行して、期待したものと得たものを説明してください。この方法で送信されたフィードバックには会話トランスクリプトが含まれており、Anthropic が実際の回帰を診断する最速の方法です。環境で `/feedback` が利用できない場合は、[エラーを報告する](#report-an-error) を参照してください。
 
-Claude が疑わしいプロンプトインジェクションについて警告する場合、または疑わしいインジェクションのためにリクエストを拒否する場合、警告が名前を付けるテキストがファイルまたは Web コンテンツではなく Claude Code が会話に自動的に追加するコンテキストである場合は、`claude update` を実行して再試行してください。更新後に警告が繰り返される場合は、フラグが付いたコンテンツをプロンプトに貼り付け直すのではなく、[報告してください](#report-an-error)。v2.1.201 より前では、Sonnet 5 は同じ方法でいくつかのリクエストを拒否しました。
+Claude が疑わしいプロンプトインジェクションについて警告する場合、または疑わしいインジェクションのためにリクエストを拒否する場合、警告が示すテキストがファイルまたは Web コンテンツではなく Claude Code が会話に自動的に追加するコンテキストである場合は、`claude update` を実行して再試行してください。更新後に警告が繰り返される場合は、フラグが付いたコンテンツをプロンプトに貼り付け直すのではなく、[報告してください](#report-an-error)。v2.1.201 より前では、Sonnet 5 は同じ方法でいくつかのリクエストを拒否しました。
 
 ## エラーを報告する
 

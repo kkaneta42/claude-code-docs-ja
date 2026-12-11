@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -21,7 +29,7 @@
 | `Ctrl+C` | 割り込み、または入力をクリア | 実行中の操作を割り込みます。何も実行されていない場合、最初のプレスはプロンプト入力をクリアし、2 番目のプレスで Claude Code を終了します。クリアされたドラフトを元に戻すには、[クリアされたドラフトを元に戻す](#bring-back-a-cleared-draft)を参照してください |
 | `Ctrl+X Ctrl+K` | このセッション内のすべての実行中の[バックグラウンドサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)を停止し、[アーティファクト自動返信](https://code.claude.com/docs/ja/artifacts.md#let-claude-reply-to-comments-on-its-own)をセッションの残りの部分で無効にします。3 秒以内に 2 回押して確認します。バックグラウンドサブエージェントの権限プロンプトが開いている間も押すことができます | サブエージェント制御 |
 | `Ctrl+D` | Claude Code セッションを終了 | 最初のプレスで確認ヒントが表示され、800ms 以内に 2 番目のプレスで終了します。プロンプトにテキストがある場合、`Ctrl+D` はカーソルの後の文字を削除します |
-| `Ctrl+G` または `Ctrl+X Ctrl+E` | デフォルトテキストエディタで開く | プロンプトまたはカスタム応答をデフォルトテキストエディタで編集します。`Ctrl+X Ctrl+E` は readline ネイティブバインディングです。`/config` で**外部エディタで最後の応答を表示**をオンにすると、Claude の前の返信を `#` コメント付きコンテキストとしてプロンプトの上に追加します。Claude Code は保存時にコメントブロックを削除します |
+| `Ctrl+G` または `Ctrl+X Ctrl+E` | デフォルトのテキストエディタで開く | プロンプトやカスタム応答をデフォルトのテキストエディタで編集します。`Ctrl+X Ctrl+E` は readline ネイティブのキーボードショートカットです。`/config` で **Show last response in external editor** をオンにすると、Claude の直前の応答が `#` でコメントアウトされたコンテキストとしてプロンプトの上に追加されます。保存時に Claude Code がこのコメントブロックを削除します |
 | `Ctrl+L` | 画面を再描画 | 完全なターミナル再描画を強制し、入力と会話履歴を保持します。ディスプレイが乱れたり部分的に空白になった場合に使用して復旧します。[会話をクリア](https://code.claude.com/docs/ja/fullscreen.md#clear-the-conversation)を参照してください（フルスクリーンレンダリング） |
 | `Ctrl+O` | トランスクリプトビューアを切り替え | 詳細なツール使用法と実行を表示し、各アシスタントメッセージにタイムスタンプと使用されたモデルを表示します。また、デフォルトで折りたたまれる行（MCP 呼び出しなど、`Called slack 3 times` という 1 行として表示される行）や[他のセッションからのメッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md#what-a-message-looks-like)（`Message from @<sender>` プレビューとして 1 行で表示される）を展開します |
 | `Ctrl+R` | コマンド履歴を逆検索 | 前のコマンドを対話的に検索 |

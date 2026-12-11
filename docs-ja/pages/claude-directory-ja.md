@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -494,6 +502,12 @@ claude purge ~/work/my-repo --yes
 | `~/.claude/todos/`、`~/.claude/statsig/`、`~/.claude/logs/`、`~/.claude/image-cache/` | なし。現在のバージョンで書き込まれていないレガシーディレクトリ |
 
 `~/.claude.json`、`~/.claude/settings.json`、`~/.claude/plugins/` は削除しないでください。これらはアカウント情報、環境設定、インストール済みプラグインを保持しています。
+
+#### 失敗した `claude purge` を完了する
+
+`claude purge` が `Couldn't delete` を出力した場合は、原因を修正するか、リストされた各項目に表示される指示に従ってください。その後、同じコマンドを再度実行します。対話的なリストからプロジェクトを選択した場合は、プロジェクトのパスを追加してください。
+
+失敗したパージが v2.1.339 より前のバージョンで実行された場合は、その `Couldn't delete` リストにあるパスのうち、`~/.claude/projects/`、`~/.claude/tasks/`、`~/.claude/debug/`、`~/.claude/file-history/` 内にあるものも手動で削除してください。
 
 ## 関連リソース
 

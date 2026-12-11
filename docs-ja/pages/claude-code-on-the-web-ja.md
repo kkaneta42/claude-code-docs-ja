@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 > [!NOTE]
 >
-> クラウドセッションは Pro、Max、Ultra、Team プランで利用でき、Premium シートまたは Chat + Claude Code シートを持つ Enterprise ユーザーも対象です。[カスタムロール](https://support.claude.com/en/articles/13930452)でアクセスが管理されている場合、ブラウザ、アプリ、またはターミナルから Anthropic のインフラストラクチャでセッションを開始するには、クラウドセッションの権限を含むロールも必要です。Owner に依頼して、[**Organization settings > Roles**](https://claude.ai/admin-settings/roles) でいずれかのロールにこの権限を追加してもらってください。
+> クラウドセッションは Pro、Max、Ultra、Team プランで利用でき、[Claude Code を含むシート](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)を持つ Enterprise ユーザーも対象です。[カスタムロール](https://support.claude.com/en/articles/13930452)でアクセスが管理されている場合、ブラウザ、アプリ、またはターミナルから Anthropic のインフラストラクチャでセッションを開始するには、クラウドセッションの権限を含むロールも必要です。Owner に依頼して、[**Organization settings > Roles**](https://claude.ai/admin-settings/roles) でいずれかのロールにこの権限を追加してもらってください。
 
 クラウドセッションは、クラウドインフラストラクチャで実行される Claude Code セッションです。デフォルトでは Anthropic が管理するインフラストラクチャで実行されるか、ルーティングされた場合は組織の[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)で実行されます。
 
@@ -185,7 +193,7 @@ CLI はメッセージをセッションのキューに追加し、返信を待�
 
 > [!NOTE]
 >
-> `--cloud` には Anthropic アカウントが必要です。Claude Code が Amazon Bedrock、Google Cloud の Agent Platform、またはその他のサードパーティプロバイダー向けに設定されている場合は利用できません。`ANTHROPIC_BASE_URL` のみで設定された [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)は、このチェックではサードパーティプロバイダーとして扱われませんが、`claude auth login` でサインインする必要はあります。また、組織の `allow_remote_sessions` ポリシーが有効になっている必要があります。Owner は claude.ai/admin-settings/claude-code の Claude Code 管理設定でこれをオンにできます。
+> `--cloud` には Anthropic アカウントが必要です。Claude Code が Amazon Bedrock、Google Cloud の Agent Platform、またはその他のサードパーティプロバイダー向けに設定されている場合は利用できません。`ANTHROPIC_BASE_URL` のみで設定された [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)は、このチェックではサードパーティプロバイダーとして扱われませんが、`claude auth login` でサインインする必要はあります。また、組織の `allow_remote_sessions` ポリシーが有効になっている必要があります。[Cloud sessions are disabled by your organization's policy](https://code.claude.com/docs/ja/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy) を参照してください。
 
 #### 出力
 
@@ -207,7 +215,6 @@ View: https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ?from=cli&m=0
 
 * **`--teleport` を使用する**: コマンドラインから `claude --teleport` を実行すると対話型のセッション選択画面が開き、`claude --teleport <session-id>` を実行すると特定のセッションを直接再開できます。[`--resume`](https://code.claude.com/docs/ja/sessions#resume-a-session) はこのマシンのローカル履歴から会話を再開するもので、クラウドセッションは一覧に表示されません。
 * **`/teleport` を使用する**: 既存の CLI セッション内で `/teleport` または `/tp` を実行すると、Claude Code を再起動せずに同じセッション選択画面を開けます。
-* **`/tasks` から**: `/tasks` を実行してバックグラウンドセッションを表示し、`t` を押してセッションに teleport します。
 * **claude.ai/code から**: セッションメニューから **Open in > Terminal (copy command)** を選択し、コマンドをターミナルに貼り付けます。
 * **クラウドセッション内から**: `/teleport` と入力すると、Claude Code がそのセッション用の正確な `claude --teleport <session-id>` コマンドを返します。このコマンドはリポジトリのチェックアウトからすぐに実行できます。
 
@@ -431,7 +438,7 @@ Claude は PR を解決する際に GitHub のレビューコメントスレッ�
 
 * **ネットワークアクセス制御**：Anthropic ホスト型環境では、セッションの VM からのネットワークアクセスはデフォルトで制限され、無効にすることもできます。[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)でアクセスレベル、[デフォルト許可ドメイン](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)、および許可リストを通過しないトラフィックを参照してください。ネットワークアクセスを無効にしても、Claude Code は引き続き Anthropic API と通信できます。これにより VM からデータが出ることを許可する可能性があります。
 * **認証情報保護**：Anthropic ホスト型環境では、git 認証情報と署名キーはサンドボックスの外に留まり、プロキシはスコープ付き認証情報で認証します。セルフホスト型環境では、デプロイメントが git 認証情報を提供します；[git を設定](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git)を参照してください
-* **ネットワークシークレット**：Anthropic ホスト型環境では、[クラウド環境に追加](https://code.claude.com/docs/ja/cloud-environments.md#add-network-secrets)したキーも同様にサンドボックスの外に留まり、セッションを離れた後に一致するリクエストに添付されます。セルフホスト型環境にはネットワークシークレットはありません
+* **ネットワークシークレット**：Anthropic ホスト型環境では、[クラウド環境に追加](https://code.claude.com/docs/ja/cloud-environments.md#add-network-secrets)したキーはサンドボックスの外に保存され、一致するリクエストがセッションを離れた後にそのリクエストに添付されます。セルフホスト型環境にはネットワークシークレットはありません
 
 ## トラブルシューティング
 

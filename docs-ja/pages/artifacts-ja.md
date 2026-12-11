@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -12,7 +20,7 @@
 
 [アーティファクト](https://claude.com/features/artifacts)は、Claude Code がセッションから claude.ai 上のプライベート URL に公開するライブでインタラクティブな Web ページです。ブラウザで開くと、セッションが続く間、その場で更新されます。他の人にも見てもらいたい場合は、ページヘッダーから共有します。
 
-![claude.ai/code/artifact で開かれたアーティファクト。ビューアヘッダーには、アーティファクトタイトル acme-funnel-fix、Share ボタン、著者アバターが表示されています。Share メニューが開いており、Always share latest version トグル、Sharing version 2 と表示されたバージョンピッカー、Everyone at Acme オーディエンスセレクタ、Copy link ボタンが表示されています。ヘッダーの下には、2 つのモバイルモックアップが並んで表示され、ファネルチャート、メトリクスカードの行が表示されています。](https://mintcdn.com/claude-code/kaHIYYMIYMYPxQg9/images/artifacts-viewer.png?fit=max\&auto=format\&n=kaHIYYMIYMYPxQg9\&q=85\&s=dbfd671cdb0d15f49f808b9e89778fe1)
+![Deploy failures by service というタイトルのアーティファクト。ページヘッダーの右側に Share ボタンがあります。ページはサンプルデータのダッシュボードで、メトリクスカード、サービス別および原因別の失敗、1 日あたりのデプロイ数のチャート、最近の失敗が表示されています。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/artifacts-viewer-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=b73618902d26390f576fd7a40cff691e)
 
 ## アーティファクトを使用する場合
 
@@ -142,7 +150,7 @@ Give me a link to each tab of the deploy failures dashboard.
 
 ### 他のユーザーと一緒に編集する
 
-デフォルトでは、アーティファクトの [共有ダイアログ](#share-an-artifact) でアクセス権を付与したユーザーは、公開した各バージョンを表示できますが、ページを変更することはできません。Team プランと Enterprise プランでは、ユーザーをエディターにすることもできます。共有ダイアログでユーザーを追加し、その役割として **Editor** を選択します。
+Team プランと Enterprise プランでは、ユーザーをアーティファクトのエディターにできます。アーティファクトの [共有ダイアログ](#share-an-artifact) でユーザーを追加し、その役割として **Editor** を選択します。
 
 エディターは、[別のセッションからアーティファクトを更新する](#update-an-artifact) のと同じ方法で新しいバージョンを公開します。アーティファクトの URL を Claude に提供するか、[`/artifacts`](#find-an-artifact-again) から添付し、Claude が現在のコンテンツを取得して変更を反映して再公開します。ページを開いているすべてのユーザーが各更新をリアルタイムで確認できます。
 
@@ -204,7 +212,7 @@ Claude Code v2.1.228 以降が必要です。
 
 * **アイドル状態の空のプロンプトで Ctrl+C を 1 回押す**：Claude はセッションが監視しているすべてのアーティファクトへの返信を一時停止します。次のメッセージを送信した後、返信が再開されます。
 * **`/tasks` でタスクを停止する**：Claude はそのアーティファクトへの返信を停止します。アーティファクトを再度公開しても返信は再開されず、後でセッションを再開しても停止は適用されたままになります。そのアーティファクトへの返信を再開するよう Claude に依頼することはできますが、Claude が常に再開できるとは限りません。
-* **3 秒以内に `Ctrl+X Ctrl+K` を 2 回押す**：[すべての実行中のバックグラウンドサブエージェントを停止](https://code.claude.com/docs/ja/interactive-mode.md#general-controls)するコードは、セッションの残りの間、Claude がすべてのアーティファクトに返信するのも停止します。Claude に返信を再開するよう求めても、この停止は元に戻りません。
+* **3 秒以内に `Ctrl+X Ctrl+K` を 2 回押す**：[すべての実行中のバックグラウンドサブエージェントを停止](https://code.claude.com/docs/ja/interactive-mode.md#general-controls)するキーの組み合わせは、セッションの残りの間、Claude がすべてのアーティファクトに返信するのも停止します。Claude に返信を再開するよう求めても、この停止は元に戻りません。
 
 `Stopped watching Artifact: <name>` に続けて `(idle)`、`(connection lost)`、または `(made room for a newer watch)` が表示された場合は、監視を再開するために、アーティファクトを再度公開するよう Claude に依頼してください。Claude Code が自動で開始した監視は、数時間アクティビティがない状態が続くと終了することがあります。
 
@@ -351,7 +359,7 @@ UI、画面フロー、ランディングページ、またはポスターをモ
 
 ### Claude Docs でドキュメントを作成する
 
-Claude Docs は Claude Code にコマンドではなく claude.ai [コネクター](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai) として到達します。接続されている場合、`/mcp` はそれを `claude.ai Claude Docs` としてリストします。他の人のためのドキュメントのリクエストは、アーティファクトページではなく Claude Docs に送られます。仕様、提案、またはセッションで作成したプランの書き込みです。Claude はドキュメントが作成されたときにドキュメントのリンクを提供します。
+Claude Docs は Claude Code にコマンドではなく claude.ai [コネクター](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai) として到達します。接続されている場合、`/mcp` はそれを `claude.ai Claude Docs` としてリストします。他の人のためのドキュメントのリクエストは、アーティファクトページではなく Claude Docs に送られます。仕様、提案、またはセッションで作成したプランのまとめです。Claude はドキュメントが作成されたときにドキュメントのリンクを提供します。
 
 README などのコードベースに属するドキュメントはファイルのままです。Claude が Claude Docs に配置するであろう何かのためにファイルを取得するには、`.docx` またはリポジトリ内の Markdown ファイルなどの形式を指定します。`claude.ai Claude Docs` コネクタのみをオフにするには、[claude.ai コネクタを無効にする](https://code.claude.com/docs/ja/mcp.md#disable-claude-ai-connectors)を参照してください。Sheets テンプレートを使用する場合は、このコネクタも必要なため、オンのままにしてください。
 

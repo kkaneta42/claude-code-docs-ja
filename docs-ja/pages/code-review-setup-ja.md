@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -96,7 +104,7 @@ Manual は、特定のプルリクエストだけをレビュー対象にした�
 
 [**Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) ページで設定を変更するには、**Repositories** テーブルでリポジトリの行の **Edit** をクリックし、**Review runs** の選択肢を選びます。
 
-![リポジトリの Edit ダイアログで Review runs メニューを開いた状態。Once after PR creation、選択されている After every push、Manual (@claude review) が一覧表示されている。](https://mintcdn.com/claude-code/cMjxXVBUSLLh9iVu/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=cMjxXVBUSLLh9iVu\&q=85\&s=fe7c63cddcc105ddf7bab4e10e104ba7)
+![リポジトリの Edit ダイアログで Review runs メニューを開いた状態。Once after PR creation、選択されている After every push、Manual (@claude review) が一覧表示されている。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=fddd9984bd21a77039ed3e213d93d1f7)
 
 選択は選んだ時点で保存されます。**Repositories** テーブルの **Code review** 列には、Once per PR、Every push、Manual のいずれかの短縮表記で表示されます。
 

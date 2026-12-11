@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -6,11 +14,7 @@
 
 > Claude アプリ for iOS と Android を使用して、携帯電話から Claude Code タスクを開始、監視、操作します。
 
-Claude アプリ for [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) と [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) は、コードが実行される場所ではなく、Claude Code セッションのクライアントです。携帯電話からクラウド上の [クラウドセッション](#start-and-monitor-cloud-sessions) と [プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)、[Remote Control](#continue-a-local-session-with-remote-control) を通じて自分のマシンで実行されているセッション、または [Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) を通じて Desktop アプリにアクセスできます。
-
-> [!NOTE]
->
-> Claude Code には別のモバイルアプリはありません。クラウドセッションと Remote Control は両方とも Claude アプリの **Code** タブに存在し、Dispatch はアプリでメッセージを送って依頼するタスクです。
+Claude アプリ for [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) と [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) は、Claude Code セッションのクライアントです。携帯電話からクラウド上の [クラウドセッション](#start-and-monitor-cloud-sessions) と [プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)、または [Remote Control](#continue-a-local-session-with-remote-control) を通じて自分のマシンで実行されているセッションにアクセスできます。
 
 ## アプリを入手する
 
@@ -32,20 +36,17 @@ Claude Code に使用するのと同じ claude.ai アカウントでサインイ
 
 ## スマートフォンから作業する
 
-アプリからクラウドセッションを開始したり、プロジェクトを開いたり、コンピューターで実行されている Claude Code セッションを操作したり、Dispatch にタスクをメッセージで送ったりできます。アプリはすべてで同じですが、作業が行われる場所が異なります。
+アプリからクラウドセッションを開始したり、プロジェクトを開いたり、コンピューターで実行されている Claude Code セッションを操作したりできます。
 
 | 機能 | 接続先 | 使用するタイミング |
 | :- | :- | :- |
 | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | クラウドインフラストラクチャ（デフォルトでは Anthropic が管理）上のセッション | リポジトリが GitHub 上にあり、スマートフォンを置いた後もタスクが実行され続ける必要がある場合。セットアップについては [クラウドクイックスタート](https://code.claude.com/docs/ja/web-quickstart.md)を参照してください。 |
 | [プロジェクト](https://code.claude.com/docs/ja/claude-projects.md) | Claude が並行する作業スレッドを調整し、結果を報告する会話 | 1 つのタスクではなく関連する一連の作業があり、どのスレッドが完了したか、またはユーザーの対応が必要かを確認したい場合。 |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | コンピューター上で実行されている Claude Code セッション | 作業にローカルのファイルシステム、ツール、または MCP サーバーが必要な場合。 |
-| [Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) | コンピューターの Desktop アプリ | タスクをメッセージで送信し、Dispatch に実行方法を決定させたい場合。廃止予定であり、新規ユーザーは利用できません。 |
 
-コンピューターの電源がオフになる場合は、クラウドセッションまたはプロジェクトを使用してください。これらはクラウドで実行され、ラップトップを閉じても処理が続きます。Remote Control と Dispatch は自分のマシンを操作するため、マシンの電源を入れたままにし、Claude Code または Desktop アプリを実行しておく必要があります。Remote Control セッション中にマシンがスリープした場合、マシンがオンラインに復帰すると Claude Code が再接続します。
+コンピューターの電源がオフになる場合は、クラウドセッションまたはプロジェクトを使用してください。これらはクラウドで実行され、ラップトップを閉じても処理が続きます。Remote Control では、マシンの電源を入れたままにし、Claude Code または Desktop アプリを実行しておく必要があります。Remote Control セッション中にマシンがスリープした場合、マシンがオンラインに復帰すると Claude Code が再接続します。
 
 その他のオプションについては、[ターミナルから離れているときに作業する](https://code.claude.com/docs/ja/platforms.md#work-when-you-are-away-from-your-terminal)を参照してください。
-
-クラウドセッションと Remote Control は **Code** タブから実行します。アプリ内でタスクとしてメッセージを送る先の Dispatch については、[Dispatch からのセッション](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)を参照してください。
 
 ### クラウドセッションを開始および監視する
 
@@ -67,8 +68,6 @@ Claude アプリで添付ファイルを追加すると、それはローカル�
 ### プッシュ通知を取得する
 
 Remote Control がアクティブな場合、長時間実行されるタスクが完了したときや決定が必要なときに、Claude はスマートフォンにプッシュ通知を送信できます。`notify me when the tests finish` のように、プロンプトで通知を求めることもできます。2 つの `/config` トグルと配信トラブルシューティングについては、[モバイルプッシュ通知](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications)を参照してください。
-
-Dispatch は、自身が起動した Code セッションが完了したとき、または承認が必要になったときに独自の通知を送信します。詳細は [Dispatch からのセッション](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)で説明しています。
 
 ### リンクからセッションを開始する
 
@@ -113,5 +112,4 @@ https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20
 * [クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md): クラウドセッションの実行方法と、ターミナルとの間で作業を移動する方法
 * [クラウド環境を設定する](https://code.claude.com/docs/ja/cloud-environments.md): クラウドセッションのネットワークアクセスレベル、環境変数、セットアップスクリプト
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md): 任意のデバイスからローカルセッションを続行する
-* [Dispatch からのセッション](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch): Dispatch のタスクが Desktop アプリで Code セッションになる仕組み
 * [チャネル](https://code.claude.com/docs/ja/channels.md): 作業を自分のマシンで実行したまま、Telegram、Discord、または iMessage を介してスマートフォンから Claude に質問する

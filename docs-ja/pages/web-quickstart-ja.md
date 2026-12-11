@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 > [!NOTE]
 >
-> クラウドセッションは、Pro、Max、Ultra、Team プランおよび premium seats または Chat + Claude Code seats を持つ Enterprise ユーザーを対象としています。
+> クラウドセッションは、Pro、Max、Ultra、Team プランおよび [Claude Code を含むシート](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)を持つ Enterprise ユーザーが利用できます。
 
 クラウドセッションは、クラウドインフラストラクチャ（デフォルトでは Anthropic が管理）で Claude Code を実行します。このクイックスタートでは、ブラウザから [claude.ai/code](https://claude.ai/code) で開始します。Claude モバイルアプリ、Desktop アプリ、またはターミナルから `claude --cloud` で開始することもできます。
 
@@ -229,13 +237,13 @@ PR が作成された後もセッションはライブのままです。CI 失�
 
 `/web-setup` は Claude Code CLI 内で実行され、シェルではありません。まず `claude` を起動してから、プロンプトで `/web-setup` と入力してください。
 
-Claude Code のコマンドメニューに `No commands match "/web-setup"` と表示される場合、または `/web-setup` を送信すると `Unknown command: /web-setup` が返されるか、利用できないと表示される場合、要件が満たされていないため、コマンドは非表示になっています。通常の原因は、claude.ai サブスクリプションではなく API キーまたはサードパーティプロバイダーで認証されていることです。`/login` を実行して claude.ai アカウントでサインインしてください。
+Claude Code のコマンドメニューに `No commands match "/web-setup"` と表示される場合、または `/web-setup` を送信すると `Unknown command: /web-setup` が返されるか、利用できないと表示される場合、コマンドは非表示になっています。通常の原因は、API キーまたはサードパーティプロバイダーで認証されていることです。[`/login` サインインより優先される認証情報](https://code.claude.com/docs/ja/authentication#authentication-precedence)をすべて削除し、Claude Code を再起動してから、claude.ai アカウントで `/login` を実行してください。
 
 Team および Enterprise プランでは、コマンドはデフォルトで非表示になっています。[Quick setup トグル](https://code.claude.com/docs/ja/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)は、所有者がオンにするまでオフになっています。オフの間は、代わりに[ブラウザから GitHub を接続](#connect-github)してください。
 
 コマンドは他の 2 つのケースでも非表示になります。
 
-* 管理者が組織のクラウドセッションを無効にしました。この場合、`/web-setup` を送信すると [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/ja/errors#cloud-sessions-are-disabled-by-your-organizations-policy) が返されます。v2.1.268 より前では、このケースも `Unknown command: /web-setup` を返していました。
+* 組織の `allow_remote_sessions` ポリシーがオフになっています。この場合、`/web-setup` を送信すると [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/ja/errors#cloud-sessions-are-disabled-by-your-organizations-policy) が返されます。v2.1.268 より前では、このケースも `Unknown command: /web-setup` を返していました。
 * Enterprise 組織で [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) が有効になっているか、[HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されています。いずれの場合もクラウドセッションは利用できなくなります。
 
 ### `--cloud` を使用する場合に「Could not create a cloud environment」または「No cloud environment available」が表示される

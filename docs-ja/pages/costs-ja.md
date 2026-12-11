@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -235,7 +243,7 @@ Amazon Bedrock、Google Cloud の Agent Platform、および Microsoft Foundry �
 開発者は通常、制限に関する質問を管理者に持ち込むため、どの上限に達したかを知ることが役立ちます。これらの状況は異なることを意味します。
 
 * **「セッション制限に達しました」または「週間制限に達しました」**: サブスクリプションプランのシートベースの使用ウィンドウ。これらのウィンドウはすべてのモデル全体で共有されるため、開発者は `/model` でモデルを切り替えてアクセスを復元することはできません。メッセージはウィンドウがリセットされるときを表示します。モデル固有の「Opus 制限に達しました」または「Sonnet 制限に達しました」メッセージの後、`/model` でそのファミリー外のモデルに切り替えると、開発者は作業を続けることができます。[使用制限エラー](https://code.claude.com/docs/ja/errors.md#youve-hit-your-session-limit) を参照してください。開発者がその間にできることは以下の通りです。
-  * [使用クレジット](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) がオンになっている場合、`/usage-credits` を実行して割り当てを超えた使用をリクエストしてください。
+  * [`/usage-credits`](#add-usage-credits-to-your-subscription) を実行して、使用クレジットを管理またはリクエストします。
   * Claude Code v2.1.234 以降では、[リセット後に中断されたタスクを自動的に待機して続行](https://code.claude.com/docs/ja/interactive-mode.md#wait-for-a-usage-limit-to-reset) してください。そのセクションでは、Claude Code がいつ自動的に待機を開始するか、および開発者が `/rate-limit-options` からそれを選択するときを一覧表示しています。フリート全体で Claude Code が自動的に待機を開始するかどうかを制御するには、[マネージド設定](https://code.claude.com/docs/ja/settings.md#settings-precedence) で [`autoContinueAtUsageLimit`](https://code.claude.com/docs/ja/settings-reference#autocontinueatusagelimit) を設定してください。
 * **「個別支出制限に達しました」、「組織の月間支出制限」、または「チームの共有予算」**: 開発者のリクエストは使用クレジットに請求され、それらのクレジットは設定した支出制限に達しています。開発者が続行できるようにするには、[**管理者設定 > 使用状況**](https://claude.ai/admin-settings/usage) に移動して、メッセージが名前を付ける制限を増やしてください。メッセージがプラン リセット時間も名前を付ける場合、開発者は代わりにそれまで待つことができます。各バリアントについては、[エラー リファレンス](https://code.claude.com/docs/ja/errors.md#youve-hit-your-monthly-spend-limit) を参照してください。
 * **[Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) からの支出制限メッセージ**: 開発者は、セルフホストされたゲートウェイで設定された支出上限を超過しました。ゲートウェイは、上限を引き上げるまで、または上限が \$0 より大きい場合は上限がリセットされるまで、そのリクエストをブロックします。上限、リセットスケジュール、および開発者に表示されるメッセージについては、[ゲートウェイ支出制限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md) を参照してください。

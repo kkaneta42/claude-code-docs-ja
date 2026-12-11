@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -34,7 +42,7 @@ Microsoft Foundry で Claude Code を構成する前に、以下を確認して�
 
 ## セットアップ
 
-### Microsoft Foundry リソースをプロビジョニングする
+### 1. Microsoft Foundry リソースをプロビジョニングする
 
 まず、Azure で Claude リソースを作成します：
 
@@ -48,7 +56,7 @@ Microsoft Foundry で Claude Code を構成する前に、以下を確認して�
 
    デプロイを設定する際に、[ホスティングオプション](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options)も選択します。これにより、推論が Azure で実行されるか、Anthropic インフラストラクチャで実行されるかが決まります。
 
-### Azure 認証情報を構成する
+### 2. Azure 認証情報を構成する
 
 Claude Code は Microsoft Foundry の 3 つの認証方法をサポートしています。セキュリティ要件に最適な方法を選択してください：
 
@@ -98,7 +106,7 @@ export ANTHROPIC_FOUNDRY_AUTH_TOKEN=your-entra-access-token
 
 `ANTHROPIC_FOUNDRY_AUTH_TOKEN` は `ANTHROPIC_FOUNDRY_API_KEY` およびデフォルト認証情報チェーンより優先されます。
 
-### Claude Code を構成する
+### 3. Claude Code を構成する
 
 Microsoft Foundry を有効にするには、以下の環境変数を設定します：
 
@@ -114,7 +122,7 @@ export ANTHROPIC_FOUNDRY_RESOURCE={resource}
 
 `ANTHROPIC_FOUNDRY_RESOURCE` には、`my-resource` のようにリソース名のみを設定します。URL やホスト名を設定した場合、メッセージを送信した時点で Claude Code は[それを拒否します](https://code.claude.com/docs/ja/errors.md#anthropic-foundry-resource-must-be-a-foundry-resource-name)。
 
-### モデルバージョンをピン留めする
+### 4. モデルバージョンをピン留めする
 
 > [!WARNING]
 >
@@ -122,11 +130,11 @@ export ANTHROPIC_FOUNDRY_RESOURCE={resource}
 >
 > リソースにデフォルトのモデルのデプロイがない場合、Claude Code は古いモデルに切り替えるか、リクエストが失敗します。切り替えが発生すると、`Switched to <fallback> because <model> is not available` で始まるメッセージが表示されます。Azure デプロイを作成するときは、「最新に自動更新」ではなく、特定のモデルバージョンを選択してください。
 
-モデル変数をステップ 1 で作成したデプロイ名と一致するように設定します。
-
 `ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、Microsoft Foundry の `opus` エイリアスは Opus 5.5 に解決されます。v2.1.332 より前では Opus 4.6 に解決されます。
 
-変数を、デプロイした Opus モデルの ID（Opus 4.8 など）に設定します：
+[デプロイ](#1-provision-microsoft-foundry-resource)した各モデルについて、対応する変数（Opus モデルの場合は `ANTHROPIC_DEFAULT_OPUS_MODEL` など）をデプロイ名に設定します。
+
+この例では、モデル ID にちなんだ名前のデプロイを使用しています：
 
 ```bash theme={null}
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-8'
@@ -146,7 +154,7 @@ export ENABLE_PROMPT_CACHING_1H=1
 
 メインの会話と、Claude Code がその外部で実行するリクエストとで異なる TTL を設定するには、[TTL を自分で選択](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself)してください。
 
-### Claude Code を実行する
+### 5. Claude Code を実行する
 
 環境変数を設定したら、プロジェクトディレクトリから Claude Code を起動します：
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -99,7 +107,6 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 > | 観点 | CLAUDE.md | スキル |
 > | - | - | - |
 > | **読み込み** | すべてのセッションで自動的に | オンデマンド |
-> | **ファイルを含められるか** | はい、`@path` インポートで | はい、`@path` インポートで |
 > | **ワークフローをトリガーできるか** | いいえ | はい、`/<name>` で |
 > | **最適な用途** | 「常に X を行う」ルール | 参考資料、呼び出し可能なワークフロー |
 >

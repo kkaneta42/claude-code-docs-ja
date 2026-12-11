@@ -1,12 +1,20 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
 # デスクトップアプリ
 
-> Claude Code Desktop をさらに活用する：Git 分離による並列セッション、ドラッグアンドドロップペインレイアウト、統合ターミナルとファイルエディタ、サイドチャット、コンピュータ使用、電話から Dispatch セッションを送信、ビジュアル diff レビュー、アプリプレビュー、PR 監視、コネクタ、エンタープライズ設定。
+> Claude Desktop の Code タブのリファレンス：並列セッション、差分レビュー、アプリプレビュー、コンピュータ使用、コネクタ、エンタープライズ設定。
 
-Claude Desktop アプリでは、Claude Code は **Code** タブです。アプリにはチャットと [Cowork](https://claude.com/product/cowork) もあり、Cowork は Dispatch やより長いエージェント型の作業を担います。このページは Code タブのリファレンスです。
+Claude Desktop アプリでは、Claude Code は **Code** タブです。アプリにはチャットと [Cowork](https://claude.com/product/cowork) もあり、Cowork はより長いエージェント型の作業を担います。このページは Code タブのリファレンスです。
 
 > [card] [macOS 用にダウンロード](https://claude.ai/claude-code/desktop-download?platform=mac\&utm_source=claude_code\&utm_medium=docs)
 >
@@ -24,7 +32,7 @@ ARM64 プロセッサ搭載の Windows 10 にインストールするには、[A
 
 インストール後、Claude を起動してサインインし、**Code** タブをクリックします。最初のセッションのウォークスルーについては、[はじめにガイド](https://code.claude.com/docs/ja/desktop-quickstart.md)を参照してください。
 
-Code タブでは、各会話は **セッション** です：独自のチャット履歴とプロジェクトフォルダを持ち、他のセッションとは独立しています。サイドバーはセッションをリストアップし、複数を並列で実行できます。セッション内では以下のことができます：
+Code タブでは、各会話は独自のチャット履歴を持つ **セッション** です。サイドバーにはセッションが一覧表示され、複数のセッションを並列で実行できます。セッション内では以下のことができます：
 
 * [diff ビューで変更をレビューしてコメント](#review-changes-with-diff-view)してから、[CI を通じて結果の PR を監視](#monitor-pull-request-status)
 * [埋め込みブラウザで実行中のアプリをプレビュー](#preview-your-app)し、Claude が独自の変更を検証し、[外部サイトを並べて開く](#browse-external-sites)
@@ -36,7 +44,7 @@ Code タブでは、各会話は **セッション** です：独自のチャッ
 * Claude に[アプリを開いてスクリーンを制御](#let-claude-use-your-computer)させる
 * マシン上、[クラウド](#run-long-running-tasks-in-the-cloud)上、または [SSH](#ssh-sessions) 上で実行
 
-[スケジュール済みの定期的な作業](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)、[キーボードショートカット](#keyboard-shortcuts)、または[電話からタスクを送信](#sessions-from-dispatch)については、リンクされたページとセクションを参照してください。既にターミナルベースの CLI を使用している場合は、[CLI 比較](#coming-from-the-cli)を参照して、何が引き継がれるかを確認してください。
+[スケジュール済みの定期的な作業](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)、[キーボードショートカット](#keyboard-shortcuts)、または[電話からタスクを送信](https://code.claude.com/docs/ja/mobile.md)については、リンクされたページとセクションを参照してください。既にターミナルベースの CLI を使用している場合は、[CLI 比較](#coming-from-the-cli)を参照して、何が引き継がれるかを確認してください。
 
 ## セッションを開始する
 
@@ -50,7 +58,7 @@ Code タブでは、各会話は **セッション** です：独自のチャッ
 * **権限モード**：[モードセレクタ](#choose-a-permission-mode)を使用して、Claude がどの程度の自律性を持つかを選択します。セッション中に権限モードを変更できます。
 * **モデル**：行の右端寄りにあるモデルピッカーから[モデル](https://code.claude.com/docs/ja/model-config.md#available-models)を選択します。セッション中にモデルを変更できます。
 
-タスクを入力して**Enter**キーを押してセッションを開始します。各セッションは独自のコンテキストと変更を追跡します。
+タスクを入力して**Enter**キーを押して開始します。
 
 ## コードの操作
 
@@ -253,9 +261,9 @@ PR がマージまたはクローズされた後にセッションを自動的�
 
 > [!NOTE]
 >
-> PR 監視には、[GitHub CLI（`gh`）](https://cli.github.com/)がマシンにインストールされ、認証されている必要があります。`gh`がインストールされていない場合、Desktop は PR を作成しようとする最初の時点でインストールを促します。
+> PR 監視には、[GitHub CLI（`gh`）](https://cli.github.com/)がマシンにインストールされ、認証されている必要があります。
 >
-> [SSH セッション](#ssh-sessions)では、Claude はリモートマシン上でブランチをプッシュし、`gh pr create` を実行するため、**Create PR** をクリックする前にリモートマシンで `git` と `gh` をセットアップしてください。SSH セッションでは Desktop がインストールを促さないため、`gh` はリモートマシンに自分でインストールしてください。その後、リモートマシンで `git push` が機能すること、および `gh auth status` がログイン済みであると報告することを確認してください。
+> [SSH セッション](#ssh-sessions)では、Claude はリモートマシン上でブランチをプッシュし、`gh pr create` を実行するため、**Create PR** をクリックする前にリモートマシンで `git` と `gh` をセットアップしてください。その後、リモートマシンで `git push` が機能すること、および `gh auth status` がログイン済みであると報告することを確認してください。
 
 ## ワークスペースを配置する
 
@@ -467,7 +475,7 @@ Claude が初めてアプリを使う必要があるとき、セッション内�
 
 ## セッションを管理する
 
-各セッションは独立した会話であり、独自のコンテキストと変更があります。複数のセッションを並列で実行するか、サイドチャットを分岐させるか、Claude に他のセッションをチェックしてメッセージを送信させるか、作業をクラウドに送信するか、Dispatch にセッションを電話から開始させることができます。
+各セッションは独立した会話であり、独自のコンテキストを持ちます。複数のセッションを並列で実行するか、[サイドチャット](#ask-a-side-question-without-derailing-the-session)を分岐させるか、Claude に他のセッションをチェックしてメッセージを送信させるか、作業をクラウドに送信することができます。
 
 ### セッションで並列に作業する
 
@@ -651,19 +659,7 @@ Claude Code はセッション間で 3 つの安全動作を適用します：
 
 ### Dispatch からのセッション
 
-> [!NOTE]
->
-> Dispatch は廃止予定であり、新規ユーザーには提供されていません。引き続き Dispatch を使用している場合は、Dispatch が終了する前に行うべきことについて [Dispatch ヘルプ記事](https://support.claude.com/en/articles/13947068)を参照してください。Claude アプリに Dispatch が表示されない場合、または代替手段が必要な場合は、[ターミナルから離れて作業する他の方法](https://code.claude.com/docs/ja/platforms.md#work-when-you-are-away-from-your-terminal)を参照してください。
-
-[Dispatch](https://support.claude.com/en/articles/13947068)は、[Cowork](https://claude.com/product/cowork) 内に存在する Claude との永続的な会話です。Dispatch にタスクをメッセージで送信すると、それをどのように処理するかを決定します。
-
-タスクは 2 つの方法で Code セッションになります：「Claude Code セッションを開いてログインバグを修正する」など直接要求するか、Dispatch がタスクが開発作業であると判断して自動的に生成するかです。通常 Code にルーティングされるタスクには、バグの修正、依存関係の更新、テストの実行、またはプルリクエストの作成が含まれます。リサーチ、ドキュメント編集、スプレッドシート作業は Cowork に留まります。
-
-#### Dispatch が開始したセッションを追跡する
-
-Dispatch が開始したセッションは、Code タブのサイドバーに他のセッションと一緒に表示されます。サイドバーの[デフォルトのグループ化と並べ替え](#organize-and-find-sessions)では、そのセッションが実行されているフォルダのグループ内で最も新しいセッションを探してください。完了したときまたは承認が必要なときに、電話でプッシュ通知を受け取ります。
-
-Pro、Max、または Ultra プランで[コンピュータ使用](#let-claude-use-your-computer)を有効にしている場合、Dispatch が生成した Code セッションもそれを使用できます。これらのセッションのアプリ承認は 30 分後に期限切れになり、再度プロンプトが表示されます。
+Dispatch は廃止されました。スマートフォンから作業を送信するには、[モバイルでの Claude Code](https://code.claude.com/docs/ja/mobile.md) を参照してください。Dispatch のメモリとチャットを保存するには、[Dispatch ヘルプ記事](https://support.claude.com/en/articles/13947068)を参照してください。
 
 ## Claude Code を拡張する
 
@@ -690,13 +686,11 @@ Claude アカウントを使用するローカルセッションまたは [SSH](
 
 接続すると、Claude はカレンダーの読み取り、メッセージの送信、issue の作成など、ツールを直接操作できるようになります。セッションで設定されているコネクタを Claude に尋ねることもできます。コネクタを管理または切断するには、サイドバーの **Customize** または **Plugins** をクリックし、**Connectors** タブを開きます。**Connectors** タブが表示されない場合は、**Your plugins** セクションでコネクタを確認します。
 
-コネクタディレクトリにないインテグレーションについては、[設定ファイル](https://code.claude.com/docs/ja/mcp.md#installing-mcp-servers)を使用して MCP サーバーを手動で追加します。[カスタムコネクタを作成する](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)こともできます。
+コネクタディレクトリにないインテグレーションについては、[MCP サーバーを手動で追加](https://code.claude.com/docs/ja/mcp.md#installing-mcp-servers)します。[カスタムコネクタを作成する](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)こともできます。
 
 ### スキルを使用する
 
 [スキル](https://code.claude.com/docs/ja/skills.md)は Claude ができることを拡張します。Claude は関連する場面でスキルを自動的に読み込みます。また、スキルを直接呼び出すこともできます。プロンプトボックスに `/` と入力するか、**+** ボタンをクリックして **Slash commands** を選択すると、利用可能なものを一覧できます。これには、[組み込みコマンド](https://code.claude.com/docs/ja/commands.md)、[カスタムスキル](https://code.claude.com/docs/ja/skills.md#create-your-first-skill)、コードベースのプロジェクトスキル、[インストール済みのプラグイン](https://code.claude.com/docs/ja/plugins/install.md)のスキルが含まれます。いずれかを選択すると、入力フィールドにハイライト表示されます。その後にタスクを入力し、通常どおり送信します。
-
-Claude の作業中でも、他のメッセージと同様にコマンドを送信でき、ターンが完了するとセッションはアイドル状態に戻ります。
 
 ローカルセッションは、`~/.claude/skills/` から個人用スキルを読み込みます。[SSH](#ssh-sessions) セッションは、ユーザーのマシンではなく、リモートホストのホームディレクトリにある `~/.claude/skills/` を読み取ります。
 
@@ -717,7 +711,7 @@ Claude の作業中でも、他のメッセージと同様にコマンドを送�
 
 > [!NOTE]
 >
-> コンピューターにユーザースコープまたはローカルスコープでインストールしたプラグインは、クラウドセッションでは利用できません。クラウドセッションで使用するには、[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の **Cloud session** タブを参照してください。プラグインは WSL セッションでは利用できません。
+> コンピューターにユーザースコープまたはローカルスコープでインストールしたプラグインは、クラウドセッションでは利用できません。クラウドセッションで使用するには、[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の **クラウドセッション** タブを参照してください。プラグインは WSL セッションでは利用できません。
 
 独自のプラグインの作成を含むプラグインの完全なリファレンスについては、[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)を参照してください。
 
@@ -2328,7 +2322,7 @@ HIPAA が有効になっている Enterprise 組織では、**Desktop** トグ�
 | `disableDesktopLocalSessions` | [デバイスで実行されるコードセッション](#local-sessions-on-managed-devices)をオフにするには`true`に設定します。他のホストへの SSH セッションとクラウドセッションは利用可能なままです。JSON ブール値`true`を使用してください。管理設定からのみ読み取られます。Claude Desktop v1.37937.0 以降が必要です。サーバー管理設定を使用する場合は、[両方の場所で設定してください](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
 | `disableSshSavedPasswords` | Desktop が SSH パスワードの保存を提案したり、接続時に保存済みのパスワードを使用したりしないようにするには、JSON ブール値`true`に設定します。オンにしても、保存済みのパスワードは削除されません。管理設定からのみ読み取られます。Claude Desktop v1.49585.0 以降が必要です。サーバー管理設定を使用する場合は、[両方の場所で設定してください](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
 | `desktopMcpServersListScope` | 管理設定の`allowedMcpServers`および`deniedMcpServers`リストを、[ユーザーがデスクトップアプリに追加する MCP サーバー](https://code.claude.com/docs/ja/managed-mcp.md#local-servers-in-claude-desktop)のどこに適用するかを選択します。Claude Desktop v6.28899.2 以降が必要です。 |
-| `managedMcpServers` | MCP サーバー設定をすべてのユーザーにプッシュします。サードパーティ（3P）Desktop デプロイでのみ利用可能です。各エントリで、`"http"`、`"sse"`、または`"stdio"`のトランスポート、接続詳細、およびオプションで、そのサーバーのどのツールをユーザーが呼び出せるかを制限する`toolPolicy`マップを設定します。管理設定ファイル、MDM、または Claude apps gateway ポリシーの[`desktop`ブロック](https://code.claude.com/docs/ja/claude-apps-gateway-config#claude-desktop-overlay)を通じて配信します。3P デプロイは管理コンソール設定を受け取らないためです。ゲートウェイを通じて配信するには、ゲートウェイサーバーで Claude Code v2.1.232 以降が必要です。これはデスクトップアプリ自体のキーです。Claude Code は、異なるエントリ形状を持つ、同じ名前の[管理設定](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings)を読み取ります。 |
+| `managedMcpServers` | [3P の Claude Desktop](https://claude.com/docs/third-party/claude-desktop/overview)のすべてのユーザーに MCP サーバーをプッシュします。各エントリで、`"http"`、`"sse"`、または`"stdio"`のトランスポート、接続詳細、およびオプションでそのサーバーのツールを制限する`toolPolicy`マップを設定します。このキーは、Desktop の[デバイス管理ポリシー](#device-management-policies)、または Claude apps gateway ポリシーの[`desktop`ブロック](https://code.claude.com/docs/ja/claude-apps-gateway-config#claude-desktop-overlay)を通じて配信します。ゲートウェイを通じて配信する場合は、ゲートウェイサーバーで Claude Code v2.1.232 以降を実行してください。Claude Code の[同じ名前の設定](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings)は、異なるフィールドを受け取ります。 |
 
 コンピューターの[最上位の MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)でこれら 4 つのキーのいずれかを使用して機能をオフにすると、そのコンピューターではその機能がオフのままになります：
 
@@ -2346,7 +2340,7 @@ Desktop セッションがどこで実行されるかに応じて、どの管理
 
   `browserExternalPageTools`または`disableBrowserExternalNavigation`を設定すると、チャット、およびローカル、フル VM サンドボックス、リモートの Cowork セッションでも、[Desktop の組み込みブラウザが制限されます](#external-browsing-settings-also-apply-to-cowork-and-chat)。Desktop はこれら 2 つのキーを、Claude Code とは別に、管理コンソール、またはマシンの Claude Code MDM ポリシーもしくは管理設定ファイルから自ら読み取ります。
 
-ローカルおよび SSH セッションでは、デスクトップアプリは各ユーザーの接続された claude.ai コネクタを Claude Code に直接配信します。MCP 設定または`managed-mcp.json`はこれらのコネクタに到達しません。使用する設定ソースまたはファイルの場所に関係なく。これらのセッションでコネクタのツールをブロックするには、組織の[コネクタツールコントロール](https://code.claude.com/docs/ja/mcp.md#organization-controls-on-connector-tools)を使用してください。[コネクタが Claude Code に到達する方法](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)は、各種類のセッションでコネクタを管理する設定を示しています。
+ローカルおよび SSH セッションで claude.ai コネクタのツールをブロックするには、組織の[コネクタツールコントロール](https://code.claude.com/docs/ja/mcp.md#organization-controls-on-connector-tools)を使用してください。[コネクタが Claude Code に到達する方法](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)は、各種類のセッションでコネクタを管理する設定を示しています。
 
 ユーザーが`permissions.disableBypassPermissionsMode`または`disableAutoMode`を上書きできないようにするには、管理設定でそれを設定してください。ローカルマシンで有効な管理設定で`permissions.disableBypassPermissionsMode`または`disableAutoMode`を設定すると、リモートホストの設定に関係なく、SSH セッションのモードセレクタにはそのモードが表示されません。
 
@@ -2417,7 +2411,6 @@ Claude アカウントでサインインしない[サードパーティプロバ
 | - | - |
 | `askUserQuestionTimeout` | タイムアウトは適用されないため、Claude からの質問はユーザーが回答するまで開いたままになります |
 | `awaySummaryEnabled` | このキーは効果がありません |
-| `bashEditDiffEnabled` | Code タブには、Bash コマンドが変更したファイルの一覧は表示されません |
 | `companyAnnouncements` | Code タブにはアナウンスは表示されません |
 | `defaultShell` | ユーザーが`!`の後に入力したコマンドは、アプリが選択するシェルで実行されます。macOS と Linux ではユーザーのログインシェル、Windows では PowerShell です |
 | `fileSuggestion` | `@`ファイルピッカーは独自のファイルリストを作成し、設定したコマンドは実行しません |
@@ -2433,7 +2426,7 @@ Claude アカウントでサインインしない[サードパーティプロバ
 
 ### デバイス管理ポリシー
 
-IT チームは、macOS の MDM、Windows のグループポリシー、または Linux のポリシーファイルを通じてデスクトップアプリを管理できます。利用可能なポリシーには、Claude Code 機能の有効化または無効化、macOS と Windows での自動更新の制御、およびカスタムデプロイ URL の設定が含まれます。
+IT チームは、macOS の MDM、Windows のグループポリシー、または Linux のポリシーファイルを通じてデスクトップアプリを管理できます。利用可能なポリシーには、Claude Code 機能の有効化または無効化が含まれます。macOS と Windows では、ポリシーで自動更新を制御することもできます。
 
 * **macOS**：Jamf または Kandji などのツールを使用して`com.anthropic.claudefordesktop`プリファレンスドメインを通じて設定します
 * **Windows**：`SOFTWARE\Policies\Claude`のレジストリを通じて設定します
@@ -2573,7 +2566,7 @@ Desktop をデプロイするには、ベースイメージに追加し、その
 
 ## CLI から移行する場合
 
-Claude Code CLI を既に使用している場合、Desktop はグラフィカルインターフェイスで同じ基盤となるエンジンを実行します。同じマシン上で、同じプロジェクト上でも、両方を同時に実行できます。各々は独自のセッションリストを保持し、CLI セッションを Desktop に持ち込むことができます。
+Claude Code CLI を既に使用している場合、Desktop はグラフィカルインターフェイスで同じ基盤となるエンジンを実行します。同じマシン上で、同じプロジェクト上でも、両方を同時に実行できます。
 
 CLI と Desktop は、CLAUDE.md ファイルを通じて設定とプロジェクトメモリを共有します。デフォルトでは、コンピューター上の同じリポジトリまたはフォルダで作業する場合、[自動メモリ](https://code.claude.com/docs/ja/memory.md#storage-location)のメモも両方で利用できます。Windows では、[WSL](https://code.claude.com/docs/ja/desktop-wsl.md) セッションのメモは、WSL 外で保存されたメモとは別に保持されます。
 
@@ -2611,7 +2604,7 @@ Desktop は同じセッションを続行するため、コピーではなく、
 
 ### CLI フラグの同等物
 
-このテーブルは、一般的な CLI フラグの Desktop アプリの同等物を示しています。リストされていないフラグは、スクリプトまたは自動化用に設計されているため、Desktop の同等物がありません。
+このテーブルは、一般的な CLI フラグの Desktop アプリの同等物を示しています。
 
 | CLI | Desktop の同等物 |
 | - | - |
@@ -2655,16 +2648,15 @@ Desktop アプリは、`claude_desktop_config.json` から MCP サーバーを�
 | - | - | - |
 | 権限モード | `dontAsk` を含むすべてのモード | Manual、Accept edits、Plan、および Auto。Team および Enterprise プランでは、権限モードのバイパスも表示される場合があります。これらのプランでオフのままにするには、[管理設定](#managed-settings)で `permissions.disableBypassPermissionsMode` を `"disable"` に設定します。Pro、Max、および Ultra プランでは、設定トグルで有効にします |
 | [サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md) | Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry | デフォルトで Anthropic の API。ゲートウェイルーティングについては、[Desktop アプリをゲートウェイに接続](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)を参照してください。Code タブを Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、または自己ホスト型 LLM ゲートウェイで実行するには、[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)を参照してください。 |
-| [MCP サーバー](https://code.claude.com/docs/ja/mcp.md) | 設定ファイルで設定 | ローカルおよび SSH セッションのコネクタ UI、または設定ファイル |
+| [MCP サーバー](https://code.claude.com/docs/ja/mcp.md) | `claude mcp add` コマンドまたは `.mcp.json` ファイル | ローカルおよび SSH セッションのコネクタ UI、または[共有設定ファイル](#shared-configuration) |
 | [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md) | `/plugin` コマンド | プラグインマネージャー UI |
-| @mention ファイル | テキストベース | オートコンプリート付き（クラウドセッションの最初のメッセージを除く） |
-| ファイル添付 | 利用できません | 画像、PDF |
+| @mention ファイル | オートコンプリート付き | オートコンプリート付き（クラウドセッションの最初のメッセージを除く） |
+| ファイル添付 | [画像（貼り付けまたはドラッグ）](https://code.claude.com/docs/ja/common-workflows.md#work-with-images) | 画像、PDF |
 | セッション分離 | [`--worktree`](https://code.claude.com/docs/ja/cli-reference) フラグ | [独自の worktree でセッションを実行](#run-a-session-in-its-own-worktree) |
 | 複数セッション | 別々のターミナル | サイドバータブ |
 | 定期的なタスク | Cron ジョブ、CI パイプライン | [スケジュールタスク](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md) |
 | コンピューター使用 | macOS で [`/mcp`](https://code.claude.com/docs/ja/computer-use) で有効化 | macOS および Windows で[アプリとスクリーン制御](#let-claude-use-your-computer) |
 | iOS シミュレータ | [コンピューター使用](https://code.claude.com/docs/ja/computer-use.md#test-a-simulator-flow)経由でシミュレータを駆動 | [iOS シミュレータペイン](https://code.claude.com/docs/ja/desktop-ios-simulator.md)が自動的に開きます |
-| Dispatch 統合 | 利用できません | サイドバーの [Dispatch セッション](#sessions-from-dispatch) |
 | スクリプトと自動化 | [`--print`](https://code.claude.com/docs/ja/cli-reference)、[Agent SDK](https://code.claude.com/docs/ja/headless.md) | 利用できません |
 
 ### Desktop で利用できない機能
@@ -2729,7 +2721,10 @@ Code タブを使用するときに`Error 403: Forbidden`またはその他の�
 アプリが開いても空白または応答しない画面が表示される場合：
 
 1. アプリを再起動します。
-2. 保留中の更新を確認します。macOS と Windows ではアプリは起動時に自動更新されます。Linux では、[Claude Desktop on Linux](https://code.claude.com/docs/ja/desktop-linux.md)で説明されているように apt を使用して更新します。
+2. 更新を確認し、更新の準備ができたら再起動します：
+   * **macOS**：メニューバーで **Claude > Check for Updates…** を選択します
+   * **Windows**：**Alt** キーを押し、メニューで **Help > Check for Updates…** を選択します
+   * **Linux**：[apt で更新](https://code.claude.com/docs/ja/desktop-linux.md#update)します
 3. マネージドネットワーク上では、ファイアウォールが[ネットワークアクセス要件](#network-access-requirements)の CDN ホストを許可していることを確認します。
 4. Windows では、**Windows Logs → Application**の Event Viewer でクラッシュログを確認します。
 
@@ -2922,4 +2917,4 @@ git checkout <branch-name>
 * デスクトップアプリで Help → Get Support を開くか、[Claude サポートセンター](https://support.claude.com/)に直接アクセスします
 * スタンドアロン`claude` CLI でも再現される問題については、[GitHub Issues](https://github.com/anthropics/claude-code/issues)でバグを検索またはファイルします
 
-問題を報告するときは、デスクトップアプリのバージョン、オペレーティングシステム、正確なエラーメッセージ、および関連ログを含めます。macOS では Console.app を確認します。Windows では Event Viewer → Windows Logs → Application を確認します。ログの抜粋を公開イシューに投稿する前に確認してください。環境からのファイルパスおよび他の詳細が含まれる可能性があります。
+問題を報告するときは、デスクトップアプリのバージョン、オペレーティングシステム、正確なエラーメッセージ、および関連ログを含めます。ログを zip ファイルとして保存するには、**Help > Troubleshooting** を開き、**Show Logs** で始まる項目を選択します。ログの抜粋を公開イシューに投稿する前に内容を確認してください。環境内のファイルパスやその他の詳細が含まれる可能性があります。

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -185,7 +193,7 @@ v2.1.225 以降では、VS Code は `initialPermissionMode` をユーザー設�
 | Open in Side Bar | - | Claude をサイドバーで開きます。Claude Code v2.1.330 以降で新しい会話にあらかじめ入力するには、`"args": { "prompt": "Review this file" }` を指定して `claude-vscode.sidebar.open` にキーを割り当てます | - |
 | Open in Terminal | - | Claude を[ターミナルモード](#switch-to-terminal-mode)で開きます | - |
 | Focus Last Message | - | キーボードフォーカスを、チャットパネルの最新のメッセージまたは待機中の権限プロンプトに移動します | v2.1.268 |
-| Go to Previous Prompt, Go to Next Prompt | `Cmd+Option+Up`、`Cmd+Option+Down`（Mac）/ `Ctrl+Alt+Up`、`Ctrl+Alt+Down`（Windows/Linux） | 会話を前または次のプロンプトまでスクロールします。ショートカットを使うには Claude にフォーカスがある必要があります。[**New Look** 設定](#turn-the-new-look-on-or-off)がオンの状態で Claude Code v2.1.339 以降が必要です | v2.1.339 |
+| Go to Previous Prompt, Go to Next Prompt | `Cmd+Option+Up`、`Cmd+Option+Down`（Mac）/ `Ctrl+Alt+Up`、`Ctrl+Alt+Down`（Windows/Linux） | 会話を前または次のプロンプトまでスクロールします。ショートカットを使うには Claude にフォーカスがある必要があります。Claude Code v2.1.339 以降と、[**New Look** 設定](#turn-the-new-look-on-or-off)がオンになっていることが必要です | v2.1.339 |
 | Toggle Focus View | `Ctrl+Option+F`（Mac）/ `Ctrl+Alt+F`（Windows/Linux） | 会話内のツールのアクティビティを非表示または表示にします。ショートカットを使うにはチャットパネルが表示されている必要があります | v2.1.221 |
 
 Windows では、`Alt+Y` と `Shift+Alt+Y` には拡張機能のバージョン 2.1.335 以降が必要です。Windows の VS Code ウィンドウが WSL、SSH ホスト、または dev container に接続されている場合も、そこで `Alt+Y` と `Shift+Alt+Y` を使用してください。
@@ -212,7 +220,7 @@ Windows では、`Alt+Y` と `Shift+Alt+Y` には拡張機能のバージョン 
 | :- | :- | :- | :- |
 | New Session | `Cmd+N`（Mac）/ `Ctrl+N`（Windows/Linux） | 新しい会話を開始します。Claude にフォーカスがあり、`enableNewConversationShortcut` が `true` に設定されている必要があります | - |
 | Reopen Closed Session | `Cmd+Shift+T`（Mac）/ `Ctrl+Shift+T`（Windows/Linux） | 最後に閉じた Claude セッションタブを再度開きます。最後に閉じたタブがファイルだった場合、ショートカットはそのファイルを再度開きます | - |
-| Next Session, Previous Session | - | [Session history](https://code.claude.com/docs/ja/vs-code-guide.md#resume-past-conversations) で現在のセッションの下または上にあるセッションに切り替えます。[**New Look** 設定](#turn-the-new-look-on-or-off)がオンの状態で Claude Code v2.1.339 以降が必要です | v2.1.339 |
+| Next Session, Previous Session | - | [Session history](https://code.claude.com/docs/ja/vs-code-guide.md#resume-past-conversations) で現在のセッションの下または上にあるセッションに切り替えます。Claude Code v2.1.339 以降と、[**New Look** 設定](#turn-the-new-look-on-or-off)がオンになっていることが必要です | v2.1.339 |
 | Rename Session Tab | - | アクティブな Claude タブのセッション名を変更します | v2.1.257 |
 | Add Session Tab to Group | - | アクティブな Claude タブのセッションを、選択または作成した[セッショングループ](https://code.claude.com/docs/ja/vs-code-guide.md#organize-sessions-into-groups)に追加します | v2.1.257 |
 | Mark Session as Unread | - | アクティブな Claude タブのセッションを、セッションリストで未読としてマークします | v2.1.257 |

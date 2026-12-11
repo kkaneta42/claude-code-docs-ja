@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -44,7 +52,7 @@ Claude Code プロンプトで `/doctor` を実行すると、問題を診断し
 * **インストールの健全性**: 重複したインストールや残存しているインストール、`PATH` の問題、解析できない設定ファイル、および[リリースチャネル](https://code.claude.com/docs/ja/setup.md#configure-release-channel)で新しいバージョンが利用可能かどうか
 * **拡張機能**: コンテキストコストと比較した未使用のスキル、MCP サーバー、プラグイン、および低速な[フック](https://code.claude.com/docs/ja/hooks.md)
 * **`CLAUDE.md` ファイル**: チェックイン済みのものと重複するローカルの `CLAUDE.md` ファイル、チェックイン済みの [Claude がコードベースから導出できる `CLAUDE.md` の内容](https://code.claude.com/docs/ja/memory#my-claude-md-is-too-large)、および残りの常時読み込まれるガイダンス。Claude は、このガイダンスをオンデマンドで読み込まれるスキルやネストされた `CLAUDE.md` ファイルに移行することを提案します
-* **権限**: [auto モード](https://code.claude.com/docs/ja/permissions.md#permission-modes)をデフォルトの権限モードにすることと、頻繁に拒否している読み取り専用コマンドを[事前承認](https://code.claude.com/docs/ja/permissions.md)することの提案
+* **権限**: [auto モード](https://code.claude.com/docs/ja/permissions.md#permission-modes)をデフォルトの権限モードにすることと、拒否され続けている読み取り専用コマンドを[事前承認](https://code.claude.com/docs/ja/permissions.md)することの提案
 * **使用量**: Pro、Max、Ultra、Team、または Enterprise プランの場合、プランの使用量を減らすために [`/usage` が推奨する変更](https://code.claude.com/docs/ja/costs#plan-usage-breakdown)（過去 7 日間で測定）。Claude は自身で行える変更を提案し、残りはユーザーが実行するコマンドなどのアドバイスとして報告します。使用量のチェックには Claude Code v2.1.305 以降が必要です。また、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) が接続されている間、`/doctor` はこのチェックを省略します。
 
 セッションを開始せずに読み取り専用のインストール診断を行うには、代わりにターミナルで `claude doctor` を実行します。
@@ -436,7 +444,7 @@ Claude Code がフロントマターを読み取るのは、開始の `---` が�
 | `disable-model-invocation` | いいえ | `true` に設定すると、Claude がこのスキルを自動的に読み込まなくなります。`/name` で手動でトリガーしたいワークフローに使用します。また、スキルが[サブエージェントにプリロード](https://code.claude.com/docs/ja/sub-agents.md#preload-skills-into-subagents)されることや、このスキルをプロンプトとする[セッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks.md)が起動したときに実行されることも防ぎます。デフォルト：`false`。 |
 | `user-invocable` | いいえ | Claude だけがスキルを呼び出すべき場合は `false` に設定します。Claude Code は `/` メニューからスキルを非表示にし、`/name` と入力しても実行しません。ユーザーが直接呼び出すべきではない背景知識に使用します。デフォルト：`true`。 |
 | `allowed-tools` | いいえ | このスキルが呼び出された後、Claude が権限を求めずに一時的に使用できるツール。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。[スキルのツールを事前承認する](#pre-approve-tools-for-a-skill)を参照してください。 |
-| `disallowed-tools` | いいえ | このスキルがアクティブな間、Claude が使用可能なツールから除外されるツール（バックグラウンドループにおける `AskUserQuestion` ツールなど）。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。メインの会話では、この制限は、スキルを呼び出したターンが終了した後にメッセージを送信するとクリアされます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) ツールを除外することはできません。 |
+| `disallowed-tools` | いいえ | このスキルがアクティブな間、Claude が使用可能なツールから除外されるツール（バックグラウンドループにおける `AskUserQuestion` ツールなど）。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。メインの会話では、この制限はユーザーまたは Claude がスキルを呼び出した[ターン](https://code.claude.com/docs/ja/glossary.md#turn)の間適用されます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) ツールを除外することはできません。 |
 | `model` | いいえ | [`/name` でこのスキルを実行した](#where-you-write-the-skills-name)ときのターンのモデル。[`/model`](https://code.claude.com/docs/ja/model-config) の値、またはアクティブなモデルを使用する `inherit` を受け付けます。Claude がスキルを実行した場合、セッションは現在のモデルを維持します。plan モード、[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)、または[モデルの制限](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)の下でも同じことが起こる場合があります。`context: fork` の場合、この値はフォークされたサブエージェントの[呼び出しごとのモデル](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)になります。 |
 | `effort` | いいえ | 現在のターンの残りの間の [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。セッションの effort レベルを上書きしますが、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数は上書きしません。`context: fork` の場合、この値は代わりにフォークされたサブエージェントの effort レベルを設定します。別のモデルでのフォークについては、[サブエージェントとチームメイトの effort レベル](https://code.claude.com/docs/ja/model-config.md#effort-level-of-subagents-and-teammates)を参照してください。オプション：`low`、`medium`、`high`、`xhigh`、`max`。使用可能なレベルはモデルによって異なります。 |
 | `context` | いいえ | `fork` に設定すると、フォークされたサブエージェントコンテキストで実行されます。[サブエージェントでスキルを実行する](#run-skills-in-a-subagent)を参照してください。 |
@@ -667,7 +675,9 @@ allowed-tools: Bash(git add *) Bash(git commit *) Bash(git status *)
 ---
 ```
 
-スキルがアクティブな間、Claude が使用可能なツールからツールを除外するには、スキルの `disallowed-tools` フィールドにそれらをリストします。メインの会話では、この制限は、スキルを呼び出したターンが終了した後にメッセージを送信するとクリアされます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) ツールを除外することはできません。すべてのスキルとプロンプトにわたってツールをブロックするには、[権限設定](https://code.claude.com/docs/ja/permissions.md)に拒否ルールを追加してください。
+スキルがアクティブな間、Claude が使用可能なツールからツールを除外するには、スキルの `disallowed-tools` フィールドにそれらをリストします。メインの会話では、この制限はユーザーまたは Claude がスキルを呼び出したターンの間適用されます。
+
+すべてのスキルとプロンプトにわたってツールをブロックするには、[権限設定](https://code.claude.com/docs/ja/permissions.md)に拒否ルールを追加してください。
 
 #### 管理設定によってフックがプラグインに限定される場合
 

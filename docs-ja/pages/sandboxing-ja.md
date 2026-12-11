@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -584,7 +592,7 @@ Claude Code は、慣例的な変数である `AWS_ACCESS_KEY_ID`、`AWS_SECRET_
 
 マスクが有効であることを確認するには、サンドボックス化されたコマンドで `cat ~/.config/gh/hosts.yml` を実行するよう Claude に依頼します。Linux と WSL2 では出力にトークンの代わりにセンチネルが表示され、macOS では読み取りが失敗します。
 
-`extract` または `decode` がない場合、Claude Code はファイル全体を 1 つのセンチネルに置き換えます。これは、単独のシークレットだけを保持するファイルに適しています。部分的なマスキングと、パターンが何にも一致しない場合の動作を制御するには、[`extract`、`decode`、`maskClaims`、`onExtractNoMatch`、`maskDuplicates` フィールド](https://code.claude.com/docs/ja/settings-reference#sandbox-credentials-files)を使用してください。
+`extract` も `decode` もない場合、Claude Code はファイル全体を 1 つのセンチネルに置き換えます。これは、単独のシークレットだけを保持するファイルに適しています。部分的なマスキングと、パターンが何にも一致しない場合の動作を制御するには、[`extract`、`decode`、`maskClaims`、`onExtractNoMatch`、`maskDuplicates` フィールド](https://code.claude.com/docs/ja/settings-reference#sandbox-credentials-files)を使用してください。
 
 > [!WARNING]
 >
@@ -745,12 +753,12 @@ Claude Code はサンドボックスの外、ユーザーのマシン上でサ�
 | `sandbox.filesystem.allowRead` | `denyRead` 領域内の特定のパス、または[デフォルトで非表示](#credentials-hidden-by-default)になっている場所の読み取りを再度許可します |
 | [`sandbox.filesystem.disabled`](#disable-filesystem-isolation) | ネットワーク分離を維持しながら、ファイルシステムレイヤーを完全にオフにします |
 | `Edit` allow ルール | `sandbox.filesystem.allowWrite` と同じ方法で、特定のパスへの書き込みアクセスを許可します |
-| `Read` および `Edit` deny ルール | 特定のファイルまたはディレクトリへのアクセスをブロックします |
+| `Read` および `Edit` 拒否ルール | パスをそれぞれ `denyRead` リストと `denyWrite` リストに追加します |
 | `WebFetch(domain:...)` allow および deny ルール | ドメインアクセスを制御します |
 | サンドボックス `allowedDomains` | サンドボックス化されたコマンドに対してドメインを事前に許可します |
 | サンドボックス `deniedDomains` | より広い `allowedDomains` ワイルドカードが許可する場合でも、特定のドメインをブロックします |
 
-サンドボックス設定と権限ルールの両方からのパスとドメインは、最終的なサンドボックス構成にマージされます。
+Claude Code は、サンドボックス設定からのパスとドメイン、および [`permissions.allow`](https://code.claude.com/docs/ja/settings-reference#permissions-allow) と [`permissions.deny`](https://code.claude.com/docs/ja/settings-reference#permissions-deny) 設定内のこれらのルールからのパスとドメインを、最終的なサンドボックス設定にマージします。
 
 [claude-code リポジトリの examples ディレクトリ](https://github.com/anthropics/claude-code/tree/main/examples/settings)には、サンドボックス固有の例を含む、一般的なデプロイメントシナリオ用のスターター設定構成が含まれています。これらを出発点として使用し、ニーズに合わせて調整してください。
 
@@ -1036,7 +1044,7 @@ macOS では、SSH リモートに対する `git fetch`、`git pull`、`git push
 
 Linux と WSL2 では、接続が失敗する場合は以下を確認してください：
 
-* **ホストがポート 22 で許可されている**：`"git.example.com"` のようにポートを指定しない `allowedDomains` エントリで対象になります
+* **ホストがポート 22 で許可されている**：`"git.example.com"` のようにポートを指定しない `allowedDomains` エントリで対象になります。Bitbucket Cloud のリモートが `ssh.bitbucket.org` を使用している場合は、`bitbucket.org` のエントリではそのホストは対象にならないため、そのホストも追加してください。
 * **企業プロキシがポート 22 を許可している**：ネットワークでアップストリームプロキシが必要な場合、接続もそれを経由します
 * **鍵がファイルとして読み取り可能である**：サンドボックスは `ssh-agent` ソケットをブロックする場合があり、`~/.ssh` は公開ファイルを除いて[デフォルトで隠されています](#credentials-hidden-by-default)。Git が鍵ファイルを使用できるようにするには、そのファイルと、使用している場合は `~/.ssh/config` を、ユーザー設定の `filesystem.allowRead` に追加してください。これにより、サンドボックス化されたどのコマンドもその鍵を読み取れるようになります。組織が [`allowRead` を管理設定に制限している](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)場合は、管理者に問い合わせてください。
 

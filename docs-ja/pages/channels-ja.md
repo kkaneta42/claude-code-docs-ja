@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -9,6 +17,8 @@
 > [!NOTE]
 >
 > チャネルは[リサーチプレビュー](#research-preview)段階にあります。Anthropic 認証が claude.ai または Console API キーを通じて必要で、Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry では利用できません。Team および Enterprise 組織は[明示的に有効にする](#enterprise-controls)必要があります。
+>
+> チャネルを使用するには、[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)をオンのままにしてください。
 
 チャネルは MCP サーバーで、実行中の Claude Code セッションにイベントをプッシュするため、あなたがターミナルにいない間に起こることに Claude が対応できます。チャネルは双方向にすることができます。Claude がイベントを読み取り、同じチャネルを通じて返信します。チャットブリッジのようなものです。イベントはセッションが開いている間だけ到着するため、常時稼働セットアップの場合は、Claude をバックグラウンドプロセスまたは永続的なターミナルで実行します。
 
@@ -306,10 +316,10 @@ iMessage は異なります。自分自身にテキストを送信するとゲ�
 
 | 設定 | 目的 | 設定されていない場合 |
 | :- | :- | :- |
-| `channelsEnabled` | マスタースイッチ。チャネルがメッセージを配信するには `true` である必要があります。[組織のチャネルを有効にする](#enable-channels-for-your-organization)を参照してください。オフの場合、開発フラグを含むすべてのチャネルをブロックします。 | claude.ai Team および Enterprise：チャネルがブロックされます。Console：組織が管理設定をデプロイしない限りチャネルが許可されます。その場合、このキーが設定されるまでチャネルがブロックされます。 |
+| `channelsEnabled` | マスタースイッチ。いずれかのチャネルがメッセージを配信するには `true` である必要があります。オフの場合、開発用フラグを含むすべてのチャネルがブロックされます。[組織でチャネルを有効にする](#enable-channels-for-your-organization)を参照してください。 | claude.ai Team および Enterprise：チャネルはブロックされます。Console：チャネルは許可されます。ただし、組織が管理設定をデプロイしている場合は例外で、その場合はこのキーが設定されるまでチャネルはブロックされます |
 | `allowedChannelPlugins` | チャネルが有効になったら、どのプラグインが登録できるか。設定されている場合、Anthropic が管理するリストを置き換えます。 | Anthropic デフォルトリストが適用されます。 |
 
-組織のない Pro、Max、および Ultra ユーザーはこれらのチェックを完全にスキップします。チャネルが利用可能で、ユーザーは `--channels` でセッションごとにオプトインします。
+Pro、Max、および Ultra プランでは、`channelsEnabled` なしでチャネルが利用可能で、ユーザーは `--channels` でセッションごとにオプトインします。
 
 ### 組織のチャネルを有効にする
 
@@ -319,7 +329,9 @@ iMessage は異なります。自分自身にテキストを送信するとゲ�
 
 ### チャネルプラグインが実行できるものを制限する
 
-デフォルトでは、Anthropic が管理する許可リスト上のプラグインはチャネルとして登録できます。Team および Enterprise プランの管理者は、管理設定で `allowedChannelPlugins` を設定することで、その許可リストを独自のものに置き換えることができます。これを使用して、許可されている公式プラグインを制限したり、独自の内部マーケットプレイスからチャネルを承認したり、その両方を行ったりします。各エントリは、プラグインとそれが由来するマーケットプレイスに名前を付けます。
+デフォルトでは、Anthropic が管理する許可リスト上のプラグインはチャネルとして登録できます。Team、Enterprise、および Console の管理者は、管理設定で `allowedChannelPlugins` を設定することで、その許可リストを独自のものに置き換えることができます。これを使用して、許可されている公式プラグインを制限したり、独自の内部マーケットプレイスからチャネルを承認したり、その両方を行ったりします。
+
+各エントリは、プラグインとそれが由来するマーケットプレイスに名前を付けます。
 
 ```json theme={null}
 {
@@ -332,7 +344,7 @@ iMessage は異なります。自分自身にテキストを送信するとゲ�
 }
 ```
 
-空の配列を設定すると、許可リストからすべてのチャネルプラグインをブロックしますが、`--dangerously-load-development-channels` はローカルテストのためにそのブロックをバイパスできます。開発フラグを含むチャネルを完全にブロックするには、代わりに `channelsEnabled` を設定されていないままにします。
+空の配列を設定すると、許可リストからすべてのチャネルプラグインをブロックしますが、`--dangerously-load-development-channels` はローカルテストのためにそのブロックを引き続きバイパスできます。Team、Enterprise、Console でのサインインに対して開発フラグもブロックするには、代わりに `channelsEnabled` を設定されていないままにします。
 
 この設定には `channelsEnabled: true` が必要です。ユーザーが `--channels` にリストにないプラグインを渡す場合、Claude Code は通常起動しますが、チャネルは登録されず、スタートアップ通知はプラグインが組織の承認リストにないことを説明します。v2 MCP クライアントランタイムでは、Claude Code が[プロトコルリビジョン 2026-07-28 をネゴシエートするチャネルサーバーを登録しない](https://code.claude.com/docs/ja/mcp.md#push-messages-with-channels)ため、チャネルが登録に失敗することもあります。
 

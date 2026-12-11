@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -10,11 +18,10 @@
 
 プロンプトは入力されていますが、Enter キーを押すまで送信されません。あるマシンでリンクが開くようにするには、まずそのマシン上の対話型 Claude Code セッションでプロンプトを送信し、Claude Code が [`claude-cli://` ハンドラーを登録する](#registration-and-supported-platforms)ようにしてください。
 
-ディープリンクは URL なので、リンクが使える場所ならどこにでも配置できます。
+ディープリンクは、カスタム URL スキームを使用できる場所ならどこにでも配置できます。例：
 
 * インシデントランブックのステップで、影響を受けたサービスのリポジトリを診断プロンプト付きで開く
 * モニタリングアラートやダッシュボードで、特定のメトリクスの調査プロンプトにリンクする
-* README やウィキページでプロジェクトをオンボーディングプロンプト付きで開く
 * CI 失敗通知で失敗したジョブの名前をプリフィルする
 
 このページでは、[リンクの構築方法](#build-a-link)、[ランブックに埋め込む方法またはシェルからトリガーする方法](#examples)、および[各プラットフォームでハンドラー登録を管理または無効化する方法](#registration-and-supported-platforms)について説明します。

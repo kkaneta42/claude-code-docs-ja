@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -10,6 +18,12 @@
 
 ## A
 
+### Advisor
+
+タスクの重要な局面（アプローチを確定する前など）で Claude が相談する、通常はより強力な 2 つ目のモデル。オンにするには、`/advisor` でモデルを選択します。advisor は実験的機能です。
+
+詳細情報: [Escalate hard decisions with the advisor tool](https://code.claude.com/docs/ja/advisor.md)
+
 ### AGENTS.md
 
 AI コーディングエージェント向けに作成するプロジェクト指示のマークダウンファイル。リポジトリに AGENTS.md があり、[CLAUDE.md](#claude-md) がない場合、Claude はこれをプロジェクト指示として読み込みます。`/config` の **Project instructions** 設定を変更して、Claude が両方のファイルを読み込むか、`CLAUDE.md` のみを読み込むかを指定できます。`AGENTS.md` を直接読み込むには、Claude Code v2.1.277 以降が必要です。一部のセッションでは Claude が [`AGENTS.md` を読み込めない](https://code.claude.com/docs/ja/memory#when-agents-md-support-is-unavailable) ため、代わりに [`CLAUDE.md` からインポート](https://code.claude.com/docs/ja/memory#share-one-file-with-other-coding-tools) してください。
@@ -18,9 +32,15 @@ AI コーディングエージェント向けに作成するプロジェクト�
 
 ### Agent teams
 
-複数の独立した Claude Code セッションがチームリーダーによって調整され、共有タスクリストとピアツーピアメッセージングを備えています。単一のセッション内で実行され、親にのみレポートする [subagents](#subagent) とは異なり、チームメイトはそれぞれ独自のコンテキストウィンドウを持ち、任意のメンバーと直接対話できます。Agent teams は実験的機能であり、デフォルトでは無効になっています。[Enable agent teams](https://code.claude.com/docs/ja/agent-teams.md#enable-agent-teams) を参照してください。
+チームメイトと呼ばれる複数の独立した Claude Code セッションを、チームリーダーが調整する仕組み。チームメイトは互いにメッセージをやり取りし、ユーザーはどのチームメイトとも直接対話できます。Agent teams は実験的機能であり、デフォルトでは無効になっています。[Enable agent teams](https://code.claude.com/docs/ja/agent-teams.md#enable-agent-teams) を参照してください。
 
 詳細情報: [Run agent teams](https://code.claude.com/docs/ja/agent-teams.md)
+
+### Agent view
+
+[background sessions](#background-session) を開始し、どのセッションがユーザーの入力を必要としているかを確認できる画面。`claude agents` で開きます。Agent view はリサーチプレビュー段階です。
+
+詳細情報: [Manage multiple agents with agent view](https://code.claude.com/docs/ja/agent-view.md)
 
 ### Agentic coding
 
@@ -63,6 +83,12 @@ Claude Code がセッションから claude.ai 上のプライベート URL に�
 
 ## B
 
+### Background session
+
+ターミナルが接続されていない状態でも実行を続ける[セッション](#session)。セッションから離れて、後で戻ってくることができます。`claude --bg` で開始するか、`/background` で現在のセッションをバックグラウンドに送ります。
+
+詳細情報: [Manage multiple agents with agent view](https://code.claude.com/docs/ja/agent-view.md)
+
 ### Bare mode
 
 `--bare` を使用すると、Claude Code はフック、スキル、カスタムコマンド、サブエージェント、MCP サーバー、自動メモリ、CLAUDE.md を読み込まずに起動します。ただし、`--add-dir` で渡したディレクトリ内のスキルは除きます。CI とスクリプト呼び出しに推奨されます。
@@ -93,7 +119,7 @@ Claude Code に含まれるプロンプトベースのプレイブック。`/bat
 
 ### `.claude` directory
 
-Claude Code がプロジェクトスコープの設定（設定、フック、スキル、サブエージェント、ルール、自動メモリ）を読み込むディレクトリです。プロジェクトではルートに `.claude/` があり、ユーザーレベルのデフォルトは `~/.claude/` にあります。
+Claude Code がプロジェクトスコープの設定（設定、フック、スキル、サブエージェント、ルール）を読み込むディレクトリです。プロジェクトではルートに `.claude/` があり、ユーザーレベルのデフォルトは `~/.claude/` にあります。
 
 詳細: [`.claude` ディレクトリ](https://code.claude.com/docs/ja/claude-directory)
 
@@ -105,6 +131,12 @@ CLAUDE.md は、プロジェクトスコープでは `./CLAUDE.md` または `./
 
 詳細: [CLAUDE.md ファイル](https://code.claude.com/docs/ja/memory.md#claude-md-files)
 
+### Claude Ship
+
+チームの GitHub プルリクエストをマージ可能な状態にするのを支援する一連のエージェントで、[Code Review](https://code.claude.com/docs/ja/code-review.md)、[PR Steward](https://code.claude.com/docs/ja/pr-steward.md)、[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) で構成されます。
+
+詳細: [Claude Ship](https://code.claude.com/docs/ja/claude-ship.md)
+
 ### Cloud session
 
 ユーザーのマシンではなくクラウドインフラストラクチャ上で実行されるため、ノートパソコンを閉じた後も実行され続ける Claude Code セッションです。デフォルトでは Anthropic が管理するインフラストラクチャ上で実行されますが、組織が運用する[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)で実行することもできます。クラウドセッションは、claude.ai/code、Claude モバイルアプリ、**Cloud** を選択した Desktop アプリ、`claude --cloud`、または[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)から開始します。
@@ -112,6 +144,12 @@ CLAUDE.md は、プロジェクトスコープでは `./CLAUDE.md` または `./
 ターミナル、IDE、または **Local** を選択した Desktop アプリでのセッションはローカルセッションです。別のデバイスからローカルセッションにアクセスするには、[Remote Control](#remote-control) を使用します。
 
 詳細: [クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
+
+### Code Mode
+
+Claude が複数の[ツール](#tool)呼び出しを 1 ステップで実行できるようにする実験的な機能です。Claude は呼び出しを行う JavaScript を記述し、Claude Code がそれをセッション内で実行します。
+
+詳細: [Code Mode でコードからツール呼び出しを実行する](https://code.claude.com/docs/ja/code-mode.md)
 
 ### Command
 
@@ -143,9 +181,15 @@ Claude Code で設定するのではなく、claude.ai アカウントに追加�
 
 ### Dispatch
 
-スマートフォンから開始するタスクルーター。Claude モバイルアプリからコーディングタスクを送信すると、Desktop アプリで Claude Code セッションを生成します。プロンプトは自動的に正しいツールにルーティングされます。提供終了予定のため、新規ユーザーは利用できません。
+スマートフォンから送信したタスクをもとに、Desktop アプリで Claude Code セッションを開始していた提供終了済みの機能。
 
 詳細情報: [Sessions from Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)
+
+### 動的ワークフロー
+
+コードベース全体の監査や大規模な移行などの作業のために、多数の[サブエージェント](#subagent)を同時に実行するスクリプト。Claude は説明したタスクに合わせてスクリプトを作成し、ユーザーが作業を続けている間、スクリプトはバックグラウンドで実行されます。
+
+詳細情報: [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)
 
 ## E
 
@@ -157,11 +201,17 @@ Claude Code で設定するのではなく、claude.ai アカウントに追加�
 
 ### Extended thinking
 
-モデルが応答する前に実行する可視的なステップバイステップの推論。[effort level](#effort-level) で調整するか、固定思考予算を持つモデルで `MAX_THINKING_TOKENS` で思考トークンをキャップできます。思考はターミナルのグレーイタリックテキストで表示されます。
+モデルが応答する前に実行するステップバイステップの推論です。[effort レベル](#effort-level) で調整するか、固定の思考予算を持つモデルでは `MAX_THINKING_TOKENS` で思考トークンの上限を設定できます。
 
 詳細情報: [Use extended thinking](https://code.claude.com/docs/ja/model-config.md#extended-thinking)
 
 ## F
+
+### Fork
+
+これまでの会話のコピーで、別の作業を引き受けます。フォークは、結果を会話に返す[サブエージェント](#subagent)として実行することも、別の[セッション](#session)として実行することもできます。
+
+詳細情報：[現在の会話をフォークする](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation) · [セッションをバックグラウンドに送信またはコピーする](https://code.claude.com/docs/ja/agent-view.md#from-inside-a-session)
 
 ### Frontmatter
 
@@ -193,7 +243,7 @@ IT または DevOps によって組織全体で実施される設定。Anthropic
 
 ### MCP (Model Context Protocol)
 
-AI ツールを外部データソースとサービスに接続するためのオープン標準。MCP servers は Claude に Slack、Jira、データベース、ブラウザ、および数百の他の統合用の新しいツールを提供します。`/mcp` を使用するか、`.mcp.json` に追加してサーバーを接続します。プロトコル自体については、[プラットフォーム用語集](https://platform.claude.com/docs/ja/about-claude/glossary#mcp-model-context-protocol)を参照してください。
+AI ツールを外部データソースとサービスに接続するためのオープン標準。MCP サーバーは Claude に Slack、Jira、データベース、ブラウザ、および数百の他の統合用の新しいツールを提供します。プロトコル自体については、[プラットフォーム用語集](https://platform.claude.com/docs/ja/about-claude/glossary#mcp-model-context-protocol)を参照してください。
 
 詳細情報: [Model Context Protocol](https://code.claude.com/docs/ja/mcp.md)
 
@@ -208,6 +258,12 @@ Claude に [MCP](#mcp-model-context-protocol) 経由でツール、プロンプ�
 コンテキスト節約メカニズム。MCP ツールスキーマを必要になるまで遅延させます。スタートアップ時にはツール名とサーバー命令のみがロードされます。Claude は特定のツールを使用することを決定したときにオンデマンドで完全なスキーマを取得します。これにより、アイドル MCP servers がコンテキストをあまり消費しないようにします。
 
 詳細情報: [Scale with MCP Tool Search](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)
+
+### Mod
+
+会話の横にペインを追加するなど、Claude Code の外観と動作を変更する[プラグイン](#plugin)。mod は JavaScript または TypeScript のイベントハンドラーで構成されます。
+
+詳細情報: [mod の概要](https://code.claude.com/docs/ja/plugins/mods/overview.md)
 
 ## N
 
@@ -249,15 +305,21 @@ Claude が調査を行い、変更を提案する [権限モード](#permission-
 
 ### Plugin
 
-skills、hooks、subagents、MCP servers のバンドル。単一のインストール可能なユニットとしてパッケージ化されます。Plugin skills は `plugin-name:skill-name` として名前空間化されるため、複数のプラグインが共存できます。[marketplace](https://code.claude.com/docs/ja/plugins/overview.md) を通じてチーム全体にプラグインを配布します。
+skills、hooks、subagents、MCP servers のバンドル。単一のインストール可能なユニットとしてパッケージ化されます。Plugin skills は `plugin-name:skill-name` として名前空間化されるため、複数のプラグインが共存できます。[マーケットプレイス](#plugin-marketplace) を通じてチーム全体にプラグインを配布します。
 
 詳細情報: [Plugins](https://code.claude.com/docs/ja/plugins/overview.md)
 
-### Project trust
+### Plugin marketplace
 
-[ワークスペースの信頼ダイアログ](https://code.claude.com/docs/ja/security.md#additional-safeguards) でディレクトリに与える承認。ディレクトリを信頼するまで、Claude Code はそのリポジトリが提供するコンテンツの一部（`.claude/settings.json` のプロジェクト許可ルールやマーケットプレイスなど）を保留します。Claude Code が何を保留するか、また `-p` セッションがダイアログなしで何を実行するかについては、[フォルダーを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder) を参照してください。
+[プラグイン](#plugin) と、それぞれの取得先を一覧表示するカタログ。マーケットプレイスを一度追加すると、そこから名前を指定してプラグインをインストールできます。
 
-詳細情報: [`.claude` ディレクトリ](https://code.claude.com/docs/ja/claude-directory)
+詳細情報: [マーケットプレイスからプラグインを取得する](https://code.claude.com/docs/ja/plugins/overview.md#get-plugins-from-a-marketplace)
+
+### Projects
+
+Claude が 1 つの継続中の会話から、関連する一連の作業を調整する機能。Claude は各タスクを、スレッドと呼ばれる個別の [セッション](#session) で実行します。Projects はパブリックベータ版です。
+
+詳細情報: [Projects で Claude に継続的な作業を調整させる](https://code.claude.com/docs/ja/claude-projects.md)
 
 ### Prompt injection
 
@@ -286,6 +348,16 @@ skills、hooks、subagents、MCP servers のバンドル。単一のインスト
 Bash ツールの OS レベルのファイルシステムおよびネットワーク分離。コマンドは事前に定義した境界内で実行されます。Sandboxing は [permission rules](#permission-rule) とは別のレイヤーです。
 
 詳細情報: [Sandboxing](https://code.claude.com/docs/ja/sandboxing.md)
+
+### Scheduled task
+
+定期的な間隔で実行される、または設定した時刻に 1 回実行されるなど、自動的に実行されるプロンプト。スケジュールタスクは実行される場所によって異なります:
+
+* **[Cloud scheduled task](https://code.claude.com/docs/ja/routines.md)**: [cloud session](#cloud-session) として実行されます
+* **[Desktop scheduled task](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)**: Desktop アプリを通じてユーザーのマシン上で実行されます
+* **[Session-scoped scheduled task](https://code.claude.com/docs/ja/scheduled-tasks.md)**: 開いているセッション内で実行されます（たとえば `/loop` を使用）
+
+詳細情報: [Compare scheduling options](https://code.claude.com/docs/ja/scheduled-tasks.md#compare-scheduling-options)
 
 ### Session
 
@@ -370,6 +442,14 @@ Claude が [session](#session) 内で行う 1 つの完全な応答です。Turn
 
 詳細情報: [How Claude Code works](https://code.claude.com/docs/ja/how-claude-code-works.md#the-agentic-loop)
 
+## U
+
+### Ultracode
+
+セッション内の実質的なタスクごとに Claude に[動的ワークフロー](#dynamic-workflow)を計画させる設定です。`/effort ultracode` でオンにします。オンにしている間、リクエストはより多くのトークンを使用します。
+
+詳細：[ultracode で Claude に判断を任せる](https://code.claude.com/docs/ja/workflows.md#let-claude-decide-with-ultracode) · [プロンプトでワークフローを依頼する](https://code.claude.com/docs/ja/workflows.md#ask-for-a-workflow-in-your-prompt)
+
 ## V
 
 ### Verification loop
@@ -379,6 +459,12 @@ Claude が [session](#session) 内で行う 1 つの完全な応答です。Turn
 詳細情報: [Claude に実行できるチェックを提供する](https://code.claude.com/docs/ja/best-practices.md#give-claude-a-check-to-run)
 
 ## W
+
+### Workspace trust
+
+[ワークスペースの信頼ダイアログ](https://code.claude.com/docs/ja/security.md#additional-safeguards)でディレクトリに与える承認。ディレクトリを信頼するまで、Claude Code はそのリポジトリが提供するコンテンツの一部（`.claude/settings.json` のプロジェクトの許可ルールやマーケットプレイスなど）を保留します。Claude Code が何を保留するか、また `-p` セッションがダイアログなしで何を実行するかについては、[フォルダを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)を参照してください。
+
+詳細情報: [プロジェクトの許可ルールとワークスペースの信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)
 
 ### Worktree isolation
 
@@ -398,3 +484,6 @@ Claude を `.claude/worktrees/` の別の git worktree で実行する分離モ�
 | Web session、およびクラウドセッション全般の名称としての「Claude Code on the web」 | [Cloud session](#cloud-session) | 「Claude Code on the web」は現在、claude.ai/code のブラウザサーフェスのみを指します |
 | Custom commands | [Skills](#skill) | `.claude/commands/` ファイルは引き続き機能 |
 | Slash commands | Commands | 製品内の文言から「Slash」を削除 |
+| Routines | [Cloud scheduled tasks](https://code.claude.com/docs/ja/routines.md) | `/routines` は `/schedule` のエイリアス |
+| Extra usage | [Usage credits](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription) | コマンドは `/usage-credits` |
+| サブエージェントを起動していた `Task` ツール | [Agent tool](https://code.claude.com/docs/ja/tools-reference.md#agent-tool-behavior) | 設定やエージェント定義内の `Task(...)` は引き続き機能 |

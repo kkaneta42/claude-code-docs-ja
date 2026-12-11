@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -48,7 +56,7 @@ bare モードでも、Claude Code は設定ファイルとその [権限ルー�
 claude --bare -p "Summarize README.md" --allowedTools "Read"
 ```
 
-bare モードでは、Claude Code は OAuth 認証情報またはシステムキーチェーンを読み込みません。Anthropic API の場合、[Claude Console](https://platform.claude.com) で作成したキーを環境の `ANTHROPIC_API_KEY` に設定するか、`--settings` JSON で `apiKeyHelper` を指定します。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry は、通常どおり独自のプロバイダー認証情報を読み込み続けます。
+bare モードで Anthropic API を使用するには、[Claude Console](https://platform.claude.com) で作成したキーを環境の `ANTHROPIC_API_KEY` に設定するか、`--settings` JSON で `apiKeyHelper` を指定します。このモードでは、Claude Code は claude.ai のログイン、Console のログイン、[`CLAUDE_CODE_OAUTH_TOKEN`](https://code.claude.com/docs/ja/authentication#generate-a-long-lived-token) 変数のいずれも使用しません。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry は、通常どおり独自のプロバイダー認証情報を読み込み続けます。
 
 bare モードでは、Claude は Bash、ファイル読み取り、ファイル編集のツールにアクセスできます。必要なコンテキストはフラグで渡します：
 

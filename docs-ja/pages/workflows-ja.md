@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -414,7 +422,7 @@ A、B、C、D を開始していたスクリプトを編集して A、C、B、D 
 
 * セッションが[従量課金](https://code.claude.com/docs/ja/interactive-mode.md#start-a-wait-yourself)なしの claude.ai サブスクリプションでサインインしており、次のいずれかのセッションタイプであること。
   * 対話型のターミナルセッション。`claude -p` による[非対話モード](https://code.claude.com/docs/ja/headless.md)や [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md)、[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) や[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイトセッションでは、実行は一時停止しません。
-  * Code タブで開始したローカルセッション。SSH、WSL、[Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)、[スケジュールタスク](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)のセッション、Remote Control から開始したセッションや[企業向けランチャー](https://code.claude.com/docs/ja/corporate-launcher.md)経由で開始したセッション、または [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/ja/env-vars#variables) が設定されている間は、実行は一時停止しません。
+  * Code タブで開始したローカルセッション。SSH、WSL、[スケジュールタスク](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)のセッション、Remote Control から開始したセッションや[企業向けランチャー](https://code.claude.com/docs/ja/corporate-launcher.md)経由で開始したセッション、または [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/ja/env-vars#variables) が設定されている間は、実行は一時停止しません。
 * [`autoContinueAtUsageLimit`](https://code.claude.com/docs/ja/settings-reference#autocontinueatusagelimit) がオンであること。これは、セッション自体が[使用制限のリセットを待つ](https://code.claude.com/docs/ja/interactive-mode.md#wait-for-a-usage-limit-to-reset)ようにするのと同じ設定です。待機中にオフにすると、待機が終了し、待機中のエージェントは失敗します。
 * Code タブでは、[セッション制限カード](https://code.claude.com/docs/ja/errors.md#youve-hit-your-session-limit)の **Auto-continue when limits reset** チェックボックスがオンになっていること（デフォルトではオンです）。チェックを外すと、Code タブのセッションでの実行は一時停止しなくなります。ただし、管理設定で `autoContinueAtUsageLimit` が `true` に設定されている場合を除きます。
 * 制限が 24 時間以内にリセットされること。週単位の制限はそれより先にリセットされる場合があります。

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -87,7 +95,7 @@ Approvals は、[Team および Enterprise](https://code.claude.com/docs/ja/feat
 
 * **チェックを任意のままにしている**：**Claude Approvals** チェックでマージをブロックするには、GitHub でそれを必須チェックにし、ポリシーを enforce モードにします
 * **[`seats`](https://code.claude.com/docs/ja/approvals-policy#verdict) フィールドを `1` または `0` に設定している**：`seats: 1` では、作成者が 1 人で条件を満たせます。`seats: 0` では、人とボットのどちらが作成したかにかかわらず、プルリクエストは人によるレビューなしでマージできます。作成者以外の人による承認を必須にするには、[作成者を除外するポリシールールを追加します](https://code.claude.com/docs/ja/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)
-* **GitHub が Claude の承認をカウントする**：GitHub のブランチルールで 1 件の承認を必須にしている場合、Claude の承認レビューがその承認になり得ます。これを防ぐには、enforce モードのルートポリシーファイルに無条件の `claude: comments` ルールを追加します。[作成者を除外するルール](https://code.claude.com/docs/ja/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)と同様に、すべてのパスを対象として記述し、`nested: inherit` を設定します
+* **GitHub が Claude の承認をカウントする**：GitHub のブランチルールで 1 件の承認を必須にしている場合、Claude の承認レビューがその承認になり得ます。これを防ぐには、enforce モードのルートポリシーファイルに無条件の `claude: comments` ルールを追加します。[作成者を除外するルール](https://code.claude.com/docs/ja/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)と同様に、すべてのパスを対象として記述し、`nested: inherit` を設定します。親ポリシーファイルは [`nested: bypass`](https://code.claude.com/docs/ja/approvals-policy#rule-keys) でそのルールをバイパスできます
 * **ルールに `claude: approves` を設定している**：Claude はレビューされていない変更を承認できます。先にレビューを行うには、[Code Review がパスした場合にのみ Claude に承認させます](https://code.claude.com/docs/ja/approvals-setup.md#let-claude-approve-when-code-review-passes)
 
 その他のケースについては、[人によるレビューなしのマージ](https://code.claude.com/docs/ja/approvals-github-rules.md#merges-without-human-review)を参照してください。

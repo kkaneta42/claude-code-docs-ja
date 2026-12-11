@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -35,7 +43,6 @@ Approvals は、プッシュや承認などのイベントの後にプルリク�
 | タイトル | 対応 |
 | :- | :- |
 | **Waiting on human review from any person (1/2)** | 書き込みアクセス権を持つ人に承認を依頼します。数字は、これまでにカウントされた承認の数と、ポリシーが求める承認の数です。通常、作成者はすでに[1 人としてカウントされています](https://code.claude.com/docs/ja/approvals-policy.md#whether-a-pull-request’s-author-counts)。「any person」の部分には、ルールが求める人やチームの名前が入ることもあれば、誰の名前も入らないこともあります |
-| **Changes requested** | 変更を要求したレビュアーに承認してもらうか、誰かにそのレビューを却下してもらいます |
 | **Claude's approval still stands; dismiss it** | [Claude のレビューを却下する](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/dismissing-a-pull-request-review)か、そのブランチでレビューを却下できる人に依頼します。GitHub が Approvals によるレビューの却下を許可しませんでした |
 
 **Claude's approval still stands; dismiss it** が表示される頻度を減らすには、リポジトリ管理者に [**Dismiss stale pull request approvals when new commits are pushed**](https://code.claude.com/docs/ja/approvals-github-rules.md#required-reviews-and-codeowners) をオンにするよう依頼してください。これにより GitHub はほとんどのプッシュで全員の以前の承認を却下するため、人が[再度承認する](https://code.claude.com/docs/ja/approvals-policy.md#earlier-approvals-after-a-new-push)必要が生じる場合があります。

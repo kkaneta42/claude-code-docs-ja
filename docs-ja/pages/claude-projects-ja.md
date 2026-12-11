@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -105,7 +113,7 @@
 プロジェクトの範囲は、継続的に追加していく 1 つの作業の流れに絞ります。たとえば、1 つの API をレイテンシ目標内に保つために必要なすべての作業などです。その他の例については、[プロジェクトを使用する場面](#when-to-use-a-project)を参照してください。続いて、ダイアログの各フィールドに入力します。
 
 * **Name**：**Projects** リストでのプロジェクトの表示名です。
-* **What do you want to work on?**（任意）：プロジェクトの目標となる 1 行です。たとえば「Hold p95 API latency under 200 ms」などです。会話内の Claude はこの目標に向けて作業します。目標がない場合、Claude は送信されたタスクに基づいて作業します。目標は後から **Project settings > General** で追加できます。
+* **What do you want to work on?**（任意）：プロジェクトの目標となる 1 行です。たとえば「Hold p95 API latency under 200 ms」などです。会話内の Claude はこの目標に向けて作業します。目標は後から **Project settings > Memory** で追加できます。
 * **Context**（任意）：このプロジェクトで扱う GitHub リポジトリと、スレッドが読み取るべきファイル、フォルダ、または Google Drive フォルダです。それぞれ **+** をクリックして追加します。作業で触れる可能性のあるすべてのリポジトリではなく、ほとんどのタスクで必要なリポジトリを追加してください。選び方については[追加するリポジトリを決める](#decide-which-repositories-to-add)を参照してください。リポジトリは後から **Project settings > Environment** で追加できます。
 * **Project coordinator**：このトグルが表示される場合は、オンのままにしてください。オフにすると、[クラシックプロジェクト](#classic-projects)が作成されます。
 
@@ -323,8 +331,8 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 | コンテキスト | 保持される内容 | 設定方法 |
 | :- | :- | :- |
 | プロジェクトメモリ | Claude がプロジェクトについて保持するメモ（要件、決定、落とし穴など）をファイルとして保存します。すべてのクラウドスレッドは開始時にインデックスファイル `MEMORY.md` を読み込み、必要に応じて他のファイルを開きます | プロジェクト会話またはクラウドスレッド内で Claude に要件、決定、落とし穴を記憶するよう依頼するか、忘れるよう依頼します。**プロジェクト設定 > メモリ** でファイルを読んだり、`MEMORY.md` 以外のファイルを削除したりできます |
-| プロジェクト指示 | 各新しいスレッドおよびプロジェクト会話内の Claude に送信されるテキスト（最大 16,000 文字）。[プロジェクト指示を書く](#write-project-instructions) に記載内容を説明しています | **プロジェクト設定 > メモリ > プロジェクト指示**、または会話内で Claude に指示の変更を依頼します |
-| リポジトリ、ファイル、環境 | すべてのクラウドスレッドがクローンするリポジトリ、すべてのクラウドスレッドが `/mnt/project-files` の下で読み取ることができるフォルダとファイル、およびクラウドスレッドが実行されるクラウド環境 | リポジトリと環境は **プロジェクト設定 > 環境** で設定するか、会話内で Claude にリポジトリをプロジェクトに追加するよう依頼します。[ファイルとフォルダ](#add-files-and-folders) はプロジェクトの [**コンテキスト** タブ](#see-what-needs-you-in-overview) の **コンテキストを追加** から追加します |
+| プロジェクト指示 | 各新しいスレッドおよびプロジェクト会話内の Claude に送信されるテキスト（最大 16,000 文字）。[プロジェクト指示を書く](#write-project-instructions) に記載内容を説明しています | **プロジェクト設定 > 一般 > プロジェクト指示**、または Claude に指示の変更を依頼します |
+| リポジトリ、ファイル、環境 | すべてのクラウドスレッドがクローンするリポジトリ、すべてのクラウドスレッドが `/mnt/project-files` の下で読み取ることができるフォルダとファイル、およびクラウドスレッドが実行されるクラウド環境 | リポジトリと環境は **プロジェクト設定 > 環境** で設定するか、会話内で Claude にリポジトリをプロジェクトに追加するよう依頼します。[ファイルとフォルダ](#add-files-and-folders) はプロジェクトの [**コンテキスト** タブ](#see-what-needs-you-in-overview) で追加します |
 
 **プロジェクト設定 > メモリ** は、これらのファイルを **自動メモリ** の下にリストしています。これは Claude がプロジェクト内で作業する際に自分で書き込むためです。これらは、Claude Code があなたのマシンで保持する [自動メモリ](https://code.claude.com/docs/ja/memory.md) とは別です（両方とも `MEMORY.md` インデックスを使用していますが）。プロジェクトメモリは、プロジェクトのリポジトリ内の `CLAUDE.md` ファイルとも別です。各クラウドスレッドは開始時にクローンからこれらの `CLAUDE.md` ファイルを読み込むため、リポジトリに関する指示をその `CLAUDE.md` に、プロジェクトに関するメモをプロジェクトメモリに記載してください。
 
@@ -332,7 +340,7 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 
 ### プロジェクト指示を書く
 
-プロジェクト指示は、各新しいスレッドが開始する際の指示書です。プロジェクトヘッダーの歯車アイコンをクリックして **プロジェクト設定** を開き、**メモリ > プロジェクト指示** に移動します。有用な指示書には以下が含まれます：
+プロジェクト指示は、各新しいスレッドが開始する際の指示書です。プロジェクトヘッダーの歯車アイコンをクリックして **プロジェクト設定** を開き、**一般 > プロジェクト指示** に移動します。有用な指示書には以下が含まれます：
 
 * プロジェクトの目的
 * 作業が行われる場所：どのリポジトリ、どのブランチから開始するか、プルリクエストの命名方法
@@ -366,7 +374,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 ### ファイルとフォルダを追加する
 
-**新規プロジェクト** ダイアログの **コンテキスト** フィールド、または後でプロジェクトの [**コンテキスト** タブ](#see-what-needs-you-in-overview) の **コンテキストを追加** を使用して、スレッドに読み込ませたいファイルとフォルダを追加します。追加するものに適用される制限は以下の通りです：
+**新規プロジェクト** ダイアログの **コンテキスト** フィールド、または後でプロジェクトの [**コンテキスト** タブ](#see-what-needs-you-in-overview) で、スレッドに読み込ませたいファイルとフォルダを追加します。追加するものに適用される制限は以下の通りです：
 
 * **claude.ai/code またはデスクトップアプリでアップロードするファイル**：1 回あたり最大 1,000 ファイル、2 GB、単一ファイルは最大 480 MB。
 * **アップロードするフォルダ**：隠しファイルと `node_modules` は追加されません。プロジェクトはフォルダと Google Drive フォルダを合わせて最大 10 個まで保持でき、単一ファイルはこの制限にカウントされません。
@@ -418,12 +426,13 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 | 設定 | セクション | 制御するもの |
 | :- | :- | :- |
-| 名前、アイコン、目標 | General | サイドバーのプロジェクトの名前とアイコン、およびその 1 行の目標 |
+| 名前とアイコン | General | サイドバーのプロジェクトの名前とアイコン |
+| 初期目標 | Memory | プロジェクトの 1 行の目標 |
 | コーディネーター | General | プロジェクト会話の Claude のモデル |
 | スレッド | General | 新しいスレッドのモデルと [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) |
-| プロジェクト指示 | Memory | [立ち上がりルール](#give-a-project-standing-context) すべての新しいスレッドが受け取ります |
+| プロジェクト指示 | General | すべての新しいスレッドが受け取る[常設ルール](#give-a-project-standing-context) |
 | すべてのスレッドのリポジトリ | Environment | 新しいクラウドスレッドがクローンするリポジトリ |
-| クラウド環境 | Environment | 新しいスレッドが実行する [クラウド環境](#choose-an-environment-for-threads) |
+| クラウド環境 | Environment | 新しいクラウドスレッドが実行される [クラウド環境](#choose-an-environment-for-threads) |
 | 使用量 | Usage | スレッド別の [トークン使用量](#usage-and-cost) |
 | Memory | Memory | プロジェクトの [メモリファイル](#give-a-project-standing-context) |
 | 使用制限のリセット時にスレッドを自動的に続行 | General | [使用制限で停止した](#usage-limit-reached)スレッドまたはプロジェクト会話が、制限のリセット時に自動的に続行するかどうか。デフォルトでオンです。 |
@@ -456,7 +465,7 @@ Team または Enterprise の組織で Projects をオンにするには、[Owne
 
 [**Organization settings > Projects**](https://claude.ai/admin-settings/projects) に移動し、**Project coordinator** 設定をオンにします。[Project coordinator](#how-a-project-is-organized) は、プロジェクト内で Claude が担うロールです。
 
-![組織設定の Projects ページ。Beta と表示された Project coordinator 設定のトグルがオンになっています。](https://mintcdn.com/claude-code/L16X4BRRR8wh6IgM/images/projects-admin-coordinator-light.png?fit=max\&auto=format\&n=L16X4BRRR8wh6IgM\&q=85\&s=76c1761add8f61e59437226fbc1fc992)
+![組織設定の Projects ページ。Beta と表示された Project coordinator 設定のトグルがオンになっています。](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/projects-admin-coordinator-light.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=88b5f523430e9211c50926447a6bb5c1)
 
 Projects がオンになっていることを確認するには、[claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) に移動し、**New project** ボタンがあることを確認します。
 
@@ -620,11 +629,11 @@ GitHub アクセスを修正するには、メッセージに表示される **I
 
 | メッセージ | 実行する操作 |
 | :- | :- |
-| 「リポジトリに接続できません」と「Claude はリポジトリをフェッチするために GitHub に到達できませんでした」 | 少し待ってから、プロジェクト会話で Claude に同じ作業のための新しいスレッドを開始するよう求めてください |
-| 「リポジトリに接続できません」と「Claude はリポジトリまたは環境にアクセスできませんでした」 | GitHub アカウントはリポジトリへのプッシュ アクセスが必要で、環境はまだ存在する必要があります。**プロジェクト設定 > 環境**で両方を確認してから、再試行してください |
-| 「セットアップ提案を表示できませんでした」 | 開いているアプリは、Claude が送信した**セットアップの推奨事項**より古いです。ページを更新するか、デスクトップ アプリを再起動するか、Claude にセットアップを再度提案するよう求めてください |
-| 「プロジェクトの環境が削除されました」 | **プロジェクト設定 > 環境**で別の環境を選択します。変更は新しいスレッドに適用されます |
-| 「セットアップ スクリプトが失敗しました」 | [セットアップ スクリプトが失敗しました](https://code.claude.com/docs/ja/web-quickstart.md#setup-script-failed)は一般的な原因をリストアップしています。環境でスクリプトを修正してから、プロジェクト会話で Claude に新しいスレッドでタスクを実行するよう求めてください。これによりスクリプトが再度実行されます |
+| 「Unable to connect to repository」と「Claude couldn't reach GitHub to fetch your repository」 | 少し待ってから、プロジェクト会話で Claude に同じ作業のための新しいスレッドを開始するよう求めてください |
+| 「Unable to connect to repository」と「Claude couldn't access your repository or environment」 | GitHub アカウントはリポジトリへのプッシュ アクセスが必要で、環境はまだ存在する必要があります。**Project settings > Environment**で両方を確認してから、再試行してください |
+| 「Couldn't show the setup proposal」 | 開いているアプリは、Claude が送信した**Setup recommendations**より古いです。ページを更新するか、デスクトップ アプリを再起動するか、Claude にセットアップを再度提案するよう求めてください |
+| 「The project's environment was removed」 | **Project settings > Environment**で別の環境を選択します。変更は新しいスレッドに適用されます |
+| 「Setup script failed」 | [セットアップ スクリプトが失敗しました](https://code.claude.com/docs/ja/web-quickstart.md#setup-script-failed)は一般的な原因をリストアップしています。環境でスクリプトを修正してから、プロジェクト会話で Claude に新しいスレッドでタスクを実行するよう求めてください。これによりスクリプトが再度実行されます |
 | 「Claude ran out of context on this turn」 | スレッドがコンテキスト ウィンドウを満たしました。メッセージがスレッドが新しいセッションで続行されると言っている場合、それは自動的に続行されます。そうでない場合は、プロジェクト会話で Claude に残りの作業のための新しいスレッドを開始するよう求めてください |
 | 「Claude is out of date on your device」 | スレッドの実行先として選択したコンピューターには Claude Code v2.1.302 以降が必要です。そのコンピューターで Claude Code を更新するか、フォルダを接続しているのがデスクトップアプリであればデスクトップアプリを更新します。その後、Claude にタスクを再度実行するよう依頼します |
 | 「Reached the turn limit」 | スレッドは [`CLAUDE_CODE_MAX_TURNS`](https://code.claude.com/docs/ja/env-vars)が設定するエージェント ターンの上限に達しました。別のメッセージを送信して続行するか、その変数を設定されている場所で引き上げるか削除してください |

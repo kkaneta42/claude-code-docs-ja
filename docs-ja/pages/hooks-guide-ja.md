@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -493,6 +501,7 @@ Claude Code は、ライフサイクルの特定の時点でフックイベン�
 | `TaskCompleted` | タスクが完了としてマークされるとき |
 | `Stop` | Claude が応答を終了するとき |
 | `StopFailure` | API エラーが原因でターンが終了するとき |
+| `Interrupt` | 割り込みによってメインの会話のターンが終了するとき |
 | `TeammateIdle` | [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md) のチームメイトがアイドル状態になろうとするとき |
 | `InstructionsLoaded` | CLAUDE.md または `.claude/rules/*.md` ファイルがコンテキストに読み込まれるとき。セッション開始時およびセッション中にファイルが遅延読み込みされるときに発火します |
 | `ConfigChange` | セッション中に設定ファイルが変更されるとき |
@@ -696,6 +705,7 @@ matcher がない場合、フックはそのイベントが発生するたびに
 | `ConfigChange` | 設定のソース | `user_settings`、`project_settings`、`local_settings`、`policy_settings`、`skills` |
 | `DirectoryAdded` | ディレクトリが追加された方法 | `slash_command`、`register_repo_root` |
 | `StopFailure` | エラーの種類 | `rate_limit`、`authentication_failed`、`oauth_org_not_allowed`、`account_on_hold`、`billing_error`、`invalid_request`、`model_not_found`、`server_error`、`max_output_tokens`、`cloud_credential_error`、`unknown` |
+| `Interrupt` | 割り込みのソース | `user`、`session`、`system` |
 | `InstructionsLoaded` | 読み込みの理由 | `session_start`、`nested_traversal`、`path_glob_match`、`include`、`compact` |
 | `Elicitation` | MCP サーバー名 | 設定済みの MCP サーバー名 |
 | `ElicitationResult` | MCP サーバー名 | `Elicitation` と同じ値 |
@@ -909,6 +919,10 @@ Claude Code の実行中に設定ファイルを直接編集した場合、通�
 }
 ```
 
+> [!NOTE]
+>
+> フックがテストを実行できるようにするには、`Bash(npm test *)` などの[許可ルール](https://code.claude.com/docs/ja/permissions.md#bash)を追加してください。
+
 Hook 入力データだけで決定を下すのに十分な場合はプロンプト hooks を使用します。コードベースの実際の状態に対して何かを検証する必要がある場合はエージェント hooks を使用します。
 
 完全な設定オプションについては、リファレンスの [エージェント ベースのフック](https://code.claude.com/docs/ja/hooks.md#agent-based-hooks) を参照してください。
@@ -959,13 +973,13 @@ HTTP hooks は、チームの共有監査サービスなど、Web サーバー�
 
 * コマンドフックは stdout、stderr、終了コードのみを介して通信します。`/` コマンドやツール呼び出しをトリガーすることはできません。`additionalContext` を介して返されたテキストは[システムリマインダー](https://code.claude.com/docs/ja/glossary.md#system-reminder)として挿入され、Claude はこれをプレーンテキストとして読み取ります。HTTP フックは代わりにレスポンスボディを介して通信します。
 * フックのタイムアウトはタイプによって異なります。フックごとに `timeout` フィールド（秒単位）で上書きできます。
-  * `command`、`http`、`mcp_tool`：10 分。Claude Code は、`UserPromptSubmit`、`PreModelSwitch`、`PostModelSwitch` フックではこのデフォルトを 30 秒に、`MessageDisplay` では 10 秒に引き下げます。
+  * `command`、`http`、`mcp_tool`：10 分。Claude Code は、`UserPromptSubmit`、`Interrupt`、`PreModelSwitch`、`PostModelSwitch` フックではこのデフォルトを 30 秒に、`MessageDisplay` では 10 秒に引き下げます。
   * `prompt`：30 秒。
   * `agent`：60 秒、`UserPromptSubmit` では 30 秒。
   * [`SessionEnd`](https://code.claude.com/docs/ja/hooks#sessionend) フックは、タイプを問わず 1.5 秒の割り当て時間を共有します。設定でフックごとにより長い `timeout` を指定している場合、Claude Code は最大 60 秒までそれに合わせて割り当て時間を引き上げます。
 * `PostToolUse` フックは、ツールがすでに実行されているため、アクションを元に戻すことはできません。
 * [`PermissionRequest`](https://code.claude.com/docs/ja/hooks#permissionrequest) フックは、Claude Code がユーザーに権限を求めようとするときに発火します。[権限ホスト](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs)のない [`-p` 実行](https://code.claude.com/docs/ja/headless)では、[`dontAsk` モード](https://code.claude.com/docs/ja/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)以外において、ユーザーにプロンプトを表示するはずの呼び出しは、これらのフックのいずれかなど、何かが承認しない限り拒否されます。
-* `Stop` フックは、タスクの完了時だけでなく、Claude が応答を終えるたびに発火します。ユーザーによる中断では発火しません。API エラーの場合は代わりに [StopFailure](https://code.claude.com/docs/ja/hooks.md#stopfailure) が発火します。
+* `Stop` フックは、Claude が応答を終えるたびに発火します。ユーザーによる中断では発火しません。その場合は [Interrupt](https://code.claude.com/docs/ja/hooks.md#interrupt) を使用してください。API エラーの場合は `Stop` の代わりに [StopFailure](https://code.claude.com/docs/ja/hooks.md#stopfailure) が発火します。
 * 複数の `PreToolUse` フックがツールの入力を書き換えるために [`updatedInput`](https://code.claude.com/docs/ja/hooks#pretooluse) を返す場合、Claude Code は書き換えをマージせず、どの書き換えでツールが実行されるかも保証しません。同じツールの入力を複数のフックで書き換えることは避けてください。
 
 ### フックと権限モード
@@ -1004,7 +1018,7 @@ HTTP hooks は、チームの共有監査サービスなど、Web サーバー�
 * スクリプトが予期せずゼロ以外のコードで終了しています。サンプルの JSON をパイプで渡して手動でテストします。
   ```bash theme={null}
   echo '{"tool_name":"Bash","tool_input":{"command":"ls"}}' | ./my-hook.sh
-  echo $?  # Check the exit code
+  echo $?  # 終了コードを確認する
   ```
 * 「command not found」と表示される場合は、絶対パスまたは `${CLAUDE_PROJECT_DIR}` を使用してスクリプトを参照します。シェルのクォートを完全に回避するには、`"args": []` を追加して [exec 形式](https://code.claude.com/docs/ja/hooks.md#exec-form-and-shell-form)に切り替えます。これにより、シェルを介さずにスクリプトが直接起動されます
 * 「jq: command not found」と表示される場合は、`jq` をインストールするか、JSON の解析に Python/Node.js を使用します
@@ -1033,9 +1047,9 @@ Claude Code は、Stop フックが間に Claude によるツール呼び出し�
 #!/bin/bash
 INPUT=$(cat)
 if [ "$(echo "$INPUT" | jq -r '.stop_hook_active')" = "true" ]; then
-  exit 0  # Allow Claude to stop
+  exit 0  # Claude の停止を許可する
 fi
-# ... rest of your hook logic
+# ... フックのロジックの残り
 ```
 
 フックが収束するまでに正当な理由で 8 回を超える反復が必要な場合は、[`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`](https://code.claude.com/docs/ja/env-vars) で上限を引き上げてください。
@@ -1059,7 +1073,7 @@ Shell ready on arm64
 フックが[非同期](https://code.claude.com/docs/ja/hooks.md#how-async-hooks-execute)でない限り、Claude Code は `{` で始まらない出力をプレーンテキストとして読み取るため、JSON は無視されます。フックは終了コード 0 で終了しているため、トランスクリプトにもエラーは表示されません。この原因に該当するかを確認するには、`claude --debug` で Claude Code を起動してフックをトリガーし、[デバッグログ](https://code.claude.com/docs/ja/hooks.md#debug-hooks)で `Hook output does not start with {` を検索します。これを修正するには、プロファイル内の `echo` 文を、対話シェルでのみ実行されるように囲みます。
 
 ```bash theme={null}
-# In ~/.zshrc or ~/.bashrc
+# ~/.zshrc または ~/.bashrc 内
 if [[ $- == *i* ]]; then
   echo "Shell ready"
 fi

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -51,7 +59,7 @@ Claude が指示を無視したり、設定した機能が表示されない場�
 
 `/mcp` を実行すると、サーバーとその接続状態を確認できます。サーバーが正しく定義されていても、いくつかのよくある理由でツールが提供されない場合があります。
 
-* `.mcp.json` 内のプロジェクトスコープのサーバーには、一度だけの承認が必要です。プロンプトを閉じた場合、そのサーバーは無効のままになります。プロンプトを再度表示するには、`claude mcp reset-project-choices` を実行して Claude Code を再起動してください。すべてのプロジェクトサーバーについて再度確認されます。
+* `.mcp.json` 内のプロジェクトスコープのサーバーには、一度だけの承認が必要です。プロンプトを閉じた場合、そのサーバーは無効のままになります。プロンプトを再度表示するには、`claude mcp reset-project-choices` を実行して Claude Code を再起動してください。
 * 起動に失敗したサーバーは、`/mcp` で失敗として表示されます。`command` または `args` 内の相対ファイルパスはよくある原因です。これらは `.mcp.json` の場所ではなく、Claude Code を起動したディレクトリを基準に解決されるためです。
 * 接続済みと表示されているのにツールが 0 個と表示されるサーバーは、正常に起動しているもののツールリストを返していません。`/mcp` から **Reconnect** を選択してください。それでも数が 0 のままの場合は、`claude --debug=mcp` を実行し、`~/.claude/debug/<session-id>.txt` にあるデバッグログでサーバーの stderr を確認してください。
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -26,7 +34,7 @@
 
 共有セッションにはユーザーの表示名が表示されます。Max、Ultra、または Pro プランでは、[表示名を非表示にできます](#share-from-a-max-or-pro-account)。
 
-受信者の表示はリアルタイムでは更新されません。受信者がページを再読み込みするかリンクを再度開くと、[共有を停止](#stop-sharing-a-session)するまでは、共有後にセッションに追加されたメッセージが表示されます。
+受信者には、[共有を停止](#stop-sharing-a-session)するまで、共有後にセッションに追加されたメッセージも表示されます。
 
 ### Remote Control セッションで受信者に表示される内容
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -184,7 +192,6 @@ CLI と Desktop の各サーフェスは同じコンピューター操作エン�
 | 有効化 | [設定](https://code.claude.com/docs/ja/desktop.md#enable-computer-use)で切り替え | `/mcp` で `computer-use` を有効化 |
 | 拒否したアプリ | [設定](https://code.claude.com/docs/ja/desktop.md#app-permissions)の **Denied apps** で設定 | Desktop アプリのリストを使用します。Claude Code v2.1.339 以降が必要です。 |
 | 非表示アプリの自動再表示の切り替え | 任意 | 常にオン |
-| Dispatch 連携 | Pro、Max、Ultra プランでは、Dispatch から起動されたセッションでコンピューター操作を使用可能 | 該当なし |
 
 ## トラブルシューティング
 

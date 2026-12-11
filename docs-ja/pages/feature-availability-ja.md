@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -6,7 +14,7 @@
 
 > Anthropic の各サブスクリプションプラン、Anthropic Console、および Amazon Bedrock や Google Cloud などのクラウドプロバイダーで利用可能な Claude Code 機能を比較します。
 
-Claude Code CLI とローカルで実行されるすべてのものは、すべてのプロバイダーで同じように動作します。プロバイダーごとのセットアップ手順については、[エンタープライズデプロイメント概要](https://code.claude.com/docs/ja/third-party-integrations.md)を参照してください。プロバイダーで不足している機能に直接進みたい場合は、[プロバイダー別サマリー](#summary-by-provider)タブを参照してください。
+Claude Code CLI はすべてのプロバイダーで動作します。プロバイダーごとのセットアップ手順については、[エンタープライズデプロイ概要](https://code.claude.com/docs/ja/third-party-integrations.md)を参照してください。プロバイダーで不足している機能に直接進みたい場合は、[プロバイダー別サマリー](#summary-by-provider)タブを参照してください。
 
 以下の表では、✓ は利用可能、✗ は利用不可、「注記を参照」は部分的なサポートについての脚注にリンクしています。✓ の後の修飾子は、その部分集合への利用可能性を絞り込み、「Admin-enabled」は、組織管理者がそれをオンにするまで機能がオフであることを意味します。
 
@@ -302,7 +310,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 >
 > **部分的なサポート：**
 >
-> * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[管理設定](https://claude.com/docs/third-party/claude-desktop/configuration)または [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 経由
+> * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 経由
 > * [Web 検索](https://code.claude.com/docs/ja/tools-reference.md#websearch-tool-behavior)：Opus 4、Sonnet 4、Haiku 4.5 以降のモデル
 > * [fast mode](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform)：`global`、`us`、`eu` リージョンの Fable 5.2。Agent Platform が fast mode を拒否した場合は標準速度
 > * [auto モード](https://code.claude.com/docs/ja/auto-mode-config.md)：Sonnet 5 以降、Opus 4.7 以降、Haiku 5.5、および Fable モデルのみ
@@ -348,7 +356,6 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | [Channels](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | Owner-enabled | Owner-enabled |
-| Dispatch（[Desktop](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch)） | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 | 新規ユーザーは利用不可 |
 | [Code Review](https://code.claude.com/docs/ja/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [Claude Approvals](https://code.claude.com/docs/ja/approvals.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
@@ -361,7 +368,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | [Compliance API](https://platform.claude.com/docs/en/api/compliance) | ✗ | ✗ | ✗ | ✗ | ✓ |
 | [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) | ✗ | ✗ | ✗ | ✗ | ✓ <sup>[7](#fn7)</sup> |
 
-<sup>6</sup> Enterprise では、プレミアムシートまたは Chat + Claude Code シートが必要です。[クラウド上で Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を参照してください。\
+<sup>6</sup> Enterprise では、[Claude Code を含むシート](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)が必要です。[クラウド上で Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を参照してください。\
 
 <sup>7</sup> 標準 Enterprise プランに含まれていません。適格なアカウントについては Anthropic による個別の有効化が必要です。[Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md)を参照してください。
 

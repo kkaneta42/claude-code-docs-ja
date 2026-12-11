@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -22,7 +30,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 > >
 > > **macOS、Linux、WSL：**
 > >
-> > ```bash theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```bash theme={null}
 > > curl -fsSL https://claude.ai/install.sh | bash
 > > ```
 > >
@@ -30,13 +38,13 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 > >
 > > **Windows PowerShell：**
 > >
-> > ```powershell theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```powershell theme={null}
 > > irm https://claude.ai/install.ps1 | iex
 > > ```
 > >
 > > **Windows CMD：**
 > >
-> > ```batch theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```batch theme={null}
 > > curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd
 > > ```
 > >
@@ -54,7 +62,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 >
 > > [tab] Homebrew
 > >
-> > ```bash theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```bash theme={null}
 > > brew install --cask claude-code
 > > ```
 > >
@@ -66,7 +74,7 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 >
 > > [tab] WinGet
 > >
-> > ```powershell theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null} theme={null}
+> > ```powershell theme={null}
 > > winget install Anthropic.ClaudeCode
 > > ```
 > >
@@ -207,7 +215,6 @@ Claude Code の活用方法の一部をご紹介します。
 > セッションは単一のサーフェスに限定されません。コンテキストが変わるにつれて、環境間で作業を移動します：
 >
 > * デスクから離れて、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を使用して電話または任意のブラウザから作業を続けます
-> * [Dispatch](https://code.claude.com/docs/ja/desktop.md#sessions-from-dispatch) にメッセージを送信して、電話からタスクを送信し、作成されたデスクトップセッションを開きます
 > * [Web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) または [Claude モバイルアプリ](https://code.claude.com/docs/ja/mobile.md) で長時間実行されるタスクを開始し、`claude --teleport` でターミナルにプルします。Teleport には claude.ai サブスクリプションが必要です。
 > * `/desktop` を実行して、現在のターミナルセッションを [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md) で続行し、差分を視覚的に確認できます。このコマンドには claude.ai サブスクリプションと [サポートされているプラットフォーム](https://code.claude.com/docs/ja/desktop.md#coming-from-the-cli) が必要です。
 > * Team プランと Enterprise プランでは、チームチャットからタスクをルーティング：[Slack](https://claude.com/docs/claude-tag/overview) で `@Claude` にメンションしてバグレポートを送信し、プルリクエストを取得します

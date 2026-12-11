@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -72,7 +80,7 @@ claude agents
 
 **1. 設定をオンにする**
 
-通常の `claude` セッションで `/config` を実行し、**デフォルトでエージェントビューを開く**をオンにします。メニューをスキップするには、[`defaultToAgentsView`](https://code.claude.com/docs/ja/settings-reference#defaulttoagentsview) キーを直接設定します。
+通常の `claude` セッションで `/config` を実行し、**Open agents view by default** をオンにします。メニューを使わずに設定するには、[`defaultToAgentsView`](https://code.claude.com/docs/ja/settings-reference#defaulttoagentsview) キーを直接設定します。
 
 ```text theme={null}
 /config defaultToAgentsView=true
@@ -378,7 +386,7 @@ Completed
 
 | 入力 | 効果 |
 | :- | :- |
-| `<agent-name> <prompt>` | 最初の単語がカスタム [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) 名と一致する場合、そのサブエージェントがフロントマターの設定でセッションのメインエージェントとして実行されます |
+| `<agent-name> <prompt>` | 最初の単語がカスタム [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) 名と一致する場合、そのサブエージェントがセッションのメインエージェントとして実行されます |
 | `@<agent-name>` | プロンプト内の任意の場所でカスタムサブエージェントをメンションして、メインエージェントとして実行します |
 | `@<repo>` | リポジトリをメンションして、そこでセッションを実行します。どのリポジトリがリストされるかについては [特定のディレクトリにディスパッチする](#dispatch-to-a-specific-directory) を参照してください |
 | `/<command>` | プロンプトとしてディスパッチする [スキル](https://code.claude.com/docs/ja/skills.md) と [コマンド](https://code.claude.com/docs/ja/commands.md) を候補表示します |

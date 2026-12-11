@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -512,7 +520,7 @@ Claude はすべてのセッションで何かを保存するわけではあり�
 
 これらのセッションで自動メモリがオフの間、トグルには `off · can't be turned on here; use a session started outside Claude Code` と表示されます。自動メモリを再びオンにするには、ターミナルで直接 `claude` を実行し、そのセッションで `/memory` トグルを使用します。
 
-単一のプロジェクトに対してオフにするには、そのプロジェクトの設定で `autoMemoryEnabled` を設定します。
+単一のプロジェクトに対してオフにするには、[セッションが読み込む](https://code.claude.com/docs/ja/settings.md#where-claude-code-keeps-the-local-file-in-a-git-repository)プロジェクト設定ファイルに `autoMemoryEnabled` 設定を追加します。
 
 ```json theme={null}
 {

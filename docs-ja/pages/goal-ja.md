@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -105,10 +113,12 @@ Claude は `Goal cleared:` の後に条件を出力して確認するか、何�
 
 ### 非対話的に実行する
 
-`/goal` は[非対話的モード](https://code.claude.com/docs/ja/headless.md)、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)、および[リモートコントロール](https://code.claude.com/docs/ja/remote-control.md)で機能します。`-p` でゴールを設定すると、ループが単一の呼び出しで完了まで実行されます。
+`/goal` は[非対話モード](https://code.claude.com/docs/ja/headless.md)、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)、および [Remote Control](https://code.claude.com/docs/ja/remote-control.md) で機能します。
+
+ゴールのループを 1 回の呼び出しで実行するには、次のコマンドのように `-p` フラグを使用します。このコマンドは、Claude がファイルを編集できるように [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を追加しています。
 
 ```bash theme={null}
-claude -p "/goal CHANGELOG.md has an entry for every PR merged this week"
+claude -p "/goal CHANGELOG.md has an entry for every PR merged this week" --permission-mode auto
 ```
 
 デフォルトのテキスト出力では、ループが終了したときに Claude の最終応答が出力されるため、多くのターンを実行するゴールは停止しているように見える場合があります。`--output-format stream-json --verbose` を追加して、ループの実行時に各メッセージを出力します。

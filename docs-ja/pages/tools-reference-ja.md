@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -738,7 +746,7 @@ Claude の返答では、Claude が質問しなかったページ上の内容が
 
 ### WebFetch が利用できない理由を調べる
 
-Claude がどのページもフェッチできない場合は、セッションで `/status` を実行し、`Organization configuration` 行と `Organization policy` 行を確認します。
+Claude がどのページもフェッチできない場合は、ターミナルまたは VS Code のセッションで `/status` を実行し、`Organization configuration` 行と `Organization policy` 行を確認します。
 
 * **`Organization configuration` に `HIPAA` が表示されている**: WebFetch はオフです。[Claude Code で開発者に表示される内容](https://code.claude.com/docs/ja/hipaa-setup.md#what-developers-see-in-claude-code)を参照してください。
 * **`Organization policy` でポリシーが読み込まれなかったことが報告され、Web フェッチが名前で示されている**: その行に示されている修正に従ってください。WebFetch を許可するポリシーが読み込まれると、再起動なしで WebFetch が再び利用可能になります。

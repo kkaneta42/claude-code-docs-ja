@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -29,7 +37,7 @@ security guidance プラグインは、Claude が作業中に自身のコード�
 
 `/plugin` はターミナル CLI でインタラクティブパネルを開きます。ターミナル以外では、別の方法でインストールしてください：
 
-* **Claude デスクトップアプリ、ローカルセッション**：[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の **Desktop app** タブを使用します
+* **Claude デスクトップアプリ、ローカルセッション**：[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の **デスクトップアプリ** タブを使用します
 * **Claude デスクトップアプリ、SSH セッション**：[リモートマシンにプラグインをインストールします](https://code.claude.com/docs/ja/desktop.md#install-a-plugin-on-the-remote-machine)。その際は[前提条件](#prerequisites)が適用されます。コンピューター上のコピーに頼らないでください：プラグインのレビューはフックであり、Desktop は[プラグインのフックを常にリモートマシンに送信するとは限りません](https://code.claude.com/docs/ja/desktop.md#plugin-hooks-that-dont-run-in-an-ssh-session)。インストール後、新しいセッションを開始します。プラグインのレビューがそこで実行されることを確認するには、[トラブルシューティング](#troubleshooting)を参照してください：そこで示されているログはリモートマシン上にあります。
 * **VS Code 拡張機能**：[**Manage plugins** ダイアログ](https://code.claude.com/docs/ja/vs-code-guide.md#manage-plugins)からインストールします
 * **クラウドセッション**：[セットアップから引き継がれるもの](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)で説明されているとおり、クラウドセッションはユーザー設定からプラグインを読み込みません。組織が管理設定を通じて配布するプラグインについては、[組織のプラグインを管理](https://code.claude.com/docs/ja/plugins/org.md)を参照してください

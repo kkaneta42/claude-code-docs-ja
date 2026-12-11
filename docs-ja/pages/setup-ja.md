@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -693,11 +701,11 @@ Claude Code の設定とキャッシュデータを削除するには：
 > [tab] Windows PowerShell
 >
 > ```powershell theme={null}
-> # ユーザー設定と状態を削除
+> # Remove user settings and state
 > Remove-Item -Path "$env:USERPROFILE\.claude" -Recurse -Force
 > Remove-Item -Path "$env:USERPROFILE\.claude.json" -Force
 >
-> # プロジェクト固有の設定を削除（プロジェクトディレクトリから実行）
+> # Remove project-specific settings (run from your project directory)
 > Remove-Item -Path ".claude" -Recurse -Force
 > Remove-Item -Path ".mcp.json" -Force
 > ```

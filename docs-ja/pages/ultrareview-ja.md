@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -22,17 +30,15 @@ Ultrareview は Anthropic のインフラストラクチャ上でクラウドセ
 
 ## CLI から ultrareview を実行する
 
-任意の git リポジトリからレビューを開始します。
+コミットされていない変更とステージされた変更を含め、現在のブランチとデフォルトブランチ間の差分をレビューするには、任意の git リポジトリで次のコマンドを実行します。
 
 ```text theme={null}
 /code-review ultra
 ```
 
-引数なしの場合、ultrareview は現在のブランチとデフォルトブランチ間の差分をレビューします。これには、コミットされていない変更とステージされた変更が含まれます。
-
 ブランチレビューの場合、Claude Code はリポジトリの状態をバンドルし、[ローカルリポジトリをクラウドセッションにアップロードするためのルール](https://code.claude.com/docs/ja/claude-code-on-the-web.md#send-local-repositories-without-github)に従ってクラウドサンドボックスにアップロードします。このルールには、サイズ制限、チェックアウトの要件、および `.env` や `*.tfvars` ファイルなど、認証情報やキーのような名前のファイルに対するコミットされていない変更の扱いが含まれます。[プルリクエストをレビュー](#review-a-pull-request)する場合、Claude Code はマシンから何もアップロードしません。
 
-起動前に、Claude Code はレビュー範囲、残りの無料実行回数、および推定コストを含む確認ダイアログを表示します。ブランチレビューの場合、スコープにはファイルと行数が含まれます。確認後、レビューはバックグラウンドで続行され、セッションを引き続き使用できます。
+インタラクティブなターミナルセッションでは、Claude Code は起動前に、レビュー範囲と、残りの無料実行回数または推定コストを含む確認ダイアログを表示します。ブランチレビューの場合、スコープにはファイルと行数が含まれます。確認後、レビューはバックグラウンドで続行され、セッションを引き続き使用できます。
 
 コマンドは `/code-review ultra` で呼び出すときのみ実行されます。Claude は ultrareview を自動的に開始しません。
 
@@ -114,23 +120,23 @@ Ultrareview はレビュー作業が実行される前に差分をチェック�
 
 ## 価格と無料実行回数
 
-Ultrareview はプランに含まれる使用量ではなく、追加使用量に対して請求されるプレミアム機能です。
+Ultrareview はプランに含まれる使用量ではなく、使用クレジットに対して請求されるプレミアム機能です。
 
 | プラン | 含まれる無料実行回数 | 無料実行回数後 |
 | - | - | - |
-| Pro | 3 回の無料実行 | [追加使用量](https://support.claude.com/ja/articles/12429409-extra-usage-for-paid-claude-plans)として請求 |
-| Max | 3 回の無料実行 | [追加使用量](https://support.claude.com/ja/articles/12429409-extra-usage-for-paid-claude-plans)として請求 |
+| Pro | 3 回の無料実行 | [使用クレジット](https://support.claude.com/ja/articles/12429409-extra-usage-for-paid-claude-plans)として請求 |
+| Max | 3 回の無料実行 | [使用クレジット](https://support.claude.com/ja/articles/12429409-extra-usage-for-paid-claude-plans)として請求 |
 | Ultra | 3 回の無料実行 | [使用クレジット](https://support.claude.com/ja/articles/12429409-extra-usage-for-paid-claude-plans)として請求 |
 
 * **無料実行回数**: Pro、Max、Ultra の 3 回の実行はアカウントごとの 1 回限りの割り当てであり、更新されません。
-* **レビューあたりのコスト**: 無料実行回数を使用した後、通常は変更のサイズに応じて $5 から $25 の使用量クレジットがかかり、各実行前に起動ダイアログに表示される見積もりと一致します。
-* **実行がカウントされるタイミング**: クラウドセッションが開始されたとき。早期に停止したレビューまたは完了に失敗したレビューでも無料実行を使用します。有料レビューの場合、使用量クレジットは実行された部分に対してのみ請求されます。
+* **レビューあたりのコスト**: 無料実行回数を使用した後、通常は変更のサイズに応じて \$5 から \$25 の使用クレジットがかかり、起動ダイアログに表示される見積もりと一致します。
+* **実行がカウントされるタイミング**: クラウドセッションが開始されたとき。早期に停止したレビューまたは完了に失敗したレビューでも無料実行を使用します。有料レビューの場合、使用クレジットは実行された部分に対してのみ請求されます。
 
 Ultrareview は常に無料実行回数外の使用クレジットとして請求されるため、有料レビューを起動する前に、アカウントまたは組織で使用クレジットを有効にする必要があります。使用クレジットが有効になっていない場合、Claude Code は起動をブロックします。アカウントの請求を管理できる場合、Claude Code は使用クレジットを有効にできる請求設定にリンクします。
 
-`/usage-credits` を実行して、使用量クレジット設定を確認または変更することもできます。
+`/usage-credits` を実行して、使用クレジット設定を確認または変更することもできます。
 
-Claude Code は会話ごとに 1 回、使用量クレジット請求の確認を求めます。たとえば `/clear` で新しい会話を開始する場合、Claude Code は次の有料レビューの確認を再度表示します。
+Claude Code は会話ごとに 1 回、使用クレジット請求の確認を求めます。たとえば `/clear` で新しい会話を開始する場合、Claude Code は次の有料レビューの確認を再度表示します。
 
 ## 実行中のレビューを追跡する
 
@@ -213,7 +219,7 @@ claude ultrareview 1234 --trust-workspace
 | 実行場所 | セッション内でローカルに実行 | クラウドサンドボックスで実行 |
 | 深さ | effort 引数でスケール | 独立した検証を備えたマルチエージェントフリート |
 | 所要時間 | 数秒から数分 | 約 5 ～ 15 分 |
-| コスト | 通常の使用量にカウント | 無料実行、その後使用クレジットで約 $5 ～ $25 / レビュー |
+| コスト | 通常の使用量にカウント | 無料実行、その後使用クレジットで約 \$5 ～ \$25 / レビュー |
 | 最適な用途 | 反復中の迅速なフィードバック | 大幅な変更のマージ前の確信度向上 |
 
 作業中の迅速なフィードバックには `/code-review` を使用するか、チームメイトのプルリクエストを承認する前にレビューするために PR 番号を渡してください。実質的な変更をマージする前に、ローカルレビューでは見落とす可能性のある問題をキャッチするためのより深い検査が必要な場合は、`/code-review ultra` を使用してください。

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 [セッション](https://code.claude.com/docs/ja/glossary.md#session)は、プロジェクトディレクトリに紐付けられた保存済みの会話です。Claude Code は作業中にセッションをローカルに保存するため、中断したところから再開したり、別のアプローチを試すために分岐したり、タスク間を切り替えたりできます。
 
-[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#work-in-parallel-with-sessions)、[claude.ai/code](https://code.claude.com/docs/ja/claude-code-on-the-web.md)、および [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#resume-past-conversations)はそれぞれ独自のセッション一覧を保持しており、デスクトップアプリは [CLI セッションを再開](https://code.claude.com/docs/ja/desktop.md#coming-from-the-cli)することもできます。このページでは CLI について説明します。
+VS Code 拡張機能は [CLI の会話履歴を共有](https://code.claude.com/docs/ja/vs-code-settings.md#continue-a-conversation-in-the-cli)しており、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#work-in-parallel-with-sessions)は [CLI セッションを再開](https://code.claude.com/docs/ja/desktop.md#coming-from-the-cli)できます。このページでは CLI について説明します。クラウドセッションについては、[クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を参照してください。
 
 ## セッションを再開する
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -141,7 +149,7 @@ observe モードで表示される **Claude Approvals** チェックのタイ�
 
 ## Approvals の支出を管理する
 
-Approvals は、ポリシーが開始するモデル実行に対して組織の使用クレジットを課金し、observe モードも課金されます。課金は、[使用クレジットがオフになっている間も開始され、継続します](https://code.claude.com/docs/ja/claude-ship.md#how-each-claude-ship-agent-is-billed)。どのポリシーファイルからも課金が開始されないようにするには、Owner が組織全体で [Approvals をオフにする](#turn-off-approvals)ことができます。
+Approvals は、ポリシーが開始するモデル実行に対して組織の使用クレジットを課金し、observe モードも課金されます。課金は、[使用クレジットがオフになっている間も開始されることがあり、継続します](https://code.claude.com/docs/ja/claude-ship.md#how-each-claude-ship-agent-is-billed)。どのポリシーファイルからも課金が開始されないようにするには、Owner が組織全体で [Approvals をオフにする](#turn-off-approvals)ことができます。
 
 ポリシーが開始する課金対象の実行は、次の方法で停止できます。
 
@@ -186,7 +194,7 @@ Approvals は、1 つのリポジトリ、GitHub 組織、または Claude 組�
 3. **Approvals をオフにする**: 目的のスコープに応じて[方法を選択します](#ways-to-turn-off-approvals)。
 4. **Claude のレビューを却下する**: Claude が承認した開いているプルリクエストで、GitHub 上でそのレビューを却下します。
 
-Approvals をオフにせずにチェックによるブロックを止めるには、まずデフォルトブランチ以外のブランチでチェックの必須指定を解除します。次に、すべてのポリシーファイルに `mode: observe` を記述します。これにより、チェックは[通常ブロックしなくなります](https://code.claude.com/docs/ja/approvals-pull-requests.md#approvals-in-observe-mode)が、分類器は引き続き実行され、課金されます。
+Approvals をオンのままにしてチェックによるブロックを止めるには、まずデフォルトブランチ以外のブランチでチェックの必須指定を解除します。次に、リポジトリ内のすべてのポリシーファイルに `mode: observe` を記述します。[組織ポリシー](https://code.claude.com/docs/ja/approvals-policy.md#organization-policy)がある場合は、そのリポジトリを組織ポリシーから除外します。具体的には、ポリシーの設定リポジトリで、すべての組織ルールの `paths` に `"!org:<repository>/**"` を追加します。これにより、チェックは[通常ブロックしなくなります](https://code.claude.com/docs/ja/approvals-pull-requests.md#approvals-in-observe-mode)が、分類器は引き続き実行され、課金されます。
 
 ### Approvals をオフにする方法
 
@@ -194,7 +202,7 @@ Approvals をオフにせずにチェックによるブロックを止めるに�
 
 | スコープ | Approvals をオフにする方法 |
 | :- | :- |
-| 1 つのリポジトリ（Owner ロールなし） | デフォルトブランチからすべてのポリシーファイルを削除します |
+| 1 つのリポジトリ（Owner ロールなし） | デフォルトブランチからすべてのポリシーファイルを削除します。[組織ポリシー](https://code.claude.com/docs/ja/approvals-policy.md#organization-policy)がある場合は、その設定リポジトリで、組織ポリシーの各ルールの `paths` に `"!org:<repository>/**"` も追加します |
 | GitHub 組織、または **Edit** ダイアログに **Claude Approvals** が表示されるリポジトリ | [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)で [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動し、その行の **Edit** をクリックして、**Claude Approvals** をオフにします |
 | Claude 組織全体 | Owner ロールで [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動し、**Approve** 行の **Block globally** をクリックします。再度オンにするには、同じ行の **Allow policy files** をクリックします |
 

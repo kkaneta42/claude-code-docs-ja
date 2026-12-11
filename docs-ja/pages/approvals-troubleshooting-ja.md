@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -62,6 +70,8 @@ GitHub は、組織の IP 許可リストに含まれていないアドレスか
 GitHub のマージボックスに表示されているルールを確認します。レビューを求めている場合、ポリシーでは不要なレビューが GitHub のブランチルールで必要とされているため、作成者以外の人に GitHub のレビューで承認してもらいます。GitHub が何をカウントするかについては、[必須レビューと CODEOWNERS](https://code.claude.com/docs/ja/approvals-github-rules.md#required-reviews-and-codeowners) を参照してください。
 
 ## Approvals が拒否するポリシーファイルを修正する
+
+**Claude Approvals** チェックのサマリーに組織のポリシーファイルが示されている場合は、[config リポジトリ](https://code.claude.com/docs/ja/approvals-policy.md#organization-policy)でそのファイルを修正します。
 
 次の表は、拒否されたポリシーファイルに対する **Claude Approvals** チェックのタイトルと、どのコピーを修正すべきかを示しています。
 

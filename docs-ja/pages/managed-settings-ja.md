@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -43,7 +51,7 @@
 
 **3. ポリシーが適用されたことを確認する**
 
-1 つのマシンで、Claude Code 内で `/status` を実行します。`Setting sources` 行は `Enterprise managed settings (file)` を表示します。その後、フリートの残りにロールアウトします。[ポリシーが有効であることを確認する](#check-that-a-policy-is-in-force) は、行が見つからない場合に何を確認するかについて説明しています。
+1 つのマシンで、Claude Code 内で `/status` を実行します。`Setting sources` 行は `Enterprise managed settings (file)` を表示します。その後、フリートの残りにロールアウトします。[ポリシーが有効であることを確認する](#check-that-a-policy-is-in-force) では、行に `Enterprise managed settings (file)` が表示されない場合に何を確認すべきかを説明しています。
 
 ## 配信メカニズムを選択する
 
@@ -325,17 +333,10 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 
 次の `/status` 行は、マシンに到達したものの Claude Code が選択しなかった管理対象ソースを名前で示します。
 
-* `Skipped sources`：より優先度の高いソースがそのソースをオーバーライドしました。Claude Code v2.1.242 以降が必要です
+* `Skipped sources`：Claude Code が別のソースを選択しました。順序については [Claude Code が管理対象ソースを組み合わせる方法](#how-claude-code-combines-managed-sources)を参照してください。Claude Code v2.1.242 以降が必要です。
 * `Partly applied sources`：開発者が Enterprise Admin Console の組織にサインインしており、そのソースの設定の一部が[組織の設定と併せて適用されます](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)。Claude Code v2.1.336 以降が必要です
 
-ポリシーが適用されていない場合、`Setting sources` 行は 2 つの問題のどちらがあるかを示します。
-
-* **行が見つかりません**：Claude Code はポリシー キーを配信する管理対象ソースを見つけませんでした。
-
-  管理対象設定ファイルをデプロイした場合、OS のパスに配置されていることを確認し、制御キーのみではなく[ポリシー キー](#how-claude-code-combines-managed-sources)が含まれていることを確認します。有効な JSON ではないファイルはこの状態を生成しません。Claude Code は代わりに[起動を拒否](#find-entries-claude-code-dropped)します。
-
-  代わりにサーバー管理設定を通じてデプロイした場合は、`claude doctor` を実行します。これは[フェッチ結果](https://code.claude.com/docs/ja/server-managed-settings.md#verify-settings-delivery)を報告します。
-* **行が展開したソース以外のソースを名前で示す**：`Skipped sources` にデプロイしたソースが示されている場合、より優先度の高いソースが存在します。[Claude Code が管理対象ソースを組み合わせる方法](#how-claude-code-combines-managed-sources)は順序を示します。
+v2.1.242 以降で、管理対象設定ファイルまたは MDM ポリシーを名前で示す `/status` 行がない場合は、それが [OS に対応する場所](#where-each-mechanism-stores-the-policy)に配置されていることを確認してください。また、制御キーのみではなく[ポリシー キー](#how-claude-code-combines-managed-sources)が含まれていることも確認してください。サーバー管理設定を名前で示す行がない場合は、`claude doctor` を実行します。これは[フェッチ結果](https://code.claude.com/docs/ja/server-managed-settings.md#verify-settings-delivery)を報告します。
 
 ### Claude Code がドロップしたエントリを見つける
 

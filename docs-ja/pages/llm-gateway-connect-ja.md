@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -49,7 +57,7 @@ Claude Code をゲートウェイ用に自分で設定するには、ゲート�
 * [認証情報変数を設定する](#set-the-credential-variable)と[基本 URL と認証情報を設定する](#set-the-base-url-and-credential)：すべてのゲートウェイ接続に必要な 2 つの変数
 * [接続を確認する](#verify-the-connection)：何かを永続化する前に機能することを確認します
 * [各サーフェスを設定する](#configure-each-surface)：Claude Code CLI 以外のサーフェス（VS Code など）を使用している場合、ゲートウェイ認証情報で設定する方法を参照してください
-* [追加設定](#additional-configuration)：基本 URL と認証情報を超えて一部のゲートウェイが必要とする変数（カスタムヘッダー、認証情報ヘルパー、モデル検出、プロバイダー形式の基本 URL、またはゲートウェイパス外のトラフィックをオフにするなど）。管理者が名前を付けた場合のみこれらを設定するか、ネットワークが出力を制限します
+* [追加の設定](#additional-configuration)：カスタムヘッダー、認証情報ヘルパー、モデル検出、プロバイダー形式のベース URL、ゲートウェイ経路外のトラフィックの無効化など、ベース URL と認証情報以外に一部のゲートウェイで必要となる変数です。これらは、管理者から指定された場合、またはネットワークでエグレスが制限されている場合にのみ設定してください
 
 ### 認証情報変数を設定する
 
@@ -65,7 +73,7 @@ Claude Code をゲートウェイに認証するには、環境変数に認証�
 
 ### 基本 URL と認証情報を設定する
 
-ゲートウェイの基本 URL と、上記で選択した認証情報変数を環境変数として設定します。例は `ANTHROPIC_AUTH_TOKEN` を使用しています。[選択した変数](#set-the-credential-variable)が `ANTHROPIC_API_KEY` の場合は、それに置き換えてください。[シェルで](#set-as-shell-environment-variables)設定できます（1 つのターミナルセッション用）、または [Claude Code 設定ファイルで](#set-in-a-settings-file)設定できます（Claude Code が実行されるすべての場所で永続化）。
+ゲートウェイの基本 URL と、上記で選択した認証情報変数を環境変数として設定します。例は `ANTHROPIC_AUTH_TOKEN` を使用しています。[選択した変数](#set-the-credential-variable)が `ANTHROPIC_API_KEY` の場合は、それに置き換えてください。[シェルで](#set-as-shell-environment-variables)設定する（1 つのターミナルセッションの間のみ有効）か、[Claude Code 設定ファイルで](#set-in-a-settings-file)設定する（セッションをまたいで永続化）ことができます。
 
 最初の接続の場合、シェルエクスポートから始めて、値を設定ファイルに移動する前に[検証リクエスト](#verify-the-connection)を実行してください。
 
@@ -93,7 +101,7 @@ Claude Code をゲートウェイに認証するには、環境変数に認証�
 
 #### 設定ファイルで設定する
 
-Claude Code が実行されるすべての場所で設定を適用し、[バックグラウンドエージェント](https://code.claude.com/docs/ja/agent-view.md#how-background-sessions-are-hosted)を含めるには、シェルに依存するのではなく、[設定ファイル](https://code.claude.com/docs/ja/settings.md)の `env` ブロックで変数を設定します。設定ファイルはスコープが異なります：
+セッションをまたいで設定を保持し、[バックグラウンドエージェント](https://code.claude.com/docs/ja/agent-view.md#how-background-sessions-are-hosted)にも適用するには、[設定ファイル](https://code.claude.com/docs/ja/settings.md)の `env` ブロックで変数を設定します。設定ファイルはスコープが異なります：
 
 * `~/.claude/settings.json` はすべてのプロジェクトに適用されます。Windows ではパスは `%USERPROFILE%\.claude\settings.json` です
 * `.claude/settings.local.json` は 1 つのプロジェクトに適用されます。Claude Code はそこに設定を保存するときにグローバル gitignore に追加します。自分で作成する場合または Claude に書かせる場合は、認証情報を誤ってコミットしないように、最初に gitignore に手動で追加してください

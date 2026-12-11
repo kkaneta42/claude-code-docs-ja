@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -76,13 +84,13 @@ Claude Code は、[`~/.claude.json`](https://code.claude.com/docs/ja/claude-dire
 
 Claude Code もこのファイルに書き込み、コミットから除外し、信頼ステップなしでその許可ルールを適用します：
 
-* **Claude Code もこのファイルに書き込みます。** Claude が Bash コマンドを実行する権限を求め、「はい、今後は聞かないでください」を選択すると、Claude Code はその[権限の承認](https://code.claude.com/docs/ja/permissions.md#permission-system)をここに `allow` ルールとして保存します。
+* **Claude Code もこのファイルに書き込みます。** Claude が Bash コマンドの実行権限を求め、「Yes, and don't ask again」を選択すると、Claude Code はその[権限の承認](https://code.claude.com/docs/ja/permissions.md#permission-system)を `allow` ルールとしてここに保存します。
 * **手動で作成した場合を除き、自分で gitignore する必要はありません。** Claude Code が、まだこのファイルを無視していない git リポジトリでファイルを初めて書き込むときに、グローバル git 除外ファイルに `**/.claude/settings.local.json` を追加するため、ファイルはすべてのリポジトリでコミットから除外されます。そのファイルは、グローバル git 設定で `core.excludesFile` が絶対パスまたは `~` で始まるパスに設定されている場合はそのファイル、それ以外の場合は `$XDG_CONFIG_HOME/git/ignore`、`XDG_CONFIG_HOME` が設定されていない場合は `~/.config/git/ignore` です。手動でファイルを作成し、Claude Code がまだそれに書き込んでいない場合は、自分で `.gitignore` に追加してください。
 * **ファイルが追跡されていない間、その許可ルールは信頼を待ちません。** ファイルはリポジトリのものではなく自分のものであるため、Claude Code はコミットされたファイルに必要な[ワークスペースの信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)ステップなしで、その `allow` ルールを適用します。ファイルが git で追跡されている場合は、信頼ステップがこのファイルにも適用されます。[ローカル設定ファイルが信頼を必要とする場合](https://code.claude.com/docs/ja/permissions.md#when-your-local-settings-file-needs-trust)を参照してください。
 
 #### Claude Code が git リポジトリでローカルファイルを保持する場所
 
-Claude が Bash コマンドを実行する権限を求め、「はい、今後は聞かないでください」を選択すると、Claude Code はその承認を `.claude/settings.local.json` の `allow` ルールとして保存します。git リポジトリのサブディレクトリで Claude Code を開始した場合、リポジトリルートにあるそのファイルを読み書きし、承認をリポジトリ全体に適用します。[worktree](https://code.claude.com/docs/ja/worktrees.md) では、メインチェックアウトのルートにあるファイルを使用します。
+Claude が Bash コマンドの実行権限を求め、「Yes, and don't ask again」を選択すると、Claude Code はその承認を `.claude/settings.local.json` 内の `allow` ルールとして保存します。git リポジトリのサブディレクトリで Claude Code を起動した場合、Claude Code はリポジトリのルートにあるこのファイルを読み書きし、承認をリポジトリ全体に適用します。[worktree](https://code.claude.com/docs/ja/worktrees.md) では、メインのチェックアウトのルートにあるファイルを使用します。
 
 ルートの場所には 2 つの条件があります：
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -122,26 +130,26 @@ PR Steward はプルリクエストで開始するときにユーザーの設定
 2. **How much should Steward do on its own?** で [**Customize**](#turn-off-or-limit-pr-steward-on-all-your-pull-requests) を選択します
 3. PR Steward にさせたくない項目ごとにトグルをオフにします。各トグルはオフにするまでオンのままです。
    * **Failing CI and merge conflicts**
-   * **Issues found by Code Review and other review bots**
-   * **Comments from human reviewers**
-     * **Reply to reviewers and resolve their threads**（**Comments from human reviewers** がオンである必要があります）
-   * **Include my draft PRs**
+   * **Findings from Code Review and other review bots**
+   * **Reviewer comments**
+     * **Reply and resolve threads**（**Reviewer comments** がオンである必要があります）
+   * **Include your draft PRs**
 
 **Customize** を選択すると、設定は次のようになります。
 
-![Customize が選択された PR Steward の設定。失敗した CI とマージコンフリクト、レビューボットの指摘、人間のレビュアーのコメント、レビュアーへの返信、ドラフト PR のスイッチと、ベースブランチからの更新のメニューが表示されています。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/pr-steward-customize.png?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=10695821d6e7766ee94cdb5706c1319f)
+![Customize が選択された PR Steward の設定。失敗した CI とマージコンフリクト、レビューボットの指摘、レビュアーのコメント、レビュアーへの返信、ドラフト PR のスイッチと、ベースブランチからの更新のメニューが表示されています。](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/pr-steward-customize.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=fdcc3c276c5cfafe0bdc2a7bb3bc3bf6)
 
 > [!NOTE]
 >
 > **Customize** は PR Steward の開始タイミングも変更します。各リポジトリの設定に従うようになります。以前に **Off** または **Only when tagged** を選択していた場合、PR Steward が自動的に開始するようになることがあります。
 
-Owner がドラフトを含めるように設定したリポジトリで PR Steward にユーザーのドラフトを処理させるには、**Include my draft PRs** トグルをオンのままにします。PR Steward は、Owner が **Manual** に設定したリポジトリでも、誰かがドラフト上で依頼した場合はユーザーのドラフトを処理します。どちらの場合も PR Steward がユーザーのドラフトで開始しないようにするには、トグルをオフにします。
+Owner がドラフトを含めるように設定したリポジトリで PR Steward にユーザーのドラフトを処理させるには、**Include your draft PRs** トグルをオンのままにします。PR Steward は、Owner が **Manual** に設定したリポジトリでも、誰かがドラフト上で依頼した場合はユーザーのドラフトを処理します。どちらの場合も PR Steward がユーザーのドラフトで開始しないようにするには、トグルをオフにします。
 
-**Failing CI and merge conflicts** がオンの間は、PR Steward がベースブランチをユーザーのブランチにマージするタイミングも指定できます。**Updating my branch from the base branch** を **Whenever my branch falls behind**、**Only when there is a conflict**、または **Never, I update it myself** に設定します。
+**Failing CI and merge conflicts** トグルがオンの間は、PR Steward がベースブランチをユーザーのブランチにマージするタイミングも指定できます。**Update your branch from the base** を **When it falls behind**、**Only on conflicts**、または **Never** に設定します。
 
 ### 自分が作成するすべてのプルリクエスト向けに PR Steward の指示を保存する
 
-自分が作成するすべてのプルリクエストで PR Steward に同じ指示を与えるには、claude.ai の **Settings > Code** にある [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) に移動します。**My instructions for Steward** に最大 1,000 文字を入力します。
+自分が作成するすべてのプルリクエストで PR Steward に同じ指示を与えるには、claude.ai の **Settings > Code** にある [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) に移動します。**Instructions for Steward** に最大 1,000 文字を入力します。
 
 これらの指示は、PR Steward にコミットを小さく保つよう求め、レビュアーへの返答はユーザーに任せるようにします：
 
@@ -188,7 +196,7 @@ PR Steward は、リポジトリのルートにある `CLAUDE.md`、`.claude/CLA
 
 ユーザーの設定、リポジトリのファイル、ユーザーのコメントの内容が食い違うことがあります。PR Steward はそれを次のように解決します。
 
-* **PR Steward が開始するかどうか**：[選択したオプション](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)と [**Include my draft PRs**](#choose-what-pr-steward-works-on) は、PR Steward が指示を読み込む前に確認されます
+* **PR Steward が開始するかどうか**：[選択したオプション](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)と [**Include your draft PRs**](#choose-what-pr-steward-works-on) は、PR Steward が指示を読み込む前に確認されます
 * **開始後の PR Steward の動作**：ユーザー自身の設定とリポジトリの [`.claude/skills/steward/SKILL.md`](#save-pr-steward-instructions-for-everyone-in-a-repository) が食い違う場合は、そのファイルが適用されます。プルリクエスト上のユーザーのコメントはユーザー自身の設定を上書きし、PR Steward に停止や保留を求めるコメントはそのファイルも上書きします
 
 ## PR Steward を開始または停止する

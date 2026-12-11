@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -118,15 +126,16 @@ Claude はデバイスを制御する前に同意を求めますが、アプリ�
 
 ### デバイスを初めて許可する
 
-Claude がシミュレータを初めて使用するときは、デスクトップアプリがそれを許可するよう求めます。同意はそのデバイスの制御とスクリーンショットの撮影をカバーし、セッションごとではなくデバイスごとに 1 回与えます。Claude のデバイスのスクリーンショットは Anthropic に送信され、通常の会話保持設定の下で保持されるため、Claude が使用するデバイスで実際のアカウントにサインインしないでください。
+Claude がシミュレータを初めて使用するときは、デスクトップアプリがそれを許可するよう求めます。同意はそのデバイスの制御とスクリーンショットの撮影をカバーします。Claude のデバイスのスクリーンショットは Anthropic に送信され、通常の会話保持設定の下で保持されるため、Claude が使用するデバイスで実際のアカウントにサインインしないでください。
 
 デバイスを許可した後、タップ、入力、スクリーンショットの撮影など、Claude のそのデバイス上のアクションはプロンプトなしに実行されますが、アプリの起動は[権限モード](#actions-that-follow-your-permission-mode)の要求に応じて承認します。
 
-Claude の要求を拒否した場合、デバイスは接続されず、Desktop はデバイスを起動しません。デバイスを自分で使用するには、次の手順を実行します。
+### Claude にアクセスを与えずにデバイスを使用する
 
-1. ペインで **Attach simulator** をクリックします。
-2. 権限画面で **Continue** をクリックします。
-3. 続いて表示されるダイアログで **Cancel** をクリックします。
+Claude にアクセスを与えずにデバイスを自分で使用するには、シミュレータペインで **Attach simulator** をクリックします。開いた権限画面での次の手順は、表示されるボタンによって異なります。
+
+* **Always allow** ボタンが表示される場合は、その横にある **Cancel** をクリックします。
+* **Continue** ボタンが表示される場合は、それをクリックし、続いて表示されるダイアログで **Cancel** をクリックします。
 
 デバイスが接続されてユーザー自身のタップで動作し、Claude のアクセスはオフのままです。その後、Claude にアクセスを与えるには、ペインの **Let Claude use it** をクリックします。
 

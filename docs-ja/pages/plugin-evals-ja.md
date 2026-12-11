@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -220,7 +228,7 @@ Claude は本文を正確に作成したとおりに受け取ります。その�
 * 生成されたファイルなどの長い出力については、ファイルの内容に対する `regex` グレーダーでグレード化します。これは毎回同じ方法でファイル全体をチェックします。短い出力には `llm` グレーダーを保持し、ルーブリックを具体的な PASS および FAIL 条件として作成します。
 * 各ケースに、最終メッセージや生成されたファイルなどの結果に対する 1 つのグレーダーと、`tool_used` や `tool_order` など Claude がそれを生成するためにたどった手順に対する 1 つのグレーダーを付与します。一緒に、答えが正しかったかどうかと、プラグインがそれを生成したかどうかの両方を示します。
 * ケースの `tool_used: Skill` グレーダーが合格しているが `Δ` が負の場合、プラグインの前にジャッジを疑います。小さいジャッジモデルは、ルーブリックが説明する内容と異なる形式であるため、正しい答えを間違いとマークできます。`--judge-model sonnet` で再実行し、形式が判定を決定しないようにルーブリックを厳しくします。
-* ビルドまたはテストが実行内で合格したことを確認するには、プロンプトで Claude にそれを実行し、結果をファイルに書き込むよう依頼し、そのファイルをグレード化し、コマンドが `tool_used` グレーダーで実行されたことを主張します。その `input_match` はコマンドに名前を付けます。
+* ビルドまたはテストが実行内で合格したことを確認するには、プロンプトで Claude にそれを実行し、結果をファイルに書き込むよう依頼し、そのファイルをグレード化し、`tool_used` グレーダーで、コマンドが実行されたことを主張します。その `input_match` にはコマンドを指定します。
 
 ### プラグインなしベースラインに対してスコア化する
 
@@ -261,8 +269,8 @@ Claude は本文を正確に作成したとおりに受け取ります。その�
 
 各実行は空のワークスペースで開始されます。ケースがプロンプト以上のものが必要な場合は、`context` ブロックを含む `case.yaml` を `prompt.md` の横に追加します。
 
-* **フィクスチャファイルまたは git リポジトリ**: ケースディレクトリに Bash スクリプトを作成し、`context.scaffold_script` で名前を付けます。スクリプトはエージェントのサンドボックスの外でユーザー自身として実行され、`--scaffold` を渡したときのみ実行されるため、そのフラグはユーザー自身またはユーザーの組織が作成したスイートに対してのみ渡してください。
-* **以前の会話を続行する**: トランスクリプトを `.jsonl` ファイルとして保存し、`context.history_file` で名前を付けます。ケースのプロンプトは次のユーザーターンになります。ターゲットがパスの場合、このようなケースはデフォルトで[ベースラインアームなし](#compare-against-a-no-plugin-baseline)で実行されます。
+* **フィクスチャファイルまたは git リポジトリ**: ケースディレクトリに Bash スクリプトを作成し、`context.scaffold_script` で指定します。スクリプトはエージェントのサンドボックスの外でユーザー自身として実行され、`--scaffold` を渡したときのみ実行されるため、そのフラグはユーザー自身またはユーザーの組織が作成したスイートに対してのみ渡してください。
+* **以前の会話を続行する**: トランスクリプトを `.jsonl` ファイルとして保存し、`context.history_file` で指定します。ケースのプロンプトは次のユーザーターンになります。ターゲットがパスの場合、このようなケースはデフォルトで[ベースラインアームなし](#compare-against-a-no-plugin-baseline)で実行されます。
 * **実行中に Claude が読むことができるフィクスチャディレクトリ**: `context.add_dirs` にそれらをリストします。
 
 `case.yaml` には `schema_version: "1.1"` と `name` も必要です。[case.yaml フィールド](#case-yaml-fields) リファレンスには完全なリストがあります。
@@ -404,7 +412,7 @@ claude plugin eval . --disallow-tools Agent TaskStop
 | `--judge-model <model>` | [バックグラウンドタスク](#grade-the-result) 用のモデル | `llm` および `baseline` グレーダー用のモデル |
 | `--ablation <mode>` | ケースごとに決定されます。[プラグインなしベースラインに対してスコアを付ける](#compare-against-a-no-plugin-baseline) を参照してください | プラグインが何を追加するかを測定するために、各ケースをプラグインなしでも実行するかどうか。`none` は 1 つの arm を実行します。`with-without` はプラグインなしベースラインを追加します。 |
 | `--threshold <0..1>` | `1.0` | ケースが with-arm スコアがこれ以上の場合に合格します。これ未満のケースはコマンドを終了 1 にします。 |
-| `--max-cost-usd <usd>` | 上限なし | 実行の定価コスト見積もりの上限（プラン使用量ではなく）。各実行開始前にチェックされます。使用後、さらに何も開始されません。既に開始された実行は完了するため、支出はそれらの実行の分だけ上限を超える可能性があります。未開始の実行が残っている場合、コマンドは部分的な結果で終了 2 になります。 |
+| `--max-cost-usd <usd>` | 上限なし | 実行の定価コスト見積もりの上限（プラン使用量ではなく）。各実行開始前にチェックされます。上限に達すると、それ以降の実行は開始されません。既に開始された実行は完了するため、支出はそれらの実行の分だけ上限を超える可能性があります。未開始の実行が残っている場合、コマンドは部分的な結果で終了 2 になります。 |
 | `--allow-tools <tools...>` | なし | 読み取り専用セット以上のツールを付与します。[ツールを付与する](#grant-tools) を参照してください。 |
 | `--disallow-tools <tools...>` | なし | すべてのケースから組み込みツールを削除します。[実行から組み込みツールを削除する](#disallow-tools) を参照してください。 |
 | `--scaffold` | オフ | 各ケースの [`scaffold_script`](#add-setup-or-history-with-case-yaml) を実行します。 |
@@ -456,7 +464,7 @@ CI ランナーには、以下も必要です。
 
 ## 結果を読む
 
-少なくとも 1 つのケースを持つすべての実行は、eval ディレクトリ内に `results/<timestamp>/` ディレクトリを書き込み、`aggregate-result.json` と `report.html` を含みます。パスターゲットの場合はプラグインの下。プラグインに名前を付けた場合は現在のディレクトリの下。[ターゲットテーブル](#choose-what-to-evaluate) に示すように。サマリーテーブル、JSON、レポートはすべて同じ結果データをレンダリングします。
+少なくとも 1 つのケースを持つすべての実行は、eval ディレクトリ内に `results/<timestamp>/` ディレクトリを書き込み、`aggregate-result.json` と `report.html` を含みます。パスターゲットの場合はプラグインの下。プラグインを名前で指定した場合は現在のディレクトリの下。[ターゲットテーブル](#choose-what-to-evaluate) に示すように。サマリーテーブル、JSON、レポートはすべて同じ結果データをレンダリングします。
 
 ### HTML レポート
 
@@ -622,8 +630,8 @@ evals/
 | `tool_used` | `tool`、`input_match`、`min`、`max` | JSON エンコードされた入力がオプションの `input_match` regex にマッチする `tool` への呼び出し数が `min`（デフォルト 1）と `max`（デフォルト無制限）の間です。ツールが呼び出されなかったことを主張するには、`min: 0` と `max: 0` の両方を設定します |
 | `tool_order` | `before`、`after` | 両方のツールが呼び出され、最初にマッチする `before` 呼び出しが最初にマッチする `after` 呼び出しより前です。各々はツール名または `{ tool, input_match }` です |
 | `file_exists` | `path`、`exists` | Claude が作成したファイルが `path` の glob に一致する、または `exists: false` の場合は一致するファイルがない。実行中に作成されたファイルのみが対象となる |
-| `llm` | `criteria`、`focus` | ジャッジモデルが少なくとも 3 回中 2 回のルーブリックで PASS に投票します。`.md` レイアウトではファイル本文が criteria です |
-| `baseline` | `baseline_file`、`criteria` | ジャッジが実行が `baseline_file`（ケースディレクトリ内の `.jsonl`）の参照トランスクリプトと同じくらい criteria を満たしていることを検出します |
+| `llm` | `criteria`、`focus` | ジャッジモデルが 3 回の投票のうち少なくとも 2 回、ルーブリックに PASS を投じます。`.md` レイアウトではファイル本文が criteria です |
+| `baseline` | `baseline_file`、`criteria` | ジャッジが、実行は `baseline_file`（ケースディレクトリ内の `.jsonl`）の参照トランスクリプトと同等以上に criteria を満たしていると判定します |
 
 ### モックファイル
 

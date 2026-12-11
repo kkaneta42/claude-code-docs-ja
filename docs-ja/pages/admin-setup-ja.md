@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -225,7 +233,7 @@ Team、Enterprise、Claude API、およびクラウドプロバイダープラ�
 * エンタープライズ認証オプションが見つからない場合は `claude update` を実行する
 * 更新後にターミナルを再起動する
 
-開発者が「You haven't been added to your organization yet」というメッセージを見た場合、そのシートには Claude Code アクセスが含まれておらず、管理コンソールで更新する必要があります。
+開発者に「You haven't been added to your organization yet」と表示された場合は、[プロビジョニングモード](https://support.claude.com/en/articles/13133195-set-up-jit-or-scim-provisioning) が求める方法でその開発者を追加したこと、および利用可能なシートがあることを確認してください。
 
 ## 次のステップ
 
