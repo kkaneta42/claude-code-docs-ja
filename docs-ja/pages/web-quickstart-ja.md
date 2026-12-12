@@ -88,7 +88,7 @@ GitHub への接続は 1 回限りのステップです。既に GitHub CLI を�
 * **Pro、Max、および Ultra**：**Default** という名前の環境が自動的に用意されます。
 * **Team および Enterprise**：一部の組織では、claude.ai/code が **Default** を作成します。代わりに **Create your first cloud environment** フォームが表示された場合は、事前入力された名前とネットワークアクセスを変更せず、**Create & finish** ボタンをクリックして **Default** 環境を作成します。
 
-**Default** は [**Limited** ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#access-levels) を使用します。セッションは [一般的なパッケージレジストリ](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains) およびその他の許可リストに登録されたドメインに到達できます。設定なしで利用可能な内容については、[Installed tools](https://code.claude.com/docs/ja/cloud-environments.md#installed-tools) を参照してください。
+**Default** は [**Limited** ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#access-levels) を使用します。セッションは [一般的なパッケージレジストリ](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains) およびその他の許可リストに登録されたドメインに到達できます。設定なしで利用可能な内容については、[インストール済みツール](https://code.claude.com/docs/ja/cloud-environments.md#installed-tools) を参照してください。
 
 最初のプロジェクトの場合、**Default** 環境はそのまま機能します。ネットワークアクセスを変更したり、環境変数を追加したり、セッション開始前に [setup script](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts) を実行したりするには、[環境を編集するか、追加の環境を作成](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment) してください。
 
@@ -126,7 +126,7 @@ Claude Code CLI で以下を実行します：
 
 `gh` トークンを Claude アカウントに送信するプロンプトを確認します。成功すると、Claude Code は `Connected as <your-github-username>` を出力し、[claude.ai/code](https://claude.ai/code) をブラウザで開きます。
 
-クラウド環境がまだない場合、`/web-setup` はデフォルトの **Limited** ネットワークアクセスで、setup script なしの環境を作成します。後で [環境を編集したり、変数を追加](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment) できます。`/web-setup` が完了したら、[`--cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#from-terminal-to-cloud) でターミナルからクラウドセッションを開始するか、[`/schedule`](https://code.claude.com/docs/ja/routines) で定期的なタスクをセットアップできます。
+クラウド環境がまだない場合、組織が [個人環境をオフにしている](https://code.claude.com/docs/ja/cloud-environments.md#if-your-organization-turned-off-personal-environments) 場合を除き、`/web-setup` はデフォルトの **Limited** ネットワークアクセスで、setup script なしの環境を作成します。後で [環境を編集したり、変数を追加](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment) できます。`/web-setup` が完了したら、[`--cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#from-terminal-to-cloud) でターミナルからクラウドセッションを開始するか、[`/schedule`](https://code.claude.com/docs/ja/routines) で定期的なタスクをセットアップできます。
 
 #### `/web-setup` トークンを削除
 
@@ -168,7 +168,7 @@ Claude はリポジトリをクローンし、セットアップスクリプト�
 
 [claude.ai/code](https://claude.ai/code) URL にクエリパラメータを追加することで、新しいセッションのプロンプト、リポジトリ、環境を事前入力できます。これを使用して、issue tracker のボタンなどの統合を構築し、issue の説明をプロンプトとして Claude Code を開きます。
 
-| Parameter | Description |
+| パラメータ | 説明 |
 | :- | :- |
 | `prompt` | 入力ボックスに事前入力するプロンプトテキスト。エイリアス `q` も受け入れられます。 |
 | `prompt_url` | クエリ文字列に埋め込むには長すぎるプロンプトのプロンプトテキストを取得する URL。URL はクロスオリジンリクエストを許可する必要があります。`prompt` も設定されている場合は無視されます。 |
@@ -207,7 +207,7 @@ Claude が変更をブランチにプッシュすると、チャットの横に�
 
 **4. PR 作成後も反復を続ける**
 
-PR が作成された後もセッションはライブのままです。CI 失敗出力またはレビュアーのコメントをチャットに貼り付け、Claude にそれらに対処するよう依頼します。Claude に PR を自動的に監視させるには、[Auto-fix pull requests](https://code.claude.com/docs/ja/claude-code-on-the-web.md#auto-fix-pull-requests) を参照してください。
+PR が作成された後もセッションはライブのままです。CI 失敗出力またはレビュアーのコメントをチャットに貼り付け、Claude にそれらに対処するよう依頼します。Claude に PR を自動的に監視させるには、[プルリクエストの自動修正](https://code.claude.com/docs/ja/claude-code-on-the-web.md#auto-fix-pull-requests) を参照してください。
 
 ## セットアップのトラブルシューティング
 
@@ -221,11 +221,11 @@ PR が作成された後もセッションはライブのままです。CI 失�
 
 クラウドセッションで GitHub リポジトリを操作するには、[GitHub アカウントを接続](#connect-github)するか、GitHub CLI を使用する場合はターミナルから `/web-setup` を実行してください。GitHub をまったく接続したくない場合は、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を参照して、自分のマシンで Claude Code を実行し、ブラウザまたは電話から監視してください。
 
-### 「Claude Code はアカウントで利用できません」
+### 「Claude Code isn't available on your account」
 
 選択した組織のシートに Claude Code が含まれていません。別の組織に属している場合は、そのページで **Switch organization** をクリックしてください。それ以外の場合は、組織の所有者に [Claude Code を含むシート](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)を割り当てるよう依頼してください。
 
-### `/web-setup` が「Claude にサインインしていません」と表示される
+### `/web-setup` で「Not signed in to Claude」と表示される
 
 `/web-setup` が「Not signed in to Claude. Run /login first.」と応答する場合、CLI には有効な claude.ai サインインがありません。これは以前のサインインの有効期限が切れた場合にも発生する可能性があります。`/login` を実行し、claude.ai アカウントでサインインしてから、`/web-setup` を再度実行してください。
 
@@ -248,7 +248,9 @@ Team および Enterprise プランでは、コマンドはデフォルトで非
 
 ### `--cloud` を使用する場合に「Could not create a cloud environment」または「No cloud environment available」が表示される
 
-クラウドセッション機能は、環境がない場合、デフォルトのクラウド環境を自動的に作成します。「Could not create a cloud environment」が表示される場合、自動作成に失敗しました。「No cloud environment available」が表示される場合、CLI は自動作成より前のバージョンです。どちらの場合でも、Claude Code CLI で `/web-setup` を実行するか、[claude.ai/code](https://claude.ai/code) の[環境セレクター](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment)から環境を追加してください。
+組織で[個人環境がオフになっている](https://code.claude.com/docs/ja/cloud-environments.md#if-your-organization-turned-off-personal-environments)場合は、[組織共有](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)環境または[セルフホスト](https://code.claude.com/docs/ja/self-hosted-environments)環境を選択してください。
+
+それ以外の場合、クラウドセッション機能は、環境がなければデフォルトのクラウド環境を自動的に作成します。「Could not create a cloud environment」が表示される場合、自動作成に失敗しました。「No cloud environment available」が表示される場合、CLI は自動作成より前のバージョンです。どちらの場合でも、Claude Code CLI で `/web-setup` を実行するか、[claude.ai/code](https://claude.ai/code) の[環境セレクター](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment)から環境を追加してください。
 
 ### セットアップスクリプトが失敗した
 

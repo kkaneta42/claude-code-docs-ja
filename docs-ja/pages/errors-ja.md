@@ -391,7 +391,7 @@ agent:
 | `Output styles are saved to local settings (.claude/settings.local.json), which this session doesn't load` | [コマンドラインエラー](#output-styles-are-saved-to-local-settings-which-this-session-doesnt-load) |
 | `/recap only runs when you ask for it yourself in this session` | [コマンドラインエラー](#recap-only-runs-when-you-ask-for-it-yourself) |
 | `/feedback is disabled by your organization's policy`、または `/bug` や `/share` に対する同様のメッセージ | [コマンドラインエラー](#feedback-is-disabled-by-your-organizations-policy) |
-| `Sandbox settings not changed: <path> couldn't be updated` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#%2Fsandbox-prints-sandbox-settings-not-changed) |
+| `Sandbox settings not changed: <path> couldn't be updated` | [Bash サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#sandbox-settings-not-changed) |
 | `Voice mode is turned off by` / `Voice mode is turned on by` | [設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence) |
 | `` `plugin eval` is currently in early access `` / `` `plugin eval` is currently unavailable `` | [プラグインエラー](#plugin-eval-is-currently-in-early-access) |
 | `credential store on this machine holds a symbolic link inside it` | [ツールを付与する](https://code.claude.com/docs/ja/plugin-evals.md#grant-tools) |
@@ -481,14 +481,14 @@ agent:
 | `Error: this write left the memory index at MEMORY.md at ..., over its ... read limit` | [ツールエラー](#memory-index-is-over-its-read-limit) |
 | `Working directory "<dir>" no longer exists, so this command was not run` | [コマンド間で保持されるもの](https://code.claude.com/docs/ja/tools-reference.md#what-persists-between-commands) |
 | `the settings passed with --settings or the SDK's settings option configure the sandbox but failed validation` | [サンドボックス設定](https://code.claude.com/docs/ja/settings-reference.md#sandbox-settings) |
-| `Sandbox is required but failed to initialize: <reason>` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#commands-refused-with-sandbox-is-required) |
+| `Sandbox is required but failed to initialize: <reason>` | [Bash サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#commands-refused-with-sandbox-is-required) |
 | `too long for macOS, which limits their total size` / `one path in the sandbox's rules is longer than macOS accepts` | パスリストを短くする、使用していない git worktree を削除するなど、メッセージに示された修正方法に従います。 |
-| `Sandbox is required (sandbox.failIfUnavailable) and stopped being available in this session: <reason>` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#commands-refused-with-sandbox-is-required) |
+| `Sandbox is required (sandbox.failIfUnavailable) and stopped being available in this session: <reason>` | [Bash サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#commands-refused-with-sandbox-is-required) |
 | `could not apply the sandbox's protections to this session's worktree` | [サンドボックス設定](https://code.claude.com/docs/ja/settings-reference.md#sandbox-settings) |
 | `Cannot create worktree "<name>": git could write outside this repository` | [Claude Code が worktree の使用を拒否する](https://code.claude.com/docs/ja/worktrees.md#claude-code-refuses-to-use-a-worktree) |
 | `The session was not moved: <path> leads to another folder through a symlink` | [Claude Code が worktree の使用を拒否する](https://code.claude.com/docs/ja/worktrees.md#claude-code-refuses-to-use-a-worktree) |
 | `pkill: refusing to run` | [ツールエラー](#pkill-pattern-matches-the-claude-code-process) |
-| `Sandbox settings can't be changed here` / `Sandbox settings are overridden by a higher-priority configuration` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#sandbox-settings-overridden) |
+| `Sandbox settings can't be changed here` / `Sandbox settings are overridden by a higher-priority configuration` | [Bash サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#sandbox-settings-overridden) |
 | `GH_HOST names a host other than github.com` / `GH_REPO names a host other than github.com` | `gh api --hostname ghe.example.com repos/my-org/my-repo/pulls` のように、`gh api` コマンドに `--hostname <host>` を渡すよう Claude に依頼します。`GH_REPO` の場合は、コマンドの `{owner}` と `{repo}` を実際の名前に置き換えるようにも Claude に依頼します。 |
 | `Failed to write to <name>'s inbox — nothing was sent` | [ツールエラー](#failed-to-write-to-a-teammate-inbox) |
 | `Failed to write the plan approval request to the lead's inbox — plan not submitted` | [ツールエラー](#failed-to-write-to-a-teammate-inbox) |
@@ -542,7 +542,7 @@ agent:
 | `Can't open MCP settings in a background session` | [バックグラウンドセッションのエラー](#commands-refused-in-a-background-session) |
 | `blocked because the path is spelled in a form that cannot be safely resolved` | [バックグラウンドセッションのエラー](#write-or-command-blocked-because-the-path-cannot-be-safely-resolved) |
 | `blocked because the path is network-shaped` | [バックグラウンドセッションのエラー](#write-or-command-blocked-because-the-path-names-a-network-location) |
-| `is isolated in the worktree <path>, but this command <reason>. Refusing to run it` | [バックグラウンドセッションのエラー](#command-blocked-by-the-worktree-isolation-checks) |
+| `is isolated in the worktree <path>, but <reason>. Refusing to run` | [バックグラウンドセッションのエラー](#command-blocked-by-the-worktree-isolation-checks) |
 | `too complex to verify that it stays inside the worktree` | [バックグラウンドセッションのエラー](#command-blocked-by-the-worktree-isolation-checks) |
 | `This session has no saved transcript` | [バックグラウンドセッションのエラー](#this-session-has-no-saved-transcript) |
 | `Can't open — this session is running in another terminal` | [バックグラウンドセッションのエラー](#this-session-is-running-in-another-terminal) |
@@ -576,6 +576,8 @@ agent:
 | ``Couldn't start the session. Run `claude daemon stop --any` `` | [シェルからセッションを管理する](https://code.claude.com/docs/ja/agent-view.md#manage-sessions-from-the-shell) |
 | `daemon binary was deleted (upgrade in progress)` | [シェルからセッションを管理する](https://code.claude.com/docs/ja/agent-view.md#manage-sessions-from-the-shell) |
 | `Claude Code process exited with code N` | [ラッパーと IDE のエラー](#claude-code-process-exited-with-code-n) |
+| `This session’s branch or tag couldn’t be found`（セルフホスト環境） | [セルフホスト環境のトラブルシューティング](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#no-longer-exists-on-the-remote) |
+| `This session’s repository couldn’t be prepared` / `Claude Code couldn’t start in this self-hosted environment` | [セルフホスト環境のトラブルシューティング](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#troubleshooting) |
 | `Subprocess initialization did not complete within 60000ms` | [ラッパーと IDE のエラー](#subprocess-initialization-did-not-complete-within-60000ms) |
 | `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting` | [ラッパーと IDE のエラー](#subprocess-initialization-did-not-complete-within-60000ms) |
 | `The connection to Claude Code ended. Your message may not have been processed` / `The connection to Claude Code ended before this message completed` | [ラッパーと IDE のエラー](#the-connection-to-claude-code-ended-before-this-message-completed) |
@@ -583,6 +585,7 @@ agent:
 | `The last request was refused`（VS Code のサインイン画面） | **Cancel** を選択してから、会話のエラーをこの表で調べてください。 |
 | `Plan not copied: The new session starts without a plan file.`（VS Code） | プランが必要な場合は、新しいセッションで Claude にもう一度書くよう依頼してください。 |
 | `Cloud sessions are unavailable while CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is set`（VS Code） | [claude.ai/code](https://claude.ai/code) でクラウドセッションを開いてください。 |
+| `Voice dictation is turned off by your organization`（VS Code） | 組織で音声入力が利用可能かどうかを管理者に確認してください。 |
 | `A message is still queued` / `A /clear is still queued`（VS Code でコードを巻き戻すとき） | Claude を停止してから、メッセージの残りの指示に従ってください。 |
 | `Diffs didn’t load` / `Couldn’t load the diff view or code colors`（VS Code） | 差分をクリックして再試行するか、ウィンドウを再読み込みしてください。 |
 | `Settings file is empty, and another program may still be writing it: <path>`（VS Code） | 1 分ほど待ってから再試行してください。メッセージが繰り返し表示される場合は、ファイルに `{}` を記述してください。 |
@@ -669,8 +672,8 @@ agent:
 | `is ignored — managed settings set allowManagedReadPathsOnly` / `is ignored — managed settings set allowManagedDomainsOnly` | [設定の警告](#sandbox-allow-entries-are-ignored-under-a-managed-lock) |
 | `Sandbox mask files left behind at write-deny paths` | [設定の警告](#stale-sandbox-mask-files-left-by-a-killed-session) |
 | `Stale sandbox mask files left by a killed session` | [設定の警告](#stale-sandbox-mask-files-left-by-a-killed-session) |
-| `Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#apparmor-restriction-stops-bubblewrap) |
-| `bwrap: setting up uid map: Permission denied` / `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` | [サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandboxing.md#bwrap-uid-map-permission-denied) |
+| `Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here` | [Bash サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#apparmor-restriction-stops-bubblewrap) |
+| `bwrap: setting up uid map: Permission denied` / `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` | [Bash サンドボックス化のトラブルシューティング](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#bwrap-uid-map-permission-denied) |
 | 応答の品質が通常より低いように見える | [応答の品質](#responses-seem-lower-quality-than-usual) |
 
 ## 自動再試行
@@ -739,7 +742,7 @@ v2.1.309 より前は、これらの接続ではバナーは 20 秒後に表示�
 | 変数 | デフォルト | 効果 |
 | :- | :- | :- |
 | [`CLAUDE_CODE_MAX_RETRIES`](https://code.claude.com/docs/ja/env-vars) | 10 | 再試行の回数。上限は 15 です。スクリプトで障害をより早く表面化させるには、値を下げてください。v2.1.199 以降で `CLAUDE_CODE_RETRY_WATCHDOG` を設定している場合、上限は適用されず、容量エラー以外の一時的なエラーのデフォルトは 300 になります。 |
-| [`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/ja/env-vars) | 未設定 | CI ジョブなどの無人セッションで `1` に設定すると、`429` および `529` の容量エラーを `CLAUDE_CODE_MAX_RETRIES` を超えて再試行し続けます。例外については、[再試行ウォッチドッグが再試行を停止する場合](#when-the-retry-watchdog-stops-retrying)を参照してください。fast mode のリクエストについては、[Handle rate limits](https://code.claude.com/docs/ja/fast-mode.md#handle-rate-limits) を参照してください。 |
+| [`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/ja/env-vars) | 未設定 | CI ジョブなどの無人セッションで `1` に設定すると、`429` および `529` の容量エラーを `CLAUDE_CODE_MAX_RETRIES` を超えて再試行し続けます。例外については、[再試行ウォッチドッグが再試行を停止する場合](#when-the-retry-watchdog-stops-retrying)を参照してください。fast mode のリクエストについては、[レート制限の処理](https://code.claude.com/docs/ja/fast-mode.md#handle-rate-limits) を参照してください。 |
 | [`CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`](https://code.claude.com/docs/ja/env-vars) | 未設定 | `CLAUDE_CODE_RETRY_WATCHDOG` が設定されている場合に、各 API リクエストが `429` および `529` エラーの解消を待つのに費やす最大時間。単位はミリ秒です。未設定の場合、待機時間に制限はありません。Claude Code v2.1.295 以降が必要です。 |
 | `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS` | 上限なし | `CLAUDE_CODE_RETRY_WATCHDOG` が設定されている場合に、1 つのリクエストがプランの[使用制限](#youve-hit-your-session-limit)（セッション制限や週間制限など）のリセットを待つ最長時間。単位はミリ秒です。リセットまでの時間がこの上限より長い場合、リクエストは即座に失敗します。ただし、使用クレジットに余裕がある場合、または API がそれを確認できなかった場合は除きます。それらの場合はリクエストが再試行され、成功する前に上限の時間を過ぎると失敗します。Claude Code v2.1.301 以降が必要です。 |
 | [`CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS`](https://code.claude.com/docs/ja/env-vars) | 未設定 | `CLAUDE_CODE_RETRY_WATCHDOG` が設定された状態でリクエストが[使用制限](#youve-hit-your-session-limit)のリセットを待っている間に、その制限がすでに解除されたかどうかを確認する間隔の最小値 (ミリ秒)。確認で制限の解除が判明した場合、リクエストは即座に送信されます。`60000` から `10800000` までの数字のみで指定してください。未設定の場合、またはその範囲外の場合は、確認は行われません。Claude Code がこれらの確認をスキップする場合については、[環境変数リファレンス](https://code.claude.com/docs/ja/env-vars.md)を参照してください。Claude Code v2.1.305 以降が必要です。 |
@@ -790,7 +793,7 @@ API 自体から返される 5xx は、API 内部の予期しない障害を示�
 * [status.claude.com](https://status.claude.com) またはメッセージに示されているプロバイダーのステータスページで、アクティブなインシデントを確認してください
 * 1 分待ってから、メッセージを再度送信してください。元のメッセージはまだ会話に残っているため、長いプロンプトの場合は、全体を貼り付ける代わりに `try again` と入力できます。
 * [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/env-vars) が [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway) を指しており、すべてのリクエストがこの形で失敗する場合は、ゲートウェイとそのアップストリームが [ツール検索](https://code.claude.com/docs/ja/mcp.md#tool-search-through-a-gateway) のフィールドを受け付けることを確認してください。デフォルトでは、Claude Code は `defer_loading` ツールフィールドと `tool_reference` ブロックを、それらを有効にする `anthropic-beta` ヘッダーとともに送信します。v2.1.304 より前では、`ENABLE_TOOL_SEARCH` でオンにしない限り、ゲートウェイの背後ではツール検索はオフになっていました。
-* エラーが投稿されたインシデントなしで続く場合は、`/feedback` を実行して、Anthropic がリクエストの詳細で調査できるようにしてください。環境で `/feedback` が利用できない場合は、[Report an error](#report-an-error) を参照してください。
+* エラーが投稿されたインシデントなしで続く場合は、`/feedback` を実行して、Anthropic がリクエストの詳細で調査できるようにしてください。環境で `/feedback` が利用できない場合は、[エラーを報告する](#report-an-error) を参照してください。
 
 ### API Error: Repeated 529 Overloaded errors
 
@@ -828,13 +831,13 @@ Request timed out
 * リクエストを再試行してください
 * メッセージが `Request timed out` の後にも続き、[環境変数](https://code.claude.com/docs/ja/env-vars.md#set-environment-variables) を示している場合は、メッセージの指示に従ってください。`No data arrived` は、[ボディのアイドルタイムアウト](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs) がリクエストを終了したことを意味します。
 * v2.1.328 より前のバージョンでネットワークまたはプロキシが遅い場合は、[`API_TIMEOUT_MS`](#tune-retry-behavior) を上げてください。それでもリクエストがタイムアウトする場合は、[v2.1.328 以降に更新](https://code.claude.com/docs/ja/setup.md#update-claude-code) し、次のタイムアウトメッセージに示されている変数を設定してください。更新できない場合は、[`API_FORCE_IDLE_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) を `0` に設定してください。
-* タイムアウトが頻繁で、ネットワークが正常な場合は、以下の [Network and connection errors](#network-and-connection-errors) を参照してください
+* タイムアウトが頻繁で、ネットワークが正常な場合は、以下の [ネットワークと接続のエラー](#network-and-connection-errors) を参照してください
 
 ### No response from API
 
 Claude Code はストリーミングリクエストを送信しましたが、API は最初のバイトの期限内に応答ヘッダーを返しませんでした。Claude Code はこのようなリクエストを、完全な `API_TIMEOUT_MS` リクエストタイムアウトを待つ代わりに中止し、[retry budget](#tune-retry-behavior) が許可する場合は再度送信します。再試行でも期限が過ぎた場合、ターンはこのメッセージで終了し、各試行が待機した時間を示します。
 
-[`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/ja/env-vars) を設定すると、Claude Code はターンを終了する代わりに、[Tune retry behavior](#tune-retry-behavior) で説明されているバジェットの下で再試行を続けます。
+[`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/ja/env-vars) を設定すると、Claude Code はターンを終了する代わりに、[再試行の動作を調整する](#tune-retry-behavior) で説明されているバジェットの下で再試行を続けます。
 
 ```text theme={null}
 API Error: No response from API (waited 3m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer.
@@ -842,7 +845,7 @@ API Error: No response from API (waited 3m, then 10m on the retry). If a proxy o
 
 Claude Code は最初の試行の応答ヘッダーの待機と再試行の待機を個別に設定します。
 
-* **最初の試行**: [`CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS`](https://code.claude.com/docs/ja/env-vars) を 1 以上に設定した場合、10 秒から 30 分の間にクランプされます。それ以外の場合、Claude Code は [Streaming idle watchdogs](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs) に記載されているバイトレベルのウォッチドッグタイムアウトを使用するため、そのタイムアウトを変更する変数はこの待機も変更します。どちらの場合でも、Claude Code はリクエストボディの 32KB ごとに 1 秒を追加します。
+* **最初の試行**: [`CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS`](https://code.claude.com/docs/ja/env-vars) を 1 以上に設定した場合、10 秒から 30 分の間にクランプされます。それ以外の場合、Claude Code は [ストリーミングのアイドルウォッチドッグ](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs) に記載されているバイトレベルのウォッチドッグタイムアウトを使用するため、そのタイムアウトを変更する変数はこの待機も変更します。どちらの場合でも、Claude Code はリクエストボディの 32KB ごとに 1 秒を追加します。
 * **再試行**: `API_TIMEOUT_MS` より 1 秒少ない、デフォルトではほぼ 10 分。これにより、再試行は応答を生成完了まで保持するプロキシまたはゲートウェイを上回ることができます。Amazon Bedrock では、再試行は最初の試行と同じ期限を使用し、メッセージは 2 つの期間ではなく 1 つの期間を示します。
 
   Amazon Bedrock を除き、`API_TIMEOUT_MS` を `0` に設定した場合、再試行は 10 分に 32KB ごとに 1 秒を加えた時間、または最初の試行の待機のほうが長い場合はその時間だけ待機します。
@@ -878,7 +881,7 @@ API Error: The response stream was malformed. The response above may be incomple
 * `Your computer went to sleep mid-response`: Claude Code は、レスポンスがストリーミング中にコンピューターがスリープ状態になったことを検出しました。コンピューターが起動すると、Claude Code は接続を破損として扱い、読み取りを停止します。
 * `Part of the response never arrived`: ストリームイベントが API と Claude Code の間でドロップされたため、後のイベントが到着しなかったコンテンツを参照していました。v2.1.281 より前では、このケースは `API Error: Content block not found` でターンを終了していました。
 * `The response stream was malformed`: 既に完了していたコンテンツブロックのイベントが到着しました。または、イベントが破損した状態で到着しました。破損したイベントとは、データが有効な JSON ではない、コンテンツが欠落している、またはコンテンツがイベントのタイプと一致しないイベントです。v2.1.284 より前では、Claude が思考、テキストのブロック、またはツール呼び出しを完了した後に無効な JSON を持つイベントが到着した場合、パーサーの生のエラー（`API Error: JSON Parse error` で始まるものなど）が代わりに表示されていました。
-* `The response stopped arriving`: 接続は開いたままでしたが、データの配信を停止したため、ストリーミングアイドルウォッチドッグがそれを中止しました。v2.1.222 より前では、Claude Code は `ANTHROPIC_BASE_URL` または `ANTHROPIC_AWS_BASE_URL` を通じて到達する [ゲートウェイ](https://code.claude.com/docs/ja/gateways.md) 接続で、サーバーのキープアライブピングがまだ到着している間にもこの障害を報告することがありました。これは、そこでは解析された応答イベントのみをカウントしていたためです。アップグレードすると、これらのルートでの誤ったタイムアウトが発生しなくなります。`ANTHROPIC_BEDROCK_BASE_URL` などのプロバイダーベース URL を通じて到達するゲートウェイは、バイトウォッチドッグでラップされていません。[Streaming idle watchdogs](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs) を参照してください。
+* `The response stopped arriving`: 接続は開いたままでしたが、データの配信を停止したため、ストリーミングアイドルウォッチドッグがそれを中止しました。v2.1.222 より前では、Claude Code は `ANTHROPIC_BASE_URL` または `ANTHROPIC_AWS_BASE_URL` を通じて到達する [ゲートウェイ](https://code.claude.com/docs/ja/gateways.md) 接続で、サーバーのキープアライブピングがまだ到着している間にもこの障害を報告することがありました。これは、そこでは解析された応答イベントのみをカウントしていたためです。アップグレードすると、これらのルートでの誤ったタイムアウトが発生しなくなります。`ANTHROPIC_BEDROCK_BASE_URL` などのプロバイダーベース URL を通じて到達するゲートウェイは、バイトウォッチドッグでラップされていません。[ストリーミングのアイドルウォッチドッグ](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs) を参照してください。
 
 v2.1.227 より前では、`Connection lost mid-response` は `Connection closed mid-response` と読まれ、`The response stopped arriving` は `Response stalled mid-stream` と読まれていました。
 
@@ -889,7 +892,7 @@ Claude がテキストまたはツール呼び出しを開始する前にドロ�
 
 4 つのケースでは、Claude Code はこの通知をすぐに表示せずに障害を処理します。
 
-* レスポンスの前半で、Claude Code は障害を再試行するか、別のエラーでターンを終了します。[Automatic retries](#automatic-retries) を参照してください。
+* レスポンスの前半で、Claude Code は障害を再試行するか、別のエラーでターンを終了します。[自動再試行](#automatic-retries) を参照してください。
 * Claude が応答を完了した後にサーバーエラー、接続の切断、またはストールが発生した場合、Claude Code は完全なレスポンスを保持し、ターンを正常に終了します。v2.1.222 より前では、Claude Code はレスポンスの完了後に接続が切断またはストールした場合、この通知を表示し、ターンをエラーとして報告していました。
 * [非対話セッション](https://code.claude.com/docs/ja/headless.md)では、メイン会話の途中で切れたレスポンスがテキストを含むがツール呼び出しを含まない場合、ターンは部分的な出力から続行されます。この通知は、Claude Code がこれらの継続を使い果たした後にのみ、そのようなレスポンスに対して表示されます。
 
@@ -902,7 +905,7 @@ Claude がテキストまたはツール呼び出しを開始する前にドロ�
 * [非対話モード](https://code.claude.com/docs/ja/headless.md)（`-p`）では：
   * デフォルトのテキスト出力では、Claude Code は、ターンの前半から保持している最後のテキストのブロックを出力し、その後このメッセージを出力します。何も保持していない場合、Claude Code はこのメッセージのみを出力します。例えば、Claude Code がターン中に会話を圧縮し、そのテキストをクリアした場合です。v2.1.219 より前では、Claude Code は `-p` テキスト出力でこのメッセージのみを出力し、既に生成されたレスポンスを削除していました。
   * `--output-format json` または `stream-json` では、Claude Code はこのメッセージを `result` フィールドで報告します。
-  * 接続が安定したら、ターンを続行するために、セッションを再開し、[Continue conversations](https://code.claude.com/docs/ja/headless.md#continue-conversations) で説明されているように `continue` を送信してください。
+  * 接続が安定したら、ターンを続行するために、セッションを再開し、[会話を続ける](https://code.claude.com/docs/ja/headless.md#continue-conversations) で説明されているように `continue` を送信してください。
 
 ### Auto mode cannot determine the safety of an action
 
@@ -1005,7 +1008,7 @@ Auto mode is unavailable — the server returned no safety verdict for the last 
 * 拒否が `(the conversation is too long for the check)` を示している場合は、Claude Code のプロンプトで `/compact` を実行して会話を短くしてください。会話が短くなるまでは、別のメッセージを送信しても同じ拒否になります。[自動圧縮](https://code.claude.com/docs/ja/settings-reference.md#autocompactenabled) をオフにしている場合は、次回 Claude Code が自動で圧縮するように再度オンにしてください。
 * 別のメッセージを送信して、Claude が再度試行するようにしてください。レスポンスのカウントはリセットされます。
 * 停止が繰り返され、リクエストが [LLM ゲートウェイまたはプロキシ](https://code.claude.com/docs/ja/llm-gateway) を経由する場合は、それがストリーミングレスポンスを途中で切り詰めたり書き換えたりしていないかを確認してください。[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review) にはどのゲートウェイの動作が拒否を引き起こすかが記載され、[ゲートウェイ互換性ガイド](https://code.claude.com/docs/ja/llm-gateway-protocol.md#feature-pass-through) には変更せずにそのまま渡すべきものが記載されています。
-* 代わりにアクションを自分で承認するには、[auto モードから切り替えてください](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)。`-p` 実行については、[Auto-approve tools](https://code.claude.com/docs/ja/headless.md#auto-approve-tools) を参照してください。
+* 代わりにアクションを自分で承認するには、[auto モードから切り替えてください](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)。`-p` 実行については、[ツールを自動承認する](https://code.claude.com/docs/ja/headless.md#auto-approve-tools) を参照してください。
 
 v2.1.280 より前では、Claude Code は判定のないレスポンスからの各アクションを直ちに拒否し、ターンを停止することはありませんでした。
 
@@ -1054,10 +1057,10 @@ Agent terminated early due to an API error: <error detail>
 
 **対応方法：**
 
-* コロンの後のエラー詳細を、このページの該当するセクション（[Usage limits](#usage-limits) や [Server errors](#server-errors) など）と照合し、そのセクションの手順に従ってください
+* コロンの後のエラー詳細を、このページの該当するセクション（[使用制限](#usage-limits) や [サーバーエラー](#server-errors) など）と照合し、そのセクションの手順に従ってください
 * 根本のエラーが解消されたら、Claude にタスクを再試行するか、[サブエージェントを再開する](https://code.claude.com/docs/ja/sub-agents.md#resume-subagents) よう依頼してください
 
-レート制限、オーバーロード、またはサーバーエラーが、既にテキスト出力を生成したフォアグラウンドサブエージェントを中断した場合、Claude はこのエラーの代わりに、不完全としてマークされたその部分的な出力を受け取ります。出力がツール呼び出しのみだったサブエージェントもこのエラーを受け取ります。v2.1.199 では、その形の出力は代わりに空の部分的な結果を返していました。[API errors in subagents](https://code.claude.com/docs/ja/sub-agents.md#api-errors-in-subagents) を参照してください。
+レート制限、オーバーロード、またはサーバーエラーが、既にテキスト出力を生成したフォアグラウンドサブエージェントを中断した場合、Claude はこのエラーの代わりに、不完全としてマークされたその部分的な出力を受け取ります。出力がツール呼び出しのみだったサブエージェントもこのエラーを受け取ります。v2.1.199 では、その形の出力は代わりに空の部分的な結果を返していました。[サブエージェントでの API エラー](https://code.claude.com/docs/ja/sub-agents.md#api-errors-in-subagents) を参照してください。
 
 ## 使用制限
 
@@ -2155,7 +2158,9 @@ v2.1.273 より前は、Agent Platform からの 403 に対して汎用的な `P
 
 ### Microsoft Foundry authentication failed
 
-[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) が 401 または 403 を返しました。リクエストの Azure 認証情報が拒否されたか、その背後にある ID が Foundry リソースへのアクセス権を持っていません。`/login` では Azure 認証情報を発行できません。中央のアクションヒントはセットアップによって異なります。変わらない部分は先頭の `Microsoft Foundry authentication failed` です。
+[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) が 401 または 403 を返しました。リクエストの Azure 認証情報が拒否されたか、その背後にある ID が Foundry リソースへのアクセス権を持っていません。中間のアクションのヒントは設定によって異なります。
+
+変わらない部分は、先頭の `Microsoft Foundry authentication failed` です。
 
 ```text theme={null}
 Microsoft Foundry authentication failed · refresh your Foundry credential (ANTHROPIC_FOUNDRY_AUTH_TOKEN, ANTHROPIC_FOUNDRY_API_KEY, Azure sign-in for Entra, or your proxy token) and retry · if credentials are current, check access to the Foundry resource · API Error: 401 ...
@@ -5682,21 +5687,23 @@ This write was blocked because the path is network-shaped (a UNC share or /net a
 
 ### worktree 分離チェックによってコマンドがブロックされた
 
-Claude が [worktree で分離されたセッション](https://code.claude.com/docs/ja/worktrees.md#how-claude-code-enforces-isolation)で Bash、[PowerShell](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)、または [Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) コマンドを実行し、Claude Code が次のいずれかの理由でそれを拒否しました。
+Claude が [worktree で分離されたセッション](https://code.claude.com/docs/ja/worktrees.md#how-claude-code-enforces-isolation)で Bash、[PowerShell](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)、または [Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) コマンドを実行し、Claude Code がそれを拒否しました。
 
-* コマンドがメインチェックアウトまたは別の worktree で実行されることになる。メッセージには、作業ディレクトリが `resolved to the shared checkout` または `is in a different worktree` と示されます。
-* Bash または Monitor コマンドが git をメインチェックアウトに向けている。
-* コマンドが実行する git がすべて worktree 内にとどまることを、Claude Code が Bash または Monitor コマンドのテキストから検証できない。git を一切含まないコマンドでも、この理由で拒否されることがあります。`${!name}` のような変数の間接参照を展開したり、`${ command; }` のような Bash 関数置換を実行したりすると、実行時に値が生成され、その値自体がコマンドになりうるためです。
-
-メッセージは `is isolated in the worktree <path>, but this command` の後に理由が続きます。たとえば、Claude Code がテキストを検証できなかったコマンドの場合は次のようになります。
+メッセージは `is isolated in the worktree <path>, but` の後に理由が続きます。たとえば、git がメインチェックアウト（メッセージでは shared checkout と呼ばれます）に向けられている場合は次のようになります。
 
 ```text wrap theme={null}
-This session is isolated in the worktree /path/to/worktree, but this command evaluates ${!x@P} arithmetically inside a construct too complex to verify, which can run a command hidden in a variable's value. Refusing to run it — a worktree-isolated session's git operations must target its own worktree. Split it into plain, separate commands and run them from /path/to/worktree.
+This session is isolated in the worktree /path/to/worktree, but this command runs git outside it, in the shared checkout or another worktree (/path/to/main-checkout). Refusing to run it — a worktree-isolated session's git commands must stay in its own worktree. Run the equivalent there, without that path.
 ```
+
+理由には次のようなものがあります。
+
+* コマンドがメインチェックアウト、またはメインチェックアウト内の別の worktree で実行されることになる。メッセージには、作業ディレクトリが `resolved to the shared checkout` または `is in a different worktree` と示されます。
+* Bash または Monitor コマンドが git をメインチェックアウト、またはメインチェックアウト内の別の worktree に向けている。メッセージには、コマンドが `runs git outside it` と示されます。
 
 **対処方法:**
 
-* **git がメインチェックアウトに向けられている場合、またはコマンドテキストを検証できない場合**: 何もする必要はありません。Claude はメッセージを読み、最後の文が求める方法でコマンドを書き直します。依頼したコマンドがテキスト内の展開を理由に拒否され続ける場合は、指摘された値をリテラルで記述し、worktree 内から git を単独のシンプルなコマンドとして実行してください
+* **メインチェックアウトで実行されることになるコマンド、または git をそこに向けているコマンドの場合**: 何もする必要はありません。メッセージが Claude に進め方を示します
+* メッセージに `verify`、`verified`、`computed at runtime`、または `hands text naming git to a shell` が含まれる場合は、[Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)して v2.1.345 以降にしてください。v2.1.345 より前は、git がどこで実行されるかをコマンドのテキストから判断できない場合にも、Claude Code はコマンドを拒否していました
 * 意図的にメインチェックアウトに対して操作するには、セッション外のターミナルで自分でコマンドを実行してください
 
 ### This session has no saved transcript
@@ -6983,8 +6990,8 @@ Claude が疑わしいプロンプトインジェクションについて警告�
 このページで扱っていないコンポーネントからのエラーについては、関連するガイドを参照してください。
 
 * MCP サーバーが接続または認証に失敗した場合：[MCP](https://code.claude.com/docs/ja/mcp.md)
-* Hook スクリプトが失敗したか、ツールをブロックした場合：[Debug hooks](https://code.claude.com/docs/ja/hooks.md#debug-hooks)
-* インストール中に権限が拒否されたか、ファイルシステムエラーが発生した場合：[Troubleshoot installation and login](https://code.claude.com/docs/ja/troubleshoot-install.md)
+* Hook スクリプトが失敗したか、ツールをブロックした場合：[フックをデバッグ](https://code.claude.com/docs/ja/hooks.md#debug-hooks)
+* インストール中に権限が拒否されたか、ファイルシステムエラーが発生した場合：[インストールとログインのトラブルシューティング](https://code.claude.com/docs/ja/troubleshoot-install.md)
 
 ここにエラーが記載されていない場合、または提案された修正が役に立たない場合：
 

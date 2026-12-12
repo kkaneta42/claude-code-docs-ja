@@ -190,8 +190,11 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `claude_code_self_hosted_runner_initializing_sessions` | 現在初期化フェーズにあるセッション（割り当てから子プロセスの init イベントまで） |
 | `claude_code_self_hosted_runner_ready_idle_sessions` | `initializing_sessions` のカウントに含まれるセッションのうち、実行するものがない状態で読み込まれたセッション（ユーザーがメッセージを送信せずに開いた一時停止中のセッションなど）。ランナーと子プロセスの両方で v2.1.337 以降が必要です。 |
 | `claude_code_self_hosted_runner_session_init_duration_seconds` | セッション初期化所要時間のヒストグラム |
+| `claude_code_self_hosted_runner_session_init_step_duration_seconds{step}` | ステップ別のセッション初期化所要時間のヒストグラム：`connect`、`prepare`、`sources`、`branches`、`launch`。Claude Code v2.1.345 以降が必要です。 |
+| `claude_code_self_hosted_runner_checkout_hook_duration_seconds{result}` | 結果別の [`checkout` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#checkout)所要時間のヒストグラム：`ok`、`failed`、`timeout`。Claude Code v2.1.345 以降が必要です。 |
 | `claude_code_self_hosted_runner_session_init_errors_total` | init に到達する前に失敗したセッション：チェックアウトフックの失敗、git の準備、トークンの問題、または init 前の子プロセスのクラッシュ |
 | `claude_code_self_hosted_runner_session_start_hook_errors_total` | エラー結果を報告した `SessionStart` フック。失敗したフックの実行ごとに 1 つ |
+| `claude_code_self_hosted_runner_hook_no_verdict_total{tier,reason,call_refused}` | ツール呼び出しを決定せずに失敗した `PreToolUse` フックの実行（`timed_out` などの `reason` ラベル別）。`tier` ラベルは[管理設定](https://code.claude.com/docs/ja/managed-settings.md)からのフックでは `managed` になり、`call_refused` ラベルは失敗によって呼び出しがブロックされた場合に `true` になります。ランナーと子プロセスの両方で v2.1.345 以降が必要です。 |
 | `claude_code_self_hosted_runner_session_idle_seconds{session_id,client_platform}` | セッションがアイドルになってからの秒数を示すセッションごとのゲージ。応答のない権限プロンプトで止まっているセッションを終了させる際に役立ちます。 |
 
 オーケストレーターは、自身の `/healthz` と同じポートの `GET /metrics` で独自の系列を提供します。

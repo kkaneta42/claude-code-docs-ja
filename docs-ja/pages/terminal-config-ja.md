@@ -373,7 +373,7 @@ INSERT モードで Enter キーを押すと、標準的な Vim とは異なり�
 ## 関連リソース
 
 * [インタラクティブモード](https://code.claude.com/docs/ja/interactive-mode.md)：完全なキーボードショートカットリファレンスと Vim キーテーブル
-* [キーバインディング](https://code.claude.com/docs/ja/keybindings.md)：Enter と Shift+Enter を含む任意の Claude Code ショートカットを再マップ
+* [キーボードショートカット](https://code.claude.com/docs/ja/keybindings.md)：Enter と Shift+Enter を含む Claude Code のショートカットを再マップ
 * [フルスクリーンレンダリング](https://code.claude.com/docs/ja/fullscreen.md)：フルスクリーンモードでのスクロール、検索、コピーの詳細
 * [フック ガイド](https://code.claude.com/docs/ja/hooks-guide.md)：Linux と Windows の詳細な通知フック例
 * [トラブルシューティング](https://code.claude.com/docs/ja/troubleshooting.md)：ターミナル設定外の問題の修正

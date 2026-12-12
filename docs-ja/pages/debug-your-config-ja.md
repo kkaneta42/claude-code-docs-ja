@@ -45,7 +45,7 @@ Claude が指示を無視したり、設定した機能が表示されない場�
 
 > [!NOTE]
 >
-> CLAUDE.md と権限は、それぞれ異なる問題を解決します。CLAUDE.md は、Claude が適切な判断を下せるようにプロジェクトの仕組みを伝えます。[権限](https://code.claude.com/docs/ja/permissions.md)と[フック](https://code.claude.com/docs/ja/hooks.md)は、Claude の判断に関係なく制限を強制します。「ここではこのやり方をする」という内容には CLAUDE.md を使用してください。セキュリティ境界や、決して起きてはならないことなど、ガイダンスではなく保証が必要なものには、権限またはフックを使用してください。
+> CLAUDE.md と権限は、それぞれ異なる問題を解決します。CLAUDE.md は、Claude が適切な判断を下せるようにプロジェクトの仕組みを伝えます。アクションをブロックするには、[権限](https://code.claude.com/docs/ja/permissions.md)または[フック](https://code.claude.com/docs/ja/hooks.md)を使用してください。Bash や PowerShell の権限ルールは、同じコマンドが別の書き方で記述された場合に検出できないことがあるため、[セキュリティ境界にはなりません](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)。
 
 ## 解決された設定を確認する
 
@@ -181,7 +181,7 @@ Claude Code のセッションを実行していない状態のシェルで、�
 | プロジェクト MCP サーバーが追加されたが表示されない | ワンタイム承認プロンプトが却下された | プロジェクトスコープのサーバーは承認が必要です。`claude mcp reset-project-choices` を実行し、Claude Code を再起動して、サーバーを承認してください。 |
 | MCP サーバーが一部のディレクトリから起動に失敗する | `command` または `args` が相対ファイルパスを使用している | ローカルスクリプトには絶対パスを使用してください。`npx` や `uvx` のような `PATH` 上の実行可能ファイルはそのまま機能します。 |
 | MCP サーバーが予期された環境変数なしで起動する | サーバーの設定エントリがそれらを設定していない、および Claude Code が stdio サーバーに渡す環境に含まれていない。その環境は、[サブプロセスから削除される変数](https://code.claude.com/docs/ja/monitoring-usage.md#administrator-configuration)を除いた独自の環境です | サーバーの `.mcp.json` エントリ内でサーバーごとの `env` を設定してください。これは起動環境またはワークスペーストラストに依存しません。 |
-| `Bash(rm *)` 拒否ルールが `/bin/rm` または `find -delete` をブロックしない | Bash ルールは基になる実行可能ファイルではなく、リテラルコマンド文字列にマッチします。[Bash ルールがマッチしないもの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)を参照してください | [PreToolUse hook](https://code.claude.com/docs/ja/hooks-guide.md)または[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)を使用して、ハード保証を取得してください。 |
+| `Bash(rm *)` 拒否ルールが `/bin/rm` または `find -delete` をブロックしない | Bash ルールは基になる実行可能ファイルではなく、リテラルコマンド文字列にマッチします。[Bash ルールがマッチしないもの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)を参照してください | [PreToolUse hook](https://code.claude.com/docs/ja/hooks-guide.md) を使用してください。 |
 
 ## 関連リソース
 

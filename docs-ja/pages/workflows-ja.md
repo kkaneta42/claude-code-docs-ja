@@ -367,7 +367,7 @@ Claude がワークフローを開始できるのは、セッションが既に�
 
 | 制約 | 理由 |
 | :- | :- |
-| 実行中のユーザー入力なし | 実行は、エージェント権限プロンプトと[使用制限待機](#when-a-run-hits-your-usage-limit)のみで一時停止します。ステージ間の署名のために、各ステージを独自のワークフローとして実行してください |
+| 実行中のユーザー入力なし | 実行は、エージェント権限プロンプトと[使用制限待機](#when-a-run-hits-your-usage-limit)の場合にのみ自動的に一時停止します。ステージ間で承認を得るには、各ステージを独自のワークフローとして実行してください |
 | ワークフロー自体からの直接ファイルシステムまたはシェルアクセスなし | エージェントは読み取り、書き込み、コマンドを実行します。スクリプトはエージェントを調整します |
 | モジュール読み込みなし：`import()` を含むスクリプトは実行開始前に失敗します | スクリプト本体はプレーン JavaScript です。ライブラリが必要な作業はエージェントのタスクに配置してください |
 | 最大 16 個の同時エージェント。デフォルトでは、CPU が限定されたコンテナ内を含め、Claude Code が利用可能な CPU が少ない場合はより少ない。制限を変更するには、[`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`](https://code.claude.com/docs/ja/env-vars#variables) を 1 から 256 の値に設定します。これには Claude Code v2.1.269 以降が必要です | ローカルリソース使用を制限します |
@@ -506,6 +506,8 @@ Claude Code は、各ワークフローエージェントのモデルを、[サ�
 * `CLAUDE_CODE_DISABLE_WORKFLOWS=1` を設定します。起動時に読み込まれるため、設定した場所で適用されます。
 
 組織全体でワークフローをオフにするには、[管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)で `"disableWorkflows": true` を設定するか、[Claude Code 管理設定](https://claude.ai/admin-settings/claude-code)ページのトグルを使用します。
+
+管理設定ページのトグルまたは[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)のみを使用している場合、`ANTHROPIC_BASE_URL` が LLM ゲートウェイを指していると、ワークフローは引き続き実行される可能性があります。デプロイすべき設定については、[ゲートウェイセッションで動的ワークフローをオフに保つ](https://code.claude.com/docs/ja/llm-gateway#keep-dynamic-workflows-off-in-gateway-sessions)を参照してください。
 
 ワークフローが無効な場合:
 

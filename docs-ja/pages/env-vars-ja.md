@@ -102,7 +102,7 @@ Claude Code はこれらの値を記述されたとおりに環境にコピー�
 | `.claude/settings.local.json` | このプロジェクトのみで、ユーザー自身。Claude Code が設定を保存するときに gitignore されます。手動で作成した場合は gitignore に追加してください |
 | 管理設定 | 組織内のすべての人、管理者によってデプロイ |
 
-各ファイルの場所については [Settings files](https://code.claude.com/docs/ja/settings.md#where-settings-live) を、複数のファイルが同じ変数を設定する場合の組み合わせ方については [Settings precedence](https://code.claude.com/docs/ja/settings.md#settings-precedence) を参照してください。
+各ファイルの場所については [Settings files](https://code.claude.com/docs/ja/settings.md#where-settings-live) を、複数のファイルが同じ変数を設定する場合の組み合わせ方については [設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence) を参照してください。
 
 ## 優先順位
 
@@ -194,7 +194,7 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む�
 | `BASH_MAX_OUTPUT_LENGTH` | Claude Code がコマンドの結果に読み込む bash 出力の最大文字数（デフォルト：30000、最大：150000）。[`bashOutputMaxChars`](https://code.claude.com/docs/ja/settings-reference#bashoutputmaxchars) 設定を行っている場合、Claude Code はこの変数を無視します。[出力の制限](https://code.claude.com/docs/ja/tools-reference.md#output-limits)を参照してください |
 | `BASH_MAX_TIMEOUT_MS` | フォアグラウンドの Bash または PowerShell ツールコマンドにモデルが設定できる最大タイムアウト（ミリ秒）（デフォルト：600000、つまり 10 分）。実際の上限は、この値と `BASH_DEFAULT_TIMEOUT_MS` のうち大きい方です。実際の上限が 2 時間を超える場合、無人セッションでは[バックグラウンドコマンドの時間制限](https://code.claude.com/docs/ja/tools-reference.md#time-limit-for-background-commands)の最大値にもなります。バックグラウンドの時間制限には Claude Code v2.1.285 以降が必要です |
 | `BETA_TRACING_ENDPOINT` | [詳細なベータトレーシング](https://code.claude.com/docs/ja/monitoring-usage.md#traces-beta)用の OTLP/HTTP エンドポイント。`ENABLE_BETA_TRACING_DETAILED=1` を設定すると、ログとトレースは設定済みのエクスポーターではなくこのエンドポイントに送信されます。シェル、ユーザー設定、または管理設定で設定します。[プロジェクト設定とローカル設定](https://code.claude.com/docs/ja/settings-reference.md#variables-claude-code-ignores-in-env)では無視されます |
-| `CCR_FORCE_BUNDLE` | `1` に設定すると、[`claude --cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#send-local-repositories-without-github) がリモートからクローンする代わりに、ローカルリポジトリをバンドルしてアップロードするよう強制します |
+| `CCR_FORCE_BUNDLE` | `1` に設定すると、[`claude --cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#send-local-repositories-without-github) がローカルリポジトリを強制的にバンドルしてアップロードします。[フィーチャーフラグの取得](#features-that-need-feature-flag-fetching)が必要です |
 | `CLAUDECODE` | Claude Code が起動するサブプロセス（Bash および PowerShell ツール、tmux セッション、[フック](https://code.claude.com/docs/ja/hooks.md)コマンド、[ステータスライン](https://code.claude.com/docs/ja/statusline.md)コマンド、stdio [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)のサブプロセス）で `1` に設定されます。IDE 拡張機能も、統合ターミナルでこれを設定します。スクリプトが Claude Code によって起動されたサブプロセス内で実行されているかどうかを検出するために使用します。現在のプロセスが、Claude Code が起動した stdio MCP サーバー内ではなく、ツール呼び出しやフックによって直接起動されたかどうかを確認するには、代わりに `CLAUDE_CODE_CHILD_SESSION` を使用します |
 | `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS` | `1` に設定すると、Explore や Plan などの組み込みの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)タイプをすべて無効にします。非対話モード（`-p` フラグ）でのみ適用されます。まっさらな状態から始めたい SDK ユーザーに便利です。これにより、Agent ツール呼び出しで `subagent_type` が省略されたときに Claude Code が実行するサブエージェントである `general-purpose` も削除されます。その場合、そのような呼び出しは [`subagent_type is required`](https://code.claude.com/docs/ja/errors#subagent-type-is-required) で失敗します |
 | `CLAUDE_AGENT_SDK_MCP_NO_PREFIX` | `1` に設定すると、SDK で作成された MCP サーバーのツール名で `mcp__<server>__` プレフィックスを省略します。ツールは元の名前を使用します。SDK での使用のみ |
@@ -237,7 +237,7 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む�
 | `CLAUDE_CODE_CONFIG_LOCK_WAIT_MS` | `claude mcp add` など、`user` または `local` スコープの MCP サーバーを追加または削除するコマンドが、[失敗する](https://code.claude.com/docs/ja/errors.md#mcp-server-was-not-saved-or-removed)前に `~/.claude.json` のロックの取得を試み続ける時間（ミリ秒）。未設定の場合、コマンドは約 10〜20 秒待機し、それより短い値を設定しても何も変わりません。Claude Code v2.1.318 以降が必要です |
 | `CLAUDE_CODE_CONNECT_TIMEOUT_MS` | v2.1.186 で削除され、現在は何の効果もありません。以前は、ストリーミング API リクエストの接続、TLS、レスポンスヘッダーのフェーズに個別のタイムアウトを設定していました。代わりに `API_TIMEOUT_MS` を使用してください。ストリーミングリクエストのレスポンスヘッダーのフェーズについては、`CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS` を参照してください |
 | `CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS` | Claude Code が [`customHeadersHelper`](https://code.claude.com/docs/ja/settings-reference#customheadershelper) からヘッダーを更新する間隔（ミリ秒）。デフォルトは `300000`（5 分）です。Claude Code v2.1.341 以降が必要です |
-| `CLAUDE_CODE_DEBUG_LOGS_DIR` | デバッグログファイルのパスを上書きします。名前に反して、これはディレクトリではなくファイルパスです。`--debug`、`/debug`、または `DEBUG` 環境変数を使用して、別途デバッグモードを有効にする必要があります。この変数を設定するだけではログは有効になりません。[`--debug-file`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグは両方を一度に行います。デフォルトは `~/.claude/debug/<session-id>.txt` です |
+| `CLAUDE_CODE_DEBUG_LOGS_DIR` | デバッグログファイルのパスを上書きします。`--debug`、`/debug`、または `DEBUG` 環境変数を使用して、デバッグモードを別途有効にする必要があります。[`--debug-file`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグは両方を一度に行います。デフォルトは `~/.claude/debug/<session-id>.txt` です |
 | `CLAUDE_CODE_DEBUG_LOG_LEVEL` | デバッグログファイルに書き込まれる最小ログレベル。値：`verbose`、`debug`（デフォルト）、`info`、`warn`、`error`。ステータスラインコマンドの完全な出力など、大量の診断情報を含めるには `verbose` に設定し、ノイズを減らすには `error` に引き上げます |
 | `CLAUDE_CODE_DISABLE_1M_CONTEXT` | `1` に設定すると、[1M コンテキストウィンドウ](https://code.claude.com/docs/ja/model-config.md#extended-context)のサポートをオフにします。Claude Code はモデルピッカーから `[1m]` モデルバリアントを削除し、デフォルトで 1M ウィンドウで実行されるモデルを 200K ウィンドウに制限します。[1M コンテキストをオフにする](https://code.claude.com/docs/ja/model-config.md#turn-off-1m-context)を参照してください。コンプライアンス要件のあるエンタープライズ環境で便利です。認識されない `[1m]` モデル ID のウィンドウを補正する際の役割については、[ゲートウェイまたはカスタムモデル ID のウィンドウを補正する](https://code.claude.com/docs/ja/model-config.md#correct-the-window-for-a-gateway-or-custom-model-id)を参照してください |
 | `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` | `1` に設定すると、Opus 4.6 と Sonnet 4.6 で[適応型推論](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)を無効にし、`MAX_THINKING_TOKENS` で制御される固定の思考予算にフォールバックします。常に適応型推論を使用する [Fable モデル](https://code.claude.com/docs/ja/model-config.md#extended-thinking)、Sonnet 5 以降、Haiku 5.5、Opus 4.7 以降には効果がありません |
@@ -288,7 +288,7 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む�
 | `CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK` | `1` に設定すると、[安全性分類器がリクエストを警告したときの自動モデル切り替え](https://code.claude.com/docs/ja/model-config.md#automatic-model-fallback)をオフにします。これは [`switchModelsOnFlag`](https://code.claude.com/docs/ja/settings-reference#switchmodelsonflag) 設定が制御する動作です |
 | `CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE` | Claude API への直接接続を除き、Claude Code は認識できない `400` または `422` の後に[リクエストを 2 回再試行](https://code.claude.com/docs/ja/llm-gateway-protocol.md#retry-unchanged-then-without-earlier-thinking)することがあります。1 回目の再試行は変更なしで行われ、2 回目は以前のターンの思考ブロックを省略します。`1` に設定すると、両方の再試行をオフにします。Claude Code v2.1.334 以降が必要です |
 | `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION` | `1` に設定すると、[プロキシ](https://code.claude.com/docs/ja/network-config.md#proxy-configuration)が圧縮された応答を未完了のまま残す場合に、圧縮されていないモデル応答をリクエストします。セルフホストランナーや Remote Control には推奨されません。プロジェクト設定とローカル設定では無視されます。Claude Code v2.1.331 以降が必要です |
-| `CLAUDE_CODE_DISABLE_SHELL_HEAD_START` | `1` に設定すると、Claude がセッションの最初の Bash コマンドを書いている間、そのコマンドの権限プロンプトより前にシェルの起動ファイルを実行できる先行起動をオフにします。Claude Code v2.1.327 以降が必要です |
+| `CLAUDE_CODE_DISABLE_SHELL_HEAD_START` | `1` に設定すると、Claude がセッションの最初の Bash コマンドを記述している間、そのコマンドの権限プロンプトより前にシェルの起動ファイルを実行できる先行起動をオフにします。Windows では、この変数は PowerShell の早期起動もオフにします。Claude Code v2.1.327 以降が必要です |
 | `CLAUDE_CODE_DISABLE_SHIP` | `1` に設定すると、[`/ship` と `/steward`](https://code.claude.com/docs/ja/ship-command#turn-off-%2Fship-and-%2Fsteward-for-your-organization) をオフにします。Claude Code v2.1.331 以降が必要です |
 | `CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK` | `1` に設定すると、ストリームイベントの名前が破損しているか欠落している場合に[ストリーミング応答を失敗させる](https://code.claude.com/docs/ja/errors.md#the-response-above-may-be-incomplete)チェックをオフにします。チェックをオフにすると、ツール呼び出しが不完全な入力で実行される可能性があります。Claude Code v2.1.337 以降が必要です |
 | `CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS` | `1` に設定すると、アップストリームが構造化出力の `output_config.format` フィールドとそれと対になる `anthropic-beta` 値を拒否する [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway-protocol.md#feature-pass-through)向けに、Claude Code がそれらを送信しないようにします。[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/ja/llm-gateway-protocol#disable-pre-release-capabilities) がオフにするその他のプレリリース機能はオンのままになります。Claude Code v2.1.288 以降が必要です |
@@ -371,7 +371,7 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む�
 | `CLAUDE_CODE_OAUTH_TOKEN` | claude.ai 認証用の OAuth アクセストークン。SDK や自動化された環境で `/login` の代わりに使用します。[プロジェクト設定とローカル設定](https://code.claude.com/docs/ja/settings-reference.md#variables-claude-code-ignores-in-env)では無視されます。キーチェーンに保存された認証情報よりも優先されます。[`claude setup-token`](https://code.claude.com/docs/ja/authentication#generate-a-long-lived-token) で生成できます。[`/login`](https://code.claude.com/docs/ja/authentication#authentication-precedence) を実行しない限り、Claude Code はセッション全体で設定したトークンを使用します。期限切れのトークンを置き換えるには、新しいトークンを生成して再起動してください |
 | `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` | v2.1.160 で削除され、現在は何も行いません。以前は、現在のデフォルトではなく Claude Opus 4.6 に [fast mode](https://code.claude.com/docs/ja/fast-mode.md) を固定していました。Opus 4.6 は fast mode をサポートしなくなりました |
 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` | コンテンツを含む OpenTelemetry 属性（モデルの応答、ツールのコンテンツ、システムプロンプト、生の API ボディ）の最大長。切り詰めマーカーを含み、UTF-16 コードユニット単位です（デフォルト: 61440、つまり 60 KB）。テレメトリバックエンドが 64 KB を超える属性値を受け付ける場合にのみ値を増やし、テレメトリの量を減らす場合は値を小さくしてください。Claude Code v2.1.214 以降が必要です。[モニタリング](https://code.claude.com/docs/ja/monitoring-usage.md) を参照してください |
-| `CLAUDE_CODE_OTEL_DIAG_STDERR` | `1` に設定すると、OpenTelemetry エクスポーターの診断エラーを stderr に書き込みます。デフォルトではこれらのエラーは `--debug` の使用時にのみ表示されるため、Prometheus のポート衝突など設定に誤りのあるエクスポーターは、これを設定しないと何も表示されずに失敗します。Claude Code v2.1.179 以降が必要です。[モニタリング](https://code.claude.com/docs/ja/monitoring-usage.md) を参照してください |
+| `CLAUDE_CODE_OTEL_DIAG_STDERR` | `1` に設定すると、`-p` または Agent SDK セッションで、Prometheus のポート競合などの OpenTelemetry エクスポーターの診断エラーを stderr に書き込みます。デフォルトでは、これらのエラーは `--debug` を指定した場合にのみ表示されます。Claude Code v2.1.179 以降が必要です。[モニタリング](https://code.claude.com/docs/ja/monitoring-usage.md)を参照してください |
 | `CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS` | 保留中の OpenTelemetry スパンをフラッシュする際のタイムアウト（ミリ秒）（デフォルト: 5000）。[モニタリング](https://code.claude.com/docs/ja/monitoring-usage.md) を参照してください |
 | `CLAUDE_CODE_OTEL_HEADERS_HELPER_DEBOUNCE_MS` | 動的な OpenTelemetry ヘッダーを更新する間隔（ミリ秒）（デフォルト: 1740000 / 29 分）。[動的ヘッダー](https://code.claude.com/docs/ja/monitoring-usage.md#dynamic-headers) を参照してください |
 | `CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS` | シャットダウン時に OpenTelemetry エクスポーターが完了するまでのタイムアウト（ミリ秒）（デフォルト: 2000）。[モニタリング](https://code.claude.com/docs/ja/monitoring-usage.md)を参照してください |
@@ -424,7 +424,7 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む�
 | `CLAUDE_CODE_SKIP_FOUNDRY_AUTH` | 独自の `Authorization` ヘッダーを挿入するプロキシまたはゲートウェイ向けに、Microsoft Foundry の Azure 認証をスキップします。Claude Code は Azure の認証情報なしでリクエストを送信し、`ANTHROPIC_CUSTOM_HEADERS` などを通じて指定した `Authorization` ヘッダーを保持します。`ANTHROPIC_FOUNDRY_API_KEY` または `ANTHROPIC_FOUNDRY_AUTH_TOKEN` が設定されている場合は無視されます。v2.1.203 より前は、API キーも設定されていない限り、この変数によって Microsoft Foundry クライアントがリクエストを送信できなくなっていました |
 | `CLAUDE_CODE_SKIP_MANTLE_AUTH` | Amazon Bedrock Mantle の AWS 認証をスキップします（LLM ゲートウェイを使用する場合など） |
 | `CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY` | [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) および [Google Cloud's Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md) での [起動時のモデルチェック](https://code.claude.com/docs/ja/amazon-bedrock.md#startup-model-checks) は、アカウントが呼び出せないと判明したモデルを、このマシン上で最大 1 日間記憶します。`1` に設定すると、この記憶をオフにします。Claude Code v2.1.285 以降が必要です |
-| `CLAUDE_CODE_SKIP_PROMPT_HISTORY` | `1` に設定すると、プロンプト履歴とセッションのトランスクリプトのディスクへの書き込みをスキップします。この変数を設定して開始したセッションは、`--resume`、`--continue`、上矢印キーの履歴に表示されません。一時的なスクリプトセッションに便利です |
+| `CLAUDE_CODE_SKIP_PROMPT_HISTORY` | `1` に設定すると、対話セッション、`-p` セッション、または Agent SDK セッションで、プロンプト履歴とセッショントランスクリプトのディスクへの書き込みをスキップします。一時的なスクリプトセッションに便利です |
 | `CLAUDE_CODE_SKIP_VERTEX_AUTH` | Google Cloud's Agent Platform の Google 認証をスキップします（LLM ゲートウェイを使用する場合など） |
 | `CLAUDE_CODE_STARTUP_FAILURE_RESULTS` | `1` に設定すると、`--output-format stream-json` で開始したセッションで、通常は stderr への出力だけで終了する起動失敗について、[Claude Code が起動を拒否した理由を示す result メッセージ](https://code.claude.com/docs/ja/agent-sdk/typescript.md#startup_failure_reason) を書き込むようにします。Claude Code v2.1.274 以降が必要です |
 | `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` | Claude Code がそれを上書きしてターンを終了させるまでに、[Stop](https://code.claude.com/docs/ja/hooks.md#stop) または [SubagentStop](https://code.claude.com/docs/ja/hooks.md#subagentstop) フックがターンの終了を連続してブロックできる最大回数（デフォルト: 8）。`0` に設定すると上限を無効にします。フックが解決するために正当により多くの反復を必要とする場合は、この値を増やしてください |
@@ -453,7 +453,7 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む�
 | `CLAUDE_CODE_USE_BEDROCK` | [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) を使用します |
 | `CLAUDE_CODE_USE_FOUNDRY` | [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) を使用します |
 | `CLAUDE_CODE_USE_MANTLE` | Amazon Bedrock の [Mantle エンドポイント](https://code.claude.com/docs/ja/amazon-bedrock.md#use-the-mantle-endpoint)を使用します |
-| `CLAUDE_CODE_USE_POWERSHELL_TOOL` | PowerShell ツールを制御します。Git Bash のない Windows では、ツールは自動的に有効になります。無効にするには `0` に設定します。Git Bash がインストールされている Windows では、claude.ai アカウントと Console アカウントではデフォルトでオンになっています。Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry のセッションで有効にするには `1` に、オフにするには `0` に設定します。Linux、macOS、WSL では、`1` に設定すると有効になり、`PATH` 上に `pwsh` が必要です。Windows で有効にすると、Claude は Git Bash を経由せずに PowerShell コマンドをネイティブに実行できます。[PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)を参照してください |
+| `CLAUDE_CODE_USE_POWERSHELL_TOOL` | Linux、macOS、WSL では、`1` に設定すると [PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)が有効になります。これには `PATH` 上に `pwsh` が必要です。Git Bash のない Windows では、ツールは自動的に有効になります。Git Bash のある Windows では、claude.ai アカウントと Console アカウントではデフォルトでオンになっています。オフにするには `0` に設定してください。Git Bash がある場合、Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry のセッションで有効にするには `1` に設定してください |
 | `CLAUDE_CODE_USE_VERTEX` | [Google Cloud's Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md) を使用します |
 | `CLAUDE_CODE_WARN_DISK_FREE_GIB` | `10` などの GiB 単位の整数に設定すると、作業ディレクトリのファイルシステムの空き容量がその量を下回ったときに、Claude Code が Claude に警告します。警告は空き容量を示すシステムリマインダーです。変数が未設定、`0`、または数字のみでない場合、リマインダーはオフになります。Claude Code は設定の `env` ブロックで渡された値を無視するため、Claude Code を起動する環境で設定してください。Claude Code v2.1.304 以降が必要です |
 | `CLAUDE_CODE_WARN_MEMORY_FREE_GIB` | Linux と WSL で、`4` などの GiB 単位の整数に設定すると、利用可能なメモリがその量を下回ったときに、Claude Code が Claude に警告します。警告は利用可能な量を示すシステムリマインダーです。変数が未設定、`0`、または数字のみでない場合、リマインダーはオフになります。Claude Code は設定の `env` ブロックで渡された値を無視するため、Claude Code を起動する環境で設定してください。Claude Code v2.1.304 以降が必要です |
@@ -512,12 +512,12 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む�
 | `HTTP_PROXY` | ネットワーク接続用の HTTP プロキシサーバーを指定します |
 | `HTTPS_PROXY` | ネットワーク接続用の HTTPS プロキシサーバーを指定します |
 | `IS_DEMO` | `1` に設定するとデモモードを有効にします。ヘッダーと `/status` の出力からメールアドレスと組織名を非表示にし、オンボーディングをスキップします。セッションを配信または録画する場合に便利です |
-| `MAX_MCP_OUTPUT_TOKENS` | MCP ツールのレスポンスで許可される最大トークン数（デフォルト: 25000）。出力が 10,000 トークンを超えると、Claude Code は警告を表示します。[`anthropic/maxResultSizeChars`](https://code.claude.com/docs/ja/mcp#raise-the-limit-for-a-specific-tool) を宣言しているツールは、テキストコンテンツについては代わりにその文字数制限を使用しますが、それらのツールからの画像コンテンツには引き続きこの変数が適用されます。そのアノテーションのないツールからの 50,000 文字を超える成功したテキスト結果は、この変数にかかわらず[ファイルに保存されます](https://code.claude.com/docs/ja/mcp.md#mcp-output-limits-and-warnings) |
+| `MAX_MCP_OUTPUT_TOKENS` | MCP ツールの応答で許可される最大トークン数（デフォルト：25000）。[`anthropic/maxResultSizeChars`](https://code.claude.com/docs/ja/mcp#raise-the-limit-for-a-specific-tool) を宣言するツールは、テキストコンテンツについては代わりにその文字数制限を使用しますが、それらのツールからの画像コンテンツには引き続きこの変数が適用されます。このアノテーションのないツールからの 50,000 文字を超える成功したテキスト結果は、この変数に関係なく[ファイルに保存されます](https://code.claude.com/docs/ja/mcp.md#mcp-output-limits-and-warnings) |
 | `MAX_STRUCTURED_OUTPUT_RETRIES` | `-p` フラグを使用した非対話モードで、モデルの応答が [`--json-schema`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に対する検証に失敗した場合に Claude Code が許可する試行回数。その回数だけ試行に失敗して有効な出力がない場合、実行は失敗します。[ワークフロー](https://code.claude.com/docs/ja/workflows.md)のサブエージェントの構造化出力が検証に失敗した場合にも、同じ上限が適用されます。デフォルトは 5（最初の試行と 4 回の再試行）です |
 | `MAX_THINKING_TOKENS` | [拡張思考](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)の固定トークン予算。Claude Code はこれをリクエストの最大出力トークン数より 1 トークン少ない値を上限とし、1,024 を下回ることはありません。その上限の設定方法については `CLAUDE_CODE_MAX_OUTPUT_TOKENS` を参照してください。未設定で思考が有効な場合、[適応型推論](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)を備えたモデルは独自に思考の深さを選択し、その他のモデルは上限を使用します。Anthropic API で思考を無効にするには `0` に設定します。ただし、Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable モデルは思考をオフにできません。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)では、`0` は代わりに `thinking` パラメーターを省略します。Anthropic API で思考がオフの場合、Claude Code は、Opus 5 など、[その組み合わせを受け付けない](https://code.claude.com/docs/ja/errors.md#effort-isnt-available-with-thinking-turned-off)ことがわかっているモデルに対して、より高いレベルの代わりに effort `high` を送信します。正の値の場合、`CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` で適応型推論がオフになっているときを除き、Claude Code は適応型推論モデルでは数値自体を無視します |
 | `MCP_CLIENT_SECRET` | [事前設定された認証情報](https://code.claude.com/docs/ja/mcp.md#use-pre-configured-oauth-credentials)を必要とする MCP サーバー用の OAuth クライアントシークレット。`--client-secret` を使用してサーバーを追加する際の対話型プロンプトを回避します |
-| `MCP_CONNECTION_NONBLOCKING` | 起動時に、最初のクエリの前に MCP サーバーの接続を待つかどうかを制御します。MCP の起動はデフォルトでノンブロッキングです。サーバーはバックグラウンドで接続し、接続が完了したものからツールが利用可能になります。`0` に設定すると、Claude Code は最初のクエリの前にサーバーの接続を待ちます。[`alwaysLoad: true`](https://code.claude.com/docs/ja/mcp#exempt-a-server-from-deferral) で設定されたサーバーは、最初のプロンプトを構築する時点でツールが存在している必要があるため、[ディスカバリーキャッシュ](https://code.claude.com/docs/ja/mcp.md#server-status-detail)から提供される場合を除き、この設定にかかわらず起動を待機させます。`--input-format stream-json` を指定しない非対話モード（`-p`）でも、Claude Code はこの変数にかかわらず、最初のターンの前にまだ保留中のサーバーを待ちます。[`--mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を明示的に渡した場合、待機の期限は長くなります。キャッシュされたサーバーの例外については、そのフラグの項目を参照してください |
-| `MCP_CONNECT_TIMEOUT_MS` | ブロッキングの MCP 起動が、ツールリストのスナップショットを取得する前に接続バッチを待機する時間（ミリ秒、デフォルト: 5000）。`MCP_CONNECTION_NONBLOCKING=0` の場合、または [`alwaysLoad: true`](https://code.claude.com/docs/ja/mcp#exempt-a-server-from-deferral) が指定されたサーバーに適用されます。期限の時点でまだ保留中のサーバーは、バックグラウンドで接続を続けます。個々のサーバーの接続試行を制限する `MCP_TIMEOUT` とは異なります |
+| `MCP_CONNECTION_NONBLOCKING` | `0` に設定すると、[起動時にサーバーを待機させる](https://code.claude.com/docs/ja/agent-sdk/mcp.md#make-startup-wait-for-servers)で説明しているように、[非対話](https://code.claude.com/docs/ja/headless.md)セッションが起動時に MCP サーバーを待機するようになります。`--input-format stream-json` を使用しない非対話モード（`-p`）では、この変数に関係なく、Claude Code は最初のターンの前にまだ保留中のサーバーも待機します。[`--mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を明示的に渡した場合、その待機の期限は長くなります。キャッシュされたサーバーの例外については、そのフラグの項目を参照してください |
+| `MCP_CONNECT_TIMEOUT_MS` | 非対話セッションで、[ブロッキング MCP 起動](https://code.claude.com/docs/ja/agent-sdk/mcp.md#make-startup-wait-for-servers)がツールリストのスナップショットを取る前に接続バッチを待機する時間（ミリ秒）（デフォルト：5000）。`MCP_CONNECTION_NONBLOCKING=0` の場合、または [`alwaysLoad: true`](https://code.claude.com/docs/ja/mcp#exempt-a-server-from-deferral) が指定されたサーバーに適用されます |
 | `MCP_DISCOVERY_CACHE` | [MCP ディスカバリーキャッシュ](https://code.claude.com/docs/ja/mcp.md#server-status-detail)をオンまたはオフにします。キャッシュがオンの場合、以前に使用したリモートの HTTP または SSE サーバーは [`cached` ステータス](https://code.claude.com/docs/ja/mcp#server-status-detail)を表示でき、Claude Code は起動時ではなく最初のツール呼び出し時にそのサーバーに接続します。段階的なロールアウトによってアカウントで有効になっていない限り、キャッシュはデフォルトでオフです。オンにするには `1` に、ロールアウトで有効になっている場合でもオフのままにするには `0` に設定します。v2.1.238 より前は、キャッシュはデフォルトでオンでした。`cached` ステータスには Claude Code v2.1.221 以降が必要です |
 | `MCP_DISCOVERY_CACHE_MAX_STALE_S` | [ディスカバリーキャッシュ](https://code.claude.com/docs/ja/mcp.md#server-status-detail)のエントリの最大経過時間（秒）（デフォルト: 14400、つまり 4 時間）。起動時にエントリがそれより古い場合、Claude Code はエントリを破棄し、キャッシュがオフの場合と同様に起動時にサーバーに接続します。Claude Code は値の上限を 7 日とします。v2.1.238 より前は、デフォルトは 86400（24 時間）で、Claude Code は値に上限を設けていませんでした |
 | `MCP_DISCOVERY_CACHE_STRIKES` | 起動時に[ディスカバリーキャッシュ](https://code.claude.com/docs/ja/mcp.md#server-status-detail)のエントリが `MCP_DISCOVERY_CACHE_TTL_S` より古い場合、Claude Code はバックグラウンドでそれを更新します。この変数は、Claude Code がエントリを破棄して次回の起動時にサーバーに接続するまでに、更新が連続して何回失敗してもよいかを設定します（デフォルト: 1）。ネットワーク接続がときどき切断される場合は、1 回の更新失敗でエントリが破棄されないように値を大きくしてください。Claude Code v2.1.238 以降が必要です |
@@ -589,11 +589,11 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む�
 | パスワードを含む `PIP_INDEX_URL` または `NPM_CONFIG_REGISTRY` | URL は保持し、そこからユーザー名とパスワードを取り除きます |
 | `CLAUDE_CONFIG_DIR` | 削除します |
 | `GITHUB_TOKEN`、`GH_TOKEN`、`GH_ENTERPRISE_TOKEN`、`GITHUB_ENTERPRISE_TOKEN` | `gh` や GitHub API を呼び出すスクリプトが引き続き動作するよう、そのまま残します |
-| `HTTP_PROXY`、`HTTPS_PROXY` | [URL 内のユーザー名とパスワード](https://code.claude.com/docs/ja/network-config.md#basic-authentication)も含めて、そのまま残します。[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)は、サンドボックス化されたコマンドに対してこれらの変数を自ら設定できます |
+| `HTTP_PROXY`、`HTTPS_PROXY` | [URL 内のユーザー名とパスワード](https://code.claude.com/docs/ja/network-config.md#basic-authentication)も含めて、そのまま残します。[サンドボックス](https://code.claude.com/docs/ja/sandbox-setup.md#network-isolation)は、サンドボックス化されたコマンドに対してこれらの変数を自ら設定できます |
 | `GIT_CONFIG_COUNT`、`GIT_CONFIG_KEY_<n>`、`GIT_CONFIG_VALUE_<n>` | 内容にかかわらず、そのまま残します |
 | 変数名も値も認証情報のように見えないシークレット | そのまま残します |
 
-スクラブは `GITHUB_TOKEN` をそのまま残すため、GitHub Actions のジョブには必要最小限の `permissions` を付与してください。サンドボックス化された Bash コマンドから GitHub トークンを削除するには、[`sandbox.credentials`](https://code.claude.com/docs/ja/sandboxing#protect-credentials) の下に `deny` エントリを追加します。
+スクラブは `GITHUB_TOKEN` をそのまま残すため、GitHub Actions のジョブには必要最小限の `permissions` を付与してください。サンドボックス化された Bash コマンドが起動時に受け取る環境から GitHub トークンを削除するには、[`sandbox.credentials`](https://code.claude.com/docs/ja/sandbox-setup#protect-credentials) の下に `deny` エントリを追加します。
 
 サブプロセスが削除対象の変数のいずれかを必要とする場合は、スクラブを設定しないでください。
 
@@ -601,7 +601,7 @@ Linux では、スクラブは Bash サブプロセスを分離された PID 名
 
 > [!WARNING]
 >
-> Linux および WSL2 では、スクラブはサンドボックスの[デフォルトで非表示になる認証情報](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)のリストもオフにします。
+> Linux および WSL2 では、スクラブはサンドボックスの[デフォルトで非表示になる認証情報](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)のリストもオフにします。
 
 v2.1.251 より前のバージョンでは、スクラブは `ANTHROPIC_API_KEY` と `AWS_SECRET_ACCESS_KEY` を削除し、表に示したその他の例示の変数は変更せずに残していました。
 
@@ -612,16 +612,19 @@ Claude Code の一部の機能は、Anthropic から取得する機能フラグ�
 * `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`、`DISABLE_TELEMETRY`、`DO_NOT_TRACK`、または `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` を設定したセッション。どの値で取得がオフになるかは、[変数の表](#variables)の各変数の行に記載されています
 * Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry などの[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)上のセッション。ただし、Claude Code を組み込んだホストプラットフォームが `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST` を設定している場合を除きます
 * [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)のセッション
+* VS Code のテレメトリ設定がオフの状態で VS Code 拡張機能が開始したセッション
 
 取得がオフの場合、次のことはできません。
 
 * `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` または [`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`](#variables) を設定した状態で [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を使用する。`DISABLE_TELEMETRY` と `DO_NOT_TRACK` については、[Remote Control の要件](https://code.claude.com/docs/ja/remote-control.md#requirements)を参照してください
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md#requirements) が利用できない場合に、[このマシン以外のセッションにメッセージを送る](https://code.claude.com/docs/ja/cross-session-messaging.md#message-sessions-on-other-machines)。このマシン上のセッション間のメッセージングは、取得がオフでも機能します
 * [`claude import` または `/import` コマンド](https://code.claude.com/docs/ja/cli-reference#cli-commands)を実行する
+* `claude --cloud` で[ローカルリポジトリをアップロードする](https://code.claude.com/docs/ja/claude-code-on-the-web.md#send-local-repositories-without-github)
 * [`/skill-doctor`](https://code.claude.com/docs/ja/skills#find-unused-skills) を実行する、またはそのレポートを `/plugin` の **Stats** タブで開く
 * Pro、Max、および Ultra プランで [`/restart`](https://code.claude.com/docs/ja/commands) を実行する
 * [`/ship` または `/steward`](https://code.claude.com/docs/ja/ship-command) を実行する。ただし、サードパーティプロバイダー上または Claude apps ゲートウェイのセッションで Claude Code v2.1.331 以降を使用する場合を除きます
 * [`/claude-approvals`](https://code.claude.com/docs/ja/commands) を実行する
+* [`/eval-builder`](https://code.claude.com/docs/ja/eval-builder) を実行する
 * [`/access`](https://code.claude.com/docs/ja/commands) を実行する
 * claude.ai アカウントで有効にした[スキル](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)と[プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)をターミナルセッションに自動的に同期する。`DISABLE_TELEMETRY` または `DO_NOT_TRACK` のみで取得をオフにした場合は、v2.1.341 以降であれば引き続き同期できます。[スキル](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)と[プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#sign-in-requirements-for-terminal-sync)の同期に関するその他の要件を確認してください
 * ターミナルまたは VS Code から[クラウドセッション用の自動圧縮ウィンドウを保存する](https://code.claude.com/docs/ja/model-config.md#save-a-window-for-cloud-sessions)

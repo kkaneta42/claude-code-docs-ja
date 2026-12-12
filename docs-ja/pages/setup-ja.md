@@ -482,7 +482,7 @@ Claude Code は署名付きの apt、dnf、apk リポジトリを公開してい
 >
 > シェルで `npm --version` が `12` から始まるバージョンを出力する場合は、代わりに [npm 12 でのインストールを修正する](https://code.claude.com/docs/ja/troubleshoot-install.md#fix-an-npm-12-install)の手順に従ってください。`sudo` でインストールしないでください。Claude Code は自身を更新する際に `sudo` なしで npm を実行するため、`sudo` を必要とするインストールは自動更新できません。
 
-Claude Code をグローバル npm パッケージとしてインストールすることもできます。npm パッケージには [Node.js 22 以上](https://nodejs.org/en/download)が必要です。古い Node.js バージョンでは、npm はデフォルトで、失敗するのではなく `EBADENGINE` 警告を出力してインストールを完了します。パッケージはランタイムで Node.js を使用しないネイティブバイナリをダウンロードするため、インストールされた `claude` は引き続き実行できます。
+Claude Code をグローバル npm パッケージとしてインストールすることもできます。npm パッケージには [Node.js 18 以上](https://nodejs.org/en/download)が必要です。古い Node.js バージョンでは、npm はデフォルトで `EBADENGINE` 警告を出力し、インストールを完了します。
 
 ```bash theme={null}
 npm install -g @anthropic-ai/claude-code@latest

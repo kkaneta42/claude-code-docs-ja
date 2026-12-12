@@ -227,4 +227,4 @@ claude ultrareview 1234 --trust-workspace
 ## 関連リソース
 
 * [クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md): クラウドセッションとクラウドサンドボックスの仕組みについて学習します
-* [Manage costs effectively](https://code.claude.com/docs/ja/costs.md): 使用量を追跡し、支出制限を設定します
+* [コストを効果的に管理する](https://code.claude.com/docs/ja/costs.md): 使用量を追跡し、支出制限を設定します

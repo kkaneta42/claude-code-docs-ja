@@ -59,7 +59,7 @@ Claude Code は、定期的または 1 回限りの作業をスケジュール�
 
 * `/permissions`、`/model`、`/clear` などの組み込みコマンド
 * [`disable-model-invocation: true`](https://code.claude.com/docs/ja/skills#frontmatter-reference) とマークされたスキル（バンドルされた `/verify` スキルを含む）
-* [`skillOverrides`](https://code.claude.com/docs/ja/skills#override-skill-visibility-from-settings) 設定または `Skill` [拒否ルール](https://code.claude.com/docs/ja/skills.md#restrict-claude%E2%80%99s-skill-access)によって Claude から保留されたスキル
+* [`skillOverrides`](https://code.claude.com/docs/ja/skills#override-skill-visibility-from-settings) 設定または `Skill` [拒否ルール](https://code.claude.com/docs/ja/skills.md#restrict-claude%E2%80%99s-skill-access)によって Claude に対して非表示にされたスキル
 * [MCP プロンプト](https://code.claude.com/docs/ja/mcp.md#use-mcp-prompts-as-commands)（`/mcp__github__list_prs` など）
 
 ### 固定間隔で実行する
@@ -76,7 +76,7 @@ Claude Code は、定期的または 1 回限りの作業をスケジュール�
 
 ### Claude に間隔を選択させる
 
-間隔を省略すると、Claude は固定 cron スケジュールで実行する代わりに、動的に間隔を選択します。各反復の後、観察した内容に基づいて 1 分から 1 時間の間の遅延を選択します。ビルドが完了している間または PR がアクティブな間は短い待機時間、何も保留中でない場合は長い待機時間です。選択された遅延とその理由は、各反復の終了時に出力されます。
+間隔を省略すると、Claude は固定 cron スケジュールで実行する代わりに、動的に間隔を選択します。各反復の後、観察した内容に基づいて 1 分から 1 時間の間の遅延を選択します。ビルドが完了に近づいている間または PR がアクティブな間は短い待機時間、何も保留中でない場合は長い待機時間です。選択された遅延とその理由は、各反復の終了時に出力されます。
 
 以下の例は CI とレビューコメントをチェックし、PR が静かになると Claude がより長く反復間で待機します。
 

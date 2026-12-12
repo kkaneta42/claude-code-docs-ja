@@ -123,6 +123,6 @@ Summarize up to here を選択すると、入力が空の状態で会話の末�
 
 ## 関連項目
 
-* [Interactive mode](https://code.claude.com/docs/ja/interactive-mode.md) - キーボードショートカットとセッションコントロール
-* [Commands](https://code.claude.com/docs/ja/commands.md) - `/rewind` を使用したチェックポイントへのアクセス
-* [CLI reference](https://code.claude.com/docs/ja/cli-reference.md) - コマンドラインオプション
+* [インタラクティブモード](https://code.claude.com/docs/ja/interactive-mode.md) - キーボードショートカットとセッションコントロール
+* [コマンド](https://code.claude.com/docs/ja/commands.md) - `/rewind` を使用したチェックポイントへのアクセス
+* [CLI リファレンス](https://code.claude.com/docs/ja/cli-reference.md) - コマンドラインオプション

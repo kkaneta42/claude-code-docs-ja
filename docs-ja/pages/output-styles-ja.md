@@ -117,7 +117,7 @@ Claude はその後停止し、待機します。`TODO(human)` コメントで�
 
 `outputStyle` フィールドでは、`Proactive`、`Concise`、`Explanatory`、`Learning` のように、スタイル名の大文字と小文字を一致させてください。`/output-style` コマンドは大文字と小文字を区別しません。
 
-プロジェクト全体でスタイルをデフォルトにするには、`~/.claude/settings.json` で `outputStyle` を設定します。プロジェクト独自の設定ファイルは [その値より優先されます](https://code.claude.com/docs/ja/settings.md#settings-precedence)。
+すべてのプロジェクトでスタイルをデフォルトにするには、`~/.claude/settings.json` で `outputStyle` を設定します。プロジェクト独自の設定ファイルは [その値より優先されます](https://code.claude.com/docs/ja/settings.md#settings-precedence)。
 
 セッション中にスタイルを切り替えると、Claude は次のメッセージから新しいスタイルを使用します。最初のメッセージのプロンプトキャッシングのコストについては、[出力スタイルの変更](https://code.claude.com/docs/ja/prompt-caching.md#changing-output-style) を参照してください。v2.1.251 より前は、新しいスタイルは `/clear` を実行するか新しいセッションを開始した後にのみ適用されました。
 

@@ -134,9 +134,9 @@ SIGTERM では、Claude Code はまだ実行中の Bash コマンドのプロセ
 
 ### サンドボックス化されたコマンドが認証情報を見つけられない場合
 
-[Bash サンドボックス](https://code.claude.com/docs/ja/sandboxing.md) をオンにしていると、`aws` や SSH 署名付きの `git commit` などのコマンドが `claude -p` の実行で失敗することがあります。Claude Code v2.1.341 以降では、サンドボックスは [一般的な認証情報の場所をデフォルトで非表示にします](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)。[サンドボックス外でのコマンドの再試行](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch) に承認が必要で、承認する人が誰もいない場合、再試行は拒否されます。
+[Bash サンドボックス](https://code.claude.com/docs/ja/sandboxing.md) をオンにしていると、`aws` や SSH 署名付きの `git commit` などのコマンドが `claude -p` の実行で失敗することがあります。Claude Code v2.1.341 以降では、サンドボックスは [一般的な認証情報の場所をデフォルトで非表示にします](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)。[サンドボックス外でのコマンドの再試行](https://code.claude.com/docs/ja/sandbox-setup.md#the-unsandboxed-retry-escape-hatch) に承認が必要で、承認する人が誰もいない場合、再試行は拒否されます。
 
-サンドボックス化されたすべてのコマンドが `~/.aws` などの場所を読み取れるようにするには、スクリプトを実行するマシンの `~/.claude/settings.json` で、その場所を [`sandbox.filesystem.allowRead`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowread) に追加します。ツールによっては別のエントリが必要であり、組織がこの設定をロックしている場合もあります。[コマンドがログインしていないと表示する場合](https://code.claude.com/docs/ja/sandboxing.md#a-command-says-you-aren’t-logged-in) を参照してください。
+コマンドが認証情報にアクセスできるようにするには、スクリプトを実行するマシンで [コマンドがログインしていないと表示する場合](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#a-command-says-you-arent-logged-in) の手順に従ってください。
 
 ## 例
 
@@ -281,7 +281,7 @@ API リクエストが再試行可能なエラーで失敗すると、Claude Cod
 | `max_retries` | integer | この失敗の原因に対して許可される再試行の合計 |
 | `retry_delay_ms` | integer | 次の試行までのミリ秒 |
 | `error_status` | integer または null | 失敗した試行の HTTP ステータスコード、または試行が API から HTTP レスポンスを受け取らなかった場合は `null` |
-| `no_response` | object、optional | 失敗した試行が[時間内にレスポンスヘッダーを受け取らなかった](https://code.claude.com/docs/ja/errors.md#no-response-from-api)場合にのみ存在します。`waited_ms` はその試行が待機した時間で、`retry_wait_ms` は再試行が待機する時間です。Claude Code v2.1.261 以降が必要です |
+| `no_response` | object、省略可 | 失敗した試行が[時間内にレスポンスヘッダーを受け取らなかった](https://code.claude.com/docs/ja/errors.md#no-response-from-api)場合にのみ存在します。`waited_ms` はその試行が待機した時間で、`retry_wait_ms` は再試行が待機する時間です。Claude Code v2.1.261 以降が必要です |
 | `error` | string | エラーカテゴリ：`authentication_failed`、`oauth_org_not_allowed`、`account_on_hold`、`billing_error`、`rate_limit`、`overloaded`、`invalid_request`、`model_not_found`、`server_error`、`max_output_tokens`、`cloud_credential_error`、または `unknown` |
 | `uuid` | string | 一意のイベント識別子 |
 | `session_id` | string | イベントが属するセッション |
@@ -328,8 +328,8 @@ stderr をリダイレクトする場合、または CI ランナーや SDK ホ�
 | `type` | `"system"` | メッセージタイプ |
 | `subtype` | `"plugin_install"` | これをプラグインインストールイベントとして識別 |
 | `status` | `"started"`、`"installed"`、`"failed"`、または `"completed"` | `started` と `completed` はインストール全体の開始と終了を示します。`installed` と `failed` は個々のマーケットプレイスについて報告します |
-| `name` | string、optional | マーケットプレイス名（`installed` と `failed` に存在） |
-| `error` | string、optional | 失敗メッセージ（`failed` に存在） |
+| `name` | string、省略可 | マーケットプレイス名（`installed` と `failed` に存在） |
+| `error` | string、省略可 | 失敗メッセージ（`failed` に存在） |
 | `uuid` | string | 一意のイベント識別子 |
 | `session_id` | string | イベントが属するセッション |
 
@@ -384,14 +384,14 @@ claude -p "Update the dependency pins and run the tests" --permission-mode auto 
 
 ### コミットを作成する
 
-この例はステージされた変更をレビューして、適切なメッセージでコミットを作成します。
+この例は、`--allowedTools` フラグに `git commit` ルールだけを指定して、ステージされた変更をコミットします。Claude は[読み取り専用コマンド](https://code.claude.com/docs/ja/permissions.md#read-only-commands)である `git diff --staged` をルールなしで実行できるためです。
 
 ```bash theme={null}
 claude -p "Look at my staged changes and create an appropriate commit" \
-  --allowedTools "Bash(git diff *),Bash(git log *),Bash(git status *),Bash(git commit *)"
+  --allowedTools "Bash(git commit *)"
 ```
 
-`--allowedTools` フラグは[権限ルールの構文](https://code.claude.com/docs/ja/settings-reference.md#permission-rule-syntax)を使用します。末尾に ` *` があるため、`Bash(git diff *)` は引数の有無にかかわらず `git diff` に一致します。`*` の前のスペースは重要です。スペースがないと、`Bash(git diff*)` は `git diff-index` にも一致します。
+`--allowedTools` フラグは[権限ルールの構文](https://code.claude.com/docs/ja/settings-reference.md#permission-rule-syntax)を使用します。末尾に ` *` があるため、`Bash(git commit *)` は引数の有無にかかわらず `git commit` に一致します。`*` の前のスペースは重要です。スペースがないと、`Bash(git commit*)` は `git commit-tree` にも一致します。
 
 > [!NOTE]
 >

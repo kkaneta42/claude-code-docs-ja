@@ -18,7 +18,7 @@ agent:
 >
 > 自己ホスト環境は Team および Enterprise プランでパブリックベータ版です。[オーナー](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)が [**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)で **Allow self-hosted environments** をオンにすることで有効になります。このページではセッション ID 検証について説明します。セットアップについては[クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md)を、フリート構成については[本番環境へのデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md)を参照してください。
 
-[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、[ウェブ上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md) セッションが Anthropic のインフラストラクチャではなく、お客様が運用するインフラストラクチャ上で実行されます。セッションはお客様のネットワーク内で実行されるため、Claude はお客様の内部サービスを直接呼び出すことができます。これらのサービスは、リクエストが環境内の Claude Code セッションから来たことを確認し、そのセッションを作成したユーザーまたはサービス ID を識別する方法が必要です。
+[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、Claude Code の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)が Anthropic のインフラストラクチャではなく、お客様が運用するインフラストラクチャ上で実行されます。セッションはお客様のネットワーク内で実行されるため、Claude はお客様の内部サービスを直接呼び出すことができます。これらのサービスは、リクエストが環境内の Claude Code セッションから来たことを確認し、そのセッションを作成したユーザーまたはサービス ID を識別する方法が必要です。
 
 自己ホスト環境内のすべてのセッションは、`CLAUDE_CODE_SESSION_ACCESS_TOKEN` 環境変数に署名付き JSON Web Token（JWT）を受け取ります。セッションはトークンをベアラー認証情報として提示します。たとえば、Claude が実行するスクリプトは `curl -H "Authorization: Bearer $CLAUDE_CODE_SESSION_ACCESS_TOKEN"` を使用してお客様のサービスを呼び出すことができます。Anthropic はトークンに署名し、検証キーを公開 JWKS エンドポイントで公開します。お客様のサービスはこれらのキーを取得し、署名を検証し、クレームを読んでアクセス権を決定します。
 

@@ -14,7 +14,7 @@ agent:
 
 > Claude Code セッションで `/code-review` を実行して、ブランチの変更に含まれるバグを見つけたり、レビュー対象をプルリクエストやパスに向けたり、Claude に修正を適用させたりします。
 
-`/code-review` は、作業中のセッションで Claude Code のプロンプトに入力するコマンドです。Claude はブランチ上の変更をレビューし、正確性に関わるバグを探し、見つかった内容を会話内で報告します。モデルと effort レベルによっては、再利用、簡素化、効率化のためのクリーンアップもレビューの対象になります。
+`/code-review` は、作業中のセッションで Claude Code のプロンプトに入力するコマンドです。Claude はブランチ上の変更をレビューし、正確性に関わるバグを探し、見つかった内容を会話内で報告します。
 
 このコマンドはどのプランでも使用できます。レビューはユーザー自身のセッションで実行されるため、セッションの他の部分と同じように、プランの使用量または API の課金にカウントされます。
 
@@ -92,7 +92,7 @@ agent:
 `--fix` と `--comment` のほかに、このコマンドは次のフラグを受け付けます。
 
 * `--post`: `github.com` のプルリクエストに対する `ultra` クラウドレビューで、起動ダイアログにおいて完了した指摘事項を PR に投稿するオプションをあらかじめ選択します。[指摘事項をプルリクエストに投稿する](https://code.claude.com/docs/ja/ultrareview.md#post-findings-to-the-pull-request)を参照してください。Claude Code v2.1.227 以降が必要です。
-* `--max-findings <n>`、`--max-findings all`、または `--max-findings default`: レビューの通常の上限の代わりに、最大 `n` 件の指摘事項、または `all` の場合はすべての指摘事項を報告します。レビューが指摘事項ツールを通じて報告する場合、上限は 32 件です。以降のレビューでは、`--max-findings default` を渡すまで入力した値が再利用されますが、非対話の `-p` 実行で渡した値は記憶されません。Claude Code v2.1.288 以降が必要です。
+* `--max-findings <n>`、`--max-findings all`、または `--max-findings default`: レビューの通常の上限の代わりに、最大 `n` 件の指摘事項を報告します。`all` を指定すると上限がなくなります。レビューが `ReportFindings` ツールを通じて報告する場合、報告されるのは最大 32 件です。以降のレビューでは、`--max-findings default` を渡すまで入力した値が再利用されますが、非対話の `-p` 実行で渡した値は記憶されません。Claude Code v2.1.288 以降が必要です。
 
 [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)を渡すと、網羅性と確信度のバランスを調整できます。`low` では、レビューは最も確信度の高い指摘事項を報告するため、誤検知が少なくなります。`medium` から `max` にかけて、レビューの網羅性が広がります。
 
@@ -162,6 +162,10 @@ ultrareview は独自のスコープを使用します。
 > ultrareview には claude.ai アカウントでの認証が必要です。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry では利用できず、Zero Data Retention が有効になっている組織や [HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている組織でも利用できません。これらの場合、`/code-review ultra` は代わりにセッション内でローカルレビューを実行します。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用する組織は ultrareview を実行できません。変更をローカルでレビューするには、`/code-review` を実行してください。
 
 スクリプトや CI ジョブからクラウドレビューを実行するには、[`claude ultrareview` サブコマンド](https://code.claude.com/docs/ja/ultrareview#run-ultrareview-non-interactively)を使用します。このサブコマンドは指摘事項を待機し、stdout に出力します。
+
+## `/eval-builder` でレビューを測定する
+
+リポジトリの過去のバグのうち `/code-review` がどれを検出できるかを確認したり、`REVIEW.md` の変更をマージする前にテストしたりするには、[`/eval-builder`](https://code.claude.com/docs/ja/eval-builder) を実行します。
 
 ## レビューを変更する、またはレビューを基に構築する
 

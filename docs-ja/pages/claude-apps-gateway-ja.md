@@ -39,7 +39,7 @@ Claude アプリゲートウェイは、開発者の Claude Code クライアン
 
 * **認証情報**：アップストリーム API キーまたはクラウド認証情報は、インフラストラクチャ内にのみ存在します。開発者は企業 SSO で認証し、短期間有効なベアラートークンを受け取るため、オフボーディングは IdP で発生します。ユーザーをプロビジョニング解除すると、ゲートウェイアクセスはセッション有効期間内に期限切れになります。デフォルトは 1 時間です。
 * **アクセス制御**：IdP グループはモデル許可リスト、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)ポリシー、および[アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)にマップされます。ゲートウェイはモデルアクセスをサーバー側で強制し、許可されていないモデルのリクエストを拒否し、各グループの管理設定ポリシーを選択します。CLI は[管理設定層](https://code.claude.com/docs/ja/settings.md#settings-precedence)でこれを適用します。異なるチームは異なるモデル、ツール、および権限を取得し、開発者はポリシーがロックしているものを上書きできません。
-* **設定配信**：ゲートウェイは管理設定をサインイン済みクライアント自体に配信し、claude.ai 管理コンソールからの[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の場所を取ります。
+* **設定配信**：ゲートウェイ自体が管理設定をサインイン済みクライアントに配信し、claude.ai 管理コンソールからの[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の代わりになります。
 * **テレメトリ**：各設定先は、デフォルトではトークン数、モデル、ユーザーアイデンティティ、レイテンシを含む[OpenTelemetry Protocol（OTLP）メトリクス](https://code.claude.com/docs/ja/monitoring-usage.md)を受け取り、ログとトレースは宛先ごとのオプトインです。
 * **アップストリームルーティング**：クライアントは Anthropic Messages API をゲートウェイに話しかけ、ゲートウェイは各アップストリーム（Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Google Cloud の Agent Platform、Microsoft Foundry、または Anthropic API）に対して変換し、それらの間でフェイルオーバーします。開発者が気付いたり再設定したりすることなく、リージョン、プロバイダー、またはフェイルオーバー順序を変更できます。
 
@@ -492,7 +492,7 @@ HKLM のレジストリポリシーや管理対象設定の plist などの OS �
 
 * **ネットワークドメイン**: 管理対象のドメインリストが空のままロックすると、サンドボックス化されたすべての送信トラフィックがブロックされます。
 * **MCP サーバー**: このロックがサーバーをブロックするのは、管理ソースまたは親が提供する設定に `allowedMcpServers` リストが含まれている場合だけです。
-* **読み取りパス**: `allowRead` エントリは、管理対象の `denyRead` や[デフォルトで非表示になる認証情報](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)のリストなどによって拒否されているパスを再許可するだけです。
+* **読み取りパス**: `allowRead` エントリは、管理対象の `denyRead` や[デフォルトで非表示になる認証情報](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)のリストなどによって拒否されているパスを再許可するだけです。
 
 #### ロックの対象外となる設定
 

@@ -31,6 +31,7 @@ iOS シミュレータペインは、Claude Code Desktop の会話の横に Appl
 * [Xcode](https://developer.apple.com/xcode/)（iOS プラットフォームがインストールされている状態）。これはシミュレータデバイスを提供します。Xcode にまだシミュレータが表示されていない場合は、[シミュレータペインにシミュレータが見つからないと表示される](#the-simulator-pane-says-no-simulators-were-found)を参照してください。
   * Xcode 26.x または Xcode 27 が推奨されており、ペインはどちらでも動作します。複数の Xcode がインストールされている場合は、[シミュレータペインが使用する Xcode を選択する](#choose-which-xcode-the-simulator-pane-uses)を参照してください。
   * iPhone Duo でテストするには、Xcode 27.1 以降が必要です。その他に必要なものについては、[iPhone Duo でアプリをテストする](#test-your-app-on-an-iphone-duo)を参照してください。
+  * Apple TV または Apple Vision Pro のシミュレータでテストする場合、その他に必要なものについては、[tvOS または visionOS アプリをテストする](#test-a-tvos-or-visionos-app)を参照してください。
 
 > [!NOTE]
 >
@@ -88,9 +89,9 @@ Claude が起動したデバイスは Apple の Simulator アプリにも表示�
 
 シミュレータペインはビューアだけではなく、インタラクティブです。Claude が作業している間、またはタスク間に、以下を実行できます。
 
-* デバイス画面をクリックしてドラッグすることでタップとスワイプを実行する
-* Apple の Simulator アプリと同じショートカットでハードウェアボタンを押す。**Cmd+Shift+H** でホーム、**Cmd+L** でロック、**Cmd+Up Arrow** と **Cmd+Down Arrow** でボリューム
-* 回転ボタンまたは **Cmd+Right Arrow** でデバイスを時計回りに 4 分の 1 回転させる
+* デバイス画面をクリックしてドラッグすることで、iPhone または iPad でタップとスワイプを実行する
+* Apple の Simulator アプリと同じショートカットで iPhone または iPad のハードウェアボタンを押す。**Cmd+Shift+H** でホーム、**Cmd+L** でロック、**Cmd+Up Arrow** と **Cmd+Down Arrow** でボリューム
+* ペインの回転ボタンまたは **Cmd+Right Arrow** で iPhone または iPad を時計回りに 4 分の 1 回転させる
 * ペイン上部のデバイス名をクリックして別のデバイスを選択し、ペインが表示するデバイスを切り替える。一覧には各シミュレータの OS バージョンと起動状態が表示されます
 * **Cmd+S** でスクリーンショットを保存するか、**Cmd+R** でスクリーン録画を保存します。ペインのキャプチャボタンまたはショートカットを使用します。ファイルはデスクトップに保存されます
 * ペイン上部のデバイス名をクリックして **Detach simulator** を選択し、デバイスをシャットダウンせずにストリーミングを停止します。ペインは **Attach simulator** 状態に戻ります
@@ -179,6 +180,45 @@ Run the app on the iPhone Duo simulator and check the settings screen closed, ha
 ### Claude が Xcode のエージェントスキルのエクスポートを求めてきた場合
 
 iPhone Duo でレイアウトを確認する前に、Claude が Xcode のエージェントスキルを[個人用スキルフォルダー](https://code.claude.com/docs/ja/skills.md#where-skills-live)にエクスポートするかどうかを尋ねることがあります。これらのスキルはコーディングエージェントをガイドするために Xcode に付属しているもので、そのフォルダーに置かれると、Claude Code は他のプロジェクトでもそれらを読み込みます。これには、アプリのレイアウトを iPhone Duo に対応させるためのスキルが含まれています。
+
+## tvOS または visionOS アプリをテストする
+
+シミュレーターペインでは、tvOS アプリを Apple TV シミュレーターで、または visionOS アプリを Apple Vision Pro シミュレーターでテストできます。ペインの[要件](#requirements)に加えて、次のものが必要です。
+
+* Claude Desktop v18.35363.0 以降。末尾が `isn’t supported. Use an iPhone or iPad simulator instead.` のエラーが表示された場合は、**Claude > Check for Updates…** を開いてアップデートし、Claude Desktop を再起動してください。
+* Apple TV 用の tvOS シミュレーターランタイム、または Apple Vision Pro 用の visionOS シミュレーターランタイム。見つからない場合は、[Xcode の Components 設定からダウンロードしてください](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components)。
+* Apple TV または Apple Vision Pro のシミュレーター。まだない場合は、Xcode 27 では [Device Hub で作成し](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub)、Xcode 26 以前では **Window > Devices and Simulators** で作成してください。ペインのデバイスリストにある **Add simulator…** 項目から作成できるのは iOS シミュレーターのみです。
+
+Apple TV または Apple Vision Pro のシミュレーターをペインで開くには、アプリの実行を Claude に依頼する際に、使用するシミュレーターを伝えます。
+
+たとえば、次のプロンプトは tvOS アプリをビルドして Apple TV シミュレーターで確認するよう Claude に依頼します。
+
+```text theme={null}
+アプリをビルドして Apple TV シミュレーターで実行し、設定画面を確認してください。
+```
+
+また、[ペインのコントロールを使用して](#control-the-simulator-yourself)、Apple TV または Apple Vision Pro のシミュレーターに切り替えたり、スクリーンショットや録画を保存したり、シミュレーターを切り離したりすることもできます。
+
+### Apple TV を操作する
+
+Apple TV シミュレーター上の tvOS アプリを操作するには、シミュレーターペインで TV 画面の横にあるリモコンのボタンをクリックします。キーボードを使用するには、まず TV 画面をクリックします。矢印キーで移動し、**Return** で選択、**Esc** で戻ります。テキストフィールドを選択して入力すると、テキストを入力できます。
+
+スワイプや長押しのジェスチャーをテストするには、実機の Apple TV を使用してください。
+
+### Apple Vision Pro を操作する
+
+Apple Vision Pro シミュレーター上で visionOS アプリを使用するには、シミュレーターペインでシミュレーターの画面をクリックしてタップし、キー入力でテキストを入力します。クリックしたまま押し続けるとピンチしたままの状態になり、ドラッグするとピンチしてドラッグできます。ホームビューを開くには、画面の下にある **Home** をクリックします。両手でのズームをテストするには、Claude にズームするよう依頼してください。
+
+シミュレートされた部屋の中を見回したり移動したりするには、シミュレーター画面の横にある **Look** パッドまたは **Move** パッドの矢印をクリックするか、マウスまたはキーボードを使用します。
+
+| 操作 | マウス | キーボード（画面をクリックした後） |
+| :- | :- | :- |
+| 見回す | 画面上で右ドラッグまたは **Control** を押しながらドラッグ | **Option** と矢印キー |
+| 前後または横に移動する | 画面上でスクロール | **Option+Shift** と矢印キー |
+
+開始時のビューに戻るには、**Look** パッドと **Move** パッドの間にある **Reset view** 矢印をクリックします。
+
+Claude はアプリ内でタップや入力を行えますが、部屋の中を見回したり移動したりすることはできません。アプリのウィンドウが視界の外にある場合は、見えるところまで見回すか移動してから、アプリの確認を Claude に依頼してください。
 
 ## 制限事項
 

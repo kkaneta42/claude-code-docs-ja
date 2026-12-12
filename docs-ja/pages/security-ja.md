@@ -27,7 +27,7 @@ agent:
 * **auto モード**: 別の分類器モデルがユーザーの代わりにアクションをレビューし、安全でないと判断したものをブロックします。[分類器がアクションを評価する方法](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions) では、Claude Code が直接承認するアクション、分類器に送信するアクション、および Claude Code が引き続きユーザーに確認するアクションを一覧表示しています。明示的な ask ルールと deny ルールは引き続き適用され、組織は [auto モードをオフにする](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) ことができます
 * **Manual モード**: Claude Code は読み取り専用の権限で開始されます。ファイルを編集したり、テストを実行したり、コマンドを実行したりする必要がある場合は、まずユーザーに確認し、ユーザーはアクションを 1 回だけ承認するか、それ以降は常に許可するかを選択できます。`ls`、`cat`、`git status` などの [読み取り専用コマンド](https://code.claude.com/docs/ja/permissions.md#read-only-commands) の組み込みセットは、確認なしで実行されます
 
-ユーザーと組織は、これらの権限を直接設定します。詳細な権限設定については、[Permissions](https://code.claude.com/docs/ja/permissions.md) を参照してください。
+ユーザーと組織は、これらの権限を直接設定します。詳細な権限設定については、[権限](https://code.claude.com/docs/ja/permissions.md) を参照してください。
 
 ### 組み込み保護機能
 
@@ -70,9 +70,9 @@ agentic システムのリスクを軽減するために：
 * **信頼検証**: 対話型セッションでは、まだ信頼していないフォルダで Claude Code を起動すると、ワークスペースの信頼ダイアログが表示されます。プロジェクトの `.mcp.json` 内のサーバーには独自の承認プロンプトがあり、[プロジェクトスコープ](https://code.claude.com/docs/ja/mcp.md#project-scope) にはそのプロンプトをスキップするセッションが記載されています
   * 注：`-p` セッションではどちらのプロンプトも表示されません。そこでリポジトリのファイルが実行できるものについては、[フォルダを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder) に記載されています
   * 注：Claude Code をホームディレクトリで直接起動する場合、信頼受け入れは現在のセッションのみ保持され、ディスクに書き込まれないため、起動するたびにプロンプトが再度表示されます。これを永続化するための設定はありません。代わりに、プロジェクトサブディレクトリから Claude Code を起動してください。そこでは信頼受け入れはディレクトリごとに保存されます
-* **コマンドインジェクション検出**: Manual モードでは、Claude Code は完全に分析できない Bash コマンドを実行する前に確認を求めます。`Bash(git *)` のようなコマンドの一部に対する許可ルールがあっても、このプロンプトはスキップされません。[auto-allow モード](https://code.claude.com/docs/ja/sandboxing.md#auto-allow-mode)の[サンドボックス化されたコマンド](https://code.claude.com/docs/ja/permissions.md#how-permissions-interact-with-sandboxing) はこのプロンプトなしで実行できます
+* **Claude Code が分析できないコマンドに対するプロンプト**: Manual モードでは、Claude Code は完全に分析できない Bash コマンドを実行する前に確認を求めます。`Bash(git *)` のようなコマンドの一部に対する許可ルールがあっても、このプロンプトはスキップされません。[auto-allow モード](https://code.claude.com/docs/ja/sandbox-setup.md#auto-allow-mode)の[サンドボックス化されたコマンド](https://code.claude.com/docs/ja/permissions.md#how-permissions-interact-with-sandboxing) はこのプロンプトなしで実行できます
 * **フェイルクローズドマッチング**: Manual モードでは、マッチしないコマンドはデフォルトで承認が必要です
-* **セキュアな認証情報ストレージ**: API キーとトークンは、利用可能な場合は macOS Keychain に保存されます。Linux ではモード `0600` のファイルに保存され、Windows ではユーザープロファイルディレクトリのアクセス制御を継承するファイルに保存されます。[Credential Management](https://code.claude.com/docs/ja/authentication.md#credential-management) を参照してください
+* **セキュアな認証情報ストレージ**: API キーとトークンは、利用可能な場合は macOS Keychain に保存されます。Linux ではモード `0600` のファイルに保存され、Windows ではユーザープロファイルディレクトリのアクセス制御を継承するファイルに保存されます。[認証情報管理](https://code.claude.com/docs/ja/authentication.md#credential-management) を参照してください
 
 > [!WARNING]
 >
@@ -113,7 +113,7 @@ IDE で Claude Code を実行する場合の詳細については、[組み込�
 
 クラウド実行の詳細については、[Claude Code をクラウドで使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md) を参照してください。
 
-[Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションは異なる方法で動作します：Web インターフェースはローカルマシンで実行されている Claude Code プロセスに接続します。すべてのコード実行とファイルアクセスはローカルに留まり、セッショントラフィックは TLS 経由で Anthropic API を通じて流れます。接続中、セッショントランスクリプトはデバイス間で会話を同期するために Anthropic サーバーに保存されます。これは [Connection and security](https://code.claude.com/docs/ja/remote-control.md#connection-and-security) で説明されています。クラウド VM またはサンドボックスは関与しません。接続は複数の短命で狭くスコープされた認証情報を使用し、各認証情報は特定の目的に限定され、独立して有効期限が切れ、単一の侵害された認証情報のブラストラディウスを制限します。
+[Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションは異なる方法で動作します：Web インターフェースはローカルマシンで実行されている Claude Code プロセスに接続します。すべてのコード実行とファイルアクセスはローカルに留まり、セッショントラフィックは TLS 経由で Anthropic API を通じて流れます。接続中、セッショントランスクリプトはデバイス間で会話を同期するために Anthropic サーバーに保存されます。これは [接続とセキュリティ](https://code.claude.com/docs/ja/remote-control.md#connection-and-security) で説明されています。クラウド VM またはサンドボックスは関与しません。接続は複数の短命で狭くスコープされた認証情報を使用し、各認証情報は特定の目的に限定され、独立して有効期限が切れ、単一の侵害された認証情報のブラストラディウスを制限します。
 
 ## セキュリティベストプラクティス
 
@@ -143,12 +143,12 @@ Claude Code でセキュリティ脆弱性を発見した場合：
 
 ## 関連リソース
 
-* [Security guidance plugin](https://code.claude.com/docs/ja/security-guidance.md)：Claude がセッション中に独自のコード変更の脆弱性をレビューして修正します
+* [セキュリティガイダンスプラグイン](https://code.claude.com/docs/ja/security-guidance.md)：Claude がセッション中に独自のコード変更の脆弱性をレビューして修正します
 * [`/security-review`](https://code.claude.com/docs/ja/commands#all-commands)：現在のブランチの変更に対してオンデマンドのセキュリティパスを実行します
-* [Sandbox environments](https://code.claude.com/docs/ja/sandbox-environments.md)：分離アプローチを比較し、脅威モデルに合わせて選択します
+* [サンドボックス環境](https://code.claude.com/docs/ja/sandbox-environments.md)：分離アプローチを比較し、脅威モデルに合わせて選択します
 * [Sandboxing](https://code.claude.com/docs/ja/sandboxing.md)：Bash コマンドのファイルシステムとネットワーク分離
-* [Permissions](https://code.claude.com/docs/ja/permissions.md)：パーミッションとアクセス制御を設定します
+* [権限](https://code.claude.com/docs/ja/permissions.md)：パーミッションとアクセス制御を設定します
 * [Monitoring usage](https://code.claude.com/docs/ja/monitoring-usage.md)：Claude Code アクティビティを追跡および監査します
-* [Development containers](https://code.claude.com/docs/ja/devcontainer.md)：セキュアで分離された環境
+* [開発コンテナ](https://code.claude.com/docs/ja/devcontainer.md)：セキュアで分離された環境
 * [Anthropic Trust Center](https://trust.anthropic.com)：セキュリティ認証とコンプライアンス
 * [CISO's guide to agentic AI](https://claude.com/blog/ciso-guide-to-agentic-ai)：agentic AI デプロイメントを評価するためのセキュリティリーダーのフレームワーク

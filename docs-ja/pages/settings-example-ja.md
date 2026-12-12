@@ -26,7 +26,7 @@ agent:
 
 ## 独自の設定
 
-1 人の開発者の個人設定です。モデルと努力レベルを選択し、ターミナルを調整し、読み取り専用コマンドと 1 つのファイル読み取りを事前承認します。リストされていないすべてのものはデフォルトを保持します。このようなファイルは `~/.claude/settings.json` に保存され、開くすべてのプロジェクトに適用されます。
+1 人の開発者の個人設定です。モデルと努力レベルを選択し、ターミナルを調整し、1 つのファイル読み取りを事前承認します。リストされていないすべてのものはデフォルトを保持します。このようなファイルは `~/.claude/settings.json` に保存され、開くすべてのプロジェクトに適用されます。
 
 > [tab] コピー可能な設定ファイル
 >
@@ -49,7 +49,6 @@ agent:
 >   "preferredNotifChannel": "terminal_bell",
 >   "permissions": {
 >     "allow": [
->       "Bash(git diff *)",
 >       "Read(~/.zshrc)"
 >     ]
 >   },
@@ -70,7 +69,7 @@ agent:
 >   "modelSettings": {
 >     "claude-sonnet-5": { "effortLevel": "xhigh" }
 >   },
->   // プロンプトの Vim キーバインディング
+>   // プロンプトの Vim キーボードショートカット
 >   "editorMode": "vim",
 >   // 色覚異常対応のライトテーマ
 >   "theme": "light-daltonized",
@@ -84,10 +83,9 @@ agent:
 >   "spinnerTipsEnabled": false,
 >   // 完了したタスクや待機中の権限プロンプトなどの通知のためにターミナルベルを鳴らす
 >   "preferredNotifChannel": "terminal_bell",
->   // Claude Code が git diff を実行し、.zshrc を読み取ることを許可する（確認なし）
+>   // Claude Code が確認なしで .zshrc を読み取ることを許可する
 >   "permissions": {
 >     "allow": [
->       "Bash(git diff *)",
 >       "Read(~/.zshrc)"
 >     ]
 >   },
@@ -248,7 +246,7 @@ agent:
 * [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) と [`allowManagedMcpServersOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedmcpserversonly) は、管理対象の権限と MCP の許可リストのみが適用されるようにします
 * `allowedMcpServers` は、MCP サーバーを URL で固定します
 * `strictKnownMarketplaces` は、1 つのプラグインマーケットプレイスを許可します
-* `sandbox` は、固定のネットワーク許可リストを使用し、サンドボックス外での再試行なしでコマンドをサンドボックス化します。その `failIfUnavailable` キーは、Anthropic がホストする環境を除き、[サンドボックスを実行できない環境で Claude Code が起動しないようにします](https://code.claude.com/docs/ja/sandboxing.md#enforce-sandboxing-with-managed-settings)
+* `sandbox` は、固定のネットワーク許可リストを使用し、サンドボックス外での再試行なしでコマンドをサンドボックス化します。その `failIfUnavailable` キーは、Anthropic がホストする環境を除き、[サンドボックスを実行できない環境で Claude Code が起動しないようにします](https://code.claude.com/docs/ja/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)
 * `requiredMinimumVersion` は、Claude Code の最小バージョンを設定します
 * `cleanupPeriodDays` は、セッションのトランスクリプトおよびその他のローカルデータの保持期間を 7 日間に短縮します
 * `companyAnnouncements` は、起動時にメッセージを表示します

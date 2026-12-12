@@ -288,7 +288,7 @@ Claude Code は [管理設定](https://code.claude.com/docs/ja/server-managed-se
 
 ## シェルの許可ルールを一時停止する
 
-auto モードでは、Claude Code は `Bash(*)` などの[広い許可ルール](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)を除外します。デフォルトでは、狭い Bash および PowerShell の許可ルール（`Bash(npm test)` など）は有効なままです。Claude Code は分類器が実行される前にそれらを解決します。ただし、コマンドが[コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)を含む場合は除きます。狭いルールでも、分類器が見ることなく、破壊的な引数（スクリプトパスやルールのプレフィックスが予想しなかったフラグなど）を通してしまう可能性があります。
+auto モードでは、Claude Code は `Bash(*)` などの[広い許可ルール](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)を除外します。デフォルトでは、狭い Bash および PowerShell の許可ルール（`Bash(npm test)` など）は有効なままです。Claude Code は分類器が実行される前にそれらを解決します。ただし、コマンドが[コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)を含む場合は除きます。狭いルールでも、分類器が見ることなく、破壊的な引数（スクリプトパスやルールのプレフィックスが予想しなかったフラグなど）を通してしまう可能性があります。
 
 `autoMode.classifyAllShell` を `true` に設定すると、auto モードがアクティブな間、および[分類器がコマンドをレビューしている間の plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)で、Bash および PowerShell の許可ルールが一時停止されます。[Code Mode](https://code.claude.com/docs/ja/code-mode.md#permission-checks) セッションでは、この設定がオンの場合でも、分類器はコマンドを実行するコードをレビューします。
 
@@ -365,11 +365,13 @@ claude auto-mode reset
 
 ## 拒否の確認
 
+意図したアクションで Claude が停止し、`Blocked by auto mode` というプロンプトが表示された場合は、そのプロンプトからアクションを許可すると、Claude がアクションを再試行できます。シェルコマンドに対して **Always allow** を選択すると、Claude Code はそのコマンドに対する[権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)も追加できます。
+
 > [!NOTE]
 >
-> デスクトップアプリでは、`/permissions` に **Recently blocked** タブはありません。実際に意図していたアクションを Claude に再試行させるには、次のメッセージで[そのアクションと詳細を指定](https://code.claude.com/docs/ja/permission-modes.md#approvals-you-state-in-conversation)してください。
+> デスクトップアプリでは、`/permissions` に **Recently blocked** タブはありません。意図していたアクションがブロックされたのにアプリにプロンプトが表示されない場合は、次のメッセージで[そのアクションと詳細を指定](https://code.claude.com/docs/ja/permission-modes.md#approvals-you-state-in-conversation)して、Claude に再試行させてください。
 
-ブロックされたアクションを Claude に再試行させるには、`/permissions` の **Recently blocked** タブを使用します。
+ターミナルに `Blocked by auto mode` プロンプトが表示されない場合、またはプロンプトにアクションを許可する方法がない場合は、`/permissions` の **Recently blocked** タブを使用します。
 
 **1. タブを開く**
 
@@ -387,7 +389,7 @@ claude auto-mode reset
 
 `Esc` を押してダイアログを閉じ、承認を適用します。`/permissions` を開いたときに Claude が作業中だった場合は、Claude の作業が終わった後にメッセージを送信すると、Claude がアクションを再試行します。それ以外の場合は何も送信する必要はありません。Claude はすぐに作業を続行し、アクションを再試行することがあります。再試行しない場合は、[会話で伝える承認](https://code.claude.com/docs/ja/permission-modes.md#approvals-you-state-in-conversation)で説明されているように、次のメッセージでそのアクションを指定してください。
 
-アクションを承認しても権限ルールは追加されません。auto モードでは、再試行されたアクションは再びチェックを受けるため、再度ブロックされる可能性があります。今後そのコマンドを通すには、[`allow` ルールを追加](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry)します。
+**Recently blocked** タブでアクションを承認しても権限ルールは追加されません。auto モードでは、再試行されたアクションは再びチェックを受けるため、再度ブロックされる可能性があります。今後そのコマンドを通すには、[`allow` ルールを追加](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry)します。
 
 Claude にすぐに再試行させたくない場合は、アクションを後で使うために承認する、承認を取り消す、またはダイアログを閉じて承認を破棄することができます。
 

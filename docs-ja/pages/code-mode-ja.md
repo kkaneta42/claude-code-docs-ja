@@ -262,9 +262,9 @@ auto モードで承認すると、分類器がブロックしたはずの場合
 
 ### サンドボックスでシェルコマンドを制限する
 
-[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)の設定は、コードが実行するシェルコマンドに適用されます。JavaScript 自体と、そのファイル、Web、MCP のツール呼び出しは[サンドボックスの外](https://code.claude.com/docs/ja/sandboxing.md#what-runs-outside-the-sandbox)で実行されます。JavaScript とそれらの呼び出しも分離するには、[コンテナまたは仮想マシン](https://code.claude.com/docs/ja/sandbox-environments.md)で Claude Code を実行します。
+[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)の設定は、コードが実行するシェルコマンドに適用されます。JavaScript 自体と、そのファイル、Web、MCP のツール呼び出しは[サンドボックスの外](https://code.claude.com/docs/ja/sandbox-reference.md#what-runs-outside-the-sandbox)で実行されます。JavaScript とそれらの呼び出しも分離するには、[コンテナまたは仮想マシン](https://code.claude.com/docs/ja/sandbox-environments.md)で Claude Code を実行します。
 
-コードがサンドボックスなしでのコマンド実行を要求したときもコマンドをサンドボックス内に留めるには、[strict サンドボックスモード](https://code.claude.com/docs/ja/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)をオンにします。auto モードでは、分類器はその要求を行うコードをレビューし、コマンドに対する個別のレビューはありません。
+コードがサンドボックスなしでのコマンド実行を要求したときもコマンドをサンドボックス内に留めるには、[strict サンドボックスモード](https://code.claude.com/docs/ja/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)をオンにします。auto モードでは、分類器はその要求を行うコードをレビューし、コマンドに対する個別のレビューはありません。
 
 ### 長時間実行されるコード
 

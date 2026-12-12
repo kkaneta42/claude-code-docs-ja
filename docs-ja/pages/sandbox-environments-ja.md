@@ -77,12 +77,12 @@ Claude Code は、軽量なコマンド単位のサンドボックスから完�
 
 サンドボックス化された Bash ツールは Claude Code に組み込まれています。オペレーティングシステムプリミティブを使用して、Claude が実行する Bash、PowerShell、Monitor ツールのコマンドのファイルシステムとネットワークアクセスを制限します。
 
-`/sandbox` コマンドを実行してサンドボックスパネルを開き、モードを選択してください。[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)ガイドでは、承認モード、デフォルト境界、および拡大または縮小する方法について説明しています。
+`/sandbox` コマンドを実行してサンドボックスパネルを開き、モードを選択してください。[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)ガイドでは、承認モード、デフォルトの制限、およびそれらを変更する方法について説明しています。
 
 コマンド単位のサンドボックスはセッションで実行されるすべてをカバーしていません。
 
 * Read、Edit、WebFetch などの他の [組み込みツール](https://code.claude.com/docs/ja/tools-reference.md)は Claude Code プロセス内で実行され、任意のコードを生成しません。[権限ルール](https://code.claude.com/docs/ja/permissions.md)がパスまたはドメインでそれらをゲートします。
-* [MCP](https://code.claude.com/docs/ja/mcp.md) サーバー、[コマンドフック](https://code.claude.com/docs/ja/hooks.md#command-hook-fields)、[プラグインモニター](https://code.claude.com/docs/ja/plugins/components.md#monitors)は、ホスト上で制約なく実行される別のプロセスです。このように実行されるその他のプロセスについては、[サンドボックスの外部で実行されるもの](https://code.claude.com/docs/ja/sandboxing.md#what-runs-outside-the-sandbox)を参照してください。
+* [MCP](https://code.claude.com/docs/ja/mcp.md) サーバー、[コマンドフック](https://code.claude.com/docs/ja/hooks.md#command-hook-fields)、[プラグインモニター](https://code.claude.com/docs/ja/plugins/components.md#monitors)は、ホスト上で制約なく実行される別のプロセスです。このように実行されるその他のプロセスについては、[サンドボックスの外部で実行されるもの](https://code.claude.com/docs/ja/sandbox-reference.md#what-runs-outside-the-sandbox)を参照してください。
 
 組み込みツール、MCP サーバー、hooks をすべて 1 つの OS 境界の背後に配置するには、Claude Code プロセス全体を [サンドボックスランタイム](#sandbox-runtime)、[dev コンテナ](#dev-containers)、または [カスタムコンテナ](#custom-container)内で実行してください。
 
@@ -160,13 +160,15 @@ Claude Code は、独自のネットワークポリシー、マウントされ�
 
 複数のマネージドサンドボックスおよびリモート実行サービスがコンテナをホストできます。操作するコンテナと同じチェックリストが適用されます。書き込み可能にマウントされているもの、その内部で到達可能な認証情報とトークン、ネットワーク出力ポリシーが許可するものを確認します。
 
-コマンド単位の制限のためにコンテナ内に組み込みの Bash サンドボックスを重ねることができます。特権のないコンテナには、[コンテナ内で Bubblewrap が起動しない](https://code.claude.com/docs/ja/sandboxing.md#bubblewrap-fails-to-start-inside-a-container)で説明されている `enableWeakerNestedSandbox` が必要です。
+> [!NOTE]
+>
+> コマンド単位の制限のためにコンテナ内に組み込みの Bash サンドボックスを重ねることができます。特権のないコンテナには、[`Can't mount proc on /newroot/proc`](https://code.claude.com/docs/ja/sandbox-troubleshooting#bubblewrap-fails-to-start-inside-a-container) で説明されている `enableWeakerNestedSandbox` 設定が必要です。
 
 ## 仮想マシン
 
 専用の仮想マシンは、独自のカーネルと、クラウドまたは microVM デプロイでは独自の仮想化ハードウェアを備えた最強の分離を提供します。オプションには、クラウドインスタンス、ローカルハイパーバイザー、Firecracker などの microVM が含まれます。セキュリティポリシーがエージェントとホスト間のカーネルレベルの分離を要求する場合、またはどのホストレベルのアプローチもコンプライアンス要件を満たさない場合に、このアプローチを使用します。
 
-[Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) は、独自の Docker デーモンとワークスペース同期を備えた microVM を提供し、Docker Sandboxes がインストールされているホストで Claude Code を実行できます。これは Docker の無料のスタンドアロン製品であり、Docker Desktop は必要ありません。
+[Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) は Docker のスタンドアロン製品で、独自の Docker デーモンを備えた microVM 内で Claude Code を実行できます。
 
 ## クラウドセッション
 
@@ -183,7 +185,7 @@ Claude Code は、独自のネットワークポリシー、マウントされ�
 
 個々の開発者は、このページのいずれかのサンドボックス化アプローチにオプトインできます。組織が強制できるもの、およびどのツールで強制できるかは、アプローチによって異なります。
 
-* **組み込み Bash サンドボックス**：Claude Code が自体で強制する唯一のアプローチです。[管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を通じて `sandbox` 設定キーを配信します。MDM で管理されるファイルとして、または Claude.ai の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を通じて。デプロイするキーと開発者がポリシーを拡大するのを防ぐ方法については、[管理設定でサンドボックス化を強制](https://code.claude.com/docs/ja/sandboxing.md#enforce-sandboxing-with-managed-settings)を参照してください。
+* **組み込み Bash サンドボックス**：Claude Code 自体が強制する唯一のアプローチです。`sandbox` 設定キーを[管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を通じて、MDM で管理されるファイルとして、または claude.ai から[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)として配信します。[サンドボックスポリシーの例](https://code.claude.com/docs/ja/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)から始めてください。
 * **Dev コンテナ**：[example dev container](https://code.claude.com/docs/ja/devcontainer.md)をリポジトリにコミットして、チーム全体で環境を標準化します。Claude Code がコンテナを要求しないため、これは強制境界ではなく慣例です。開発者が Claude Code をその外で実行できないようにする場合は、組織のデバイス管理またはソフトウェア許可リストツールでそれを強制します。
 * **カスタムコンテナと VM**：承認されたイメージを通じて Claude Code を配布し、組織のデバイス管理またはソフトウェア許可リストツールを使用して、その外でのインストールを防止します。
 

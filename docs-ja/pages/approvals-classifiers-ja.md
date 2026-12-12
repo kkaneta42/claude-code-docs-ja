@@ -100,7 +100,9 @@ Claude Approvals には、事前構築済みの分類器 `claude/code_review` �
 
 ## カスタム分類器を追加する
 
-カスタム分類器では、プルリクエストに関する質問を記述し、Claude モデルがそれに回答します。分類器をリポジトリ内のファイルで定義し、ルールでその名前を指定します。
+カスタム分類器では、プルリクエストに関する質問を記述し、Claude モデルがそれに回答します。マージする前に回答を確認するには、[過去のプルリクエストでテストします](https://code.claude.com/docs/ja/eval-builder.md#test-a-claude-approvals-classifier)。
+
+分類器をリポジトリ内のファイルで定義し、ルールでその名前を指定します。
 
 1. **分類器を定義する**: `.claude/classifiers/` の下に、小文字、数字、`_` で名前を付けたフォルダーを作成します。その中に、質問と選択肢となる回答を記述した [`def.yml`](#classifier-definition-file-keys) を保存します。ルールでは、フォルダー `change_risk` を `repo/change_risk` と記述します。
 2. **`advisory` の下に名前を指定する**: ルートの `.claude/approvals.yml` で、`verdict` を持ち、かつ `paths` が判断させたいファイルに一致するルールを選び、そのルールの [`advisory`](https://code.claude.com/docs/ja/approvals-policy#advisory) の下に分類器を記載します。`advisory` の下では、分類器は実行され、[課金されます](#what-a-classifier-run-costs)が、何も決定しません。

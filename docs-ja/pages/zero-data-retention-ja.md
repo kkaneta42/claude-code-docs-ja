@@ -26,7 +26,7 @@ Claude for Enterprise 上の ZDR により、エンタープライズカスタ�
 
 * ユーザーごとのコスト管理
 * [Analytics](https://code.claude.com/docs/ja/analytics.md) ダッシュボード
-* [Server-managed settings](https://code.claude.com/docs/ja/server-managed-settings.md)
+* [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)
 * 監査ログ
 
 Claude for Enterprise 上の Claude Code の ZDR は、Anthropic の直接プラットフォームにのみ適用されます。Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry 上の Claude のデプロイについては、これらのプラットフォームのデータ保持ポリシーを参照してください。

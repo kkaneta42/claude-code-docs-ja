@@ -16,7 +16,7 @@ agent:
 
 Claude Code CLI はすべてのプロバイダーで動作します。プロバイダーごとのセットアップ手順については、[エンタープライズデプロイ概要](https://code.claude.com/docs/ja/third-party-integrations.md)を参照してください。プロバイダーで不足している機能に直接進みたい場合は、[プロバイダー別サマリー](#summary-by-provider)タブを参照してください。
 
-以下の表では、✓ は利用可能、✗ は利用不可、「注記を参照」は部分的なサポートについての脚注にリンクしています。✓ の後の修飾子は、その部分集合への利用可能性を絞り込み、「Admin-enabled」は、組織管理者がそれをオンにするまで機能がオフであることを意味します。
+以下の表では、✓ は利用可能、✗ は利用不可、「注を参照」は部分的なサポートについての脚注にリンクしています。✓ の後の修飾子は、その部分集合への利用可能性を絞り込み、「管理者が有効化」は、組織管理者がそれをオンにするまで機能がオフであることを意味します。
 
 ## モデルプロバイダー別の利用可能性
 
@@ -67,6 +67,7 @@ Claude Code CLI はすべてのプロバイダーで動作します。プロバ�
 * [アーティファクト](https://code.claude.com/docs/ja/artifacts.md)：Pro、Max、Ultra、Team、Enterprise プラン
 * [音声入力](https://code.claude.com/docs/ja/voice-dictation.md)
 * [`/access` コマンド](https://code.claude.com/docs/ja/commands#all-commands)
+* [`/eval-builder` コマンド](https://code.claude.com/docs/ja/eval-builder)
 
 Desktop は部分的な例外です。[ゲートウェイのルーティングはアプリ内で、または管理者が設定できます](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) でも、Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry、またはセルフホストの LLM ゲートウェイ上で Code タブを実行できます。また、Anthropic Console の API キーを使用して [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api) 上で Code タブを実行することもできます。これらの機能のプラン別の利用可能性については、[サブスクリプションプラン別の利用可能性](#availability-by-subscription-plan)を参照してください。
 
@@ -352,10 +353,10 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | :- | :- | :- | :- | :- | :- |
 | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| [Channels](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | Owner-enabled | Owner-enabled |
+| [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
+| [Channels](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
+| [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
+| Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | Owner が有効化 | Owner が有効化 |
 | [Code Review](https://code.claude.com/docs/ja/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [Claude Approvals](https://code.claude.com/docs/ja/approvals.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

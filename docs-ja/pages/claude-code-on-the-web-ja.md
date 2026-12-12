@@ -46,7 +46,7 @@ agent:
 
 すべてのクラウドセッションは[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)で実行されます。これはネットワークアクセス、環境変数、セットアップスクリプトを制御する保存された設定です。
 
-* **最初の環境**: 環境がまだない場合、オンボーディングは[**Limited** ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#access-levels)を持つ **Default** 環境をセットアップします。ご利用のプランでの動作については、[Default 環境](https://code.claude.com/docs/ja/cloud-environments.md#the-default-environment)を参照してください
+* **最初の環境**: 環境がまだない場合、オンボーディングで[**Limited** ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#access-levels)を持つ **Default** 環境をセットアップできます。これが行われる条件については、[Default 環境](https://code.claude.com/docs/ja/cloud-environments.md#the-default-environment)を参照してください
 * **セッションが使用する環境**: 複数の環境がある場合にセッションが環境を選択する方法については、[Default 環境](https://code.claude.com/docs/ja/cloud-environments.md#the-default-environment)を参照してください
 * **セッションがアクセスできる対象や起動時に実行する内容を変更する**: [クラウド環境を設定する](https://code.claude.com/docs/ja/cloud-environments.md)を参照してください
 * **設定なしでインストールされているもの**: [インストール済みツール](https://code.claude.com/docs/ja/cloud-environments.md#installed-tools)を参照してください
@@ -103,13 +103,9 @@ Quick setup は、メンバーの GitHub と環境のセットアップの手順
 claude --cloud "Fix the authentication bug in src/auth/login.ts"
 ```
 
-これにより、claude.ai 上に新しいクラウドセッションが作成されます。クラウド VM は、ローカルのチェックアウトではなく、現在のディレクトリの GitHub リモートを現在のブランチでクローンします。そのため、ローカルのコミットがある場合は先にプッシュしてください。Claude Code がクローンの代わりにローカルリポジトリをアップロードするケースについては、[GitHub を使わずにローカルリポジトリを送信する](#send-local-repositories-without-github)を参照してください。ターミナルに `Branch <name> is not on GitHub` と表示された場合は、[Branch is not on GitHub](#branch-is-not-on-github) を参照してください。
+これにより、claude.ai 上に新しいクラウドセッションが作成されます。クラウド VM は、現在のディレクトリの GitHub リモートを現在のブランチでクローンします。そのため、ローカルのコミットがある場合は先にプッシュしてください。Claude Code がローカルリポジトリをアップロードするケースについては、[GitHub を使わずにローカルリポジトリを送信する](#send-local-repositories-without-github)を参照してください。ターミナルに `Branch <name> is not on GitHub` と表示された場合は、[Branch is not on GitHub](#branch-is-not-on-github) を参照してください。
 
-`--cloud` は一度に 1 つのリポジトリで動作します。タスクはクラウドで実行され、その間もローカルで作業を続けられます。以前の `--remote` という表記も、`--cloud` の非推奨のエイリアスとして引き続き使用できます。
-
-> [!NOTE]
->
-> `--cloud` はクラウドセッションを作成します。`--remote-control` はこれとは無関係で、claude.ai または Claude アプリからローカルの CLI セッションを監視・操作できるようにするものです。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を参照してください。
+`--cloud` は一度に 1 つのリポジトリで動作します。タスクはクラウドで実行され、その間もローカルで作業を続けられます。
 
 claude.ai または Claude モバイルアプリでセッションを開くと、進行状況を確認したり、直接操作したりできます。
 
@@ -131,7 +127,7 @@ plan モードでは、Claude はファイルを読み、調査のためにコ�
 claude --cloud "Execute the migration plan in docs/migration-plan.md"
 ```
 
-**タスクを並列で実行する**: 各 `--cloud` コマンドは、独立して実行される専用のクラウドセッションを作成します。複数のタスクを開始すると、それぞれ別のセッションで同時に実行されます。
+**タスクを並列で実行する**: 各 `--cloud` コマンドは、独立して実行される専用のクラウドセッションを作成します。
 
 ```bash theme={null}
 claude --cloud "Fix the flaky test in auth.spec.ts"
@@ -143,7 +139,7 @@ claude --cloud "Refactor the logger to use structured output"
 
 #### GitHub を使わずにローカルリポジトリを送信する
 
-Git リモートのないリポジトリ、または Claude GitHub App がインストールされていない github.com のリポジトリから `claude --cloud` を実行すると、Claude Code はローカルリポジトリをバンドルし、クラウドセッションに直接アップロードします。これは `/web-setup` で GitHub を接続している場合でも適用されます。
+[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)を有効にして `claude --cloud` を実行すると、Claude Code はローカルリポジトリをバンドルし、クラウドセッション用にアップロードできます。たとえば、Git リモートのないリポジトリや、Claude GitHub App がインストールされていない github.com のリポジトリは、`/web-setup` で GitHub を接続している場合でもアップロードされます。
 
 フルクローンの場合、バンドルにはすべてのブランチにわたるリポジトリの履歴と、追跡対象ファイルへのコミットされていない変更が含まれます。
 
@@ -166,7 +162,7 @@ CCR_FORCE_BUNDLE=1 claude --cloud "Run the test suite and fix any failures"
 * macOS、Linux、WSL では、インクルードされた設定ファイルで設定された `core.attributesFile` など、ファイルに適用される属性ルールに影響する Git の設定を追跡できない場合、Claude Code はアップロードを拒否します。[拒否メッセージ](https://code.claude.com/docs/ja/errors.md#the-repository-upload-cant-follow-a-git-setting)には、その設定と修正方法が示されます
 * バンドルから作成されたセッションが GitHub リモートにプッシュできるのは、[GitHub 接続](#github-authentication-options)がそのリポジトリへのプッシュ権限を持っている場合のみです
 
-macOS、Linux、WSL では、アップロードには Git 2.31 以降と、サポートされているチェックアウト構成も必要です。一方、ネイティブ Windows では、Claude Code はどちらのチェックも行わずにアップロードします。チェックアウトがこれらの要件を満たさない場合、Claude Code はセッションを開始しません。`Not uploading this working tree:` を含むエラーを表示し、原因と変更すべき点を示します。一般的な原因は次のとおりです。
+macOS、Linux、WSL では、アップロードには Git 2.31 以降と、サポートされているチェックアウト構成も必要です。チェックアウトがこれらの要件を満たさない場合、Claude Code はセッションを開始しません。`Not uploading this working tree:` を含むエラーを表示し、原因と変更すべき点を示します。一般的な原因は次のとおりです。
 
 * **古い Git**: インストールされている Git が 2.31 より古い。Git を更新してから再試行してください。
 * **アップロードがサポートしていないチェックアウト構成**: サブモジュール内、`git clone --separate-git-dir`、`--shared`、`--reference` で作成したクローン内、`core.worktree` が設定されたチェックアウト内、または ref を reftable 形式で保持するリポジトリ内から開始した。代わりに、通常の `git clone` で作成したクローンのメインのチェックアウトから開始してください。
@@ -253,7 +249,7 @@ Teleport には claude.ai のサブスクリプション認証が必要です。
 
 ### クラウドセッションの権限モード
 
-クラウドセッションの[権限モード](https://code.claude.com/docs/ja/permission-modes.md)は[モードドロップダウン](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)から選択します。タスクを作成するときとセッションが実行されている間の両方で選択できます。
+[Projects](https://code.claude.com/docs/ja/claude-projects.md) 外では、クラウドセッションの[権限モード](https://code.claude.com/docs/ja/permission-modes.md)を[モードドロップダウン](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)から選択します。セッションを作成するときとセッションが実行されている間の両方で選択できます。
 
 次のいずれかを行うと、Claude Code はセッションが直前にあった権限モードでセッションを再開します：
 
@@ -308,7 +304,7 @@ Claude Code はこれらの差分を raw git blob コンテンツから計算す
 
 以下の手順は別の場所で説明しています：
 
-* **PR 作成を含む完全なウォークスルー**：[Review and iterate](https://code.claude.com/docs/ja/web-quickstart.md#review-and-iterate) を参照してください
+* **PR 作成を含む完全なウォークスルー**：[レビューと反復](https://code.claude.com/docs/ja/web-quickstart.md#review-and-iterate) を参照してください
 * **Claude に PR の CI 失敗とレビューコメントを自動的に監視させる**：[プルリクエストの自動修正](#auto-fix-pull-requests)を参照してください
 
 #### 差分ビューで見つからないファイルのトラブルシューティング

@@ -90,7 +90,7 @@ Claude にファイルを渡すには、プロンプトボックスでファイ�
 
 ### 権限モードを選択する
 
-権限モードは、セッション中に Claude がどの程度の自律性を持つかを制御します：ファイルの編集、コマンドの実行、またはその両方の前に確認するかどうかです。プロンプトボックスの下の行にあるモードセレクタを使用して、いつでも権限モードを切り替えることができます。各変更を自分で承認するには、Manual に切り替えます。
+権限モードは、ファイルの編集、コマンドの実行、またはその両方の前に Claude が確認するかどうかを制御します。プロンプトボックスの下の行にあるモードセレクタから権限モードを切り替えます。各変更を自分で承認するには、Manual に切り替えます。
 
 新しいローカルセッションのデフォルトの権限モードを設定するには、[設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)に `permissions.defaultMode` を追加します。ローカルセッションで選択したモードはフォルダごとに記憶され、プロジェクトの `.claude/` 設定にある `defaultMode` より優先されます。ただし、新しいローカルセッションが `~/.claude/settings.json` または管理設定の `defaultMode` で開始される場合もあるため、最初のメッセージを送信する前にセレクタを確認してください。Plan を選択した場合は、このセッションにのみ適用されます。
 
@@ -2251,7 +2251,7 @@ SSH host "bastion.example.com" is not allowed by your organization's managed set
 
 * **CLI**：どのキーも、開発者が自分のコンピューターで Claude Code CLI を実行することを妨げません
 * **Cowork**：どのキーも [Cowork](https://claude.com/docs/cowork/overview) セッションや Cowork のスケジュールタスクには適用されません
-* **クラウドセッション**：どのキーも[クラウドセッション](#cloud-sessions)を利用できるかどうかを変更しません。クラウドセッションをオフにするには、[Admin console controls](#admin-console-controls) の **Cloud sessions** 設定を使用します。
+* **クラウドセッション**：どのキーも[クラウドセッション](#cloud-sessions)を利用できるかどうかを変更しません。クラウドセッションをオフにするには、[管理コンソールコントロール](#admin-console-controls) の **Cloud sessions** 設定を使用します。
 
 この例を応用する場合は、ホスト名、Desktop のバージョン、およびファイルの権限を確認してください：
 
@@ -2331,7 +2331,7 @@ HIPAA が有効になっている Enterprise 組織では、**Desktop** トグ�
 
 [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)でそのキーが未設定の場合や、その機能が許可されている場合でも、オフのままです。この目的でユーザーレベルの`HKCU`レジストリ値を使用しないでください。機能をオンに戻すには、値を設定した場所からその値を削除してください。
 
-Desktop セッションがどこで実行されるかに応じて、どの管理設定がそのセッションに到達するかが異なります。[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection)などのモデル制限は、Desktop の Claude Code セッションでターミナル CLI と同じ方法で適用されます。[surface coverage](https://code.claude.com/docs/ja/model-config.md#surface-coverage)を参照してください。
+Desktop セッションがどこで実行されるかに応じて、どの管理設定がそのセッションに到達するかが異なります。[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection)などのモデル制限は、Desktop の Claude Code セッションでターミナル CLI と同じ方法で適用されます。[サーフェスごとの適用範囲](https://code.claude.com/docs/ja/model-config.md#surface-coverage)を参照してください。
 
 * **このマシン上のローカルセッション**：ディスクにデプロイされた管理設定ファイルが適用されます。管理コンソールを通じてリモートでプッシュされた管理設定は、セッションが[適格なログイン](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)で認証する場合、Anthropic の API でこれらのセッションに到達します。ターミナル CLI と同じ[設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence)に従います。
 * **[クラウドセッション](#cloud-sessions)**：[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を受け取ります。デバイスにデプロイされたファイルはこれらのセッションに到達しません。Anthropic が管理する VM で実行されるためです。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングされたセッションは、ランナーイメージ内の管理設定ファイルも読み取ります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)は、そのファイルが適用される場合を示しています。
@@ -2611,7 +2611,7 @@ Desktop は同じセッションを続行するため、コピーではなく、
 | `--model sonnet` | プロンプトボックスの下の行にあるモデルピッカー |
 | `--resume`、`--continue` | サイドバーのセッションをクリックするか、プロンプトボックスで `/resume` と入力して CLI から開始したセッションを選択します |
 | `--permission-mode` | プロンプトボックスの下の行にあるモードセレクタ |
-| `--dangerously-skip-permissions` | 権限モードをバイパスします。Pro、Max、および Ultra プランでは、**設定 > Code** または **設定 > Claude Code** で「権限モードのバイパスを許可」を有効にします。Team および Enterprise プランでは、組織ポリシーで制御されます |
+| `--dangerously-skip-permissions` | Bypass permissions モード。Pro、Max、および Ultra プランでは、**Settings > Code** または **Settings > Claude Code** で「Allow bypass permissions mode」を有効にします。Team および Enterprise プランでは、組織ポリシーで制御されます |
 | `--add-dir` | ローカルセッションと SSH セッションでは[セッションにフォルダを追加](#add-folders-to-a-session)し、クラウドセッションでは[複数のリポジトリ](#run-long-running-tasks-in-the-cloud)を選択します |
 | `--agent` | 新しいローカルセッションで `@` と入力し、[ユーザーレベルのサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#choose-the-subagent-scope)を選択すると、そのサブエージェントのシステムプロンプトとツール制限でセッション全体を実行します。セッションはモデルピッカーで選択されたモデルで実行されます。 |
 | `--allowedTools`、`--disallowedTools` | セッションごとの同等物はありません。[設定ファイル](https://code.claude.com/docs/ja/settings.md)の権限ルールは引き続き適用されます。 |
@@ -2646,7 +2646,7 @@ Desktop アプリは、`claude_desktop_config.json` から MCP サーバーを�
 
 | 機能 | CLI | Desktop |
 | - | - | - |
-| 権限モード | `dontAsk` を含むすべてのモード | Manual、Accept edits、Plan、および Auto。Team および Enterprise プランでは、権限モードのバイパスも表示される場合があります。これらのプランでオフのままにするには、[管理設定](#managed-settings)で `permissions.disableBypassPermissionsMode` を `"disable"` に設定します。Pro、Max、および Ultra プランでは、設定トグルで有効にします |
+| 権限モード | `dontAsk` を含むすべてのモード | Manual、Accept edits、Plan、および Auto。Team および Enterprise プランでは、Bypass permissions も表示される場合があります。これらのプランでオフのままにするには、[管理設定](#managed-settings)で `permissions.disableBypassPermissionsMode` を `"disable"` に設定します。Pro、Max、および Ultra プランでは、設定トグルで有効にします |
 | [サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md) | Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry | デフォルトで Anthropic の API。ゲートウェイルーティングについては、[Desktop アプリをゲートウェイに接続](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)を参照してください。Code タブを Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、または自己ホスト型 LLM ゲートウェイで実行するには、[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)を参照してください。 |
 | [MCP サーバー](https://code.claude.com/docs/ja/mcp.md) | `claude mcp add` コマンドまたは `.mcp.json` ファイル | ローカルおよび SSH セッションのコネクタ UI、または[共有設定ファイル](#shared-configuration) |
 | [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md) | `/plugin` コマンド | プラグインマネージャー UI |
@@ -2670,7 +2670,7 @@ Desktop アプリは、`claude_desktop_config.json` から MCP サーバーを�
 * **Code Mode**：Desktop セッションは、設定でオンにしていても、実験的な [Code Mode](https://code.claude.com/docs/ja/code-mode.md) なしで開始されます。使用するには、ターミナルで CLI を実行してください。
 * **ターミナルダイアログコマンド**：ターミナルで対話的パネルを開く組み込みコマンドは、コードタブで異なる動作をします。[設定ファイル](https://code.claude.com/docs/ja/settings.md)を直接編集して権限ルールと設定を管理するか、スタンドアロン CLI からコマンドを実行します。
   * `/permissions` などの引数形式がないコマンドは、`isn't available in this environment` で応答します。
-  * `/config` は **設定 > Code** または **設定 > Claude Code** を開きます。
+  * `/config` は **Settings > Code** または **Settings > Claude Code** を開きます。
 
 ## トラブルシューティング
 

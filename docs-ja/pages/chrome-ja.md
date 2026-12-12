@@ -121,7 +121,7 @@ Chrome が実行されていない場合でも、Claude Code は通常どおり�
 
 ### 起動時のダイアログに回答する
 
-`claude` の起動時に「Claude in Chrome extension detected」ダイアログが表示された場合、その回答によって [**デフォルトで有効** 設定](#enable-chrome-by-default)が変更されます。
+`claude` の起動時に「Claude in Chrome extension detected」ダイアログが表示された場合、その回答によって [**Enabled by default** 設定](#enable-chrome-by-default)が変更されます。
 
 * **Yes, use my browser**: 設定をオンにして、このセッションを接続します
 * **No, keep browser tools off**、または Esc: 設定をオフにし、Claude Code は Chrome のセットアップを提案しなくなります

@@ -264,7 +264,7 @@ Cowork またはクラウドセッションでは、Claude Code は claude.ai �
 * **ユーザーまたは Claude がセッションで作業している間**：約 10 分ごとに確認が実行されます。
 * **セッションがアイドル状態の間**：約 40 分ごとに確認が実行されます。セッションで再び入力したとき、前回の確認から 10 分以上経過していれば、Claude Code は数分以内に確認します。
 
-Claude はスキルを呼び出すときにのみそのスキルのダウンロードを待つため、同期によって起動が遅れることはありません。そのため、短い[非対話型](https://code.claude.com/docs/ja/headless.md)の実行は、新しく追加されたスキルのダウンロード前に終了することがあり、その場合は後のセッションでダウンロードされます。非対話型の実行でスキルをダウンロードし、プロンプトに応答する前に一覧を待つようにするには、[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) を `1` に設定します。v2.1.273 より前は、ターミナルセッションでスキルがダウンロードされるのは、この変数を設定した `-p` 実行の場合のみでした。
+短い[非対話型](https://code.claude.com/docs/ja/headless.md)の実行は、新しく追加されたスキルのダウンロード前に終了することがあり、その場合は後のセッションでダウンロードされます。非対話型の実行でスキルをダウンロードし、プロンプトに応答する前に一覧を待つようにするには、[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) を `1` に設定します。
 
 [`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) なしでスキルを同期するには、ターミナルセッションに次の両方が必要です。
 
@@ -280,19 +280,17 @@ Claude はスキルを呼び出すときにのみそのスキルのダウンロ�
 
 セッション中に `/login` でサインインした場合は、同期を開始するために Claude Code を再起動してください。
 
-以前のセッションで同期したスキルはディスク上に残ります。Claude Code は、claude.ai に接続できない場合でも、同じアカウントでサインインした後のセッションでそれらを読み込みます。
-
 Claude Code は同期スキルをダウンロードするだけで、アップロードすることはありません。ユーザーまたは Claude が `~/.claude/skills/synced/` 配下のファイルを編集しても、その変更は claude.ai アカウントには保存されず、後の同期で上書きまたは削除される可能性があります。同期スキルを変更するには、claude.ai で更新してください。次回の同期で新しいバージョンがダウンロードされます。
 
 どのスキルが同期されたかを確認するには、`/skills` を実行します。メニューでは `claude.ai sync` の下に一覧表示されます。
 
 `pdf` や `xlsx` など、Anthropic のスキルの一部は常に同期されます。それ以外のスキルは、claude.ai のスキル設定でオン・オフを切り替えることで、同期するかどうかを変更できます。
 
-マシンでの同期を停止するには、ユーザー設定で [`syncClaudeAiSkills`](https://code.claude.com/docs/ja/settings-reference#syncclaudeaiskills) を `false` に設定します。Claude Code はダウンロードを停止し、次回起動時に、すでに同期したスキルを `~/.claude/skills/.trash/` に移動して読み込まなくなります。組織は、claude.ai で Skills をオフにすることで、全員の同期をオフにできます。Skills をオンにしたまま同期を停止するには、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で同じキーを設定できます。
+#### スキルの同期をオフにする
 
-> [!NOTE]
->
-> 組織が claude.ai で Skills をオフにすると、Claude Code はダウンロード済みのスキルを削除し、それらは読み込まれなくなります。削除されたスキルは `~/.claude/skills/.trash/` に移動され、Claude Code が[それらを削除する](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)まではファイルを復元できます。組織が Skills を再びオンにすると、Claude Code は次回の同期で、ユーザーが有効にしたスキルをダウンロードします。
+マシンのターミナルセッションで claude.ai のスキルのダウンロードを停止するには、ユーザー設定で [`syncClaudeAiSkills`](https://code.claude.com/docs/ja/settings-reference#syncclaudeaiskills) を `false` に設定します。組織は、同じキーを[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で設定できます。
+
+全員の同期を停止するには、組織が claude.ai で **Plugins and skills** 設定をオフにできます。すると、ダウンロード済みのスキルは読み込まれなくなり、`~/.claude/skills/.trash/` に移動されます。Claude Code が[それらを削除する](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)までは、そこからファイルを復元できます。
 
 #### 同期スキルの名前が別のコマンドと一致する場合
 
@@ -317,11 +315,7 @@ Claude Code は、由来が分かるように同期スキルにラベルを付�
 
 #### 同期スキル用に予約された名前
 
-Claude Code は、`anthropic-skills` という名前と、`anthropic-skills:pdf` のようなその名前空間内のすべての名前を、claude.ai から同期されたスキル用に予約しています。この名前はすべてのセッションで予約されています。
-
-* **スキルフォルダ、フロントマターの `name`、`.claude/commands/` 内のファイルやサブフォルダ、または[保存されたワークフロー](https://code.claude.com/docs/ja/workflows.md#save-the-workflow-for-reuse)**：読み込まれません。[起動時の通知](https://code.claude.com/docs/ja/errors.md#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved)で、名前の変更または編集が必要な最初の項目が示されます。
-* **`anthropic-skills` という名前のプラグイン**：読み込まれます。そのスキルの 1 つと同期スキルの両方が `<name>` という名前の場合、`/anthropic-skills:<name>` は同期スキルを実行します。
-* **`anthropic-skills` という名前の MCP サーバー**：接続され、ツールも動作しますが、[そのプロンプトはコマンドとして表示されません](https://code.claude.com/docs/ja/mcp.md#use-mcp-prompts-as-commands)。一覧に表示するには、MCP 設定でサーバー名を変更してください。
+Claude Code は、`anthropic-skills` という名前と、`anthropic-skills:` で始まる名前を、claude.ai アカウントから同期されたスキル用に予約しています。プラグイン以外でこれらの名前のいずれかを使用するスキル、カスタムコマンド、または[保存されたワークフロー](https://code.claude.com/docs/ja/workflows.md#save-the-workflow-for-reuse)は読み込まれません。[起動時の通知](https://code.claude.com/docs/ja/errors.md#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved)で、名前の変更または編集が必要な最初の項目が示されます。
 
 #### Claude Code が同期スキルのフロントマターを扱う方法
 

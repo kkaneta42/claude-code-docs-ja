@@ -151,7 +151,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 
 ## ライフサイクルフック
 
-ライフサイクルフックは、ランナーのセッションごとのパイプラインのステージを独自のスクリプトに置き換えます。`--hooks-dir <path>` または `SELF_HOSTED_RUNNER_HOOKS_DIR` を使用して、ランナーをフックのディレクトリに指定します。ランナーは既知の名前を持つ実行可能ファイルを探します。存在しないフックはすべて組み込み動作にフォールスルーするため、必要なものだけを記述します。フックはランナー自身の権限で実行され、セッション子プロセスはその UID を共有するため、フックディレクトリを読み取り専用でマウントするか、イメージにベイクして、セッションコードが変更できないようにしてください。[強化セクション](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment)を参照してください。
+ライフサイクルフックは、ランナーのセッションごとのパイプラインのステージを独自のスクリプトに置き換えます。`--hooks-dir <path>` または `SELF_HOSTED_RUNNER_HOOKS_DIR` を使用して、ランナーをフックのディレクトリに指定します。ランナーは既知の名前を持つ実行可能ファイルを探します。存在しないフックはすべて組み込み動作にフォールスルーするため、必要なものだけを記述します。フックはランナー自身の権限で実行され、セッション子プロセスはその UID を共有するため、フックディレクトリを読み取り専用でマウントするか、イメージに組み込んで、セッションコードが変更できないようにしてください。[強化セクション](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment)を参照してください。
 
 これらのフックは、[Claude Code フック](https://code.claude.com/docs/ja/hooks.md)（セッション内で実行される）とは異なります。ライフサイクルフックはランナー上で、セッションの周囲で実行されます。
 
@@ -185,7 +185,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 
 ランナーは git 認証情報をフックに渡しません。`CLAUDE_RUNNER_CLAUDE_BIN` はチェックアウトフック環境では設定されていないため、`decode-token` サブコマンドもここでは利用できません。代わりに、セッションの ID からセッションごとのクローン認証情報を発行するか、ホスト自身の git 認証にフォールバックしてください。
 
-* **セッションごとのクローン認証情報**：[Verify the token from your service](https://code.claude.com/docs/ja/self-hosted-environments-identity.md#verify-the-token-from-your-service) で説明されているように、`CLAUDE_RUNNER_API_BASE_URL` の下の JWKS エンドポイントに対して標準 JWT ライブラリを使用して `CLAUDE_CODE_SESSION_ACCESS_TOKEN` を検証します。その後、認証情報サービスに、トークンの `act` クレーム内の ID に対する短期間のクローン認証情報を発行させます。その認証情報は `act.sub` をキーとし、`act.email` を必須にしないでください。
+* **セッションごとのクローン認証情報**：[サービスからトークンを検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md#verify-the-token-from-your-service) で説明されているように、`CLAUDE_RUNNER_API_BASE_URL` の下の JWKS エンドポイントに対して標準 JWT ライブラリを使用して `CLAUDE_CODE_SESSION_ACCESS_TOKEN` を検証します。その後、認証情報サービスに、トークンの `act` クレーム内の ID に対する短期間のクローン認証情報を発行させます。その認証情報は `act.sub` をキーとし、`act.email` を必須にしないでください。
 * **ホストの git 認証**：SSH エージェント、認証情報ヘルパー、`.netrc` など、ホストが既に持っている git 認証を使用します。
 
 #### フックが失敗した場合
@@ -237,7 +237,7 @@ Claude Code 子プロセスが終了した後、ランナーがワークスペ�
   * プロセスが終了する前に、ランナーのポーリングがアーカイブまたは削除を検出した。
   * ランナーがドレイン中だった。
   * セッションが [`--kill-session-after-min`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) 制限を超えた。
-* `abandoned`：別のランナーが要求したセッション用に予約されています。フックは現在その場合には発火しません。
+* `abandoned`：別のランナーが取得したセッション用に予約されています。フックは現在その場合には発火しません。
 
 フックが `interrupted` と報告するセッションの一部は、[セッションライフサイクルカウンター](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#session-lifecycle-counter-semantics)では `completed` としてカウントされます。カウンターは、リリース、スタートアップタイムアウト、サーバー移動、およびランナーのポーリングが先に検出したアーカイブまたは削除を `completed` としてカウントします。
 
@@ -283,7 +283,7 @@ exit "$rc"
 
 これはランナーがセッションをリリースするたびに適用されます。アイドルタイムアウト時、[`--retire-at`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) 時、および v2.1.260 以降のランナーでは、セッションの [`--kill-session-after-min`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) 制限時。ターンが終了し、バックグラウンドタスクのみを保持するセッションはここではアイドル状態としてカウントされます。v2.1.236 より前は、ランナーは両方のケースで最初にセッションをリリースし、その後このフックを実行していました。
 
-`SIGTERM` ドレイン中、ランナーはフックが終了するまでセッションリースを保持します。[Shutdown timing](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#shutdown-timing) を参照してください。
+`SIGTERM` ドレイン中、ランナーはフックが終了するまでセッションリースを保持します。[シャットダウンタイミング](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#shutdown-timing) を参照してください。
 
 ### ライフサイクルフック内の Git 設定
 
@@ -326,7 +326,7 @@ claude self-hosted-runner orchestrator \
   --hooks-dir /etc/claude/hooks
 ```
 
-オーケストレーターはポーリング間で状態を保持しないため、可用性のために同じ環境に対して 2 つ以上のレプリカを実行できます。各スポーン要求は、サーバー側で正確に 1 つのレプリカによって要求されます。すべてのレプリカは同じ `--expected-spawn-seconds` 値を使用する必要があります。[フックコントラクト](#the-spawn-runner-hook)を参照してください。
+オーケストレーターはポーリング間で状態を保持しないため、可用性のために同じ環境に対して 2 つ以上のレプリカを実行できます。各スポーン要求は、サーバー側で正確に 1 つのレプリカによって取得されます。すべてのレプリカは同じ `--expected-spawn-seconds` 値を使用する必要があります。[フックコントラクト](#the-spawn-runner-hook)を参照してください。
 
 ### spawn-runner フック
 
@@ -356,7 +356,7 @@ claude self-hosted-runner orchestrator \
 * **ワークオーダーで開始します**。[`--environment-secret-file`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) をワークオーダー JWT を含むファイルに指定するか、`SELF_HOSTED_RUNNER_ENVIRONMENT_SECRET` を JWT 値に設定します。
 * **フック終了前に JWT をコピーします**。オーケストレーターはフック終了後にワークオーダーファイルを削除するため、JWT を送信するワークロード（スポーンされたジョブの Kubernetes Secret など）にコピーし、ファイルパスを渡さないでください。
 * **スポーンされたランナーで `--capacity 1` を使用します**。セッションバウンドワークオーダーは正確に 1 つのランナーをそのセッションにバウンドするため、より高い容量を使用するとスロットが追加されますが、これらのスロットは作業を受け取らず、ランナーはスタートアップで警告をログに記録します。
-* **事前ウォーミングワークオーダーはアンバウンドで登録します**。スタンバイランナーはセッションにバウンドされず、固定フリートランナーのようにキューに入った作業を要求します。
+* **事前ウォーミングワークオーダーはアンバウンドで登録します**。スタンバイランナーはセッションにバウンドされず、固定フリートランナーのようにキューに入った作業を取得します。
 
 コントラクトには 4 つのプロビジョナー非依存ルールがあります。
 

@@ -73,8 +73,8 @@ agent:
 > コードの行き先：Claude Code はターミナルで実行され、Anthropic の API と
 > 直接通信します。当社の Team または Enterprise プランでは、Anthropic は
 > モデルのトレーニングにコードまたはプロンプトを使用しません。
-> 詳細：https://code.claude.com/docs/en/data-usage
->       https://code.claude.com/docs/en/security
+> 詳細：https://code.claude.com/docs/ja/data-usage
+>       https://code.claude.com/docs/ja/security
 >
 > 質問がある場合：#claude-code。[所有者名] がこの週を監視しています。
 >
@@ -100,11 +100,11 @@ agent:
 > 🔒 ターミナルで実行、Anthropic の API と直接通信します。当社の Team または
 > Enterprise プランでは、コードとプロンプトはモデルのトレーニングに
 > 使用されません。
-> データ使用 → https://code.claude.com/docs/en/data-usage
+> データ使用 → https://code.claude.com/docs/ja/data-usage
 >
 > 📚 クイックスタート · VS Code · 無料 1 時間コース
->    https://code.claude.com/docs/en/quickstart
->    https://code.claude.com/docs/en/vs-code
+>    https://code.claude.com/docs/ja/quickstart
+>    https://code.claude.com/docs/ja/vs-code
 >    https://academy.claude.com/courses/claude-code-in-action
 >
 > 質問 → このスレッド。[所有者] が対応しています。

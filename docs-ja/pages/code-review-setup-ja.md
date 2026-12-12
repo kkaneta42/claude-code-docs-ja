@@ -69,7 +69,7 @@ Claude 組織の Owner は、claude.ai の [**Organization settings > Claude Shi
 
 追加したリポジトリのいずれかで、レビュー可能な状態のテスト用プルリクエストを作成します。数分以内に **Claude Code Review** という名前のチェック実行が表示されます。リポジトリをすでに **Manual (@claude review)** に設定している場合は、プルリクエストに `@claude review` とコメントして最初のレビューを開始します。
 
-チェック実行が表示されない場合は、[No check run appears on the test pull request](https://code.claude.com/docs/ja/code-review-troubleshooting.md#no-check-run-appears-on-the-test-pull-request) を参照してください。
+チェック実行が表示されない場合は、[テスト用のプルリクエストにチェック実行が表示されない](https://code.claude.com/docs/ja/code-review-troubleshooting.md#no-check-run-appears-on-the-test-pull-request) を参照してください。
 
 レビューが届いたら、開発者に[プルリクエストでレビューを確認・リクエストする](https://code.claude.com/docs/ja/code-review-pull-requests.md)を共有してください。重大度レベル、コメントコマンド、指摘事項への対応方法が説明されています。
 
@@ -142,7 +142,7 @@ Manual は、特定のプルリクエストだけをレビュー対象にした�
 設定後にリポジトリを追加するには、[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) の **Repositories** テーブルの上にある **Add** をクリックします。**Add a repository** ダイアログが開きます。リポジトリを選択し、追加用のボタンをクリックします。このボタンは、2 つ選択した場合は **Add 2 repositories** と表示されます。
 
 * **先に Connect GitHub ダイアログが開く**：[GitHub アカウントを接続する](#turn-on-code-review)の手順に従ってください。この手順は **Add a repository** が開いた状態で終わります
-* **リポジトリが一覧に表示されない**：[A repository isn't listed in Add a repository](https://code.claude.com/docs/ja/code-review-troubleshooting.md#a-repository-isn’t-listed-in-add-a-repository) を参照してください。
+* **リポジトリが一覧に表示されない**：[Add a repository にリポジトリが表示されない](https://code.claude.com/docs/ja/code-review-troubleshooting.md#a-repository-isn’t-listed-in-add-a-repository) を参照してください。
 * **GitHub 組織内のすべてのリポジトリを対象にしたい**：[組織全体を対象にします](#cover-a-whole-github-organization)
 * **組織で初めて追加するリポジトリである**：続いて **Choose what Claude does on these repositories** ダイアログが表示されます。[Turn on をクリックする](#turn-on-code-review)の手順と同様にチェックボックスを設定し、ダイアログのボタンをクリックします。このボタンは **Turn on** または **Done** と表示されます。いずれの場合も、その後 Code Review はオンになります。
 

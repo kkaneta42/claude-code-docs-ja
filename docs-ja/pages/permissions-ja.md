@@ -40,7 +40,7 @@ Claude Code は、パワーと安全性のバランスを取るために、段�
 
 ### 権限プロンプトに回答するときにコメントを追加する
 
-権限プロンプトに回答するときに、単一のアクションを承認または拒否するときに、Claude にメモを添付できます。Bash、PowerShell、ファイル、MCP ツールプロンプトを含むほとんどの権限プロンプトで、**はい**または**いいえ**に移動し、`Tab` を押してそのオプションのコメントフィールドを開きます。WebFetch とブラウザプロンプトはフィールドを提供しません。セッションの残りの部分のアクションを許可するか、ルールを保存するオプションも 1 つを取りません。
+権限プロンプトに回答するときに、単一のアクションを承認または拒否するときに、Claude にメモを添付できます。Bash、PowerShell、ファイル、MCP ツールプロンプトを含むほとんどの権限プロンプトで、**Yes** または **No** に移動し、`Tab` を押してそのオプションのコメントフィールドを開きます。WebFetch とブラウザプロンプトはフィールドを提供しません。セッションの残りの部分のアクションを許可するか、ルールを保存するオプションにもコメントフィールドはありません。
 
 フィールドが開いている状態で、コメントを入力してから、これらのキーのいずれかを押します。
 
@@ -50,8 +50,8 @@ Claude Code は、パワーと安全性のバランスを取るために、段�
 
 Claude Code は、回答方法に応じてコメントを異なる方法で配信します。
 
-* **はい**：Claude Code はアクションを実行し、結果の後に Claude にコメントを送信します。
-* **いいえ**：Claude Code はコメントを Claude に拒否の理由として送信し、Claude は作業を続けます。メインの会話からのプロンプトでコメントなしで**いいえ**を選択すると、Claude Code はターンを停止します。
+* **Yes**：Claude Code はアクションを実行し、結果の後に Claude にコメントを送信します。
+* **No**：Claude Code はコメントを Claude に拒否の理由として送信し、Claude は作業を続けます。メインの会話からのプロンプトでコメントなしで **No** を選択すると、Claude Code はターンを停止します。
 
 ## 権限を管理する
 
@@ -209,7 +209,7 @@ Claude が質問なしで実行するコマンドを記述し、変わる部分�
 
 3 つのマッチングルールがこれらの行を生成します。
 
-* **`*` はその場所にあるテキストの代わりになります。** `Bash(git * main)` では、サブコマンドの代わりになるため、Claude Code はすべての git サブコマンドとその前のすべてのオプションにマッチします。これには `-c` が含まれます。これは git に名前を付けたプログラムを実行させます。`Bash(* --version)` では、`*` はプログラムの代わりになるため、任意のプログラムがマッチします。
+* **`*` はその場所にあるテキストの代わりになります。** `Bash(git * main)` では、サブコマンドの代わりになるため、Claude Code はすべての git サブコマンドとその前のすべてのオプションにマッチします。これには `-c` が含まれます。これは git に指定したプログラムを実行させます。`Bash(* --version)` では、`*` はプログラムの代わりになるため、任意のプログラムがマッチします。
 * **末尾の `*` とその前のスペースは、ベアコマンドにもマッチします。** `Bash(ls *)` は `ls` にマッチし、`Bash(git log *)` は `git log` にマッチします。これは末尾の `*` がルールの唯一のワイルドカードである場合にのみ成立します。`Bash(* --help *)` は `npm --help x` にマッチしますが `npm --help` にはマッチしません。
 * **末尾の `*` の前のスペースはルールの一部です。** `Bash(ls *)` は `ls` の後にスペースが必要であるため、`lsof` はマッチしません。`Bash(ls*)` にはスペースがないため、`lsof` にもマッチします。
 
@@ -287,21 +287,25 @@ Bash ルールは、Claude Code が[複合コマンド](#compound-commands)を�
 | `Bash(rm *)` | `rm -rf build/` | `/bin/rm -rf build/`、`bash -c 'rm -rf build/'` |
 | `Bash(git push *)` | `git push origin main` | `git -C . push origin main`、`git -c push.default=current push origin main` |
 
-最後の列のコマンドは、他のルールと権限モードによって決まります。
+最後の列のコマンドは、他のルールと権限モードによって決まります。Bash ルールと同様に、[PowerShell ルール](#powershell)もセキュリティ境界ではありません。
 
 コマンドテキストに依存しないファイルシステムおよびネットワークの強制には、[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)を使用してください。コマンドの実行前に独自のロジックでコマンドテキスト全体を検査するには、[PreToolUse フック](#extend-permissions-with-hooks)を使用してください。
 
 #### 読み取り専用コマンド
 
-Claude Code は組み込みの Bash コマンドのセットを読み取り専用として認識し、すべてのモードで権限プロンプトなしに実行します。ただし、作業ディレクトリ外のパスについて [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) によって変更される場合を除きます。このセットには `ls`、`cat`、`echo`、`pwd`、`head`、`tail`、`grep`、`find`、`wc`、`which`、`diff`、`stat`、`du`、`cd`、および `git` の読み取り専用形式が含まれます。このセットは設定できません。これらのコマンドのいずれかで確認を必須にするには、そのコマンドに対する `ask` または `deny` ルールを追加してください。auto モードでは、これらのコマンドも分類器のレビューを待つことがあります。[分類器がアクションを評価する方法](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)を参照してください。
+組み込みの読み取り専用 Bash コマンドのセットは、[作業ディレクトリ](#working-directories)内のパスに対して確認なしで実行できます。このセットには `ls`、`cat`、`echo`、`pwd`、`head`、`tail`、`grep`、`find`、`wc`、`which`、`diff`、`stat`、`du`、`cd`、および `git` の読み取り専用形式が含まれます。
+
+これらのコマンドのいずれかで確認を必須にするには、`ask` ルールを追加してください。auto モードでは、これらのコマンドも[分類器のレビュー](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)を待つことがあります。
 
 `ls > out.txt` のようなリダイレクトでは、対象に対するチェックが追加されます。[リダイレクト](#redirections)を参照してください。
 
 Manual モードでは、このセットに含まれるコマンドでも、次のような場合には引き続き確認を求められます。
 
+* **作業ディレクトリ外のパス**: これらのコマンドのほとんどは確認を求めます。
 * **書き込み可能なフラグを持つコマンドでの引用符なしの glob**: `find`、`sort`、`sed`、`git` など、書き込みまたは実行が可能なフラグを持つコマンドは、引用符で囲まれていない glob が存在する場合に確認を求めます。glob が `-delete` のようなフラグに展開される可能性があるためです。`ls *.ts` や `head src/*.py` のようなコマンドは、引用符で囲まれていない glob があっても確認なしで実行されます。
 * **別のデーモンを指す `docker`**: `docker` の読み取り専用形式は、`-H`、`--context`、または Podman の `--url` や `--connection` など、別のデーモンを選択するフラグをコマンドが含む場合に確認を求めます。
 * **パスを開くフラグを伴う `file`**: `file` は、`-m`/`--magic-file` または `-f`/`--files-from` を渡す場合に確認を求めます。これらのフラグにより、`file` がフラグの値で指定されたパスを開くためです。
+* **別のリポジトリでの `git`**: 事前にそのリポジトリへ `cd` した後は、`git status` などの形式で確認が求められることがあります。この確認には Claude Code v2.1.325 以降が必要です。リポジトリを [`permissions.additionalDirectories`](#working-directories) に追加しても、この確認はなくなりません。
 * **環境変数を出力する可能性のある `ps`**: `ps` は、`ps auxe` や `ps aux -e` のように、引数のいずれかが `e` オプションとして機能しうる場合に確認を求めます。このオプションはプロセスの環境変数を出力するためです。`ps aux` と `ps -ef` は確認なしで実行されます。`ps aux -e` のようなダッシュ付き形式のチェックには Claude Code v2.1.290 以降が必要です。
 * **検索と表示以外のフラグを伴う `which`**: `which` は、`-i`/`--read-alias` や `--read-functions` などのフラグを渡す場合に確認を求めます。`which node` と `which -a node` は確認なしで実行されます。
 * **Windows 上のネットワークパス**: `\\server\share\file` のようなネットワーク（UNC）パスを引数に含むコマンドは確認を求めます。ネットワークパスへのアクセスにより、Windows の認証情報がそのパスで指定されたホストに送信される可能性があるためです。同じチェックが [PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)のコマンドにも適用されます。
@@ -310,7 +314,7 @@ Manual モードでは、このセットに含まれるコマンドでも、次�
 
 作業ディレクトリまたは[追加ディレクトリ](#working-directories)内のパスへの `cd` も読み取り専用であり、`cd packages/api && ls` のような複合コマンドは、各部分がそれぞれ条件を満たす場合に確認なしで実行されます。以下の組み合わせは、各部分が読み取り専用であっても確認を求めます。
 
-* **`cd` と `git`**: `cd` が別のディレクトリに移動する場合に確認を求めます。新しいディレクトリで `git` を実行すると、そのディレクトリのフックが実行される可能性があるためです。対象が現在の作業ディレクトリに解決される `cd` は何もしない操作であり、確認は発生しません。
+* **`cd` と `git`**: `cd` が別のディレクトリに移動する場合に確認を求めます。新しいディレクトリで `git` を実行すると、そのディレクトリのフックが実行される可能性があるためです。
 * **`cd` とリダイレクト**: `cd` の実行後にリダイレクト先がどのディレクトリを基準に解決されるかを Claude Code が判断できない場合に確認を求めます。`cd app; grep -r pattern . 2>/dev/null` のように、リダイレクト先が `/dev/null` のみであるコマンドは確認を求めません。`/dev/null` は作業ディレクトリに依存しないためです。
 
 > [!WARNING]
@@ -324,7 +328,7 @@ Manual モードでは、このセットに含まれるコマンドでも、次�
 >
 > より信頼性の高い URL フィルタリングのためには、次の方法を検討してください。
 >
-> * **Bash のネットワークツールを制限する**: 拒否ルールを使用して `curl`、`wget` などのコマンドを止め、許可するドメインについては WebFetch ツールと `WebFetch(domain:github.com)` 権限を使用します。拒否ルールはパス指定や `sh -c` 内の同じプログラムにはマッチしないため、制限を確実に維持する必要がある場合は[サンドボックスのネットワーク許可リスト](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)と組み合わせてください。[Bash ルールがマッチしないもの](#bash-rule-limits)を参照してください
+> * **Bash のネットワークツールを制限する**: 拒否ルールを使用して `curl`、`wget` などのコマンドを止め、許可するドメインについては WebFetch ツールと `WebFetch(domain:github.com)` 権限を使用します。拒否ルールはパス指定や `sh -c` 内の同じプログラムにはマッチしないため、[サンドボックスのネットワーク許可リスト](https://code.claude.com/docs/ja/sandbox-setup.md#network-isolation)と組み合わせてください。[Bash ルールがマッチしないもの](#bash-rule-limits)を参照してください
 > * **PreToolUse フックを使用する**: Bash コマンド内の URL を検証し、許可されていないドメインをブロックするフックを実装します
 > * **CLAUDE.md にガイダンスを追加する**: 許可する curl パターンを `CLAUDE.md` に記述します。これは Claude が試みる内容を方向付けますが境界を強制するものではないため、上記のいずれかの方法と組み合わせてください
 >
@@ -389,7 +393,7 @@ Claude Code は v2.1.290 以降で、貼り付けられた画像パスとディ�
 > * ファイルを含むディレクトリから実行される `grep -r pattern .` のように、ファイル名を指定せずにファイルを読み取るコマンド
 > * ファイル自体を開く Python や Node のスクリプトのように、間接的にファイルを読み書きするサブプロセス
 >
-> サンドボックス化されたシェルコマンドにオペレーティングシステムによる制限を追加するには、[サンドボックスを有効にし](https://code.claude.com/docs/ja/sandboxing.md)、[サンドボックス外での再試行をオフにしてください](https://code.claude.com/docs/ja/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)。
+> サンドボックス化されたシェルコマンドにオペレーティングシステムによる制限を追加するには、[サンドボックスを有効にし](https://code.claude.com/docs/ja/sandboxing.md)、[サンドボックス外での再試行をオフにしてください](https://code.claude.com/docs/ja/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。
 
 #### `Write(path)`、`Glob(path)`、`Grep(path)` ルールはマッチしない
 
@@ -448,7 +452,7 @@ Windows では、パスはマッチング前に POSIX 形式に正規化され�
 
 | 拒否ルール | ブロックするもの | ブロックしないもの |
 | - | - | - |
-| `Read(.env)` または `Read(**/.env)` | 現在のディレクトリ以下にある任意の `.env` | 親ディレクトリや別のプロジェクトにある `.env` |
+| `Read(.env)` または `Read(**/.env)` | 現在のディレクトリなど、ルールの基準となるディレクトリ以下にある任意の `.env`。Claude Code v2.1.325 以降では、基準となるディレクトリには起動時のディレクトリと各[追加ディレクトリ](#working-directories)が含まれます | 別のプロジェクトや起動時のディレクトリより上など、それ以外の場所にある `.env` |
 | `Read(//**/.env)` | ファイルシステム上のあらゆる場所にある任意の `.env` | なし。ルールはファイルシステムのルートを基準にしています |
 
 `src/**` のように `/**` の前にディレクトリが 1 つある相対パターンは、許可ルールよりも拒否ルールや確認ルールの方が深くまでマッチします。
@@ -579,7 +583,7 @@ WebFetch ルールは `domain:` プレフィックスを使用し、要求され
 
 #### すべての取得を許可または拒否する
 
-単独の `WebFetch` ルールとは、`"deny": ["WebFetch"]` のように `domain:` 部分を持たないツール名です。これと `WebFetch(domain:*)` はどちらもすべての URL をカバーしますが、Claude Code はそれらを異なる方法で適用し、`domain:` 形式のみがそのドメインをサンドボックスの[許可または拒否ドメインリスト](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)にも追加します。そのセクションには、サンドボックスが受け入れるワイルドカード形式と、単独の `*` が追加されたバージョンが記載されています。
+単独の `WebFetch` ルールとは、`"deny": ["WebFetch"]` のように `domain:` 部分を持たないツール名です。これと `WebFetch(domain:*)` はどちらもすべての URL をカバーしますが、Claude Code はそれらを異なる方法で適用します。設定内の `domain:` 形式のみが、そのドメインをサンドボックスの[許可または拒否ドメインリスト](https://code.claude.com/docs/ja/settings-reference.md#sandbox-network-alloweddomains)にも追加します。
 
 各行は、ルールが `allow` リストと `deny` リストでそれぞれ何をするかを示しています。
 
@@ -604,7 +608,7 @@ WebFetch ルールは `domain:` プレフィックスを使用し、要求され
 
 Claude にページの取得を依頼すると、確認なしで取得します。サンドボックスの許可リスト外のホストに対して[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md) `curl` の実行を依頼した場合、単独のルールはそのホストを許可リストに追加していないため、Claude Code は引き続きそのホストについて確認を求めます。
 
-[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、Claude は代わりに、分類器がレビューできるよう、コマンドの[コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)にそのホストを指定します。
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、Claude は代わりに、分類器がレビューできるよう、コマンドの[コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)にそのホストを指定します。
 
 ### MCP
 
@@ -704,6 +708,16 @@ PreToolUse フック決定は権限ルールをバイパスしません。Claude
 
 plan モードでは、`tool.check` を処理する mod もファイル編集やその他の読み取り専用でないコールを承認できません。ただし、そのようなコールをブロックすることは引き続き可能です。フックと mod による承認に対するこの制限を解除するには、[プランを承認する](https://code.claude.com/docs/ja/permission-modes.md#review-and-approve-a-plan)か、別の権限モードに切り替えてください。
 
+### auto モードでのフックによる承認
+
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、Claude Code はスキル、コマンド、またはサブエージェント内の `PreToolUse` フックまたは `PermissionRequest` フックからの `"allow"` を無視します。これらのフックは引き続きコールを拒否でき、[`updatedInput` を伴う `"allow"`](https://code.claude.com/docs/ja/hooks#allow-with-updatedinput) は `AskUserQuestion` と `ExitPlanMode` に対して引き続き機能します。この制限には Claude Code v2.1.345 以降が必要です。
+
+信頼するフックに対してこの制限を解除するには、そのフックを[設定ファイル](https://code.claude.com/docs/ja/hooks.md#hook-locations)に移動してください。組織がユーザー自身のフックをブロックしている場合は、管理者にそのフックを管理設定に追加するよう依頼してください。
+
+> [!WARNING]
+>
+> 移動後、そのフックは、そのスキル、コマンド、またはサブエージェントがアクティブかどうかにかかわらず、マッチするコールで実行されます。また、フックが許可したコールは[分類器](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)をスキップできます。
+
 ## 作業ディレクトリ
 
 デフォルトでは、Claude は起動されたディレクトリ内のファイルにアクセスできます。そのディレクトリはセッションの主要な作業ディレクトリであり、[`/cd` でセッションを移動](#move-the-session-to-another-directory)するまで変わりません。このアクセスを拡張できます。
@@ -720,7 +734,7 @@ plan モードでは、`tool.check` を処理する mod もファイル編集や
 >
 > インタラクティブなターミナルセッションで `claude --add-dir` または `/add-dir` を使用して、[ワークスペースの信頼](#project-allow-rules-and-workspace-trust)の対象外のフォルダを追加すると、Claude Code はまずそのフォルダを信頼するよう求めます。Claude Code v2.1.326 以降が必要です。
 
-macOS のバックグラウンドセッションでは、セッションホストは `~/Desktop`、`~/Documents`、`~/Downloads` などの保護されたフォルダへのアクセスをターミナルとは別に要求します。Claude がそこでファイルを読み取りまたは書き込む必要がある場合、`Operation not permitted` で読み取りが失敗する場合は、[バックグラウンドセッションにフォルダアクセスを許可する方法](https://code.claude.com/docs/ja/agent-view.md#background-sessions-can%E2%80%99t-read-desktop-documents-or-downloads-on-macos)を参照してください。
+macOS のバックグラウンドセッションでは、セッションホストは `~/Desktop`、`~/Documents`、`~/Downloads` などの保護されたフォルダへのアクセスをターミナルとは別に、Claude がそこでファイルを読み取りまたは書き込む必要があるときに要求します。そこでの読み取りが `Operation not permitted` で失敗する場合は、[バックグラウンドセッションにフォルダアクセスを許可する方法](https://code.claude.com/docs/ja/agent-view.md#background-sessions-can%E2%80%99t-read-desktop-documents-or-downloads-on-macos)を参照してください。
 
 ### 作業ディレクトリ外でのファイルツールの読み取りと書き込みをブロックする
 
@@ -740,11 +754,11 @@ macOS のバックグラウンドセッションでは、セッションホス�
 * プロジェクト設定（権限ルールと[hooks](https://code.claude.com/docs/ja/hooks.md)を含む）
 * [`.mcp.json` サーバー](https://code.claude.com/docs/ja/mcp#project-scope)（起動時と同じ[サーバー承認](https://code.claude.com/docs/ja/mcp.md#project-server-approvals-and-workspace-trust)の対象）、およびそのディレクトリで登録した[ローカルスコープ](https://code.claude.com/docs/ja/mcp.md#local-scope) MCP サーバー
 * 設定が有効にする[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)、その[スキル](https://code.claude.com/docs/ja/skills.md#discovery-from-parent-and-nested-directories)、およびその[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)
-* [`env`](https://code.claude.com/docs/ja/settings-reference#env) 値（前のディレクトリの設定から適用された環境変数の上に適用され、有効なままです）
+* [`env`](https://code.claude.com/docs/ja/settings-reference#env) 値（前のディレクトリの設定からの環境変数の上に適用されます。これらの環境変数は引き続き有効です）
 
-Claude Code はまた、前のディレクトリのプロジェクトと[ローカルスコープ](https://code.claude.com/docs/ja/mcp.md#local-scope) MCP サーバーを切断し、移動後に有効でなくなった[プラグイン](https://code.claude.com/docs/ja/mcp.md#plugin-provided-mcp-servers)のサーバーを切断します。前のディレクトリの設定ではなく、新しいディレクトリの設定から[追加ディレクトリ](#working-directories)を取得し、`--add-dir` または `/add-dir` で追加したディレクトリを保持します。移動が有効にする Hooks は、セッションが開始されたプロジェクトルートに設定された[`${CLAUDE_PROJECT_DIR}`](https://code.claude.com/docs/ja/hooks#reference-scripts-by-path)を受け取ります。
+Claude Code はまた、前のディレクトリのプロジェクトと[ローカルスコープ](https://code.claude.com/docs/ja/mcp.md#local-scope) MCP サーバーを切断し、移動後に有効でなくなった[プラグイン](https://code.claude.com/docs/ja/mcp.md#plugin-provided-mcp-servers)のサーバーを切断します。前のディレクトリの[追加ディレクトリ](#working-directories)を新しいディレクトリのものに置き換え、このセッション用に `--add-dir` または `/add-dir` で追加したディレクトリは保持します。
 
-新しいディレクトリがまだ信頼されていない場合、Claude Code は信頼プロンプトでディレクトリの設定が有効にするアロールール、追加ディレクトリ、hooks、およびヘルパーコマンドをリストアップするため、受け入れる前に確認できます。拒否した場合、セッションはそのままです。v2.1.246 より前では、`/cd` は再開するまで新しいディレクトリの設定、hooks、MCP サーバー、またはスキルを適用しませんでした。また、信頼プロンプトはディレクトリの設定が何を有効にするかをリストアップしませんでした。
+新しいディレクトリがまだ信頼されていない場合、Claude Code は信頼プロンプトでディレクトリの設定が有効にする許可ルール、追加ディレクトリ、hooks、およびヘルパーコマンドをリストアップするため、受け入れる前に確認できます。拒否した場合、セッションはそのままです。v2.1.246 より前では、`/cd` は再開するまで新しいディレクトリの設定、hooks、MCP サーバー、またはスキルを適用しませんでした。また、信頼プロンプトはディレクトリの設定が何を有効にするかをリストアップしませんでした。
 
 [`Cd` 権限ルール](#cd)で `/cd` ターゲットを制限または無効にします。
 
@@ -782,23 +796,25 @@ Claude Code は現在の作業ディレクトリとその親、`~/.claude/` の�
 
 ## 権限とサンドボックス化の相互作用
 
-権限と[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)は、互いを補完するセキュリティレイヤーです。
+権限と[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)は、次のように連携して機能します。
 
 * **権限**は、Claude Code が使用できるツールと、アクセスできるファイルやドメインを制御します。権限は Bash、Read、Edit、WebFetch、MCP、およびその他のツールに適用されます。他のツールが 1 つでも残っている間は、拒否ルールや確認ルールで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) をブロックすることはできません。
-* **サンドボックス化**は、シェルコマンドのファイルシステムおよびネットワークへのアクセスを制限する OS レベルの強制を提供します。これは Bash、PowerShell、[Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) ツールのコマンドとその子プロセスに適用されます。
+* **サンドボックス化**は、シェルコマンドのファイルシステムおよびネットワークへのアクセスを制限する OS レベルの強制を提供します。これは Bash、PowerShell、[Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) ツールのコマンドとその子プロセスに適用されます。また、サンドボックス化は[セキュリティ境界ではありません](https://code.claude.com/docs/ja/sandboxing.md#limitations)。
 
-多層防御のために両方を使用してください。プロンプトインジェクションによって Claude の意思決定が回避された場合でも、サンドボックスの制限は引き続き適用されるためです。Claude Code は、サンドボックス設定のパスとドメイン、および[設定内の権限ルール](https://code.claude.com/docs/ja/sandboxing.md#permission-rules)のパスとドメインを、最終的なサンドボックス設定にマージします。
+Claude Code は、サンドボックス設定のパスとドメイン、および[設定内の権限ルール](https://code.claude.com/docs/ja/sandbox-reference.md#permission-rules)のパスとドメインを、最終的なサンドボックス設定にマージします。
 
-サンドボックス化を有効にし、[`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/ja/settings-reference#sandbox-autoallowbashifsandboxed) を `true` に設定すると、サンドボックス化された Bash コマンドは確認なしで実行されます。これは、単独の `Bash` ask ルールや[同等の `Bash(*)` 形式](#match-all-uses-of-a-tool)がある場合にも適用されます。サンドボックスの境界が、そのツール全体に対する確認の代わりとなるためです。
+サンドボックス化を有効にし、[`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/ja/settings-reference#sandbox-autoallowbashifsandboxed) を `true` に設定すると、サンドボックス化された Bash コマンドは確認なしで実行されます。これは、単独の `Bash` 確認ルールや[同等の `Bash(*)` 形式](#match-all-uses-of-a-tool)がある場合にも適用されます。サンドボックスが、そのツール全体に対する確認の代わりとなります。
 
 [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)では、Claude Code はこの代替を行いません。確認ルールがない場合、[組み込みの読み取り専用コマンド](#read-only-commands)は引き続き確認なしで実行され、それ以外のシェルコマンドは、計画中である間は通常の権限フローを経由します。plan モードで Claude Code がコマンドをどのように制御するかについては、[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)を参照してください。単独の `Bash` 確認ルールがある場合は、サンドボックス化されていない場合と同様に、サンドボックス化された読み取り専用コマンドを含むすべての Bash コマンドで確認が求められます。
 
 次のチェックは引き続き適用されます。
 
 * `Bash(git push *)` のような内容を限定した確認ルールは、引き続き確認を強制します
-* [自動許可モード](https://code.claude.com/docs/ja/sandboxing.md#auto-allow-mode)で説明されているように、その他のサンドボックス化されたコマンドも通常の権限フローを経由する場合があります
+* [自動許可モード](https://code.claude.com/docs/ja/sandbox-setup.md#auto-allow-mode)で説明されているように、その他のサンドボックス化されたコマンドも通常の権限フローを経由する場合があります
 
-除外されたコマンドなど、サンドボックス内で実行されないコマンドは、通常どおり単独の `Bash` 確認ルールに従います。この動作を変更するには、[サンドボックスモード](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)を参照してください。
+除外されたコマンドなど、サンドボックス内で実行されないコマンドは、通常どおり単独の `Bash` 確認ルールに従います。この動作を変更するには、[サンドボックスモード](https://code.claude.com/docs/ja/sandbox-setup.md#sandbox-modes)を参照してください。
+
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、`sandbox.autoAllowBashIfSandboxed` はコマンドを承認しないため、単独の `Bash` 確認ルールはすべての Bash コマンドに適用されます。これには Claude Code v2.1.345 以降が必要です。代わりに[分類器](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)に判断させるには、そのルールを削除するか、`Bash(git push *)` のように特定のコマンドに絞り込んでください。
 
 ## 管理設定
 
@@ -836,12 +852,12 @@ VS Code 拡張機能は、セッションを開始する前に、`Trust this fol
 
 ### ローカル設定ファイルがトラストを必要とする場合
 
-`.claude/settings.local.json` は通常ユーザー自身のファイルであるため、Claude Code はトラストステップなしにその許可ルールと追加ディレクトリを適用します。ファイルが git で追跡されている場合、または `.claude` がシンボリックリンクである場合、Claude Code はそれをリポジトリ提供として扱い、フォルダを信頼するまでそのルールを保持します。
+`.claude/settings.local.json` は通常ユーザー自身のファイルであるため、Claude Code はトラストステップなしにその許可ルールと追加ディレクトリを適用します。ファイルが git で追跡されている場合、または `.claude` がシンボリックリンクである場合、Claude Code はそれをリポジトリ提供として扱い、フォルダを信頼するまでそのルールを保留します。
 
 Claude Code は git を実行して 2 つを区別し、フォルダを信頼した後にのみ git を実行します。つまり、そのトラストダイアログを受け入れたか、トラストがそれに拡張される親ディレクトリを受け入れたか、`-p` または SDK セッションにいます。これはトラストが受け入れられたとしてカウントされます。それまでは、Claude Code を起動した場所がファイルのルールに何が起こるかを決定します。
 
-* **設定ホーム内：** Claude Code は git を実行せずにそのフォルダの `.claude/settings.local.json` をすぐに適用します。設定ホームはホームディレクトリ、または `.claude` サブディレクトリを [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars#variables) として設定したディレクトリです。その `CLAUDE_CONFIG_DIR` ディレクトリが git リポジトリ内にあり、Claude Code が[リポジトリルートでローカル設定を保持](https://code.claude.com/docs/ja/settings.md#where-claude-code-looks-for-each-file)する場合、他の場所と同様にルールを保持します。
-* **その他の場所：** Claude Code はプロジェクト設定と同様にファイルのルールを保持します。チェックが実行されると、Claude Code は追跡されていないファイルのルール、またはどの git リポジトリの外にあるディレクトリ内のファイルのルールを適用します。その正確なフォルダを信頼していなくても同様です。
+* **設定ホーム内：** Claude Code は git を実行せずにそのフォルダの `.claude/settings.local.json` をすぐに適用します。設定ホームはホームディレクトリ、または `.claude` サブディレクトリを [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars#variables) として設定したディレクトリです。その `CLAUDE_CONFIG_DIR` ディレクトリが git リポジトリ内にあり、Claude Code が[リポジトリルートでローカル設定を保持](https://code.claude.com/docs/ja/settings.md#where-claude-code-looks-for-each-file)する場合、他の場所と同様にルールを保留します。
+* **その他の場所：** Claude Code はプロジェクト設定と同様にファイルのルールを保留します。チェックが実行されると、Claude Code は追跡されていないファイルのルール、またはどの git リポジトリの外にあるディレクトリ内のファイルのルールを適用します。その正確なフォルダを信頼していなくても同様です。
 
 > [!NOTE]
 >

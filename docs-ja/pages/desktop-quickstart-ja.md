@@ -96,7 +96,7 @@ Claude に何をさせたいかを入力します。
 
 プロンプトボックスの下の行で[権限モード](https://code.claude.com/docs/ja/desktop.md#choose-a-permission-mode)を確認し、Claude が承認を待つかどうかを確認します。
 
-* **Auto or Accept edits**: Claude はファイルの変更を適用し、`+12 -1` などのインジケータが表示されるため、[差分ビュー](https://code.claude.com/docs/ja/desktop.md#review-changes-with-diff-view)で確認できます
+* **Auto または Accept edits**: Claude はファイルの変更を適用し、`+12 -1` などのインジケータが表示されるため、[差分ビュー](https://code.claude.com/docs/ja/desktop.md#review-changes-with-diff-view)で確認できます
 * **Manual**: Claude は各変更を提案し、適用する前に承認を待ちます
 
 Manual モードでは、以下が表示されます。

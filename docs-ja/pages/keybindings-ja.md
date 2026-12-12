@@ -60,7 +60,7 @@ Claude Code はカスタマイズ可能なキーボードショートカット�
 | `Settings` | 設定メニュー |
 | `Confirmation` | 権限と確認ダイアログ |
 | `Tabs` | タブナビゲーションコンポーネント |
-| `PermissionPrompt` | [不要として報告](#permission-actions)できる権限プロンプト |
+| `PermissionPrompt` | [不要として報告](#permission-actions)できる権限プロンプト、または [`Blocked by auto mode` プロンプト](https://code.claude.com/docs/ja/auto-mode-config#review-denials) |
 | `Help` | ヘルプメニューが表示されている |
 | `Transcript` | トランスクリプトビューア |
 | `HistorySearch` | 履歴検索モード（Ctrl+R） |
@@ -199,6 +199,8 @@ v2.1.280 より前は、デフォルトで `y` も `confirm:yes` に、`n` も `
 | :- | :- | :- |
 | `permission:toggleDebug` | （未割り当て） | Claude Code はこのアクションに反応しません。このアクションを指定した `keybindings.json` も引き続き有効です |
 | `permissionPrompt:reportUnwanted` | Ctrl+X R, Ctrl+X Ctrl+R | 権限プロンプトに `report unwanted prompt` のヒントが表示されている場合に、そのプロンプトを不要なものとして報告します。プロンプトは引き続き応答を待ちます。このアクションを再バインドするには、`PermissionPrompt` コンテキストを使用し、英字キーのみを、最初のキーに Ctrl または Alt を付けて指定します。v2.1.335 以降が必要です。デフォルトの Ctrl+X Ctrl+R には v2.1.337 以降が必要です |
+| `permissionPrompt:allowBlocked` | Ctrl+X Y | [`Blocked by auto mode` プロンプト](https://code.claude.com/docs/ja/auto-mode-config#review-denials)に表示されているコマンドを許可します。プロンプトに `always allow` または `allow for this session` のオプションがある場合、このアクションはそのオプションを選択します。このアクションを再バインドするには、`PermissionPrompt` コンテキストを使用し、最初のキーに Ctrl または Alt を付けて指定します。v2.1.345 以降が必要です |
+| `permissionPrompt:allowBlockedOnce` | Ctrl+X O | `Blocked by auto mode` プロンプトに表示されているコマンドに対して、`allow once` オプションを選択します。このアクションを再バインドするには、`PermissionPrompt` コンテキストを使用し、最初のキーに Ctrl または Alt を付けて指定します。v2.1.345 以降が必要です |
 
 ### トランスクリプトアクション
 
@@ -478,7 +480,7 @@ v2.1.283 より前は、`/mcp` のツールリストは、バインディング�
 
 ディスパッチ入力の外部エディタショートカットは `Agents` アクションではありません。エージェントビューは、`Chat` コンテキストの `chat:externalEditor` バインディング（デフォルトは Ctrl+G）に従います。
 
-エージェントビューではバインディングは単一のキーストロークで発火するため、`chat:externalEditor` にバインドされた Ctrl+X Ctrl+E のコードでは、そこでエディタは開きません。
+エージェントビューではバインディングは単一のキーストロークで発火するため、`chat:externalEditor` にバインドされた Ctrl+X Ctrl+E のキーシーケンスでは、そこでエディタは開きません。
 
 ### 音声アクション
 
@@ -548,15 +550,15 @@ Claude Code がキーボードで押したキーをバインディングにマ�
 * キリル文字などの非ラテンレイアウトの場合、Claude Code はターミナルが Kitty キーボードプロトコルを使用し、その位置を報告する場合、キーの US レイアウト位置で Ctrl ショートカットをマッチさせます。そのようなターミナルでロシア語レイアウトがアクティブな場合、Ctrl キーと物理的な W キーを押すと `ctrl+w` がトリガーされます。位置を報告しないターミナルでは、Claude Code はターミナルがキープレスに対して送信するものをマッチさせます。ASCII 制御コードは Latin ショートカットをトリガーし、キリル文字として到着するキープレスはバインディングにマッチしません。
 * AZERTY などのラテン文字を並べ替えるレイアウトの場合、Claude Code はキーが入力する文字をマッチさせるため、Ctrl キーと A というラベルのキーを押すと `ctrl+a` がトリガーされます。
 
-### コード
+### キーシーケンス
 
-コードはスペースで区切られたキーストロークのシーケンスです。
+キーシーケンスは、スペースで区切られた一連のキーストロークです。
 
 ```text theme={null}
 ctrl+k ctrl+s   Ctrl+K を押して、リリースしてから Ctrl+S
 ```
 
-各キーストロークは、その前のキーストロークから 3 秒以内に押してください。それより長く待つと、Claude Code はコードをキャンセルし、そのことを示す簡潔な通知を表示します。
+各キーストロークは、その前のキーストロークから 3 秒以内に押してください。それより長く待つと、Claude Code はキーシーケンスをキャンセルし、そのことを示す簡潔な通知を表示します。
 
 ### 特殊キー
 
@@ -587,18 +589,18 @@ ctrl+k ctrl+s   Ctrl+K を押して、リリースしてから Ctrl+S
 }
 ```
 
-これは chord（連続キー入力）バインディングにも有効です。プレフィックスを共有するすべての chord のバインドを解除すると、そのプレフィックスを単一キーのバインディングとして使用できるようになります。アクティブなコンテキストのいずれかに chord が 1 つでも残っていれば、そのプレフィックスは予約されたままになります。そのため、各 chord は、それを定義しているコンテキストでバインドを解除する必要があります。
+これはキーシーケンスのバインディングにも有効です。プレフィックスを共有するすべてのキーシーケンスのバインドを解除すると、そのプレフィックスを単一キーのバインディングとして使用できるようになります。アクティブなコンテキストのいずれかにキーシーケンスが 1 つでも残っていれば、そのプレフィックスは予約されたままになります。そのため、各キーシーケンスは、それを定義しているコンテキストでバインドを解除する必要があります。
 
-Claude Code は、`ctrl+x` プレフィックスに以下のデフォルトの chord をコンテキストごとにバインドしています。
+Claude Code は、`ctrl+x` プレフィックスに以下のデフォルトのキーシーケンスをコンテキストごとにバインドしています。
 
 * `Chat`：`ctrl+x ctrl+k`、`ctrl+x ctrl+e`、`ctrl+x enter`、`ctrl+x ctrl+a`、`ctrl+x ctrl+s`、`ctrl+x tab`、`ctrl+x ctrl+=`、`ctrl+x ctrl+-`、`ctrl+x ctrl+_`、`ctrl+x =`、`ctrl+x -`
 * `Task`：`ctrl+x ctrl+b`
-* `PermissionPrompt`：`ctrl+x r`（v2.1.335 以降）および `ctrl+x ctrl+r`（v2.1.337 以降）
+* `PermissionPrompt`：`ctrl+x r`（v2.1.335 以降）、`ctrl+x ctrl+r`（v2.1.337 以降）、および `ctrl+x y` と `ctrl+x o`（v2.1.345 以降）
 * `DiffPanel`：`ctrl+x b`
 * `Pane`：`ctrl+x left`、`ctrl+x right`、`ctrl+x up`、`ctrl+x down`、`ctrl+x x`
 * `PaneField`：`ctrl+x x`
 
-`ctrl+x enter` の chord には v2.1.247 以降が、`ctrl+x b`、`ctrl+x ctrl+a`、`ctrl+x tab` には v2.1.260 以降が、`ctrl+x ctrl+s` には v2.1.275 以降が必要です。
+`ctrl+x enter` のキーシーケンスには v2.1.247 以降が、`ctrl+x b`、`ctrl+x ctrl+a`、`ctrl+x tab` には v2.1.260 以降が、`ctrl+x ctrl+s` には v2.1.275 以降が必要です。
 
 `ctrl+x` 自体を単一キーのバインディングとして取り戻すには、これらすべてのバインドを解除します。
 
@@ -615,7 +617,9 @@ Claude Code は、`ctrl+x` プレフィックスに以下のデフォルトの c
       "context": "PermissionPrompt",
       "bindings": {
         "ctrl+x r": null,
-        "ctrl+x ctrl+r": null
+        "ctrl+x ctrl+r": null,
+        "ctrl+x y": null,
+        "ctrl+x o": null
       }
     },
     {
@@ -661,7 +665,7 @@ Claude Code は、`ctrl+x` プレフィックスに以下のデフォルトの c
 }
 ```
 
-プレフィックス上の chord の一部だけのバインドを解除し、すべてを解除しなかった場合、そのプレフィックスを押すと、残りのバインディングのために引き続き chord 待機モードに入ります。
+プレフィックス上のキーシーケンスの一部だけのバインドを解除し、すべてを解除しなかった場合、そのプレフィックスを押すと、残りのバインディングのために引き続きキーシーケンス待機モードに入ります。
 
 ## 予約済みショートカット
 
@@ -695,7 +699,7 @@ Claude Code は、`ctrl+x` プレフィックスに以下のデフォルトの c
 
 * Enter、Escape、Tab、矢印キーなど、キャラクターを入力しないキー
 * Ctrl、Alt、または Cmd で押されたキー
-* 既に進行中の[コード](#chords)の 2 番目のキーストローク
+* 既に進行中の[キーシーケンス](#chords)の 2 番目のキーストローク
 
 メインプロンプトでは、Claude Code はすべてのキーを `Chat` などのアクティブなコンテキストと照合し、バインディングがそれを取らない場合にのみキーを入力します。
 
@@ -740,7 +744,7 @@ Claude Code はキーバインディングを検証し、以下の警告をデ�
 
 * 無効な JSON
 * スペルミスのあるモディファイア（例：`ctl+k`）。Claude Code はバインディング全体を無視します。モディファイアを修正してください（この例では `ctrl+k`）。
-* キー文字列内の `+` の隣にあるスペース（例：`ctrl+ k`）。Claude Code はこの文字列を、`ctrl+` の後に `k` が続く[コード](#chords)として読み取ります。`ctrl+` 単独に一致するキー入力はないため、このバインディングは発火しません。スペースを削除してください。
+* キー文字列内の `+` の隣にあるスペース（例：`ctrl+ k`）。Claude Code はこの文字列を、`ctrl+` の後に `k` が続く[キーシーケンス](#chords)として読み取ります。`ctrl+` 単独に一致するキー入力はないため、このバインディングは発火しません。スペースを削除してください。
 * 無効なコンテキスト名
 * 不明なアクション名（登録されたアクションのタイプミスなど）。Claude Code はバインディングをスキップし、そのキーのデフォルトバインディングを有効に保ちます。
 * 予約済みショートカットの競合

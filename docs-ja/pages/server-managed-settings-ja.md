@@ -367,7 +367,7 @@ Claude Code は、サーバーから配信された値をキャッシュされ�
 
 * **シェルコマンドの設定**: `apiKeyHelper`、`statusLine`、`otelHeadersHelper` など、シェルコマンドを実行する設定
 * **サンドボックスのバイナリ設定**: `sandbox.bwrapPath`、`sandbox.socatPath`、`sandbox.ripgrep`。これらの各設定は実行ファイルを指しており、Claude Code はその実行ファイルを実行します
-* **サンドボックスのネットワークおよび分離の設定**: サンドボックスのプロキシがトラフィックを読み取る、経路を変更する、または認証することを可能にする、あるいはサンドボックスの分離を弱める[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)設定です: `sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets`、`sandbox.network.allowMachLookup`。`deny` ルールまたは `"preset": "standard"` のみを含む `sandbox.credentials` ブロックは、プロキシに認証情報を与えずにサンドボックスを制限するだけなので、承認は不要です。v2.1.251 より前では、Claude Code はこれらの設定を承認なしで適用していました
+* **サンドボックスのネットワークおよび分離の設定**: サンドボックスのプロキシがトラフィックを読み取る、経路を変更する、または認証することを可能にする、あるいはサンドボックスの分離を弱める[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)設定です: `sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.allowNewRepositories`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets`、`sandbox.network.allowMachLookup`。`deny` ルールまたは `"preset": "standard"` のみを含む `sandbox.credentials` ブロックは、プロキシに認証情報を与えずにサンドボックスを制限するだけなので、承認は不要です
 * **カスタム環境変数**: プロキシやベース URL の変数など、ユーザーの承認を必要とする配信された `env` 変数。[環境変数と承認ダイアログ](#environment-variables-and-the-approval-dialog)を参照してください
 * **フックの設定**: すべてのフック定義
 
@@ -497,5 +497,5 @@ Claude Code 構成を管理するための関連ページ：
 
 * [すべての設定](https://code.claude.com/docs/ja/settings-reference.md)：すべての設定キー
 * [Endpoint-managed settings](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)：IT によってデバイスに配置される管理設定
-* [Authentication](https://code.claude.com/docs/ja/authentication.md)：Claude Code へのユーザーアクセスのセットアップ
-* [Security](https://code.claude.com/docs/ja/security.md)：セキュリティ保護とベストプラクティス
+* [認証](https://code.claude.com/docs/ja/authentication.md)：Claude Code へのユーザーアクセスのセットアップ
+* [セキュリティ](https://code.claude.com/docs/ja/security.md)：セキュリティ保護とベストプラクティス

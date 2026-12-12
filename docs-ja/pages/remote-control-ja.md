@@ -18,12 +18,12 @@ Remote Control は [claude.ai/code](https://claude.ai/code) または Claude ア
 
 マシン上で Remote Control セッションを開始すると、Claude はローカルで実行され続けるため、コード実行とファイルシステムアクセスはマシン上に留まります。Remote Control を使用すると、以下のことができます。
 
-* **ローカル環境全体をリモートで使用する**: ファイルシステム、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)、ツール、プロジェクト設定がすべて利用可能なままです。また、`@` を入力するとローカルプロジェクトのファイルパスが自動補完されます。
-* **両方のサーフェスから同時に作業する**: 会話と [subagents](https://code.claude.com/docs/ja/sub-agents.md) および [dynamic workflows](https://code.claude.com/docs/ja/workflows.md) の進捗がすべての接続されたデバイス間で同期されるため、ターミナル、ブラウザ、電話から相互に交換可能にメッセージを送信できます。
+* **ローカル環境全体をリモートで使用する**: ファイルシステム、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)、ツール、プロジェクト設定がすべて利用可能なままです。claude.ai/code では、`@` を入力するとローカルプロジェクトのファイルパスが自動補完されます。
+* **両方のサーフェスから同時に作業する**: 会話と [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) および [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md) の進捗がすべての接続されたデバイス間で同期されるため、ターミナル、ブラウザ、電話から相互に交換可能にメッセージを送信できます。
 * **電話またはブラウザから画像とファイルを送信する**: Claude アプリまたは claude.ai/code に写真またはファイルを添付できます。キャプション付きまたはキャプションなしで添付できます。Claude は添付された写真をメッセージの一部として直接見ることができます。Claude Code は他のファイルをマシンにダウンロードし、`@` ファイル参照として Claude に渡します。
 * **中断に対応する**: ラップトップがスリープ状態になったり、ネットワークが切断されたりした場合、マシンがオンラインに戻ると、Claude Code は自動的に再接続されます。ただし、[制限事項](#limitations)に記載されているケースを除きます。
 
-[Web 上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md) はクラウドインフラストラクチャで実行されるのに対し、Remote Control セッションはマシン上で直接実行され、ローカルファイルシステムと相互作用します。Web およびモバイルインターフェースは、そのローカルセッションへのウィンドウにすぎません。そのため、コンピュータはオンのままである必要があり、`claude` プロセスは実行され続ける必要があります。
+[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)はクラウドインフラストラクチャで実行されるのに対し、Remote Control セッションはマシン上で直接実行され、ローカルファイルシステムと相互作用します。Web およびモバイルインターフェースは、そのローカルセッションへのウィンドウにすぎません。そのため、コンピュータはオンのままである必要があり、`claude` プロセスは実行され続ける必要があります。
 
 > [!NOTE]
 >
@@ -150,7 +150,9 @@ Remote Control セッションは、CLI、[Claude Desktop アプリ](https://cod
 
 ### 接続状態を確認する
 
-インタラクティブセッションでは、Remote Control が接続されている間、ターミナルに claude.ai 上のセッションへリンクする `/rc active` インジケーターが表示されます。ターミナルの幅が狭すぎて収まらない場合、インジケーターは非表示になります。セッション URL と[別のデバイスから接続する](#connect-from-another-device)ための QR コードを確認するには、`/remote-control` を再度実行してステータスパネルを開きます。このパネルでは、ローカルセッションを実行したまま Remote Control を切断することもできます。
+Remote Control が接続されている間、インタラクティブなターミナルセッションには claude.ai 上のセッションへリンクする `/rc` インジケーターが表示されます。フッターで確認してください。[フルスクリーンレンダリング](https://code.claude.com/docs/ja/fullscreen.md)では、会話の先頭までスクロールすると見つかります。ターミナルの幅が狭すぎて収まらない場合、インジケーターは非表示になります。
+
+セッション URL と[別のデバイスから接続する](#connect-from-another-device)ための QR コードを確認するには、`/remote-control` を再度実行してステータスパネルを開きます。このパネルでは、ローカルセッションを実行したまま Remote Control を切断することもできます。
 
 インタラクティブセッションで接続が失敗すると、インジケーターが失敗を示す表示に変わり、Claude Code は通知で理由を表示して会話にも追加します。理由がセッションが別の場所で変更されたことを示している場合を除き、`/remote-control` を実行して再接続します。
 
@@ -296,7 +298,7 @@ Owner は claude.ai 組織設定から設定を有効にします。
 
 **1. Capabilities ページに移動する**
 
-[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) に移動します。**Require trusted devices** トグルはそのセクションに表示されます。
+[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) に移動します。
 
 **2. 信頼できるデバイスを要求をオンにする**
 
@@ -375,7 +377,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 
 * **対話型プロセスごとに 1 つのリモートセッション**: サーバーモード以外では、各 Claude Code インスタンスは一度に 1 つのリモートセッションをサポートします。単一のプロセスから複数のセッションを同時に実行するには、[サーバーモード](#start-a-remote-control-session)を使用してください。
 * **ローカルプロセスを実行し続ける必要がある**: Remote Control はローカルプロセスとして実行されます。ターミナルを閉じる、マシン上でセッションを実行している Desktop アプリや VS Code を終了する、またはその他の方法で `claude` プロセスを停止すると、[再開する](#resume-sessions-after-stopping-the-server)までセッションはオフラインになります。リモートマシン上のターミナルから `claude` を実行する場合は、SSH から切断した後もセッションが実行され続けるように、`tmux` または `screen` の中で起動してください。
-* **サーバーモードでクラッシュしたセッション**: `claude remote-control` で提供されているセッションがクラッシュした場合は、接続済みのデバイスからそのセッションにメッセージを送信してください。Claude Code がそのセッションを再び提供します。Claude Code v2.1.238 以降が必要です。
+* **サーバーモードでクラッシュしたセッション**: `claude remote-control` で提供されているセッションがクラッシュした場合は、接続済みのデバイスからそのセッションにメッセージを送信してください。Claude Code がそのセッションを再び提供します。Claude Code v2.1.238 以降が必要です。`--spawn=session`、`--continue`、または `--session-id` を指定してサーバーを起動した場合は、代わりにサーバーが終了するため、[サーバーを再起動](#resume-sessions-after-stopping-the-server)してください。
 * **接続済みセッションでの HTTP 403 拒否**: 対話型セッションが接続されると、VPN やネットワークの変更後などに、マシンと Anthropic のサーバーの間にある何かが HTTP 403 で応答した場合、Claude Code は最大 3 分間再試行を続けます。拒否がそれより長く続くと Claude Code は切断し、その理由として拒否したもの（ネットワークエッジ、または自分のネットワーク上のプロキシ、VPN、ファイアウォール）が示されます。
 * **長時間のネットワーク障害**: マシンがスリープしていないのにネットワークに到達できない場合、次に行うことはモードによって異なります。
   * **サーバーモード**: Claude Code は約 10 分後に諦め、`claude remote-control` プロセスが終了します。サーバーを再起動するには、[サーバー停止後にセッションを再開する](#resume-sessions-after-stopping-the-server)を参照してください。
@@ -385,7 +387,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 * **転送されたダイアログの有効期限**: Claude Code は、転送された権限プロンプトと `AskUserQuestion` の質問を、回答するまで開いたままにします。安全性による拒否の後に表示されるモデル選択プロンプトなど、その他の一部の転送されたダイアログは、デフォルトでは 5 分後に閉じ、Claude Code はそのダイアログの何もしないデフォルトで続行します。期限を調整または無効にするには、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) を設定します。Claude Code v2.1.224 以降が必要です。
 * **回答されない Fable の使用クレジットプロンプトはターンを終了させることがある**: [同意プロンプト](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)は、[`dialogExpiry`](https://code.claude.com/docs/ja/settings-reference#dialogexpiry) の期限で閉じることがあります。その場合、Claude Code はリクエストを送信せずに[ターンを終了します](https://code.claude.com/docs/ja/errors.md#the-prompt-to-confirm-went-unanswered)。
 * **一部のコマンドはローカル専用**: `/plugin` や `/resume` など、ターミナルインターフェースでのみ実行されるコマンドは、引数を渡すかどうかにかかわらず、ローカルの CLI からのみ動作します。`/claude-api` も、モバイルや Web から入力した場合は使用できません。ただし、そこでも Claude は[そのスキルを自ら読み込む](https://code.claude.com/docs/ja/skills.md#work-on-claude-api-projects)ことができます。以下はモバイルと Web から動作します。
-  * テキスト出力コマンド: `/compact`、`/clear`、`/context`、`/usage`、`/exit`、`/usage-credits`、`/recap`、`/reload-plugins`。`/usage-credits` は、使用クレジットを管理する場所などをテキストで返します。`/reload-plugins` は、セッションが対話型ターミナルで実行されている場合にのみ動作します。対話型ターミナルのないセッションではこのコマンドは拒否されます。
+  * テキスト出力コマンド: `/compact`、`/clear`、`/context`、`/usage`、`/exit`、`/usage-credits`、`/recap`、`/reload-plugins`。`/exit` と `/reload-plugins` コマンドは、セッションが対話型ターミナルで実行されている場合にのみ動作します。
   * `/model`、`/effort`、`/fast`、`/color`、`/rename`: 値を引数として渡します（例: `/model sonnet` や `/effort high`）。モバイルと Web からは、`/model` と `/effort` はターミナルのピッカーやスライダーの代わりに引数を受け取ります。
   * `/fast on`: セッションがサーバーモードまたは Desktop アプリで実行されている場合は、代わりに claude.ai/code のモデルメニューにある **Fast mode** スイッチを使用してください。スイッチはすぐに適用されるため、先に[コスト](https://code.claude.com/docs/ja/fast-mode.md#understand-the-cost-tradeoff)を確認してください。このスイッチを使用するには、セッションで Claude Code v2.1.340 以降が実行されている必要があります。
   * `/mcp`: モバイルアプリからは、ピッカーを開く代わりにサーバーのステータスのテキスト要約を返します。Web では、`/mcp` を単独で実行すると、要約を返す代わりに [claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)のディレクトリが開きます。`reconnect`、`enable`、`disable` の[サブコマンド](https://code.claude.com/docs/ja/commands.md#all-commands)は、セッションが対話型ターミナルで実行されている場合、どちらからでも動作します。サーバー名を指定しない `/mcp reconnect` は、失敗した、または認証が必要なすべてのサーバーを再試行します。ピッカーを使わずに claude.ai コネクタを認可するには、[シェルからコネクタを再度認可する](#authorize-a-connector-again-from-your-shell)を参照してください。
@@ -447,7 +449,7 @@ claude.ai アカウントでサインインしていないか、別の認証情�
 
 ### "Remote Control requires a full-scope login token"
 
-`claude setup-token` または `CLAUDE_CODE_OAUTH_TOKEN` 環境変数から取得した長期トークンで認証されています。これらのトークンでは Remote Control セッションを確立できません。代わりに `claude auth login` を実行して、フルスコープセッショントークンで認証してください。
+`claude setup-token` または `CLAUDE_CODE_OAUTH_TOKEN` 環境変数から取得した長期トークンで認証されています。これらのトークンでは Remote Control セッションを確立できません。シェル環境または [設定ファイル](https://code.claude.com/docs/ja/settings-reference.md#env) の `env` ブロックから `CLAUDE_CODE_OAUTH_TOKEN` を削除し、`claude auth login` を実行してから、Claude Code を再起動してください。
 
 ### "Unable to determine your organization for Remote Control eligibility"
 
@@ -457,7 +459,7 @@ claude.ai アカウントでサインインしていないか、別の認証情�
 
 Claude Code は、サインインしているアカウントの Remote Control 利用可能性を確認し、チェック結果がオフでした。通常の原因は、プラン変更後に期限切れになったキャッシュされた権限です。`claude auth logout` を実行してから `claude auth login` を実行してリフレッシュし、古いバージョンを使用している場合は Claude Code を更新してください。
 
-`claude doctor` を実行して、どの個別の適格性チェックが失敗したかを確認してください。環境変数の競合、到達不可能なチェック、および組織の Remote Control 設定はそれぞれ独自のメッセージを生成するため、このエラーはアカウントレベルのチェック自体を意味します。
+`claude doctor` を実行して、どの個別の適格性チェックが失敗したかを確認してください。
 
 v2.1.239 より前では、このメッセージは「Remote Control is not yet enabled for your account」と表示されていました。
 
@@ -565,7 +567,7 @@ Claude Code は前の Remote Control セッションを復元できず、自動�
 
 ### "Remote Control got an unexpected server response"
 
-Remote Control サーバーはリクエストを受け入れましたが、リモートセッションを作成するか認証情報を取得する際に、このバージョンの Claude Code が読み取れない形式で応答しました。同じバージョンで再試行すると同じ方法で失敗します。`claude update` を実行してから、`/remote-control` を実行して再接続してください。
+Remote Control サーバーはリクエストを受け入れましたが、リモートセッションを作成するか認証情報を取得する際に、このバージョンの Claude Code が読み取れない形式で応答しました。Claude Code を終了し、`claude update` を実行してから、`claude --continue` で会話を再開してください。その後、`/remote-control` を実行して再接続してください。
 
 ### "Trusted devices now required — run /remote-control to start a new session"
 
@@ -583,7 +585,7 @@ Remote Control サーバーはリクエストを受け入れましたが、リ�
 
 ## 関連リソース
 
-* [Web 上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md): マシン上ではなくクラウドでセッションを実行します。[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)を通じて設定します
+* [クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md): マシン上ではなくクラウドでセッションを実行します。[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)を通じて設定します
 * [クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md): Claude が他のマシンまたは [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)上のセッションにメッセージを送信できるようにします
 * [チャネル](https://code.claude.com/docs/ja/channels.md): Telegram、Discord、または iMessage をセッションに転送して、Claude が離席中にメッセージに反応するようにします
 * [認証](https://code.claude.com/docs/ja/authentication.md): `/login` をセットアップし、claude.ai の認証情報を管理します

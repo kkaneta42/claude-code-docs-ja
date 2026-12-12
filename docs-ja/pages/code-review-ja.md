@@ -119,5 +119,5 @@ Owner は[組織に対して 1 つのレベルを選択](https://code.claude.com
 ## 関連リソース
 
 * [GitHub Enterprise Server](https://code.claude.com/docs/ja/github-enterprise-server.md)：セルフホストの GitHub インスタンスで Code Review を使用する
-* [GitHub App permissions](https://code.claude.com/docs/ja/github-actions.md#github-app-permissions)：Claude GitHub App が要求する権限の完全なセット
+* [GitHub App 権限](https://code.claude.com/docs/ja/github-actions.md#github-app-permissions)：Claude GitHub App が要求する権限の完全なセット
 * [How Anthropic secures its AI-native software development lifecycle](https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle)：自動レビューが Anthropic のセキュアな開発プロセスの 1 つのレイヤーとしてどのように適合するか

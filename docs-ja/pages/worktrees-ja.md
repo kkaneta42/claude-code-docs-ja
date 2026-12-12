@@ -57,7 +57,7 @@ Claude がリポジトリの `.claude/worktrees/` ディレクトリの外のパ
 >
 > **フックのパスは worktree に追従しません。** Claude が worktree に入った後も、Claude Code は[フック](https://code.claude.com/docs/ja/hooks.md#reference-scripts-by-path)内の `${CLAUDE_PROJECT_DIR}` を元の場所のままにし、worktree のパスは別の方法でフックに渡します。
 >
-> * **`${CLAUDE_PROJECT_DIR}` は変わらない**: セッションが開始されたプロジェクトルートを引き続き指すため、`${CLAUDE_PROJECT_DIR}/.claude/hooks/check-style.sh` などのフックコマンドは引き続きメインチェックアウト内のスクリプトを実行します。
+> * **`${CLAUDE_PROJECT_DIR}` は変わらない**: セッションが開始されたディレクトリを引き続き指すため、`${CLAUDE_PROJECT_DIR}/.claude/hooks/check-style.sh` などのフックコマンドは引き続きそこにあるスクリプトを実行します。
 > * **`cwd` は Claude に追従する**: フックの[入力 JSON](https://code.claude.com/docs/ja/hooks.md#common-input-fields) の `cwd` フィールドは worktree のルートであり、Claude が `cd` を実行すると再び移動します。フックが worktree のパスを必要とする場合はこれを読み取ります。
 
 #### Claude に `EnterWorktree` ツールがない
@@ -127,10 +127,14 @@ Claude Code は次のチェックを適用します。
 
 * **ファイル編集**: Claude Code は、メインチェックアウト内のパスを対象とする `Edit`、`Write`、または `NotebookEdit` をブロックします。メインチェックアウト内のファイルを変更するには、自分で編集するか、そこで対話型セッションを開始してください。
 * **コマンドの作業ディレクトリ**: Claude Code は、作業ディレクトリがメインチェックアウトに解決される Bash、PowerShell、または Monitor コマンド、あるいは作業ディレクトリがメインチェックアウトの外にとどまることを検証できないコマンドをブロックします。
-* **Git のリダイレクト**: Claude Code は、git をメインチェックアウトにリダイレクトする Bash または Monitor コマンドをブロックします。リダイレクトは、`git -C`、`--git-dir`、`GIT_DIR` または `GIT_WORK_TREE` 変数、あるいは git を実行する前のメインチェックアウトへの `cd` によって発生する可能性があります。
-* **コマンドの形式**: Claude Code は、コマンドが実行する git が worktree 内にとどまることをコマンドテキストから検証できない場合、Bash または Monitor コマンドをブロックします。これは、たとえばコマンド名が実行時に計算される場合、構文を解析できない場合、または `${!name}` や `${ command; }` などの展開がテキストに明記されていないコマンドを実行する可能性がある場合に発生します。Claude Code は、拒否されたコマンドを単純な個別のコマンドに分割するなど、書き直す方法を Claude に伝えます。このチェックをオフにすることはできません。
+* **Git のリダイレクト**: Claude Code は、コマンドが git をメインチェックアウトにリダイレクトすることをコマンドのテキストから判断できる場合、その Bash または Monitor コマンドをブロックします。リダイレクトは、`git -C`、`--git-dir`、`GIT_DIR` または `GIT_WORK_TREE` 変数、あるいは git を実行する前のメインチェックアウトへの `cd` によって発生する可能性があります。
 
-これらのチェックが読み取るのは、編集の対象となるパス、コマンドが実行されるディレクトリ、およびコマンドのテキストです。シェルコマンドがどのファイルに書き込むかを追跡するチェックはないため、`cp` やシェルのリダイレクトなど、メインチェックアウトで git を実行せずにメインチェックアウトに書き込むコマンドは、これらのチェックでは拒否されません。Claude Code はそのようなコマンドを、[権限](https://code.claude.com/docs/ja/permissions.md)と[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)の設定のもとで他のシェルコマンドと同様に扱います。
+コマンドは、次のような方法で依然としてメインチェックアウトに到達できます。
+
+* **git を使用しない場合**: `cp` やシェルのリダイレクトなどで、コマンドがそこにファイルを書き込む
+* **git を使用するが、git がどこで実行されるかを Claude Code がテキストから判断できない場合**: たとえば、スクリプト内で実行される場合や、コマンドが実行時にパスを算出する場合
+
+それらのコマンドには、引き続き[権限](https://code.claude.com/docs/ja/permissions.md)と[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)の設定が適用されます。
 
 チェックは、Claude Code を起動したリポジトリに適用されます。リンクされた worktree のリンク元であるメインチェックアウトも対象になります。PowerShell コマンドについては、Claude Code は作業ディレクトリのチェックのみを適用します。
 
@@ -252,7 +256,7 @@ config/secrets.json
 >
 > `git worktree remove` で worktree を削除し、後でその名前を再利用すると、Claude Code はマージされていないコミットを確認せずに `worktree-<name>` ブランチを上書きします。先にそれらのコミットをプッシュまたはマージしてください。既にコミットを失っている場合は、`git fsck --no-reflogs` でそれらを探すよう Claude に依頼してください。
 
-Claude Code は worktree を古いチップで再度開くか、リポジトリのデフォルトブランチにリセットします。リセットには、デフォルトの `"fresh"` [ベース](#choose-the-base-branch)であることに加え、以下のすべての条件が必要です。
+Claude Code は既存の worktree を以前の先端コミットのまま再度開くか、リポジトリのデフォルトブランチにリセットします。そのリセットには、デフォルトの `"fresh"` [ベース](#choose-the-base-branch)であることに加え、以下のすべての条件が必要です。
 
 * [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#filesystem-isolation)がセッション内のファイル書き込みを制限しておらず、worktree とメインチェックアウトのどちらの `.claude` 設定ファイルもサンドボックスを有効にしていない。
 * worktree に、git が報告するコミットされていない変更や追跡されていないファイルがない。gitignore されたファイルは対象外です。
@@ -271,7 +275,7 @@ Claude Code は、worktree の状態を検証できない場合や、名前が�
 
 worktree は独自のファイルとブランチを持ちますが、以下をメインチェックアウトと共有します。
 
-* **リポジトリの `.git` ディレクトリ**: worktree 内の git コマンドは、メインリポジトリの共有 `.git` ディレクトリに書き込みます。[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#filesystem-isolation)が有効な場合、`git commit` などのコマンドは worktree のルートで実行されるセッションで動作します。`--worktree` はこのルートでセッションを開始します。デフォルトでは、[worktree のサブディレクトリで `claude` を実行すると、これらのコマンドは `index.lock` エラーで失敗します](https://code.claude.com/docs/ja/sandboxing#git-index-lock)。
+* **リポジトリの `.git` ディレクトリ**: worktree 内の git コマンドは、メインリポジトリの共有 `.git` ディレクトリに書き込みます。[サンドボックス](https://code.claude.com/docs/ja/sandbox-reference.md#filesystem-isolation)が有効な場合、`git commit` などのコマンドは worktree のルートで実行されるセッションで動作します。`--worktree` はこのルートでセッションを開始します。デフォルトでは、[worktree のサブディレクトリで `claude` を実行すると、これらのコマンドは `index.lock` エラーで失敗します](https://code.claude.com/docs/ja/sandbox-troubleshooting#git-index-lock)。
 * **プラグイン**: メインチェックアウトから[プロジェクトスコープ](https://code.claude.com/docs/ja/plugins/loading.md#find-where-a-plugin-is-enabled)でインストールされたプラグインは、同じリポジトリの worktree でも読み込まれます。
 * **権限の承認**: worktree セッションで Bash コマンドに対して「Yes, and don't ask again」を選択すると、そのルールはメインのチェックアウトの `.claude/settings.local.json` に保存されます。このルールはメインのチェックアウトとリポジトリの他のすべての worktree に適用され、worktree を削除した後も残ります。
 

@@ -37,11 +37,11 @@ agent:
 
 ## Default 環境
 
-環境がまだない場合、オンボーディングは **Default** 環境をセットアップします。どのように設定されるかは、オンボーディングの場所によって異なります。
+環境がまだない場合、組織が [個人環境をオフにしている](#if-your-organization-turned-off-personal-environments) 場合を除き、オンボーディングは **Default** 環境をセットアップします。どのように設定されるかは、オンボーディングの場所によって異なります。
 
 * **`/web-setup` などの CLI フロー**：**Default** を作成します
 * **Pro、Max、および Ultra での Web オンボーディング**：**Default** が自動的に用意されます
-* **Team および Enterprise での Web オンボーディング**：一部の組織では、claude.ai/code が **Default** を作成します。代わりに **最初のクラウド環境を作成** フォームが表示された場合は、フォームのデフォルトを保持したまま **作成して完了** ボタンをクリックすると、同じ **Default** 環境が作成されます
+* **Team および Enterprise での Web オンボーディング**：一部の組織では、claude.ai/code が **Default** を作成します。代わりに **Create your first cloud environment** フォームが表示された場合は、フォームのデフォルトを保持したまま **Create & finish** ボタンをクリックすると、同じ **Default** 環境が作成されます
 
 **Default** は独自の設定を持ちません。
 
@@ -59,7 +59,7 @@ agent:
 
 [claude.ai/code](https://claude.ai/code) で新しいセッションを開始する画面のメッセージボックスの下にある環境セレクターから、環境を追加、編集、アーカイブできます。この画面にアクセスするには、[Web オンボーディング](https://code.claude.com/docs/ja/web-quickstart.md) を完了してください。Desktop アプリについては、[クラウドセッション](https://code.claude.com/docs/ja/desktop.md#cloud-sessions) を参照してください。作成した環境はアカウントに個人的なものです。Owner が作成した [共有環境](#organization-shared-environments) も、それらと並んでセレクターに表示されます。設定なしで利用可能な内容については、[インストール済みツール](#installed-tools) を参照してください。
 
-セレクターは、新しいセッションの最初のメッセージを送信するまでしか表示されません。実行中の自分のクラウドセッションの環境を編集するには、上部のセッションタイトルの後にある **⋯** メニューを開き、**環境を編集** を選択します。
+セレクターは、新しいセッションの最初のメッセージを送信するまでしか表示されません。実行中の自分のクラウドセッションの環境を編集するには、上部のセッションタイトルの後にある **⋯** メニューを開き、**Edit environment** を選択します。
 
 **1. 環境セレクターを開く**
 
@@ -67,10 +67,10 @@ agent:
 
 **2. 環境を追加または編集する**
 
-* **環境を追加する**: メニュー下部の **新しい環境** を選択して **新しい環境** ダイアログを開きます。フォームに入力し、**環境を追加** を選択します。新しいセッションでは、追加した環境が使用されます。
-* **環境を編集する**: **Cloud** の下でその環境の行を見つけます。**Cloud** が 1 行だけの場合は、それを選択してリストを開きます。環境が **Cloud** の下に表示されていない場合は、その見出しの下の **その他** 行を選択します。環境の行にホバーし、右側に表示される設定アイコンを選択してダイアログを開きます。
+* **環境を追加する**: メニュー下部の **New environment** を選択して **New environment** ダイアログを開きます。フォームに入力し、**Add environment** を選択します。新しいセッションでは、追加した環境が使用されます。
+* **環境を編集する**: **Cloud** の下でその環境の行を見つけます。**Cloud** が 1 行だけの場合は、それを選択してリストを開きます。環境が **Cloud** の下に表示されていない場合は、その見出しの下の **More** 行を選択します。環境の行にホバーし、右側に表示される設定アイコンを選択してダイアログを開きます。
 
-環境を追加する場合、または自分の環境を編集する場合は、ダイアログの [**ネットワークアクセス**](#network-access)、[**セットアップスクリプト**](#add-a-setup-script)、または [**環境変数**](#set-environment-variables) 行を選択して、その設定を開きます。最後の変更が終わったら、新しい環境の場合は **環境を追加**、既存の環境の場合は **変更を保存** で保存します。API キーをセッションの外部に保存するには、[ネットワークシークレットを追加する](#add-network-secrets) を参照してください。
+環境を追加する場合、または自分の環境を編集する場合は、ダイアログの [**Network access**](#network-access)、[**Setup script**](#add-a-setup-script)、または [**Environment variables**](#set-environment-variables) 行を選択して、その設定を開きます。最後の変更が終わったら、新しい環境の場合は **Add environment**、既存の環境の場合は **Save changes** で保存します。API キーをセッションの外部に保存するには、[ネットワークシークレットを追加する](#add-network-secrets) を参照してください。
 
 ### 環境変数を設定する
 
@@ -108,7 +108,7 @@ Anthropic ホスト型環境では、セッションは環境の値をセッシ�
 これらの要件によって、シークレットを追加できるかどうか、および追加後にエージェントプロキシがそれを使用できるかどうかが決まります。
 
 * **ロール**: Team および Enterprise プランでは、claude.ai 組織で Admin または User ロールを持っている場合、次の制限が適用されます。
-  * **自分の環境**: **シークレットを追加** ボタンを選択すると [短いフォーム](#add-a-secret-without-the-role) が開きます
+  * **自分の環境**: **Add secret** ボタンを選択すると [短いフォーム](#add-a-secret-without-the-role) が開きます
   * **共有環境**: Owner にシークレットの追加を依頼してください。Owner は管理設定から [シークレットを追加および削除](#add-a-credential) します
 * **環境タイプ**: Anthropic ホスト型クラウド環境。[自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) にはネットワークシークレットがありません
 * **API 到達可能性**: API がインターネットからの接続を受け入れます。リクエストは Anthropic のネットワークから離れるためです
@@ -118,35 +118,35 @@ Anthropic ホスト型環境では、セッションは環境の値をセッシ�
 
 シークレットは一度に 1 つずつ追加します。シークレットのホストまたは値を変更するには、削除して再度追加します。
 
-[共有環境](#organization-shared-environments) にシークレットを追加するには、[管理設定](https://claude.ai/admin-settings) の **クラウド環境** ページから環境を編集用に開き、その **ネットワークシークレット** 行を選択して、手順 2 から続けます。Team または Enterprise プランで [Admin または User ロール](#requirements) を持っている場合は、自分の環境で手順 1 に従い、その後 [短いフォームに入力](#add-a-secret-without-the-role) します。
+[共有環境](#organization-shared-environments) にシークレットを追加するには、[管理設定](https://claude.ai/admin-settings) の **Cloud environments** ページから環境を編集用に開き、その **Network secrets** 行を選択して、手順 2 から続けます。Team または Enterprise プランで [Admin または User ロール](#requirements) を持っている場合は、自分の環境で手順 1 に従い、その後 [短いフォームに入力](#add-a-secret-without-the-role) します。
 
 **1. 環境のネットワークシークレットを開く**
 
-[claude.ai/code](https://claude.ai/code) で [環境を編集用に開きます](#configure-your-environment)。**クラウド環境を編集** ダイアログで、**ネットワークシークレット** 行を選択します。環境に既にあるシークレットが表示され、それぞれが適用されるホストが表示されます。
+[claude.ai/code](https://claude.ai/code) で [環境を編集用に開きます](#configure-your-environment)。**Edit cloud environment** ダイアログで、**Network secrets** 行を選択します。環境に既にあるシークレットが表示され、それぞれが適用されるホストが表示されます。
 
 **2. シークレットを追加する**
 
-**シークレットを追加** を選択してフォームに入力します。API キーがリクエストヘッダーで移動する場合はデフォルトの **シークレットタイプ**、**Bearer** を保持し、これらのフィールドに入力します。
+**Add secret** を選択してフォームに入力します。API キーがリクエストヘッダーで移動する場合はデフォルトの **Secret type**、**Bearer** を保持し、これらのフィールドに入力します。
 
-* **許可されたウェブサイト**: `api.example.com` などの API のホスト。先頭の `*.` はすべてのサブドメインと一致します
-* **カスタムヘッダー**: キーを運ぶヘッダーの 1 行。行には既に **ヘッダー名** として `Authorization`、**プレフィックス** として `Bearer` が入力されています。キー自体を **値** として貼り付けます。`X-Api-Key` のように値をそのまま受け取るヘッダーの場合、名前を変更してプレフィックスをクリアします
+* **Allowed websites**: `api.example.com` などの API のホスト。先頭の `*.` はすべてのサブドメインと一致します
+* **Custom headers**: キーを運ぶヘッダーの 1 行。行には既に **Header name** として `Authorization`、**Prefix** として `Bearer` が入力されています。キー自体を **Value** として貼り付けます。`X-Api-Key` のように値をそのまま受け取るヘッダーの場合、名前を変更してプレフィックスをクリアします
 
-別の方法で認証する API の場合、別の **シークレットタイプ** を選択します。リストは [Claude Tag](https://claude.com/docs/claude-tag/overview)（Team および Enterprise プランの Slack 統合）が [接続](https://claude.com/docs/claude-tag/admins/add-connections) に提供するものと同じです。
+別の方法で認証する API の場合、別の **Secret type** を選択します。リストは [Claude Tag](https://claude.com/docs/claude-tag/overview)（Team および Enterprise プランの Slack 統合）が [接続](https://claude.com/docs/claude-tag/admins/add-connections) に提供するものと同じです。
 
 **3. シークレットを保存する**
 
-**追加** を選択します。シークレットはリストにホストと共に表示され、ダイアログの **変更を保存** ボタンなしで保存されます。保存後に値を再度表示することはできません。
+**Add** を選択します。シークレットはリストにホストと共に表示され、ダイアログの **Save changes** ボタンなしで保存されます。保存後に値を再度表示することはできません。
 
 シークレットが機能することを確認するには、環境でセッションを開始して Claude に API を呼び出すよう依頼します。例えば `curl` を使用します。API はキーがリクエストにあるかのように応答し、キーはセッションの環境変数に表示されません。
 
-シークレットのリストでシークレットに **送信されていません** と表示されている場合、その下のメモに理由と対処方法が示されます。2 つのシークレットが共有するホストについては、エージェントプロキシはそのうちの 1 つだけを送信します。
+シークレットのリストでシークレットに **Not sent** と表示されている場合、その下のメモに理由と対処方法が示されます。2 つのシークレットが共有するホストについては、エージェントプロキシはそのうちの 1 つだけを送信します。
 
 #### Admin または User ロールでシークレットを追加する
 
-Team または Enterprise プランで [Admin または User ロール](#requirements) を持っている場合、**シークレットを追加** フォームでは 1 つのホストに対して 1 つのシークレットを指定します。環境の [**ネットワークシークレット** 行](#add-a-credential) を選択し、次に **シークレットを追加** を選択します。次のフィールドに入力し、フォームの **シークレットを追加** ボタンを選択します。
+Team または Enterprise プランで [Admin または User ロール](#requirements) を持っている場合、**Add secret** フォームでは 1 つのホストに対して 1 つのシークレットを指定します。環境の [**Network secrets** 行](#add-a-credential) を選択し、次に **Add secret** を選択します。次のフィールドに入力し、フォームの **Add secret** ボタンを選択します。
 
-* **ホスト**: シークレットを受け取る 1 つのホスト（`api.example.com` など）。フォームは `*.` ワイルドカードを受け付けません
-* **シークレットタイプ**: リクエストヘッダーで送信されるキーの場合は **トークン**、または **ユーザー名とパスワード**。トークンの場合は、キーを **トークン** フィールドに貼り付けます。`X-Api-Key` など `Authorization` 以外のヘッダーの場合は、**ヘッダー** をその名前に変更します
+* **Host**: シークレットを受け取る 1 つのホスト（`api.example.com` など）。フォームは `*.` ワイルドカードを受け付けません
+* **Secret type**: リクエストヘッダーで送信されるキーの場合は **Token**、または **Username and password**。トークンの場合は、キーを **Token** フィールドに貼り付けます。`X-Api-Key` など `Authorization` 以外のヘッダーの場合は、**Header** をその名前に変更します
 
 #### どのリクエストがシークレットを取得するか
 
@@ -177,28 +177,52 @@ Team または Enterprise プランで [Admin または User ロール](#require
 * **ネットワークシークレット**: アーカイブするとアクセスが終了する可能性があるため、環境のシークレットを使用している実行中のセッションを完了させてください。アーカイブ後も保存されたままになる可能性があるため、不要になったシークレットは削除してください。
 * **CLI デフォルト**: `/remote-env` で環境を保存した場合は、そのコマンドを再度実行して別の環境を選択してください。アーカイブした後、選択し直すまでは、CLI クラウドセッションは [フォールバック環境](#the-default-environment) で開始されます。
 
-自分が作成した環境をアーカイブするには、編集用に開いて **環境をアーカイブ** を選択し、確認します。[共有環境](#organization-shared-environments) は、Owner が [管理設定](https://claude.ai/admin-settings) の **クラウド環境** ページからアーカイブします。環境で既に実行中のセッションは、アーカイブ後も継続します。
+自分が作成した環境をアーカイブするには、編集用に開いて **Archive environment** を選択し、確認します。[共有環境](#organization-shared-environments) は、Owner が [管理設定](https://claude.ai/admin-settings) の **Cloud environments** ページからアーカイブします。環境で既に実行中のセッションは、アーカイブ後も継続します。
 
-環境のダイアログにも **クラウド環境** ページにも、Anthropic ホスト型環境を削除するオプションはありません。[自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) は、Owner がそのページから削除できます。
+環境のダイアログにも **Cloud environments** ページにも、Anthropic ホスト型環境を削除するオプションはありません。[自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) は、Owner がそのページから削除できます。
 
 ### 組織共有環境
 
-Team および Enterprise プランでは、Owner は組織のすべてのメンバーと共有されるクラウド環境を作成できます。同じロールは **クラウド環境** 管理ページで他のすべてを管理します。[自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) を含みます。Admin ロールはページを開くことができません。それを開くことができるロールの完全なリストは、[サーバー管理設定を管理する](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) ためのものです。
+Team および Enterprise プランでは、Owner は組織のすべてのメンバーと共有されるクラウド環境を作成できます。同じロールは **Cloud environments** 管理ページで他のすべてを管理します。[自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) を含みます。Admin ロールはページを開くことができません。それを開くことができるロールの完全なリストは、[サーバー管理設定を管理する](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) ためのものです。
 
 共有環境は、各メンバーの[環境セレクター](#configure-your-environment)で、**Personal** の下にあるメンバー自身の環境の後に、**Organization** 見出しの下に表示されます。これにより、各メンバーが設定を作り直すことなく、チームで 1 つの設定に統一できます。そこで共有環境の設定アイコンを選択すると、Owner を含むすべてのメンバーに対して、その環境の設定の読み取り専用の概要が表示されます。
 
 Owner は 2 つの方法のいずれかで環境を組織で利用可能にします。
 
-* **共有環境を作成する**: [管理設定](https://claude.ai/admin-settings) の **クラウド環境** ページを使用します。これは Owner が共有環境を編集およびアーカイブする場所でもあります。各環境には名前、[ネットワークアクセスレベル](#access-levels)、`.env` 形式の [環境変数](#set-environment-variables)、および [セットアップスクリプト](#setup-scripts) があります。
+* **共有環境を作成する**: [管理設定](https://claude.ai/admin-settings) の **Cloud environments** ページを使用します。これは Owner が共有環境を編集およびアーカイブする場所でもあります。各環境には名前、[ネットワークアクセスレベル](#access-levels)、`.env` 形式の [環境変数](#set-environment-variables)、および [セットアップスクリプト](#setup-scripts) があります。
 * **個人の環境を共有する**: 環境セレクターで、**Default** 以外の自分の環境のいずれかを開いて編集し、**Who can use it** 行から共有します。環境の ID は変わらないため、その環境をすでに使用しているセッションやスケジュールタスクは影響を受けません。共有後は、すべてのメンバーがその環境を表示し、その環境でセッションを開始できるようになります。
 
 Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) で組織の [デフォルト環境](#the-default-environment) を別途選択します。
 
-共有環境のセッションで API キーを使用できるようにするには、**クラウド環境** ページで環境を編集する際に [ネットワークシークレット](#add-network-secrets) を追加します。すべてのメンバーのセッションが変数を読み取るため、変数にシークレットを含めないでください。
+共有環境のセッションで API キーを使用できるようにするには、**Cloud environments** ページで環境を編集する際に [ネットワークシークレット](#add-network-secrets) を追加します。すべてのメンバーのセッションが変数を読み取るため、変数にシークレットを含めないでください。
+
+### 個人環境をオフにする
+
+セッションがアクセスできるドメインなど、クラウドセッションでメンバーができることを制限するには、[共有環境](#organization-shared-environments) にそれらの制限を設定してから、個人環境をオフにします。個人環境とは、その人の [**Default** 環境](#the-default-environment) など、1 人のユーザーに属する Anthropic ホスト型環境です。個人環境をオフにするには、Team または Enterprise プランと [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が必要です。
+
+オフになっている間は、新しいセッション、[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md) の実行、および [プロジェクト](https://code.claude.com/docs/ja/claude-projects.md) のスレッドは、Owner のものを含め、個人環境で開始できません。個人環境ですでに実行中のセッションは [アイドル状態](#time-limits) になるまで続行できますが、その後はコマンドを実行したりファイルにアクセスしたりできなくなります。そのため、事前に全員に作業をプッシュするよう依頼してください。
+
+**1. メンバー用の環境を設定する**
+
+[**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments) で、共有環境を追加または編集します。ドメインを制限するには、[**Limited** を選択し、許可するドメインをリストします](#allow-specific-domains)。代わりに [自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) を使用することもできます。
+
+**2. 組織のデフォルトにする**
+
+[**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) で、**Default environment** リストからその環境を選択します。デフォルトがない状態では、個人環境をオフにすることはできません。
+
+**3. 個人環境をオフにする**
+
+[**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments) で、**Allow members to create personal environments** トグルをオフにします。適用されるまでに数分かかる場合があります。
+
+[Code Review](https://code.claude.com/docs/ja/code-review.md)、[Cowork](https://claude.com/docs/cowork/overview)、および環境が選択されていないプロジェクトは、共有環境ではなく、Anthropic が管理する組み込み環境で引き続き実行できます。
+
+#### 組織が個人環境をオフにした場合
+
+「Environments are managed by your organization」または「Your organization doesn't allow sessions in this environment」と表示される場合は、Owner が個人環境をオフにした可能性があります。新しいセッション、[スケジュールタスク](https://code.claude.com/docs/ja/routines.md#edit-and-control-scheduled-tasks)、および [プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#choose-an-environment-for-threads) には、[共有](#organization-shared-environments) 環境または [自己ホスト型](https://code.claude.com/docs/ja/self-hosted-environments) 環境を選択してください。CLI では [`/remote-env`](#select-an-environment-from-the-cli) を使用します。個人環境は引き続き [**Settings > Code**](https://claude.ai/settings/claude-code#cloud-environments) に保存されています。
 
 ### Claude Tag チャネルが使用する環境を設定する
 
-[Claude Tag](https://claude.com/docs/claude-tag/overview) チャネルでは、Claude はメンバーではなく組織の共有アイデンティティとして機能するため、チャネルセッションは組織レベルの環境のみを使用します。共有環境または [自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments)。チャネルに .NET などの [事前インストール](#installed-tools) されていないツールチェーンを提供するには、Owner は **クラウド環境** 管理ページから [共有環境](#organization-shared-environments) を作成し、それをインストールする [セットアップスクリプト](#setup-scripts) を使用できます。チャネルを環境に指す 2 つの方法のいずれかで：
+[Claude Tag](https://claude.com/docs/claude-tag/overview) チャネルでは、Claude はメンバーではなく組織の共有アイデンティティとして機能するため、チャネルセッションは組織レベルの環境のみを使用します。共有環境または [自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments)。チャネルに .NET などの [事前インストール](#installed-tools) されていないツールチェーンを提供するには、Owner は **Cloud environments** 管理ページから [共有環境](#organization-shared-environments) を作成し、それをインストールする [セットアップスクリプト](#setup-scripts) を使用できます。チャネルを環境に指す 2 つの方法のいずれかで：
 
 * [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) で共有環境または自己ホスト型環境を組織の [デフォルト環境](#the-default-environment) として設定します。
 * Claude Tag 管理設定で [チャネルに 1 つをピンする](https://claude.com/docs/claude-tag/admins/troubleshooting#channel-sessions-use-the-wrong-environment-or-can%E2%80%99t-find-one)。
@@ -207,7 +231,7 @@ Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-setting
 
 各環境は 1 つのネットワークアクセスレベルを設定します。これは、セッションが行える送信接続を制御します。新しい環境は **Allow package managers** がチェックされた **Limited** で開始されるため、そのセッションはパッケージレジストリおよび他の [許可リストに登録されたドメイン](#default-allowed-domains) に到達できます。
 
-環境のネットワークアクセスを変更するには、[編集用に開き](#configure-your-environment)、ダイアログの **Network access** セレクターを使用します。[共有環境](#organization-shared-environments) はそこで読み取り専用で開くため、Owner は [admin settings](https://claude.ai/admin-settings) の **Cloud environments** ページからネットワークアクセスを変更します。セレクターを開くコントロールは、[The Default environment](#the-default-environment) に記載されているアプリサーフェスと [クラウドスケジュールタスクエディター](https://code.claude.com/docs/ja/routines.md#environments-and-network-access) に表示されます。
+環境のネットワークアクセスを変更するには、[編集用に開き](#configure-your-environment)、ダイアログの **Network access** セレクターを使用します。[共有環境](#organization-shared-environments) はそこで読み取り専用で開くため、Owner は [admin settings](https://claude.ai/admin-settings) の **Cloud environments** ページからネットワークアクセスを変更します。セレクターを開くコントロールは、[Default 環境](#the-default-environment) に記載されているアプリサーフェスと [クラウドスケジュールタスクエディター](https://code.claude.com/docs/ja/routines.md#environments-and-network-access) に表示されます。
 
 > [!NOTE]
 >
@@ -221,7 +245,7 @@ Anthropic ホスト環境のネットワークアクセスを変更すると、`
 
 [environment dialog](#configure-your-environment) の **Network access** フィールドは、3 つのレベルのいずれかを取ります。
 
-| Level | 送信接続 |
+| レベル | 送信接続 |
 | :- | :- |
 | **None** | セッションのネットワークを通じた送信ネットワークアクセスなし |
 | **Limited** | **Allow package managers** がチェックされている間はパッケージレジストリ、GitHub、クラウド SDK の [デフォルト許可リスト](#default-allowed-domains)、およびユーザーが [リストしたドメイン](#allow-specific-domains)。[ブロックされたリクエストの表示例](https://code.claude.com/docs/ja/errors.md#host-not-allowed-in-a-cloud-session) を参照してください。 |
@@ -232,7 +256,7 @@ Anthropic ホスト環境のネットワークアクセスを変更すると、`
 * GitHub（[separate proxy](#github-proxy) を通じて）
 * 自分の環境で有効にした [MCP connectors](#network-access)（Anthropic のサーバーを通じて）
 * 環境の [ネットワークシークレット](#add-network-secrets) にリストしたホスト（[シークレットを取得しないホスト](#requests-that-never-get-the-credential) を除く）
-* Anthropic API（Claude Code 独自のリクエスト用。[Security and isolation](https://code.claude.com/docs/ja/claude-code-on-the-web.md#security-and-isolation) に記載されているように **None** でも）
+* Anthropic API（Claude Code 独自のリクエスト用。[セキュリティと分離](https://code.claude.com/docs/ja/claude-code-on-the-web.md#security-and-isolation) に記載されているように **None** でも）
 
 **Trusted** または **Custom** として保存された環境は、引き続き同じホストに到達し、次のように開きます。
 
@@ -254,13 +278,13 @@ registry.example.com
 組織が [artifacts](https://code.claude.com/docs/ja/artifacts.md#availability) を使用する場合、セッションがそれらを読み取るために `*.frame.claudeusercontent.com` をリストに含める必要はありません。リストがそのホストを除外する場合、Claude Code はセッションの Anthropic への接続を通じてアーティファクトコンテンツを読み取ります。ホストを許可リストに保持する 2 つの状況があります。
 
 * **この環境のセッションが別の組織のパブリックアーティファクトを開く**：Claude Code はホストから直接それらをフェッチするため、このリストに追加します。
-* **ローカル CLI または自己ホスト型ランナーを設定している**：ホストをその許可リストに保持します。[network access requirements](https://code.claude.com/docs/ja/network-config.md#network-access-requirements) と自己ホスト型 [network requirements](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#network-requirements) を参照してください。
+* **ローカル CLI または自己ホスト型ランナーを設定している**：ホストをその許可リストに保持します。[ネットワークアクセス要件](https://code.claude.com/docs/ja/network-config.md#network-access-requirements) と自己ホスト型 [ネットワーク要件](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#network-requirements) を参照してください。
 
-各環境は独自の許可ドメインリストを持ちます。管理者がすべてのメンバーの環境にプッシュできる組織レベルの許可リストはありません。[server-managed setting](https://code.claude.com/docs/ja/server-managed-settings.md) も環境のネットワーク許可リストにドメインを追加しません。チームに 1 つの標準リストを提供するには、Owner が **Limited** ネットワークアクセスとそのリストを持つ [organization-shared environment](#organization-shared-environments) を作成できます。
+各環境は独自の許可ドメインリストを持ちます。管理者がすべてのメンバーの環境にプッシュできる組織レベルの許可リストはありません。[server-managed setting](https://code.claude.com/docs/ja/server-managed-settings.md) も環境のネットワーク許可リストにドメインを追加しません。チームに 1 つの標準リストを提供するには、Owner が **Limited** ネットワークアクセスとそのリストを持つ [organization-shared environment](#organization-shared-environments) を作成できます。メンバーが独自のリストを使用できないようにするには、Owner は [個人環境をオフにする](#turn-off-personal-environments) ことができます。
 
 ### GitHub プロキシ
 
-Anthropic ホスト環境では、すべての GitHub 操作は、環境の [access level](#access-levels) に関係なく、セッションの VM の外に実際の GitHub 認証情報を保つ専用プロキシを通じて行われます。自己ホスト型環境のセッションは、デプロイが提供する認証情報で git 操作を認証します。[Configure git](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git) はオプションをカバーしており、セッションごとにミントされた認証情報と同じプロキシへのオプトインが含まれます。プロキシは以下を提供します。
+Anthropic ホスト環境では、すべての GitHub 操作は、環境の [アクセスレベル](#access-levels) に関係なく、セッションの VM の外に実際の GitHub 認証情報を保つ専用プロキシを通じて行われます。自己ホスト型環境のセッションは、デプロイが提供する認証情報で git 操作を認証します。[git を設定する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git) はオプションをカバーしており、セッションごとにミントされた認証情報と同じプロキシへのオプトインが含まれます。プロキシは以下を提供します。
 
 * **Git credentials**：VM 内の git クライアントはスコープ付き認証情報を使用し、プロキシはそれを検証して実際の GitHub トークンと交換します。
 * **API requests**：組み込み GitHub ツールからのリクエスト、および [`proxy-injected` placeholder](#work-with-github-issues-and-pull-requests) の下の `gh` からのリクエストは、実際の認証情報が置き換えられて送信されます。
@@ -268,7 +292,7 @@ Anthropic ホスト環境では、すべての GitHub 操作は、環境の [acc
 * **Repository scope**：プロキシは、セッションに接続されたリポジトリに対する GitHub API リクエストを処理します。他のリポジトリに対する API リクエストは、`GitHub access to` で始まり `is not enabled for this session` を含むメッセージとともに 403 を受け取ります。`github.com/{owner}/{repo}/archive/` または `codeload.github.com` の URL 経由で取得するソースアーカイブも、リポジトリが接続されていない場合は、パブリックリポジトリであっても同じ 403 を受け取ります。
 * **GraphQL restrictions**：プロキシは GitHub の GraphQL エンドポイントへのリクエストを、`GitHub GraphQL is not available from Claude Code sessions` で始まり REST フォールバック `gh api repos/{owner}/{repo}/...` を示すメッセージとともに 403 で拒否します。`gh pr` や `gh issue` など GraphQL を使用する `gh` サブコマンドも同じ 403 を受け取ります。制限は、提供する認証情報に関係なく、プロキシを通じたすべてのリクエストに適用されるため、設定した `GH_TOKEN` は同じ 403 を取得します。Claude はプロキシを通じて Projects v2 などの GraphQL にのみ存在する GitHub API に到達できません。
 
-パブリックリポジトリからのコミットされたファイルは `raw.githubusercontent.com` を通じて到着し、[security proxy](#security-proxy) が代わりに処理します。そのドメインは [デフォルト許可リスト](#default-allowed-domains) にあるため、環境の [ネットワークアクセス](#access-levels) がそのリストを許可している限り、それらのファイルは到達可能なままです。
+パブリックリポジトリからのコミットされたファイルは `raw.githubusercontent.com` を通じて到着し、[セキュリティプロキシ](#security-proxy) が代わりに処理します。そのドメインは [デフォルト許可リスト](#default-allowed-domains) にあるため、環境の [ネットワークアクセス](#access-levels) がそのリストを許可している限り、それらのファイルは到達可能なままです。
 
 ### セキュリティプロキシ
 
@@ -306,7 +330,7 @@ Anthropic ホスト環境では、各セッションは独自のオペレーテ�
 | リポジトリの `.claude/rules/` | はい | クローンの一部 |
 | リポジトリの `.claude/skills/`、`.claude/agents/`、`.claude/commands/` | はい | クローンの一部 |
 | リポジトリの `.claude/settings.json` で宣言されたマーケットプレイス | いいえ、Anthropic ホスト環境の場合 | セッションは、リポジトリが [`extraKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#extraknownmarketplaces) の下にリストしているマーケットプレイスを追加しません。セルフホスト環境については、[どのリポジトリの設定が適用されるか](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories)を参照してください |
-| 組織の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) | はい、ただし [Claude Tag](https://claude.com/docs/claude-tag/overview) セッションと、[Amazon Bedrock または Google Cloud の Agent Platform を使用する](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#what-differs-from-sessions-on-the-anthropic-api)セルフホストランナーを除く | セッション開始時に Anthropic のサーバーから取得されます。クラウドセッションで `availableModels` がどのように適用されるかについては、[Surface coverage](https://code.claude.com/docs/ja/model-config.md#surface-coverage) を参照してください。MDM または管理設定ファイルを通じてデバイスにデプロイされた設定はクラウド環境に届きません。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、セッションはランナーイメージの管理設定ファイルも読み取ります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)に従います |
+| 組織の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) | はい、ただし [Claude Tag](https://claude.com/docs/claude-tag/overview) セッションと、[Amazon Bedrock または Google Cloud の Agent Platform を使用する](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#what-differs-from-sessions-on-the-anthropic-api)セルフホストランナーを除く | セッション開始時に Anthropic のサーバーから取得されます。クラウドセッションで `availableModels` がどのように適用されるかについては、[サーフェスごとの適用範囲](https://code.claude.com/docs/ja/model-config.md#surface-coverage) を参照してください。MDM または管理設定ファイルを通じてデバイスにデプロイされた設定はクラウド環境に届きません。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、セッションはランナーイメージの管理設定ファイルも読み取ります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)に従います |
 | ユーザー `~/.claude/CLAUDE.md` | いいえ | マシンに存在し、リポジトリには存在しません。[リポジトリにコミットせずに個人設定を追加する](#add-personal-preferences-without-committing-to-the-repo)を参照してください |
 | ユーザー `~/.claude/skills/`、`~/.claude/agents/`、`~/.claude/commands/` | いいえ | マシンに存在し、リポジトリには存在しません。代わりにリポジトリの `.claude/` ディレクトリにコミットしてください。クラウドセッションは [claude.ai で有効にしたスキル](https://code.claude.com/docs/ja/skills.md#skills-in-cowork-and-cloud-sessions)を自動的に読み込みます |
 | ユーザー設定でのみ有効なプラグイン | いいえ | ユーザースコープの `enabledPlugins` はマシンの `~/.claude/settings.json` に存在します。使用するには、[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の **クラウドセッション** タブを参照してください |
@@ -317,7 +341,7 @@ Anthropic ホスト環境では、各セッションは独自のオペレーテ�
 
 クラウドセッションで独自の構成を利用可能にするには、リポジトリにコミットしてください。
 
-環境を使用する誰もが環境変数とセットアップスクリプトを読むことができます。ダイアログの**環境変数**の下のメモはそのことを述べており、シークレットをそこに置かないよう警告しています。Anthropic ホスト環境では、代わりにエージェントプロキシが添付できるキーを[ネットワークシークレット](#add-network-secrets)として保存してください。
+環境を使用する誰もが環境変数とセットアップスクリプトを読むことができます。ダイアログの **Environment variables** の下のメモはそのことを述べており、シークレットをそこに置かないよう警告しています。Anthropic ホスト環境では、代わりにエージェントプロキシが添付できるキーを[ネットワークシークレット](#add-network-secrets)として保存してください。
 
 #### リポジトリにコミットせずに個人設定を追加する
 
@@ -431,10 +455,10 @@ Anthropic ホスト環境では、ビルド、インストール、テスト実�
 
 * **Claude が実行するコマンド**：クラウド環境は独自のコマンドタイムアウトを設定しないため、Bash ツールのデフォルトが適用されます。Claude はデフォルトでフォアグラウンドコマンドを 2 分間待機し、最大 10 分間要求できます。
 
-  コマンドが[タイムアウト](https://code.claude.com/docs/ja/tools-reference.md#timeout-and-output-limits)に達すると、Claude Code は `sleep` で始まるコマンドを除き、それを停止する代わりに[バックグラウンドに移動](https://code.claude.com/docs/ja/tools-reference.md#foreground-commands-that-move-to-the-background)します。この方法で移動されたコマンドは、Claude Code がそれを[バックグラウンド時間制限](https://code.claude.com/docs/ja/tools-reference.md#time-limit-for-background-commands)で停止する前に、最大 30 分間実行し続けることができます。`BASH_DEFAULT_TIMEOUT_MS` を `1800000` ミリ秒より上に設定すると、その制限とフォアグラウンドデフォルトの両方が長くなります。
+  コマンドが[タイムアウト](https://code.claude.com/docs/ja/tools-reference.md#timeout-and-output-limits)に達すると、Claude Code はそれを[バックグラウンドに移動](https://code.claude.com/docs/ja/tools-reference.md#foreground-commands-that-move-to-the-background)できます。この方法で移動されたコマンドは、Claude Code が[バックグラウンド時間制限](https://code.claude.com/docs/ja/tools-reference.md#time-limit-for-background-commands)でそれを停止するまで実行し続けることができます。`BASH_DEFAULT_TIMEOUT_MS` を `1800000` ミリ秒より上に設定すると、その制限とフォアグラウンドデフォルトの両方が長くなります。
 * **SessionStart hooks**：Claude Code は、hook エントリで[`timeout`](https://code.claude.com/docs/ja/hooks#common-fields)（秒単位）を設定しない限り、600 秒後に `command` hook をキャンセルします。Claude Code は[`async: true`](https://code.claude.com/docs/ja/hooks#run-hooks-in-the-background)で実行する hook に対してタイムアウトを適用しません。
 * **セットアップスクリプト**：約 5 分以上かかるスクリプトはキャッシュされません。[スクリプト要件](#script-requirements)は、その制限内に留まる方法をカバーしています。
-* **アイドルセッション**：数分間アクティビティがない場合、セッションの VM はファイルが保存された状態で一時停止され、一時停止された VM は後で回収される可能性があります。[環境変数の設定](#set-environment-variables)は、各ケースでセッションが何を取得するかについて説明し、[Environment expired](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired)は VM が回収されたセッションを再度開く方法をカバーしています。
+* **アイドルセッション**：数分間アクティビティがない場合、セッションの VM はファイルが保存された状態で一時停止され、一時停止された VM は後で回収される可能性があります。[環境変数の設定](#set-environment-variables)は、各ケースでセッションが何を取得するかについて説明し、[Environment expired](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired)は VM が回収されたセッションを再度開く方法をカバーしています。組織が[個人環境をオフにした](#turn-off-personal-environments)場合、個人環境内の一時停止された VM は再起動できません。
 
 環境のセッションのコマンドタイムアウトを上げるには、[`BASH_DEFAULT_TIMEOUT_MS` と `BASH_MAX_TIMEOUT_MS`](https://code.claude.com/docs/ja/env-vars#variables)をその[環境変数](#set-environment-variables)に追加してください。どちらもミリ秒を取ります。例えば、`BASH_DEFAULT_TIMEOUT_MS=600000` は 10 分をデフォルトにします。
 
@@ -487,7 +511,7 @@ Anthropic ホスト環境では、セッションの VM が [アイドル後に�
 
 | | セットアップスクリプト | SessionStart フック |
 | - | - | - |
-| **設定場所** | [claude.ai/code](https://claude.ai/code) の環境ダイアログ、[共有環境](#organization-shared-environments) の **クラウド環境** 管理ページ | [設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)（リポジトリの `.claude/settings.json` など）。[セットアップから引き継がれるもの](#what-carries-over-from-your-setup) を参照して、どのファイルがクラウドセッションに到達するかを確認してください |
+| **設定場所** | [claude.ai/code](https://claude.ai/code) の環境ダイアログ、[共有環境](#organization-shared-environments) の **Cloud environments** 管理ページ | [設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)（リポジトリの `.claude/settings.json` など）。[セットアップから引き継がれるもの](#what-carries-over-from-your-setup) を参照して、どのファイルがクラウドセッションに到達するかを確認してください |
 | **実行時期** | Claude Code が起動する前に、[キャッシュされた環境](#environment-caching) が存在する場合はスキップ | Claude Code が起動した後、再開を含むすべてのセッションで |
 | **実行場所** | クラウドセッションのみ | ローカルとクラウドセッション |
 
@@ -832,8 +856,8 @@ SessionStart フックはクラウドでローカルと同じように動作し�
 * [Cloud sessions reference](https://code.claude.com/docs/ja/claude-code-on-the-web.md)：クラウドセッションを開始、管理、共有します
 * [Cloud sessions quickstart](https://code.claude.com/docs/ja/web-quickstart.md)：GitHub を接続して最初のクラウドセッションを開始します
 * [Claude Tag](https://claude.com/docs/claude-tag/overview)：Claude が Slack から開始するセッションは同じ環境で実行されます
-* [Cloud scheduled tasks](https://code.claude.com/docs/ja/routines.md)：スケジュール実行は同じ環境とネットワークアクセスレベルを使用します
+* [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)：スケジュール実行は同じ環境とネットワークアクセスレベルを使用します
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md)：代わりに独自のマシンのネットワークとファイルでセッションを実行します
-* [Self-hosted environments](https://code.claude.com/docs/ja/self-hosted-environments)：組織独自のインフラストラクチャでクラウドセッションを実行します
+* [自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)：組織独自のインフラストラクチャでクラウドセッションを実行します
 * [SessionStart hooks](https://code.claude.com/docs/ja/hooks.md#sessionstart)：ローカルとクラウドセッションで実行されるリポジトリコミットセットアップ
-* [Server-managed settings](https://code.claude.com/docs/ja/server-managed-settings.md)：管理コンソールから配信される組織ポリシー
+* [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)：管理コンソールから配信される組織ポリシー

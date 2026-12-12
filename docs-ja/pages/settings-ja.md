@@ -24,7 +24,7 @@ Claude Code は `~/.claude/settings.json` などの JSON 設定ファイルか�
 
 > [!NOTE]
 >
-> このページでは、マシンで実行されている Claude Code について説明します。ターミナル、[VS Code](https://code.claude.com/docs/ja/vs-code.md) および [JetBrains](https://code.claude.com/docs/ja/jetbrains.md) 拡張機能、および [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)は、すべて同じ設定ファイルを読み込みます。[Claude Code on the web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) のクラウドセッションは別のマシンで実行され、そのうちのいくつかのみを読み込みます。[クラウドセッションの設定](#settings-in-cloud-sessions)を参照してください。
+> このページでは、マシンで実行されている Claude Code について説明します。ターミナル、[VS Code](https://code.claude.com/docs/ja/vs-code.md) および [JetBrains](https://code.claude.com/docs/ja/jetbrains.md) 拡張機能、および [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)は、すべて同じ設定ファイルを読み込みます。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は別のマシンで実行され、そのうちのいくつかのみを読み込みます。[クラウドセッションの設定](#settings-in-cloud-sessions)を参照してください。
 
 ## 設定ファイルと誰に影響するか
 

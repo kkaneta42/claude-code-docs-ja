@@ -218,9 +218,9 @@ patterns:
 | :- | :- |
 | `SessionStart` | プラグインの Python 環境をブートストラップ |
 | `UserPromptSubmit` | ターン終了レビューが diff を行う作業ツリーベースラインをキャプチャ |
-| `PostToolUse` on `Edit`、`Write`、`NotebookEdit` | 編集ごとのパターンマッチ |
+| `Edit`、`Write`、`NotebookEdit` に対する `PostToolUse` | 編集ごとのパターンマッチ |
 | `Stop` | ターン終了 diff レビュー、バックグラウンドで実行 |
-| `PostToolUse` on `Bash`、`git commit` と `git push` にフィルタリング | コミットとプッシュレビュー、バックグラウンドで実行 |
+| `Bash` に対する `PostToolUse`（`git commit` と `git push` に絞り込み） | コミットとプッシュレビュー、バックグラウンドで実行 |
 
 独自のフックを構築する場合、[プラグインのソース](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance) はフックから別のモデル呼び出しを実行し、結果をセッションにフィードバックする実装例です。
 

@@ -36,7 +36,7 @@ Claude は各サブエージェントの説明を使用して、タスクを委�
 
 ## 組み込みサブエージェント
 
-Claude Code には、Claude が必要に応じて自動的に使用する組み込みサブエージェントが含まれています。各サブエージェントは親の会話の権限を継承します。ほとんどは制限されたツールセットで実行されます。
+Claude Code には、Claude が必要に応じて自動的に使用する組み込みサブエージェントが含まれています。各サブエージェントは親の会話の権限ルールを継承します。ほとんどは制限されたツールセットで実行されます。
 
 Explore と Plan は、調査を高速かつ低コストに保つために、CLAUDE.md ファイルと git ステータスのスナップショットを読み込まずに開始します。サブエージェントに到達するものの完全な内訳については、[スタートアップ時に読み込まれるもの](#what-loads-at-startup)を参照してください。
 
@@ -74,7 +74,7 @@ Explore と Plan は、調査を高速かつ低コストに保つために、CLA
 >
 > Claude は、タスクが探索と変更の両方を必要とする場合、結果を解釈するための複雑な推論、または複数の依存ステップが必要な場合、general-purpose に委譲します。
 
-> [tab] Other
+> [tab] その他
 >
 > Claude Code には、特定のタスク用の追加のヘルパーエージェントが含まれています。
 >
@@ -277,14 +277,12 @@ specific, actionable feedback on quality, security, and best practices.
 
 この作業ディレクトリのチェックは、Claude Code を起動したディレクトリを含むリポジトリ全体を対象とします。セッションが独自のリンクされた [worktree](https://code.claude.com/docs/ja/worktrees.md) で実行されている場合、チェックはその worktree のリンク元であるメインのチェックアウトも対象とします。
 
-Bash コマンドについては、Claude Code はコマンド自体もチェックします。
+どのチェックがコマンドをブロックできるかは、ツールによって異なります。
 
-* git をメインのチェックアウトにリダイレクトするコマンドをブロックします。
-* コマンドが実行する git が worktree 内にとどまることをコマンドテキストから検証できない場合（たとえば、コマンド名が実行時に算出される場合）、そのコマンドを拒否します。
+* **Bash と [Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool)**: 作業ディレクトリ、およびコマンドのテキストが git をメインのチェックアウトに向けているかどうか
+* **PowerShell**: 作業ディレクトリのみ
 
-リダイレクトの手段と形式のルールは、[Claude Code による分離の強制方法](https://code.claude.com/docs/ja/worktrees.md#how-claude-code-enforces-isolation)に記載されています。PowerShell コマンドには作業ディレクトリのチェックのみが適用されます。
-
-[Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) コマンドには、Bash コマンドと同じ作業ディレクトリとコマンド内容のチェックが適用されます。
+チェックが何を検出し、何を見逃すかについては、[Claude Code による分離の強制方法](https://code.claude.com/docs/ja/worktrees.md#how-claude-code-enforces-isolation)を参照してください。
 
 メインの会話自体が worktree で分離されて実行されている場合、Claude Code は同じチェックをセッションと、`isolation: worktree` を持たないサブエージェントを含め、セッションが生成するすべてのサブエージェントに適用します。[Claude Code による分離の強制方法](https://code.claude.com/docs/ja/worktrees.md#how-claude-code-enforces-isolation)を参照してください。
 
@@ -966,7 +964,7 @@ claude --agent my-plugin:security-reviewer
 
 `context: fork` を持つスキルについては、フォークモードがオンかどうかにかかわらず、Claude Code は代わりに[サブエージェントでスキルを実行する](https://code.claude.com/docs/ja/skills.md#run-skills-in-a-subagent)のルールに従います。
 
-#### Claude にサブエージェントを待機させる
+#### Claude にサブエージェントの完了を待たせる
 
 1. `CLAUDE_CODE_FORK_SUBAGENT` を `0` に設定して、[フォークモード](#turn-fork-mode-on-or-off)をオフにします。たとえば [`settings.json`](https://code.claude.com/docs/ja/settings) で次のように設定します。
 
@@ -1158,7 +1156,6 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 メインの会話の一部の状態は、フォークではないサブエージェントには一切届きません。
 
 * **出力スタイル**: サブエージェントは独自のシステムプロンプトで実行されるため、[フォーク](#fork-the-current-conversation)の場合を除き、[出力スタイル](https://code.claude.com/docs/ja/output-styles.md)はその応答に影響しません。
-* **自動メモリ**: メインの会話の[自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory)は読み込まれません。サブエージェントに独自の永続的なメモリを持たせるには、[`memory` フィールド](#enable-persistent-memory)を使います。
 * **コンテキストウィンドウのサイズ**: サブエージェントのコンテキストウィンドウのサイズは、親のモデルではなく、サブエージェント自身のモデルによって決まります。より小さなウィンドウを持つモデルに委任すると、そのサブエージェントのウィンドウは小さくなります。
 
 #### サブエージェントを再開する
@@ -1320,7 +1317,7 @@ Claude が Agent ツール経由でフォークをスポーンするときに、
 フォークモードでは、Claude が自らフォークを開始できます。拒否ルールを使用するか、フォークモードをオフにすることで、Claude がフォークを開始しないようにできます：
 
 * **フォークのみを停止する**：[設定](#disable-specific-subagents)の `permissions.deny` に `"Agent(fork)"` を追加します。
-* **フォークモードをオフにする**：[Claude にサブエージェントを待機させる](#let-claude-wait-for-a-subagent)の手順に従って、`CLAUDE_CODE_FORK_SUBAGENT` を `0` に設定します。
+* **フォークモードをオフにする**：[Claude にサブエージェントの完了を待たせる](#let-claude-wait-for-a-subagent)の手順に従って、`CLAUDE_CODE_FORK_SUBAGENT` を `0` に設定します。
 
 フォークモードがオンの間、ローカルマシン上のインタラクティブなターミナル、VS Code、またはデスクトップのセッションでは、Claude は [`web-fetch`](https://code.claude.com/docs/ja/tools-reference#web-fetch-subagent) 以外の[サブエージェントを待機する](#run-subagents-in-foreground-or-background)こともできません。フォークモードは Claude Code v2.1.302 からデフォルトでオンになっており、インタラクティブなターミナルセッションでは v2.1.232 からオンになっています。
 

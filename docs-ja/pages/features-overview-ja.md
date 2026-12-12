@@ -12,32 +12,32 @@ agent:
 
 # Claude Code を拡張する
 
-> CLAUDE.md、Skills、subagents、hooks、MCP、plugins をいつ使用するかを理解します。
+> CLAUDE.md、スキル、サブエージェント、フック、MCP、プラグインをいつ使用するかを理解します。
 
 Claude Code は、コードについて推論するモデルと、ファイル操作、検索、実行、ウェブアクセス用の[組み込みツール](https://code.claude.com/docs/ja/how-claude-code-works.md#tools)を組み合わせています。組み込みツールはほとんどのコーディングタスクをカバーしています。このガイドは拡張レイヤーについて説明します。つまり、Claude が何を知るかをカスタマイズし、外部サービスに接続し、ワークフローを自動化するために追加する機能です。
 
 > [!NOTE]
 >
-> コア agentic ループがどのように機能するかについては、[How Claude Code works](https://code.claude.com/docs/ja/how-claude-code-works.md) を参照してください。
+> コアのエージェント型ループがどのように機能するかについては、[How Claude Code works](https://code.claude.com/docs/ja/how-claude-code-works.md) を参照してください。
 
 **Claude Code は初めてですか？** [CLAUDE.md](https://code.claude.com/docs/ja/memory.md) でプロジェクト規約を開始します。その後、[特定のトリガーが発生したときに](#build-your-setup-over-time)他の拡張機能を追加してください。
 
 ## 概要
 
-拡張機能は agentic ループのさまざまな部分に接続します。
+拡張機能はエージェント型ループのさまざまな部分に接続します。
 
 * **[CLAUDE.md](https://code.claude.com/docs/ja/memory.md)** は、Claude がすべてのセッションで見る永続的なコンテキストを追加します
-* **[Output styles](https://code.claude.com/docs/ja/output-styles.md)** はすべてのセッションのすべての応答に対して Claude の役割、トーン、応答形式を設定します
-* **[Skills](https://code.claude.com/docs/ja/skills.md)** は再利用可能な知識と呼び出し可能なワークフローを追加します
-* **[Code intelligence](https://code.claude.com/docs/ja/tools-reference.md#lsp-tool-behavior)** は Claude を言語サーバーに接続し、シンボルレベルのナビゲーションとライブ型エラーを実現します
+* **[出力スタイル](https://code.claude.com/docs/ja/output-styles.md)** はすべてのセッションのすべての応答に対して Claude の役割、トーン、応答形式を設定します
+* **[スキル](https://code.claude.com/docs/ja/skills.md)** は再利用可能な知識と呼び出し可能なワークフローを追加します
+* **[コードインテリジェンス](https://code.claude.com/docs/ja/tools-reference.md#lsp-tool-behavior)** は Claude を言語サーバーに接続し、シンボルレベルのナビゲーションとライブ型エラーを実現します
 * **[MCP](https://code.claude.com/docs/ja/mcp.md)** は Claude を外部サービスとツールに接続します
-* **[Subagents](https://code.claude.com/docs/ja/sub-agents.md)** は独立したコンテキストで独自のループを実行し、サマリーを返します
-* **[Dynamic workflows](https://code.claude.com/docs/ja/workflows.md)** は Claude が書いたスクリプトから多くの subagents を実行し、1 つの結果を返します
-* **[Cross-session messaging](https://code.claude.com/docs/ja/cross-session-messaging.md)** により、Claude はあなたのセッションの 1 つから別のセッションにメッセージを渡すことができます
-* **[Hooks](https://code.claude.com/docs/ja/hooks-guide.md)** はライフサイクルイベントで発火し、スクリプト、HTTP リクエスト、MCP ツール呼び出し、プロンプト、または subagent を実行できます
-* **[Plugins](https://code.claude.com/docs/ja/plugins/overview.md)** と **[marketplaces](https://code.claude.com/docs/ja/plugins/overview.md)** はこれらの機能をパッケージ化して配布します
+* **[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)** は独立したコンテキストで独自のループを実行し、サマリーを返します
+* **[動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)** は Claude が書いたスクリプトから多くのサブエージェントを実行し、1 つの結果を返します
+* **[セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)** により、Claude はあなたのセッションの 1 つから別のセッションにメッセージを渡すことができます
+* **[フック](https://code.claude.com/docs/ja/hooks-guide.md)** はライフサイクルイベントで発火し、スクリプト、HTTP リクエスト、MCP ツール呼び出し、プロンプト、またはサブエージェントを実行できます
+* **[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)** と **[マーケットプレイス](https://code.claude.com/docs/ja/plugins/overview.md)** はこれらの機能をパッケージ化して配布します
 
-[Skills](https://code.claude.com/docs/ja/skills.md) は最も柔軟な拡張機能です。スキルは知識、ワークフロー、または指示を含むマークダウンファイルです。`/deploy` のようなコマンドでスキルを呼び出すことができます。または Claude は関連する場合に自動的にスキルをロードできます。スキルは現在の会話で実行することも、subagents を介して独立したコンテキストで実行することもできます。
+[スキル](https://code.claude.com/docs/ja/skills.md)は最も柔軟な拡張機能です。スキルは知識、ワークフロー、または指示を含むマークダウンファイルです。`/deploy` のようなコマンドでスキルを呼び出すことができます。または Claude は関連する場合に自動的にスキルをロードできます。スキルは現在の会話で実行することも、サブエージェントを介して独立したコンテキストで実行することもできます。
 
 ## 目的に合わせて機能を選ぶ
 
@@ -231,11 +231,11 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 | 機能 | ロード時期 | ロード内容 | コンテキストコスト |
 | - | - | - | - |
 | **CLAUDE.md** | セッション開始 | セッション開始時にロードされる各ファイルの内容 | すべてのリクエスト |
-| **Output styles** | セッション開始、およびスタイルを切り替えるときに再度 | アクティブなスタイルの完全な指示。デフォルトスタイルの場合は何もロードされない | すべてのリクエスト |
-| **Skills** | セッション開始 + 使用時 | 開始時の説明、使用時の完全なコンテンツ | 低い（毎リクエスト説明）\* |
+| **出力スタイル** | セッション開始、およびスタイルを切り替えるときに再度 | アクティブなスタイルの完全な指示。デフォルトスタイルの場合は何もロードされない | すべてのリクエスト |
+| **スキル** | セッション開始 + 使用時 | 開始時の説明、使用時の完全なコンテンツ | 低い（毎リクエスト説明）\* |
 | **MCP サーバー** | セッション開始 | ツール名。完全なスキーマはオンデマンド | 低い（ツール使用まで） |
-| **Code intelligence** | ファイル編集後およびオンデマンド | 編集後の診断。シンボル検索時の定義、参照、型情報 | 低い。ファイル読み取りを削減 |
-| **Subagents** | スポーン時 | 指定されたスキルを持つ新しいコンテキスト、または [fork](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation) の親会話 | メインセッションから分離 |
+| **コードインテリジェンス** | ファイル編集後およびオンデマンド | 編集後の診断。検索時のシンボルの位置 | 低い。他の箇所でのファイル読み取りを削減 |
+| **サブエージェント** | スポーン時 | 指定されたスキルを持つ新しいコンテキスト、または [fork](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation) の親会話 | メインセッションから分離 |
 | **フック** | トリガー時 | なし（外部で実行） | ゼロ（フックが追加のコンテキストを返す場合を除く） |
 
 \*スキルのフロントマターで [`disable-model-invocation: true`](https://code.claude.com/docs/ja/skills#control-who-invokes-a-skill) を設定すると、その説明を Claude のコンテキストから除外できます。書いていないスキルの場合は、ファイルを編集せずに同じことを行うために設定で [`skillOverrides`](https://code.claude.com/docs/ja/skills#override-skill-visibility-from-settings) を設定します。
@@ -244,7 +244,7 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 
 各機能はセッション内の異なるポイントでロードされます。以下のタブは、各機能がいつロードされるか、およびコンテキストに何が入るかを説明しています。
 
-![コンテキストロード：CLAUDE.md はセッション開始時にロードされ、すべてのリクエストに留まります。MCP ツール名は開始時にロードされ、完全なスキーマは使用時に遅延されます。スキルは開始時に説明をロードし、呼び出し時に完全なコンテンツをロードします。Subagents は独立したコンテキストを取得します。Hooks は外部で実行されます。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/context-loading.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=aab139e750494a237ae2e0c8f9139b0a)
+![コンテキストロード：CLAUDE.md はセッション開始時にロードされ、すべてのリクエストに留まります。MCP ツール名は開始時にロードされ、完全なスキーマは使用時に遅延されます。スキルは開始時に説明をロードし、呼び出し時に完全なコンテンツをロードします。サブエージェントは独立したコンテキストを取得します。フックは外部で実行されます。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/context-loading.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=aab139e750494a237ae2e0c8f9139b0a)
 
 > [tab] CLAUDE.md
 >
@@ -258,7 +258,7 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 > >
 > > CLAUDE.md を 200 行以下に保ちます。リファレンスマテリアルをスキルに移動します。スキルはオンデマンドでロードされます。[チェックインされた CLAUDE.md のトリム提案を取得する](https://code.claude.com/docs/ja/memory.md#my-claude-md-is-too-large) には、`/doctor` を実行します。
 
-> [tab] Skills
+> [tab] スキル
 >
 > スキルは Claude のツールキットの追加機能です。リファレンスマテリアル（API スタイルガイドなど）または `/<name>` でトリガーする呼び出し可能なワークフロー（`/deploy` など）です。Claude Code には `/code-review`、`/batch`、`/debug` などの[バンドルスキル](https://code.claude.com/docs/ja/commands.md) が含まれています。独自のスキルを作成することもできます。
 >
@@ -286,9 +286,9 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 >
 > > [!TIP]
 > >
-> > `/mcp` を実行して各サーバーの接続ステータスを確認します。`/context all` を実行して、ロードされた各 MCP ツールが使用するトークン数を確認します。Claude Code は、リモートサーバーが切断された場合は[自動的に再接続](https://code.claude.com/docs/ja/mcp.md#automatic-reconnection) し、積極的に使用していないサーバーを切断できます。
+> > `/mcp` を実行して各サーバーの接続ステータスを確認します。`/context all` を実行して、ロードされた各 MCP ツールが使用するトークン数を確認します。Claude Code は、リモートサーバーが切断された場合は[自動的に再接続](https://code.claude.com/docs/ja/mcp.md#automatic-reconnection) します。積極的に使用していないサーバーは自分で切断できます。
 
-> [tab] Code intelligence
+> [tab] コードインテリジェンス
 >
 > **時期：** ファイル編集後、および Claude がコードをナビゲートするときのオンデマンド。
 >
@@ -298,9 +298,9 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 >
 > > [!TIP]
 > >
-> > LSP ツールは、言語の[コード intelligence プラグイン](https://code.claude.com/docs/ja/plugins/code-intelligence.md) をインストールするまで非アクティブです。
+> > LSP ツールは、言語の[コードインテリジェンスプラグイン](https://code.claude.com/docs/ja/plugins/code-intelligence.md) をインストールするまで非アクティブです。
 
-> [tab] Subagents
+> [tab] サブエージェント
 >
 > **時期：** オンデマンド、タスクのためにあなたまたは Claude がスポーンするとき。
 >
@@ -317,11 +317,11 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 >
 > > [!TIP]
 > >
-> > フルな会話コンテキストが必要ない作業に subagents を使用します。それらの分離はメインセッションの膨張を防ぎます。
+> > フルな会話コンテキストが必要ない作業にサブエージェントを使用します。それらの分離はメインセッションの膨張を防ぎます。
 
-> [tab] Hooks
+> [tab] フック
 >
-> **時期：** トリガー時。Claude Code はツール実行、セッション境界、プロンプト送信、権限リクエスト、コンパクション などの特定のライフサイクルイベントで hooks を実行します。完全なリストは [Hooks](https://code.claude.com/docs/ja/hooks.md) を参照してください。
+> **時期：** トリガー時。Claude Code はツール実行、セッション境界、プロンプト送信、権限リクエスト、コンテキスト圧縮などの特定のライフサイクルイベントでフックを実行します。完全なリストは[フック](https://code.claude.com/docs/ja/hooks.md)を参照してください。
 >
 > **ロード内容：** デフォルトではなし。フックは外部で実行されます。
 >
@@ -339,19 +339,19 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 >
 > プロジェクトコンテキスト、規約、指示を保存
 
-> [card] [Skills](https://code.claude.com/docs/ja/skills.md)
+> [card] [スキル](https://code.claude.com/docs/ja/skills.md)
 >
 > Claude にドメイン専門知識と再利用可能なワークフローを提供
 
-> [card] [Subagents](https://code.claude.com/docs/ja/sub-agents.md)
+> [card] [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)
 >
 > 独立したコンテキストに作業をオフロード
 
-> [card] [Dynamic workflows](https://code.claude.com/docs/ja/workflows.md)
+> [card] [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)
 >
 > 1 つのスクリプトから多くのサブエージェントを実行
 
-> [card] [Cross-session messaging](https://code.claude.com/docs/ja/cross-session-messaging.md)
+> [card] [セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)
 >
 > Claude が他のセッションにメッセージを送信できるようにする
 
@@ -359,14 +359,14 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 >
 > Claude を外部サービスに接続
 
-> [card] [Hooks](https://code.claude.com/docs/ja/hooks-guide.md)
+> [card] [フック](https://code.claude.com/docs/ja/hooks-guide.md)
 >
 > フックでアクションを自動化
 
-> [card] [Plugins](https://code.claude.com/docs/ja/plugins/overview.md)
+> [card] [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)
 >
 > 機能セットをバンドルして共有
 
-> [card] [Marketplaces](https://code.claude.com/docs/ja/plugins/create-marketplace.md)
+> [card] [マーケットプレイス](https://code.claude.com/docs/ja/plugins/create-marketplace.md)
 >
 > プラグインコレクションをホストして配布

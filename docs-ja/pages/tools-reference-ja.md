@@ -16,13 +16,13 @@ agent:
 
 Claude Code は、コードベースを理解および変更するのに役立つ組み込みツールのセットにアクセスできます。ツール名は、[権限ルール](https://code.claude.com/docs/ja/permissions.md#tool-specific-permission-rules)、[サブエージェントツールリスト](https://code.claude.com/docs/ja/sub-agents.md)、および[フック matcher](https://code.claude.com/docs/ja/hooks.md)で使用する正確な文字列です。
 
-Claude が使用できるツールと、いつ最初に確認するかを制御するには、設定、[フック](https://code.claude.com/docs/ja/hooks.md)、または[サブエージェントのツールリスト](https://code.claude.com/docs/ja/sub-agents.md#supported-frontmatter-fields)で[権限ルール](https://code.claude.com/docs/ja/permissions.md#tool-specific-permission-rules)を設定します。ツール名を受け入れる各場所については、[権限ルールとフックでツールを設定する](#configure-tools-with-permission-rules-and-hooks)を参照してください。
+Claude が使用できるツールと、いつ最初に確認するかを制御するには、設定の[権限ルール](https://code.claude.com/docs/ja/permissions.md#tool-specific-permission-rules)、[フック](https://code.claude.com/docs/ja/hooks.md)、または[サブエージェントのツールリスト](https://code.claude.com/docs/ja/sub-agents.md#supported-frontmatter-fields)を設定します。ツール名を受け入れる各場所については、[権限ルールとフックでツールを設定する](#configure-tools-with-permission-rules-and-hooks)を参照してください。
 
 カスタムツールを追加するには、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)を接続します。再利用可能なプロンプトベースのワークフローで Claude を拡張するには、[スキル](https://code.claude.com/docs/ja/skills.md)を作成します。これは新しいツールエントリを追加するのではなく、既存の `Skill` ツールを通じて実行されます。
 
 > [!NOTE]
 >
-> [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、分類器がほとんどの権限プロンプトを決定します。`Permission required` 列は、ツールが[マニュアルモード](https://code.claude.com/docs/ja/permission-modes.md)で作業ディレクトリ内のパスに対してプロンプトを表示するかどうかを示します。`Read`、`Grep`、`Glob` を含むファイルアクセスツールは「いいえ」とマークされていますが、Claude Code 自体が必要とするファイルを除き、[作業ディレクトリと追加ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外のパスに対してはプロンプトを表示します。
+> [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、分類器がほとんどの権限プロンプトを決定します。`権限が必要` 列は、ツールが [Manual モード](https://code.claude.com/docs/ja/permission-modes.md)で作業ディレクトリ内のパスに対してプロンプトを表示するかどうかを示します。`Read`、`Grep`、`Glob` を含むファイルアクセスツールは「いいえ」とマークされていますが、Claude Code 自体が必要とするファイルを除き、[作業ディレクトリと追加ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外のパスに対してはプロンプトを表示します。
 >
 > `Bash` は「はい」とマークされていますが、プロンプトなしで組み込みの[読み取り専用コマンド](https://code.claude.com/docs/ja/permissions.md#read-only-commands)セットを実行します。
 
@@ -176,7 +176,7 @@ Claude Code を起動する前に virtualenv または conda 環境をアクテ�
 2 つの[環境変数](https://code.claude.com/docs/ja/env-vars.md)が、フォアグラウンドで実行されるコマンドに対して Claude が取得するものを制御します。
 
 * `BASH_DEFAULT_TIMEOUT_MS` — Claude がタイムアウトを渡さない場合のデフォルト。デフォルトでは 2 分です。
-* `BASH_MAX_TIMEOUT_MS` — デフォルトでは、Claude が要求するものを上限で制限します。有効な上限は 2 つの値の大きい方です。デフォルトでは 10 分です。
+* `BASH_MAX_TIMEOUT_MS` — デフォルト値とあわせて、Claude が要求するものを上限で制限します。有効な上限は 2 つの値の大きい方です。デフォルトでは 10 分です。
 
 [バックグラウンドコマンドの時間制限](#time-limit-for-background-commands)があるセッションでは、Claude がバックグラウンドで開始するコマンドの `timeout` は、代わりにコマンドがそこで実行できる期間を設定し、その制限独自のデフォルトと最大値が適用されます。[PowerShell ツール](#powershell-tool)は同じタイムアウトルールに従い、同じ 2 つの変数を読み取ります。
 
@@ -214,7 +214,7 @@ Claude Code はコマンドの出力をコマンド実行中に作業ファイ�
 時間制限は、コマンドがバックグラウンドに入った時点からカウントされます。
 
 * Claude がバックグラウンドで開始するコマンドは 30 分、または Claude が `run_in_background` で渡す `timeout` を取得します。最大 2 時間まで。
-* フォアグラウンドで開始し、タイムアウト時にバックグラウンドに移動するコマンドは、移動から 30 分を取得します。
+* フォアグラウンドで開始し、タイムアウト時にバックグラウンドに移動するコマンドは、移動から 30 分を取得します。Claude が[フォアグラウンドの上限](#timeout-and-output-limits)を超える `timeout` を要求していた場合、未使用分の方が長ければ、コマンドはその未使用分を取得します。最大 2 時間まで。
 
 プロンプトを `--input-format stream-json` ではなくテキストとして渡す `-p` フラグ付きの実行では、両方のデフォルトが 30 分ではなく 10 分になります。
 
@@ -315,7 +315,7 @@ Claude がインタラクティブセッションを終了した後、セッシ�
   * [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) TypeScript および Python パッケージを通じたセッション
   * [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)パネル。独自の CLI をバンドルしています
   * [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md)
-  * [Claude Code on the web](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
+  * [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
 * **スタートアップモード**: [`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) セッションではありません。ベアモードはシェルとファイルツールのみをロードするため、このツールはそこに登録されません。
 * **プロバイダー**: [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) では利用できません。また、[クラウドゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)を通じてサインインしたセッションでも利用できません。
 
@@ -347,7 +347,7 @@ Glob は再帰的なディレクトリマッチングのための `**` を含む
 * `src/**/*.ts` は `src/` 以下のすべての `.ts` ファイルにマッチします
 * `*.{json,yaml}` は現在のディレクトリ内の `.json` および `.yaml` ファイルにマッチします
 
-結果は変更時刻でソートされ、100 ファイルの上限があります。上限に達した場合、Claude には結果内の切り詰めフラグが示され、パターンを絞り込むことができます。
+結果は変更時刻でソートされ、上限があります。上限に達した場合、Claude には結果内の切り詰めフラグが示され、パターンを絞り込むことができます。
 
 Glob はデフォルトでは `.gitignore` を尊重しないため、gitignore されたファイルと追跡されたファイルの両方を検索します。これは gitignore されたファイルをスキップする [Grep](#grep-tool-behavior) とは異なります。Glob が `.gitignore` を尊重するようにするには、Claude Code を起動する前に `CLAUDE_CODE_GLOB_NO_IGNORE=false` を設定してください。
 
@@ -499,7 +499,7 @@ PowerShell ツールを使用すると、Claude は PowerShell コマンドを�
 }
 ```
 
-Windows では、ツールを無効にするために変数を `0` に設定します。Linux、macOS、WSL では、ツールは PowerShell 7 以降が必要です。`pwsh` をインストールして、`PATH` に含まれていることを確認します。
+Linux、macOS、WSL では、ツールは PowerShell 7 以降が必要です。`pwsh` をインストールして、`PATH` に含まれていることを確認します。
 
 Windows では、Claude Code は PowerShell 7 以降の `pwsh.exe` を自動検出し、PowerShell 5.1 の `powershell.exe` にフォールバックします。ツールが有効な場合、Claude は PowerShell をプライマリシェルとして扱います。Git Bash がインストールされている場合、Bash ツールは POSIX スクリプト用に利用可能なままです。
 
@@ -566,7 +566,7 @@ Read は平文テキスト以外のいくつかのファイルタイプを処理
 
   Read は 128 MB を超える画像ファイルの読み込みを拒否し、画像をリサイズするか小さいコピーをエクスポートしてからそのコピーを読み込むよう Claude に指示するエラーを返します。Claude がそうせずにエラーで止まってしまう場合は、[File is too large to read as an image](https://code.claude.com/docs/ja/errors.md#file-is-too-large-to-read-as-an-image) を参照してください。
 * **PDF**: Claude は短い `.pdf` ファイルを全体として読み込みます。10 ページを超える PDF の場合、`pages` パラメータ（例：`"1-5"`）を使用して範囲で読み込み、一度に最大 20 ページまで読み込みます。ページ範囲の読み込みは poppler-utils の `pdftoppm` でページをレンダリングするため、macOS では `brew install poppler` でインストールし、Debian および Ubuntu では `apt-get install poppler-utils` でインストールしてください。Windows およびその他のプラットフォームでは、`pdftoppm` を `PATH` に配置する poppler ビルドをインストールしてください。これがない場合、ページ範囲の読み込みは `pdftoppm is not installed` というエラーで失敗します。
-* **Jupyter ノートブック**: `.ipynb` ファイルは、コード、マークダウン、ビジュアライゼーションを含むすべてのセルとその出力を返します。セルの合計が 256 KB を超えるノートブック、または[トークン制限](#large-files)を超えるノートブックは、代わりにエラーを返します。Claude Code は 100 MB を超えるノートブックファイルの読み込みを拒否します。エラーは Claude に、シェルコマンドを使用してセルのスライスなど、ノートブックの一部を読み込む方法を指示します。
+* **Jupyter ノートブック**: `.ipynb` ファイルは、コード、マークダウン、ビジュアライゼーションを含むすべてのセルとその出力を返します。セルの合計が 256 KB を超えるノートブック、または[トークン制限](#large-files)を超えるノートブックは、代わりにエラーを返します。v2.1.346 以降では、その後 Claude は `offset` と `limit` を使用してセルの範囲を読み込むことができます。Read は 100 MB を超えるノートブックファイルの読み込みを拒否します。
 
 Read はファイルのみを読み込み、ディレクトリは読み込みません。Claude は `ls` などのシェルコマンドを使用してディレクトリコンテンツをリストします。
 
@@ -634,7 +634,7 @@ Claude Code はローカルドラフトに作業ディレクトリを保持し�
 Claude Code には、Claude API を使用する独自のマシン上のインタラクティブターミナルセッションにツールが含まれています。以下からツールを除外します。
 
 * キューを確認する画面がない非インタラクティブ `-p` 実行と [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) セッション
-* マシン上のキューに書き込むことができない [Claude Code on the web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) などのクラウドセッション
+* マシン上のキューに書き込むことができない[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
 * [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) 上のセッション
 * ゲートウェイ独自のキーまたはトークンを使用して [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway) 経由で Claude にアクセスするセッション
 * [`CLAUDE_CODE_SEND_FEEDBACK=0`](https://code.claude.com/docs/ja/env-vars) または [`DISABLE_FEEDBACK_COMMAND=1`](https://code.claude.com/docs/ja/env-vars) を設定したセッション、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` を空でない値に設定したセッション、または [機能フラグ取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching) をオフにしたセッション
@@ -654,7 +654,7 @@ Task トラッキングツール（`TaskCreate`、`TaskGet`、`TaskUpdate`、`Ta
 * [`--tools`](https://code.claude.com/docs/ja/cli-reference#cli-flags) でツールをリストします。これはセッションの組み込みツールを指定されたものに制限します。使用する他の組み込みツールと一緒に必要なツールを含めます
 * Agent SDK では、[`allowedTools` と `tools` オプション](https://code.claude.com/docs/ja/agent-sdk/todo-tracking#model-availability) は 2 つのフラグと同じように機能します
 
-[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md) および[ウェブ上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md) では、Claude Code はリストされているかどうかに関わらず、すべてのモデルで同じツールを提供します。
+[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md) および[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、Claude Code はリストされているかどうかに関わらず、すべてのモデルで同じツールを提供します。
 
 ここで説明されているデフォルトセットは Claude Code v2.1.268 以降に適用されます。
 
@@ -695,7 +695,7 @@ Claude は WebFetch を使用して Web ページ上の情報を調べます。U
 | そのサブドメイン | `WebFetch(domain:*.example.com)` |
 | すべてのサイト | `WebFetch` または `WebFetch(domain:*)`。[2 つの違い](https://code.claude.com/docs/ja/permissions.md#allow-or-deny-every-fetch)を参照してください。 |
 
-`domain:` 許可ルールがあると、[サンドボックス化された Bash コマンド](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)もそのドメインに到達できます。ただし、[サンドボックスロック](https://code.claude.com/docs/ja/sandboxing.md#keep-developers-from-widening-the-policy)によってサンドボックスがルールを無視する場合を除きます。
+`domain:` 許可ルールがあると、[サンドボックス化された Bash コマンド](https://code.claude.com/docs/ja/sandbox-setup.md#network-isolation)もそのドメインに到達できます。ただし、管理設定の [`allowManagedDomainsOnly`](https://code.claude.com/docs/ja/sandbox-admin-config#keep-developers-from-widening-the-policy) キーなどの設定によってサンドボックスがルールを無視する場合を除きます。
 
 ### サイトをブロックする、または WebFetch をオフにする
 

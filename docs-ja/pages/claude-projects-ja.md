@@ -322,7 +322,7 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 スレッドが実行されている間、ヘッダーのラップトップアイコンはコンピューターが接続されているかどうかを示します。クリックしてスレッドが使用しているフォルダーを確認するか、接続をオフにします。そのコンピューターがスリープ状態の間、スレッドは一時停止し、デスクトップアプリまたは `claude remote-control` が終了すると停止します。
 
 * **スレッドを再開するには**：[フォルダーとの接続を失った](#lost-contact-with-your-folder)を参照してください
-* **コンピューターが自動的にスリープ状態になるのを防ぐには**：デスクトップアプリで、**設定 > Code** または **設定 > Claude Code** の**Remote Control のためにこのコンピューターを起動したままにする**をオンにします
+* **コンピューターが自動的にスリープ状態になるのを防ぐには**：デスクトップアプリで、**Settings > Code** または **Settings > Claude Code** の **Keep this computer awake for Remote Control** をオンにします
 
 ## プロジェクトに常時コンテキストを付与する
 
@@ -557,12 +557,12 @@ Projects をオフにするには、[**Organization settings > Projects**](https
 * **クラウドセッション**：Claude に自分のマシン上で実行させる場合を除き、すべてのスレッドは[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)です。いずれの場合も、ユーザーの代わりに Claude がスレッドを開始して追跡します。また、[自分で開始したクラウドセッションの作業をプロジェクトに取り込む](#start-from-an-existing-cloud-session)こともできます。
 * **スケジュールタスク**: プロジェクトでスケジュールされた作業を要求すると、Claude はそのプロジェクト内のスレッドとして実行され、その **Scheduled tasks** ビューに表示される[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)を作成します。プロジェクト外で作成したスケジュールタスクは独立して動作し続けます。
 * **Remote Control**：[Remote Control](https://code.claude.com/docs/ja/remote-control.md) は、claude.ai を自分のマシン上で実行されている Claude Code セッションに接続します。プロジェクトは[自分のコンピューター上でスレッドを実行するために](#run-a-thread-on-your-own-computer)これを使用します。
-* **ローカルセッションと agent view**: ターミナル、IDE、またはデスクトップアプリのローカル環境で自分で開始したセッションはプロジェクトの外に留まりますが、[その作業をプロジェクトに取り込む](#start-from-an-existing-cloud-session)ことはできます。[Agent view](https://code.claude.com/docs/ja/agent-view.md) は複数のローカルセッションを並べて追跡するための画面であり、各セッションの開始とタスクの割り当ては引き続き自分で行います。
+* **ローカルセッションとエージェントビュー**: ターミナル、IDE、またはデスクトップアプリのローカル環境で自分で開始したセッションはプロジェクトの外に留まりますが、[その作業をプロジェクトに取り込む](#start-from-an-existing-cloud-session)ことはできます。[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)は複数のローカルセッションを並べて追跡するための画面であり、各セッションの開始とタスクの割り当ては引き続き自分で行います。
 * **worktree**: [worktree](https://code.claude.com/docs/ja/worktrees.md) は各ローカルセッションにリポジトリの独自の作業コピーを提供します。クラウドスレッドはそれらを必要としません。各スレッドはリポジトリを独自のクラウドサンドボックスにクローンし、独自のブランチで作業します。
 * **エージェントチーム**: [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)は、単一のタスクのためにチームメイトセッションを開始する 1 つのターミナルセッションです。
 * **Subagents**: [subagent](https://code.claude.com/docs/ja/sub-agents.md) は 1 つのセッション内で実行され、独自のコンテキストウィンドウで副次的なタスクを実行し、そのセッションに概要を返します。プロジェクトのスレッドは Claude が開始し、プロジェクト会話に報告する完全なセッションであり、スレッドは独自の副次的なタスク用に subagents を使用することができます。
 
-[Run agents in parallel](https://code.claude.com/docs/ja/agents.md) はこれらのオプションを並べて比較します。
+[エージェントを並列実行する](https://code.claude.com/docs/ja/agents.md) はこれらのオプションを並べて比較します。
 
 ### クラシックプロジェクト
 

@@ -174,6 +174,7 @@ agent:
 | [`policyHelper.path`](#policyhelper-path) | Claude Code が実行する[ヘルパー実行ファイル](https://code.claude.com/docs/ja/managed-settings.md#compute-the-policy-with-a-helper-program)を指定します | エンタープライズと管理設定 | Managed |
 | [`policyHelper.refreshIntervalMs`](#policyhelper-refreshintervalms) | 一定の間隔でバックグラウンドで[ヘルパー](https://code.claude.com/docs/ja/managed-settings.md#compute-the-policy-with-a-helper-program)を再実行します | エンタープライズと管理設定 | Managed |
 | [`policyHelper.timeoutMs`](#policyhelper-timeoutms) | Claude Code が[ヘルパー](https://code.claude.com/docs/ja/managed-settings.md#compute-the-policy-with-a-helper-program)を待機する時間を設定します | エンタープライズと管理設定 | Managed |
+| [`precomputeCompactionEnabled`](#precomputecompactionenabled) | コンテキストが一杯になる前に、Claude Code がバックグラウンドで[コンテキスト圧縮](https://code.claude.com/docs/ja/context-window.md)の要約を書き込まないようにします | メモリとコンテキスト | Any file |
 | [`preferredNotifChannel`](#preferrednotifchannel) | タスク完了時の[ターミナルベルまたはデスクトップ通知](https://code.claude.com/docs/ja/terminal-config.md#get-a-terminal-bell-or-notification)を選択します | リモート、デスクトップ、通知 | Any file |
 | [`prefersReducedMotion`](#prefersreducedmotion) | スピナー、シマー、フラッシュのアニメーションを[軽減またはオフ](https://code.claude.com/docs/ja/accessibility.md#accessibility-settings)にします | インターフェースとターミナル | Any file |
 | [`prependPlugins`](#prependplugins) | ユーザーがインストールしたすべての mod の前に、組織の [mod](https://code.claude.com/docs/ja/plugins/mods/admin.md) を実行します | プラグインとスキル | User or managed |
@@ -190,42 +191,43 @@ agent:
 | [`respondToBashCommands`](#respondtobashcommands) | [`!` シェルコマンド](https://code.claude.com/docs/ja/interactive-mode#shell-mode-with-prefix)の実行後に Claude が応答しないようにします | インターフェースとターミナル | Any file |
 | [`sandbox`](#sandbox) | macOS、Linux、WSL2 で、[Bash コマンドをファイルシステムとネットワークから隔離](https://code.claude.com/docs/ja/sandboxing.md)します | サンドボックス設定 | Any file |
 | [`sandbox.allowAppleEvents`](#sandbox-allowappleevents) | macOS で、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドが Apple Events を送信できるようにします | サンドボックス設定 | User or managed |
-| [`sandbox.allowNestedUserNamespaces`](#sandbox-allownestedusernamespaces) | Linux と WSL2 で、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux)コマンドがユーザー名前空間を作成できるようにします | サンドボックス設定 | User or managed |
-| [`sandbox.allowUnsandboxedCommands`](#sandbox-allowunsandboxedcommands) | ブロックされたコマンドを Claude が[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch)外で再試行できるようにするか、それを禁止します | サンドボックス設定 | Any file |
-| [`sandbox.autoAllowBashIfSandboxed`](#sandbox-autoallowbashifsandboxed) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#auto-allow-mode)コマンドを権限プロンプトなしで実行します | サンドボックス設定 | Any file |
+| [`sandbox.allowNestedUserNamespaces`](#sandbox-allownestedusernamespaces) | Linux と WSL2 で、[サンドボックス化された](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux)コマンドがユーザー名前空間を作成できるようにします | サンドボックス設定 | User or managed |
+| [`sandbox.allowNewRepositories`](#sandbox-allownewrepositories) | macOS で、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドが作業ディレクトリ内で Git リポジトリをクローンまたは作成できるようにします | サンドボックス設定 | User or managed |
+| [`sandbox.allowUnsandboxedCommands`](#sandbox-allowunsandboxedcommands) | ブロックされたコマンドを Claude が[サンドボックス](https://code.claude.com/docs/ja/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)外で再試行できるようにするか、それを禁止します | サンドボックス設定 | Any file |
+| [`sandbox.autoAllowBashIfSandboxed`](#sandbox-autoallowbashifsandboxed) | [サンドボックス化された](https://code.claude.com/docs/ja/sandbox-setup.md#auto-allow-mode)コマンドを権限プロンプトなしで実行します | サンドボックス設定 | Any file |
 | [`sandbox.bwrapPath`](#sandbox-bwrappath) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)が `PATH` 外の bubblewrap バイナリを使用するよう指定します | サンドボックス設定 | Managed |
-| [`sandbox.credentials`](#sandbox-credentials) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#protect-credentials)内で認証情報ファイルと変数を非表示にするかマスクします | サンドボックス設定 | Any file |
-| [`sandbox.credentials.allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) | 信頼できるテストネットワーク上で、[マスクされた認証情報](https://code.claude.com/docs/ja/sandboxing.md#mask-credentials)がプレーン HTTP のサービスに届くようにします | サンドボックス設定 | User or managed |
-| [`sandbox.credentials.awsPairs`](#sandbox-credentials-awspairs) | カスタム名の AWS キー変数を、[再署名](https://code.claude.com/docs/ja/sandboxing.md#re-sign-aws-requests)用の 1 つの認証情報に関連付けます | サンドボックス設定 | User or managed |
-| [`sandbox.credentials.envVars`](#sandbox-credentials-envvars) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#mask-environment-variables)内で環境変数の設定を解除するかマスクします | サンドボックス設定 | Any file |
-| [`sandbox.credentials.files`](#sandbox-credentials-files) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#mask-credential-files)内で認証情報ファイルの読み取りをブロックするかマスクします | サンドボックス設定 | Any file |
-| [`sandbox.credentials.preset`](#sandbox-credentials-preset) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#protect-credentials)が `~/.ssh` や `~/.aws` などの一般的な認証情報の場所を非表示にするかどうかを選択します | サンドボックス設定 | User or managed |
-| [`sandbox.credentials.sigv4`](#sandbox-credentials-sigv4) | ストリーミング、事前署名付き、または [SigV4A の AWS リクエスト](https://code.claude.com/docs/ja/sandboxing.md#re-sign-aws-requests)を失敗させるか、そのまま通過させるかを選択します | サンドボックス設定 | User or managed |
-| [`sandbox.enabled`](#sandbox-enabled) | macOS、Linux、WSL2 で [Bash のサンドボックス化](https://code.claude.com/docs/ja/sandboxing.md#get-started)をオンにします | サンドボックス設定 | Any file |
+| [`sandbox.credentials`](#sandbox-credentials) | [サンドボックス化された](https://code.claude.com/docs/ja/sandbox-setup.md#protect-credentials)コマンドに対して、認証情報ファイルと変数を拒否またはマスクします | サンドボックス設定 | Any file |
+| [`sandbox.credentials.allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) | 信頼できるテストネットワーク上で、[マスクされた認証情報](#sandbox-credentials)がプレーン HTTP のサービスに届くようにします | サンドボックス設定 | User or managed |
+| [`sandbox.credentials.awsPairs`](#sandbox-credentials-awspairs) | カスタム名の AWS キー変数を、再署名用の 1 つの認証情報に関連付けます | サンドボックス設定 | User or managed |
+| [`sandbox.credentials.envVars`](#sandbox-credentials-envvars) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドに対して、環境変数を拒否またはマスクします | サンドボックス設定 | Any file |
+| [`sandbox.credentials.files`](#sandbox-credentials-files) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)内で認証情報ファイルの読み取りをブロックするかマスクします | サンドボックス設定 | Any file |
+| [`sandbox.credentials.preset`](#sandbox-credentials-preset) | [サンドボックス](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)が `~/.ssh` や `~/.aws` などの一般的な認証情報の場所を非表示にするかどうかを選択します | サンドボックス設定 | User or managed |
+| [`sandbox.credentials.sigv4`](#sandbox-credentials-sigv4) | ストリーミング、事前署名付き、または SigV4A の AWS リクエストを失敗させるか、そのまま通過させるかを選択します | サンドボックス設定 | User or managed |
+| [`sandbox.enabled`](#sandbox-enabled) | macOS、Linux、WSL2 で [Bash のサンドボックス化](https://code.claude.com/docs/ja/sandbox-setup.md#get-started)をオンにします | サンドボックス設定 | Any file |
 | [`sandbox.enableWeakerNestedSandbox`](#sandbox-enableweakernestedsandbox) | 非特権コンテナ内で Linux の[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)を実行します | サンドボックス設定 | Any file |
-| [`sandbox.enableWeakerNetworkIsolation`](#sandbox-enableweakernetworkisolation) | macOS の[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#go-based-clis-fail-tls-verification-on-macos)内で、`gh`、`gcloud`、`terraform` が MITM プロキシの背後で TLS を検証できるようにします | サンドボックス設定 | Any file |
+| [`sandbox.enableWeakerNetworkIsolation`](#sandbox-enableweakernetworkisolation) | macOS の[サンドボックス](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#go-based-clis-fail-tls-verification-on-macos)内で、`gh`、`gcloud`、`terraform` が MITM プロキシの背後で TLS を検証できるようにします | サンドボックス設定 | Any file |
 | [`sandbox.excludedCommands`](#sandbox-excludedcommands) | Claude Code が[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)外で実行できるコマンドを指定します | サンドボックス設定 | Any file |
 | [`sandbox.failIfUnavailable`](#sandbox-failifunavailable) | Anthropic がホストする環境を除き、[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)を起動できない場合に、サンドボックスなしで実行する代わりに起動を拒否します | サンドボックス設定 | Any file |
-| [`sandbox.filesystem`](#sandbox-filesystem) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#filesystem-isolation)コマンドが読み書きできるパスを制御します | サンドボックス設定 | Any file |
-| [`sandbox.filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) | `allowRead` エントリは[管理設定](https://code.claude.com/docs/ja/sandboxing.md#keep-developers-from-widening-the-policy)からのもののみを有効にします | サンドボックス設定 | Managed |
+| [`sandbox.filesystem`](#sandbox-filesystem) | [サンドボックス化された](https://code.claude.com/docs/ja/sandbox-reference.md#filesystem-isolation)コマンドが読み書きできるパスを制御します | サンドボックス設定 | Any file |
+| [`sandbox.filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) | `allowRead` エントリは[管理設定](https://code.claude.com/docs/ja/sandbox-admin-config.md#keep-developers-from-widening-the-policy)からのもののみを有効にします | サンドボックス設定 | Managed |
 | [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) | [`denyRead`](#sandbox-filesystem-denyread) がブロックする領域、またはデフォルトで非表示になっている領域内で、読み取りを再び許可します | サンドボックス設定 | Any file |
 | [`sandbox.filesystem.allowWrite`](#sandbox-filesystem-allowwrite) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドが書き込めるパスを追加します | サンドボックス設定 | Any file |
 | [`sandbox.filesystem.denyRead`](#sandbox-filesystem-denyread) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドが特定のパスを読み取れないようにします | サンドボックス設定 | Any file |
 | [`sandbox.filesystem.denyWrite`](#sandbox-filesystem-denywrite) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドが特定のパスに書き込めないようにします | サンドボックス設定 | Any file |
-| [`sandbox.filesystem.disabled`](#sandbox-filesystem-disabled) | ネットワークの分離を維持したまま、[ファイルシステムの分離をオフ](https://code.claude.com/docs/ja/sandboxing.md#disable-filesystem-isolation)にします | サンドボックス設定 | User or managed |
+| [`sandbox.filesystem.disabled`](#sandbox-filesystem-disabled) | ネットワークの分離を維持したまま、ファイルシステムの分離をオフにします | サンドボックス設定 | User or managed |
 | [`sandbox.ignoreViolations`](#sandbox-ignoreviolations) | コマンドが調べることが想定されているパスについて、違反レポートを抑制します | サンドボックス設定 | Any file |
-| [`sandbox.network`](#sandbox-network) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)コマンドが到達できるホスト、ポート、ソケットを制御します | サンドボックス設定 | Any file |
+| [`sandbox.network`](#sandbox-network) | [サンドボックス化された](https://code.claude.com/docs/ja/sandbox-setup.md#network-isolation)コマンドが到達できるホスト、ポート、ソケットを制御します | サンドボックス設定 | Any file |
 | [`sandbox.network.allowAllUnixSockets`](#sandbox-network-allowallunixsockets) | [サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドがすべての Unix ソケットに接続できるようにします | サンドボックス設定 | Any file |
 | [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) | ドメインを事前に許可し、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドがそれらについて確認を求めないようにします | サンドボックス設定 | Any file |
 | [`sandbox.network.allowLocalBinding`](#sandbox-network-allowlocalbinding) | macOS で、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドがネットワークポートでリッスンし、localhost に接続できるようにします | サンドボックス設定 | Any file |
 | [`sandbox.network.allowMachLookup`](#sandbox-network-allowmachlookup) | iOS Simulator や Playwright などの macOS の[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)ツールが、それぞれの XPC サービスに到達できるようにします | サンドボックス設定 | Any file |
-| [`sandbox.network.allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) | ネットワークの許可リストを[管理設定](https://code.claude.com/docs/ja/sandboxing.md#keep-developers-from-widening-the-policy)に固定します | サンドボックス設定 | Managed |
+| [`sandbox.network.allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) | ネットワークの許可リストを[管理設定](https://code.claude.com/docs/ja/sandbox-admin-config.md#keep-developers-from-widening-the-policy)に固定します | サンドボックス設定 | Managed |
 | [`sandbox.network.allowUnixSockets`](#sandbox-network-allowunixsockets) | macOS で[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドが使用できる Unix ソケットのパスを列挙します | サンドボックス設定 | Any file |
 | [`sandbox.network.deniedDomains`](#sandbox-network-denieddomains) | 許可されたワイルドカード内であっても、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドに対してドメインをブロックします | サンドボックス設定 | Any file |
-| [`sandbox.network.httpProxyPort`](#sandbox-network-httpproxyport) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#custom-proxy-configuration)の HTTP トラフィックを独自のプロキシ経由でルーティングします | サンドボックス設定 | Any file |
-| [`sandbox.network.socksProxyPort`](#sandbox-network-socksproxyport) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#custom-proxy-configuration)の SOCKS トラフィックを独自のプロキシ経由でルーティングします | サンドボックス設定 | Any file |
-| [`sandbox.network.strictAllowlist`](#sandbox-network-strictallowlist) | 確認を求める代わりに、[許可リスト](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)外のホストを拒否します | サンドボックス設定 | User or managed |
-| [`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)のプロキシで TLS を終端し、HTTPS リクエストを読み取れるようにします | サンドボックス設定 | User or managed |
+| [`sandbox.network.httpProxyPort`](#sandbox-network-httpproxyport) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)の HTTP トラフィックを独自のプロキシ経由でルーティングします | サンドボックス設定 | Any file |
+| [`sandbox.network.socksProxyPort`](#sandbox-network-socksproxyport) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)の SOCKS トラフィックを独自のプロキシ経由でルーティングします | サンドボックス設定 | Any file |
+| [`sandbox.network.strictAllowlist`](#sandbox-network-strictallowlist) | 確認を求める代わりに、[許可リスト](https://code.claude.com/docs/ja/sandbox-setup.md#network-isolation)外のホストを拒否します | サンドボックス設定 | User or managed |
+| [`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate) | [サンドボックス](https://code.claude.com/docs/ja/sandbox-setup.md#network-isolation)のプロキシで TLS を終端し、HTTPS リクエストを読み取れるようにします | サンドボックス設定 | User or managed |
 | [`sandbox.ripgrep`](#sandbox-ripgrep) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)内で独自の ripgrep バイナリを使用します | サンドボックス設定 | User or managed |
 | [`sandbox.socatPath`](#sandbox-socatpath) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)のプロキシが `PATH` 外の `socat` バイナリを使用するよう指定します | サンドボックス設定 | Managed |
 | [`showClearContextOnPlanAccept`](#showclearcontextonplanaccept) | [プランの承認画面](https://code.claude.com/docs/ja/permission-modes.md#review-and-approve-a-plan)に「clear context」オプションを表示します | インターフェースとターミナル | Any file |
@@ -253,8 +255,8 @@ agent:
 | [`strictPluginOnlyCustomization.skills`](#strictpluginonlycustomization-skills) | ユーザーソースとプロジェクトソースからの[スキル](https://code.claude.com/docs/ja/skills.md)をブロックします | プラグインとスキル | Managed |
 | [`subagentPromptCacheTtl`](#subagentpromptcachettl) | サブエージェントおよびメインの会話以外のリクエストの[プロンプトキャッシュの有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)を選択します | モデルと応答 | Any file |
 | [`switchModelsOnFlag`](#switchmodelsonflag) | [安全性分類器](https://code.claude.com/docs/ja/model-config.md#ask-before-switching)がリクエストを警告したときに、モデルを自動的に切り替えるか一時停止します | モデルと応答 | Any file |
-| [`syncClaudeAiPlugins`](#syncclaudeaiplugins) | [claude.ai アカウントで有効になっているプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)の読み込みを停止し、新しいプラグインのダウンロードも停止します | プラグインとスキル | User, local, or managed |
-| [`syncClaudeAiSkills`](#syncclaudeaiskills) | [claude.ai アカウントで有効になっているスキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)の読み込みを停止し、新しいスキルのダウンロードも停止します | プラグインとスキル | User, local, or managed |
+| [`syncClaudeAiPlugins`](#syncclaudeaiplugins) | ターミナルセッションで、[claude.ai アカウントで有効になっているプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)の読み込みを停止し、新しいプラグインのダウンロードも停止します | プラグインとスキル | User, local, or managed |
+| [`syncClaudeAiSkills`](#syncclaudeaiskills) | ターミナルセッションで、[claude.ai アカウントで有効になっているスキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)のダウンロードを停止します | プラグインとスキル | User, local, or managed |
 | [`syntaxHighlightingDisabled`](#syntaxhighlightingdisabled) | 差分とコードブロックのシンタックスハイライトをオフにします | インターフェースとターミナル | Any file |
 | [`taskOutputMaxChars`](#taskoutputmaxchars) | v2.1.277 で、この設定がサイズを制御していた `TaskOutput` ツールとともに削除されました | メモリとコンテキスト | Any file |
 | [`teammateDefaultModel`](#teammatedefaultmodel) | v2.1.234 で削除されました。Claude Code がチームメイトのモデルを選択する方法については、[チームメイトとモデルを指定する](https://code.claude.com/docs/ja/agent-teams.md#specify-teammates-and-models)を参照してください | グローバル設定 | Global config |
@@ -969,12 +971,12 @@ Claude Code が確認なしで承認するツール使用をリストします�
 * **デフォルト**: 未設定
 * **セッションごとの上書き**: `--allowedTools` は 1 つのセッションに許可ルールを追加しますが、任意の設定ファイルからの拒否ルールは、それが指定するツールを引き続きブロックします
 
-この例は `git diff` を承認し、Claude Code が確認なしに `.zshrc` を読み取ることを許可します。
+この例は、Claude Code が確認なしに `.zshrc` を読み取ることを許可します。
 
 ```json settings.json theme={null}
 {
   "permissions": {
-    "allow": ["Bash(git diff *)", "Read(~/.zshrc)"]
+    "allow": ["Read(~/.zshrc)"]
   }
 }
 ```
@@ -1047,7 +1049,7 @@ Read および Edit 拒否ルールは、Claude の組み込みファイルツ�
 
 Claude に開始したディレクトリ外のディレクトリへのファイルアクセスを付与し、追加の[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)として使用します。ほとんどの `.claude/` 設定は、これらのディレクトリから[検出されません](https://code.claude.com/docs/ja/permissions.md#additional-directories-grant-file-access-not-configuration)。
 
-* **スコープ**: [`Any file`](#scopes)。ただし、プロジェクトおよびローカルのエントリが付与するサンドボックスの書き込みアクセスには[制限](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)があります
+* **スコープ**: [`Any file`](#scopes)。ただし、プロジェクトおよびローカルのエントリが付与するサンドボックスの書き込みアクセスには[制限](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)があります
 * **タイプ**: ディレクトリパスの配列
 * **デフォルト**: 未設定
 * **セッションごとの上書き**: `--add-dir` および `/add-dir` はこのキーと並行して 1 つのセッションにディレクトリを追加します
@@ -1307,14 +1309,14 @@ Claude が実行するコマンドをファイルシステム、ネットワー�
 * **型**: `enabled`、`failIfUnavailable`、`autoAllowBashIfSandboxed`、`excludedCommands`、`allowUnsandboxedCommands`、`enableWeakerNestedSandbox`、`enableWeakerNetworkIsolation`、`allowAppleEvents`、`allowNestedUserNamespaces`、`bwrapPath`、`socatPath`、`ignoreViolations`、`ripgrep` に加え、`filesystem`、`network`、`credentials` の各オブジェクトを持つオブジェクト
 * **Default**: 未設定。Claude Code はサンドボックスなしでコマンドを実行します
 
-この例では、サンドボックスをオンにし、サンドボックス化されたコマンドの権限プロンプトをスキップし、`docker` をサンドボックスの外で実行し、書き込み可能なパスを 2 つ追加し、PostgreSQL のパスワードファイルを隠し、GitHub と npm を事前に許可します：
+この例では、サンドボックスをオンにし、サンドボックス化されたコマンドに対するほとんどの権限プロンプトをスキップし、`docker compose` をサンドボックスの外で実行します。さらに、書き込み可能なパスを 2 つ追加し、PostgreSQL のパスワードファイルを隠し、GitHub と npm を事前に許可します。
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
-    "excludedCommands": ["docker *"],
+    "excludedCommands": ["docker compose *"],
     "filesystem": {
       "allowWrite": ["/tmp/build", "~/.kube"],
       "denyRead": ["~/.pgpass"]
@@ -1326,13 +1328,13 @@ Claude が実行するコマンドをファイルシステム、ネットワー�
 }
 ```
 
-管理設定が `enabled` や `failIfUnavailable` などのブール値キーを設定した場合、その値は開発者が設定したものをすべて上書きします。Claude Code は配列キーをセッションが読み込む設定スコープ全体でマージするため、開発者はエントリを追加できます。管理設定専用のロックについては、[ポリシーの拡大を開発者に防止させる](https://code.claude.com/docs/ja/sandboxing.md#keep-developers-from-widening-the-policy)を参照してください。組織に対してサンドボックスを必須にするには、[管理設定でサンドボックスを強制する](https://code.claude.com/docs/ja/sandboxing.md#enforce-sandboxing-with-managed-settings)を参照してください。
+管理設定で `enabled` または `failIfUnavailable` キーを設定すると、管理設定の値が適用されます。Claude Code はセッションが読み込む設定スコープ全体で配列キーをマージするため、開発者はエントリを追加できます。管理設定専用のロックについては、[開発者が変更できるサンドボックス設定を制限する](https://code.claude.com/docs/ja/sandbox-admin-config.md#keep-developers-from-widening-the-policy)を参照してください。組織で Bash サンドボックス化を必須にするには、[Bash サンドボックス化ポリシーをデプロイする](https://code.claude.com/docs/ja/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)を参照してください。
 
 ### `sandbox.enabled`
 
 Bash コマンドの[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)をオンにします。`/sandbox` パネルでモードを選択すると、Claude Code はこのキーを現在のプロジェクトの `.claude/settings.local.json` に書き込みます。`~/.claude/settings.json` に設定して、すべてのプロジェクトをサンドボックス化します。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: ブール値
   * `true`: Claude Code は Bash コマンドをサンドボックス化します
   * `false`: Bash コマンドはサンドボックスなしで実行されます
@@ -1350,14 +1352,14 @@ Linux と WSL2 では、サンドボックスは `bubblewrap` と `socat` が必
 
 ### `sandbox.failIfUnavailable`
 
-`sandbox.enabled` が `true` であるにもかかわらず、プラットフォームが非対応であるか依存関係チェックが失敗したためにサンドボックスを起動できない場合に、Claude Code を起動時にエラーで終了させます。このキーがない場合、Claude Code はサンドボックスなしでコマンドを実行します。セキュリティゲートとしてサンドボックス化を必須とする管理されたデプロイでは、この設定を使用できます。
+`sandbox.enabled` が `true` であるにもかかわらず、プラットフォームがサポートしていない、または依存関係チェックが失敗したためにサンドボックスを起動できない場合に、Claude Code を起動時にエラーで終了させます。このキーがない場合、Claude Code はサンドボックスなしでコマンドを実行します。サンドボックス化を必須とする管理対象のデプロイでは、この設定を使用できます。
 
-サンドボックスがサポートしていないプラットフォームでは、このキーがオンの場合、Claude Code は起動しません。[管理設定でサンドボックスを強制する](https://code.claude.com/docs/ja/sandboxing.md#enforce-sandboxing-with-managed-settings)を参照してください。
+サンドボックスがサポートしていないプラットフォームでは、このキーをオンにすると Claude Code は起動しません。[Windows コンピューター向けのロールアウト方法を選択する](https://code.claude.com/docs/ja/sandbox-admin-config.md#plan-for-native-windows)を参照してください。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **型**: Boolean
-  * `true`: `sandbox.enabled` が `true` でサンドボックスを起動できない場合、Claude Code は起動時にエラーで終了します。サンドボックスがそのチェックを通過した後に初期化に失敗した場合、セッションは実行を続けます。その場合、Claude Code は[サンドボックス化された各コマンドを拒否します](https://code.claude.com/docs/ja/sandboxing.md#commands-refused-with-sandbox-is-required)。Anthropic がホストする環境のセッションは、警告付きでそのまま起動でき、`sandbox.filesystem` や `sandbox.network` のルールは適用されません
-  * `false`: サンドボックスを起動できない場合、Claude Code はサンドボックスなしでコマンドを実行します
+  * `true`: `sandbox.enabled` が `true` であるにもかかわらずサンドボックスを起動できない場合、Claude Code は起動時にエラーで終了します。サンドボックスがそのチェックを通過した後に初期化に失敗した場合、セッションは実行を続けます。その場合、Claude Code は[サンドボックス化される各コマンドを拒否します](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#commands-refused-with-sandbox-is-required)。Anthropic がホストする環境のセッションはそれでも起動でき、`sandbox` ルールを適用しません
+  * `false`: サンドボックスを起動できない場合、Claude Code はサンドボックスなしでコマンドを実行できます。ネイティブ Windows の strict サンドボックスモードでは、一部の除外されたものを除き、[PowerShell コマンドを拒否します](https://code.claude.com/docs/ja/sandbox-admin-config.md#plan-for-native-windows)
 * **Default**: `false`
 
 次の例では、管理対象のマシンでサンドボックスをオンにし、`failIfUnavailable` を `true` に設定します。
@@ -1371,15 +1373,13 @@ Linux と WSL2 では、サンドボックスは `bubblewrap` と `socat` が必
 }
 ```
 
-[管理設定でサンドボックスを強制する](https://code.claude.com/docs/ja/sandboxing.md#enforce-sandboxing-with-managed-settings)を参照してください。
-
 ### `sandbox.autoAllowBashIfSandboxed`
 
-サンドボックス化された Bash コマンドを、Claude Code が権限プロンプトなしで実行できるようにします。サンドボックス内で実行できないコマンドは、引き続き通常の権限フローを通ります。`deny` ルールと、`Bash(git push *)` のように内容を限定した `ask` ルールは引き続き適用されますが、単独の `Bash` 確認ルールはサンドボックス化されたコマンドではスキップされます。管理設定でこれを `true` に設定するには、[最上位の管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)の `sandbox` ブロックに追加してください。
+サンドボックス化された Bash コマンドを、Claude Code が権限プロンプトなしで実行できるようにします。サンドボックス内で実行できないコマンドは、引き続き通常の権限フローを経由します。plan モードと auto モード以外では、サンドボックス化されたコマンドは単独の `Bash` 確認ルールをスキップできます。管理設定でこのキーを `true` に設定するには、[最も優先順位の高い管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)の `sandbox` ブロックに追加してください。
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: ブール値
-  * `true`: Claude Code はサンドボックス化された Bash コマンドを権限プロンプトなしで実行します。ただし、[自動許可モード](https://code.claude.com/docs/ja/sandboxing.md#auto-allow-mode)で説明されているケースを除きます。`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` は自動許可をオフにします
+  * `true`: [自動許可モード](https://code.claude.com/docs/ja/sandbox-setup.md#auto-allow-mode)で説明されているとおり、Claude Code はサンドボックス化されたほとんどの Bash コマンドを権限プロンプトなしで実行します。`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` は自動許可をオフにします
   * `false`: サンドボックス化されたコマンドは通常の権限フローを通過するため、許可ルールと権限モードが決定します。`/sandbox` **Mode** タブはこれを通常権限モードと呼びます
 * **デフォルト**: `false`。v2.1.324 より前は、デフォルトは `true` でした
 
@@ -1394,7 +1394,7 @@ Linux と WSL2 では、サンドボックスは `bubblewrap` と `socat` が必
 }
 ```
 
-自動許可モードで引き続きプロンプトが表示される操作と、plan モードでの動作については、[自動許可モード](https://code.claude.com/docs/ja/sandboxing.md#auto-allow-mode)を参照してください。
+Claude Code v2.1.345 以降では、この設定は [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)ではコマンドを承認しませんが、そこでの[ブロックされた読み取りを誰がレビューするか](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)を変更します。
 
 ### `sandbox.excludedCommands`
 
@@ -1402,21 +1402,22 @@ Claude Code がサンドボックスの外で実行するコマンド（サン�
 
 エントリは、Bash 呼び出しのすべてのコマンドをカバーする場合にのみ、Bash 呼び出しをサンドボックスから外します。一部の呼び出し形式はそれでもサンドボックス化されたままです。`docker *` エントリだけでは、`npm ci && docker build .` をサンドボックスから外しません。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+* **スコープ**: [`Any file`](#scopes)。エントリは 1 つのリストに結合されます。[特定の管理設定または `--settings` のキー](https://code.claude.com/docs/ja/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox)が設定されている場合、Claude Code は `.claude/settings.json` と `.claude/settings.local.json` のエントリを無視します。Linux と WSL2 では、[`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/ja/env-vars#variables) が `1` に設定されている間、リスト全体を無視します。
 * **Type**: コマンドパターンの配列
 * **Default**: 未設定。コマンドは除外されません
 
 ```json settings.json theme={null}
 {
   "sandbox": {
-    "excludedCommands": ["docker *"]
+    "excludedCommands": ["docker compose *"]
   }
 }
 ```
 
-Claude Code は、Bash 呼び出しが以下のような形状のいずれかを持つ場合、その呼び出しをサンドボックス化したままにします：
+Bash 呼び出しが次のような形式の場合、Claude Code はその呼び出しをサンドボックス化したままにすることがあります。
 
-* `sudo`、`eval`、または `xargs` で始まるコマンド
+* `docker *` エントリの下での、`/usr/local/bin/docker ps` や `make up` のようなフルパスまたは `make` ターゲット
+* `sudo`、`eval`、`xargs`、または `unshare` で始まるコマンド
 * `cd`、`pushd`、または `popd`（呼び出しのどこにでも出現）
 * コマンド置換、サブシェル、または `if` や `for` などの制御フロー ブロック
 * `docker build . > build.log` や `<<EOF` ヒアドキュメントなどのリダイレクト（ただし `2>&1` のようにファイルディスクリプタを複製するだけのものを除く）
@@ -1425,24 +1426,21 @@ Claude Code は、Bash 呼び出しが以下のような形状のいずれかを
 
 たとえば、`cd build && docker compose up` は `docker *` エントリの下でサンドボックス化されたままであり、`cd` エントリを追加してもそれは変わりません。`git *` エントリの下では、`git clone <url> vendor/lib` はサンドボックスの外で実行されますが、`git clone <url> ~/tools` はサンドボックス化されたままです。クローンは、宛先パスが指す場所に、実行可能なものを含む可能性のあるファイルツリー全体を書き込みます。
 
-除外されたコマンドも通常の権限フローを通過します。除外は便宜的なものであり、セキュリティ境界ではありません。ツールが特定の場所にのみ書き込む必要がある場合は、[`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) を使えばサンドボックス化されたままにできます。
-
-デフォルトでは、どの `excludedCommands` エントリが適用されるかは、サンドボックスが[管理者必須](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)かどうかによって異なります：
-
-* **管理者必須でない場合**：セッションが読み込む設定スコープのエントリが 1 つのリストに結合されます。
-* **管理者必須の場合**：Claude Code は `.claude/settings.json` と `.claude/settings.local.json` のエントリを無視するため、クローンしたリポジトリがコマンドをサンドボックスの外に出すことはできません。管理設定、`--settings`、および `~/.claude/settings.json` のエントリは引き続き適用されます。
+除外されたコマンドも、引き続き通常の権限フローを経由します。`excludedCommands` リストはセキュリティ境界ではありません。除外されたコマンドは[サンドボックスなしで実行され](https://code.claude.com/docs/ja/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)、ユーザーと同じファイル、認証情報、ホストへのアクセス権を持ちます。ツールが特定の場所に書き込むだけでよい場合は、[`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) を使えばサンドボックス化したままにできます。
 
 ### `sandbox.allowUnsandboxedCommands`
 
-サンドボックスによってブロックされた後、Claude が `dangerouslyDisableSandbox` パラメータを使用してコマンドをサンドボックスの外で再試行できるようにします。`false` の場合、Claude Code はそのパラメータを無視します。その結果、サンドボックスの実行中は、Claude が実行するコマンドは [`excludedCommands`](#sandbox-excludedcommands) のエントリに一致しない限りサンドボックス化されます。`/sandbox` **Overrides** タブはその状態を**厳密なサンドボックスモード**として表示します。管理設定で `false` にすると、その対象となる開発者に対して厳密なサンドボックスモードがオンになります。
+サンドボックスにブロックされた後などに、Claude が `dangerouslyDisableSandbox` パラメータを使ってサンドボックスの外でコマンドを再試行できるようにします。`/sandbox` からこれらの再試行をオフにするには、**Overrides** タブで **Strict sandbox mode** を選択します。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)）
+* **スコープ**: [`Any file`](#scopes)。ユーザー設定、`--settings`、または管理設定で `false` を設定すると、プロジェクトの `true` を上書きします。ユーザー設定の場合、これには v2.1.285 以降が必要です。管理設定または `--settings` で `false` にすると、Claude Code は[一部のリポジトリ設定を無視する](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)こともあります。
 * **Type**: ブール値
-  * `true`: Claude がサンドボックスによってブロックされた後、`dangerouslyDisableSandbox` パラメータを使用してコマンドをサンドボックスの外で再試行できます
-  * `false`: Claude Code はそのパラメータを無視するため、サンドボックスの実行中は、Claude が実行するコマンドは `excludedCommands` のエントリに一致しない限りサンドボックス化されます
+  * `true`: Claude は `dangerouslyDisableSandbox` パラメータを使ってサンドボックスの外でコマンドを再試行できます
+  * `false`: Claude Code はそのパラメータを無視するため、サンドボックスが動作している間、Claude が実行するコマンドは [`excludedCommands`](#sandbox-excludedcommands) エントリに一致する場合を除きサンドボックス化されます
 * **Default**: `true`
 
-これにより、管理設定がカバーするすべてのユーザーに対して厳密なサンドボックスモードが強制されます：
+[再試行時にプロンプトが表示されるかどうか](https://code.claude.com/docs/ja/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)は、権限モードと権限ルールによって決まります。auto モードと `bypassPermissions` モードで Bash の再試行時にプロンプトを表示するには、`Bash(dangerouslyDisableSandbox:true)` に対する[確認ルール](https://code.claude.com/docs/ja/permissions.md#match-by-input-parameter)を追加してください。
+
+この例では、管理設定で strict サンドボックスモードをオンにします。
 
 ```json managed-settings.json theme={null}
 {
@@ -1453,21 +1451,21 @@ Claude Code は、Bash 呼び出しが以下のような形状のいずれかを
 }
 ```
 
-管理設定または `--settings` からの `false` は、サンドボックスを[管理者必須](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)にもします。ユーザー設定の `false` はプロジェクトの `true` よりも優先されますが、サンドボックスを管理者必須にはしません。プロジェクトの値よりも優先させるには Claude Code v2.1.285 以降が必要です。
-
-サンドボックスなしの再試行を誰が承認するかは、権限モードと許可ルールによって決まります。[サンドボックスなしの再試行エスケープハッチ](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch)を参照してください。
-
-[`!` シェルモードプロンプト](https://code.claude.com/docs/ja/interactive-mode#shell-mode-with-prefix)で自分で入力するコマンドがサンドボックス化されるときを確認するには、[厳密なサンドボックスモード](https://code.claude.com/docs/ja/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)を参照してください。
+[`!` シェルモードのプロンプト](https://code.claude.com/docs/ja/interactive-mode#shell-mode-with-prefix)で入力したコマンドは、`allowUnsandboxedCommands` が `true` か `false` かにかかわらず、ほとんどのセッションで[サンドボックスの外](https://code.claude.com/docs/ja/sandbox-reference.md#what-runs-outside-the-sandbox)で実行されます。
 
 ### `sandbox.filesystem`
 
-サンドボックス化されたコマンドが読み書きできるパスを制御します。デフォルトでは、作業ディレクトリ、ユーザーごとの一時ディレクトリ、および `--add-dir`、`/add-dir`、または `permissions.additionalDirectories` で追加したディレクトリに書き込めます。また、[デフォルトで隠されている](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)もの以外の認証情報ファイルを含め、ファイルシステムの大部分を読み取れます。
+サンドボックス化されたコマンドが読み書きできるパスを制御します。デフォルトでは、[デフォルトで隠される](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)もの以外の認証情報ファイルを含め、ファイルシステムのほとんどを読み取ることができ、次のようなパスに書き込むことができます。
 
-4 つのパスリストでこれを広げたり狭めたりするか、`disabled` でファイルシステムレイヤーをオフにします。デフォルトの境界については、[ファイルシステムの分離](https://code.claude.com/docs/ja/sandboxing.md#filesystem-isolation)を参照してください。
+* 作業ディレクトリとユーザーごとの一時ディレクトリ
+* `--add-dir`、`/add-dir`、または `permissions.additionalDirectories` で追加したディレクトリ
+* `/tmp/claude` と `~/.npm/_logs`
+
+4 つのパスリストでこのアクセスを広げたり狭めたりするか、`disabled` でファイルシステムレイヤーをオフにします。
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: `allowWrite`、`denyWrite`、`denyRead`、`allowRead` 配列を含むオブジェクト、および `allowManagedReadPathsOnly` と `disabled` ブール値
-* **Default**: 未設定。デフォルトの読み取りおよび書き込み境界が適用されます
+* **デフォルト**: 未設定。そのためデフォルトの読み取りと書き込みの制限が適用されます
 
 この例では、サンドボックス化されたコマンドがビルドディレクトリと kubeconfig に書き込めるようにし、PostgreSQL のパスワードファイルを隠します：
 
@@ -1484,9 +1482,13 @@ Claude Code は、Bash 呼び出しが以下のような形状のいずれかを
 
 Claude Code はこれらのリストを OS のサンドボックス境界で強制するため、`kubectl`、`terraform`、`npm` など、サンドボックス化されたコマンドが起動するすべてのサブプロセスに適用されます。Claude Code は、設定内の[権限ルール](https://code.claude.com/docs/ja/sandboxing.md#permission-rules)を同じリストに追加します：`Edit` の許可ルールと拒否ルールを `allowWrite` と `denyWrite` に、`Read` の拒否ルールを `denyRead` に、`WebFetch(domain:...)` の許可ルールと拒否ルールを [`network`](#sandbox-network) のドメインリストに追加します。
 
-ロックが適用されない限り、Claude Code はセッションが読み込む設定ファイル全体でこれらのリストをマージします。[`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly)は `allowRead` を管理設定からのエントリに制限し、[`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly)は許可されたドメインに対して同じことを行います。[リポジトリロック](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)は、リポジトリの設定ファイルからのエントリを除外します。
+Claude Code は、ロックされたソースと除外されたソースを除き、セッションが読み込む設定ファイル全体でこれらのリストをマージします。
 
-[サンドボックスを設定する](https://code.claude.com/docs/ja/sandboxing.md#configure-sandboxing)は、`--setting-sources` で除外するソースをカバーしています。セッション中にリストを編集すると、Claude Code は[実行中のセッションに変更を適用](https://code.claude.com/docs/ja/settings.md#when-edits-take-effect)します。
+* **管理設定専用のロック**: [`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) 設定は `allowRead` を管理設定のエントリに制限し、[`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) は許可ドメインに対して同じことを行います
+* **リポジトリのエントリ**: `allowManagedDomainsOnly` を `true` に設定した場合、または管理設定か `--settings` で `allowUnsandboxedCommands` を `false` に設定した場合、Claude Code はリポジトリの設定ファイル内の[一部のエントリを無視する](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)ことがあります
+* **除外されたソース**: [`--setting-sources`](https://code.claude.com/docs/ja/cli-reference) または Agent SDK の [`settingSources`](https://code.claude.com/docs/ja/agent-sdk/claude-code-features#control-filesystem-settings-with-settingsources) オプションでソースを除外した場合、そのソースの `filesystem` エントリ、`Edit` ルール、`Read` 拒否ルールはサンドボックスに適用されません
+
+セッション中にリストを編集すると、Claude Code は[実行中のセッションに変更を適用します](https://code.claude.com/docs/ja/settings.md#when-edits-take-effect)。
 
 #### サンドボックスパスプレフィックス
 
@@ -1500,7 +1502,7 @@ Claude Code はこれらのリストを OS のサンドボックス境界で強�
 
 絶対パスの `//path` プレフィックスも機能します。プロジェクト相対解決を期待して単一スラッシュ `/path` を使用する場合は、`./path` に切り替えます。この構文は、`//path` を絶対パスに、`/path` をプロジェクト相対に使用する[Read および Edit 権限ルール](https://code.claude.com/docs/ja/permissions.md#read-and-edit)とは異なります。サンドボックスファイルシステムパスは標準規則を使用するため、`/tmp/build` は絶対パスです。
 
-Claude Code はディレクトリパスから末尾のスラッシュを削除するため、`~/.aws` と `~/.aws/` は同じディレクトリと一致します。v2.1.224 より前では、Claude Code は末尾のスラッシュをサンドボックスに渡していたため、末尾のスラッシュ付きで記述された `denyRead` または `denyWrite` エントリの下のパスを、Claude が引き続き読み取りまたは書き込みできました。
+`sandbox.filesystem` のリストでは、Claude Code はディレクトリパスの末尾のスラッシュを取り除くため、`~/.aws` と `~/.aws/` は同じディレクトリに一致します。
 
 ##### サンドボックスパスでワイルドカードが機能する場所
 
@@ -1534,16 +1536,18 @@ app/
 このエントリはディレクトリ配下のすべてを対象とするため、末尾の `/**` は付けないでください。macOS、Linux、WSL2 では、サンドボックス化されたコマンドの起動時に `app/[slug]` ディレクトリが存在している必要があります。
 
 * **`[slug]` のような角括弧**: macOS ではすべてのリストで、Linux と WSL2 では `denyRead` と `allowRead` で、`./app/[slug]` の角括弧はパターンとしても扱われます。その場合、このエントリは `app/s` や `app/g` など、`app` 配下にある、`slug` のうち 1 文字を名前とするパスにも一致します。このエントリが `allowRead` にある場合、または macOS で `allowWrite` にある場合、サンドボックス化されたコマンドはそれらのパスにもアクセスできます。アクセスさせるべきでないものは名前を変更してください。
-* **`[user-id]` や `[post-id]` のように、ハイフンの左側の文字が右側の文字より後にソートされる角括弧**: `./app/[user-id]` は、すべてのプラットフォームのすべてのリストで、その名前と完全に一致するディレクトリのみを対象とします。v2.1.304 より前は、`denyRead` または `allowRead` にそのようなエントリがあると、Linux と WSL2 でサンドボックス化されたコマンドの起動に失敗していました。
+* **`[user-id]` や `[post-id]` のように、ハイフンの左側の文字が右側の文字より後に並ぶ角かっこ**: `./app/[user-id]` は、すべてのプラットフォームのすべてのリストで、まさにその名前を持つディレクトリのみをカバーします。
 * **波括弧と丸括弧**: これらは通常の文字であるため、`~/data/{keys,tokens}` は 2 つの選択肢ではなく、`{keys,tokens}` という名前の 1 つのディレクトリを対象とします。`~/data/keys` と `~/data/tokens` を対象とするには、それぞれを個別のエントリとして追加してください。
 
 ### `sandbox.filesystem.allowWrite`
 
 作業ディレクトリ、ユーザーごとの一時ディレクトリ、`--add-dir`、`/add-dir`、または `permissions.additionalDirectories` で追加したディレクトリを超えて、サンドボックス化されたコマンドが書き込むことができるパスを追加します。`kubectl` やビルドツールなどのサブプロセスがプロジェクト外に書き込む必要がある場合に使用します。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+`$PATH` 上のディレクトリ、システム設定、シェルの起動ファイルは避けてください。そこに書き込まれたコードは、後でサンドボックスの外で実行される可能性があるためです。
+
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: [サンドボックスパスプレフィックス](#sandbox-path-prefixes)を使用するパス文字列の配列
-* **Default**: 未設定。サンドボックス化されたコマンドは、作業ディレクトリ、ユーザーごとの一時ディレクトリ、`--add-dir` または `/add-dir` で追加したディレクトリ、および [`permissions.additionalDirectories`](#permissions-additionaldirectories) のディレクトリに書き込むことができます
+* **デフォルト**: 未設定。そのためサンドボックス化されたコマンドには[デフォルトの書き込みアクセス](#sandbox-filesystem)が適用されます
 
 これにより、ビルドは `/tmp/build` の下に書き込むことができ、`kubectl` は kubeconfig を更新できます：
 
@@ -1559,7 +1563,7 @@ app/
 
 Linux と WSL2 では、まだ存在しないパスのエントリは効果がないため、先にパスを作成してください。
 
-Claude Code は `allowWrite` エントリと `Edit(...)` 許可権限ルールからのパスをセッションが読み込むすべての設定スコープ全体でマージし、[`permissions.blockReadsOutsideWorkingDirectories`](#sandboxed-commands-under-the-block)がオンの間、リポジトリ設定からのものを除外します。[リポジトリロック](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)によってリポジトリのエントリが除外されることもあります。`allowWrite` エントリは[保護されたパス](https://code.claude.com/docs/ja/sandboxing.md#protected-paths)を解除できません。
+Claude Code は、セッションが読み込む設定スコープ全体で、`allowWrite` エントリと `Edit(...)` 許可権限ルールのパスをマージします。ただし、[`permissions.blockReadsOutsideWorkingDirectories`](#sandboxed-commands-under-the-block) 設定がオンの間は、リポジトリ設定のものを除外します。管理設定または `--settings` に[特定のキー](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)や、`denyRead` エントリなどの読み取り拒否が含まれている場合、Claude Code はリポジトリのエントリを除外することもあります。[保護されたパス](https://code.claude.com/docs/ja/sandbox-reference.md#protected-paths)にあるファイルを変更するには、ご自身で編集してください。
 
 ### `sandbox.filesystem.denyWrite`
 
@@ -1589,7 +1593,7 @@ Claude Code は、セッションが読み込むすべての設定スコープ�
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: [サンドボックスパスプレフィックス](#sandbox-path-prefixes)を使用するパス文字列の配列
-* **デフォルト**: 未設定。このため、サンドボックス化されたコマンドは[デフォルトの読み取りアクセス](https://code.claude.com/docs/ja/sandboxing.md#filesystem-isolation)を維持します。これには[一般的な認証情報の場所](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)は含まれません
+* **デフォルト**: 未設定。そのためサンドボックス化されたコマンドには[デフォルトの読み取りアクセス](https://code.claude.com/docs/ja/sandbox-reference.md#filesystem-isolation)が適用され、[一般的な認証情報の場所](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)は除外されます
 
 ```json settings.json theme={null}
 {
@@ -1605,11 +1609,11 @@ Claude Code は、セッションが読み込むすべての設定スコープ�
 
 ### `sandbox.filesystem.allowRead`
 
-[`denyRead`](#sandbox-filesystem-denyread) がブロックしている領域、または[デフォルトで隠されている](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)領域内の特定のパスについて、読み取りを再び許可します。たとえば、ワークスペースのみの読み取りアクセスを構成する場合に使用します。[重複時の表](https://code.claude.com/docs/ja/sandboxing.md#configure-sandboxing)に示すように、完全一致またはワイルドカードの `denyRead` エントリは、より広い `allowRead` の内側でもブロックされたままです。
+[`denyRead`](#sandbox-filesystem-denyread) がブロックしている領域、または[デフォルトで隠される](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)領域内の特定のパスについて、読み取りを再び許可します。完全一致またはワイルドカードの `denyRead` エントリは、より広い `allowRead` ディレクトリ内でもブロックされたままです。
 
 `~/**/.env` のようなワイルドカードの `denyRead` エントリがディレクトリに一致した場合、Claude Code はその内容の読み取りもブロックします。macOS の v2.1.236 より前では、Claude Code は、ワイルドカードの `denyRead` エントリに一致したパスがより広い `allowRead` エントリにカバーされている場合には、そのパスを再び読み取り可能にしており、一致したディレクトリの内容も読み取り可能なままにしていました。
 
-* **スコープ**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）。プロジェクト設定またはローカル設定では、Claude Code は[デフォルトで隠されている](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)認証情報の場所、またはその内部のパスに対するエントリを無視します。
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)。プロジェクト設定またはローカル設定では、Claude Code は[デフォルトで隠される](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)認証情報の場所、またはその内部のパスに対するエントリを無視します。
 * **Type**: [サンドボックスパスプレフィックス](#sandbox-path-prefixes)を使用するパス文字列の配列
 * **Default**: 未設定
 
@@ -1626,7 +1630,9 @@ Claude Code は、セッションが読み込むすべての設定スコープ�
 }
 ```
 
-Claude Code は `.` エントリをプロジェクト設定ではプロジェクトルートに、ユーザー設定では `~/.claude` に解決します。[`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) が設定されていない限り、Claude Code はセッションが読み込む設定ファイル全体でエントリをマージし、[`permissions.blockReadsOutsideWorkingDirectories`](#sandboxed-commands-under-the-block) がオンの間はリポジトリ設定からのエントリを除外します。[リポジトリロック](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)によってリポジトリのエントリが除外されることもあります。
+Claude Code は、`.` エントリをプロジェクト設定ではプロジェクトルートに、ユーザー設定では `~/.claude` に解決します。Claude Code は、[`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) が設定されている場合を除き、セッションが読み込む設定ファイル全体でエントリをマージします。また、[`permissions.blockReadsOutsideWorkingDirectories`](#sandboxed-commands-under-the-block) 設定がオンの間は、リポジトリ設定のエントリを除外します。
+
+管理設定または `--settings` に[特定のキー](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)や、`denyRead` エントリなどの読み取り拒否が含まれている場合、Claude Code はリポジトリの `allowRead` エントリを除外することもあります。
 
 ### `sandbox.filesystem.allowManagedReadPathsOnly`
 
@@ -1652,13 +1658,17 @@ Claude Code は `.` エントリをプロジェクト設定ではプロジェク
 }
 ```
 
-[ポリシーの拡大を開発者に防止させる](https://code.claude.com/docs/ja/sandboxing.md#keep-developers-from-widening-the-policy)を参照してください。
+[開発者が変更できるサンドボックス設定を制限する](https://code.claude.com/docs/ja/sandbox-admin-config.md#keep-developers-from-widening-the-policy)を参照してください。
 
 ### `sandbox.filesystem.disabled`
 
 ネットワークの隔離を維持したまま、ファイルシステムの隔離をスキップします。サンドボックス化されたコマンドは、ホストのファイルシステムに対して無制限の読み取り・書き込みアクセスを得ます。
 
-* **スコープ**: [`User or managed`](#scopes)。管理設定で `sandbox.filesystem` を何らかの形で設定している場合、`"mode": "deny"` を持つ `sandbox.credentials.files` エントリを記載している場合、または [`sandbox.credentials.preset`](#sandbox-credentials-preset) を `"standard"` に設定している場合は、管理設定のみがこれを設定できます。
+> [!WARNING]
+>
+> このキーをオンにすると、サンドボックス化されたコマンドは、シェルの起動ファイル、`$PATH` 上の実行ファイル、`~/.claude/settings.json` を含め、ユーザーが書き込めるあらゆる場所に書き込めるため、自らのアクセス権を広げることができます。このリスクは、[`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) 設定がオンの場合でも残ります。このキーは、信頼できるワークロードにのみ使用してください。
+
+* **スコープ**: [`User or managed`](#scopes)。管理設定が `sandbox.filesystem` を何らかの形で設定している場合、`"mode": "deny"` を持つ `sandbox.credentials.files` エントリを列挙している場合、または [`sandbox.credentials.preset`](#sandbox-credentials-preset) を `"standard"` に設定している場合は、管理設定のみがこのキーを設定できます。有効な `mask` エントリ、`envVars` エントリ、および `Read` または `Edit` の拒否ルールでは、このキーはロックされません。[`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/ja/env-vars#variables) が `1` に設定されている間、Claude Code はこのキーを無視します。
 * **Type**: ブール値
   * `true`: Claude Code はファイルシステム分離をスキップし、ネットワーク分離を保持します
   * `false`: ファイルシステム分離は有効なままです
@@ -1680,13 +1690,13 @@ Claude Code は `.` エントリをプロジェクト設定ではプロジェク
 }
 ```
 
-このレイヤーがオフの場合、Claude Code は `denyRead`、`credentials.files` の `deny` エントリ、および[デフォルトで隠されている場所](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)のリストを強制しません。一方、`credentials.envVars` エントリと適用済みの `mask` エントリは引き続き機能します。これを設定できるソースと、分離がオフのときに何が変わるかについては、[ファイルシステムの分離を無効にする](https://code.claude.com/docs/ja/sandboxing.md#disable-filesystem-isolation)を参照してください。
+このレイヤーがオフの場合、Claude Code は `denyRead` エントリ、`credentials.files` の `deny` エントリ、`deny` にフォールバックした `mask` エントリ、および[デフォルトで隠される場所](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)のリストを適用しません。`credentials.envVars` エントリと、適用された `mask` エントリは引き続き機能します。
 
 ### `sandbox.ignoreViolations`
 
 コマンドがプローブして拒否されることが予想されるパスのサンドボックス違反レポートを沈黙させます（例えば、スタートアップ時に `/etc/hosts` をチェックするツール）。これらの拒否は違反として表示されず、Claude が見るものにも表示されません。サンドボックスはアクセスをブロックしたままです。レポートのみが抑制されます。キーはコマンドに対して一致するサブストリング（`*` はすべてのコマンドに一致）で、値はそのコマンドで無視する違反のサブストリング（ファイルシステムパスなど）です。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: コマンドサブストリングを違反サブストリングの配列にマップするオブジェクト（通常はパス）
 * **Default**: 未設定。すべての違反が報告されます
 
@@ -1704,7 +1714,7 @@ Claude Code は `.` エントリをプロジェクト設定ではプロジェク
 
 Linux サンドボックスを非特権 Docker コンテナ内で実行します。bubblewrap は新しい `/proc` をマウントできません。代わりに、内部サンドボックスはコンテナの既存の `/proc` をバインドマウントします。これにより、新しいマウントが非表示にするプロセス情報が公開されます。これはセキュリティを低下させます。外部コンテナが既に必要な分離を提供する場合にのみ使用します。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: ブール値
   * `true`: 内部サンドボックスは新しい `/proc` をマウントする代わりに、コンテナの既存の `/proc` をバインドマウントします
   * `false`: サンドボックスは新しい `/proc` をマウントします。これは非特権 Docker コンテナでは機能しません
@@ -1719,13 +1729,13 @@ Linux サンドボックスを非特権 Docker コンテナ内で実行します
 }
 ```
 
-Linux と WSL2 のみ。[Bubblewrap がコンテナ内で起動に失敗する](https://code.claude.com/docs/ja/sandboxing.md#bubblewrap-fails-to-start-inside-a-container)を参照してください。
+Linux と WSL2 のみ。[`Can't mount proc on /newroot/proc`](https://code.claude.com/docs/ja/sandbox-troubleshooting#bubblewrap-fails-to-start-inside-a-container) を参照してください。
 
 ### `sandbox.enableWeakerNetworkIsolation`
 
 macOS でサンドボックス化されたコマンドがシステム TLS トラストサービス `com.apple.trustd.agent` に到達できるようにします。`gh`、`gcloud`、`terraform` などの Go ベースのツールは、[`network.httpProxyPort`](#sandbox-network-httpproxyport)を MITM プロキシとカスタム CA で使用する場合、TLS 証明書を検証するために必要です。これはトラストサービスを通じた潜在的なデータ流出パスを開くことでセキュリティを低下させます。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: ブール値
   * `true`: macOS でサンドボックス化されたコマンドは `com.apple.trustd.agent` に到達できます
   * `false`: macOS でサンドボックス化されたコマンドはシステム TLS トラストサービスに到達できません
@@ -1740,11 +1750,11 @@ macOS でサンドボックス化されたコマンドがシステム TLS トラ
 }
 ```
 
-MITM プロキシを使用しない場合は、代わりに失敗するツールを [`excludedCommands`](#sandbox-excludedcommands) にリストします。[Go ベースの CLI が macOS で TLS 検証に失敗する](https://code.claude.com/docs/ja/sandboxing.md#go-based-clis-fail-tls-verification-on-macos)を参照してください。
+MITM プロキシを使用しない場合は、代わりに失敗するツールを [`excludedCommands`](#sandbox-excludedcommands) に列挙してください。[macOS での TLS 検証の失敗](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#go-based-clis-fail-tls-verification-on-macos)を参照してください。
 
 ### `sandbox.allowAppleEvents`
 
-macOS でサンドボックス化されたコマンドが Apple Events を送信できるようにします。`open`、`osascript`、およびブラウザで URL を開くツールはこれが必要です。これがないと、エラー `-600` で失敗します。これはコード実行分離を削除します。サンドボックス化されたコマンドはユーザープロンプトなしで他のアプリケーションを非サンドボックス化で起動でき、Terminal などの実行中のアプリケーションに AppleScript コマンドを送信できます。これはアプリごとの macOS オートメーション同意プロンプト（TCC）の対象です。
+macOS 上のサンドボックス化されたコマンドが Apple Events を送信できるようにします。これは `open`、`osascript`、およびブラウザで URL を開くツールに必要です。これがない場合、それらはエラー `-600` で失敗します。このキーをオンにすると、サンドボックス化されたコマンドは、ユーザーへのプロンプトなしに他のアプリケーションをサンドボックスなしで起動できます。また、アプリごとの macOS のオートメーション同意プロンプト（TCC）を経たうえで、Terminal などの実行中のアプリケーションに AppleScript コマンドを送信することもできます。
 
 * **Scope**: [`User or managed`](#scopes)
 * **Type**: ブール値
@@ -1761,11 +1771,13 @@ macOS でサンドボックス化されたコマンドが Apple Events を送信
 }
 ```
 
-分離を保持しながら 1 つのそのようなツールを実行するには、代わりに [`excludedCommands`](#sandbox-excludedcommands) に追加します。[macOS の Apple Events](https://code.claude.com/docs/ja/sandboxing.md#security-limitations)を参照してください。
+そのようなツールを 1 つだけサンドボックスの外で実行するには、代わりに `open *` のようなパターンを [`excludedCommands`](#sandbox-excludedcommands) 設定に追加してください。
+
+除外された `open` コマンドは、Claude が書き込んだものを含め、あらゆるファイルやアプリを起動できます。
 
 ### `sandbox.allowNestedUserNamespaces`
 
-Linux と WSL2 上のサンドボックス化されたコマンドがユーザー名前空間を作成できるようにします。Chromium や Electron 独自のサンドボックス、入れ子の bubblewrap、`unshare` はこれを必要とします。このキーを `true` に設定すると、セキュリティ境界がオフになります。サンドボックス化されたコマンドのコードが、サンドボックスの外で実行される可能性があります。rootless の Podman や Buildah については、サンドボックスは他の方法でもそれらを停止させるため、代わりに [`excludedCommands`](#sandbox-excludedcommands) を使用してください。Claude Code v2.1.305 以降が必要です。
+Linux と WSL2 上のサンドボックス化されたコマンドがユーザー名前空間を作成できるようにします。これは Chromium や Electron 自身のサンドボックス、ネストされた bubblewrap、および `unshare` に必要です。このキーを `true` に設定すると、Bash サンドボックス化が緩和されます。つまり、サンドボックス化されたコマンドのコードが、結果的にサンドボックスの外で実行される可能性があります。rootless の Podman や Buildah については、サンドボックスが他の方法でもそれらを止めるため、代わりに [`excludedCommands`](#sandbox-excludedcommands) を使用してください。Claude Code v2.1.305 以降が必要です。
 
 * **スコープ**: [`User or managed`](#scopes)。`true` は、`~/.claude/settings.json`、`--settings` で渡された JSON、または[管理設定](https://code.claude.com/docs/ja/managed-settings.md)からのものが有効になります。Claude Code は、プロジェクトの `.claude/settings.json` または `.claude/settings.local.json` にある `true` を無視します。[`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/ja/env-vars#variables) が `1` に設定されたセッションでは、Claude Code はすべてのソースからの `true` を無視します。`false` は、[設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence)に従い、任意のファイルからのものが有効になります。
 * **型**: ブール値
@@ -1782,9 +1794,28 @@ Linux と WSL2 上のサンドボックス化されたコマンドがユーザ�
 }
 ```
 
-このキーがオンの場合、悪意のあるコマンドを止めるために、[保護されたパス](https://code.claude.com/docs/ja/sandboxing.md#protected-paths)や [`credentials.files`](#sandbox-credentials-files) エントリを含むサンドボックスのいかなる制限にも頼らないでください。[自動許可モード](https://code.claude.com/docs/ja/sandboxing.md#auto-allow-mode)では、そのようなコマンドが権限プロンプトなしで実行される可能性があります。組織にセキュリティチームがある場合は、このキーをオンにする前に相談してください。
+[保護されたパス](https://code.claude.com/docs/ja/sandbox-reference.md#protected-paths)や [`credentials.files`](#sandbox-credentials-files) エントリを含め、悪意のあるコマンドを止めるためにサンドボックスのいかなる制限にも頼らないでください。[自動許可モード](https://code.claude.com/docs/ja/sandbox-setup.md#auto-allow-mode)では、そのコマンドは権限プロンプトなしで実行される可能性があります。組織にセキュリティチームがある場合は、このキーをオンにする前に相談してください。
 
-お使いのツールの解決方法については、[Linux のサンドボックス内で Chromium または rootless Podman が失敗する](https://code.claude.com/docs/ja/sandboxing.md#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux)を参照してください。
+ツールに応じた修正方法については、[Linux で Chromium や rootless Podman が失敗する](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux)を参照してください。
+
+### `sandbox.allowNewRepositories`
+
+macOS 上のサンドボックス化されたコマンドが、作業ディレクトリから 2 階層以内の新しいフォルダ（`lib` や `vendor/lib` など）に Git リポジトリをクローンまたは作成できるようにします。`.build/lib` のようにドットで始まるパスは、ブロックされたままです。このキーをオンにするとサンドボックスが弱まります。Claude Code v2.1.346 以降が必要です。
+
+* **スコープ**: [`User or managed`](#scopes)
+* **型**: Boolean
+  * `true`: macOS 上のサンドボックス化されたコマンドは、新しいフォルダにリポジトリをクローンまたは作成できます
+  * `false`: macOS では、作業ディレクトリ内の新しいフォルダへのサンドボックス化された `git clone` が `Operation not permitted` で失敗することがあります
+* **デフォルト**: `false`
+
+```json settings.json theme={null}
+{
+  "sandbox": {
+    "enabled": true,
+    "allowNewRepositories": true
+  }
+}
+```
 
 ### `sandbox.ripgrep`
 
@@ -1808,7 +1839,7 @@ Claude Code が使用するものの代わりに、独自の ripgrep バイナ�
 
 `PATH` の外にインストールされた bubblewrap バイナリ（エアギャップホスト上のベンダー版など）をサンドボックスに指定します。Claude Code はスタートアップ依存関係チェックと、サンドボックス化された各コマンドをラップするときの両方でパスを使用します。
 
-* **Scope**: [`Managed`](#scopes)。Claude Code はユーザー、プロジェクト、またはローカルファイルがサンドボックスを別のバイナリに指定できないように、管理設定からのみ読み取ります。
+* **スコープ**: [`Managed`](#scopes)
 * **Type**: 文字列。絶対パス。Claude Code は相対パスを削除し、`PATH` ルックアップにフォールバックします
 * **Default**: 未設定。Claude Code は `PATH` で `bwrap` を見つけます
 
@@ -1844,15 +1875,15 @@ Linux と WSL2 のみ。
 
 ### `sandbox.credentials`
 
-[サンドボックス化されたコマンドから保護する](https://code.claude.com/docs/ja/sandboxing.md#protect-credentials)認証情報ファイルと環境変数を宣言します。各エントリは、ファイルの `path` または変数の `name` と、`mode` を指定します。`deny` はサンドボックス内で認証情報を隠し、`mask` はサンドボックス化されたコマンドにプレースホルダーを見せる一方で、[サンドボックスプロキシ](https://code.claude.com/docs/ja/sandboxing.md#mask-credentials)が送信リクエストでプレースホルダーを実際の値に置き換えます。
+[サンドボックス化されたコマンドから保護する](https://code.claude.com/docs/ja/sandbox-setup.md#protect-credentials)認証情報ファイルと環境変数を宣言します。各エントリは、ファイルの `path` または変数の `name` と、`mode` を指定します。`deny` はファイルの内容を隠すか、Claude Code がサンドボックス化されたコマンドを起動する環境から変数を削除します。`mask` は値をプレースホルダーに置き換え、サンドボックスプロキシが送信リクエストでそれを実際の値に置き換えます。
 
 Claude Code は、一般的な認証情報の場所もデフォルトで隠します。[`preset`](#sandbox-credentials-preset) キーがそのリストを制御します。
 
 * **スコープ**: [`Any file`](#scopes)。Claude Code は、`mask` エントリ、`preset`、`allowPlaintextInject`、`awsPairs`、`sigv4` を、ユーザー設定、管理設定、および `--settings` フラグからのみ有効にします。
 * **型**: `preset`、`files`、`envVars`、`allowPlaintextInject`、`awsPairs`、`sigv4` を持つオブジェクト
-* **デフォルト**: 未設定。このため、[デフォルトで隠されている場所](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)のみが保護されます
+* **デフォルト**: 未設定。そのため[デフォルトで隠される場所](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)のみが保護されます
 
-この例では、PostgreSQL のパスワードファイルを隠し、サンドボックス化されたコマンドから `GITHUB_TOKEN` を削除します：
+この例では、PostgreSQL のパスワードファイルと `GITHUB_TOKEN` 変数を拒否します。
 
 ```json settings.json theme={null}
 {
@@ -1865,27 +1896,32 @@ Claude Code は、一般的な認証情報の場所もデフォルトで隠し�
 }
 ```
 
-`deny` ファイル保護はファイルシステムレイヤーの一部であるため、[ファイルシステム分離を無効にする](https://code.claude.com/docs/ja/sandboxing.md#disable-filesystem-isolation)場合は適用されません。環境変数保護は引き続き適用されます。
+`deny` によるファイル保護はファイルシステムレイヤーの一部であるため、[ファイルシステムの隔離を無効にする](#sandbox-filesystem-disabled)と適用されません。`envVars` エントリは引き続き適用されます。
+
+[`--setting-sources`](https://code.claude.com/docs/ja/cli-reference) で設定ソースを除外すると、そのエントリの一部またはすべてが適用されなくなります。
+
+* **プロジェクト設定またはローカル設定**: どのエントリも適用されません
+* **ユーザー設定**: `deny` エントリは引き続き適用され、ファイルのマスクは読み取りブロックになりますが、変数のマスクは破棄されるため、コマンドは実際の値を参照します
 
 #### 管理設定の無効な認証情報エントリ
 
-管理対象の `sandbox.credentials` エントリが検証に失敗した場合、Claude Code は可能な限り認証情報を保護し続けます：
+管理設定の `sandbox.credentials` エントリが検証に失敗した場合、Claude Code は可能な範囲で認証情報の保護を継続します。
 
-* `files` または `envVars` のエントリで、有効な `path` または `name` と `mask` または `deny` の `mode` を持つもの（キャプチャグループがない `extract` パターンなど）は、警告とともに `mode: "deny"` に低下されるため、認証情報はマスクされず、エントリを修正するまでブロックされたままです。低下した `files` エントリは、明示的な `deny` エントリのように [`filesystem.disabled`](https://code.claude.com/docs/ja/sandboxing#disable-filesystem-isolation) をピンします。警告は、管理設定がファイルシステム分離をオフにする場合、その読み取りブロックが強制されないことを記します。
+* `files` または `envVars` 内のエントリで、有効な `path` または `name` と、`mask` または `deny` の `mode` を引き続き持つものは、修正されるまで `deny` に格下げされます。キャプチャグループのない `extract` パターンはその一例です。格下げされた `files` エントリは、明示的な `deny` エントリと同様に [`filesystem.disabled`](#sandbox-filesystem-disabled) をロックし、管理設定がファイルシステムの隔離をオフにしている場合は適用されません。
 * 不明な `mode` または無効な `path` または `name` を持つエントリは削除されます。
 * 各ケースは警告します。エントリが低下または削除されるかどうかに関わらず、残りの有効なエントリは引き続き強制されます。
 
-v2.1.191 以降に適用されます。v2.1.221 より前では、すべての無効なエントリが削除されました。フィールドごとの処理を持つ他の管理キーについては、[管理設定の無効なエントリ](https://code.claude.com/docs/ja/managed-settings.md#invalid-entries-in-managed-settings)を参照してください。
+フィールドごとに処理される他の管理設定キーについては、[管理設定内の無効なエントリ](https://code.claude.com/docs/ja/managed-settings.md#invalid-entries-in-managed-settings)を参照してください。
 
 ### `sandbox.credentials.preset`
 
-サンドボックス化されたコマンドが、`~/.ssh` や `~/.aws` などの一般的な認証情報の場所を読み取れるかどうかを選択します。それらの場所の一覧は、サンドボックス化のページの[デフォルトで隠される認証情報](https://code.claude.com/docs/ja/sandboxing.md#credentials-hidden-by-default)に記載されています。Claude Code v2.1.341 以降が必要です。
+サンドボックス化されたコマンドが、`~/.ssh` や `~/.aws` などの一般的な認証情報の場所を読み取れるかどうかを選択します。それらの場所は、Bash サンドボックス化リファレンスの[デフォルトで隠される認証情報](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)に一覧があります。Claude Code v2.1.341 以降が必要です。
 
 * **スコープ**: [`User or managed`](#scopes)
 * **型**: 文字列
   * `"standard"`: それらの場所を隠します。[`filesystem.allowRead`](#sandbox-filesystem-allowread) で個別に再び読み取り可能にできます
   * `"none"`: それらの場所を読み取り可能なままにします
-* **デフォルト**: `"standard"`。[一部の Claude Desktop セッション](https://code.claude.com/docs/ja/sandboxing.md#hidden-credentials-in-claude-desktop)では、`"standard"` を設定してもそれらの場所は読み取り可能なままになります。
+* **デフォルト**: `"standard"`。[一部の Claude Desktop セッション](https://code.claude.com/docs/ja/sandbox-reference.md#hidden-credentials-in-claude-desktop)では、`"standard"` を設定してもそれらの場所は読み取り可能なままです。
 
 この例では、Claude Code のサインイントークンファイルを含め、それらの場所を読み取り可能なままにします：
 
@@ -1903,13 +1939,15 @@ v2.1.191 以降に適用されます。v2.1.221 より前では、すべての�
 
 ### `sandbox.credentials.files`
 
-認証情報ファイルまたはディレクトリをサンドボックス化されたコマンドから保護します。`"mode": "deny"` の場合、Claude Code はサンドボックス内のパスの読み取りをブロックします。これは [`sandbox.filesystem.denyRead`](#sandbox-filesystem-denyread) と同じ読み取りブロックです。`"mode": "mask"` の場合、Linux と WSL2 でサンドボックス化されたコマンドはファイルのセンチネルコピーを読み取り、サンドボックスプロキシはそのエントリの `injectHosts` への送信リクエストでセンチネルを実際の値に置き換えます。macOS ではファイルはサンドボックス内で読み取り不可です。`"mode": "mask"` には Claude Code v2.1.221 以降が必要です。
+認証情報ファイルまたはディレクトリを、サンドボックス化されたコマンドから保護します。`"mode": "deny"` の場合、Claude Code はサンドボックス内でのそのパスの読み取りをブロックします。`"mode": "mask"` の場合、Linux と WSL2 上のサンドボックス化されたコマンドは、ファイルのセンチネルコピーを読み取ります。サンドボックスプロキシは、送信リクエストでそれを実際の値に置き換えます。macOS では、代わりにそのファイルはサンドボックス内で読み取り不可になります。
+
+Linux と WSL2 では、[デフォルトで隠される](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)ディレクトリ内のファイルをマスクすると、そのディレクトリの残りの部分が読み取り可能になることがあります。
 
 * **Scope**: [`Any file`](#scopes)。Claude Code はプロジェクト `.claude/settings.json` とローカル `.claude/settings.local.json` から `mask` エントリを削除します。
 * **Type**: オブジェクトの配列。各オブジェクトは `path` と `"deny"` または `"mask"` の `mode`、および optional [ファイルのマスクフィールド](#mask-fields-for-files)を含みます
 * **デフォルト**: 未設定
 
-この例では、PostgreSQL のパスワードファイルを隠し、`gh` の hosts ファイルをマスクして、`api.github.com` へのリクエストでのみ実際の値に置き換えます：
+この例では、PostgreSQL のパスワードファイルを隠し、`gh` の hosts ファイルをマスクして、`api.github.com` へのリクエストで実際の値に置き換えます。
 
 ```json settings.json theme={null}
 {
@@ -1919,29 +1957,33 @@ v2.1.191 以降に適用されます。v2.1.221 より前では、すべての�
         { "path": "~/.pgpass", "mode": "deny" },
         { "path": "~/.config/gh/hosts.yml", "mode": "mask", "injectHosts": ["api.github.com"] }
       ]
+    },
+    "network": {
+      "tlsTerminate": {},
+      "allowedDomains": ["api.github.com"]
     }
   }
 }
 ```
 
-パスは `sandbox.filesystem.*` 設定と同じ[プレフィックス](#sandbox-path-prefixes)を使用し、Claude Code はセッションが読み込むすべての設定スコープから配列をマージします。[認証情報を保護する](https://code.claude.com/docs/ja/sandboxing.md#protect-credentials)は、`--setting-sources` で除外するソースから何が引き続き適用されるかをカバーしています。`mask` エントリには Claude Code v2.1.221 以降が必要です。
+パスは `sandbox.filesystem.*` 設定と同じ[プレフィックス](#sandbox-path-prefixes)を使用し、Claude Code はセッションが読み込むすべての設定スコープから配列をマージします。
 
-`mask` 置換はサンドボックスプロキシを通じてのみ実行されるため、[`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate)、または プレーン HTTP テストネットワークの場合は [`allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) を設定します。`mask` は単一ファイルに適用されるため、各認証情報ファイルを個別にリストします。Claude Code は `deny` エントリの `mask` フィールドを受け入れますが、無視します。[認証情報をマスクする](https://code.claude.com/docs/ja/sandboxing.md#mask-credentials)はどの設定ソースが尊重されるかを、[認証情報ファイルをマスクする](https://code.claude.com/docs/ja/sandboxing.md#mask-credential-files)はエントリが `deny` にフォールバックするときをカバーしています。
+`mask` の置き換えはサンドボックスプロキシ経由でのみ行われるため、[`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate) を設定するか、プレーン HTTP のテストネットワークでは [`allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) を設定してください。各認証情報ファイルは個別に列挙してください。glob、8 MiB を超えるファイル、UTF-8 でないファイルなどのパスでは、`mask` エントリは `deny` にフォールバックします。Claude Code は `deny` エントリ上の `mask` フィールドを受け入れますが、無視します。
 
 #### ファイルのマスクフィールド
 
-`mask` エントリはこれらの optional フィールドを受け入れます。`extract` または `decode` がない場合、Claude Code はファイル全体の内容を 1 つのセンチネルで置き換えます。ファイルシステム分離がオンの macOS では、Claude Code は `extract` または `decode` が実行される前に `mask` エントリを `deny` として適用します。[認証情報ファイルをマスクする](https://code.claude.com/docs/ja/sandboxing.md#mask-credential-files)を参照してください。
+`mask` エントリは、次の省略可能なフィールドを受け入れます。`extract` も `decode` もない場合、Claude Code はファイルの内容全体を 1 つのセンチネルに置き換えます。macOS でファイルシステムの隔離がオンの場合、Claude Code は `extract` や `decode` が実行される前に、`mask` エントリを `deny` として適用します。
 
 | フィールド | 型 | 何をするか |
 | :- | :- | :- |
-| `extract` | 文字列。少なくとも 1 つのキャプチャグループを持つ正規表現 | 各一致のグループ 1 でキャプチャされたテキストのみをマスクするため、ファイルの残りの部分は解析可能なままです。`decode` も設定されている場合、Claude Code は各キャプチャをそのまま置き換えるのではなく、JWT の可能性があるものとしてチェックします。v2.1.221 以降が必要です |
-| `onExtractNoMatch` | `"warn"`、`"deny"`、または `"error"`。デフォルト `"warn"` | `extract` または `decode` がマスクするものを見つけられない場合に何が起こるか。`warn` はファイルをサンドボックス内で読み取り可能なままにし、`deny` は読み取り不可にし、`error` は設定を修正するまでサンドボックスセットアップを停止します。Claude Code は、読み取りブロックが強制されない場合、`deny` を `error` として扱います。[ファイルシステム分離を無効にする](https://code.claude.com/docs/ja/sandboxing.md#disable-filesystem-isolation)か、[`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread)エントリがパスを再度開く場合です。v2.1.221 以降が必要です。`decode` ケースには v2.1.224 以降が必要です |
-| `decode` | 文字列 `"jwt"` | ファイル内の JSON Web Token（JWT）を見つけます。組み込みパターンまたは設定されている場合は `extract` を使用して、各候補を検証し、構造的に有効な偽のトークンで置き換えます。サンドボックス内のコードがトークンをデコードし続けるようにします。候補が検証されない場合、`onExtractNoMatch` が結果を管理します。v2.1.224 以降が必要です |
-| `maskClaims` | 文字列の配列。少なくとも 1 つのクレーム名。`decode` が必要 | 各検証済み JWT 内の名前付きトップレベルペイロードクレームのみをマスクし、変更されたペイロードの周りにトークンを再構築します。他のクレームは読み取り可能なままです。名前付きクレームが一致しない場合、`onExtractNoMatch` が結果を管理します。v2.1.224 以降が必要です |
-| `maskDuplicates` | ブール値。デフォルト `false` | 各マスクされた値の逐語的なコピーをファイル内の他の場所でも置き換えます。例えば、コメントに貼り付けられたシークレット。Claude Code は生のサブストリングと一致するため、長く、高エントロピーのシークレット用に予約します。`extract` または `decode` が設定されている場合にのみ参照されます。v2.1.221 以降が必要です |
-| `injectHosts` | 文字列の配列。各ホストは [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) でも許可されている必要があります | サンドボックスプロキシがセンチネルを実際の値に置き換えるホストを絞ります。未設定の場合、プロキシは `sandbox.network.allowedDomains` のすべてのホストへのリクエストで実際の値に置き換えます。v2.1.221 以降が必要です |
+| `extract` | 文字列。少なくとも 1 つのキャプチャグループを持つ正規表現 | 各一致のグループ 1 でキャプチャされたテキストのみをマスクし、ファイルの残りの部分をパース可能なままにします。`decode` も設定されている場合、Claude Code は各キャプチャをそのまま置き換えるのではなく、JWT の候補としてチェックします |
+| `onExtractNoMatch` | `"warn"`、`"deny"`、または `"error"`。デフォルトは `"warn"` | `extract` または `decode` がマスクする対象を何も見つけなかった場合の動作です。`warn` は実際のファイルをサンドボックス内で読み取り可能なままにするため、パターンが一致しない可能性がある場合は `deny` を設定してください。`deny` はファイルを読み取り不可にし、`error` は設定を修正するまでサンドボックスのセットアップを停止します。[ファイルシステムの隔離を無効にしている](#sandbox-filesystem-disabled)、または [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) エントリがそのパスを再び許可しているために読み取りブロックが適用されない場合、Claude Code は `deny` を `error` として扱います |
+| `decode` | 文字列 `"jwt"` | 組み込みパターンまたは `extract` を使ってファイル内の JSON Web Token（JWT）を見つけ、検証された各トークンを、コードが引き続きデコードできる構造的に有効な偽のトークンに置き換えます。検証される候補がない場合は、`onExtractNoMatch` によって結果が決まります |
+| `maskClaims` | 文字列の配列。少なくとも 1 つのクレーム名が必要。`decode` が必要 | 検証された各 JWT 内の、指定された最上位のペイロードクレームのみをマスクし、変更されたペイロードを使ってトークンを再構築するため、他のクレームは読み取り可能なままです。指定されたクレームがどれも一致しない場合は、`onExtractNoMatch` によって結果が決まります |
+| `maskDuplicates` | Boolean。デフォルトは `false` | コメントに貼り付けられたシークレットなど、ファイル内の他の場所にある各マスク値の完全なコピーも置き換えます。Claude Code は生の部分文字列で照合するため、長くエントロピーの高いシークレットにのみ使用してください。`extract` または `decode` が設定されている場合にのみ参照されます |
+| `injectHosts` | 文字列の配列。各要素は [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) でも許可されているホスト | サンドボックスプロキシが実際の値に置き換えるホストを絞り込みます。設定しない場合、実際の値は許可された任意のホストに送られる可能性があるため、各エントリに設定してください。照合ではポートは無視されます |
 
-これにより、`gh` ホストファイル内の `oauth_token` 値のみがマスクされ、ファイル内のそれぞれの他のコピーが置き換えられ、パターンが何も一致しない場合はファイルが読み取り不可になり、`api.github.com` へのリクエストでのみセンチネルが実際のトークンに置き換えられます：
+この例では、`gh` の hosts ファイル内の `oauth_token` の値とそのコピーをマスクし、パターンが何にも一致しない場合はファイルを読み取り不可にします。
 
 ```json settings.json theme={null}
 {
@@ -1964,13 +2006,13 @@ v2.1.191 以降に適用されます。v2.1.221 より前では、すべての�
 
 ### `sandbox.credentials.envVars`
 
-環境変数を、サンドボックス化されたコマンドから保護します。`"mode": "deny"` の場合、Claude Code はサンドボックス化されたコマンドの環境からその変数を削除します。`"mode": "mask"` の場合、サンドボックス化されたコマンドにはセッションごとのセンチネル値が見え、サンドボックスのプロキシは、そのエントリの `injectHosts` への送信リクエストでそれを実際の値に置き換えます。これにより、`gh` や `npm` などのツールは引き続き認証できます。
+サンドボックス化されたコマンドに対して環境変数を拒否またはマスクします。`"mode": "deny"` の場合、Claude Code はサンドボックス化されたコマンドを起動する環境からその変数を削除します。`"mode": "mask"` の場合、その環境で変数をセッションごとのセンチネル値に設定します。サンドボックスプロキシは送信リクエストでそれを実際の値に置き換えるため、`gh` や `npm` などのツールは引き続き認証できます。
 
 * **Scope**: [`Any file`](#scopes)。Claude Code はプロジェクト `.claude/settings.json` とローカル `.claude/settings.local.json` から `mask` エントリを削除します。
 * **Type**: オブジェクトの配列。各オブジェクトは `name` と `"deny"` または `"mask"` の `mode`、および optional [環境変数のマスクフィールド](#mask-fields-for-environment-variables)を含みます
 * **Default**: 未設定。環境変数は保護されません
 
-これにより、`NPM_TOKEN` がサンドボックス化されたコマンドから削除され、`GITHUB_TOKEN` がマスクされ、`api.github.com` へのリクエストでのみセンチネルが実際の値に置き換えられます：
+この例では、`NPM_TOKEN` 変数を拒否し、`GITHUB_TOKEN` をマスクして、`api.github.com` へのリクエストで実際の値に置き換えます。
 
 ```json settings.json theme={null}
 {
@@ -1980,14 +2022,18 @@ v2.1.191 以降に適用されます。v2.1.221 より前では、すべての�
         { "name": "NPM_TOKEN", "mode": "deny" },
         { "name": "GITHUB_TOKEN", "mode": "mask", "injectHosts": ["api.github.com"] }
       ]
+    },
+    "network": {
+      "tlsTerminate": {},
+      "allowedDomains": ["api.github.com"]
     }
   }
 }
 ```
 
-`name` は文字または下線で始まり、文字、数字、下線のみを含む必要があります。Claude Code はセッションが読み込むすべての設定スコープから配列をマージし、同じ変数が両方のモードで表示される場合は `deny` を適用します。[認証情報を保護する](https://code.claude.com/docs/ja/sandboxing.md#protect-credentials)は、`--setting-sources` で除外するソースから何が引き続き適用されるかをカバーしています。
+`name` は英字またはアンダースコアで始まり、英字、数字、アンダースコアのみを含む必要があります。Claude Code はセッションが読み込むすべての設定スコープから配列をマージし、同じ変数が両方のモードで現れた場合は `deny` を適用します。
 
-`mask` 置換はサンドボックスプロキシを通じてのみ実行されるため、[`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate)、または プレーン HTTP テストネットワークの場合は [`allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) を設定します。[認証情報をマスクする](https://code.claude.com/docs/ja/sandboxing.md#mask-credentials)を参照してください。Claude Code は `deny` エントリの `mask` フィールドを受け入れますが、無視します。
+`mask` の置き換えはサンドボックスプロキシ経由でのみ行われるため、[`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate) を設定するか、プレーン HTTP のテストネットワークでは [`allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) を設定してください。Claude Code は `deny` エントリ上の `mask` フィールドを受け入れますが、無視します。
 
 #### 環境変数のマスクフィールド
 
@@ -1995,11 +2041,11 @@ v2.1.191 以降に適用されます。v2.1.221 より前では、すべての�
 
 | フィールド | 型 | 何をするか |
 | :- | :- | :- |
-| `extract` | 文字列。少なくとも 1 つのキャプチャグループを持つ正規表現 | 各一致のグループ 1 でキャプチャされたテキストのみをマスクします。例えば、`DATABASE_URL` 接続文字列内のパスワード。値の残りは解析可能なままです。v2.1.224 以降が必要です |
-| `onExtractNoMatch` | `"warn"`、`"deny"`、または `"error"`。デフォルト `"warn"`。`decode` を持つエントリでは、`"warn"` のみが受け入れられます | `extract` が何も一致しない場合に何が起こるか。`warn` は変数をマスクなしで渡し、`deny` はサンドボックス内でそれをアンセットし、`error` は設定を修正するまでサンドボックスセットアップを停止します。v2.1.224 以降が必要です |
-| `decode` | 文字列 `"jwt"` | 全体の値が JWT であることを検証し、構造的に有効な偽のトークンで置き換えます。サンドボックス内のコードがトークンをデコードし続けるようにします。プロキシは送信時に偽のトークンを実際のトークン全体に置き換えます。検証されない値は警告とともにマスクなしで渡されます。v2.1.224 以降が必要です |
-| `maskClaims` | 文字列の配列。少なくとも 1 つのクレーム名。`decode` が必要 | デコードされた JWT 内の名前付きトップレベルペイロードクレームのみをマスクし、変更されたペイロードの周りにトークンを再構築します。他のクレームは読み取り可能なままです。名前付きクレームが一致しない場合、変数は警告とともにマスクなしで渡されます。v2.1.224 以降が必要です |
-| `injectHosts` | 文字列の配列。各文字列は [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) でも許可されているホスト | サンドボックスプロキシが実際の値に置き換えるホストを列挙します。`injectHosts` のないほとんどの変数では、プロキシは `sandbox.network.allowedDomains` のすべてのホストへのリクエストで実際の値に置き換えます。IPv6 の宛先は、角括弧付きの形式ではなく、`"::1"` のように圧縮形式のアドレスをそのまま書いてください。[`injectHosts` の IPv6 宛先](https://code.claude.com/docs/ja/sandboxing#ipv6-destinations-in-injecthosts)を参照してください |
+| `extract` | 文字列。少なくとも 1 つのキャプチャグループを持つ正規表現 | `DATABASE_URL` の接続文字列内のパスワードなど、各一致のグループ 1 でキャプチャされたテキストのみをマスクし、値の残りの部分をパース可能なままにします |
+| `onExtractNoMatch` | `"warn"`、`"deny"`、または `"error"`。デフォルトは `"warn"`。`decode` を持つエントリでは `"warn"` のみが受け入れられます | `extract` が何にも一致しなかった場合の動作です。`warn` は変数をマスクせずにそのまま渡し、`deny` はサンドボックス化されたコマンドの起動時の環境から変数を削除し、`error` は設定を修正するまでサンドボックスのセットアップを停止します |
+| `decode` | 文字列 `"jwt"` | 値全体が JWT であることを検証し、コードが引き続きデコードできる構造的に有効な偽のトークンに置き換えます。プロキシは送信時にそれを実際のトークン全体に置き換えます。検証されない値は、警告とともにマスクされずにそのまま渡されます |
+| `maskClaims` | 文字列の配列。少なくとも 1 つのクレーム名が必要。`decode` が必要 | デコードされた JWT 内の、指定された最上位のペイロードクレームのみをマスクし、変更されたペイロードを使ってトークンを再構築するため、他のクレームは読み取り可能なままです。指定されたクレームがどれも一致しない場合、変数は警告とともにマスクされずにそのまま渡されます |
+| `injectHosts` | 文字列の配列。各要素は [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) でも許可されているホスト | サンドボックスプロキシが実際の値に置き換えるホストを列挙します。`injectHosts` のないほとんどの変数では、プロキシは許可された任意のホストへのリクエストで実際の値に置き換えることができるため、各エントリに設定してください。照合ではポートは無視されます。IPv6 の宛先は、`"::1"` のように角かっこなしの圧縮形式のアドレスとして記述します |
 
 これにより、`DATABASE_URL` 内のパスワードのみがマスクされ、パターンが何も一致しない場合は変数がアンセットされ、`SERVICE_JWT` の JWT がマスクされます。`api_key` を除くすべてのクレームは読み取り可能なままです：
 
@@ -2048,7 +2094,7 @@ TLS 終了 HTTPS だけでなく、プレーン HTTP リクエストでも `mask
 
 ### `sandbox.credentials.awsPairs`
 
-マスクされた環境変数をグループ化して、認証情報が非標準の名前の変数に存在する場合、[SigV4 再署名](https://code.claude.com/docs/ja/sandboxing.md#re-sign-aws-requests)用に 1 つの AWS 認証情報を形成します。Claude Code は、従来の `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN` トリオを全体の値をマスクする場合、自動的にリンクするため、他の名前の場合にのみこのキーが必要です。Claude Code v2.1.224 以降が必要です。
+1 つの AWS 認証情報を構成するマスクされた環境変数をグループ化し、サンドボックスプロキシが SigV4 リクエストに再署名できるようにします。シークレットキーのみをマスクすると、リクエストは AWS で失敗します。Claude Code は、慣例的な `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN` の 3 つ組について、値全体をマスクした場合は自動的に関連付けるため、このキーが必要なのは他の名前の場合だけです。
 
 * **Scope**: [`User or managed`](#scopes)
 * **Type**: オブジェクトの配列。各オブジェクトは `accessKeyIdVar`、`secretAccessKeyVar`、および optional `sessionTokenVar` を含み、`sandbox.credentials.envVars` エントリに名前を付けます
@@ -2080,7 +2126,7 @@ TLS 終了 HTTPS だけでなく、プレーン HTTP リクエストでも `mask
 
 ### `sandbox.credentials.sigv4`
 
-サンドボックスプロキシが [再署名できない](https://code.claude.com/docs/ja/sandboxing.md#re-sign-aws-requests)AWS リクエスト形式で何をするかを選択します：`streaming` は aws-chunked ストリーミングアップロード、`presigned` は事前署名 URL、`sigv4a` は SigV4A 非対称署名です。これは、マスクされたペアのプレースホルダーアクセスキー ID で署名されたリクエストにのみ適用されます。Claude Code v2.1.224 以降が必要です。
+サンドボックスプロキシが[再署名](#sandbox-credentials-awspairs)できない 3 つの AWS リクエスト形式をどう扱うかを選択します。aws-chunked ストリーミングアップロード用の `streaming`、署名付き URL 用の `presigned`、SigV4A 非対称署名用の `sigv4a` です。これは、マスクされたペアのプレースホルダーのアクセスキー ID で署名されたリクエストにのみ適用されます。
 
 * **Scope**: [`User or managed`](#scopes)
 * **Type**: `streaming`、`presigned`、`sigv4a` を含むオブジェクト。各オブジェクトは以下のいずれかです：
@@ -2102,15 +2148,13 @@ TLS 終了 HTTPS だけでなく、プレーン HTTP リクエストでも `mask
 }
 ```
 
-`deny` の場合、プロキシはリクエストを失敗させます。`passthrough` の場合、プロキシはマスクされたプレースホルダーから計算された署名でリクエストを転送するため、AWS はそれを拒否し、呼び出しツールはプロキシエラーの代わりに AWS 自体のレスポンスを受け取ります。
-
 ### `sandbox.network`
 
-サンドボックス化されたコマンドが到達できるホスト、ポート、ソケットを制御します。サンドボックスは送信トラフィックをプロキシを通じてルーティングし、これらのリストを強制します。[ネットワーク分離](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)を参照して、プロキシがどのように決定するか、およびいつプロンプトするかを確認してください。
+サンドボックス化されたコマンドがアクセスできるホスト、ポート、ソケットを制御します。サンドボックスは送信トラフィックを、これらのリストを適用するプロキシ経由でルーティングします。[新しいホストがどのように承認されるか](https://code.claude.com/docs/ja/sandbox-reference.md#hosts-outside-your-allowed-domains)を参照してください。
 
 * **Scope**: [`Any file`](#scopes)。`strictAllowlist`、`allowManagedDomainsOnly`、`tlsTerminate` は、それらのエントリが言うように、より少ないソースから読み取られます。
 * **Type**: 以下のサブキーを含むオブジェクト
-* **Default**: 未設定。ドメインは事前に許可されず、[新しい各ホストをどう扱うか](https://code.claude.com/docs/ja/sandboxing.md#hosts-outside-your-allowed-domains)は権限モードによって決まります
+* **デフォルト**: 未設定。そのため事前に許可されるドメインはなく、権限モードによって[新しい各ホストの扱い](https://code.claude.com/docs/ja/sandbox-reference.md#hosts-outside-your-allowed-domains)が決まります
 
 これにより、GitHub と npm が事前に許可され、`uploads.github.com` がブロックされ、コマンドが localhost にバインドできます：
 
@@ -2126,13 +2170,13 @@ TLS 終了 HTTPS だけでなく、プレーン HTTP リクエストでも `mask
 }
 ```
 
-Claude Code は設定スコープ全体で配列サブキーをマージするため、[リポジトリロック](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)が適用される場合を除き、プロジェクトはユーザーのリストにドメインを追加できます。Claude Code は、設定内の `WebFetch(domain:...)` の許可および拒否の[権限ルール](https://code.claude.com/docs/ja/sandboxing.md#permission-rules)をドメインリストに追加します。
+Claude Code は配列のサブキーを設定スコープ全体でマージするため、Claude Code が[リポジトリのエントリを無視する](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)場合を除き、プロジェクトはユーザーのリストにドメインを追加できます。Claude Code は、設定内の `WebFetch(domain:...)` の許可および拒否の[権限ルール](https://code.claude.com/docs/ja/sandbox-reference.md#permission-rules)をドメインリストに追加します。
 
 ### `sandbox.network.allowUnixSockets`
 
 macOS でサンドボックス化されたコマンドが接続できる Unix ソケットパスをリストします。Claude Code は Linux と WSL2 でこのリストを無視します。seccomp フィルタはソケットパスを検査できません。これらの環境では代わりに [`allowAllUnixSockets`](#sandbox-network-allowallunixsockets) を使用します。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: 文字列の配列。各ソケットパス
 * **Default**: 未設定。macOS サンドボックスはすべての Unix ソケットをブロックします
 
@@ -2146,16 +2190,16 @@ macOS でサンドボックス化されたコマンドが接続できる Unix �
 }
 ```
 
-ソケットパスは広いアクセスを許可できます。たとえば、`/var/run/docker.sock` を許可すると、サンドボックス化されたコマンドが Docker デーモンを制御できます。[セキュリティ制限](https://code.claude.com/docs/ja/sandboxing.md#security-limitations)を参照してください。
+ソケットパスは広範なアクセスを付与する可能性があります。たとえば、`/var/run/docker.sock` を許可すると、サンドボックス化されたコマンドが Docker デーモンを制御できるようになります。
 
 ### `sandbox.network.allowAllUnixSockets`
 
-サンドボックス化されたコマンドがすべての Unix ソケットに接続できるようにします。Linux と WSL2 では、サンドボックスの [seccomp フィルタ](https://code.claude.com/docs/ja/sandboxing.md#set-up-linux-and-wsl2) は `socket(AF_UNIX, ...)` 呼び出しをブロックするため、これは Unix ソケットを許可する唯一の方法です。フィルタが不足している場合（`/sandbox` がその Dependencies タブで報告する場合）、サンドボックスは Unix ソケット呼び出しをブロックしません。[Linux と WSL2 をセットアップする](https://code.claude.com/docs/ja/sandboxing.md#set-up-linux-and-wsl2)を参照して、フィルタがどこから来るかを確認してください。
+ホストの制御権を与えうる Docker ソケットを含め、サンドボックス化されたコマンドがすべての Unix ソケットに接続できるようにします。Linux と WSL2 では、サンドボックスの seccomp フィルターが `socket(AF_UNIX, ...)` 呼び出しをブロックするため、そこで Unix ソケットを許可するにはこのキーを使用してください。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **型**: ブール値
   * `true`: サンドボックス化されたコマンドはすべての Unix ソケットに接続できます。Linux と WSL2 では、VM ソケット（`AF_VSOCK` アドレスファミリー）にも接続できます
-  * `false`: サンドボックスは Unix ソケットの接続をブロックします。macOS では `allowUnixSockets` 内のパスを除いてブロックし、Linux と WSL2 では seccomp フィルターが存在する場合にそれを通じてブロックします
+  * `false`: サンドボックスは Unix ソケット接続をブロックします。macOS では `allowUnixSockets` 内のパスを除き、Linux と WSL2 では seccomp フィルターによってブロックします
 * **Default**: `false`
 
 ```json settings.json theme={null}
@@ -2172,9 +2216,11 @@ WSL2 では、`true` は `cmd.exe` や `powershell.exe` などの Windows バイ
 
 ### `sandbox.network.allowLocalBinding`
 
-macOS でサンドボックス化されたコマンドがネットワークポートでリッスンし（開発サーバーの起動など）、localhost の任意のポートに接続できるようにします。ループバック以外のアドレスでリッスンするコマンドは、他のマシンからの接続を受け付けます。Linux と WSL2 では各サンドボックス化されたコマンドが独自のループバックインターフェースを持つため、このキーは効果がありません。Linux または WSL2 からホスト上のサーバーに到達するには、[コマンドが localhost 上のサーバーに到達できない](https://code.claude.com/docs/ja/sandboxing.md#a-command-fails-to-reach-a-server-on-localhost)を参照してください。
+macOS 上のサンドボックス化されたコマンドが、開発サーバーの起動などのためにネットワークポートで待ち受けたり、localhost 上の任意のポートに接続したりできるようにします。ループバック以外のアドレスで待ち受けるコマンドは、他のマシンからの接続を受け付けます。デバッガーなど認証のない localhost サービスは、サンドボックスの外でそのコマンドの代わりに動作する可能性があります。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+このキーは、サンドボックス化された各コマンドが独自のループバックインターフェースを持つ Linux と WSL2 では効果がありません。Linux または WSL2 からホスト上のサーバーにアクセスするには、[サンドボックス化されたコマンドが localhost 上のサーバーにアクセスできない](https://code.claude.com/docs/ja/sandbox-troubleshooting.md#a-command-fails-to-reach-a-server-on-localhost)を参照してください。
+
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: ブール値
   * `true`: macOS でサンドボックス化されたコマンドは任意のローカルアドレスでリッスンし、localhost の任意のポートに接続できます
   * `false`: macOS でサンドボックス化されたコマンドはポートでリッスンすることも、localhost 上のサーバーに直接接続することもできません
@@ -2192,9 +2238,9 @@ macOS でサンドボックス化されたコマンドがネットワークポ�
 
 ### `sandbox.network.allowMachLookup`
 
-macOS のサンドボックスが参照できる追加の XPC および Mach サービス名を記載します。iOS Simulator や Playwright など、XPC で通信するツールは、そのサービスをここに記載する必要があります。サンドボックス化されたコマンドは、サンドボックスの外にある、記載した各サービスにアクセスでき、サンドボックスは[それらのサービスがコマンドのために行う処理を制限しません](https://code.claude.com/docs/ja/sandboxing.md#security-limitations)。
+macOS のサンドボックスが検索できる追加の XPC および Mach サービス名を列挙します。iOS Simulator や Playwright など、XPC 経由で通信するツールは、そのサービスをここに列挙する必要があります。サンドボックス化されたコマンドは、列挙した各サービスにサンドボックスの外からアクセスでき、サンドボックスはそれらのサービスがそのコマンドのために行う処理を制限しません。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: 文字列の配列。各サービス名。単一の末尾 `*` はプレフィックスと一致し、`"*"` だけはすべてのサービスと一致します
 * **Default**: 未設定
 
@@ -2212,13 +2258,13 @@ macOS のサンドボックスが参照できる追加の XPC および Mach サ
 
 ### `sandbox.network.allowedDomains`
 
-サンドボックス化されたコマンドからの送信トラフィック用にドメインを事前に許可するため、サンドボックスはそれらについてプロンプトしません。`*.example.com` などのワイルドカードはサブドメインと一致し、optional `:port` サフィックスはエントリを 1 つのポートに制限します。ポートなしのエントリはすべてのポートと一致します。
+サンドボックス化されたコマンドからの送信トラフィックについてドメインを事前に許可し、サンドボックスがそれらについてプロンプトを表示しないようにします。`*.example.com` のようなワイルドカードはサブドメインに一致し、省略可能な `:port` サフィックスはエントリを 1 つのポートに限定します。ポートのないエントリはすべてのポートに一致するため、ポートのない `localhost` や IP のエントリは、そこにあるすべてのサービスに一致します。
 
-ワイルドカードのないドメインエントリは、指定した正確なホストにのみ一致するため、`bitbucket.org` は Bitbucket Cloud の SSH ホストである `ssh.bitbucket.org` には一致しません。
+ワイルドカードのないドメインエントリは、指定した完全なホストにのみ一致するため、`bitbucket.org` は Bitbucket Cloud の SSH ホストである `ssh.bitbucket.org` には一致しません。ドメインとそのサブドメインに一致させるには、`example.com` と `*.example.com` の両方を列挙してください。`example.*` のように名前の途中や末尾にある `*` は、何にも一致しません。
 
-* **Scope**: [`Any file`](#scopes)（[プロジェクト設定とローカル設定には制限あり](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)）。[`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly)が設定されている場合、管理設定のみ。
+* **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)。[`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) が設定されている場合は管理設定のみ。
 * **Type**: 文字列の配列。各ドメイン、ワイルドカードパターン、または IP リテラル。optional `:port` サフィックス付き
-* **Default**: 未設定。[新しい各ホストをどう扱うか](https://code.claude.com/docs/ja/sandboxing.md#hosts-outside-your-allowed-domains)は権限モードによって決まります
+* **デフォルト**: 未設定。そのため権限モードによって[新しい各ホストの扱い](https://code.claude.com/docs/ja/sandbox-reference.md#hosts-outside-your-allowed-domains)が決まります
 
 これにより、GitHub がすべてのポートで事前に許可され、すべての npm サブドメイン、および 1 つの API ホストがポート 443 でのみ許可されます：
 
@@ -2232,7 +2278,7 @@ macOS のサンドボックスが参照できる追加の XPC および Mach サ
 }
 ```
 
-IPv6 リテラルを括弧で囲んで書き込みます。optional ポート付き：`"[::1]"` はすべてのポートを許可し、`"[::1]:443"` は 1 つのポートを許可します。括弧形式には Claude Code v2.1.229 以降が必要です。[ドメインリストの IPv6 アドレス](https://code.claude.com/docs/ja/sandboxing.md#ipv6-addresses-in-domain-lists)を参照してください。
+IPv6 リテラルは角かっこで囲み、必要に応じてポートを付けて記述します。`"[::1]"` はすべてのポートを、`"[::1]:443"` は 1 つのポートを許可します。`claude doctor` が `Sandbox network domain entries have unreliable spellings` と報告した場合は、表示される修正を適用してください。
 
 ### `sandbox.network.deniedDomains`
 
@@ -2252,18 +2298,18 @@ IPv6 リテラルを括弧で囲んで書き込みます。optional ポート付
 }
 ```
 
-Claude Code はセッションが読み込むすべての設定ソースからこのリストをマージします。`allowManagedDomainsOnly` が設定されている場合でも、開発者は常に拒否リストを厳しくできます。IPv6 リテラルについては、[ドメインリストの IPv6 アドレス](https://code.claude.com/docs/ja/sandboxing.md#ipv6-addresses-in-domain-lists)を参照してください。
+Claude Code は、`allowManagedDomainsOnly` が設定されている場合でも、セッションが読み込むすべての設定ソースからこのリストをマージします。
 
 完全修飾ドメイン名をマークする末尾ドット（`example.com.` など）で書き込まれたエントリは、`example.com` と同じ接続をブロックします。
 
 ### `sandbox.network.strictAllowlist`
 
-許可リスト外のホストへのサンドボックス化されたコマンドのアクセスを、承認を求めるプロンプトを表示する代わりに拒否します。許可リストは [`allowedDomains`](#sandbox-network-alloweddomains) と `WebFetch(domain:...)` 許可ルールからのドメイン、または [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) が設定されている場合は管理設定エントリのみです。リポジトリのエントリについては、[管理者必須のサンドボックスなしで適用されるロック](https://code.claude.com/docs/ja/sandboxing.md#locks-that-apply-without-an-admin-required-sandbox)を参照してください。Claude Code v2.1.219 以降が必要です。
+許可リスト外のホストへのサンドボックス化されたコマンドのアクセスを、承認を求めるのではなく拒否します。許可リストは [`allowedDomains`](#sandbox-network-alloweddomains) と設定内の `WebFetch(domain:...)` 許可ルールのドメインを合わせたものです。[`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) が設定されている場合は、管理設定のエントリのみになります。このキーがオンの場合、Claude Code はリポジトリの許可リストエントリと auto モードの[コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)を無視します。
 
-* **Scope**: [`User or managed`](#scopes)。リポジトリはそれをオンまたはオフにできません。
+* **スコープ**: [`User or managed`](#scopes)、および `--settings`。リポジトリからオンまたはオフにすることはできません。
 * **Type**: ブール値
   * `true`: Claude Code は許可リスト外のホストへのサンドボックス化されたコマンドアクセスを拒否します
-  * `false`: 別の信頼できる設定ファイルが `true` を設定しない限り、Claude Code は許可リスト外のホストを即座に拒否するのではなく、権限モードに応じて判断します：auto モードではコマンドの[コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)に対してホストをチェックし、`dontAsk` モードでは拒否し、`bypassPermissions` モードおよびバイパスが利用可能なインタラクティブターミナルの plan モードセッションでは許可し、それ以外の場合はユーザーに確認します
+  * `false`: Claude Code は、許可リスト外のホストを[権限モードに応じて](https://code.claude.com/docs/ja/sandboxing.md#hosts-outside-your-allowed-domains)許可するか、承認を求めるか、拒否します。ただし、別の信頼された設定ファイルが `true` を設定している場合を除きます
 * **Default**: `false`
 
 ```json settings.json theme={null}
@@ -2276,7 +2322,7 @@ Claude Code はセッションが読み込むすべての設定ソースから�
 }
 ```
 
-Claude Code はサンドボックス化されたコマンドのみに対してこれを強制します。`WebFetch` などのインプロセスツールは引き続き[権限ルール](https://code.claude.com/docs/ja/sandboxing.md#permission-rules)に従います。尊重されるソースのいずれかが `true` に設定する場合、それはオンのままです。[ネットワーク分離](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)を参照してください。Claude Code v2.1.219 以降が必要です。
+`WebFetch` などのインプロセスツールは、引き続き[権限ルール](https://code.claude.com/docs/ja/sandbox-reference.md#permission-rules)に従います。有効なソースのいずれかが `strictAllowlist` キーを `true` に設定している場合、このキーはオンのままになります。
 
 ### `sandbox.network.allowManagedDomainsOnly`
 
@@ -2301,15 +2347,18 @@ Claude Code はサンドボックス化されたコマンドのみに対して�
 }
 ```
 
-キーが `true` の間、サンドボックスは[管理者必須](https://code.claude.com/docs/ja/sandboxing.md#repository-settings-under-an-admin-required-sandbox)となり、[プロキシポート](#sandbox-network-httpproxyport)を設定できるのは管理設定のみになります。
+このキーが `true` の間、Claude Code は[一部のリポジトリ設定](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)と auto モードの[コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)を無視し、[プロキシポート](#sandbox-network-httpproxyport)を設定できるのは管理設定のみになります。
 
-拒否されたドメインは引き続きセッションが読み込むすべてのソースからマージされます。[ポリシーの拡大を開発者に防止させる](https://code.claude.com/docs/ja/sandboxing.md#keep-developers-from-widening-the-policy)を参照してください。
+拒否ドメインは、引き続きセッションが読み込むすべてのソースからマージされます。[開発者が変更できるサンドボックス設定を制限する](https://code.claude.com/docs/ja/sandbox-admin-config.md#keep-developers-from-widening-the-policy)を参照してください。
 
 ### `sandbox.network.httpProxyPort`
 
 Claude Code が実行するものの代わりに、独自の HTTP プロキシをサンドボックスに指定します。組織はこれを使用して、HTTPS トラフィックを検査したり、独自のフィルタリングルールを適用したり、リクエストをログに記録したりします。フィルタリングは独自のプロキシが引き継ぎ、Claude Code はそこに送信されるトラフィックにドメインリストとネットワークプロンプトを適用しなくなります。未設定の場合、Claude Code は HTTP トラフィック用に独自のプロキシを起動します。
 
-* **Scope**: [`Any file`](#scopes)。ただし、[他のサンドボックス設定によってポートを設定できるファイルが制限される](https://code.claude.com/docs/ja/sandboxing.md#custom-proxy-configuration)場合を除きます
+* **スコープ**: [`Any file`](#scopes)。[`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) が設定されている場合は管理設定のみ。次の場合、Claude Code はプロジェクト設定とローカル設定のポートを無視します。
+  * [`allowUnsandboxedCommands`](https://code.claude.com/docs/ja/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox) キーが管理設定で `false` になっている場合、または管理設定が `true` に設定している場合を除き `--settings` で `false` になっている場合
+  * [`strictAllowlist`](#sandbox-network-strictallowlist) キーがオンの場合
+  * 管理設定または `--settings` がドメインを拒否している場合
 * **Type**: 数値。ローカル TCP ポート
 * **Default**: 未設定。Claude Code は独自のプロキシを実行します
 
@@ -2323,13 +2372,15 @@ Claude Code が実行するものの代わりに、独自の HTTP プロキシ�
 }
 ```
 
-プロキシで SOCKS トラフィックも扱う場合は、[`socksProxyPort`](#sandbox-network-socksproxyport) も設定します。2 つのうち一方のみを設定した場合、Claude Code はもう一方のプロトコル用に引き続き独自のプロキシを実行します。[カスタムプロキシ設定](https://code.claude.com/docs/ja/sandboxing.md#custom-proxy-configuration)を参照してください。
+独自のプロキシで SOCKS トラフィックも扱う場合は、[`socksProxyPort`](#sandbox-network-socksproxyport) も設定してください。設定しない場合、コマンドは SOCKS トラフィックに組み込みのプロキシを使用できます。ネットワークで企業プロキシが必要な場合は、独自のプロキシがそこに転送するように設定してください。
+
+別のマシン上のプロキシを使う場合は、代わりに [`HTTPS_PROXY`](https://code.claude.com/docs/ja/network-config#proxy-configuration) を設定してください。
 
 ### `sandbox.network.socksProxyPort`
 
 Claude Code が実行するものの代わりに、独自の SOCKS5 プロキシをサンドボックスに指定します。フィルタリングは独自のプロキシが引き継ぎ、Claude Code はそこに送信されるトラフィックにドメインリストとネットワークプロンプトを適用しなくなります。未設定の場合、Claude Code は SOCKS トラフィック用に独自のプロキシを起動します。
 
-* **Scope**: [`Any file`](#scopes)。ただし、[他のサンドボックス設定によってポートを設定できるファイルが制限される](https://code.claude.com/docs/ja/sandboxing.md#custom-proxy-configuration)場合を除きます
+* **スコープ**: [`Any file`](#scopes)。[`httpProxyPort`](#sandbox-network-httpproxyport) と同じ制限があります
 * **Type**: 数値。ローカル TCP ポート
 * **Default**: 未設定。Claude Code は独自のプロキシを実行します
 
@@ -2343,11 +2394,9 @@ Claude Code が実行するものの代わりに、独自の SOCKS5 プロキシ
 }
 ```
 
-[カスタムプロキシ設定](https://code.claude.com/docs/ja/sandboxing.md#custom-proxy-configuration)を参照してください。
-
 ### `sandbox.network.tlsTerminate`
 
-サンドボックスプロキシが TLS を終了して、HTTPS リクエストの内容を読み取ることができるようにします。これは実験的であり、`mask` [認証情報置換](https://code.claude.com/docs/ja/sandboxing.md#mask-credentials)はそれを必要とします。`{}` を設定してセッション用に一時的な認証局を生成するか、`caCertPath` と `caKeyPath` を設定して独自のものを使用します。
+サンドボックスのプロキシで TLS を終端し、HTTPS リクエストの内容を読み取れるようにします。これは実験的な機能で、`mask` の[認証情報の置換](#sandbox-credentials)にはこの設定が必要です。TLS 終端によってコンテンツフィルタリングが追加されるわけではありません。`{}` を設定するとセッション用の一時的な認証局が生成されます。独自の認証局を使う場合は `caCertPath` と `caKeyPath` を設定してください。
 
 * **Scope**: [`User or managed`](#scopes)。リポジトリはそれをオンにするか、認証局を提供できません。
 * **Type**: optional `caCertPath` と `caKeyPath` 文字列を含むオブジェクト。各ファイルパス
@@ -2512,7 +2561,7 @@ Claude Code が[メモリ](https://code.claude.com/docs/ja/memory.md#exclude-spe
 #### `env` の値とシェルの相互作用
 
 * ここで指定した値は、シェルでエクスポートされた同じ変数を上書きします。複数の設定ファイルが同じ変数を設定している場合は、[優先順位が最も高い](https://code.claude.com/docs/ja/settings.md#settings-precedence)ものが適用されます。例外は、[Claude Code が `env` で無視する変数](#variables-claude-code-ignores-in-env)に記載しています。
-* Claude Desktop アプリまたは[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)のランナーがセッションを開始する場合は、代わりにそれが構築する起動環境が優先されます。起動環境がすでに設定している変数については、Claude Code は設定ファイルの `env` の値を無視します。[デバッグログ](https://code.claude.com/docs/ja/debug-your-config.md)には、無視された変数の名前が記録されることがあります。
+* Claude Desktop アプリまたは[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)のランナーがセッションを開始する場合は、代わりにそれが構築する起動環境が優先されます。起動環境がすでに設定している変数のほとんどについては、Claude Code は設定ファイルの `env` の値を無視します。[デバッグログ](https://code.claude.com/docs/ja/debug-your-config.md)には、無視された変数の名前が記録されることがあります。
 
   [管理者ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)からの管理設定は、`CLAUDE_CODE_CERT_STORE`、`NODE_EXTRA_CA_CERTS`、`NODE_TLS_REJECT_UNAUTHORIZED` など一部の TLS 信頼に関する変数について、ローカルの Code タブセッションの起動環境を上書きします。Claude Code v2.1.314 以降が必要です。
 * シェルのエクスポートを取り消すには、変数を `""` に設定します。Claude Code はプロバイダーの選択において空の値を未設定として扱い、サブプロセスは空の値を継承します。
@@ -2596,7 +2645,7 @@ Claude Code が[メモリ](https://code.claude.com/docs/ja/memory.md#exclude-spe
 アイドル時のコンテキスト圧縮は、次のすべての条件を満たす会話に対してデフォルトでオンになっています。
 
 * **セッション**: 対話型のターミナルセッション、VS Code 拡張機能のチャットパネル、またはデスクトップアプリの Code タブ（セッションがローカルマシン上または SSH 経由で実行される場合）を使用している
-* **自動圧縮**: [`autoCompactEnabled`](#autocompactenabled) がオンになっている
+* **自動圧縮**: [`autoCompactEnabled`](#autocompactenabled) がオンになっている。VS Code のチャットパネルとデスクトップアプリでは、[`precomputeCompactionEnabled`](#precomputecompactionenabled) が `false` に設定されていない。
 * **プロンプトキャッシュ**: 会話が [1 時間のプロンプトキャッシュ TTL](https://code.claude.com/docs/ja/prompt-caching.md#which-ttl-each-request-gets) を使用している
 * **サイズ**: 会話のコンテキストがトークンのしきい値に達している。しきい値はデフォルトの 200,000 から[変更](#change-the-idle-compaction-threshold)できます
 * **アイドル時間**: 最後のリクエストから約 1 時間が経過しており、その時点までコンピューターがスリープしていない
@@ -2665,6 +2714,24 @@ Compacted using a summary written while you were away · turn off with "idleComp
 
 * **プロジェクトルートの外**: `"../plans"` のように、パスがプロジェクトルートの外に解決される場合。
 * **macOS、Linux、WSL でのバックスラッシュ**: Windows 形式の `"docs\\plans"` のように、解決されたパスにバックスラッシュが含まれる場合。Windows でも機能する `"docs/plans"` と記述してください。
+
+### `precomputeCompactionEnabled`
+
+コンテキスト圧縮の事前計算を使用すると、Claude Code はコンテキストが埋まる前にバックグラウンドで会話を要約できるため、[自動圧縮](https://code.claude.com/docs/ja/context-window.md#when-your-context-fills-up)の実行時の待ち時間が短くなります。コンテキスト圧縮の事前計算は、Pro、Max、Ultra、Team プランで、対話型のターミナルセッション、[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)、およびデスクトップアプリの[ローカル、SSH、WSL セッション](https://code.claude.com/docs/ja/desktop.md#environment-configuration)で実行できます。[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)が必要です。
+
+バックグラウンドでの要約はそれぞれ使用量にカウントされます。コンテキスト圧縮の事前計算をオフにするには、`precomputeCompactionEnabled` を `false` に設定します。ターミナルセッションの `/config` に **Precompute compaction** の行が表示される場合は、そこでオフにすることもできます。
+
+* **スコープ**: [`Any file`](#scopes)
+* **型**: ブール値
+  * `true`: コンテキスト圧縮の事前計算が利用可能な環境では、Claude Code はバックグラウンドで要約を作成できます
+  * `false`: Claude Code は会話が圧縮されるときに要約を作成します。VS Code 拡張機能のチャットパネルとデスクトップアプリでは、[アイドル時のコンテキスト圧縮](#idlecompaction)もオフになります。
+* **デフォルト**: 未設定。この場合、コンテキスト圧縮の事前計算は、利用可能なセッションにおいて Pro、Max、Ultra、Team プランでオンになります。v2.1.219 以降 v2.1.283 より前のバージョンでは、デフォルトは `false` でした。
+
+```json settings.json theme={null}
+{
+  "precomputeCompactionEnabled": false
+}
+```
 
 ### `skillListingBudgetFraction`
 
@@ -2818,7 +2885,7 @@ Bash コマンドの実行中に Git リポジトリ内で変更されたファ�
 
 入力ボックスで [`!` プレフィックス](https://code.claude.com/docs/ja/interactive-mode#shell-mode-with-prefix)を付けて入力したシェルコマンド、つまり Claude Code が直接実行してセッションに追加するコマンドを、Bash と PowerShell のどちらで実行するかを選択します。
 
-`"powershell"` は [PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)がオンの場合にのみ機能します。このツールは、Git Bash のない Windows ではデフォルトでオンになり、Git Bash のある Windows では claude.ai アカウントと Console アカウントでオンになります。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry のセッション、および macOS、Linux、WSL では、`CLAUDE_CODE_USE_POWERSHELL_TOOL=1` を設定するとツールがオンになります。この変数を `0` に設定するとツールがオフになります。
+`"powershell"` は [PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)がオンの場合にのみ機能します。オンにするには、`CLAUDE_CODE_USE_POWERSHELL_TOOL=1` を設定します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: 文字列。次のいずれか:
@@ -2929,7 +2996,7 @@ src/components/Form.tsx
 ```bash theme={null}
 #!/bin/bash
 query=$(cat | jq -r '.query')
-# Replace your-repo-file-index with your own file search command
+# your-repo-file-index を独自のファイル検索コマンドに置き換えてください
 your-repo-file-index --query "$query" | head -20
 ```
 
@@ -3936,7 +4003,7 @@ Claude Code に同梱されている[スキル](https://code.claude.com/docs/ja/
 
 ### `syncClaudeAiSkills`
 
-[claude.ai アカウントで有効になっているスキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)のダウンロードをオフにします。Claude Code は、[claude.ai アカウントでサインインしているターミナルセッション](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)（対話型・非対話型を問わず）、および Cowork セッションとクラウドセッションで、それらを `~/.claude/skills/synced/` にダウンロードします。`false` を設定すると、そのダウンロードが停止し、すでに同期されたスキルの読み込みも停止します。Claude Code が反映するのは `false` のみです。`true` は未設定と同じであり、他の理由でオフになっている場所で同期をオンにすることはありません。
+[そのアカウントでサインインしているターミナルセッション](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)で、[claude.ai アカウントで有効になっているスキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)のダウンロードをオフにします。
 
 * **スコープ**: [`User, local, or managed`](#scopes)、および `--settings` で渡されたファイル。
 * **型**: Boolean
@@ -3944,7 +4011,7 @@ Claude Code に同梱されている[スキル](https://code.claude.com/docs/ja/
   * `true`: 未設定と同じです
 * **デフォルト**: 未設定。claude.ai アカウントでサインインしたセッションでスキルが同期されます
 
-この例では、どのセッションでもマシンがアカウントのスキルをダウンロードしないようにします。
+この例では、ターミナルセッションがアカウントのスキルをダウンロードしないようにします。
 
 ```json settings.json theme={null}
 {
@@ -3954,7 +4021,7 @@ Claude Code に同梱されている[スキル](https://code.claude.com/docs/ja/
 
 ### `syncClaudeAiPlugins`
 
-[claude.ai アカウントで有効になっているプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)のダウンロードをオフにします。Claude Code は、claude.ai アカウントでサインインしているターミナルセッションの開始時と Cowork セッションで、それらを `~/.claude/plugins/synced/` にダウンロードし、それぞれを `<name>@synced` として読み込みます。`false` を設定すると、そのダウンロードが停止し、すでに同期されたプラグインの読み込みも停止します。Claude Code が反映するのは `false` のみです。`true` は未設定と同じであり、他の理由でオフになっている場所で同期をオンにすることはありません。Claude Code v2.1.273 以降が必要です。
+そのアカウントでサインインしているターミナルセッションで、[claude.ai アカウントで有効になっているプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)のダウンロードをオフにします。Claude Code はそれらを `~/.claude/plugins/synced/` にダウンロードし、それぞれを `<name>@synced` として読み込みます。Claude Code v2.1.273 以降が必要です。
 
 * **スコープ**: [`User, local, or managed`](#scopes)、および `--settings` で渡されたファイル。
 * **型**: Boolean
@@ -3964,7 +4031,7 @@ Claude Code に同梱されている[スキル](https://code.claude.com/docs/ja/
 
 すべてではなく 1 つの同期プラグインだけをオフにするには、[`enabledPlugins`](#enabledplugins) で `"<name>@synced": false` を設定します。
 
-この例では、どのセッションでもマシンがアカウントのプラグインをダウンロードしないようにします。
+この例では、ターミナルセッションがアカウントのプラグインをダウンロードしないようにします。
 
 ```json settings.json theme={null}
 {
@@ -4239,13 +4306,13 @@ owner ワイルドカードの `github` エントリと、正規表現で照合�
 }
 ```
 
-いずれかのサーフェスをロックすると、Claude Code は[スキルディレクトリプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)（ユーザーが `~/.claude/skills/` または `.claude/skills/` の下に置いているプラグインフォルダ）の読み込みも停止します。これらのフォルダはマーケットプレイスからインストールされるのではなくユーザー自身が配置するものであるため、Claude Code はこの設定においてそれらをユーザーによるカスタマイズとして扱います。
+いずれかのサーフェスをロックすると、Claude Code は[スキルディレクトリプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)（ユーザーが `~/.claude/skills/` または `.claude/skills/` の下に置いているプラグインフォルダ）の読み込みも停止します。
 
 以下の 4 つのサブキーの項目では、各サーフェスが他にブロックするものと、引き続き読み込まれるものを記載しています。Claude Code は認識できないサーフェス名を、設定ファイルをエラーにするのではなく無視します。そのため、すべてのクライアントが更新される前に新しいサーフェス名を追加できます。
 
 ### `strictPluginOnlyCustomization.skills`
 
-`skills` サーフェスをロックします。Claude Code は、`~/.claude/skills/` と `.claude/skills/` からのスキル、`~/.claude/commands/` と `.claude/commands/` からのカスタムコマンド、`--add-dir` ディレクトリ配下のスキルとコマンド、および claude.ai アカウントから同期されたスキルの読み込みを停止します。バンドルスキル、管理ポリシーディレクトリ内のスキル、および[スキルディレクトリプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)以外のプラグインからのスキルは引き続き読み込みます。
+`skills` サーフェスをロックします。Claude Code は、`~/.claude/skills/` と `.claude/skills/` からのスキル、`~/.claude/commands/` と `.claude/commands/` からのカスタムコマンド、および `--add-dir` ディレクトリ配下のスキルとコマンドの読み込みを停止します。バンドルスキル、管理ポリシーディレクトリ内のスキル、および[スキルディレクトリプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)以外のプラグインからのスキルは引き続き読み込みます。
 
 ロックがオンの場合、ユーザー、プロジェクト、`--mcp-config` が追加する [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)は読み込まれません。claude.ai コネクタからのスキルは引き続き読み込まれます。
 
@@ -4279,7 +4346,7 @@ owner ワイルドカードの `github` エントリと、正規表現で照合�
 
 * **実行を停止するもの**:
   * ユーザー、プロジェクト、ローカルの `settings.json` からのフック
-  * [`skills`](#strictpluginonlycustomization-skills) または [`agents`](#strictpluginonlycustomization-agents) のロックがブロックするソースからの、スキル、カスタムコマンド、エージェント内のフロントマターフック
+  * 個人およびプロジェクトのスキル、カスタムコマンド、エージェント内、ならびに `--add-dir` ディレクトリ配下のそれらの中のフロントマターフック
 * **引き続き実行するもの**: 管理設定内のフック、および[スキルディレクトリプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)以外のプラグインからのフック
 
 フロントマターフックの実行が停止されたスキル、カスタムコマンド、エージェントも、それ自体のサーフェスがロックされていない限り引き続き読み込まれます。
@@ -5000,7 +5067,7 @@ Claude が送信する価値があると判断した場合（たとえば、長�
 }
 ```
 
-このキーだけでは通知は届きません。通知を設定するには、[Mobile push notifications](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications) の手順に従ってください。
+このキーだけでは通知は届きません。通知を設定するには、[モバイルプッシュ通知](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications) の手順に従ってください。
 
 [`claude remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) サーバーの下でセッションを実行する場合、それらのセッションはこのキーではなく、アカウントに保存された値に従います。その値を変更するには、ターミナルの Claude Code セッションで `/config` を実行し、**Push when Claude decides** をオンまたはオフにします。トグルがすでに目的の値を示している場合は、一度切り替えてから元に戻し、Claude Code がその値をアカウントに保存するようにします。
 
@@ -5035,7 +5102,7 @@ Claude Code は非対話モードでは要約を表示しません。
 * **Type**: Boolean
   * `true`: Claude Code はファイルが適用されるすべてのセッションに対して Artifact ツールをオフにし、他のファイルはそれをオンに戻しません
   * `false`: 無視されます。ツールをオンのままにするには、キーを削除します
-* **Default**: 未設定なので、ツールはアカウントの [availability](https://code.claude.com/docs/ja/artifacts.md#availability) に従います
+* **Default**: 未設定なので、ツールはアカウントの [利用可能性](https://code.claude.com/docs/ja/artifacts.md#availability) に従います
 * **セッションごとの上書き**: [`CLAUDE_CODE_DISABLE_ARTIFACT`](https://code.claude.com/docs/ja/env-vars) を `1` に設定すると、1 つのセッションのツールがオフになります
 
 ```json settings.json theme={null}
@@ -5044,7 +5111,7 @@ Claude Code は非対話モードでは要約を表示しません。
 }
 ```
 
-[Disable artifacts](https://code.claude.com/docs/ja/artifacts.md#disable-artifacts) はツールをオフにするすべての方法を一覧表示します。
+[アーティファクトを無効にする](https://code.claude.com/docs/ja/artifacts.md#disable-artifacts) はツールをオフにするすべての方法を一覧表示します。
 
 ### `disableDeepLinkRegistration`
 
@@ -5085,7 +5152,7 @@ Claude Code が `claude-cli://` プロトコルハンドラーをオペレーテ
 
 [`sshConfigs`](#sshconfigs) とペアにしてユーザーが機能する接続を使えるようにし、[`sshHostAllowlist`](#sshhostallowlist) とペアにして到達できるホストを制限します。
 
-Claude Desktop は、デスクトップ設定から派生したポリシー（たとえば、エグレス許可リスト、ファイルシステムサンドボックス、サードパーティデプロイメント内の MCP 制限など）を使用して Code セッションを提供します。Claude Code は、[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) が存在する場合（サーバー管理設定、MDM または OS レベルのポリシー、またはマネージド設定ファイル）、常にそれらの親設定を無視します。サードパーティデプロイメントのように、これまで管理ソースがなかったデバイスに、これらのいずれかを通じてこのキーをデプロイすると、デスクトップ派生ポリシーが適用されなくなります。[Let an embedding host add policy](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy) は、親設定がまだマージできる場合をカバーしています。これは、このキーだけでなく、その方法でデプロイするすべてのキーに適用されます。
+Claude Desktop は、デスクトップ設定から派生したポリシー（たとえば、エグレス許可リスト、ファイルシステムサンドボックス、サードパーティデプロイメント内の MCP 制限など）を Code セッションに提供します。Claude Code は、[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) が存在する場合（サーバー管理設定、MDM または OS レベルのポリシー、またはマネージド設定ファイル）、常にそれらの親設定を無視します。サードパーティデプロイメントのように、これまで管理ソースがなかったデバイスに、これらのいずれかを通じてこのキーをデプロイすると、デスクトップ派生ポリシーが適用されなくなります。[埋め込みホストにポリシーを追加させる](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy) は、親設定がまだマージできる場合をカバーしています。これは、このキーだけでなく、その方法でデプロイするすべてのキーに適用されます。
 
 ### `disableRemoteControl`
 
@@ -5115,7 +5182,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
   * `false`: このキーはスクリプトをオフにしません
 * **Default**: 未設定なので、このキーは効果がありません
 
-デスクトップアプリを実行するコンピューターが他の Claude Code 管理設定を受け取っていない場合は、作成する管理設定で [`parentSettingsBehavior`](#parentsettingsbehavior) も `"merge"` に設定してください。Windows では、管理設定ファイルを作成すると、[許可する](https://code.claude.com/docs/ja/admin-setup.md#wsl-sessions-in-claude-code-desktop) までユーザーは WSL セッションも使用できなくなります。[Turn off scripts in SSH and WSL previews for your organization](https://code.claude.com/docs/ja/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization) では、この両方について説明し、キーを設定する場所を示しています。
+デスクトップアプリを実行するコンピューターが他の Claude Code 管理設定を受け取っていない場合は、作成する管理設定で [`parentSettingsBehavior`](#parentsettingsbehavior) も `"merge"` に設定してください。Windows では、管理設定ファイルを作成すると、[許可する](https://code.claude.com/docs/ja/admin-setup.md#wsl-sessions-in-claude-code-desktop) までユーザーは WSL セッションも使用できなくなります。[組織の SSH および WSL プレビューでスクリプトをオフにする](https://code.claude.com/docs/ja/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization) では、この両方について説明し、キーを設定する場所を示しています。
 
 この例は、コンピューターがすでに受け取っている管理設定に追加する場合のように、キーのみを示しています：
 
@@ -5135,7 +5202,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
 * **Type**: Boolean
   * `false`: Claude Code はファイルが適用されるすべてのセッションに対して Artifact ツールをオフにします
   * `true`: キーを未設定のままにするのと同じです。別のファイルからの `false`、[`CLAUDE_CODE_DISABLE_ARTIFACT`](https://code.claude.com/docs/ja/env-vars)、または組織の [管理設定](https://code.claude.com/docs/ja/artifacts.md#manage-artifacts-for-your-organization) をオーバーライドしないためです
-* **Default**: 未設定なので、ツールはアカウントの [availability](https://code.claude.com/docs/ja/artifacts.md#availability) に従います
+* **Default**: 未設定なので、ツールはアカウントの [利用可能性](https://code.claude.com/docs/ja/artifacts.md#availability) に従います
 
 ```json settings.json theme={null}
 {
@@ -5143,7 +5210,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
 }
 ```
 
-ユーザー設定以外のソースがツールをオフのままにしている間、Claude Code は `/config` で **Artifacts** 行を非表示にします。そこでオンにしても何も変わらないためです。[Disable artifacts](https://code.claude.com/docs/ja/artifacts.md#disable-artifacts) はツールをオフにするすべての方法を一覧表示します。
+ユーザー設定以外のソースがツールをオフのままにしている間、Claude Code は `/config` で **Artifacts** 行を非表示にします。そこでオンにしても何も変わらないためです。[アーティファクトを無効にする](https://code.claude.com/docs/ja/artifacts.md#disable-artifacts) はツールをオフにするすべての方法を一覧表示します。
 
 ### `inputNeededNotifEnabled`
 
@@ -5159,7 +5226,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
 }
 ```
 
-このキーだけでは通知は届きません。通知を設定するには、[Mobile push notifications](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications) の手順に従ってください。
+このキーだけでは通知は届きません。通知を設定するには、[モバイルプッシュ通知](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications) の手順に従ってください。
 
 ### `preferredNotifChannel`
 
@@ -5182,7 +5249,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
 }
 ```
 
-`"auto"` では、Claude Code は iTerm2、Ghostty、Kitty を検出した場合にデスクトップ通知を送信します。Terminal.app では、Terminal の可聴ベルをオフにした場合のみベル文字を鳴らし、他のターミナルでは何もしません。任意のターミナルでベル文字を鳴らすには `"terminal_bell"` を設定します。[Get a terminal bell or notification](https://code.claude.com/docs/ja/terminal-config.md#get-a-terminal-bell-or-notification) を参照してください。
+`"auto"` では、Claude Code は iTerm2、Ghostty、Kitty を検出した場合にデスクトップ通知を送信します。Terminal.app では、Terminal の可聴ベルをオフにした場合のみベル文字を鳴らし、他のターミナルでは何もしません。任意のターミナルでベル文字を鳴らすには `"terminal_bell"` を設定します。[ターミナルベルまたは通知を取得する](https://code.claude.com/docs/ja/terminal-config.md#get-a-terminal-bell-or-notification) を参照してください。
 
 ### `remote.defaultEnvironmentId`
 
@@ -5220,7 +5287,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
 }
 ```
 
-Claude Code はプロジェクトまたはローカル設定からの `true` を無視するため、リポジトリはそのチェックアウトの自動接続をオフにできますが、オンにすることはできません。完全なスコープごとの動作については、[Enable Remote Control for all sessions](https://code.claude.com/docs/ja/remote-control.md#enable-remote-control-for-all-sessions) および [より厳密な値が適用されるセキュリティキー](https://code.claude.com/docs/ja/settings.md#security-keys-where-the-stricter-value-applies) を参照してください。
+Claude Code はプロジェクトまたはローカル設定からの `true` を無視するため、リポジトリはそのチェックアウトの自動接続をオフにできますが、オンにすることはできません。完全なスコープごとの動作については、[すべてのセッションで Remote Control を有効にする](https://code.claude.com/docs/ja/remote-control.md#enable-remote-control-for-all-sessions) および [より厳密な値が適用されるセキュリティキー](https://code.claude.com/docs/ja/settings.md#security-keys-where-the-stricter-value-applies) を参照してください。
 
 ### `sshConfigs`
 
@@ -5250,7 +5317,7 @@ Claude Code はプロジェクトまたはローカル設定からの `true` を
 
 Claude Desktop v3.1623.0 以降では、セッションの [ジャンプホスト](https://code.claude.com/docs/ja/desktop.md#allow-jump-hosts) もパターンに一致する必要があります。
 
-* **Scope**: [`Managed`](#scopes)。サーバー管理設定を配信している場合は、そこと各コンピューターの両方で同じリストを設定してください。[Which SSH host allowlists apply](https://code.claude.com/docs/ja/desktop.md#which-ssh-host-allowlists-apply) を参照してください。サーバー管理設定がない場合、デフォルトでは、Desktop は [1 つの管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) からキーを読み取ります。Desktop はポリシーヘルパーからはこのキーを読み取らないため、[ヘルパーを指定しているポリシーまたはファイルで設定してください](#keys-that-only-claude-desktop-uses)。
+* **Scope**: [`Managed`](#scopes)。サーバー管理設定を配信している場合は、そこと各コンピューターの両方で同じリストを設定してください。[適用される SSH ホスト許可リスト](https://code.claude.com/docs/ja/desktop.md#which-ssh-host-allowlists-apply) を参照してください。サーバー管理設定がない場合、デフォルトでは、Desktop は [1 つの管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) からキーを読み取ります。Desktop はポリシーヘルパーからはこのキーを読み取らないため、[ヘルパーを指定しているポリシーまたはファイルで設定してください](#keys-that-only-claude-desktop-uses)。
 * **Type**: ホスト名パターンの配列
 * **Default**: 未設定なので、任意のホストが許可されます。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md) を使用する場合、SSH セッションはデフォルトでオフです。オンにするには、[Enable SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions#enable-ssh-remote-sessions) を参照してください。
 

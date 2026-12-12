@@ -61,6 +61,17 @@ agent:
 
 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/llm-gateway-connect#set-the-base-url-and-credential)は Claude Code をゲートウェイに指し示す変数です。ゲートウェイ認証情報なしでその変数のみを設定しても、サブスクリプションは置き換わりません。リクエストはゲートウェイ経由でルーティングされますが、保存された claude.ai ログインはアクティブな認証情報のままなので、その使用制限と請求が適用されます。このトラフィックを Anthropic に渡すゲートウェイは、`Authorization` と `anthropic-beta` の OAuth 機能を転送する必要があります。[リクエストヘッダーリファレンス](https://code.claude.com/docs/ja/llm-gateway-protocol.md#request-headers)を参照してください。
 
+## ゲートウェイセッションで動的ワークフローをオフのままにする
+
+[Claude Code の管理設定](https://claude.ai/admin-settings/claude-code)ページで[動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)をオフにしても、`ANTHROPIC_BASE_URL` が LLM ゲートウェイを指しているセッションでは、開発者は引き続き動的ワークフローを実行できます。そのようなセッションでは、`/status` の `Organization policy` 行に `not fetched with a custom ANTHROPIC_BASE_URL` と表示されます。この変数は、開発者のシェルや設定ファイル（リポジトリの `.claude/settings.json` を含む）から設定される可能性があります。
+
+ワークフローをオフのままにするか、ゲートウェイをブロックするには、[管理設定ファイルまたは MDM ポリシー](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)で次のいずれかのキーを設定します。
+
+* **ワークフローをオフのままにする**: [`disableWorkflows`](https://code.claude.com/docs/ja/settings-reference#disableworkflows) を `true` に設定します
+* **ゲートウェイをブロックする**: [`allowedProviders`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) を `["anthropic"]` に設定します。これにより、Claude Code は LLM ゲートウェイや Amazon Bedrock などのクラウドプロバイダーを使用するセッションの開始を拒否します。Claude Code v2.1.285 以降が必要です。
+
+ファイルと[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)など、[複数のソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)から管理設定を配信している場合は、各ソースで同じキーを設定してください。
+
 ## 関連ページ
 
 * [ゲートウェイの概要](https://code.claude.com/docs/ja/gateways.md)：ゲートウェイの仕組みと Claude apps gateway と別の製品のどちらを選択するかについて

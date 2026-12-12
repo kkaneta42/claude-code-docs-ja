@@ -471,14 +471,7 @@ echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api
 export OTEL_RESOURCE_ATTRIBUTES="department=engineering,team.id=platform,cost_center=eng-123"
 ```
 
-これらのカスタム属性はすべてのメトリクスとイベントに含まれるため、次のことが可能になります。
-
-* チームまたは部門でメトリクスをフィルタリングする
-* コストセンターごとにコストを追跡する
-* チーム固有のダッシュボードを作成する
-* 特定のチーム向けのアラートを設定する
-
-Claude Code は、これらの値を OTLP リソースブロックで送信するだけでなく、すべてのメトリクスのデータポイントとイベントレコードに属性として付与します。ほとんどのメトリクスバックエンドはデータポイントの属性をクエリ可能なラベルとして公開するため、カスタムキーでメトリクスを直接グループ化およびフィルタリングできます。`vcs.*` [リポジトリ属性](#repository-attributes)を除き、カスタムキーが `user.id` や `session.id` などの[標準属性](#standard-attributes)を上書きすることはありません。キーが衝突した場合、Claude Code は組み込みの値を保持します。
+Claude Code は、これらの値を OTLP リソースブロックで送信するだけでなく、すべてのメトリクスのデータポイントとイベントレコードに属性として付与します。カスタムキーが `user.id` や `session.id` など、Claude Code が設定する[標準属性](#standard-attributes)と一致する場合、データポイントとイベントでは組み込みの値が保持されます。カスタム値で置き換えられるのは、`client.platform` 属性と `vcs.*` [リポジトリ属性](#repository-attributes)です。
 
 各カスタムキーはすべてのメトリクス系列のラベルになるため、カーディナリティの高い値はメトリクスバックエンドのストレージコストを増加させます。カスタム属性をリソースブロックでのみ送信し、データポイントのラベルから除外するには、`OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false` を設定します。[メトリクスのカーディナリティ制御](#metrics-cardinality-control)を参照してください。
 
@@ -657,6 +650,7 @@ Claude Tag チャネルセッションでは、Claude はメンバーではな�
 | `user.id` | 初回実行時に生成され、`~/.claude.json` に保存されるランダムな匿名識別子。個人情報は含まれず、Claude アカウントから派生したものでもありません。このファイルを削除すると、次回実行時に無関係な新しい値が生成されます。 | 常に含まれる |
 | `user.email` | ユーザーのメールアドレス。サインイン情報から取得されるか、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)ではセッション自体の認証情報から取得されます | 利用可能な場合は常に含まれる |
 | `terminal.type` | ターミナルの種類。`iTerm.app`、`vscode`、`cursor`、`tmux` など | 検出された場合は常に含まれる |
+| `client.platform` | [セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)のセッションの開始元。`web_claude_ai`、`scheduled_trigger`、`unknown` など。Claude Code v2.1.345 以降が必要です | セルフホストセッションに含まれる |
 | `OTEL_RESOURCE_ATTRIBUTES` のキー | 設定したカスタム属性。`department` や `team.id` など。[複数チームの組織サポート](#multi-team-organization-support)を参照してください | `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`（デフォルト：true） |
 | `vcs.repository.url.full`、`vcs.owner.name`、`vcs.repository.name`、`vcs.provider.name` | セッションのリポジトリの識別情報。`origin` リモートから導出されます。[リポジトリ属性](#repository-attributes)を参照してください | `OTEL_METRICS_INCLUDE_REPOSITORY`（デフォルト：false）。Claude Code v2.1.269 以降が必要です |
 
@@ -1134,7 +1128,7 @@ Claude Code は `claude_code.safety_event` の送信を停止しました：
 ここで説明するイベントの詳細は v2.1.307 から v2.1.311 のイベントに関するもので、これらのバージョンでは安全性イベントは次のような[ケース](#safety-event-categories)を記録します：
 
 * チェックがツール呼び出しを拒否するか、権限プロンプトを要求した場合（[安全性イベントのない呼び出し](#calls-without-a-safety-event)を除く）
-* [サンドボックスのネットワークプロキシ](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)が接続またはリクエストを拒否した場合
+* [サンドボックスのネットワークプロキシ](https://code.claude.com/docs/ja/sandbox-reference.md#sandbox-network-proxy)が接続またはリクエストを拒否する
 * フックが結果またはターンの終了をブロックした場合
 
 このイベントは他のイベントとともにエクスポートされ、個別の設定はありません。イベント自体の属性には、コマンドテキスト、ファイルパス、ホスト名、MCP サーバー名およびツール名は含まれません。レコードには、すべてのイベントが持つ[標準属性](#standard-attributes)も含まれ、これには `workspace.host_paths` や[リポジトリ属性](#repository-attributes)が含まれることがあります。イベントの背後にあるコマンドや MCP ツールを確認するには、`OTEL_LOG_TOOL_DETAILS=1` を設定し、対応する `tool_decision` イベントの `tool_parameters` を読み取ってください。
@@ -1197,9 +1191,9 @@ Claude Code は `claude_code.safety_event` の送信を停止しました：
 | `"auto_mode_no_verdict"` | リクエストが失敗した後など、使用可能な[分類器の判定](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)がない | `reason_code` |
 | `"safety_check"` | [作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外での Read、Edit、Write に対するものなどの、組み込みの安全性チェック | `circuit_breaker` |
 | `"static_analysis"` | 分析するには複雑すぎるものなど、Bash または Monitor コマンドの書き方 | `reason_code` |
-| `"sandbox_override"` | [サンドボックス外でコマンドを実行する](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch)ためのプロンプト | `reason_code` |
+| `"sandbox_override"` | [サンドボックス外でコマンドを実行する](https://code.claude.com/docs/ja/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)ためのプロンプト | `reason_code` |
 | `"user_rejected"` | [カテゴリのない](#prompts-with-no-category)プロンプト、またはフックのみが要求したプロンプトを誰かが拒否したか閉じた、または `canUseTool` コールバックや `--permission-prompt-tool` ツールがそれを拒否した | `decision_source` |
-| `"sandbox_network"` | 呼び出しが実行され、[サンドボックスのネットワークプロキシ](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)が接続またはリクエストを拒否した | `sandbox_violation_count` |
+| `"sandbox_network"` | 呼び出しが実行され、[サンドボックスのネットワークプロキシ](https://code.claude.com/docs/ja/sandbox-reference.md#sandbox-network-proxy)が接続またはリクエストを拒否した | `sandbox_violation_count` |
 | `"sandbox_other"` | `"sandbox_network"` と同様だが、拒否された対象がいずれもホスト名や IP アドレスとして読み取れない | `sandbox_violation_count` |
 | `"hook_review"` | フックが[呼び出しの結果](https://code.claude.com/docs/ja/hooks.md#posttooluse-decision-control)または[ターンの終了](https://code.claude.com/docs/ja/hooks.md#stop-decision-control)をブロックした | `hook_event` |
 | `"other"` | 他のどの値にも当てはまらない拒否 | `reason_code` |

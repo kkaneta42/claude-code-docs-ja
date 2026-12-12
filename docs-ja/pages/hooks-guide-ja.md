@@ -189,7 +189,7 @@ Claude が作業を終えて入力を必要とするたびにデスクトップ�
 
 | Matcher | 発火するタイミング |
 | :- | :- |
-| `permission_prompt` | Claude がツールの使用、またはサンドボックス化されたコマンドの[ネットワークリクエスト](https://code.claude.com/docs/ja/sandboxing.md#network-isolation)の承認を必要とし、プロンプトが約 6 秒間待機したとき |
+| `permission_prompt` | Claude がツールの使用、またはサンドボックス化されたコマンドの[ネットワークリクエスト](https://code.claude.com/docs/ja/sandbox-setup.md#network-isolation)の承認を必要とし、プロンプトが約 6 秒間待機したとき |
 | `idle_prompt` | Claude が約 60 秒前に応答を終え、それ以降ユーザーが入力していないとき |
 | `auth_success` | 認証が完了したとき |
 | `auth_storage_failure` | サインインは完了したものの、Claude Code が新しい認証情報を[認証情報ストレージ](https://code.claude.com/docs/ja/authentication.md#credential-management)に保存できなかったとき。`auth_success` の代わりに発火します |
@@ -319,7 +319,7 @@ chmod +x .claude/hooks/protect-files.sh
 
 それでも Claude は、シェルコマンドを使って保護されたファイルを変更できます。そうしたコマンドの一部をブロックするには、`.claude/settings.json` の `permissions.deny` の下に、パスごとに [`Edit` 拒否ルール](https://code.claude.com/docs/ja/permissions#what-read-and-edit-rules-cover)を追加します。たとえば、プロジェクトルートの `.env` には `Edit(/.env)` を指定します。
 
-これらのルールがあっても、Claude は他の方法で `.env` を変更できます。コマンドが書き込めるファイルを制限するには、[サンドボックス化を設定する](https://code.claude.com/docs/ja/sandboxing.md#configure-sandboxing)を参照してください。
+これらのルールがあっても、Claude は他の方法で `.env` を変更できます。コマンドが書き込めるファイルを制限するには、[サンドボックスを設定します](https://code.claude.com/docs/ja/sandbox-setup.md#configure-sandboxing)。
 
 ### コンテキスト圧縮後にコンテキストを再注入する
 
@@ -641,7 +641,7 @@ exit 0  # exit 0 = 判定なし。通常の権限フローが適用される
 * [Agent SDK アプリが `always_ask` を指定したツール](https://code.claude.com/docs/ja/agent-sdk/custom-tools#require-approval-for-specific-tools) の呼び出し（[権限モードがその呼び出しを承認する](https://code.claude.com/docs/ja/agent-sdk/typescript.md#permission-modes-that-can-approve-an-always_ask-call) 場合を除く）
 * その設定が Claude Code に及ぶセッションにおいて、[組織が `ask` に設定した](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools) コネクタツール
 
-plan モードでの `"allow"` の動作については、[plan モードでのフックによる承認](https://code.claude.com/docs/ja/permissions.md#hook-approvals-in-plan-mode) を参照してください。
+plan モードでの `"allow"` の動作については、[plan モードでのフックによる承認](https://code.claude.com/docs/ja/permissions.md#hook-approvals-in-plan-mode) を参照してください。auto モードについては、[auto モードでのフックによる承認](https://code.claude.com/docs/ja/permissions.md#hook-approvals-in-auto-mode) を参照してください。
 
 4 つ目の値である `"defer"` は、`-p` フラグを使用した [非対話モード](https://code.claude.com/docs/ja/headless.md) で利用できます。これを返すと、ツール呼び出しを保持したままターンが終了するため、Agent SDK のラッパーが入力を収集して再開できます。リファレンスの [ツール呼び出しを後回しにする](https://code.claude.com/docs/ja/hooks.md#defer-a-tool-call-for-later) を参照してください。
 
@@ -827,7 +827,7 @@ matcher がない場合、フックはそのイベントが発生するたびに
 | `Bash(git *)` | `echo $(date)` | いいえ | `git *` に一致するサブコマンドがない |
 | `Bash(git push *)` | `echo $(date)` | はい | コマンド名以上を指定するパターンでは、`$()`、バッククォート、`$VAR` があるとフックがいずれにせよ実行される |
 
-Claude Code が Bash の入力をサブコマンドに分割できない場合、パターンにかかわらずフックが実行されます。Claude Code がサブコマンド単位で絞り込めるコマンドの形と絞り込めない形については、[Bash の照合表](https://code.claude.com/docs/ja/hooks.md#bash-if-matching) を参照してください。この絞り込みはベストエフォートであるため、厳密な許可や拒否を強制するには、フックではなく [権限システム](https://code.claude.com/docs/ja/permissions.md) を使用してください。
+Claude Code が Bash の入力をサブコマンドに分割できない場合、パターンを適用せずにフックを実行します。Claude Code がサブコマンド単位で絞り込めるコマンドの形式と絞り込めない形式については、[Bash マッチングの表](https://code.claude.com/docs/ja/hooks.md#bash-if-matching)を参照してください。このフィルターはベストエフォートであるため、許可や拒否を強制するにはフックではなく[権限システム](https://code.claude.com/docs/ja/permissions.md)を使用してください。
 
 複数のツール名に一致させるには、それぞれ独自の `if` 値を持つ個別のハンドラーを使用するか、パイプによる選択がサポートされている `matcher` レベルで照合してください。
 
@@ -993,6 +993,8 @@ HTTP hooks は、チームの共有監査サービスなど、Web サーバー�
   * その設定が Claude Code に反映されるセッションにおいて、[組織が `ask` に設定した](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools)コネクタツール
 
 [plan モード](https://code.claude.com/docs/ja/permissions.md#hook-approvals-in-plan-mode)では、`PreToolUse` フックがファイル編集に対して `"allow"` を返しても、フックがない場合にその編集が受けるのと同じプロンプト、ブロック、または承認が適用されます。フックによる承認に対するこの制限を解除するには、[プランを承認する](https://code.claude.com/docs/ja/permission-modes.md#review-and-approve-a-plan)か、別の権限モードに切り替えてください。
+
+フックがスキル、コマンド、またはサブエージェント内にある場合は、[auto モードでのフックによる承認](https://code.claude.com/docs/ja/permissions.md#hook-approvals-in-auto-mode)を参照してください。
 
 * **すべての権限モードでの `"deny"`**：`permissionDecision: "deny"` を返すフックは、`bypassPermissions` モードや `--dangerously-skip-permissions` を使用している場合でもツールをブロックします。`PreToolUse` フックは、`dontAsk` を含むすべての[権限モード](https://code.claude.com/docs/ja/permission-modes.md)において、権限モードのチェックより前に発火します。これにより、ユーザーが権限モードを変更しても回避できないポリシーを適用できます。
 

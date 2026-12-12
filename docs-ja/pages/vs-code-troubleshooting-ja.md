@@ -80,7 +80,10 @@ Claude Code 拡張機能が一覧に表示されない場合は、[Open VSX](htt
 予期しないサインインの要求は、次のケースごとに対処方法が異なります。
 
 * **`Not logged in · Please run /login` が表示される場合**: 自動的に開く画面でサインインします。画面が開かない場合は、コマンドパレットから **Developer: Reload Window** を実行してください。
-* **シェルで `ANTHROPIC_API_KEY` を設定している場合**: VS Code を終了し、そのシェルから `code .` で起動して変数を引き継がせるか、Claude アカウントでサインインしてください。
+* **シェルで `ANTHROPIC_API_KEY` を設定している場合**: Claude アカウントでサインインしてください。代わりにキーを使用するには、次の手順に従います。
+  1. [スタンドアロン CLI](https://code.claude.com/docs/ja/setup.md) をインストールします。
+  2. そのシェルで `claude` を実行し、[キーを承認](https://code.claude.com/docs/ja/authentication.md#authentication-precedence)します。
+  3. VS Code を終了し、そのシェルから `code .` で起動して変数を引き継がせます。
 
 ### Claude が応答しない
 
@@ -175,7 +178,7 @@ macOS Tahoe 以降では、システムのゲームオーバーレイがデフ�
 
 ネットワークのプロキシが TLS トラフィックを検査している場合、Claude Code がプロキシの証明書を信頼するまで、[音声入力](https://code.claude.com/docs/ja/voice-dictation.md)と [**Cloud** タブ](https://code.claude.com/docs/ja/vs-code-guide.md#resume-cloud-sessions-from-claude-ai)が失敗することがあります。次のようなメッセージが表示されます。
 
-* **音声入力**: `Dictation error: Couldn’t connect to the speech service`、または以前のバージョンでは `Dictation error: WebSocket error:`。原因を確認するには、コマンドパレットから **Claude Code: Show Logs** を実行します。最新の `Speech-to-text error` 行に、`unable to get local issuer certificate` などの証明書エラーがないか確認してください。
+* **音声入力**: `Dictation error: Couldn’t connect to the speech service`、または以前のバージョンでは `Dictation error: WebSocket error:`。原因を確認するには、コマンドパレットから **Claude Code: Show Logs** を実行します。最新の `WebSocket error` 行に、`unable to get local issuer certificate` などの証明書エラーがないか確認してください。
 * **Cloud タブ**: `Couldn’t load cloud sessions`、`Cloud sessions could not be loaded`、または `Cloud sessions could not be read right now`。`Your organization's policy could not be checked` が表示されることもあります。以前のバージョンでは `Remote server is not connected` が表示されます。
 * **拡張機能のログ**（**Claude Code: Show Logs** で開きます）: `an authority that Claude Code does not trust`
 

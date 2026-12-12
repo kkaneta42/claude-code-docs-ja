@@ -187,7 +187,7 @@ CLI ルートまたは claude.ai からセッションに名前を付けたら�
 
 名前を付けないセッションでも、Claude Code が割り当てる 2 つのラベルが付けられます。生成されたタイトルのみが再開ハンドルとして機能します。
 
-* デフォルト表示名：名前を付けないインタラクティブセッションでも、起動時にデフォルト表示名が付けられます。デフォルト名は、作業ディレクトリの名前と 2 文字のサフィックスを組み合わせたもので、例えば `my-app-3f` のようになり、[agent view](https://code.claude.com/docs/ja/agent-view.md)や `claude agents --json` 出力などの実行中セッションのリストでセッションを識別します。
+* デフォルト表示名：名前を付けないインタラクティブセッションでも、起動時にデフォルト表示名が付けられます。デフォルト名は、作業ディレクトリの名前と 2 文字のサフィックスを組み合わせたもので、例えば `my-app-3f` のようになり、[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)や `claude agents --json` 出力などの実行中セッションのリストでセッションを識別します。
 * 生成されたタイトル：セッションに名前を付けない場合、Claude Code はセッションのタイトルを生成します。タイトルは最初のプロンプトの短い要約で、通常は Haiku クラスモデルである小型/高速モデルへのバックグラウンドリクエストで作成されます。シェルまたはスクリプトから直接開始する `claude -p` 実行は生成されません。
 
   [`CLAUDE_CODE_DISABLE_TERMINAL_TITLE`](https://code.claude.com/docs/ja/env-vars#variables) を `1` に設定すると、ターミナルと Agent SDK のセッションにはこのタイトルが付けられません。
@@ -321,6 +321,6 @@ Claude Code はセッションのトランスクリプトを `/srv/tenant-a/proj
 これらのページは関連するセッションと並列処理のメカニクスについて説明しています。
 
 * [Worktrees](https://code.claude.com/docs/ja/worktrees.md)：別のブランチで分離された並列セッションを実行します
-* [Checkpointing](https://code.claude.com/docs/ja/checkpointing.md)：コードと会話を以前のポイントに巻き戻します
+* [チェックポイント機能](https://code.claude.com/docs/ja/checkpointing.md)：コードと会話を以前のポイントに巻き戻します
 * [Context window](https://code.claude.com/docs/ja/context-window.md)：コンテキストを満たすもの、圧縮後に残るもの
 * [Non-interactive mode](https://code.claude.com/docs/ja/headless.md)：`claude -p` の下でのセッション動作

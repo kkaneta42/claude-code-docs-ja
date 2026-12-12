@@ -77,7 +77,7 @@ CLAUDE.md ファイルはいくつかの場所に配置でき、それぞれ異�
 
 プロジェクトの CLAUDE.md は、`./CLAUDE.md` または `./.claude/CLAUDE.md` のいずれかに保存できます。このファイルを作成し、プロジェクトに携わるすべての人に適用される指示を追加します。たとえば、ビルドコマンドとテストコマンド、コーディング規約、アーキテクチャ上の決定事項、命名規則、一般的なワークフローなどです。これらの指示はバージョン管理を通じて共有されるため、個人的な好みではなくプロジェクトレベルの標準に焦点を当ててください。
 
-ファイルがロードされたことを確認するには、セッションで [`/context all`](https://code.claude.com/docs/ja/commands#all-commands) を実行し、**Memory files** の下のリストを確認してください。[フルスクリーンモード](https://code.claude.com/docs/ja/fullscreen.md) では、`/context` だけを実行するとそのリストは折りたたまれます。
+ファイルがロードされたことを確認するには、新しいセッションで [`/context all`](https://code.claude.com/docs/ja/commands#all-commands) を実行し、**Memory files** の下のリストを確認してください。
 
 > [!TIP]
 >
@@ -130,7 +130,7 @@ README、package.json、ワークフローガイドを取得するには、CLAUD
 - git ワークフロー @docs/git-instructions.md
 ```
 
-バージョン管理にチェックインすべきではない個人的なプロジェクト固有の設定については、プロジェクトルートに `CLAUDE.local.md` を作成してください。これは `CLAUDE.md` と一緒にロードされ、同じ方法で扱われます。`CLAUDE.local.md` を `.gitignore` に追加して、コミットされないようにしてください。`CLAUDE_CODE_NEW_INIT=1` が設定されている場合、`/init` を実行して個人オプションを選択するとこれが自動的に行われます。
+バージョン管理にチェックインすべきではない個人的なプロジェクト固有の設定については、プロジェクトルートに `CLAUDE.local.md` を作成してください。これは `CLAUDE.md` と一緒にロードされ、同じ方法で扱われます。`CLAUDE.local.md` を `.gitignore` に追加して、コミットされないようにしてください。
 
 同じリポジトリの複数の git worktree で作業する場合、gitignore された `CLAUDE.local.md` は作成した worktree にのみ存在します。worktree 間で個人的な指示を共有するには、代わりにホームディレクトリからファイルをインポートしてください。
 
@@ -141,11 +141,9 @@ README、package.json、ワークフローガイドを取得するには、CLAUD
 
 > [!WARNING]
 >
-> プロジェクトレベルのメモリファイル内のインポートは、上記のホームディレクトリのインポートのように、パスが作業ディレクトリの外に解決される場合、外部インポートとなります。Claude Code が初めてプロジェクトで外部インポートを検出すると、ファイルをリストする承認ダイアログが表示されます。拒否すると、インポートは無効のままになり、ダイアログは再度表示されません。
+> プロジェクトレベルのメモリファイル内のインポートは、上記のホームディレクトリのインポートのように、パスが作業ディレクトリの外に解決される場合、外部インポートとなります。外部インポートを含むプロジェクトで初めてインタラクティブなターミナルセッションを開始すると、Claude Code はファイルを一覧表示する承認ダイアログを表示します。拒否すると、インポートは無効のままになり、ダイアログは再度表示されません。
 >
 > Claude Code はダイアログを表示して、共有プロジェクトに他の人がコミットしたファイルから保護します。`~/.claude/CLAUDE.md` や `~/.claude/rules/` などのユーザースコープのメモリファイルは、自分で書いたファイルです。デスクトップでの [Cowork](https://claude.com/product/cowork) セッションを除き、Claude Code はダイアログなしでそれらのインポートをロードし、他の個人設定と同様に信頼します。
->
-> デスクトップの Cowork セッションでは、Claude Code はユーザースコープファイル内のセッションの作業ディレクトリの外に解決されるパスを持つインポートをスキップし、ファイルの残りをロードします。これらのセッションでは、それ自体がシンボリックリンクまたはハードリンクである `~/.claude/CLAUDE.md` と、作業ディレクトリの外を指すシンボリックリンクされた `~/.claude/rules/` ディレクトリまたはルールファイルもスキップします。
 
 ### CLAUDE.md ファイルのロード方法
 
@@ -225,7 +223,7 @@ paths:
 - Include OpenAPI documentation comments
 ```
 
-パススコープ付きルールは、Claude が一致するファイルに対して Read、Write、または Edit ツールを使用したときにロードされます。また、単一ファイルに対する `cat` や `head` など、[読み取りとしてカウントされる](https://code.claude.com/docs/ja/tools-reference.md#edit-tool-behavior) Bash コマンドで Claude が一致するファイルを表示したときにもロードされます。マッチングは、Claude がプロジェクトディレクトリへのシンボリックリンクされたパスを通じてファイルに到達する場合（例えば、シンボリックリンクされたチェックアウト）にも機能します。
+パススコープ付きルールは、Claude が一致するファイルに対して Read、Write、または Edit ツールを使用したときにロードされます。また、単一ファイルに対する `cat` や `head` など、[読み取りとしてカウントされる](https://code.claude.com/docs/ja/tools-reference.md#edit-tool-behavior) Bash コマンドで Claude が一致するファイルを表示したときにもロードされます。
 
 各パターンは、ルールのベースディレクトリを基準とした相対パスです。
 
@@ -275,9 +273,7 @@ Claude Code は予算を超えるパターンを展開されていない状態�
 
 `.claude/rules/` ディレクトリはシンボリックリンクをサポートしているため、共有ルールセットを保持し、複数のプロジェクトにリンクできます。
 
-Claude Code は、ターゲットが作業ディレクトリの外にあるシンボリックリンクを [外部インポート](#import-additional-files) のように扱います。リンクされたルールは、プロジェクトの外部インポートを承認するまでロードされず、その後は [`paths` フィールド](#path-specific-rules) のないものだけがロードされます。
-
-Claude Code はこの承認を、インタラクティブセッションの開始時にダイアログでプロジェクトごとに 1 回求めます。ダイアログには、外部の `@path` インポートとともに、リンクされたルールファイルが一覧表示されます。承認なしで共有ルールをロードするには、[`~/.claude/rules/`](#user-level-rules) に保持してください。そこではマシン上のすべてのプロジェクトに適用されます。
+Claude Code は、ターゲットが作業ディレクトリの外にあるシンボリックリンクを [外部インポート](#import-additional-files) のように扱います。リンクされたルールは、プロジェクトの外部インポートを承認するまでロードされず、その後は [`paths` フィールド](#path-specific-rules) のないものだけがロードされます。その承認なしで共有ルールをロードするには、[`~/.claude/rules/`](#user-level-rules) に保持してください。そこではマシン上のすべてのプロジェクトに適用されます。
 
 この例は、共有ディレクトリと個別ファイルの両方をリンクします。
 
@@ -316,7 +312,7 @@ Claude Code を複数のチームにデプロイする組織の場合、指示�
 
 **2. 設定管理システムでデプロイする**
 
-MDM、グループポリシー、Ansible、または同様のツールを使用して、開発者マシン全体にファイルを配布してください。その他の組織全体の設定オプションについては、[管理設定](https://code.claude.com/docs/ja/managed-settings.md) を参照してください。
+MDM、グループポリシー、Ansible、または同様のツールを使用して、開発者マシン全体にファイルを配布してください。
 
 `claudeMd` キーを使用すると、別のファイルをデプロイする代わりに、管理された CLAUDE.md コンテンツを `managed-settings.json` に直接配置できます。
 
@@ -403,7 +399,7 @@ Claude Code は [`AGENTS.md`](https://code.claude.com/docs/ja/glossary#agents-md
 
 ### Claude が読み込む指示ファイルを選択する
 
-Claude が読み込むファイルを変更するには、Claude Code セッションで `/config` と入力してセッティングパネルを開き、**Project instructions** を以下のいずれかの値に設定します。
+Claude が読み込むファイルを変更するには、ターミナルセッションで `/config` と入力して設定パネルを開き、**Project instructions** を以下のいずれかの値に設定します。
 
 | 値 | Claude が読み込むもの |
 | :- | :- |
@@ -444,15 +440,14 @@ Claude が **Project instructions** セッティングを通じて読み込む `
 
 | | `CLAUDE.md` | **Project instructions** セッティングを通じて読み込まれた `AGENTS.md` |
 | :- | :- | :- |
-| [`InstructionsLoaded` フック](https://code.claude.com/docs/ja/hooks#instructionsloaded) | 発火する | 発火しない。`CLAUDE.md` がインポートまたはシンボリックリンクしている `AGENTS.md` に対しては通常通り発火します |
 | [`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`](#load-from-additional-directories) が設定されている間に `--add-dir` で追加するディレクトリ | それらの `CLAUDE.md` が読み込まれる | それらの `AGENTS.md` は読み込まれません |
-| ワーキングディレクトリの外のファイルの `@path` インポート | Claude Code はあなたに [外部インポート](#import-additional-files) の承認を求めます | このプロジェクトに対して既に外部インポートを承認している場合のみ読み込まれ、プロンプトはありません |
+| 作業ディレクトリの外のファイルの `@path` インポート | 対話型のターミナルセッションの開始時に、Claude Code が [外部インポート](#import-additional-files) の承認を求めます | このプロジェクトに対して既に外部インポートを承認している場合のみ読み込まれ、プロンプトはありません |
 
 ### 以前の AGENTS.md 回避策を削除する
 
 Claude Code が独自に `AGENTS.md` を読み込む前にそれを読み込むようにセットアップした場合、各一般的なセットアップで以下を実行してください。
 
-* **`@AGENTS.md` を含む `CLAUDE.md`**: そのままにしておくことができます。インポートを保持することで、使用する **Project instructions** 値に関係なく Claude が `AGENTS.md` を 2 回読み込むことはありません。`CLAUDE.md` が他に何も含まない場合は削除するか、一部のセッションが [`AGENTS.md` を直接読み込むことができない](#when-agents-md-support-is-unavailable) 場合は保持してください。
+* **`@AGENTS.md` を含む `CLAUDE.md`**: そのままにしておくことができます。`CLAUDE.md` が他に何も含まない場合は削除するか、一部のセッションが [`AGENTS.md` を直接読み込むことができない](#when-agents-md-support-is-unavailable) 場合は保持してください。
 * **Claude に言葉で `AGENTS.md` を読み込むよう指示する `CLAUDE.md`**: Claude がファイルを開くことを決定した場合のみ `AGENTS.md` が表示されます。`CLAUDE.md` を削除して Claude が `AGENTS.md` を直接読み込むようにするか、文を `@AGENTS.md` インポートに置き換えてください。
 * **`AGENTS.md` にシンボリックリンクされた `CLAUDE.md`**: 何もしないか、シンボリックリンクを削除してください。どちらの場合でも Claude はコンテンツを 1 回読み込みます。
 * **`AGENTS.md` を出力する `SessionStart` フック**: 削除してください。Claude が `AGENTS.md` を直接読み込むと、フックはコンテキストに 2 番目のコピーを追加します。
@@ -576,8 +571,6 @@ Claude が `MEMORY.md` に書き込んだ後、Claude Code はファイルを 20
 
 `user_role.md` または `feedback_testing.md` などのトピックファイルは起動時に読み込まれません。Claude は標準ファイルツールを使用してセッション中にオンデマンドで読み込み、情報が必要な場合に読みます。
 
-メイン会話の自動メモリは[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#what-loads-at-startup)に読み込まれません。例外は[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)で、これは親会話とシステムプロンプトを継承します。サブエージェント `memory` フィールドで有効にされたサブエージェント自身の自動メモリは、別のディレクトリです。
-
 Claude はセッション中にメモリファイルを読み書きします。Claude Code インターフェイスで「Saved 2 memories」または「Recalled 2 memories」などのメッセージが表示されたら、Claude は `~/.claude/projects/<project>/memory/` から積極的に更新または読み込みを行っています。
 
 Claude が YAML フロントマターで始まるメモリファイルを書き込む場合、Claude Code は書き込み時刻を ISO 8601 タイムスタンプとして `modified` フロントマターフィールドに記録します。タイムスタンプは、事実がどの程度最新であるかを、ユーザーと、メモリを読み戻すときの Claude の両方に示します。
@@ -610,7 +603,7 @@ Claude が指示に従わない場合は、以下の手順が役立ちます：
 * 関連する CLAUDE.md がセッションに読み込まれる場所にあることを確認します（[CLAUDE.md ファイルをどこに配置するかを選択する](#choose-where-to-put-claude-md-files) を参照）。
 * 指示をより具体的にします。「Use 2-space indentation」は「format code nicely」よりも効果的です。
 * CLAUDE.md ファイル全体で矛盾する指示を探します。2 つのファイルが同じ動作に対して異なるガイダンスを提供する場合、Claude は任意に 1 つを選択する可能性があります。
-* Claude Code が独自に追加するガイダンスと指示が競合しているかどうかを確認します。CLAUDE.md がコミットまたはプルリクエストルールを設定する場合、[`includeGitInstructions`](https://code.claude.com/docs/ja/settings-reference#includegitinstructions) で組み込みのものをオフにし、[`attribution`](https://code.claude.com/docs/ja/settings-reference#attribution) で属性テキストを設定します。
+* Claude Code が独自に追加するガイダンスと指示が競合しているかどうかを確認します。CLAUDE.md がコミットまたはプルリクエストルールを設定する場合、[`includeGitInstructions`](https://code.claude.com/docs/ja/settings-reference#includegitinstructions) で組み込みのものをオフにするか、[`attribution`](https://code.claude.com/docs/ja/settings-reference#attribution) で属性テキストを変更します。
 
 指示が各コミットの前やファイル編集後など、特定の時点で実行する必要があるものである場合は、代わりに [フック](https://code.claude.com/docs/ja/hooks-guide.md) として記述します。フックはシェルコマンドとして固定されたライフサイクルイベントで実行され、Claude が何をすることに決めたかに関係なく適用されます。
 
@@ -626,7 +619,7 @@ Claude が指示に従わない場合は、以下の手順が役立ちます：
 
 1. 作業ディレクトリまたはその上位のディレクトリに、`~/.claude/CLAUDE.md` 以外の `CLAUDE.md`、`.claude/CLAUDE.md`、または `CLAUDE.local.md` がないか確認します。見つかった場合、**Project instructions** を `claude-md-and-agents-md` に設定している場合を除き、Claude は `AGENTS.md` の代わりにそのファイルを読み込みます。
 2. `claude --version` を実行し、v2.1.277 以降であることを確認します。v2.1.281 より前では、Amazon Bedrock 上のセッションやテレメトリが無効なセッションなど、一部のセッションも [`AGENTS.md` を読み込むことができない](#when-agents-md-support-is-unavailable) ため、これらのバージョンでは v2.1.281 以降に更新してください。
-3. セッションで `/config` を入力して設定パネルを開き、**Project instructions** が `claude-md` または `managed-only` に設定されていないことを確認します。そこに設定が表示されない場合、セッションは [`AGENTS.md` を読み込むことができない](#when-agents-md-support-is-unavailable) セッションです。
+3. ターミナルセッションで `/config` を入力して設定パネルを開き、**Project instructions** が `claude-md` または `managed-only` に設定されていないことを確認します。そこに設定が表示されない場合、セッションは [`AGENTS.md` を読み込むことができない](#when-agents-md-support-is-unavailable) セッションです。
 
 Claude が `AGENTS.md` を読み込んだかどうかを確認するには、`/memory` を実行し、リストでそのパスを探します。
 
@@ -642,7 +635,7 @@ v2.1.280 より前では、`/memory` と `/context` は Claude が直接読み�
 
 200 行を超えるファイルはより多くのコンテキストを消費し、準拠を減らす可能性があります。Claude Code は 4 MiB を超えるファイルをスキップします。[パススコープルール](#path-specific-rules) を使用して、Claude が一致するファイルで作業する場合にのみ指示を読み込むか、すべてのセッションで必要でないコンテンツをトリミングします。[`@path` インポート](#import-additional-files) に分割すると、組織化に役立ちますが、インポートされたファイルはそれをインポートする CLAUDE.md と一緒に読み込まれるため、コンテキストは削減されません。
 
-指示ファイルのいずれかが推奨される長さを超えている場合、起動時と `/status` の実行時に警告が表示されます。また、個々のファイルはその長さの範囲内であっても、セッション開始時の合計が上限を超える場合にも警告が表示されます。各 CLAUDE.md、ルールファイル、および `@path` インポートは、それぞれ別のファイルとしてカウントされます。
+ターミナルでは、セッション開始時に読み込まれる CLAUDE.md、ルールファイル、または `@path` インポートが大きすぎる場合、起動時と `/status` に警告が表示されます。200K のコンテキストウィンドウでは、ファイルごとに 40,000 文字から警告が表示されます。また、そのサイズ未満のファイルでも、合計が上限を超える場合には警告が表示されます。
 
 [`/doctor`](https://code.claude.com/docs/ja/commands#all-commands) チェックアップは、チェックインされた CLAUDE.md のトリミングを提案します。コードベースから派生できるコンテンツ（ディレクトリレイアウト、依存関係リスト、アーキテクチャの概要など）を削除し、落とし穴、根拠、およびツールのデフォルトと異なる規約を保持します。
 

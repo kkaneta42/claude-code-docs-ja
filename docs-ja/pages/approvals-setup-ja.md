@@ -102,7 +102,7 @@ Claude が「found the policy file in this change valid」とコメントした�
 
 デフォルトブランチに対して、ドラフトではないプルリクエストを開きます。タイトルが **(observe mode)** で始まる **Claude Approvals** チェックが表示されます。
 
-何も表示されない場合は、[No Claude Approvals check appeared](https://code.claude.com/docs/ja/approvals-troubleshooting.md#no-claude-approvals-check-appeared) を参照してください。
+何も表示されない場合は、[Claude Approvals チェックが表示されない](https://code.claude.com/docs/ja/approvals-troubleshooting.md#no-claude-approvals-check-appeared) を参照してください。
 
 ## ポリシーを適用して Claude Approvals を必須にする
 

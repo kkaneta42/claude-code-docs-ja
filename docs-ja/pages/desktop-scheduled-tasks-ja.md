@@ -205,6 +205,6 @@ Claude に尋ねる、タスク自身に更新させる、またはディスク�
 ## 関連リソース
 
 * [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md): クラウドでタスクを実行し、スケジュール、API 呼び出し、または GitHub イベントに応答して実行します。コンピュータがオフの場合でも実行できます
-* [Run prompts on a schedule](https://code.claude.com/docs/ja/scheduled-tasks.md): CLI で `/loop` を使用したセッションスコープのスケジュール設定
+* [スケジュールに従ってプロンプトを実行する](https://code.claude.com/docs/ja/scheduled-tasks.md): CLI で `/loop` を使用したセッションスコープのスケジュール設定
 * [Claude Code GitHub Actions](https://code.claude.com/docs/ja/github-actions.md): マシン上ではなく CI でスケジュール設定に従って Claude を実行します
 * [Use Claude Code Desktop](https://code.claude.com/docs/ja/desktop.md): 完全な Desktop アプリガイド

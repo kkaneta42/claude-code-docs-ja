@@ -31,7 +31,7 @@ Contact sales
 
 [Team プラン](https://support.claude.com/en/articles/9266767-what-is-the-team-plan)と[Enterprise プラン](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan)の詳細をご覧ください。
 
-以下で比較されるデプロイメントオプションは、モデル推論が実行される場所をカバーしています。組織が運用するコンピュート上で [Claude Code on the web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) セッションを実行するには、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)を参照してください。
+以下で比較されるデプロイメントオプションは、モデル推論が実行される場所をカバーしています。組織が運用するコンピュート上で Claude Code の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を実行するには、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)を参照してください。
 
 組織に特定のインフラストラクチャ要件がある場合は、以下のオプションを比較してください。
 
@@ -81,7 +81,7 @@ Contact sales
     </tr>
 
     <tr>
-      <td>Prompt caching</td>
+      <td>プロンプトキャッシュ</td>
       <td>デフォルトで有効</td>
       <td>デフォルトで有効</td>
       <td>デフォルトで有効</td>

@@ -84,6 +84,7 @@ PR Steward が停止または一時停止した場合に投稿するコメント
 | :- | :- | :- |
 | `PR Steward is paused on this pull request` | コメントに記載されているとおり、PR Steward の作業中に使用クレジットが尽きたか、請求のセットアップが完了していません | Owner に、使用クレジットを追加するか支出上限を引き上げるよう、またはコメントの説明に従って請求のセットアップを完了するよう依頼します。PR Steward は次のプッシュまたはコメント時に作業を再開します |
 | `Claude PR Steward stopped watching this pull request: this session's spend reached the repository's PR Steward budget` | このセッションが、リポジトリに設定された[支出上限](https://code.claude.com/docs/ja/pr-steward-setup.md#set-pr-steward’s-spend-limits)に達しました | 残りの作業を自分で完了するか、`claude-pr-steward-watching` ラベルを再度追加して新しいセッションを開始します |
+| `Claude PR Steward stopped watching this pull request because several of its requests to the model were declined` | 拒否され続けているリクエストを送信し続けないよう、PR Steward が停止しました | 残りの作業を自分で完了するか、コメントに方法が記載されている場合は PR Steward を再度開始します。新しいセッションは[通常どおり課金され](https://code.claude.com/docs/ja/pr-steward.md#what-pr-steward-costs)、リクエストが拒否され続ける場合はそのセッションも停止することがあります |
 | `Claude PR Steward stopped watching this pull request because your organization's PR Steward settings no longer cover it` | Owner が PR Steward をオフにしたか、リポジトリまたは作成者を削除しました | Owner に設定を元に戻すよう依頼します。設定が戻ったら、ラベルを追加するか `@claude steward` とコメントします |
 | `Claude PR Steward stopped watching this pull request because for <N> days no person has commented or reviewed here` | コメントに記載された日数の間、誰もコメントやレビューをしておらず、PR Steward 以外の誰もプッシュしていません | ラベルを追加するか `@claude steward` とコメントします |
 

@@ -12,7 +12,7 @@ agent:
 
 # 概要
 
-> Claude Code は agentic coding ツールで、コードベースを読み取り、ファイルを編集し、コマンドを実行し、開発ツールと統合します。ターミナル、IDE、デスクトップアプリ、ブラウザで利用できます。
+> Claude Code はエージェント型コーディングツールで、コードベースを読み取り、ファイルを編集し、コマンドを実行し、開発ツールと統合します。ターミナル、IDE、デスクトップアプリ、ブラウザで利用できます。
 
 Claude Code は AI を活用したコーディングアシスタントで、機能の構築、バグの修正、開発タスクの自動化を支援します。コードベース全体を理解し、複数のファイルとツール間で作業して目標を達成できます。
 
@@ -20,7 +20,7 @@ Claude Code は AI を活用したコーディングアシスタントで、機�
 
 Claude Code は複数のサーフェスで実行されます。ターミナル、IDE 拡張機能、デスクトップアプリ、Web です。下のタブから 1 つを選択してはじめましょう。ほとんどのサーフェスには [Claude サブスクリプション](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=overview_pricing)または [Anthropic Console](https://platform.claude.com/) アカウントが必要です。Terminal CLI、VS Code、JetBrains も [サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)をサポートしています。
 
-> [tab] Terminal
+> [tab] ターミナル
 >
 > ターミナルで Claude Code を直接操作するための機能豊富な CLI です。ファイルを編集し、コマンドを実行し、コマンドラインからプロジェクト全体を管理できます。
 >
@@ -104,11 +104,11 @@ Claude Code は複数のサーフェスで実行されます。ターミナル�
 > * [VS Code 用にインストール](vscode:extension/anthropic.claude-code)
 > * [Cursor 用にインストール](cursor:extension/anthropic.claude-code)
 >
-> または、拡張機能ビュー（Mac では `Cmd+Shift+X`、Windows/Linux では `Ctrl+Shift+X`）で「Claude Code」を検索してください。インストール後、コマンドパレット（`Cmd+Shift+P` / `Ctrl+Shift+P`）を開き、「Claude Code」と入力して、**新しいタブで開く** を選択します。
+> または、拡張機能ビュー（Mac では `Cmd+Shift+X`、Windows/Linux では `Ctrl+Shift+X`）で「Claude Code」を検索してください。インストール後、コマンドパレット（`Cmd+Shift+P` / `Ctrl+Shift+P`）を開き、「Claude Code」と入力して、**Open in New Tab** を選択します。
 >
 > [VS Code ではじめる →](https://code.claude.com/docs/ja/vs-code.md#get-started)
 
-> [tab] Desktop app
+> [tab] デスクトップアプリ
 >
 > IDE またはターミナルの外で Claude Code を実行するためのスタンドアロンアプリです。差分を視覚的に確認し、複数のセッションを並行実行し、定期的なタスクをスケジュール設定し、クラウドセッションを開始できます。
 >
@@ -223,7 +223,7 @@ Claude Code の活用方法の一部をご紹介します。
 
 各[サーフェス](https://code.claude.com/docs/ja/glossary.md#surface)は同じ基盤となる Claude Code エンジンに接続されているため、リポジトリの CLAUDE.md ファイル、設定、MCP サーバーはすべてのサーフェスで機能します。
 
-上記の [Terminal](https://code.claude.com/docs/ja/quickstart.md)、[VS Code](https://code.claude.com/docs/ja/vs-code.md)、[JetBrains](https://code.claude.com/docs/ja/jetbrains.md)、[Desktop](https://code.claude.com/docs/ja/desktop.md)、[Web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) サーフェスを超えて、Claude Code は CI/CD、チャット、ブラウザワークフローと統合します：
+上記の[ターミナル](https://code.claude.com/docs/ja/quickstart.md)、[VS Code](https://code.claude.com/docs/ja/vs-code.md)、[JetBrains](https://code.claude.com/docs/ja/jetbrains.md)、[Desktop](https://code.claude.com/docs/ja/desktop.md)、[Web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) サーフェスを超えて、Claude Code は CI/CD、チャット、ブラウザワークフローと統合します：
 
 | やりたいこと | 最適な選択肢 |
 | - | - |

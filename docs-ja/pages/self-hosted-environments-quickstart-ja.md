@@ -28,7 +28,7 @@ agent:
 
 claude.ai 側には以下が必要です。
 
-* **セルフホストされた環境を許可**は、[**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)で[オーナー](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)によってオンにされます。**新規**ボタンはそれがオンになるまで表示されません。ロールを保持していない場合、保持している人が環境を作成してシークレットを渡すことができます。このページのランナーとターミナルのステップには claude.ai ロールは不要です。ステップが管理 UI でステータスをチェックする場合、ランナー自身のログ行が同じシグナルを提供します。
+* **Allow self-hosted environments** は、[**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)で[オーナー](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)によってオンにされます。**New** ボタンはそれがオンになるまで表示されません。ロールを保持していない場合、保持している人が環境を作成してシークレットを渡すことができます。このページのランナーとターミナルのステップには claude.ai ロールは不要です。ステップが管理 UI でステータスをチェックする場合、ランナー自身のログ行が同じシグナルを提供します。
 * オーナーによってオンにされた [GitHub コネクタ](https://claude.ai/admin-settings/connectors)と、各開発者自身の [GitHub 接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)。これにより、開発者はセッションを開始するときに github.com のリポジトリを選択できます。
 
 ### ホストとネットワーク
@@ -161,6 +161,6 @@ claude -p "your message" --cloud <session-id>
 
 ## 次のステップ
 
-* [本番環境へのデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md)。デプロイメントを強化し、エグレスを制御し、git 認証情報を設定し、Kubernetes または Compose の下でフロートを実行します。
+* [本番環境へのデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md)。デプロイメントを強化し、エグレスを制御し、git 認証情報を設定し、Kubernetes または Compose の下でフリートを実行します。
 * [セッションをカスタマイズ](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md)。ラッパースクリプト、ライフサイクルフック、オンデマンドランナー、MCP サーバー、および権限。
 * [エンドツーエンドをテスト](https://code.claude.com/docs/ja/self-hosted-environments-testing.md)。セッションをディスパッチして Claude の返信を読む CI スモークテスト。

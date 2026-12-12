@@ -268,7 +268,7 @@ Claude がユーザーからのメッセージなしで動作する場合、Clau
 
 ### /ship と /steward に適用される権限ルールとフック
 
-Claude Code は、`/ship` 自身のコミット、プッシュ、プルリクエストのコマンドを、[サンドボックスの外](https://code.claude.com/docs/ja/sandboxing.md#what-runs-outside-the-sandbox)で自ら実行します。ウォッチ中、Claude がユーザーからのメッセージなしで動作する場合、Claude は git の fetch、マージ、コミット、プッシュを `git -c core.hooksPath=/dev/null push` の形式で記述します。ネイティブ Windows では、形式は `git -c core.hooksPath=//./NUL push` です。
+Claude Code は、`/ship` 自身のコミット、プッシュ、プルリクエストのコマンドを、[サンドボックスの外](https://code.claude.com/docs/ja/sandbox-reference.md#what-runs-outside-the-sandbox)で自ら実行します。ウォッチ中、Claude がユーザーからのメッセージなしで動作する場合、Claude は git の fetch、マージ、コミット、プッシュを `git -c core.hooksPath=/dev/null push` の形式で記述します。ネイティブ Windows では、形式は `git -c core.hooksPath=//./NUL push` です。
 
 ルールとフックは、ユーザー自身の設定にあるか管理設定にあるかにかかわらず、次のように適用されます。
 

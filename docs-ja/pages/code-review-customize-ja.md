@@ -243,7 +243,7 @@ Code Review は、次の設定を保護とみなします。
 | デフォルトブランチが保護されておらず、ベースブランチにもどちらの種類の保護ルールもない | デフォルトブランチ | ルートファイル |
 | Code Review が保護設定を確認できない。保護されていないデフォルトブランチと、クラシックなルールのみを持つベースブランチの組み合わせもこれに含まれる | なし | なし |
 
-チェック実行で `REVIEW.md` について言及されている場合は、[The check run mentions REVIEW.md](https://code.claude.com/docs/ja/code-review-troubleshooting.md#the-check-run-mentions-review-md) を参照してください。
+チェック実行で `REVIEW.md` について言及されている場合は、[チェック実行に REVIEW.md が記載されている](https://code.claude.com/docs/ja/code-review-troubleshooting.md#the-check-run-mentions-review-md) を参照してください。
 
 ## 関連リソース
 
@@ -251,4 +251,5 @@ Code Review は、次の設定を保護とみなします。
 * [プルリクエストでレビューを確認・依頼する](https://code.claude.com/docs/ja/code-review-pull-requests.md#severity-levels)：各重大度レベルの意味と検出結果の表示方法
 * [Code Review をセットアップする](https://code.claude.com/docs/ja/code-review-setup.md)：Owner が設定するレビューレベルとレビューの実行タイミング
 * [`/code-review` でローカルにレビューする](https://code.claude.com/docs/ja/code-review-local)：`/code-review` コマンド、その引数、effort レベル
+* [`/eval-builder` でレビューを測定する](https://code.claude.com/docs/ja/eval-builder)：過去のバグを使ってローカルの `/code-review` コマンドをスコアリングし、ルートの `REVIEW.md` を変更した後のスコアを比較する
 * [メモリ](https://code.claude.com/docs/ja/memory.md)：Claude Code 全体で `CLAUDE.md` ファイルがどのように機能するか

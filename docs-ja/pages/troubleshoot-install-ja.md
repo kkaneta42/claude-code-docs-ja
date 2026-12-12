@@ -60,6 +60,7 @@ agent:
 | HTML タグや CSS を含む `Invoke-Expression` または `iex` の解析エラー、あるいは `ParseException` を伴う `ParserError` | [インストールスクリプトが HTML を返す](#install-script-returns-html-instead-of-a-shell-script) |
 | `running scripts is disabled on this system` または `PSSecurityException` | [npm のシムの実行を許可する](#running-scripts-is-disabled-on-this-system) |
 | `Error: claude native binary not installed` | [npm でのインストールを完了する](#native-binary-not-found-after-npm-install) |
+| `npm skipped the install script` | [npm 12 でのインストールを修正する](#fix-an-npm-12-install) |
 | 更新または再インストール中に `npm error code ENOTEMPTY` | [残っているパッケージディレクトリを削除する](#npm-enotempty-during-update-or-reinstall) |
 | Windows で更新直後に `'claude' is not recognized` | [バックアップから `claude.exe` を復元する](#claude-exe-missing-after-an-update-on-windows) |
 | Windows で、インストールコマンドがスクリプトのテキストを表示するだけで何もインストールされない | [完全なインストールコマンドを実行する](#wrong-install-command-on-windows) |
@@ -1054,14 +1055,21 @@ curl -fsSL https://claude.ai/install.sh | bash
 ```text theme={null}
 Error: claude native binary not installed.
 
-Either postinstall did not run (--ignore-scripts, some pnpm configs)
-or the platform-native optional dependency was not downloaded
-(--omit=optional).
+Claude Code's install script didn't run, or the binary wasn't downloaded.
+npm 12 and later skip install scripts by default. If your organization
+restricts install scripts, ask before you run these commands.
 
-Run the postinstall manually (adjust path for local vs global install):
+For a global npm install, close Claude Code and reinstall the latest version:
+  npm i -g @anthropic-ai/claude-code --allow-scripts=@anthropic-ai/claude-code
+
+With ignore-scripts on, run the script yourself:
+  node "$(npm root -g)/@anthropic-ai/claude-code/install.cjs"
+
+For a local install, run this in the folder you installed to:
   node node_modules/@anthropic-ai/claude-code/install.cjs
 
-Or reinstall without --ignore-scripts / --omit=optional.
+To fix future updates too, or for pnpm and --omit=optional, see:
+  https://code.claude.com/docs/en/troubleshoot-install#native-binary-not-found-after-npm-install
 ```
 
 Windows では、`bin/claude.exe` はその同じシェルスクリプトプレースホルダーであり、実際の実行可能ファイルではないため、PowerShell と CMD はこのメッセージを出力する代わりにファイルを実行できないと報告します。
@@ -1070,7 +1078,9 @@ Windows では、`bin/claude.exe` はその同じシェルスクリプトプレ�
 
 * **npm 12 はデフォルトで postinstall ステップをスキップする。** npm 12 で Claude Code をインストールまたは更新すると、npm はこのステップを実行しないままインストールを完了します。[npm 12 のインストールを修正する](#fix-an-npm-12-install)を参照してください。
 * **オプション依存関係が無効になっている。** npm インストールコマンドから `--omit=optional` を削除し、pnpm から `--no-optional` を削除し、yarn から `--ignore-optional` を削除し、`.npmrc` が `optional=false` を設定していないことを確認してください。次に再インストールしてください。ネイティブバイナリはオプション依存関係としてのみ配信されるため、スキップされた場合は JavaScript フォールバックがなく、`install.cjs` を再度実行してもダウンロードされなかったバイナリを配置できません。
-* **インストールスクリプトが無効になっている。** `--ignore-scripts` と一部の pnpm 設定は postinstall ステップをスキップしますが、プラットフォームパッケージはダウンロードします。メッセージが示唆するように `node node_modules/@anthropic-ai/claude-code/install.cjs` を実行するか、フラグなしで再インストールしてください。postinstall が環境でまったく実行できない場合、`node node_modules/@anthropic-ai/claude-code/cli-wrapper.cjs` はダウンロードされたパッケージを見つけて起動します。ただし、起動のたびに追加の Node プロセスが必要になります。ラッパーが代わりに `Could not find native binary package` を出力する場合、プラットフォームパッケージはダウンロードされなかったため、最初に上記のオプション依存関係の原因を修正してください。
+* **インストールスクリプトが無効になっている。** `--ignore-scripts` と一部の pnpm 設定は postinstall ステップをスキップしますが、プラットフォームパッケージはダウンロードします。`node node_modules/@anthropic-ai/claude-code/install.cjs` を実行するか（グローバルインストールの場合はパスを調整してください）、フラグなしで再インストールしてください。
+
+  postinstall が環境でまったく実行できない場合、`node node_modules/@anthropic-ai/claude-code/cli-wrapper.cjs` はダウンロードされたパッケージを見つけて起動します。ただし、起動のたびに追加の Node プロセスが必要になります。ラッパーが代わりに `Could not find native binary package` を出力する場合、プラットフォームパッケージはダウンロードされなかったため、最初に上記のオプション依存関係の原因を修正してください。
 * **サポートされていないプラットフォーム。** プリビルトバイナリは `darwin-arm64`、`darwin-x64`、`linux-x64`、`linux-arm64`、`linux-x64-musl`、`linux-arm64-musl`、`win32-x64`、`win32-arm64` に対して公開されています。Claude Code は他のプラットフォーム用のバイナリを出荷しません。[システム要件](https://code.claude.com/docs/ja/setup.md#system-requirements)を参照してください。FreeBSD では、インストーラーはプラットフォームをサポートされていないと報告します。v2.1.205 より前では、FreeBSD を Linux として扱い、実行できないバイナリをダウンロードしました。
 * **企業 npm ミラーがプラットフォームパッケージを欠落している。** レジストリがメタパッケージに加えて 8 つすべての `@anthropic-ai/claude-code-*` プラットフォームパッケージをミラーしていることを確認してください。
 

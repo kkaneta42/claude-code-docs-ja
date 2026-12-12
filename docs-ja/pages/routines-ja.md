@@ -124,7 +124,7 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 * **Environment variables**: Claude が各実行中に使用できる値を提供します。これらは[環境を使用するすべてのユーザーに表示される](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)ため、Anthropic がホストする環境では、Claude が実行中に呼び出す API のキーは代わりに[ネットワークシークレット](https://code.claude.com/docs/ja/cloud-environments.md#add-network-secrets)として保存してください。そのセクションには、シークレットが付与されないリクエストも記載されています
 * **Setup script**: タスクが必要とする依存関係とツールをインストールします。結果は[キャッシュ](https://code.claude.com/docs/ja/cloud-environments.md#environment-caching)されるため、スクリプトはセッションごとに再実行されません
 
-**Default** 環境は、**Limited** ネットワークアクセスで **Allow package managers** がオンの状態で提供されます。その実行は、パッケージレジストリ、クラウドプロバイダー API、コンテナレジストリ、一般的な開発ドメインからなる[デフォルト許可リスト](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)にアクセスできます。コネクタのホストを許可する必要がある場合については、[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)を参照してください。
+[**Default** 環境](https://code.claude.com/docs/ja/cloud-environments.md#the-default-environment)は、**Limited** ネットワークアクセスで **Allow package managers** がオンの状態で提供されます。その実行は、パッケージレジストリ、クラウドプロバイダー API、コンテナレジストリ、一般的な開発ドメインからなる[デフォルト許可リスト](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)にアクセスできます。コネクタのホストを許可する必要がある場合については、[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)を参照してください。
 
 タスクが独自のサービスや、そのリストにないドメインに直接アクセスする必要がある場合は、実行前に環境の[ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access)を編集してください。別の環境を使用するには、先に[環境を作成](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment)してください。
 

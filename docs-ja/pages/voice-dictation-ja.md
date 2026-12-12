@@ -23,7 +23,7 @@ Claude Code CLI でプロンプトを入力する代わりに、話して入力�
 音声ディクテーションは、記録された音声を Anthropic のサーバーにストリーミングして文字起こしします。音声はローカルで処理されません。以下のすべてが必要です。
 
 * **Claude.ai アカウント**：音声テキスト変換サービスは Claude.ai アカウントで認証した場合にのみ利用可能であり、Claude Code が Anthropic API キー、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry を直接使用するように設定されている場合は利用できません。
-* **ローカルマイク**：音声ディクテーションは [Web 上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md)や SSH セッションなどのリモート環境では機能しません。
+* **ローカルマイク**：音声ディクテーションは [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)や SSH セッションなどのリモート環境では機能しません。
 * **WSL で Claude Code を実行する場合は WSLg**：WSLg は Windows 10 または 11 の Microsoft Store からインストールされた WSL2 に含まれています。WSLg が利用できない場合（例えば WSL1 など）は、代わりにネイティブ Windows で Claude Code を実行してください。
 
 文字起こしは Claude メッセージやトークンを消費せず、`/usage` に表示される制限にはカウントされません。Anthropic がデータをどのように処理するかについては、[データ使用](https://code.claude.com/docs/ja/data-usage.md)を参照してください。

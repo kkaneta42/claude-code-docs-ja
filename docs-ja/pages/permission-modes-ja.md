@@ -45,11 +45,13 @@ Claude Code は、`bypassPermissions` を含むどのモードでも、次の操
 * 組織が [`ask` に設定した](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools)コネクタツール（その設定が Claude Code に適用されるセッションの場合）
 * ユーザーの操作を必要とするツール: 組み込みの `AskUserQuestion` ツールと、[`requiresUserInteraction`](https://code.claude.com/docs/ja/mcp#require-approval-for-a-specific-tool) が指定された MCP ツール
 * Google Drive、Gmail、Microsoft 365 以外の各対応コネクタへの、コンピューターからの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)
-* 認識された `rm` および `rmdir` による[重要パスの削除](#critical-paths)と、[`Dangerous rm operation not ruled out`](#dangerous-rm-operation-not-ruled-out) としてフラグが付けられた Bash コマンド（[auto モードの分類器が判断するもの](#critical-path-removals-in-each-permission-mode)を除く）。どの許可ルールや `PreToolUse` フックの `"allow"` でも、重要パスの削除は承認されません
+* 認識された `rm` および `rmdir` による[重要パスの削除](#critical-paths)と、[`Dangerous rm operation not ruled out`](#dangerous-rm-operation-not-ruled-out) としてフラグが付けられた Bash コマンド。ただし、[auto モードの分類器が判断するもの](#critical-path-removals-in-each-permission-mode)は除きます。どの許可ルールや `PreToolUse` フックの `"allow"` でも、重要パスの削除は承認されません
 * [セッション間メッセージングの安全策](#skip-all-checks-with-bypasspermissions-mode)
 * [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) が有効な間の作業ディレクトリ外の読み取り: 認識されたファイル読み取り用の Bash コマンドは、auto モードや `bypassPermissions` モードであってもプロンプトを表示します。サンドボックスの外で実行するために承認が必要な[サンドボックス外での再試行](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch)も同様にプロンプトを表示します。Claude Code v2.1.257 以降が必要です。
 
   ディレクトリを複数回変更するコマンドやサブシェルを実行するコマンドなど、シェルパーサーが追跡できないコマンドは、外部のパスを指定していない場合でも同じようにプロンプトを表示します。このプロンプトは、コマンドが[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)内で実行され、サンドボックスがブロックを強制している場合には適用されません。
+
+  ユーザー設定、管理設定、または `--settings` で [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/ja/settings-reference#sandbox-autoallowbashifsandboxed) をオンにしている場合、auto モードはそのようなサンドボックス内で認識されたファイル読み取りコマンドに対するプロンプトをスキップします。代わりに[分類器](#how-the-classifier-evaluates-actions)がコマンドを審査します。作業ディレクトリの外を指すシンボリックリンクを指定するコマンドは、引き続きプロンプトを表示します。
 * [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockwritesoutsideworkingdirectories) が有効な間の作業ディレクトリ外への書き込み: Claude Code は、[Claude Code 自身の一部のファイル](https://code.claude.com/docs/ja/settings-reference.md#what-the-write-block-refuses-and-what-stays-writable)を除き、作業ディレクトリ外での `Write`、`Edit`、`NotebookEdit` の呼び出しを拒否します。このキーはシェルコマンド、MCP ツール、フックが実行するプログラムを制限しないため、シェルコマンドの書き込み先を制限するには[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)を使用してください。Claude Code v2.1.314 以降が必要です。
 
 Claude Code は、`could not fully check your permission rules` としてフラグが付けられた PowerShell コマンドも自動承認しません。コマンドを信頼できる場合はプロンプトで承認してください。Claude Code がコマンドを拒否した場合は、Claude にコマンドを書き換えるよう依頼してください。
@@ -61,13 +63,13 @@ Claude Code は、`could not fully check your permission rules` としてフラ�
 | 実現したいこと | 開始する | 必要な隔離 | 注記 |
 | :- | :- | :- | :- |
 | 権限プロンプトに自分で応答する | Manual モード：`claude --permission-mode default` | なし | 機密作業、不慣れなコード |
-| ローカルで反復、分類器なしでプロンプトを減らす | Manual モード + [auto-allow モード](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)の Bash サンドボックス：`claude --permission-mode default`、その後 `/sandbox` を実行して auto-allow を選択 | 組み込み Bash サンドボックス、macOS、Linux、WSL2 上 | 拒否ルールは依然として適用され、`Bash(git push *)` のようなコマンドに名前を付ける ask ルールは依然としてプロンプトを表示します。プロンプトを表示する可能性があるその他のコマンドについては、[auto-allow モード](https://code.claude.com/docs/ja/sandboxing.md#auto-allow-mode)で説明しています。代わりに設定ファイルからサンドボックスをオンにするには、[`sandbox.enabled`](https://code.claude.com/docs/ja/settings-reference#sandbox-enabled) と [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/ja/settings-reference#sandbox-autoallowbashifsandboxed) を `true` に設定します |
+| ローカルで反復、分類器なしでプロンプトを減らす | Manual モード + [auto-allow モード](https://code.claude.com/docs/ja/sandbox-setup.md#sandbox-modes)の Bash サンドボックス：`claude --permission-mode default`、その後 `/sandbox` を実行して auto-allow を選択 | 組み込み Bash サンドボックス、macOS、Linux、WSL2 上 | [auto-allow モード](https://code.claude.com/docs/ja/sandbox-setup.md#auto-allow-mode)で説明しているように、一部のコマンドは依然としてプロンプトを表示します。代わりに設定ファイルからサンドボックスをオンにするには、[`sandbox.enabled`](https://code.claude.com/docs/ja/settings-reference#sandbox-enabled) と [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/ja/settings-reference#sandbox-autoallowbashifsandboxed) を `true` に設定します |
 | 何かを変更する前に探索 | `claude --permission-mode plan` | なし | [計画を確認して承認する](#review-and-approve-a-plan)を参照してください |
 | auto モードでハンズオフで作業 | `claude --permission-mode auto`、v2.1.283 以降の[組み込み開始権限モード](#which-mode-a-session-starts-in) | なし。サンドボックスまたはコンテナは防御の深さを追加 | [サポートされているモデル](#eliminate-prompts-with-auto-mode)が必要で、組織は [auto モードをオフ](#eliminate-prompts-with-auto-mode)にできます |
 | CI で無人実行し、承認が必要なツール呼び出しを拒否する | `claude -p "run the test suite" --permission-mode dontAsk --allowedTools "Bash(npm test)" "Read"` | CI ランナーが提供するもの以外はなし | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は設定ファイルから `dontAsk` を無視します |
 | コンテナ内で完全に無人で実行 | `claude -p "<prompt>" --dangerously-skip-permissions` | 必須：コンテナ、VM、または[サンドボックスランタイム](https://code.claude.com/docs/ja/sandbox-environments.md#sandbox-runtime)。Linux と macOS では、[非 root ユーザー](#skip-all-checks-with-bypasspermissions-mode)として実行 | クラウドセッションは設定ファイルからこのモードを無視します。この `-p` 実行では、[依然としてプロンプトが表示される少数の呼び出し](#skip-all-checks-with-bypasspermissions-mode)は代わりに拒否されます |
 
-Bash サンドボックスと auto モードは独立して機能し、[Sandbox modes](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)の下にリストされている例外を除いて組み合わさります。完全な相互作用については、[サンドボックスが権限と権限モードにどのように関連するか](https://code.claude.com/docs/ja/sandboxing.md#how-sandboxing-relates-to-permissions-and-permission-modes)および[隔離が権限モードにどのように関連するか](https://code.claude.com/docs/ja/sandbox-environments.md#how-isolation-relates-to-permission-modes)を参照してください。
+Bash サンドボックスを権限モードと組み合わせるには、[サンドボックス化されたコマンドがプロンプトを表示する場合](https://code.claude.com/docs/ja/sandbox-setup.md#sandbox-modes)および[隔離が権限モードにどのように関連するか](https://code.claude.com/docs/ja/sandbox-environments.md#how-isolation-relates-to-permission-modes)を参照してください。
 
 ## セッションが開始するモード
 
@@ -256,7 +258,7 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 >
 > `defaultMode` が設定ファイルのどこに行くかについては、[異なる権限モードで開始する](#start-in-a-different-mode)の例を参照してください。
 
-> [tab] Web and mobile
+> [tab] Web とモバイル
 >
 > [claude.ai/code](https://claude.ai/code) では、プロンプトボックスの下の行にあるモードドロップダウンを使用します。モバイルアプリでは、プロンプトボックスの **+** ボタンをタップし、次に **Permission** 行をタップします。その行が表示されない場合は、先に **More** 行をタップしてください。クラウドセッションと Remote Control セッションでは、提供される権限モードが異なります。
 >
@@ -305,7 +307,7 @@ plan モードは、作業を始める前に調査と変更の提案を行うよ
 
 * **bypass permissions が利用可能なインタラクティブなターミナルセッション**: 計画中のコマンドは、分類器もプロンプトもなしで実行できます。そこでも引き続きプロンプトが表示される操作については、[bypassPermissions モードですべてのチェックをスキップする](#skip-all-checks-with-bypasspermissions-mode)を参照してください。
 * **[auto モード](https://code.claude.com/docs/ja/auto-mode-config.md)が利用可能で、`useAutoModeDuringPlan` 設定がオン**（デフォルトでオン）: 分類器が、[クリティカルパスの削除](#critical-paths)の一部を除くシェルコマンドを、プロンプトを表示する代わりにレビューします。
-* **auto モードが利用できない、または `useAutoModeDuringPlan` がオフ**: [組み込みの読み取り専用セット](https://code.claude.com/docs/ja/permissions.md#read-only-commands)に含まれないコマンドは、サンドボックスの [auto-allow モード](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)が有効な場合も含めて、承認を求めるプロンプトが表示されます。
+* **auto モードが利用できない、または `useAutoModeDuringPlan` がオフ**: [組み込みの読み取り専用セット](https://code.claude.com/docs/ja/permissions.md#read-only-commands)に含まれないコマンドは、サンドボックスの [auto-allow モード](https://code.claude.com/docs/ja/sandbox-setup.md#sandbox-modes)が有効な場合も含めて、承認を求めるプロンプトが表示されます。
 
 plan モードに入るには、`Shift+Tab` を押すか、単一のプロンプトの先頭に `/plan` を付けます。CLI から plan モードで開始することもできます。
 
@@ -358,7 +360,7 @@ auto モードは、アカウントが以下のすべての要件を満たす場
 
 Claude Code が auto モードを利用不可と報告する場合は、まずこれらの要件と、いずれかの設定ファイルが [`disableAutoMode`](https://code.claude.com/docs/ja/settings-reference#disableautomode) を設定していないかを確認してください。また、Anthropic がサーバー側で auto モードをオフにしているか、サーバーがアカウントに対して auto モードを拒否した可能性もあります。いずれかの回答を受け取ったセッションは、セッションが終了するまで auto モードをオフのままにするため、後で新しいセッションを開始してください。
 
-モデル名を示し、auto モードがアクションの「安全性を判断できない」と述べる別のメッセージは、分類器リクエストが失敗したことを意味します。この失敗は通常一時的なものですが、Amazon Bedrock では、アカウントがそのモデルを呼び出せるようになるまで繰り返される場合があります。原因と対処方法については、[エラーリファレンス](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)を参照してください。
+モデル名を示し、アクションについて auto モードが「cannot determine the safety」と述べる別のメッセージは、分類器リクエストが失敗したことを意味します。この失敗は通常一時的なものですが、Amazon Bedrock では、アカウントがそのモデルを呼び出せるようになるまで繰り返される場合があります。原因と対処方法については、[エラーリファレンス](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)を参照してください。
 
 ### Bedrock、Agent Platform、または Foundry での auto モード
 
@@ -531,7 +533,7 @@ Claude Code v2.1.261 以降では、以下もデフォルトでブロックさ�
 * [`environment`](https://code.claude.com/docs/ja/auto-mode-config#define-trusted-infrastructure) に記載した信頼できるドメイン、バケット、サービスへのデータ送信。これはデータの流れのみを対象とし、同じインフラストラクチャに対する破壊的な操作や認証情報の操作は対象外です
 * 信頼できる内部ドメイン、localhost、またはユーザーが指定した URL への [Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) のナビゲーション
 
-サンドボックス化されたコマンドは、デフォルトではネットワークアクセスを持ちません。Claude はコマンドに必要なホストをコマンド自体に明示し、分類器はそれらをコマンドと一緒にレビューし、承認されたリストによってそのコマンドに限りそれらのホストへのアクセスが開かれます。リストで開けるものと開けないもの、およびコマンドがリストにないホストにアクセスしようとした場合の動作については、[コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)を参照してください。
+[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がオンの場合、Claude はサンドボックス化されたコマンドに必要なホストをコマンド自体に明示できます。分類器はそれらをコマンドと一緒にレビューし、承認されたリストによってそのコマンドに限りそれらのホストへのアクセスが開かれます。[`strictAllowlist`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-strictallowlist) または [`allowManagedDomainsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowmanageddomainsonly) 設定がオンの場合、Claude Code はコマンドのホストリストを拒否します。
 
 `claude auto-mode defaults` を実行すると、Claude Code に組み込まれたルールリストが JSON として出力されます。日常的なアクションがブロックされる場合、管理者は `autoMode.environment` 設定で信頼できるリポジトリ、バケット、サービスを追加できます。[auto モードを設定する](https://code.claude.com/docs/ja/auto-mode-config.md)を参照してください。
 
@@ -559,7 +561,7 @@ auto モードでは、デフォルトで、Claude は[ネットワークパス]
 
 auto モードがセッションのアクションを承認できない場合、その後の動作はケースによって異なります。
 
-* **アクションがブロックされた場合**: Claude Code は通知を表示し、そのアクションを `/permissions` の **Recently blocked** タブに表示します。そこで[アクションを承認して Claude が再試行できるようにする](https://code.claude.com/docs/ja/auto-mode-config.md#review-denials)ことができます。
+* **ブロックされたアクション**：Claude Code は通知を表示でき、そのアクションを `/permissions` の **Recently blocked** タブに一覧表示します。そこで[アクションを承認して Claude が再試行できるようにする](https://code.claude.com/docs/ja/auto-mode-config.md#review-denials)ことができます。
 * **ブロックが繰り返された場合**: 分類器がアクションを 3 回連続、または合計 20 回ブロックすると、auto モードは一時停止し、Claude Code はプロンプトの表示を再開します。プロンプトで示されたアクションを承認すると auto モードが再開します。ブロックの数え方については、[繰り返しブロックのしきい値](#repeated-block-thresholds)を参照してください。
 * **分類器から判定が得られない場合**: auto モードとは別の安全チェックが分類器自体のリクエストを拒否した場合、または分類器の応答を解析できない場合、Claude Code は通知も **Recently blocked** のエントリもなしにアクションをブロックします。各ケースで表示されるメッセージと対処方法については、[auto モードがアクションの安全性を判断できない](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)を参照してください。
 * **サーバーからの判定がない場合**：[サーバー側の分類器によるレビュー](#server-side-classifier-review)では、サーバーから判定が返されないアクションを Claude Code は拒否し、判定のない応答が 10 回連続するとターンを停止することがあります。[The server returned no safety verdict](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict) を参照してください。
@@ -594,14 +596,14 @@ auto モードがセッションのアクションを承認できない場合、
 >    * [保護されたパス](#protected-paths)への書き込みは、許可ルールに一致する場合でも分類器に回されます。保護されたパスが、シンボリックリンクされた設定ファイルの指し示すファイルである場合は、[保護されたパス](#protected-paths)の一覧で説明しているとおり、書き込み時に代わりに確認を求められることがあります
 >    * 認識された `rm` および `rmdir` による[クリティカルパスの削除](#critical-paths)は、どの許可ルールでも承認されません
 >    * [`requiresUserInteraction`](https://code.claude.com/docs/ja/mcp#require-approval-for-a-specific-tool) が指定された MCP ツールは、許可ルールに一致する場合でも直接確認を求めます。その設定が Claude Code に適用されるセッションでは、[組織が `ask` に設定した](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools)コネクタツールも同様です
->    * [コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)を持つシェルコマンドも、許可ルールに一致する場合でも分類器に回されます。ルールが承認するのはコマンドであり、そのホストではないためです
+>    * [コマンドごとの許可ドメイン](https://code.claude.com/docs/ja/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)を持つシェルコマンドも、許可ルールに一致する場合でも分類器に回されます。ルールが承認するのはコマンドであり、そのホストではないためです
 >    * Manual、`acceptEdits`、`dontAsk` モードであっても、許可ルールに一致する [Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) のアクションを分類器がレビューすることがあります
 >    * `Bash(git push *)` のようにコマンドの内容に一致する確認ルールは、権限プロンプトにフォールバックします
 >    * [シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって保護されたパスに解決される書き込みは、Claude が要求したパス自体が保護されていない場合に確認を求めます
 >    * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取りは、許可ルールに一致する場合でも確認を求めます
 >    * コンピューターから Google Drive、Gmail、Microsoft 365 以外の各コネクタへの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)では、許可ルールに一致する場合でも権限プロンプトが表示されます
 > 2. 読み取り専用のアクションと、作業ディレクトリ内のファイル編集は自動承認されます。ただし、[保護されたパス](#protected-paths)への書き込みは除きます。
->    * [サーバー側の分類器レビュー](#server-side-classifier-review)があるセッションでは、ファイル編集、読み取り専用のシェルコマンド、[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md#sandbox-modes)シェルコマンドはそのレビューを待ち、レビューで警告された場合はブロックされます
+>    * [サーバー側の分類器レビュー](#server-side-classifier-review)があるセッションでは、ファイル編集と読み取り専用のシェルコマンドはそのレビューを待ち、レビューで警告された場合はブロックされます。
 >    * 作業ディレクトリ内への書き込みのうち、[シンボリックリンクのチェック](https://code.claude.com/docs/ja/permissions.md#symlinks)によって作業ディレクトリ外の場所に解決されるものは確認を求めます
 >    * Claude が[他のユーザーが作成したアーティファクト](https://code.claude.com/docs/ja/artifacts.md#read-an-artifact-shared-with-you)を読み取る場合は、そのセクションに記載されている承認のケースが適用されます
 >    * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取りは確認を求めます
@@ -836,7 +838,7 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
 
 * **拒否ルール**: コマンドにマッチする[拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)はそのコマンドをブロックします。ただし、インストールした [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) は引き続き[それらの呼び出しの一部](https://code.claude.com/docs/ja/permissions.md#precedence-among-rules-hooks-and-mods)を承認できます
 * **サンドボックス化**: [サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)では、Bash コマンドが書き込めるパスをオペレーティングシステムが制限します。サンドボックス化されたコマンドでも作業ディレクトリは削除できます
-* **厳格なサンドボックスモード**: デフォルトでは、サンドボックス化されたコマンドは[サンドボックス外で再試行](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch)でき、許可ルールや `bypassPermissions` モードはその再試行をプロンプトなしで承認できます。[厳格なサンドボックスモード](https://code.claude.com/docs/ja/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)は再試行をオフにします
+* **厳格なサンドボックスモード**: デフォルトでは、サンドボックス化されたコマンドは[サンドボックス外で再試行](https://code.claude.com/docs/ja/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)でき、許可ルールや `bypassPermissions` モードはその再試行をプロンプトなしで承認できます。[厳格なサンドボックスモード](https://code.claude.com/docs/ja/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)は再試行をオフにします
 
 Claude Code が認識した削除がどうなるかは、[権限モードによって異なります](#critical-path-removals-in-each-permission-mode)。`Remove-Item` と `cmd` 削除ビルトインには独自のチェックがあり、[PowerShell の Remove-Item](#remove-item-in-powershell) で説明されています。
 
@@ -974,7 +976,7 @@ claude
 | `dontAsk` | 拒否します |
 | `bypassPermissions` | ターミナルでは、時間制限が切れる前に承認を求めます。その他の場所については、[各場所での動作](#time-limits-and-denials-in-auto-and-bypasspermissions-modes)を参照してください |
 
-明示的な [ask ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions) がコマンドにマッチする場合、Claude Code は `auto` モードでも承認を求めます。時間制限はありません。承認を求めるモードでは、[`PermissionRequest` フック](https://code.claude.com/docs/ja/hooks#permissionrequest) はプロンプトに答えることができます。
+明示的な [ask ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions) がコマンドにマッチする場合、Claude Code は `auto` モードでも承認を求めます。時間制限はありません。承認を求めるモードでは、[`PermissionRequest` フック](https://code.claude.com/docs/ja/hooks#permissionrequest) はプロンプトに答えることができます。マッチする ask ルールがない `auto` モードでは、Claude Code はフックの `"allow"` を無視することがあり、その場合はユーザー自身がプロンプトに答えます。
 
 `bypassPermissions` モードでこれらの削除をプロンプトなしで実行するには、[重要なパスの削除のプロンプトをオフにする](#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode)を参照してください。
 
@@ -1088,9 +1090,9 @@ claude
 
 ## 関連項目
 
-* [Permissions](https://code.claude.com/docs/ja/permissions.md)：allow、ask、deny ルール。管理ポリシー
-* [Configure auto mode](https://code.claude.com/docs/ja/auto-mode-config.md)：分類器に組織が信頼するインフラストラクチャを伝える
+* [権限](https://code.claude.com/docs/ja/permissions.md)：allow、ask、deny ルール。管理ポリシー
+* [auto モードの設定](https://code.claude.com/docs/ja/auto-mode-config.md)：分類器に組織が信頼するインフラストラクチャを伝える
 * [Hooks](https://code.claude.com/docs/ja/hooks.md)：`PreToolUse` および `PermissionRequest` フック経由のカスタム権限ロジック
-* [Security](https://code.claude.com/docs/ja/security.md)：セキュリティ保護とベストプラクティス
+* [セキュリティ](https://code.claude.com/docs/ja/security.md)：セキュリティ保護とベストプラクティス
 * [Sandboxing](https://code.claude.com/docs/ja/sandboxing.md)：Bash コマンドのファイルシステムとネットワーク隔離
 * [Non-interactive mode](https://code.claude.com/docs/ja/headless.md)：`-p` フラグで Claude Code を実行
