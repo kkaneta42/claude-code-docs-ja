@@ -92,7 +92,7 @@ GitHub のマージボックスに表示されているルールを確認しま�
 | メッセージ | 修正方法 |
 | :- | :- |
 | "no key of this name is read at this place" | キーのスペルと階層を、[トップレベルキー](https://code.claude.com/docs/ja/approvals-policy.md#top-level-keys)と[ルールキー](https://code.claude.com/docs/ja/approvals-policy.md#rule-keys)と照らし合わせて確認します |
-| "this names no fact and no usable classifier" | 名前を [facts](https://code.claude.com/docs/ja/approvals-policy.md#if) と照らし合わせて確認します。`repo/<name>` の場合は、ポリシーファイルと同じ場所またはその上位のディレクトリにある `.claude/classifiers/<name>/def.yml` が読み込まれることを確認します |
+| "this names no fact and no usable classifier" | 名前を[ファクト](https://code.claude.com/docs/ja/approvals-policy.md#if)と照らし合わせて確認します。`repo/<name>` の場合は、ポリシーファイルと同じ場所またはその上位のディレクトリにある `.claude/classifiers/<name>/def.yml` が読み込まれることを確認します |
 | "a condition has no NOT" | 反対の演算子を記述します |
 | "a login goes in single quotes inside a condition" | その語がログイン名であれば、`"pr/opened_by = 'ana-acme'"` のようにシングルクォートで囲みます。ボットの場合は、`"pr/opened_by = bot:dependabot"` のように、`bot:` とその名前を引用符なしで記述します |
 | "no local has this name" | このファイルまたはその上位のポリシーファイルで local を定義します。ログイン名やチームは `@` を付けずに記述します |

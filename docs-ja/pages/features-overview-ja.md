@@ -18,7 +18,7 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 
 > [!NOTE]
 >
-> コアのエージェント型ループがどのように機能するかについては、[How Claude Code works](https://code.claude.com/docs/ja/how-claude-code-works.md) を参照してください。
+> コアのエージェント型ループがどのように機能するかについては、[Claude Code の仕組み](https://code.claude.com/docs/ja/how-claude-code-works.md)を参照してください。
 
 **Claude Code は初めてですか？** [CLAUDE.md](https://code.claude.com/docs/ja/memory.md) でプロジェクト規約を開始します。その後、[特定のトリガーが発生したときに](#build-your-setup-over-time)他の拡張機能を追加してください。
 
@@ -235,7 +235,7 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 | **スキル** | セッション開始 + 使用時 | 開始時の説明、使用時の完全なコンテンツ | 低い（毎リクエスト説明）\* |
 | **MCP サーバー** | セッション開始 | ツール名。完全なスキーマはオンデマンド | 低い（ツール使用まで） |
 | **コードインテリジェンス** | ファイル編集後およびオンデマンド | 編集後の診断。検索時のシンボルの位置 | 低い。他の箇所でのファイル読み取りを削減 |
-| **サブエージェント** | スポーン時 | 指定されたスキルを持つ新しいコンテキスト、または [fork](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation) の親会話 | メインセッションから分離 |
+| **サブエージェント** | スポーン時 | 指定されたスキルを持つ新しいコンテキスト、または[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)の親会話 | メインセッションから分離 |
 | **フック** | トリガー時 | なし（外部で実行） | ゼロ（フックが追加のコンテキストを返す場合を除く） |
 
 \*スキルのフロントマターで [`disable-model-invocation: true`](https://code.claude.com/docs/ja/skills#control-who-invokes-a-skill) を設定すると、その説明を Claude のコンテキストから除外できます。書いていないスキルの場合は、ファイルを編集せずに同じことを行うために設定で [`skillOverrides`](https://code.claude.com/docs/ja/skills#override-skill-visibility-from-settings) を設定します。
@@ -311,7 +311,7 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 > * CLAUDE.md と git ステータス。組み込みの Explore および Plan エージェントは[どちらもなしで開始](https://code.claude.com/docs/ja/sub-agents.md#what-loads-at-startup) し、定義で [`omitClaudeMd`](https://code.claude.com/docs/ja/sub-agents#supported-frontmatter-fields) を設定したエージェントは、ユーザー、プロジェクト、ローカル CLAUDE.md ファイルなしで開始します。
 > * リードエージェントがプロンプトで渡すコンテキスト
 >
-> [fork](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation) の場合、Claude Code は代わりに親の会話（これまでのところ）、システムプロンプト、ツールをロードします。
+> [フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)の場合、Claude Code は代わりに親の会話（これまでのところ）、システムプロンプト、ツールをロードします。
 >
 > **コンテキストコスト：** メインセッションから分離。
 >

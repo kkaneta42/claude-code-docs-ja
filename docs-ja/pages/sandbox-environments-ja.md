@@ -39,7 +39,7 @@ Claude Code は、軽量なコマンド単位のサンドボックスから完�
 
 > [!WARNING]
 >
-> サンドボックス分離はセキュリティ侵害の影響を軽減しますが、リスクを完全に排除することはできません。ネットワーク出力を許可するアプローチは、エージェントが読み取ることができるデータをリークする可能性があり、プロジェクトディレクトリを書き込み可能にマウントするアプローチはそのコードを変更する可能性があります。ハード制御としてサンドボックスに依存する前に、[セキュリティの制限事項](https://code.claude.com/docs/ja/sandboxing.md#security-limitations)を確認してください。
+> 悪意のあるリポジトリを通じてなど、Claude が実行するコマンドを選択できる人は誰でも、[サンドボックス化された Bash ツールを回避](https://code.claude.com/docs/ja/sandboxing.md)できます。どのアプローチでも、ネットワークにアクセスできるセッションは、Claude が読み取れるデータをリークする可能性があります。プロジェクトディレクトリに書き込めるセッションは、そこにあるコードを変更できます。
 >
 > 分離はモデルに送信される内容を変更しません。プロンプトと Claude が読み取るファイルは、サンドボックスの有無にかかわらず、Anthropic API または設定されたプロバイダーに送信されます。Claude Code が送信する内容と削減方法については、[データ使用](https://code.claude.com/docs/ja/data-usage.md)を参照してください。
 
@@ -63,9 +63,9 @@ Claude Code は、軽量なコマンド単位のサンドボックスから完�
 
 `--dangerously-skip-permissions` を渡すと、Claude は最初にあなたに尋ねることなく行動します。[どのモードも自動承認しないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)は依然として適用されます。
 
-間違いをキャッチするプロンプトがないため、選択した分離境界があなたのシステムを保護するものです。常にコンテナ、VM、または [サンドボックスランタイム](#sandbox-runtime)内で `--dangerously-skip-permissions` セッションを実行してください。ファイルツール、MCP サーバー、hooks も境界内にあります。Linux と macOS では、Claude Code はこのフラグを使用して root として実行されている場合は起動を拒否するため、コンテナ、VM、またはサンドボックスランタイムを非 root ユーザーとして実行してください。
+間違いをキャッチするプロンプトがないため、選択した分離境界があなたのシステムを保護するものです。ファイルツール、MCP サーバー、hooks も境界内に収まるように、常にコンテナ、VM、または [サンドボックスランタイム](#sandbox-runtime)内で `--dangerously-skip-permissions` セッションを実行してください。Linux と macOS では、Claude Code はこのフラグを使用して root として実行されている場合は起動を拒否するため、コンテナ、VM、またはサンドボックスランタイムを非 root ユーザーとして実行してください。
 
-[自動モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)はプロンプトを、アクションをレビューする分類器に置き換えます。分類器はアクション単位の制御であり、分離境界ではないため、分離境界は無人実行の防御層を追加し、`--dangerously-skip-permissions` の場合のように必須ではありません。
+[自動モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)はプロンプトを、アクションをレビューする分類器に置き換えます。分類器はアクション単位の制御であり、分離境界ではないため、分離境界は無人実行の防御層を追加しますが、`--dangerously-skip-permissions` の場合とは異なり、必須ではありません。
 
 [サンドボックス化された Bash ツール](#sandboxed-bash-tool)単独ではシェルコマンドのみを制限するため、どちらのモードでも完全に無人で実行するには不十分です。アプローチを重ねることができます。サンドボックス化された Bash ツールをコンテナまたは VM 内で実行すると、外側の環境境界の上に OS レベルのコマンド制限が得られます。Bash サンドボックス自体が権限ルールおよび権限モードとどのように相互作用するかについては、[サンドボックス化が権限および権限モードとどのように関連するか](https://code.claude.com/docs/ja/sandboxing.md#how-sandboxing-relates-to-permissions-and-permission-modes)を参照してください。
 
@@ -86,7 +86,7 @@ Claude Code は、軽量なコマンド単位のサンドボックスから完�
 
 組み込みツール、MCP サーバー、hooks をすべて 1 つの OS 境界の背後に配置するには、Claude Code プロセス全体を [サンドボックスランタイム](#sandbox-runtime)、[dev コンテナ](#dev-containers)、または [カスタムコンテナ](#custom-container)内で実行してください。
 
-## Sandbox ランタイム
+## サンドボックスランタイム
 
 [`@anthropic-ai/sandbox-runtime`](https://github.com/anthropics/sandbox-runtime) パッケージは、プロセス全体を、組み込み Bash サンドボックスが使用するのと同じ Seatbelt または bubblewrap 分離でラップします。Claude Code をランタイムを通じて実行すると、シェルコマンドだけでなく、セッションのツール、フック、MCP サーバーも制約されます。ランタイムはベータ版のリサーチプレビューであり、パッケージの進化に伴い、その設定形式が変わる可能性があります。
 
@@ -152,7 +152,7 @@ Claude Code は、設定したファイルシステムおよびネットワー�
 
 Dev コンテナは Claude Code を Docker コンテナ内で実行します。VS Code または互換性のあるエディターが管理し、プロジェクトがマウントされます。リポジトリの `.devcontainer/` ディレクトリで独自に定義できます。
 
-claude-code リポジトリは、デフォルト拒否 iptables ファイアウォールを備えた [example dev container](https://code.claude.com/docs/ja/devcontainer.md) を出発点として公開しています。リポジトリにコピーし、ファイアウォール許可リスト、ベースイメージ、ピン留めされた Claude Code バージョンを環境に合わせて調整します。
+claude-code リポジトリは、デフォルト拒否 iptables ファイアウォールを備えた [dev コンテナのサンプル](https://code.claude.com/docs/ja/devcontainer.md)を出発点として公開しています。リポジトリにコピーし、ファイアウォール許可リスト、ベースイメージ、ピン留めされた Claude Code バージョンを環境に合わせて調整します。
 
 ## カスタムコンテナ
 
@@ -186,7 +186,7 @@ Claude Code は、独自のネットワークポリシー、マウントされ�
 個々の開発者は、このページのいずれかのサンドボックス化アプローチにオプトインできます。組織が強制できるもの、およびどのツールで強制できるかは、アプローチによって異なります。
 
 * **組み込み Bash サンドボックス**：Claude Code 自体が強制する唯一のアプローチです。`sandbox` 設定キーを[管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を通じて、MDM で管理されるファイルとして、または claude.ai から[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)として配信します。[サンドボックスポリシーの例](https://code.claude.com/docs/ja/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)から始めてください。
-* **Dev コンテナ**：[example dev container](https://code.claude.com/docs/ja/devcontainer.md)をリポジトリにコミットして、チーム全体で環境を標準化します。Claude Code がコンテナを要求しないため、これは強制境界ではなく慣例です。開発者が Claude Code をその外で実行できないようにする場合は、組織のデバイス管理またはソフトウェア許可リストツールでそれを強制します。
+* **Dev コンテナ**：[dev コンテナのサンプル](https://code.claude.com/docs/ja/devcontainer.md)をリポジトリにコミットして、チーム全体で環境を標準化します。Claude Code がコンテナを要求しないため、これは強制境界ではなく慣例です。開発者が Claude Code をその外で実行できないようにする場合は、組織のデバイス管理またはソフトウェア許可リストツールでそれを強制します。
 * **カスタムコンテナと VM**：承認されたイメージを通じて Claude Code を配布し、組織のデバイス管理またはソフトウェア許可リストツールを使用して、その外でのインストールを防止します。
 
 ## 関連項目

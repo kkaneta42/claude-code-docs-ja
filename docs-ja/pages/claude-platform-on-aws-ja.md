@@ -10,34 +10,34 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# AWS 上の Claude Platform での Claude Code
+# Claude Platform on AWS での Claude Code
 
 > AWS 認証、IAM アクセス制御、AWS Marketplace 請求を使用して、Anthropic が運営する Claude API を使用するように Claude Code を設定します。
 
-AWS 上の Claude Platform は、AWS 認証、IAM アクセス制御、AWS Marketplace 請求を備えた Anthropic が運営する Claude API です。リクエストは Anthropic の API に直接到達するため、[Claude API](https://platform.claude.com/docs) と同じモデルと API 機能を同じリリーススケジュールで使用できます。認証には AWS 認証情報またはワークスペース API キーを使用します。
+Claude Platform on AWS は、AWS 認証、IAM アクセス制御、AWS Marketplace 請求を備えた Anthropic が運営する Claude API です。リクエストは Anthropic の API に直接到達するため、[Claude API](https://platform.claude.com/docs) と同じモデルと API 機能を同じリリーススケジュールで使用できます。認証には AWS 認証情報またはワークスペース API キーを使用します。
 
-このガイドを使用して、AWS 上の Claude Platform を通じてすでにプロビジョニングしたワークスペースに Claude Code をポイントします。このガイドの前に行う AWS サブスクリプションとワークスペースのセットアップについては、[AWS 上の Claude Platform ドキュメント](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)を参照してください。
+このガイドを使用して、Claude Platform on AWS を通じてすでにプロビジョニングしたワークスペースに Claude Code をポイントします。このガイドの前に行う AWS サブスクリプションとワークスペースのセットアップについては、[Claude Platform on AWS ドキュメント](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)を参照してください。
 
 > [!NOTE]
 >
 > AWS Marketplace を通じてサブスクリプションすると、AWS アカウントに関連付けられた新しい Anthropic 組織がプロビジョニングされます。この組織は、Anthropic で既に持っている組織とは別であり、認証情報はそれらの間で転送されません。AWS にリンクされた組織のワークスペース ID と API キーを使用してください。既存の Claude Console アカウントからではなく。
 
-一部の Claude Code 機能は、AWS 上の Claude Platform では利用できないか、動作が異なります。[機能可用性マトリックス](https://code.claude.com/docs/ja/feature-availability.md#summary-by-provider)および[機能フラグの取得を必要とする機能](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)を参照してください。
+一部の Claude Code 機能は、Claude Platform on AWS では利用できないか、動作が異なります。[機能可用性マトリックス](https://code.claude.com/docs/ja/feature-availability.md#summary-by-provider)および[機能フラグの取得を必要とする機能](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)を参照してください。
 
 ## 前提条件
 
 Claude Code を設定する前に、以下が必要です。
 
-* AWS Marketplace を通じた有効な AWS 上の Claude Platform サブスクリプション
+* AWS Marketplace を通じた有効な Claude Platform on AWS サブスクリプション
 * AWS にリンクされた Anthropic 組織内のワークスペース（ワークスペース ID 付き）
 * Anthropic サービスを呼び出す権限を持つ IAM プリンシパル、またはワークスペースにスコープされた API キー
-* 環境内、`~/.aws/credentials` 内、または SigV4 認証が必要な場合は接続された IAM ロールからの AWS 認証情報。AWS CLI は SSO ログインフローにのみ必要です。
+* SigV4 認証を使用する場合は、環境内、`~/.aws/credentials` 内、または接続された IAM ロールからの AWS 認証情報。AWS CLI は SSO ログインフローにのみ必要です。
 
 ## セットアップ
 
 ### 1. AWS 認証情報を設定する
 
-Claude Code は AWS 上の Claude Platform に対して 2 つの認証方法をサポートしています。チームがアクセスを管理する方法に合った方法を選択してください。
+Claude Code は Claude Platform on AWS に対して 2 つの認証方法をサポートしています。チームがアクセスを管理する方法に合った方法を選択してください。
 
 * [SigV4 を使用した AWS 認証情報](#use-aws-credentials-with-sigv4): 標準的な AWS 認証情報チェーンから取得した認証情報を使用し、IAM プリンシパルとして認証します
 * [ワークスペース API キー](#use-a-workspace-api-key): AWS Console で生成した長期間有効なキーで認証します
@@ -85,7 +85,7 @@ export ANTHROPIC_AWS_API_KEY=your-workspace-api-key
 
 ### 2. Claude Code を設定する
 
-Claude Code をデフォルトの Anthropic API ではなく AWS 上の Claude Platform を通じてルーティングする環境変数を設定します。
+Claude Code をデフォルトの Anthropic API ではなく Claude Platform on AWS を通じてルーティングする環境変数を設定します。
 
 ```bash theme={null}
 export CLAUDE_CODE_USE_ANTHROPIC_AWS=1
@@ -93,17 +93,17 @@ export ANTHROPIC_AWS_WORKSPACE_ID=wrkspc_01ABCDEFGHIJKLMN
 export AWS_REGION=us-east-1
 ```
 
-`ANTHROPIC_AWS_WORKSPACE_ID` は必須です。Claude Code はすべてのリクエストで `anthropic-workspace-id` ヘッダーとして送信します。例の `wrkspc_01ABCDEFGHIJKLMN` 値を AWS 上の Claude Platform セットアップから取得した独自のワークスペース ID に置き換えます。
+`ANTHROPIC_AWS_WORKSPACE_ID` は必須です。Claude Code はすべてのリクエストで `anthropic-workspace-id` ヘッダーとして送信します。例の `wrkspc_01ABCDEFGHIJKLMN` 値を Claude Platform on AWS セットアップから取得した独自のワークスペース ID に置き換えます。
 
 Claude Code はベース URL を AWS リージョンから `https://aws-external-anthropic.{region}.api.aws` として計算します。これは [Amazon Bedrock と同じ優先度](https://code.claude.com/docs/ja/amazon-bedrock.md#3-configure-claude-code) で解決されます。URL を直接オーバーライドするには、`ANTHROPIC_AWS_BASE_URL` を設定します。
 
-AWS 上の Claude Platform は、環境に AWS 認証情報が存在する場合でもオプトインです。Amazon Bedrock と Microsoft Foundry はプロバイダールーティングで優先されるため、設定されている場合は `CLAUDE_CODE_USE_BEDROCK` と `CLAUDE_CODE_USE_FOUNDRY` をアンセットします。
+Claude Platform on AWS は、環境に AWS 認証情報が存在する場合でもオプトインです。Amazon Bedrock と Microsoft Foundry はプロバイダールーティングで優先されるため、設定されている場合は `CLAUDE_CODE_USE_BEDROCK` と `CLAUDE_CODE_USE_FOUNDRY` をアンセットします。
 
 ### 3. モデルバージョンをピン留めする
 
-AWS 上の Claude Platform は、直接 Claude API と同じモデル ID を使用します。
+Claude Platform on AWS は、直接 Claude API と同じモデル ID を使用します。
 
-デフォルトのエイリアス `fable`、`opus`、`sonnet`、`haiku` は Claude Code の AWS 上の Claude Platform 用の組み込みデフォルトに解決されます。これは最新リリースより遅れる可能性があります。`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、`opus` エイリアスは Opus 5.5 に解決されます。v2.1.280 より前は、v2.1.219 以降では Opus 5 に解決されていました。
+デフォルトのエイリアス `fable`、`opus`、`sonnet`、`haiku` は Claude Code の Claude Platform on AWS 用の組み込みデフォルトに解決されます。これは最新リリースより遅れる可能性があります。`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、`opus` エイリアスは Opus 5.5 に解決されます。v2.1.280 より前は、v2.1.219 以降では Opus 5 に解決されていました。
 
 Claude Code をチームにデプロイする場合、モデル ID を明示的にピン留めして、新しいリリースがすべてのユーザーを一度に移動しないようにします。
 
@@ -118,7 +118,7 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-4-5
 
 [プロンプトキャッシング](https://code.claude.com/docs/ja/prompt-caching.md) は自動的に有効になります。5 分のデフォルトの代わりに 1 時間のキャッシュ TTL をリクエストするには、`ENABLE_PROMPT_CACHING_1H=1` を設定します。API は 1 時間のキャッシュ書き込みをより高いレートで請求します。レートについては、[プロンプトキャッシング価格](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pricing) を参照してください。
 
-メインの会話と Claude Code が実行するリクエストに異なる TTL を設定するには、[TTL を自分で選択](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself) してください。
+メインの会話と Claude Code がその外部で実行するリクエストに異なる TTL を設定するには、[TTL を自分で選択](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself) してください。
 
 ### 4. 起動して検証する
 
@@ -132,7 +132,7 @@ claude
 
 ## Agent SDK を使用する
 
-[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) は CLI と同じ環境変数を読み取るため、Claude Code サブプロセスを生成するプログラムは、呼び出しの前に `CLAUDE_CODE_USE_ANTHROPIC_AWS`、`ANTHROPIC_AWS_WORKSPACE_ID`、および `ANTHROPIC_AWS_API_KEY` または AWS 認証情報をエクスポートすることで AWS 上の Claude Platform をターゲットにできます。
+[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) は CLI と同じ環境変数を読み取るため、Claude Code サブプロセスを生成するプログラムは、呼び出しの前に `CLAUDE_CODE_USE_ANTHROPIC_AWS`、`ANTHROPIC_AWS_WORKSPACE_ID`、および `ANTHROPIC_AWS_API_KEY` または AWS 認証情報をエクスポートすることで Claude Platform on AWS をターゲットにできます。
 
 ```typescript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -169,7 +169,7 @@ export ANTHROPIC_AWS_BASE_URL=https://anthropic-proxy.example.com
 
 ## トラブルシューティング
 
-`/status` を実行して、解決されたプロバイダーと明示的に設定されたワークスペース ID、リージョン、ベース URL オーバーライド、および認証スキップ設定を確認します。これは Claude Code が AWS 上の Claude Platform をターゲットにしているかどうかを確認する最速の方法です。
+`/status` を実行して、解決されたプロバイダーと明示的に設定されたワークスペース ID、リージョン、ベース URL オーバーライド、および認証スキップ設定を確認します。これは Claude Code が Claude Platform on AWS をターゲットにしているかどうかを確認する最速の方法です。
 
 ### すべてのリクエストで `403 Forbidden` または `AccessDenied`
 
@@ -179,15 +179,15 @@ Claude Code が解決した IAM プリンシパルは、ワークスペースで
 
 ### リクエストがワークスペース不足エラーで失敗する
 
-`ANTHROPIC_AWS_WORKSPACE_ID` がアンセットまたは空の可能性があります。すべての AWS 上の Claude Platform リクエストにはワークスペース ID を含める必要があります。AWS 認証情報によって暗示されません。Claude Platform on AWS セットアップで ID を見つけ、Claude Code を開始する前にエクスポートします。
+`ANTHROPIC_AWS_WORKSPACE_ID` がアンセットまたは空の可能性があります。すべての Claude Platform on AWS リクエストにはワークスペース ID を含める必要があります。AWS 認証情報によって暗示されません。Claude Platform on AWS セットアップで ID を見つけ、Claude Code を開始する前にエクスポートします。
 
 ### リクエストが依然として `api.anthropic.com` に送信される
 
-`CLAUDE_CODE_USE_ANTHROPIC_AWS` がアンセットまたは truthy として解析されない値に設定されている可能性があります。`1` に設定し、`/status` を実行して解決されたプロバイダーを確認します。`CLAUDE_CODE_USE_BEDROCK` または `CLAUDE_CODE_USE_FOUNDRY` も設定されている場合、それらは AWS 上の Claude Platform よりも優先されます。
+`CLAUDE_CODE_USE_ANTHROPIC_AWS` がアンセットまたは truthy として解析されない値に設定されている可能性があります。`1` に設定し、`/status` を実行して解決されたプロバイダーを確認します。`CLAUDE_CODE_USE_BEDROCK` または `CLAUDE_CODE_USE_FOUNDRY` も設定されている場合、それらは Claude Platform on AWS よりも優先されます。
 
 ## 追加リソース
 
-Claude Code を設定する前に行う AWS 上の Claude Platform サブスクリプション、ワークスペース、IAM セットアップはプラットフォームドキュメントで説明されています。
+Claude Code を設定する前に行う Claude Platform on AWS サブスクリプション、ワークスペース、IAM セットアップはプラットフォームドキュメントで説明されています。
 
-* [AWS 上の Claude Platform 概要](https://platform.claude.com/docs/ja/build-with-claude/claude-platform-on-aws): サブスクリプション、ワークスペースセットアップ、製品リファレンス
+* [Claude Platform on AWS 概要](https://platform.claude.com/docs/ja/build-with-claude/claude-platform-on-aws): サブスクリプション、ワークスペースセットアップ、製品リファレンス
 * [IAM アクション参照](https://platform.claude.com/docs/ja/api/claude-platform-on-aws-iam-actions): 権限とマネージドポリシー

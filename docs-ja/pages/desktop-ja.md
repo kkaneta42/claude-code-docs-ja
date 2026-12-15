@@ -257,7 +257,7 @@ Claude に失敗したチェックを修正させる、または GitHub にプ�
   * **リポジトリが auto-merge を許可していない場合**：**Merge when ready** はオンにならないため、先に [GitHub リポジトリ設定](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository)で auto-merge を有効にします
 * **[以前のレイアウト](#check-which-layout-you-have)**：セッションにプルリクエストができたら、ステータスバーの **CI** をクリックします。
 
-PR がマージまたはクローズされた後にセッションを自動的にアーカイブするには、**Settings > Code** または **Settings > Claude Code** で[auto-archive](#archive-a-session)をオンにします。
+PR がマージまたはクローズされた後にセッションを自動的にアーカイブするには、**Settings > Code** または **Settings > Claude Code** で[自動アーカイブ](#archive-a-session)をオンにします。
 
 > [!NOTE]
 >
@@ -2193,7 +2193,7 @@ Desktop はこれらのホストに自動的に接続するため、コンピュ
 
 パターンは大文字と小文字を区別しません。`*` は任意のホストに一致し、`*.example.com` は `example.com` とその任意のサブドメインに一致します。それ以外は完全一致です。チェックは `ssh -G` による `~/.ssh/config` の解決後のホスト名に対して行われるため、`Host` エイリアスは解決後の `HostName` が一致する限り許可されます。セッションの[ジャンプホスト](#allow-jump-hosts)も一致する必要があります。
 
-`sshHostAllowlist` は管理設定からのみ読み取られます。ユーザーまたはプロジェクト設定の値は無視されます。Claude Desktop アプリのみがこの設定を尊重します。Claude Code CLI と IDE 拡張機能はこれを読み取らず、Bash ツールを通じて実行される `ssh` コマンドを制限しません。これは Desktop アプリが接続するホストを管理し、ネットワーク出力ではないため、ハード境界が必要な場合は組織のネットワークまたはゼロトラストコントロールと組み合わせてください。
+`sshHostAllowlist` は管理設定からのみ読み取られます。ユーザーまたはプロジェクト設定の値は無視されます。Claude Desktop アプリのみがこの設定を尊重します。Claude Code CLI と IDE 拡張機能はこれを読み取りません。また、この設定は Bash ツールを通じて実行される `ssh` コマンドを制限しません。これは Desktop アプリが接続するホストを管理するもので、ネットワークのエグレスを管理するものではないため、ハード境界が必要な場合は組織のネットワークまたはゼロトラストコントロールと組み合わせてください。
 
 ##### ジャンプホストを許可する
 
@@ -2292,7 +2292,9 @@ Team または Enterprise プランの組織は、管理コンソールコント
 * **Cloud sessions**：組織の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を有効または無効にします
 * **Remote Control**：組織の[Remote Control](https://code.claude.com/docs/ja/remote-control.md)を有効または無効にします
 
-HIPAA が有効になっている Enterprise 組織では、**Desktop** トグルはデフォルトでオフになっており、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) がオンにできます。[HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)を適用すると、オンになっていた場合でもオフになるため、Owner は適用後にオンにし直す必要があります。**Cloud sessions** と **Remote Control** もデフォルトでオフであり、組織に HIPAA 設定が適用された後は、Owner がこれらをオンにすることはできません。
+HIPAA が有効になっている Enterprise 組織では、**Desktop** トグルはデフォルトでオフになっており、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) がオンにできます。[HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)を適用すると、**Desktop** トグルがオフになることがあります。オフになっている場合は、Owner にオンにするよう依頼してください。
+
+HIPAA が有効になっている Enterprise 組織では、**Cloud sessions** と **Remote Control** もデフォルトでオフです。HIPAA 設定が適用されている場合、組織に[統合 HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)が適用されると、Owner がこれらをオンにできます。
 
 > [!NOTE]
 >
@@ -2664,7 +2666,7 @@ Desktop アプリは、`claude_desktop_config.json` から MCP サーバーを�
 以下の機能は Desktop では利用できません（記載されている場合を除く）：
 
 * **サードパーティプロバイダー**：Desktop はデフォルトで Anthropic の API に接続します。Desktop をゲートウェイ経由でルーティングするか、Code タブを Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、または自己ホスト型 LLM ゲートウェイで実行するには、[サードパーティプロバイダー行](#feature-comparison)のリンクに従ってください。
-* **Linux（ベータ）**：Linux デスクトップアプリではコンピューター使用はまだ利用できません。[Claude Desktop on Linux](https://code.claude.com/docs/ja/desktop-linux.md)を参照してください。
+* **Linux（ベータ）**：Linux デスクトップアプリではコンピューター使用はまだ利用できません。[Linux 上の Claude Desktop](https://code.claude.com/docs/ja/desktop-linux.md) を参照してください。
 * **インラインコード提案**：Desktop はオートコンプリートスタイルのコード補完を提供しません。会話型プロンプトと明示的なコード変更を通じて機能し、Claude の応答後に[次のプロンプトを提案](#accept-a-suggested-prompt)できます。
 * **エージェントチーム**：Claude がチームリーダーとして共有タスクリストからチームメイトにタスクを割り当てる調整されたチームは、[CLI](https://code.claude.com/docs/ja/agent-teams.md)で利用可能で、Desktop では利用できません。1 つのセッション内でマルチエージェント作業を行う場合は、Desktop で実行される[動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)を使用します。Claude は[他のセッションに直接メッセージを送信して管理](#work-across-sessions)することもできます。
 * **Code Mode**：Desktop セッションは、設定でオンにしていても、実験的な [Code Mode](https://code.claude.com/docs/ja/code-mode.md) なしで開始されます。使用するには、ターミナルで CLI を実行してください。

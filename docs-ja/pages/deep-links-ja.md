@@ -84,7 +84,7 @@ Enter キーを押して送信する前にプロンプトを編集できます�
 
 リンクが共有され、各人がクローンを別の場所にクローンする場合は `repo` を使用します。Claude Code はスラッグをローカルパスに解決します。
 
-* `repo` は、リンクされたリポジトリのクローンまたはワークツリーを開きます。ここで最近 `claude` を実行しました。`claude` を Git リポジトリで実行するたびに、Claude Code はそのディレクトリのパスをリポジトリの GitHub `owner/name` スラッグに対して記録します。Claude Code はクローンとワークツリーを個別に追跡します。
+* `repo` は、リンクされたリポジトリのクローンまたはワークツリーのうち、最後に `claude` を実行した場所を開きます。`claude` を Git リポジトリで実行するたびに、Claude Code はそのディレクトリのパスをリポジトリの GitHub `owner/name` スラッグに対して記録します。Claude Code はクローンとワークツリーを個別に追跡します。
 * リンクはどのブランチがチェックアウトされているかを変更しません。セッションはそのディレクトリが現在ある状態で開きます。
 
 ウェルカムヘッダーは、選択したパスを表示するため、正しいクローンが開いたことを確認できます。
@@ -156,7 +156,7 @@ Enter キーを押して送信する前にプロンプトを編集できます�
 Claude Code は、macOS、Linux、Windows で次のいずれかを行ったときに、`claude-cli://` ハンドラーをオペレーティングシステムに登録します。
 
 * 対話的な `claude` セッションに、メッセージや `/help` など何かを送信する。セッションを開始しても何も送信しなければ、ハンドラーは登録されません。
-* [信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)済みのフォルダーで、`claude agents` などを使用して [agent view](https://code.claude.com/docs/ja/agent-view.md) で Claude Code を起動する
+* [信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)済みのフォルダーで、`claude agents` などを使用して[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)で Claude Code を起動する
 
 登録はユーザーレベルの場所にのみ書き込みます。
 
@@ -208,5 +208,5 @@ macOS では、好みのターミナルで `claude` を 1 回開始すると、�
 
 これらのページは、Claude Code セッションを起動または拡張する関連する方法をカバーしています。
 
-* [Skills](https://code.claude.com/docs/ja/skills.md)：長いランブックプロンプトをリポジトリに `/skill` として保存し、ディープリンクの `q` パラメーターはそれを名前で指定するだけで済みます。
+* [スキル](https://code.claude.com/docs/ja/skills.md)：長いランブックプロンプトをリポジトリに `/skill` として保存し、ディープリンクの `q` パラメーターはそれを名前で指定するだけで済みます。
 * [非対話モード](https://code.claude.com/docs/ja/headless.md)：スクリプトから Claude を実行し、ターミナルを開かずに出力をキャプチャします。

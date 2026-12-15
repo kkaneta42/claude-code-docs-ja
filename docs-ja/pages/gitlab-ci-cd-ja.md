@@ -22,14 +22,14 @@ agent:
 
 > [!NOTE]
 >
-> この統合は [Claude Code CLI and Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) の上に構築されており、CI/CD ジョブとカスタム自動化ワークフローで Claude をプログラム的に使用できます。
+> この統合は [Claude Code CLI と Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) の上に構築されており、CI/CD ジョブとカスタム自動化ワークフローで Claude をプログラム的に使用できます。
 
 ## GitLab で Claude Code を使用する理由
 
 * **インスタント MR 作成**: 必要なことを説明すると、Claude は変更と説明を含む完全な MR を提案します
 * **自動実装**: 単一のコマンドまたはメンションで issue を実行可能なコードに変換します
 * **プロジェクト対応**: Claude は `CLAUDE.md` ガイドラインと既存のコードパターンに従います
-* **シンプルなセットアップ**: `.gitlab-ci.yml` に 1 つのジョブとマスクされた CI/CD 変数を追加します
+* **シンプルなセットアップ**: `.gitlab-ci.yml` に 1 つのジョブを追加し、マスクされた CI/CD 変数を設定します
 * **エンタープライズ対応**: Claude API、Amazon Bedrock、または Google Cloud の Agent Platform を選択して、データレジデンシーと調達のニーズを満たします
 * **デフォルトでセキュア**: GitLab ランナーで実行され、ブランチ保護と承認が適用されます
 
@@ -103,7 +103,7 @@ claude:
       --debug
 ```
 
-ジョブと `ANTHROPIC_API_KEY` 変数を追加した後、**CI/CD** → **Pipelines** からジョブを手動で実行してテストするか、MR からトリガーして Claude が提案した更新をブランチで実装し、必要に応じて MR を開くことができます。
+ジョブと `ANTHROPIC_API_KEY` 変数を追加した後、**CI/CD** → **Pipelines** からジョブを手動で実行してテストするか、MR からトリガーして Claude がブランチで更新を提案し、必要に応じて MR を開くようにすることができます。
 
 > [!NOTE]
 >
@@ -162,7 +162,7 @@ Claude はバグを特定し、修正を実装し、ブランチを更新する�
 
 ## Amazon Bedrock と Google Cloud での使用
 
-エンタープライズ環境では、Claude Code をクラウドインフラストラクチャ全体で実行でき、同じ開発者体験を得られます。
+エンタープライズ環境では、Claude Code を完全に自社のクラウドインフラストラクチャ上で実行でき、同じ開発者体験を得られます。
 
 > [tab] Amazon Bedrock
 >

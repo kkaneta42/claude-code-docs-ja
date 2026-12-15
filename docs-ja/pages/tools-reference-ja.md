@@ -52,12 +52,12 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | `NotebookEdit` | Jupyter ノートブックセルを変更します。[NotebookEdit ツールの動作](#notebookedit-tool-behavior)を参照してください | はい |
 | `PowerShell` | PowerShell コマンドをネイティブに実行します。[PowerShell ツール](#powershell-tool)の利用可能性を参照してください | はい |
 | `propose_skills` | 提案されたスキルのカードを表示し、ユーザーがレビューして claude.ai アカウントに保存できるようにします。クラウドの [Cowork](https://claude.com/docs/cowork/overview) セッションなど、一部のクラウドセッションで利用できます | いいえ |
-| `PushNotification` | ローカルセッションからデスクトップ通知を送信し、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) の使用時または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では電話へのプッシュ通知を送信します。プッシュ配信は Anthropic ホスト型インフラストラクチャを通じて実行されます。これは Amazon Bedrock、AWS 上の Claude Platform、Google Cloud の Agent Platform、または Microsoft Foundry からはアクセスできません | いいえ |
+| `PushNotification` | ローカルセッションからデスクトップ通知を送信し、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) の使用時または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では電話へのプッシュ通知を送信します。プッシュ配信は Anthropic ホスト型インフラストラクチャを通じて実行されます。これは Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry からはアクセスできません | いいえ |
 | `Read` | ファイルの内容を読み取ります。[Read ツールの動作](#read-tool-behavior)を参照してください | いいえ |
 | `ReadMcpResourceTool` | URI で特定の MCP リソースを読み取ります | いいえ |
-| `RemoteTrigger` | claude.ai で[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)（旧ルーティン）を作成、更新、実行、リストします。`/schedule` コマンドをサポートします。タスクの作成、変更、実行には、Claude Code v2.1.317 以降では権限が必要です。[`RemoteTrigger` 入力リファレンス](https://code.claude.com/docs/ja/agent-sdk/typescript#remotetrigger)は、そのアクションと、ツールを削除する組織ポリシーを文書化しています。Pro、Max、Ultra、Team、または Enterprise プランが必要です。Amazon Bedrock、AWS 上の Claude Platform、Google Cloud の Agent Platform、または Microsoft Foundry では利用できません | 一部のアクション |
+| `RemoteTrigger` | claude.ai で[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)（旧ルーティン）を作成、更新、実行、リストします。`/schedule` コマンドをサポートします。タスクの作成、変更、実行には、Claude Code v2.1.317 以降では権限が必要です。[`RemoteTrigger` 入力リファレンス](https://code.claude.com/docs/ja/agent-sdk/typescript#remotetrigger)は、そのアクションと、ツールを削除する組織ポリシーを文書化しています。Pro、Max、Ultra、Team、または Enterprise プランが必要です。Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry では利用できません | 一部のアクション |
 | `REPL` | [Code Mode](https://code.claude.com/docs/ja/code-mode.md) で Claude が書いた JavaScript を実行します。Code Mode がオンの場合にのみ利用できます。そのコード内のツール呼び出しを Claude Code がどのようにチェックするかについては、[権限チェック](https://code.claude.com/docs/ja/code-mode.md#permission-checks)を参照してください | いいえ |
-| `ReportFindings` | コードレビューの検出結果を構造化リストとしてレポートします。検出結果ごとにファイル、概要、失敗シナリオがあり、Claude Code はテキストとして出力する代わりにレンダリングできます。Claude はアクティブなコードレビュー指示がこれを呼び出すように指示する場合に呼び出します。検出結果には、`correctness` や `test-coverage` などのオプションの `category` スラッグを含めることもでき、レンダリングされたリストのファイルの場所の横に表示されます | いいえ |
+| `ReportFindings` | コードレビューの検出結果を構造化リストとしてレポートします。検出結果ごとにファイル、概要、失敗シナリオを含め、Claude Code がそれらをレンダリングできるようにします。Claude はアクティブなコードレビュー指示がこれを呼び出すように指示する場合に呼び出します。Claude は検出結果に、`correctness` や `test-coverage` などのオプションの `category` スラッグを付けることもできます | いいえ |
 | `ScheduleWakeup` | [自分のペースで進む `/loop`](https://code.claude.com/docs/ja/scheduled-tasks#let-claude-choose-the-interval) の次の反復をスケジュールし直します。Claude は各反復の終了時にこれを呼び出して、次の反復をいつ実行するかを 1 分後から 1 時間後の間で選択します。ユーザーが直接呼び出すことはありません。代わりにループを終了するには、Claude はこれを `stop: true` で呼び出します。これは保留中のウェイクアップをキャンセルします。保留中のウェイクアップは[Stop フックの入力](https://code.claude.com/docs/ja/hooks.md#stop-input)の `session_crons` に表示されます | いいえ |
 | `SearchPlugins` | claude.ai のプラグインカタログを検索します。`ListPlugins` と同じセッションで利用できます | いいえ |
 | `SearchSkills` | claude.ai のスキルを検索します。`ListPlugins` と同じセッションで利用できます | いいえ |
@@ -120,7 +120,7 @@ Agent ツールは、別のコンテキストウィンドウでサブエージ�
 
 サブエージェントが実行するターン数を制限するには、[サブエージェント定義](https://code.claude.com/docs/ja/sub-agents.md#supported-frontmatter-fields) で `maxTurns` を設定します。
 
-非フォーク subagent が使用できるツールは、[subagent definition](https://code.claude.com/docs/ja/sub-agents.md) の `tools` フィールドと `disallowedTools` フィールドに依存します。
+非フォーク subagent が使用できるツールは、[サブエージェント定義](https://code.claude.com/docs/ja/sub-agents.md)の `tools` フィールドと `disallowedTools` フィールドに依存します。
 
 * **どちらのフィールドも設定されていない場合**: subagent は [subagent で利用可能なすべてのツール](https://code.claude.com/docs/ja/sub-agents.md#available-tools) を継承します。
 * **`tools` のみ**: サブエージェントはリストされたツールを取得します。[`memory`](https://code.claude.com/docs/ja/sub-agents#enable-persistent-memory) が有効な場合は、Read、Write、Edit も取得します。
@@ -182,7 +182,7 @@ Claude Code を起動する前に virtualenv または conda 環境をアクテ�
 
 #### 出力制限
 
-Claude Code はコマンドの出力をコマンド実行中に作業ファイルにストリーミングします。出力が 5 GB を超えるコマンドは強制終了されます。コマンドが完了すると、Claude Code はそのファイルから出力を読み戻します。読み戻しウィンドウは以下で説明されています。出力のどの程度が Claude にインラインで到達するかは、Claude Code が結果を失敗として扱うかどうかによって異なります。
+Claude Code はコマンドの出力をコマンド実行中に作業ファイルにストリーミングします。出力が 5 GB を超えるコマンドは強制終了されます。コマンドが完了すると、Claude Code はそのファイルから出力を、以下で説明する読み戻しウィンドウを上限として読み戻します。出力のどの程度が Claude にインラインで到達するかは、Claude Code が結果を失敗として扱うかどうかによって異なります。
 
 | 結果 | Claude が取得するもの |
 | :- | :- |
@@ -271,8 +271,8 @@ Edit ツールは正確な文字列置換を実行します。`old_string` と `
 編集を適用するには、これらのチェックに合格する必要があります。そのいずれよりも前に、[`Read` 拒否ルール](https://code.claude.com/docs/ja/permissions#tool-specific-permission-rules)に一致するパスは拒否されます。新しいファイルをそこに作成することも含まれます。
 
 * **Read-before-edit**: Claude は編集前に現在の会話でファイルを読み取り、[`PARTIAL view` 通知](#large-files)で短縮された読み取りはカウントされません。Claude Opus 4.6、Claude Haiku 4.5、およびそれ以前のモデルは常に読み取りが必要です。新しいモデルは、読み取りが権限プロンプトを必要としない場合、および Read ツールが利用可能な場合、読み取られていないファイルを編集できます。
-* **Match**: `old_string` はファイルに記述されたとおりに正確に表示される必要があります。空白またはインデントの 1 文字の違いでも一致を逃す可能性があります。
-* **Uniqueness**: `old_string` は正確に 1 回だけ表示される必要があります。複数回表示される場合、Claude は 1 つの出現を特定するのに十分な周囲のコンテキストを含む長い文字列を提供するか、`replace_all: true` を設定してすべてを置換します。
+* **Match**: `old_string` は記述されたとおり正確にファイル内に存在する必要があります。空白またはインデントの 1 文字の違いだけでも一致しません。
+* **Uniqueness**: `old_string` は正確に 1 回だけ出現する必要があります。複数回出現する場合、Claude は 1 つの出現を特定するのに十分な周囲のコンテキストを含む長い文字列を提供するか、`replace_all: true` を設定してすべてを置換します。
 
 Claude が最後に読み取った後、ディスク上で変更されたファイルは、`old_string` が現在のコンテンツと正確かつ明確に一致し、Claude Code がプロンプトなしでファイルを読み取ることができる場合でも編集できます。ファイルの現在のコンテンツに対してマッチングすることでこれを安全に保ち、結果はファイルが他の変更を含むことを示すため、Claude は周囲のコンテンツに依存する編集の前に再度読み取ります。古い `old_string` や `replace_all` なしで複数回一致するものなど、その他の場合は、Claude は編集前にファイルを再度読み取ります。
 
@@ -389,7 +389,7 @@ LSP ツールは、実行中の言語サーバーから Claude にコード イ�
 * インターフェースの実装を検索
 * コール階層をトレース
 
-Claude Code は、言語の[コード インテリジェンス プラグイン](https://code.claude.com/docs/ja/plugins/code-intelligence.md)をインストールするまで、ツールを非アクティブに保ちます。[クラウド セッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、Claude Code はプラグイン言語サーバーを起動しないため、LSP ツールはそこで非アクティブなままです。Claude Code は言語サーバーの設定をプラグインから取得し、サーバー バイナリは自分でインストールします。
+Claude Code は、言語の[コード インテリジェンス プラグイン](https://code.claude.com/docs/ja/plugins/code-intelligence.md)をインストールするまで、ツールを非アクティブに保ちます。[クラウド セッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、Claude Code はプラグイン言語サーバーを起動しないため、LSP ツールはそこで非アクティブなままです。Claude Code は言語サーバーの設定をプラグインから取得します。サーバー バイナリはユーザーが自分でインストールします。
 
 Claude Code は、言語サーバーを起動できないファイルの各 LSP 呼び出しに対してエラー結果を返します。
 
@@ -587,7 +587,7 @@ Claude が作成したフィードバックは、Claude Code に関する Claude
 
 * ツールまたはコマンドが失敗し続ける
 * 要求されたことに対応できない
-* 自分が犯した間違いを指摘するか、それに気付く
+* ユーザーが Claude の間違いを指摘する、または Claude 自身が間違いに気付く
 * フィードバックを提出するよう要求する
 
 ### Claude がドラフトを作成するときに表示される内容
@@ -631,7 +631,7 @@ Claude Code はローカルドラフトに作業ディレクトリを保持し�
 
 ### Claude が作成したフィードバックなしのセッション
 
-Claude Code には、Claude API を使用する独自のマシン上のインタラクティブターミナルセッションにツールが含まれています。以下からツールを除外します。
+Claude Code には、クラウドプロバイダーではなく Claude API を使用する自分のマシン上のインタラクティブターミナルセッションにツールが含まれています。以下からツールを除外します。
 
 * キューを確認する画面がない非インタラクティブ `-p` 実行と [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) セッション
 * マシン上のキューに書き込むことができない[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
@@ -819,7 +819,7 @@ WebSearch 権限ルールは指定子を取りません。`allow` または `den
 
 > [!NOTE]
 >
-> WebSearch は Claude API、[AWS 上の Claude Platform](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Google Cloud 上の Claude Models（Anthropic 管理）](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)、Microsoft Foundry で利用可能です。Google Cloud の Agent Platform では Opus 4、Sonnet 4、Haiku 4.5 以降のモデルで動作します。Amazon Bedrock はサーバー側ウェブ検索ツールを公開していません。
+> WebSearch は Claude API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)、Microsoft Foundry で利用可能です。Google Cloud の Agent Platform では Opus 4、Sonnet 4、Haiku 4.5 以降のモデルで動作します。Amazon Bedrock はサーバー側ウェブ検索ツールを公開していません。
 
 ### セッション検索制限
 
@@ -863,11 +863,11 @@ Claude は会話形式の概要を提供します。正確な MCP ツール名�
 
 > [!NOTE]
 >
-> [advisor tool](https://code.claude.com/docs/ja/advisor.md) は、Claude Code が実装するツールではなく、API が実行する [server tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool) です。権限ルールやフック マッチャーで参照できる名前はありません。
+> [advisor ツール](https://code.claude.com/docs/ja/advisor.md)は、Claude Code が実装するツールではなく、API が実行する [server tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool) です。権限ルールやフック matcher で参照できる名前はありません。
 
 ## 関連項目
 
-* [MCP servers](https://code.claude.com/docs/ja/mcp.md)：外部サーバーを接続してカスタム ツールを追加する
+* [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)：外部サーバーを接続してカスタム ツールを追加する
 * [権限](https://code.claude.com/docs/ja/permissions.md)：権限システム、ルール構文、ツール固有のパターン
-* [Subagents](https://code.claude.com/docs/ja/sub-agents.md)：subagent のツール アクセスを構成する
+* [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)：subagent のツール アクセスを構成する
 * [フック](https://code.claude.com/docs/ja/hooks-guide.md)：ツール実行の前後にカスタム コマンドを実行する

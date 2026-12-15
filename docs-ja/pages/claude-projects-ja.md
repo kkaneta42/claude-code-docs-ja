@@ -186,7 +186,7 @@ claude.ai のチャットまたはクラウドセッションをプロジェク�
 
 GitHub 組織が SAML SSO を強制する場合、GitHub を再接続し、その組織の Claude アプリを認可します。これを行うまで、その組織のプライベートリポジトリは **New project** ダイアログまたは **Project settings > Environment** に表示されません。
 
-これらのステップのいずれかが不完全な場合、**New project** ダイアログとプロジェクトページは不足しているステップを示し、それを完了する場所へのリンクを提供します。そこでステップを完了してから、ダイアログが提供する場合は **Check again** をクリックします。その後もリポジトリがリストに表示されない場合は、GitHub の Claude GitHub App のインストールを [github.com/settings/installations](https://github.com/settings/installations) で個人アカウント用に開き、**Repository access** の下にリポジトリがリストされていることを確認します。スレッドまたはプロジェクトがアクセスがまだ間違っている場合に報告するエラーメッセージについては、[リポジトリアクセスエラー](#repository-access-errors)を参照してください。
+これらのステップのいずれかが不完全な場合、**New project** ダイアログとプロジェクトページは不足しているステップを示し、それを完了する場所へのリンクを提供します。そこでステップを完了してから、ダイアログが提供する場合は **Check again** をクリックします。その後もリポジトリがリストに表示されない場合は、GitHub で Claude GitHub App のインストール（個人アカウントの場合は [github.com/settings/installations](https://github.com/settings/installations)）を開き、**Repository access** の下にリポジトリがリストされていることを確認します。スレッドまたはプロジェクトがアクセスがまだ間違っている場合に報告するエラーメッセージについては、[リポジトリアクセスエラー](#repository-access-errors)を参照してください。
 
 ## プロジェクトで作業する
 
@@ -194,7 +194,7 @@ GitHub 組織が SAML SSO を強制する場合、GitHub を再接続し、そ�
 
 ### 最初のバッチ
 
-プロジェクトに新しい作業バッチを送信する前に、最初のスレッドが希望する方法で戻ってくるようにセットアップします。
+新しいプロジェクトに作業バッチを送信する前に、最初のスレッドが希望する方法で戻ってくるようにセットアップします。
 
 1. [プロジェクト指示を書く](#write-project-instructions)：すべてのスレッドが開始する簡潔な指示。対象とするブランチ、スレッドが作業をチェックする方法、あなたの承認が必要なものなどが含まれます。
 2. 実際の作業の小さな部分を 1 つ送信するか、Claude が提案したスレッドの 1 つを開始し、スレッドが完了したときにスレッドを開いて、どのように報告し、ブランチで何を実行したかを確認します。間違った仮定をしたか、必要なものに到達できなかった場合は、[スレッドが尋ねる代わりに推測または停止した](#threads-guessed-or-stalled-instead-of-asking)で修正する場所をカバーしています。
@@ -321,7 +321,7 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 
 スレッドが実行されている間、ヘッダーのラップトップアイコンはコンピューターが接続されているかどうかを示します。クリックしてスレッドが使用しているフォルダーを確認するか、接続をオフにします。そのコンピューターがスリープ状態の間、スレッドは一時停止し、デスクトップアプリまたは `claude remote-control` が終了すると停止します。
 
-* **スレッドを再開するには**：[フォルダーとの接続を失った](#lost-contact-with-your-folder)を参照してください
+* **スレッドを再開するには**：[Lost contact with your folder](#lost-contact-with-your-folder) を参照してください
 * **コンピューターが自動的にスリープ状態になるのを防ぐには**：デスクトップアプリで、**Settings > Code** または **Settings > Claude Code** の **Keep this computer awake for Remote Control** をオンにします
 
 ## プロジェクトに常時コンテキストを付与する
@@ -560,7 +560,7 @@ Projects をオフにするには、[**Organization settings > Projects**](https
 * **ローカルセッションとエージェントビュー**: ターミナル、IDE、またはデスクトップアプリのローカル環境で自分で開始したセッションはプロジェクトの外に留まりますが、[その作業をプロジェクトに取り込む](#start-from-an-existing-cloud-session)ことはできます。[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)は複数のローカルセッションを並べて追跡するための画面であり、各セッションの開始とタスクの割り当ては引き続き自分で行います。
 * **worktree**: [worktree](https://code.claude.com/docs/ja/worktrees.md) は各ローカルセッションにリポジトリの独自の作業コピーを提供します。クラウドスレッドはそれらを必要としません。各スレッドはリポジトリを独自のクラウドサンドボックスにクローンし、独自のブランチで作業します。
 * **エージェントチーム**: [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)は、単一のタスクのためにチームメイトセッションを開始する 1 つのターミナルセッションです。
-* **Subagents**: [subagent](https://code.claude.com/docs/ja/sub-agents.md) は 1 つのセッション内で実行され、独自のコンテキストウィンドウで副次的なタスクを実行し、そのセッションに概要を返します。プロジェクトのスレッドは Claude が開始し、プロジェクト会話に報告する完全なセッションであり、スレッドは独自の副次的なタスク用に subagents を使用することができます。
+* **Subagents**: [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)は 1 つのセッション内で実行され、独自のコンテキストウィンドウで副次的なタスクを実行し、そのセッションに概要を返します。プロジェクトのスレッドは Claude が開始し、プロジェクト会話に報告する完全なセッションであり、スレッドは独自の副次的なタスク用に subagents を使用することができます。
 
 [エージェントを並列実行する](https://code.claude.com/docs/ja/agents.md) はこれらのオプションを並べて比較します。
 
@@ -616,7 +616,7 @@ GitHub アクセスを修正するには、メッセージに表示される **I
 
 スレッドまたはプロジェクトの会話が、プランでは使用クレジットがある場合にのみ対応するリクエストを行いましたが、使用クレジットがオンになっていません。たとえば、プランに含まれていないモデルやコンテキストサイズを要求した場合です。各プランで使用クレジットをオンにしたり購入したりできるユーザーについては、[サブスクリプションに使用クレジットを追加する](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription)で説明しています。クレジットが利用可能になったら、別のメッセージを送信して再試行してください。
 
-### フォルダとの接続が失われました
+### Lost contact with your folder
 
 コンピュータで実行されているスレッドは、Claude Code セッションがそこで応答しなくなったときにこれを表示します。通常、コンピュータがスリープ状態になったか、デスクトップ アプリまたは `claude remote-control` が終了したためです。コンピュータをウェイクアップしてください。デスクトップ アプリまたは `claude remote-control` がそこで実行されなくなった場合は、再度開始してください。
 
@@ -633,7 +633,7 @@ GitHub アクセスを修正するには、メッセージに表示される **I
 | 「Unable to connect to repository」と「Claude couldn't access your repository or environment」 | GitHub アカウントはリポジトリへのプッシュ アクセスが必要で、環境はまだ存在する必要があります。**Project settings > Environment**で両方を確認してから、再試行してください |
 | 「Couldn't show the setup proposal」 | 開いているアプリは、Claude が送信した**Setup recommendations**より古いです。ページを更新するか、デスクトップ アプリを再起動するか、Claude にセットアップを再度提案するよう求めてください |
 | 「The project's environment was removed」 | **Project settings > Environment**で別の環境を選択します。変更は新しいスレッドに適用されます |
-| 「Setup script failed」 | [セットアップ スクリプトが失敗しました](https://code.claude.com/docs/ja/web-quickstart.md#setup-script-failed)は一般的な原因をリストアップしています。環境でスクリプトを修正してから、プロジェクト会話で Claude に新しいスレッドでタスクを実行するよう求めてください。これによりスクリプトが再度実行されます |
+| 「Setup script failed」 | [Setup script failed](https://code.claude.com/docs/ja/web-quickstart.md#setup-script-failed) は一般的な原因をリストアップしています。環境でスクリプトを修正してから、プロジェクト会話で Claude に新しいスレッドでタスクを実行するよう求めてください。これによりスクリプトが再度実行されます |
 | 「Claude ran out of context on this turn」 | スレッドがコンテキスト ウィンドウを満たしました。メッセージがスレッドが新しいセッションで続行されると言っている場合、それは自動的に続行されます。そうでない場合は、プロジェクト会話で Claude に残りの作業のための新しいスレッドを開始するよう求めてください |
 | 「Claude is out of date on your device」 | スレッドの実行先として選択したコンピューターには Claude Code v2.1.302 以降が必要です。そのコンピューターで Claude Code を更新するか、フォルダを接続しているのがデスクトップアプリであればデスクトップアプリを更新します。その後、Claude にタスクを再度実行するよう依頼します |
 | 「Reached the turn limit」 | スレッドは [`CLAUDE_CODE_MAX_TURNS`](https://code.claude.com/docs/ja/env-vars)が設定するエージェント ターンの上限に達しました。別のメッセージを送信して続行するか、その変数を設定されている場所で引き上げるか削除してください |

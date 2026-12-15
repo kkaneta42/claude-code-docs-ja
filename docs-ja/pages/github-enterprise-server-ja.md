@@ -53,11 +53,11 @@ Owner は GHES インスタンスを Claude Code に 1 回接続します。Clau
 
 **3. GitHub App を作成する**
 
-**GitHub Enterprise に続行** をクリックします。ブラウザが GHES インスタンスにリダイレクトされ、事前入力されたアプリマニフェストが表示されます。設定を確認して **GitHub App を作成** をクリックします。GHES はアプリ認証情報を自動的に保存して Claude に戻します。
+**GitHub Enterprise に続行** をクリックします。ブラウザが GHES インスタンスにリダイレクトされ、事前入力されたアプリマニフェストが表示されます。設定を確認して **GitHub App を作成** をクリックします。GHES から Claude にリダイレクトされ、アプリ認証情報は自動的に保存されます。
 
 **4. リポジトリにアプリをインストールする**
 
-GHES インスタンスの GitHub App ページから、Claude がアクセスしたいリポジトリまたは組織にアプリをインストールします。最初はサブセットで開始して、後で追加できます。
+GHES インスタンスの GitHub App ページから、Claude にアクセスさせたいリポジトリまたは組織にアプリをインストールします。最初はサブセットで開始して、後で追加できます。
 
 **5. Code Review を有効にする**
 
@@ -157,7 +157,7 @@ Claude Code は git を非対話的に実行し、マシンの `known_hosts` フ
 
 ### 管理設定で GHES マーケットプレイスを事前登録
 
-`extraKnownMarketplaces` 設定はマーケットプレイスを事前登録して、開発者が手動セットアップなしでそれを取得できるようにします。これは [任意の設定ファイル](https://code.claude.com/docs/ja/settings-reference.md#extraknownmarketplaces) から機能します。リポジトリの `.claude/settings.json` を含めて、管理設定はそれを組織全体に配信します。
+`extraKnownMarketplaces` 設定はマーケットプレイスを事前登録して、開発者が手動セットアップなしでそれを取得できるようにします。これは、リポジトリの `.claude/settings.json` を含む [任意の設定ファイル](https://code.claude.com/docs/ja/settings-reference.md#extraknownmarketplaces) から機能します。管理設定はそれを組織全体に配信します。
 
 ```json theme={null}
 {

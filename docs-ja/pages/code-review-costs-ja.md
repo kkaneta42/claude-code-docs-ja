@@ -46,7 +46,7 @@ Code Review は、プランに含まれる使用量とは別に、[使用クレ�
 
 1. パイロット用に[月間支出上限](#limit-your-spend)を設定します。
 2. 代表的ないくつかのリポジトリで Code Review をオンにし、**Review runs** を **Once after PR creation** または **Manual (@claude review)** に設定します。
-3. いくつかのレビューが実行された後、[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) に移動し、**Repositories** テーブルの各リポジトリの行で **Edit** をクリックします。**Cost** で、そのリポジトリのレビューあたりの平均コストを確認します。
+3. いくつかのレビューが実行された後、[claude.ai/analytics/code-review](https://claude.ai/analytics/code-review) に移動し、パイロットのレビューの大半が実行された週または月を選択します。[**Repository breakdown**](#view-usage) テーブルで、各リポジトリの **Avg \$/run** の値を確認します。これは、Claude が投稿したレビューのクレジット適用前の推定平均コストです。
 4. その平均値に、そのリポジトリで 1 か月間に作成されるプルリクエストの数を掛けます。**After every push** の場合は、さらにプルリクエストあたりの一般的なプッシュ回数を掛けます。
 
 リポジトリの平均値は、そのプルリクエストの規模と選択したレビューレベルに応じて変動します。

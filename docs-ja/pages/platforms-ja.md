@@ -27,7 +27,7 @@ Claude Code は、どこでも同じ基盤となるエンジンを実行しま�
 | [VS Code](https://code.claude.com/docs/ja/vs-code.md) | ターミナルに切り替えずに VS Code 内で作業 | インラインの Diff、統合ターミナル、ファイルコンテキスト |
 | [JetBrains](https://code.claude.com/docs/ja/jetbrains.md) | IntelliJ、PyCharm、WebStorm、またはその他の JetBrains IDE 内で作業 | Diff ビューアー、選択共有、ターミナルセッション |
 | [Web](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | あまり操作が必要ない長時間実行タスク、またはオフラインの場合も続行すべき作業 | クラウド、Anthropic 管理（デフォルト）、切断後も続行 |
-| [Mobile](https://code.claude.com/docs/ja/mobile.md) | コンピューターから離れている間にタスクを開始および監視 | iOS および Android 用 Claude アプリからのクラウドセッション、ローカルセッション用の[Remote Control](https://code.claude.com/docs/ja/remote-control.md) |
+| [モバイル](https://code.claude.com/docs/ja/mobile.md) | コンピューターから離れている間にタスクを開始および監視 | iOS および Android 用 Claude アプリからのクラウドセッション、ローカルセッション用の[Remote Control](https://code.claude.com/docs/ja/remote-control.md) |
 
 CLI はターミナルネイティブな作業に最も完全なサーフェスです。スクリプティングと Agent SDK は CLI のみです。Desktop と IDE 拡張機能は、CLI のみの機能の一部をビジュアルレビューとより緊密なエディター統合と引き換えにします。同じプロジェクトで複数のサーフェスを混在させることができます。設定、プロジェクトメモリ、MCP サーバーはローカルサーフェス全体で共有されます。
 
@@ -75,7 +75,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 ### 統合
 
 * [Chrome](https://code.claude.com/docs/ja/chrome.md)：ログインしたセッションでブラウザタスクを自動化
-* [Computer use](https://code.claude.com/docs/ja/computer-use.md)：Claude が macOS でアプリを開いてスクリーンを制御できるようにする
+* [コンピューター使用](https://code.claude.com/docs/ja/computer-use.md)：Claude が macOS でアプリを開いてスクリーンを制御できるようにする
 * [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md)：CI パイプラインで Claude を実行
 * [GitLab CI/CD](https://code.claude.com/docs/ja/gitlab-ci-cd.md)：GitLab の場合も同じ
 * [Code Review](https://code.claude.com/docs/ja/code-review.md)：すべてのプルリクエストで自動レビュー
@@ -84,5 +84,5 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 ### リモートアクセス
 
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md)：携帯電話またはブラウザから実行中のセッションを操作
-* [Channels](https://code.claude.com/docs/ja/channels.md)：チャットアプリまたは独自のサーバーからセッションにイベントをプッシュ
+* [チャネル](https://code.claude.com/docs/ja/channels.md)：チャットアプリまたは独自のサーバーからセッションにイベントをプッシュ
 * [スケジュールオプション](https://code.claude.com/docs/ja/scheduled-tasks.md#compare-scheduling-options)：定期的なスケジュールでプロンプトを実行

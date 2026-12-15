@@ -102,7 +102,7 @@ IDE で Claude Code を実行する場合の詳細については、[組み込�
 
 ## クラウド実行セキュリティ
 
-[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) を使用する場合、追加のセキュリティ制御が実施されます。デフォルトでは、セッションはシェルコマンドとファイル編集を、分離された Anthropic 管理 VM で実行します。組織が [self-hosted environment](https://code.claude.com/docs/ja/self-hosted-environments) にルーティングするセッションは独自のインフラストラクチャで実行され、分離、ネットワーク出力、および Git 認証情報はデプロイ側の責任です。Anthropic ホスト環境では：
+[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) を使用する場合、追加のセキュリティ制御が実施されます。デフォルトでは、セッションはシェルコマンドとファイル編集を、分離された Anthropic 管理 VM で実行します。組織が[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングするセッションは独自のインフラストラクチャで実行され、分離、ネットワーク出力、および Git 認証情報はデプロイ側の責任です。Anthropic ホスト環境では：
 
 * **ネットワークアクセス制御**: セッション VM のネットワークアクセスはデフォルトで制限され、無効にするか特定のドメインのみを許可するように設定できます。各レベルでセッションがアクセスできる範囲については、[アクセスレベル](https://code.claude.com/docs/ja/cloud-environments.md#access-levels) を参照してください
 * **認証情報保護**: GitHub 認証情報は Anthropic のサーバーに暗号化されて保存され、セッション VM に入ることはありません。VM はそのセッションにスコープされた短命の認証情報を保持し、GitHub トラフィックは GitHub 認証情報をサーバー側で付与する [Anthropic プロキシ](https://code.claude.com/docs/ja/cloud-environments.md#github-proxy) を通じて流れます。アクセスを付与する方法については、[GitHub 認証オプション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#github-authentication-options) を参照してください
@@ -121,16 +121,16 @@ IDE で Claude Code を実行する場合の詳細については、[組み込�
 
 * 承認前にすべての提案された変更を確認してください
 * 機密リポジトリにはプロジェクト固有のパーミッション設定を使用してください
-* さらに分離を強化するには、Claude Code（ローカルモード）のプロセス全体を [サンドボックスランタイム](https://code.claude.com/docs/ja/sandbox-environments.md#sandbox-runtime) または [dev container](https://code.claude.com/docs/ja/devcontainer.md) 内で実行してください
+* さらに分離を強化するには、Claude Code（ローカルモード）のプロセス全体を [サンドボックスランタイム](https://code.claude.com/docs/ja/sandbox-environments.md#sandbox-runtime) または[開発コンテナ](https://code.claude.com/docs/ja/devcontainer.md)内で実行してください
 * `/permissions` で定期的にパーミッション設定を監査してください
 
 ### チームセキュリティ
 
-* [managed settings](https://code.claude.com/docs/ja/settings.md#where-settings-live) を使用して組織標準を実施してください
+* [管理設定](https://code.claude.com/docs/ja/settings.md#where-settings-live)を使用して組織標準を実施してください
 * 承認されたパーミッション設定をバージョン管理を通じて共有してください
 * チームメンバーにセキュリティベストプラクティスについてトレーニングを行ってください
-* [OpenTelemetry metrics](https://code.claude.com/docs/ja/monitoring-usage.md) を通じて Claude Code の使用を監視してください
-* [`ConfigChange` hooks](https://code.claude.com/docs/ja/hooks#configchange) でセッション中の設定変更を監査またはブロックしてください
+* [OpenTelemetry メトリクス](https://code.claude.com/docs/ja/monitoring-usage.md)を通じて Claude Code の使用を監視してください
+* [`ConfigChange` フック](https://code.claude.com/docs/ja/hooks#configchange)でセッション中の設定変更を監査またはブロックしてください
 
 ### セキュリティ問題の報告
 
@@ -146,9 +146,9 @@ Claude Code でセキュリティ脆弱性を発見した場合：
 * [セキュリティガイダンスプラグイン](https://code.claude.com/docs/ja/security-guidance.md)：Claude がセッション中に独自のコード変更の脆弱性をレビューして修正します
 * [`/security-review`](https://code.claude.com/docs/ja/commands#all-commands)：現在のブランチの変更に対してオンデマンドのセキュリティパスを実行します
 * [サンドボックス環境](https://code.claude.com/docs/ja/sandbox-environments.md)：分離アプローチを比較し、脅威モデルに合わせて選択します
-* [Sandboxing](https://code.claude.com/docs/ja/sandboxing.md)：Bash コマンドのファイルシステムとネットワーク分離
+* [サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)：Bash コマンドのファイルシステムとネットワーク分離
 * [権限](https://code.claude.com/docs/ja/permissions.md)：パーミッションとアクセス制御を設定します
-* [Monitoring usage](https://code.claude.com/docs/ja/monitoring-usage.md)：Claude Code アクティビティを追跡および監査します
+* [使用状況の監視](https://code.claude.com/docs/ja/monitoring-usage.md)：Claude Code アクティビティを追跡および監査します
 * [開発コンテナ](https://code.claude.com/docs/ja/devcontainer.md)：セキュアで分離された環境
 * [Anthropic Trust Center](https://trust.anthropic.com)：セキュリティ認証とコンプライアンス
 * [CISO's guide to agentic AI](https://claude.com/blog/ciso-guide-to-agentic-ai)：agentic AI デプロイメントを評価するためのセキュリティリーダーのフレームワーク

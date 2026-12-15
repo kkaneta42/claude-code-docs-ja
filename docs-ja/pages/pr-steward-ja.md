@@ -34,9 +34,9 @@ PR Steward がプルリクエストを監視している間は、事前に確認
 
 ### PR Steward が開始するタイミング
 
-Owner が PR Steward を **On** に設定したリポジトリでは、プルリクエストを作成したとき、再オープンしたとき、またはドラフトをレビュー可能としてマークしたときに開始します。また、まだ開始していないオープンなプルリクエストに対して次にプッシュが行われたときにも開始します。
+Owner が PR Steward を **On** に設定したリポジトリでは、プルリクエストを作成したとき、再オープンしたとき、またはドラフトをレビュー可能としてマークしたときに開始します。また、まだ開始していないオープンなプルリクエストに対して次にプッシュが行われたときにも開始します。ボットのプルリクエストでは、[チェックが失敗した後](https://code.claude.com/docs/ja/pr-steward-setup.md#when-pr-steward-starts-on-pull-requests-from-bots)にのみ自動的に開始します。
 
-PR Steward は、ドラフト、フォークからのプルリクエスト、およびボットまたはリポジトリへの書き込み権限を持たないユーザーが作成したプルリクエストをスキップします。Owner は[リポジトリの設定を変更](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)して、PR Steward がドラフトも対象にするように、または通常は誰かが依頼したときにのみ開始するようにできます。
+PR Steward は、ドラフト、フォークからのプルリクエスト、およびリポジトリへの書き込み権限を持たないユーザーが作成したプルリクエストをスキップします。ボットのプルリクエストについては、リポジトリが github.com 上にあり、**On** に設定されていて、かつ[そのボットがリストに登録されている](https://code.claude.com/docs/ja/pr-steward-setup.md#run-pr-steward-on-pull-requests-from-bots)場合を除き、スキップします。Owner は[リポジトリの設定を変更](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)して、PR Steward がドラフトも対象にするように、または通常は誰かが依頼したときにのみ開始するようにできます。
 
 ### PR Steward が修正するもの
 

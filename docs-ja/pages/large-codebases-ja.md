@@ -200,7 +200,7 @@ Claude Code は、組み込みの Grep および Glob ツールの結果から�
 /plugin install typescript-lsp@claude-plugins-official
 ```
 
-インストールが失敗した場合は、Claude Code が報告するメッセージに一致させます。
+インストールが失敗した場合は、Claude Code が報告するメッセージに該当する項目を確認します。
 
 * `Marketplace "claude-plugins-official" not found`: `/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行します。
 * `Plugin "<name>" not found in marketplace "claude-plugins-official"`: マーケットプレイスカタログのローカルコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行します。再試行しても同じメッセージが表示される場合は、[Plugin not found in marketplace](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace) を参照してください。
@@ -304,7 +304,7 @@ claude --add-dir ../shared
 | 追加方法 | CLAUDE.md とルールを読み込む | スキルを読み込む |
 | :- | :- | :- |
 | `additionalDirectories` 設定 | しない | しない |
-| `--add-dir` フラグまたは `/add-dir` コマンド | 以下の環境変数のみ | はい |
+| `--add-dir` フラグまたは `/add-dir` コマンド | 以下の環境変数を設定した場合のみ | はい |
 
 `--add-dir` または `/add-dir` で追加されたディレクトリから CLAUDE.md とルールファイルを読み込むには、`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` 環境変数を設定します。
 
@@ -375,7 +375,7 @@ Each route file has a corresponding `.test.ts` file.
 * **リポジトリルートから**: ルートスキル、およびセッション中に Claude が接触するすべてのサブディレクトリのスキル。これは数百に蓄積する可能性があります
 * **[`--add-dir`](#grant-access-across-packages-or-repositories)でシブリングを追加した後**: そのシブリングのスキルも読み込まれます。`additionalDirectories` 設定はファイルアクセスのみを付与し、スキルは読み込みません
 
-名前は常に読み込まれますが、[スキルが多い場合、一部のスキルはその説明全体を失う可能性があります](https://code.claude.com/docs/ja/skills.md#skill-descriptions-are-cut-short)。これにより、Claude がスキルを適用するかどうかを決定するために使用するキーワードが削除される可能性があります。説明を短く保ち、「`packages/api/` でテストを書いたり変更したりするとき」のようなリクエストに含まれる単語で始めます。
+名前は常に読み込まれますが、[スキルが多い場合、一部のスキルはその説明全体を失います](https://code.claude.com/docs/ja/skills.md#skill-descriptions-are-cut-short)。これにより、Claude がスキルを適用するかどうかを決定するために使用するキーワードが削除される可能性があります。説明を短く保ち、「`packages/api/` でテストを書いたり変更したりするとき」のようなリクエストに含まれる単語で始めます。
 
 PR 規約やデプロイチェックリストなど、多くのディレクトリが共有するスキルの場合、リポジトリルートの `.claude/skills/` に配置して、任意の開始ディレクトリから読み込まれるようにします。共有スキルが独自のバージョン履歴を必要とするか、リポジトリ間で機能する必要がある場合は、代わりに[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)としてパッケージ化します。プラグインスキルは `plugin-name:skill-name` 名前空間を使用するため、ディレクトリごとのスキルと衝突することはありません。プラットフォームチームは 1 つの場所でそれらをバージョン管理および更新できます。
 
@@ -387,15 +387,15 @@ PR 規約やデプロイチェックリストなど、多くのディレクト�
 
 常に読み込まれる CLAUDE.md から規約と参照コンテンツを、タスクに関連する場合にのみ読み込まれるメカニズムに移動します。
 
-* [Skills](https://code.claude.com/docs/ja/skills.md): Claude がタスクに関連する場合にのみ読み込む参照資料
-* [Plugins](https://code.claude.com/docs/ja/plugins/overview.md): プラットフォームチームが一元的に所有し、[管理設定を通じて全員にインストールできる](https://code.claude.com/docs/ja/plugins/org.md#pre-install-and-require-plugins)、スキル、フック、コマンドのバージョン管理されたバンドル
-* [MCP servers](https://code.claude.com/docs/ja/mcp.md): 組織がすでにリポジトリ上でコード検索または RAG インデックスを実行している場合は、MCP ツールとして公開して、Claude がファイルを直接読む代わりにクエリを実行するようにします
+* [スキル](https://code.claude.com/docs/ja/skills.md): Claude がタスクに関連する場合にのみ読み込む参照資料
+* [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md): プラットフォームチームが一元的に所有し、[管理設定を通じて全員にインストールできる](https://code.claude.com/docs/ja/plugins/org.md#pre-install-and-require-plugins)、スキル、フック、コマンドのバージョン管理されたバンドル
+* [MCP サーバー](https://code.claude.com/docs/ja/mcp.md): 組織がすでにリポジトリ上でコード検索または RAG インデックスを実行している場合は、MCP ツールとして公開して、Claude がファイルを直接読む代わりにクエリを実行するようにします
 
-プラットフォームチームがこれらを一元的に適用する方法については、[server-managed or endpoint-managed settings](https://code.claude.com/docs/ja/server-managed-settings.md#choose-between-server-managed-and-endpoint-managed-settings)を参照してください。
+プラットフォームチームがこれらを一元的に適用する方法については、[サーバー管理設定またはエンドポイント管理設定](https://code.claude.com/docs/ja/server-managed-settings.md#choose-between-server-managed-and-endpoint-managed-settings)を参照してください。
 
 ### セッション開始時に正しいプラグインを推奨する
 
-規約がプラグインに存在すると、チームメイトがツリーの不慣れな部分で Claude を開始しても、その領域の所有者が保守するプラグインについてのシグナルがありません。[`SessionStart` hook](https://code.claude.com/docs/ja/hooks#sessionstart)はこのギャップを埋めることができます。フックが stdout に出力するプレーンテキストはすべて、最初のプロンプトの前に Claude のコンテキストに追加されるためです。
+規約がプラグインに存在すると、チームメイトがツリーの不慣れな部分で Claude を開始しても、その領域の所有者が保守するプラグインについてのシグナルがありません。[`SessionStart` フック](https://code.claude.com/docs/ja/hooks#sessionstart)はこのギャップを埋めることができます。フックが stdout に出力するプレーンテキストはすべて、最初のプロンプトの前に Claude のコンテキストに追加されるためです。
 
 たとえば、[フック入力](https://code.claude.com/docs/ja/hooks.md#common-input-fields)から起動ディレクトリを読み取り、リポジトリにコミットされたパスからプラグインへのマップで検索し、Claude が最初の応答で中継する推奨事項を出力するスクリプトを書くことができます。フックを書き込み、登録する方法については、[フックでアクションを自動化する](https://code.claude.com/docs/ja/hooks-guide.md)を参照してください。
 
@@ -431,7 +431,7 @@ PR 規約やデプロイチェックリストなど、多くのディレクト�
 
 このセッションは `packages/api/` から開始するため、兄弟パッケージの CLAUDE.md ファイルはすでにスコープ外であるため、`claudeMdExcludes` はここで必要ありません。ルートからセッションも開始する場合は、代わりにリポジトリルートの `.claude/settings.local.json` に追加します。
 
-`additionalDirectories` エントリは `packages/api/` から直接 Claude を開始するときに適用されます。このセッションから作成されたワークツリー内では、作業ディレクトリはワークツリールートであるため、この設定ファイルは読み込まれません。兄弟パッケージはワークツリー内で既にアクセス可能ですが、拒否ルールはリポジトリルートの `.claude/settings.json` に 2 番目のコピーが必要です。ワークツリーセッションがそれらを取得するため、[ディレクトリをチェックアウトするだけで十分です](#check-out-only-the-directories-you-need)で説明するように。
+`additionalDirectories` エントリは `packages/api/` から直接 Claude を開始するときに適用されます。このセッションから作成されたワークツリー内では、作業ディレクトリはワークツリールートであるため、この設定ファイルは読み込まれません。兄弟パッケージはこのエントリがなくてもワークツリー内で既にアクセス可能ですが、[ワークツリー設定に関する注記](#check-out-only-the-directories-you-need)で説明しているように、拒否ルールはワークツリーセッションに読み込まれるよう、リポジトリルートの `.claude/settings.json` に 2 番目のコピーが必要です。
 
 ```json .claude/settings.json theme={null}
 {

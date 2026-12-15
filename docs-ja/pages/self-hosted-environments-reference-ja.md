@@ -18,7 +18,7 @@ agent:
 >
 > セルフホスト環境は Team および Enterprise プランでパブリックベータ版です。[Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) が [**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments) で **Allow self-hosted environments** をオンにすることで有効になります。このページはフラグとメトリクスのリファレンスです。セットアップについては [クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md) を、フリート構成については [本番環境へのデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md) をご覧ください。
 
-このページは、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments) で実行する 2 つのプロセスのリファレンスです。ランナーはホスト上で Claude Code [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) を実行し、オプションのオートスケーリングオーケストレーターはセッションがキューに入ると同時にランナーを起動します。それぞれ独自のフラグテーブルを持っています。どちらも Linux または macOS ホスト上で実行され、`/workspace` や `~/.claude` などのデフォルトを想定しています。インストール済みバージョンの権限あるリストについては、`claude self-hosted-runner --help` を実行してください。
+このページは、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments) で実行する 2 つのプロセスのリファレンスです。ランナーはホスト上で Claude Code [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) を実行し、オプションのオートスケーリングオーケストレーターはセッションがキューに入ると同時にランナーを起動します。それぞれ独自のフラグテーブルを持っています。どちらも Linux または macOS ホスト上で実行され、`/workspace` や `~/.claude` などのデフォルトはこれらのホストを前提としています。インストール済みバージョンの正式なリストについては、`claude self-hosted-runner --help` を実行してください。
 
 メトリクスシリーズと一部の API フィールドは、これらのページが環境と呼ぶものに対して今も `pool` を使用しています。環境 ID は `pool_id` フィールドで、形式は `ccpool_...` です。これらのページが `pool` 識別子を示す場所では、環境を指しています。CLI フラグと環境変数では `--environment-secret-file` のように `environment` と表記されます。非推奨の `pool` 表記も引き続き機能します。詳しくは [`--environment-secret-file` 行](#runner-cli-flags) で説明されているとおりです。
 
@@ -64,7 +64,7 @@ agent:
 | `--server-auto-mode-lists <mode>` | `SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS` | `no-allow` | コントロールプレーンがセッションとともに送信する [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)の分類器ルールリストのうち、どれをそのセッションに届けるかを指定します。値は `all`、`no-allow`、`none` のいずれかです。各値で何が適用されるかについては、[auto モードのルールリスト](#auto-mode-rule-lists)を参照してください。無効な値を指定すると、ランナーは起動時に停止します。Claude Code v2.1.295 以降が必要です。 |
 | `--session-stop-grace-sec <n>` | `SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS` | `5` | セッションの終了後、強制終了する前に Claude プロセスが正常に終了するのを待つ時間。子プロセス自身の `SessionEnd` フックにより多くの時間が必要な場合は、値を引き上げてください。 |
 | `--startup-timeout-min <n>` | `SELF_HOSTED_RUNNER_STARTUP_TIMEOUT_MS` | `15` | 初期化されていない子プロセスを、セッションのスロットを解放するまでに待つ時間。計測がどこから始まるか、またどのセッションが実行されたまま残るかについては、[セッション起動タイムアウト](#session-startup-timeout)を参照してください。`0` でタイムアウトが無効になります。v2.1.337 以降では、`--release-idle-session-min` の上限に先に達する場合、ランナーは、読み込まれた時点で実行するものがない再開されたセッションに、その上限を適用できます。 |
-| `--trust-workspace [bool]` | `SELF_HOSTED_RUNNER_TRUST_WORKSPACE` | オン | 各セッションのリポジトリパスに対する永続的な信頼を事前に設定し、リポジトリにコミットされた `permissions.allow` と `additionalDirectories` が尊重されるようにします。`false` に設定すると、リポジトリにコミットされた権限の付与を破棄し、代わりにホスト設定の `settings.json` で許可ルールを構成します。リポジトリにコミットされた `sandbox.*` 設定はどちらの場合も適用されるため、[リポジトリ設定ガード](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment)はこのフラグに関係なくそれらをスキャンします。 |
+| `--trust-workspace [bool]` | `SELF_HOSTED_RUNNER_TRUST_WORKSPACE` | オン | リポジトリの `permissions.allow` と `additionalDirectories` を尊重します。`false` に設定すると、これら両方に加え、リポジトリのフック、`model`、および `sandbox.network.allowedDomains` などのアクセスを付与する `sandbox.*` キーを無視します。その場合は、セッションに必要な設定を[ホスト設定ディレクトリ](#environment-variable-only-settings)の `settings.json` に記述し、`additionalDirectories` には絶対パスを指定してください。ラッパースクリプトまたはランナーの [`command` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#command)は `CLAUDE_CODE_IGNORE_PERSISTED_TRUST` を引き継ぐ必要があります。引き継がない場合、`false` の効果が取り消される可能性があります。フックを無視するには v2.1.319 以降が必要です。`model` とこれらのキーを無視するには v2.1.339 以降が必要です。 |
 | `--use-anthropic-git-proxy` | `CLAUDE_RUNNER_USE_GIT_PROXY=1` | オフ | 顧客が管理する git 認証の代わりに、[Anthropic git プロキシ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)経由で github.com 上のリポジトリをクローンします。`--capacity 1` と git 2.32 以降が必要で、これらを満たさない場合、ランナーは起動を拒否します。また、Claude Code v2.1.267 以降も必要です。書き換えフラグよりも優先されます。 |
 
 ほとんどの期間フラグには最大値があり、各タイムアウトがランタイムの 32 ビットタイマーの上限である約 24.85 日に収まるように選ばれています。`--*-min` フラグの上限は 10080 分（7 日）、`--drain-grace-sec` は 604800 秒（同じく 7 日）、`--drain-wait-sec` は 86400 秒（24 時間）です。`--session-stop-grace-sec` と `--post-session-hook-timeout-sec` には上限がありません。上限を超えた場合の動作は、指定方法によって異なります。
@@ -105,8 +105,8 @@ agent:
 | `--hook-label <label>=<values>` | 未設定 | セッションの [`--metadata`](https://code.claude.com/docs/ja/cli-reference#cli-flags) ラベルを `CLAUDE_RUNNER_META_<LABEL>` としてフックに渡します。許可する値は `size=small,large` や `cpus=1..64` のように列挙します。それ以外の値を持つ起動リクエストは、[セッションの起動がブロックされます](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#the-spawn-runner-hook)。固定フリートのランナーはラベルを無視し、そのセッションを引き受けることができます。ラベルごとにフラグを繰り返し指定し、すべてのレプリカで同一に設定してください。`--min-idle 0` と Claude Code v2.1.328 以降が必要です。 |
 | `--expected-spawn-seconds <sec>` | `120` | オーケストレーターが起動リクエストを受け取ってからランナーが登録されるまでの想定 p99 時間です。プラットフォーム上でキャパシティを待つ時間も含みます。サーバーは 10 から 3600 の範囲を強制します。サーバー側のリースとしてポーリングのたびに送信され、この時間内にランナーが登録されない場合、セッションは新しいオーダー ID で再提供されます。すべてのレプリカで同じ値を使用する必要があります。 |
 | `--min-idle <n>` | `0` | スタンバイランナーを事前に起動することで、少なくとも N 個のアイドル状態のセッションスロットを空いた状態に保ちます。`0` にすると事前ウォームアップが無効になります。余剰のスタンバイランナーが自ら終了するよう、ランナーの `--exit-if-unused-min` と組み合わせて使用してください。 |
-| `--shutdown-drain-sec <n>` | `0` | `SIGTERM` を受け取ると、起動リクエストのポーリングを停止し、実行中の `spawn-runner` フックと未応答のポーリングが完了するまで最大でこの秒数待機してから、残っているものを停止します。`0` の場合は直ちに停止します。最大値は `3600` で、オーケストレーターは起動時にこれを検証します。値の選び方については、[`--shutdown-drain-sec` とオーケストレーターの停止タイムアウトのサイズ設定](https://code.claude.com/docs/ja/self-hosted-environments-configuration#size-shutdown-drain-sec-and-the-supervisors-stop-timeout-for-the-orchestrator)を参照してください。Claude Code v2.1.299 以降が必要です。 |
-| `--debug-dir <path>` | 未設定 | 各起動リクエストのワークオーダーとフックの stderr をディスクに書き込みます。デバッグ専用であり、本番環境では決して設定しないでください。 |
+| `--shutdown-drain-sec <n>` | `0` | `SIGTERM` を受け取ると、起動リクエストのポーリングを停止し、実行中の `spawn-runner` フックと未応答のポーリングが完了するまで最大でこの秒数待機してから、残っているものを停止します。`0` の場合は、実行中のフックを直ちに停止します。最大値は `3600` で、オーケストレーターは起動時にこれを検証します。値の選び方については、[`--shutdown-drain-sec` とオーケストレーターの停止タイムアウトのサイズ設定](https://code.claude.com/docs/ja/self-hosted-environments-configuration#size-shutdown-drain-sec-and-the-supervisors-stop-timeout-for-the-orchestrator)を参照してください。Claude Code v2.1.299 以降が必要です。 |
+| `--debug-dir <path>` | 未設定 | 各起動リクエストのデバッグファイルをディスクに書き込みます。デバッグ専用であり、本番環境では設定しないでください。 |
 
 ### SCM コネクタフラグ
 
@@ -181,6 +181,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `claude_code_self_hosted_runner_capacity` | 設定された `--capacity` |
 | `claude_code_self_hosted_runner_active_sessions` | 現在実行中のセッション |
 | `claude_code_self_hosted_runner_locked_account{email}` | ランナーがユーザーにロックされ、`act.email` クレームを含むセッショントークンが発行された時点で存在します。Claude Tag エージェントにロックされたランナーでは、そのセッショントークンに `act.email` が含まれないため、この系列は存在しません。ラベルの値はアカウントのメールアドレスです。メトリクスストアを広く閲覧できる場合は、Prometheus の `metric_relabel_configs` などを使って、スクレイプ時にこのラベルを削除またはハッシュ化してください。 |
+| `claude_code_self_hosted_runner_environment_secret_expiration_timestamp_seconds` | ランナーの環境シークレットが期限切れになる Unix 時刻。期限切れのシークレットではどのランナーも登録できないため、それまでに環境の **Configuration** タブで新しいシークレットを作成してください。[ワークオーダー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)で起動されたランナーには存在しません。v2.1.346 以降が必要です。 |
 | `claude_code_self_hosted_runner_last_poll_age_seconds` | 最後に成功したポーリングからの秒数。60 を超えた場合にアラートを出してください。 |
 | `claude_code_self_hosted_runner_poll_errors_total{error_kind}` | 種類別の PollWork 失敗の累計：`transport`、`timeout`、`5xx`、`429`、`4xx`。5 つの系列はすべてプロセス開始時から存在します。`rate(...[5m]) > 0` でアラートを出してください。 |
 | `claude_code_self_hosted_runner_sessions_started_total{client_platform}` | ランナーの稼働期間中に起動されたセッション子プロセス。セッションの起点ごとに 1 つの系列があり、`web_claude_ai`、`ios`、`android`、`desktop_app`、`claude_code_cli` などのほか、サーバーが起点を送信しなかった場合は `unknown` になります。Slack セッションは、作成した Slack インテグレーションに応じて `claude_in_slack` または `claude-in-slack` のいずれかを持つため、`{client_platform=~"claude[-_]in[-_]slack"}` のような正規表現セレクターで両方に一致させてください。フリート全体の合計には `sum()` を使用します。 |
@@ -189,6 +190,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `claude_code_self_hosted_runner_sessions_interrupted_total{client_platform}` | セッションの結果ではなく運用上の理由でランナーが終了させたセッション。ラベルは同様です。[セッションライフサイクルカウンターのセマンティクス](#session-lifecycle-counter-semantics)を参照してください。 |
 | `claude_code_self_hosted_runner_initializing_sessions` | 現在初期化フェーズにあるセッション（割り当てから子プロセスの init イベントまで） |
 | `claude_code_self_hosted_runner_ready_idle_sessions` | `initializing_sessions` のカウントに含まれるセッションのうち、実行するものがない状態で読み込まれたセッション（ユーザーがメッセージを送信せずに開いた一時停止中のセッションなど）。ランナーと子プロセスの両方で v2.1.337 以降が必要です。 |
+| `claude_code_self_hosted_runner_session_queue_wait_seconds` | ポーリングによってランナーに割り当てられるまでに、各セッションが環境のキューで待機した秒数のヒストグラム。[オーケストレーター](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)なしでキュー時間のアラートを行う場合に使用してください。まだ待機中のセッションはサンプリングされません。v2.1.346 以降が必要です。 |
 | `claude_code_self_hosted_runner_session_init_duration_seconds` | セッション初期化所要時間のヒストグラム |
 | `claude_code_self_hosted_runner_session_init_step_duration_seconds{step}` | ステップ別のセッション初期化所要時間のヒストグラム：`connect`、`prepare`、`sources`、`branches`、`launch`。Claude Code v2.1.345 以降が必要です。 |
 | `claude_code_self_hosted_runner_checkout_hook_duration_seconds{result}` | 結果別の [`checkout` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#checkout)所要時間のヒストグラム：`ok`、`failed`、`timeout`。Claude Code v2.1.345 以降が必要です。 |
@@ -202,6 +204,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | 系列 | 備考 |
 | :- | :- |
 | `claude_code_self_hosted_orchestrator_info{version,pool_id,orchestrator_uuid,hostname}` | 常に `1` |
+| `claude_code_self_hosted_orchestrator_environment_secret_expiration_timestamp_seconds` | オーケストレーターの環境シークレットが期限切れになる Unix 時刻。それまでに [`--environment-secret-file`](#runner-cli-flags) に新しいシークレットを配置してください。そうしないと Anthropic はそのポーリングを拒否し、オーケストレーターは終了します。v2.1.346 以降が必要です。v2.1.347 以降では、再起動せずに新しいシークレットを取り込み、`holds a new environment secret` をログに記録します。それより前のバージョン、または変数や Kubernetes の `subPath` マウントからシークレットを読み取るオーケストレーターは再起動してください。 |
 | `claude_code_self_hosted_orchestrator_connected` | 直近のポーリングが成功した場合は `1`。失敗の種類にかかわらず、ポーリングが失敗すると `0` に下がります |
 | `claude_code_self_hosted_orchestrator_last_poll_age_seconds` | 成功・失敗を問わず、最後のポーリング試行からの秒数。最後の成功からの時間を測るランナーの同名メトリクスとは異なります。失敗しているポーリングを検出するには `connected` と組み合わせてください。オーケストレーターのポーリングループはフックの実行を待機するため、一律の 60 ではなく、`--hook-timeout` に余裕を加えた値（デフォルトでは約 90 秒）を超えた場合にアラートを出してください。 |
 | `claude_code_self_hosted_orchestrator_poll_errors_total{error_kind}` | 種類別の PollSpawnHints 失敗の累計：`transport`、`timeout`、`5xx`、`429`、`4xx`。5 つの系列はすべてプロセス開始時から存在します。`rate(...[5m]) > 0` でアラートを出してください。 |

@@ -94,7 +94,7 @@ v2.1.238 より前では、Claude Code はキャッシュ TTL をチェックせ
 
 [`opusplan` モデル設定](https://code.claude.com/docs/ja/model-config#opusplan-model-setting) は、plan モード中は Opus に、実行中は Sonnet に解決されるため、各 plan モード切り替えはモデルスイッチであり、新しいキャッシュを開始します。
 
-Fable モデル、Opus 5.5、Sonnet 5.5、および Opus 5 の [自動モデルフォールバック](https://code.claude.com/docs/ja/model-config.md#automatic-model-fallback) もモデルスイッチです。安全分類器がフォールバックモデルを持つカテゴリーでリクエストを警告すると、Claude Code はそのモデルでリクエストを再実行し、セッションはそこで続行されます。
+Fable モデル、Opus 5.5、Sonnet 5.5、および Opus 5 の [自動モデルフォールバック](https://code.claude.com/docs/ja/model-config.md#automatic-model-fallback) もモデルスイッチです。安全分類器がフォールバックモデルを持つカテゴリーでリクエストにフラグを立て、Claude Code がそのモデルでリクエストを再実行した場合、セッションはそこで続行されます。
 
 #### モデルを設定するスキルとコマンド
 
@@ -258,7 +258,7 @@ v2.1.251 より前では、セッション中のスタイル切り替えはキ�
 
 ## セッションの再開
 
-[セッションを再開](https://code.claude.com/docs/ja/sessions.md#resume-a-session)する場合、Claude Code は会話全体を再度送信し、リクエストはキャッシュから、そのプレフィックスの変更されていない部分で、かつ [キャッシュの有効期限](#cache-lifetime)内にある部分を読み込みます。このページの上部にあるレイヤーテーブルは、各レイヤーで何が変わるかを示しています。
+[セッションを再開](https://code.claude.com/docs/ja/sessions.md#resume-a-session)する場合、Claude Code は会話全体を再度送信し、リクエストはキャッシュから、そのプレフィックスの変更されていない部分で、かつ [キャッシュの有効期限](#cache-lifetime)内にある部分を読み込みます。このページの上部にあるレイヤーテーブルは、何が各レイヤーを変化させるかを示しています。
 
 システムプロンプトは [Claude Code のアップグレード](#upgrading-claude-code)後、または再開時に異なる [`--append-system-prompt`](https://code.claude.com/docs/ja/cli-reference#system-prompt-flags) テキストがある場合に変更されます。デフォルトでは、再開された会話は開始時のシステムプロンプトを保持するため、その履歴は同じプロンプトの背後にあり、会話がコンパクト化されるか新しい会話で変更が有効になります。[再開されたセッションのシステムプロンプトフラグ](https://code.claude.com/docs/ja/cli-reference.md#system-prompt-flags-in-resumed-conversations)は Claude Code がすべてのリクエストでプロンプトを再構築する場合をカバーしています。
 
@@ -275,7 +275,7 @@ Claude Code はリクエストごとに TTL を決定し、すべてのリクエ
 * **メイン会話**: インタラクティブなターン、非インタラクティブな `-p` 実行、Agent SDK ターン、およびそれらと共にインラインで実行される Claude Code ヘルパー
 * **その他すべて**: [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[ワークフロー](https://code.claude.com/docs/ja/workflows.md)、プロセス内[チームメイト](https://code.claude.com/docs/ja/agent-teams.md)、フォーク、圧縮、セッションタイトルなど、その会話の外で Claude Code が行うリクエスト
 
-TTL を自分で選択しない限り、Claude Code は Claude サブスクリプション内でプランに含まれる使用量内でのみ 1 時間の TTL をリクエストします。そこでメイン会話に対して 1 時間をリクエストし、Anthropic がサーバー側で制御する小さなヘルパーリクエストセットをリクエストします。このテーブルは、両方の種類の請求下での各バケットのデフォルト TTL を示しています。
+TTL を自分で選択しない限り、Claude Code は Claude サブスクリプション内でプランに含まれる使用量内でのみ 1 時間の TTL をリクエストします。そこでメイン会話と、Anthropic がサーバー側で制御する少数のヘルパーリクエストに対して 1 時間をリクエストします。このテーブルは、両方の種類の請求下での各バケットのデフォルト TTL を示しています。
 
 | リクエストバケット | Claude サブスクリプション、プラン使用量内 | プランの上限を超えた使用クレジット、API キー、またはクラウドプロバイダー |
 | - | - | - |

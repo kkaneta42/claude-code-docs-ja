@@ -619,13 +619,13 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 * **許可リストを変更した後は新しいセッションを開始する**: テレメトリエクスポートは、すでに実行中のセッションでは [許可リストの変更](https://code.claude.com/docs/ja/cloud-environments.md#network-access) を反映しません。Claude Tag チャネルでは、[`@Claude !restart`](https://claude.com/docs/claude-tag/users/commands#restart-a-stuck-or-wrong-context-session) を送信してください。
 * **Cowork は個別に設定されます**: [サーフェスカバレッジテーブル](https://code.claude.com/docs/ja/model-config.md#surface-coverage) に示されているように、Cowork セッションはサーバー管理設定を受け取らないため、サーバー管理 `env` ブロックはそれらのテレメトリを設定しません。
 
-### クラウドセッションにテレメトリを属性付けする
+### クラウドセッションにテレメトリを関連付ける
 
 デフォルトでは、クラウドセッションからのメトリクスとイベントは、`session.id`、`ccr.session.id`、`organization.id` を含む [標準属性](#standard-attributes) を含むため、追加の設定なしでセッションまたは組織でフィルタリングできます。`ccr.session.id` の値はセッションの `CLAUDE_CODE_REMOTE_SESSION_ID` です。これをセッションのトランスクリプト URL に変換するには、[出力をセッションにリンク戻す](https://code.claude.com/docs/ja/cloud-environments.md#link-output-back-to-the-session) を参照してください。
 
 クラウドセッションを区別するには、`session.id` ではなく `ccr.session.id` でグループ化またはフィルタリングしてください。
 
-テレメトリをより詳細に属性付けするには、これらのオプションを使用します。
+テレメトリをより詳細に関連付けるには、これらのオプションを使用します。
 
 * **Claude Tag セッションを識別する**: [メトリクスカーディナリティ制御](#metrics-cardinality-control) で説明されているように、`OTEL_METRICS_INCLUDE_ENTRYPOINT=true` を設定します。メトリクスとイベントは `app.entrypoint` を含むようになり、Claude Tag セッションの値は `claude-in-slack` です。
 * **カスタム属性を追加する**: これらのセッションの他の `OTEL_*` 変数を設定する場所と同じ場所に [`OTEL_RESOURCE_ATTRIBUTES`](#multi-team-organization-support) を設定します。代わりに環境の [セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts) でそれを `export` する場合、値は Claude Code に到達しません。セットアップスクリプトは Claude Code が起動する前に実行される別の Bash スクリプトであり、それがエクスポートする変数はそれで終わります。
@@ -1650,7 +1650,7 @@ Claude Code v2.1.274 以降が必要です。
 
 * チームまたは個人全体の使用トレンドを追跡する
 * 最適化のための高使用セッションを特定する
-* `skill.name`、`plugin.name`、および `agent.name` 属性を介して、特定のスキル、プラグイン、またはサブエージェントタイプへの支出を属性付けする
+* `skill.name`、`plugin.name`、および `agent.name` 属性を介して、特定のスキル、プラグイン、またはサブエージェントタイプに支出を帰属させる
 
 > [!NOTE]
 >
@@ -1668,7 +1668,7 @@ Claude Code は、`ANTHROPIC_BASE_URL` の背後にあるゲートウェイま�
 
 すべてのメトリクスは、[標準属性](#standard-attributes) でセグメント化できます。`model` 属性は `claude_code.token.usage`、`claude_code.cost.usage`、および `claude_code.lines_of_code.count` で利用可能です。
 
-コミットのモデル別の内訳は、1 つのセッションが複数のモデルにまたがる可能性があるため、`session.id` でトークンまたはコストメトリクスに対して結合することによってのみ概算できます。トークンまたはコスト側をフィルタリングして、`query_source` が `"main"` である行のみにしてください。これにより、補助的なリクエストとサブエージェントリクエストが、セッションのコミットをそれらを作成しなかったモデルに属性付けしません。
+コミットのモデル別の内訳は、1 つのセッションが複数のモデルにまたがる可能性があるため、`session.id` でトークンまたはコストメトリクスに対して結合することによってのみ概算できます。トークンまたはコスト側をフィルタリングして、`query_source` が `"main"` である行のみにしてください。これにより、補助的なリクエストとサブエージェントリクエストによって、セッションのコミットがそれらを作成しなかったモデルに帰属することがなくなります。
 
 ### 再試行枯渇の検出
 
@@ -1716,11 +1716,11 @@ Claude Code は `gen_ai.usage.*` 属性を設定しません。[OpenTelemetry Ge
 
 OpenTelemetry イベントは Claude Code アクティビティの監査データソースです。すべてのイベントは、ツール呼び出し、MCP アクティビティ、権限決定をそれらをトリガーしたユーザーに結び付ける ID 属性を持ち、OTLP ログエクスポーターは、これらのイベントを OTLP レシーバーを持つセキュリティ情報およびイベント管理（SIEM）プラットフォーム、または SIEM にフォワードする OpenTelemetry Collector に配信できます。
 
-### 属性アクションをユーザーに関連付ける
+### アクションをユーザーに帰属させる
 
-各イベントの [標準属性](#standard-attributes) には、認証されたユーザーの ID が含まれます：Claude アカウントでサインインしている場合は `user.email`、`user.account_uuid`、`user.account_id`、および `organization.id`、さらに [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) では、セッション自体の認証情報がそれらを持つ場合、`user.id` とセッションごとの `session.id`。`user.id` はインストールスコープの識別子です。ただし、[Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションでは `/login` を通じてサインインしている場合、ゲートウェイが発行したトークンからの IdP サブジェクトです。
+各イベントの [標準属性](#standard-attributes) には、認証されたユーザーの ID が含まれます：`user.email`、`user.account_uuid`、`user.account_id`、および `organization.id`（Claude アカウントでサインインしている場合、または [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) でセッション自体の認証情報がそれらを持つ場合）、さらに `user.id` とセッションごとの `session.id`。`user.id` はインストールスコープの識別子です。ただし、[Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションでは `/login` を通じてサインインしている場合、ゲートウェイが発行したトークンからの IdP サブジェクトです。
 
-開発者が開始したセッションでは、MCP ツール呼び出し、Bash コマンド、ファイル編集はその開発者に属性付けられます。Claude Code は個別のサービスアカウントの下では機能しません。各イベントに記録される ID は、開発者自身の Claude アカウント、または [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションでの開発者の IdP ID です。Claude Tag チャネルセッションでは、Claude はあなたの組織の [共有 ID](https://code.claude.com/docs/ja/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) として機能します。
+開発者が開始したセッションでは、MCP ツール呼び出し、Bash コマンド、ファイル編集はその開発者に帰属します。このようなセッションでは、Claude Code は個別のサービスアカウントとして動作することはありません。各イベントに記録される ID は、開発者自身の Claude アカウント、または [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションでの開発者の IdP ID です。Claude Tag チャネルセッションでは、Claude は代わりにあなたの組織の [共有 ID](https://code.claude.com/docs/ja/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) として機能します。
 
 Claude Code が直接 API キーで認証する場合、または Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry に対して認証する場合、セッションに Claude アカウントはなく、`user.id` と `session.id` のみが入力されます。これらのデプロイメントでは、`OTEL_RESOURCE_ATTRIBUTES` を使用してユーザー ID を自分で添付し、[管理設定](#administrator-configuration) ファイルまたはローンチラッパーを通じてユーザーごとに設定します。Claude apps gateway セッションはこれを必要としません：[標準属性](#standard-attributes) を参照して、それらのエクスポートが持つ ID を確認してください。
 

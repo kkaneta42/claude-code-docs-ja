@@ -19,10 +19,10 @@ Claude Code には、複数のタスクを同時に処理する 5 つの方法�
 | アプローチ | 提供内容 | 使用する場合 |
 | :- | :- | :- |
 | [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) | 1 つのセッション内で委任されたワーカーが、独自のコンテキストでサイドタスクを実行し、サマリーを返す | サイドタスクが検索結果、ログ、またはファイルコンテンツで主な会話を埋め尽くす場合（再度参照しない） |
-| [エージェントビュー](https://code.claude.com/docs/ja/agent-view.md) | `claude agents` で開く、バックグラウンドで実行されているセッションをディスパッチして監視する 1 つの画面。リサーチプレビュー | 複数の独立したタスクがあり、それらを引き継いで、一目で状態を確認し、必要な場合のみ介入したい場合 |
+| [エージェントビュー](https://code.claude.com/docs/ja/agent-view.md) | `claude agents` で開く、バックグラウンドで実行されているセッションをディスパッチして監視する 1 つの画面。リサーチプレビュー | 複数の独立したタスクがあり、それらを任せて、一目で状態を確認し、必要な場合のみ介入したい場合 |
 | [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md) | 共有タスクリストとエージェント間メッセージングを備えた複数の調整されたセッション。リーダーによって管理される。実験的で、デフォルトでは無効 | Claude にプロジェクトを分割させ、割り当てさせ、ワーカーを同期させたい場合 |
 | [プロジェクト](https://code.claude.com/docs/ja/claude-projects.md) | claude.ai/code またはデスクトップアプリでの 1 つの継続的な会話。Claude は threads と呼ばれる並列セッションを開始し、各セッションにプロジェクトの指示を渡し、どのセッションでユーザーの対応が必要かを表示します。threads はクラウドで実行されるか、指示した場合は Remote Control を介してコンピューター上で実行されます。Pro、Max、Ultra、Team、Enterprise でのパブリックベータ | 作業が数日または数週間にわたる多くのタスクに及び、マシンがオフの場合でも実行を続け、各セッションをディスパッチして追跡するのではなく、一度説明したい場合 |
-| [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md) | 多くのサブエージェントを実行し、その結果をチェックするスクリプト。1 回のターンで調整するには大きすぎるジョブ向け | タスクが大きすぎてサブエージェント数個では対応できない場合、または検出結果を相互に検証したい場合。コードベース全体の監査、500 ファイルのマイグレーション、相互検証が必要な調査、または複数の角度から作成されたプランなど |
+| [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md) | 多くのサブエージェントを実行し、その結果を相互にチェックするスクリプト。1 ターンずつ調整するには大きすぎる作業や、複数回のパスが必要な作業向け | タスクが大きすぎてサブエージェント数個では対応できない場合、または検出結果を相互に検証したい場合。コードベース全体の監査、500 ファイルのマイグレーション、相互検証が必要な調査、または複数の角度から作成されたプランなど |
 
 すべてのアプローチにおいて、ワーカーは Claude セッションです。別のツールを関与させるには、それを Claude に [MCP サーバー](https://code.claude.com/docs/ja/mcp.md) として公開します。
 
@@ -30,7 +30,7 @@ Claude Code には、複数のタスクを同時に処理する 5 つの方法�
 
 * [Worktree](https://code.claude.com/docs/ja/worktrees.md) は各セッションに個別の git チェックアウトを提供するため、並列セッションはそれぞれ自分のファイルのコピーを編集します。自分で実行するセッションに使用します。エージェントビューからディスパッチしたセッションは、[ファイルを編集する前に専用の worktree に移動](https://code.claude.com/docs/ja/agent-view.md#how-file-edits-are-isolated) し、スポーンするサブエージェントもそれぞれ worktree を取得できます。
 * [クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md) により、Claude はこのマシン上、別のマシン上、または [クラウド](https://code.claude.com/docs/ja/claude-code-on-the-web.md) 上の他の Claude Code セッションをリストして、メッセージを送信できます。自分で実行するセッションは、検出結果とステータスを相互に渡すことができます。
-* [`/batch`](https://code.claude.com/docs/ja/commands) は、1 つの大きな変更を 5 ～ 30 個のワークツリー分離サブエージェントに分割する [skill](https://code.claude.com/docs/ja/skills.md) です。これはサブエージェントとワークツリーのパッケージ化された使用法であり、別の調整スタイルではありません。
+* [`/batch`](https://code.claude.com/docs/ja/commands) は、1 つの大きな変更を 5 ～ 30 個の worktree 分離サブエージェントに分割する[スキル](https://code.claude.com/docs/ja/skills.md)です。これはサブエージェントと worktree のパッケージ化された使用法であり、別の調整スタイルではありません。
 
 他にも Claude を各ステップで駆動することなく実行する機能がいくつかありますが、これらはエージェント間で作業を分割することとは異なる問題を解決します。
 
@@ -48,10 +48,10 @@ Claude Code には、複数のタスクを同時に処理する 5 つの方法�
 
 * **誰が作業を調整するか？**
   * Claude が 1 つの会話内で委任と結果の収集を行う場合：[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)
-  * 独立したタスクを引き継いで後で確認する場合：[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)
+  * 独立したタスクを任せて後で確認する場合：[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)
   * Claude がワーカーのグループを計画、割り当て、監督する場合：[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)（実験的で、デフォルトでは無効）
   * スクリプトが Claude のターンバイターン判断の代わりに計画を保持する場合：[動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)。[ワークフローがサブエージェントとスキルとどのように比較されるか](https://code.claude.com/docs/ja/workflows.md#when-to-use-a-workflow)を参照してください
-* **ワーカーが互いに通信する必要があるか？** Claude は [クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)を使用して、自分で実行するセッション（エージェントビューから派遣するセッションを含む）間で調査結果を渡すことができます。サブエージェントは結果をそれらを生成した会話に報告し、エージェントビューセッションはあなたにのみ報告します。エージェントチームのチームメイトは互いに直接メッセージを送信し、[Task ツールを持つ場合](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)、タスクリストを共有します。
+* **ワーカーが互いに通信する必要があるか？** Claude は [クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)を使用して、ユーザー自身が実行するセッション（エージェントビューから派遣するセッションを含む）間で調査結果を渡すことができます。サブエージェントは結果をそれらを生成した会話に報告し、エージェントビューセッションはあなたにのみ報告します。エージェントチームのチームメイトは互いに直接メッセージを送信し、[Task ツールを持つ場合](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)、タスクリストを共有します。
 * **タスクが同じファイルに触れるか？** [ワークツリー](https://code.claude.com/docs/ja/worktrees.md)で作業を分離します。サブエージェントと自分で実行するセッションは、それぞれ個別のワークツリーを使用できます。エージェントチームはチームメイトをワークツリーで分離しないため、[作業を分割](https://code.claude.com/docs/ja/agent-teams.md#avoid-file-conflicts)して、各チームメイトが異なるファイルセットを所有するようにします。
 
 ## 実行中の作業を確認する

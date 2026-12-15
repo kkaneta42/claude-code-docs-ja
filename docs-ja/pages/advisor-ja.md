@@ -145,7 +145,7 @@ Claude Code はリクエストを送信する前にペアリングを検証し�
 
 Claude は advisor をいつ呼び出すかを決定します。アプローチをコミットする前、エラーが繰り返し発生する場合、およびタスク完了を宣言する前に相談する傾向がありますが、タイミングはルールベースではなくモデル駆動です。
 
-プロンプトで相談をリクエストするのと同じ方法で、プロンプトで相談をリクエストできます。例えば、`continue する前に advisor に相談してください`。advisor 呼び出しをキャップまたは強制する設定はありません。タスク中に Claude が advisor に相談する頻度を増やしたい場合は、指示で言及してください。
+任意のツールをリクエストするのと同じ方法で、プロンプトで相談をリクエストできます。例えば、`consult the advisor before you continue` のように依頼します。advisor 呼び出しをキャップまたは強制する設定はありません。タスク中に Claude が advisor に相談する頻度を増減したい場合は、指示で言及してください。
 
 ## セッション中に表示される内容
 
@@ -164,7 +164,7 @@ advisor は常に完全な会話を受け取り、Claude がタイミングを�
 Claude が advisor を呼び出すと、advisor モデルが会話を読むため、各呼び出しはメインモデルの使用に加えて advisor モデルのレートでトークンを消費します。これらの advisor トークンがどのように課金されるかは、アカウントの種類によって異なります。
 
 * **API の課金**: advisor トークンは advisor モデルの入力および出力の料金で課金されます
-* **サブスクリプションプラン**: advisor 使用量はプランの使用制限にカウントされます。ただし、Fable advisor は Fable 使用量が課金される計画では[使用クレジット](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)に課金されます
+* **サブスクリプションプラン**: advisor 使用量はプランの使用制限にカウントされます。ただし、Fable advisor は Fable 使用量が使用クレジットに課金されるプランでは[使用クレジット](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits)に課金されます
 
 Fable advisor と使用クレジットの連携については、[Fable advisor と使用クレジット](#fable-advisor-and-usage-credits)を参照してください。
 
@@ -203,7 +203,7 @@ advisor は、モデルの強みを組み合わせるいくつかの方法の 1 
 | - | - | - |
 | Advisor ツール | タスク中の決定ポイント | Claude がガイダンスが必要な場合に呼び出します |
 | [`opusplan`](https://code.claude.com/docs/ja/model-config#opusplan-model-setting) | プランモード中（[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection)で許可されている場合）、その後実行用に Sonnet に切り替わります | プランモードに入ります |
-| [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)（`model` 設定） | 委任されたサブタスク全体 | Claude が委任するか、サブエージェントを呼び出します |
+| [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)（`model` 設定） | 委任されたサブタスク全体 | Claude が委任するか、ユーザーがサブエージェントを呼び出します |
 | [`/model`](https://code.claude.com/docs/ja/model-config#setting-your-model) | 後続のすべてのリクエストから | モデルを切り替えます |
 
 ## 関連項目

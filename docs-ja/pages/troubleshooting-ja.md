@@ -26,7 +26,7 @@ agent:
 | セッションのフッターに `Auto-update failed · Run claude doctor` が赤色で表示される | [インストールとログインのトラブルシューティング](https://code.claude.com/docs/ja/troubleshoot-install.md#auto-update-failed) |
 | ログインループ、OAuth エラー、`403 Forbidden`、「organization disabled」、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry 認証情報 | [インストールとログインのトラブルシューティング](https://code.claude.com/docs/ja/troubleshoot-install.md#login-and-authentication) |
 | 設定が適用されない、hooks が実行されない、MCP サーバーがロードされない | [設定をデバッグする](https://code.claude.com/docs/ja/debug-your-config.md) |
-| セッションが auto モードで開始された、または Claude がファイルを編集してコマンドを実行する（確認なし） | [セッションが開始するモード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in) |
+| セッションが auto モードで開始された、または Claude がファイルを編集してコマンドを実行する（確認なし） | [セッションが開始されるモード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in) |
 | Claude Code または Agent SDK を更新した後、`--permission-mode`、`permissionMode`、`permission_mode` のいずれも渡していない `claude -p` または SDK の実行でツール呼び出しが拒否される | [`claude -p` と Agent SDK の実行でツール呼び出しが拒否される](https://code.claude.com/docs/ja/permission-modes#which-mode-a-non-interactive-run-starts-in) |
 | `API Error: 5xx`、`529 Overloaded`、`429`、リクエスト検証エラー | [エラーリファレンス](https://code.claude.com/docs/ja/errors.md) |
 | `model not found` または `you may not have access to it` | [エラーリファレンス](https://code.claude.com/docs/ja/errors.md#theres-an-issue-with-the-selected-model) |
@@ -72,9 +72,9 @@ Claude Code はほとんどの開発環境で動作するように設計され�
 
 ### ターミナルで大きなテーブルが切り取られる
 
-200 行以上の Markdown テーブルは、最初の 200 行とそれに続く `… N more rows not shown` 行をレンダリングします。表示のみが制限されます。完全なテーブルはカンバセーションに残り、[`/copy`](https://code.claude.com/docs/ja/commands) はすべての行をコピーします。ターミナルで読むには大きすぎるテーブルの場合は、Claude にファイルに書き込むよう依頼してください。v2.1.208 より前では、Claude Code はすべての行をレンダリングしていたため、非常に大きなテーブルを含むセッションを再開すると、再レンダリング中にスタールする可能性がありました。
+200 行を超える Markdown テーブルは、最初の 200 行とそれに続く `… N more rows not shown` 行をレンダリングします。表示のみが制限されます。完全なテーブルは会話に残り、[`/copy`](https://code.claude.com/docs/ja/commands) はすべての行をコピーします。ターミナルで読むには大きすぎるテーブルの場合は、Claude にファイルに書き込むよう依頼してください。v2.1.208 より前では、Claude Code はすべての行をレンダリングしていたため、非常に大きなテーブルを含むセッションを再開すると、再レンダリング中にスタールする可能性がありました。
 
-### 自動コンパクションがスラッシングエラーで停止する
+### 自動圧縮がスラッシングエラーで停止する
 
 `Autocompact is thrashing: the context refilled to the limit...` が表示される場合、自動コンパクションは成功しましたが、ファイルまたはツール出力がコンテキストウィンドウを数回連続で満杯に戻しました。Claude Code は進捗を遂行していないループで API 呼び出しを無駄にするのを避けるために再試行を停止します。
 
@@ -82,7 +82,7 @@ Claude Code はほとんどの開発環境で動作するように設計され�
 
 1. Claude に、ファイル全体ではなく、特定の行範囲または関数など、より小さなチャンクで大きなファイルを読むよう依頼します
 2. `/compact` を実行して、大きな出力を削除するフォーカスを使用します（例：`/compact keep only the plan and the diff`）
-3. 大規模ファイルの作業を [subagent](https://code.claude.com/docs/ja/sub-agents.md) に移動して、別のコンテキストウィンドウで実行されるようにします
+3. 大規模ファイルの作業を[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)に移動して、別のコンテキストウィンドウで実行されるようにします
 4. Claude Code のプロンプトで `/autocompact` を実行します。`auto (400k tokens)` と表示される場合は、`/autocompact 1M` を実行して[自動圧縮ウィンドウを 1M に引き上げ](https://code.claude.com/docs/ja/model-config.md#compaction-near-400k-on-a-1m-model)、プロンプトを再送信します
 5. 以前の会話がもう必要ない場合は `/clear` を実行します
 

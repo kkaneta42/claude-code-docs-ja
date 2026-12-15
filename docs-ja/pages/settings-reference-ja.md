@@ -137,6 +137,7 @@ agent:
 | [`idleCompaction`](#idlecompaction) | 離席中の長い会話を Claude Code が圧縮しないようにします | メモリとコンテキスト | Any file |
 | [`includeCoAuthoredBy`](#includecoauthoredby) | 非推奨です。コミットと PR の帰属表示を非表示にしたり変更したりするには `attribution` を使用します | Git と帰属表示 | Any file |
 | [`includeGitInstructions`](#includegitinstructions) | 組み込みのコミットおよび PR の指示を Claude のコンテキストから削除します | Git と帰属表示 | Any file |
+| [`inferenceIdpOidc`](#inferenceidpoidc) | 開発者が会社のアカウントで [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)にサインインするようにします | 認証とプロバイダー | Managed |
 | [`inputNeededNotifEnabled`](#inputneedednotifenabled) | Claude がユーザーの応答を待っているときに[プッシュ通知](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications)を受け取ります | リモート、デスクトップ、通知 | Any file |
 | [`isolatePeerMachines`](#isolatepeermachines) | Claude が[別のマシン上のセッションにメッセージを送信する](https://code.claude.com/docs/ja/cross-session-messaging.md#require-approval-for-cross-machine-messages)前に確認を求めます | エージェント、セッション、worktree | Any file |
 | [`keybindingFlavor`](#keybindingflavor) | 非推奨で、効果はありません。単語編集のショートカットは常に [readline の規則に従います](https://code.claude.com/docs/ja/interactive-mode.md#make-ctrl-w-delete-back-to-whitespace) | インターフェースとターミナル | Any file |
@@ -1348,7 +1349,7 @@ Bash コマンドの[サンドボックス](https://code.claude.com/docs/ja/sand
 }
 ```
 
-Linux と WSL2 では、サンドボックスは `bubblewrap` と `socat` が必要です。[Linux と WSL2 をセットアップする](https://code.claude.com/docs/ja/sandboxing.md#set-up-linux-and-wsl2)を参照してください。サンドボックスが起動できない場合、[`failIfUnavailable`](#sandbox-failifunavailable) も設定していない限り、Claude Code はコマンドをサンドボックスなしで実行します。
+Linux と WSL2 では、サンドボックスに `bubblewrap` と `socat` が必要です。[Linux と WSL2 をセットアップする](https://code.claude.com/docs/ja/sandbox-setup.md#set-up-linux-and-wsl2)を参照してください。サンドボックスを起動できない場合、[`failIfUnavailable`](#sandbox-failifunavailable) も設定しない限り、Claude Code はサンドボックスなしでコマンドを実行します。
 
 ### `sandbox.failIfUnavailable`
 
@@ -1567,7 +1568,7 @@ Claude Code は、セッションが読み込む設定スコープ全体で、`a
 
 ### `sandbox.filesystem.denyWrite`
 
-サンドボックス化されたコマンドが特定のパスへの書き込みをブロックします。これには、別の方法で書き込み可能なディレクトリ内のパスが含まれます。
+サンドボックス化されたコマンドによる特定のパスへの書き込みをブロックします。これには、通常は書き込み可能なディレクトリ内のパスが含まれます。
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: [サンドボックスパスプレフィックス](#sandbox-path-prefixes)を使用するパス文字列の配列
@@ -1589,7 +1590,7 @@ Claude Code は、セッションが読み込むすべての設定スコープ�
 
 ### `sandbox.filesystem.denyRead`
 
-サンドボックス化されたコマンドが特定のパス（デフォルトの読み取りポリシーが公開する認証情報ファイルなど）の読み取りをブロックします。認証情報ファイルを保護し、サンドボックスプロキシを通じて使用可能に保つには、代わりに [`sandbox.credentials`](#sandbox-credentials) を参照してください。
+サンドボックス化されたコマンドによる特定のパス（デフォルトの読み取りポリシーが公開する認証情報ファイルなど）の読み取りをブロックします。認証情報ファイルを保護し、サンドボックスプロキシを通じて使用可能に保つには、代わりに [`sandbox.credentials`](#sandbox-credentials) を参照してください。
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: [サンドボックスパスプレフィックス](#sandbox-path-prefixes)を使用するパス文字列の配列
@@ -1822,7 +1823,7 @@ macOS 上のサンドボックス化されたコマンドが、作業ディレ�
 Claude Code が使用するものの代わりに、独自の ripgrep バイナリをサンドボックスに指定します。たとえば、プラットフォームが異なる方法でビルドされた `rg` を必要とする場合です。
 
 * **Scope**: [`User or managed`](#scopes)
-* **Type**: ripgrep バイナリへのパスである `command` を含むオブジェクト、および前置する引数の配列である optional `args`
+* **Type**: ripgrep バイナリへのパスである `command` と、前置する引数の配列である省略可能な `args` を持つオブジェクト
 * **Default**: 未設定。サンドボックスは Claude Code と同じ ripgrep バイナリを使用します。[`USE_BUILTIN_RIPGREP`](https://code.claude.com/docs/ja/env-vars)を `0` に設定しない限り、これはバンドルされたバイナリです
 
 ```json settings.json theme={null}
@@ -1840,7 +1841,7 @@ Claude Code が使用するものの代わりに、独自の ripgrep バイナ�
 `PATH` の外にインストールされた bubblewrap バイナリ（エアギャップホスト上のベンダー版など）をサンドボックスに指定します。Claude Code はスタートアップ依存関係チェックと、サンドボックス化された各コマンドをラップするときの両方でパスを使用します。
 
 * **スコープ**: [`Managed`](#scopes)
-* **Type**: 文字列。絶対パス。Claude Code は相対パスを削除し、`PATH` ルックアップにフォールバックします
+* **Type**: 文字列。絶対パス。Claude Code は相対パスを無視し、`PATH` ルックアップにフォールバックします
 * **Default**: 未設定。Claude Code は `PATH` で `bwrap` を見つけます
 
 ```json managed-settings.json theme={null}
@@ -1859,7 +1860,7 @@ Linux と WSL2 のみ。
 `PATH` の外にインストールされた `socat` バイナリをサンドボックスネットワークプロキシに指定します。
 
 * **Scope**: [`Managed`](#scopes)
-* **Type**: 文字列。絶対パス。Claude Code は相対パスを削除し、`PATH` ルックアップにフォールバックします
+* **Type**: 文字列。絶対パス。Claude Code は相対パスを無視し、`PATH` ルックアップにフォールバックします
 * **Default**: 未設定。Claude Code は `PATH` で `socat` を見つけます
 
 ```json managed-settings.json theme={null}
@@ -1944,7 +1945,7 @@ Claude Code は、一般的な認証情報の場所もデフォルトで隠し�
 Linux と WSL2 では、[デフォルトで隠される](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)ディレクトリ内のファイルをマスクすると、そのディレクトリの残りの部分が読み取り可能になることがあります。
 
 * **Scope**: [`Any file`](#scopes)。Claude Code はプロジェクト `.claude/settings.json` とローカル `.claude/settings.local.json` から `mask` エントリを削除します。
-* **Type**: オブジェクトの配列。各オブジェクトは `path` と `"deny"` または `"mask"` の `mode`、および optional [ファイルのマスクフィールド](#mask-fields-for-files)を含みます
+* **Type**: オブジェクトの配列。各オブジェクトは `path` と `"deny"` または `"mask"` の `mode`、およびオプションの[ファイルのマスクフィールド](#mask-fields-for-files)を含みます
 * **デフォルト**: 未設定
 
 この例では、PostgreSQL のパスワードファイルを隠し、`gh` の hosts ファイルをマスクして、`api.github.com` へのリクエストで実際の値に置き換えます。
@@ -2009,7 +2010,7 @@ Linux と WSL2 では、[デフォルトで隠される](https://code.claude.com
 サンドボックス化されたコマンドに対して環境変数を拒否またはマスクします。`"mode": "deny"` の場合、Claude Code はサンドボックス化されたコマンドを起動する環境からその変数を削除します。`"mode": "mask"` の場合、その環境で変数をセッションごとのセンチネル値に設定します。サンドボックスプロキシは送信リクエストでそれを実際の値に置き換えるため、`gh` や `npm` などのツールは引き続き認証できます。
 
 * **Scope**: [`Any file`](#scopes)。Claude Code はプロジェクト `.claude/settings.json` とローカル `.claude/settings.local.json` から `mask` エントリを削除します。
-* **Type**: オブジェクトの配列。各オブジェクトは `name` と `"deny"` または `"mask"` の `mode`、および optional [環境変数のマスクフィールド](#mask-fields-for-environment-variables)を含みます
+* **Type**: オブジェクトの配列。各オブジェクトは `name` と `"deny"` または `"mask"` の `mode`、およびオプションの[環境変数のマスクフィールド](#mask-fields-for-environment-variables)を含みます
 * **Default**: 未設定。環境変数は保護されません
 
 この例では、`NPM_TOKEN` 変数を拒否し、`GITHUB_TOKEN` をマスクして、`api.github.com` へのリクエストで実際の値に置き換えます。
@@ -2037,7 +2038,7 @@ Linux と WSL2 では、[デフォルトで隠される](https://code.claude.com
 
 #### 環境変数のマスクフィールド
 
-`mask` エントリはこれらの optional フィールドを受け入れます。`extract` または `decode` がない場合、Claude Code は全体の値を 1 つのセンチネルで置き換えます。`extract` と `decode` は同じエントリで組み合わせることはできません。
+`mask` エントリはこれらの省略可能なフィールドを受け入れます。`extract` または `decode` がない場合、Claude Code は全体の値を 1 つのセンチネルで置き換えます。`extract` と `decode` は同じエントリで組み合わせることはできません。
 
 | フィールド | 型 | 何をするか |
 | :- | :- | :- |
@@ -2097,10 +2098,10 @@ TLS 終了 HTTPS だけでなく、プレーン HTTP リクエストでも `mask
 1 つの AWS 認証情報を構成するマスクされた環境変数をグループ化し、サンドボックスプロキシが SigV4 リクエストに再署名できるようにします。シークレットキーのみをマスクすると、リクエストは AWS で失敗します。Claude Code は、慣例的な `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN` の 3 つ組について、値全体をマスクした場合は自動的に関連付けるため、このキーが必要なのは他の名前の場合だけです。
 
 * **Scope**: [`User or managed`](#scopes)
-* **Type**: オブジェクトの配列。各オブジェクトは `accessKeyIdVar`、`secretAccessKeyVar`、および optional `sessionTokenVar` を含み、`sandbox.credentials.envVars` エントリに名前を付けます
+* **Type**: オブジェクトの配列。各オブジェクトは `accessKeyIdVar`、`secretAccessKeyVar`、およびオプションの `sessionTokenVar` を含み、`sandbox.credentials.envVars` エントリを名前で指定します
 * **Default**: 未設定。従来のトリオのみがペアになります
 
-これにより、3 つのカスタム名の変数が 1 つの AWS 認証情報にリンクされ、再署名されます：
+これにより、3 つのカスタム名の変数が、再署名に使う 1 つの AWS 認証情報としてリンクされます：
 
 ```json settings.json theme={null}
 {
@@ -2129,7 +2130,7 @@ TLS 終了 HTTPS だけでなく、プレーン HTTP リクエストでも `mask
 サンドボックスプロキシが[再署名](#sandbox-credentials-awspairs)できない 3 つの AWS リクエスト形式をどう扱うかを選択します。aws-chunked ストリーミングアップロード用の `streaming`、署名付き URL 用の `presigned`、SigV4A 非対称署名用の `sigv4a` です。これは、マスクされたペアのプレースホルダーのアクセスキー ID で署名されたリクエストにのみ適用されます。
 
 * **Scope**: [`User or managed`](#scopes)
-* **Type**: `streaming`、`presigned`、`sigv4a` を含むオブジェクト。各オブジェクトは以下のいずれかです：
+* **Type**: `streaming`、`presigned`、`sigv4a` を含むオブジェクト。それぞれ以下のいずれかです：
   * `"deny"`: プロキシはリクエストを失敗させます
   * `"passthrough"`: プロキシはマスクされたプレースホルダーで署名されたリクエストを転送するため、ツールは AWS 自体の拒否を受け取ります
 * **Default**: 未設定。すべての形式は `"deny"` です
@@ -2238,7 +2239,7 @@ macOS 上のサンドボックス化されたコマンドが、開発サーバ�
 
 ### `sandbox.network.allowMachLookup`
 
-macOS のサンドボックスが検索できる追加の XPC および Mach サービス名を列挙します。iOS Simulator や Playwright など、XPC 経由で通信するツールは、そのサービスをここに列挙する必要があります。サンドボックス化されたコマンドは、列挙した各サービスにサンドボックスの外からアクセスでき、サンドボックスはそれらのサービスがそのコマンドのために行う処理を制限しません。
+macOS のサンドボックスが検索できる追加の XPC および Mach サービス名を列挙します。iOS Simulator や Playwright など、XPC 経由で通信するツールは、そのサービスをここに列挙する必要があります。サンドボックス化されたコマンドは、サンドボックスの外にある、列挙した各サービスにアクセスでき、サンドボックスはそれらのサービスがそのコマンドのために行う処理を制限しません。
 
 * **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: 文字列の配列。各サービス名。単一の末尾 `*` はプレフィックスと一致し、`"*"` だけはすべてのサービスと一致します
@@ -2263,7 +2264,7 @@ macOS のサンドボックスが検索できる追加の XPC および Mach サ
 ワイルドカードのないドメインエントリは、指定した完全なホストにのみ一致するため、`bitbucket.org` は Bitbucket Cloud の SSH ホストである `ssh.bitbucket.org` には一致しません。ドメインとそのサブドメインに一致させるには、`example.com` と `*.example.com` の両方を列挙してください。`example.*` のように名前の途中や末尾にある `*` は、何にも一致しません。
 
 * **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)。[`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) が設定されている場合は管理設定のみ。
-* **Type**: 文字列の配列。各ドメイン、ワイルドカードパターン、または IP リテラル。optional `:port` サフィックス付き
+* **Type**: 文字列の配列。各ドメイン、ワイルドカードパターン、または IP リテラル。省略可能な `:port` サフィックス付き
 * **デフォルト**: 未設定。そのため権限モードによって[新しい各ホストの扱い](https://code.claude.com/docs/ja/sandbox-reference.md#hosts-outside-your-allowed-domains)が決まります
 
 これにより、GitHub がすべてのポートで事前に許可され、すべての npm サブドメイン、および 1 つの API ホストがポート 443 でのみ許可されます：
@@ -2285,7 +2286,7 @@ IPv6 リテラルは角かっこで囲み、必要に応じてポートを付け
 [`allowedDomains`](#sandbox-network-alloweddomains) と同じワイルドカード、ポート、IPv6 の構文を使用して、サンドボックス化されたコマンドからの送信トラフィックについてドメインをブロックします。拒否されたドメインは、`allowedDomains` エントリにも一致する場合でもブロックされたままです。ワイルドカードのないドメインエントリは、指定した正確なホストのみをブロックするため、`bitbucket.org` は Bitbucket Cloud の SSH ホストである `ssh.bitbucket.org` をブロックしません。両方とその他すべてのサブドメインをブロックするには、`bitbucket.org` と `*.bitbucket.org` を記載してください。
 
 * **Scope**: [`Any file`](#scopes)
-* **Type**: 文字列の配列。各ドメイン、ワイルドカードパターン、または IP リテラル。optional `:port` サフィックス付き
+* **Type**: 文字列の配列。各ドメイン、ワイルドカードパターン、または IP リテラル。省略可能な `:port` サフィックス付き
 * **Default**: 未設定
 
 ```json settings.json theme={null}
@@ -2309,7 +2310,7 @@ Claude Code は、`allowManagedDomainsOnly` が設定されている場合でも
 * **スコープ**: [`User or managed`](#scopes)、および `--settings`。リポジトリからオンまたはオフにすることはできません。
 * **Type**: ブール値
   * `true`: Claude Code は許可リスト外のホストへのサンドボックス化されたコマンドアクセスを拒否します
-  * `false`: Claude Code は、許可リスト外のホストを[権限モードに応じて](https://code.claude.com/docs/ja/sandboxing.md#hosts-outside-your-allowed-domains)許可するか、承認を求めるか、拒否します。ただし、別の信頼された設定ファイルが `true` を設定している場合を除きます
+  * `false`: 別の信頼された設定ファイルが `true` を設定している場合を除き、Claude Code は許可リスト外のホストを[権限モードに応じて](https://code.claude.com/docs/ja/sandbox-reference.md#hosts-outside-your-allowed-domains)許可、プロンプト表示、または拒否します
 * **Default**: `false`
 
 ```json settings.json theme={null}
@@ -2398,8 +2399,8 @@ Claude Code が実行するものの代わりに、独自の SOCKS5 プロキシ
 
 サンドボックスのプロキシで TLS を終端し、HTTPS リクエストの内容を読み取れるようにします。これは実験的な機能で、`mask` の[認証情報の置換](#sandbox-credentials)にはこの設定が必要です。TLS 終端によってコンテンツフィルタリングが追加されるわけではありません。`{}` を設定するとセッション用の一時的な認証局が生成されます。独自の認証局を使う場合は `caCertPath` と `caKeyPath` を設定してください。
 
-* **Scope**: [`User or managed`](#scopes)。リポジトリはそれをオンにするか、認証局を提供できません。
-* **Type**: optional `caCertPath` と `caKeyPath` 文字列を含むオブジェクト。各ファイルパス
+* **Scope**: [`User or managed`](#scopes)。リポジトリはそれをオンにすることも、認証局を提供することもできません。
+* **Type**: 省略可能な `caCertPath` と `caKeyPath` 文字列を含むオブジェクト。それぞれファイルパスです
 * **Default**: 未設定。プロキシは TLS を終了または検査しません
 
 ```json settings.json theme={null}
@@ -2779,7 +2780,7 @@ v2.1.276 までは、Claude が `TaskOutput` ツールでタスクを読み取�
 
 ### `askUserQuestionTimeout`
 
-応答のない [`AskUserQuestion`](https://code.claude.com/docs/ja/tools-reference) ダイアログを、一定のアイドル時間の後に自動で続行させ、その時点までに選択していたオプションを送信します。席を外している間も Claude に作業を続けさせたい場合に設定します。デフォルトでは、質問は回答するまで待機します。タイマーが一時停止する場合や開始しない場合については、[Question auto-continue timeout](https://code.claude.com/docs/ja/tools-reference.md#question-auto-continue-timeout) を参照してください。
+応答のない [`AskUserQuestion`](https://code.claude.com/docs/ja/tools-reference) ダイアログを、一定のアイドル時間の後に自動で続行させ、その時点までに選択していたオプションを送信します。席を外している間も Claude に作業を続けさせたい場合に設定します。デフォルトでは、質問は回答するまで待機します。タイマーが一時停止する場合や開始しない場合については、[質問の自動継続タイムアウト](https://code.claude.com/docs/ja/tools-reference.md#question-auto-continue-timeout)を参照してください。
 
 * **スコープ**: [`User or managed`](#scopes)
 * **型**: 文字列。`"60s"`、`"5m"`、`"10m"`、`"never"` のいずれか
@@ -3644,7 +3645,7 @@ Claude Code は git 関連の 2 つの部分をコンテキストとして Claud
 Claude Code がレンダリングする PR リンク（フッターバッジとツール結果サマリー内）を `github.com` の代わりに内部コードレビューツールに指定します。Claude Code は PR URL から `{host}`、`{owner}`、`{repo}`、`{number}`、`{url}` を置き換えます。両方のサーフェス上の [GitLab マージリクエスト](https://code.claude.com/docs/ja/interactive-mode.md#gitlab-merge-requests) リンクは GitLab URL を保持します。
 
 * **スコープ**: [`Any file`](#scopes)
-* **タイプ**: 文字列。5 つのプレースホルダーのいずれかを使用する URL テンプレート
+* **タイプ**: 文字列。5 つのプレースホルダーのうち任意のものを使用する URL テンプレート
 * **デフォルト**: 未設定
 
 ```json settings.json theme={null}
@@ -3661,7 +3662,7 @@ Claude Code が git コミットに追加するアトリビューションテキ
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列
-* **デフォルト**: 未設定。Claude Code は `Co-Authored-By: <name> <noreply@anthropic.com>` を追加します。名前はコミットが作成されるときに使用されているモデル（`Claude Sonnet 5` など）です。[subagent](https://code.claude.com/docs/ja/sub-agents.md) がコミットを作成する場合、トレーラーは subagent のモデルに名前を付けます。
+* **デフォルト**: 未設定。Claude Code は `Co-Authored-By: <name> <noreply@anthropic.com>` を追加します。名前はコミットが作成されるときに使用されているモデル（`Claude Sonnet 5` など）です。[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)がコミットを作成する場合、トレーラーにはサブエージェントのモデル名が記載されます。
   * Claude Code がモデルを Claude モデルとして認識しているが、その正確なバージョンを確認できない場合、`Claude` のみを書き込みます。
   * モデル ID をカスタム [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/env-vars) を通じて提供されるサードパーティモデルなど、Claude モデルと一致させることができない場合、`Claude Code` を書き込みます。
 
@@ -3855,7 +3856,7 @@ Claude Code は `statusLine` と `fileSuggestion` について、この順序で
 Claude Code のライフサイクルの特定の時点（ツール呼び出しの前やセッション開始時など）で、[フック](https://code.claude.com/docs/ja/hooks.md)として独自のコマンド、プロンプト、エージェント、HTTP リクエスト、または MCP ツールを実行します。[フックリファレンス](https://code.claude.com/docs/ja/hooks.md#hook-events)はすべてのイベント、ペイロード、終了コードをリストします。各イベントは matcher グループのリストにマップされ、各グループは matcher が適用されるときに実行するハンドラーをリストします。
 
 * **スコープ**: [`Any file`](#scopes)。フックは互いに置き換えられるのではなくファイル全体でマージされ、管理設定からのフックは他のファイルから削除できません。
-* **型**: [フックイベント](https://code.claude.com/docs/ja/hooks.md#hook-events)でキー付けされたオブジェクト。各値は `"command"`、`"prompt"`、`"agent"`、`"http"`、または `"mcp_tool"` の `type` を持つ `{ "matcher", "hooks" }` グループの配列
+* **型**: [フックイベント](https://code.claude.com/docs/ja/hooks.md#hook-events)でキー付けされたオブジェクト。各値は `"command"`、`"prompt"`、`"agent"`、`"http"`、または `"mcp_tool"` の `type` を持つ `hooks` エントリを含む `{ "matcher", "hooks" }` グループの配列
 * **デフォルト**: 未設定。フックは実行されません
 
 この例はすべての Bash ツール呼び出しの前にスクリプトを実行します:
@@ -4314,7 +4315,7 @@ owner ワイルドカードの `github` エントリと、正規表現で照合�
 
 `skills` サーフェスをロックします。Claude Code は、`~/.claude/skills/` と `.claude/skills/` からのスキル、`~/.claude/commands/` と `.claude/commands/` からのカスタムコマンド、および `--add-dir` ディレクトリ配下のスキルとコマンドの読み込みを停止します。バンドルスキル、管理ポリシーディレクトリ内のスキル、および[スキルディレクトリプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)以外のプラグインからのスキルは引き続き読み込みます。
 
-ロックがオンの場合、ユーザー、プロジェクト、`--mcp-config` が追加する [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)は読み込まれません。claude.ai コネクタからのスキルは引き続き読み込まれます。
+このロックは、ユーザー、プロジェクト、`--mcp-config` が追加する [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)もブロックします。claude.ai コネクタからのスキルは引き続き読み込まれます。
 
 * **スコープ**: [`Managed`](#scopes)
 * **型**: [`strictPluginOnlyCustomization`](#strictpluginonlycustomization) 配列内の文字列 `"skills"`
@@ -4705,11 +4706,12 @@ Claude Code が自身で取得する[claude.ai コネクタ](https://code.claude
 
 * **スコープ**: [`Managed`](#scopes)。複数の[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を使用する場合は、最も順位の高いソースで `false` を設定します。Claude Code は Windows HKCU レジストリ内の `false` を無視します
 * **タイプ**: ブール値
-  * `true`: Claude Code はこれらのサーバーからのスキルを一覧表示も読み込みもしません。サーバーのツールは維持され、claude.ai コネクタのスキルも維持されます
+  * `true`: これらのサーバーからのスキルをオフにします。サーバーのツールは維持され、claude.ai コネクタのスキルも維持されます
   * `false`: Team および Enterprise プランでは、これらのスキルを許可します。`strictPluginOnlyCustomization` でロックアウトしたサーバーでは、また組織が[対象](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers)でない場合は、オフのままです。その他のプランでは、`false` は未設定と同じです
-* **デフォルト**: 未設定。`/login` で claude.ai にサインインする Team および Enterprise メンバーに対しては、これらのスキルはオフです。その他のサインイン方法については、[MCP スキルの利用可能性](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers)を参照してください
+  * クラウドプロバイダーでの `false`: Claude Code v2.1.347 以降で、これらのスキルを許可します。事前に[エンドポイントとコンプライアンスのチェック](https://code.claude.com/docs/ja/mcp.md#mcp-skills-on-cloud-providers)を確認してください
+* **デフォルト**: 未設定。クラウドプロバイダーでは、また `/login` で claude.ai にサインインする Team および Enterprise メンバーに対しては、これらのスキルはオフです。その他のサインイン方法については、[MCP スキルの利用可能性](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers)を参照してください
 
-この例は、Team および Enterprise メンバーに対してこれらのスキルを許可します。
+この例は、これらのスキルを許可します。
 
 ```json managed-settings.json theme={null}
 {
@@ -4916,7 +4918,7 @@ Claude Code が[エージェントチーム](https://code.claude.com/docs/ja/age
 * **スコープ**: [`Any file`](#scopes)。Claude Code は古いバージョンによって `~/.claude.json` に残された値も読み込みます。
 * **タイプ**: 文字列、以下のいずれか：
   * `"in-process"`: チームメイトはメインターミナルペイン内で実行されます
-  * `"auto"`: tmux 内で実行している場合、または `PATH` に `it2` がある iTerm2 内で実行している場合、または tmux がインストールされている場合は分割ペイン。それ以外の場合はインプロセス
+  * `"auto"`: tmux 内で実行している場合、または `PATH` に `it2` があるか tmux がインストールされている状態で iTerm2 内で実行している場合は分割ペイン。それ以外の場合はインプロセス
   * `"tmux"`: ターミナルから検出された tmux または iTerm2 を使用して分割ペイン
   * `"iterm2"`: `it2` CLI を通じた iTerm2 ネイティブ分割ペイン
 * **デフォルト**: `"in-process"`
@@ -5051,7 +5053,7 @@ Desktop で SSH 接続に設定された **Worktree folder** が優先されま�
 
 ## リモート、デスクトップ、および通知
 
-Remote Control、クラウド環境、デスクトップアプリ、および Claude Code が必要な場合に送信する通知を設定します。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を参照してください。
+Remote Control、クラウド環境、デスクトップアプリ、および Claude Code がユーザーの対応を必要とするときに送信する通知を設定します。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を参照してください。
 
 ### `agentPushNotifEnabled`
 
@@ -5115,7 +5117,7 @@ Claude Code は非対話モードでは要約を表示しません。
 
 ### `disableDeepLinkRegistration`
 
-Claude Code が `claude-cli://` プロトコルハンドラーをオペレーティングシステムに登録することを停止します。[Deep links](https://code.claude.com/docs/ja/deep-links.md) により、外部ツールは事前入力されたプロンプトで Claude Code セッションを開くことができます。プロトコルハンドラー登録が制限されているか、別途管理されている環境でこれを設定します。
+Claude Code が `claude-cli://` プロトコルハンドラーをオペレーティングシステムに登録することを停止します。[ディープリンク](https://code.claude.com/docs/ja/deep-links.md)により、外部ツールは事前入力されたプロンプトで Claude Code セッションを開くことができます。プロトコルハンドラー登録が制限されているか、別途管理されている環境でこれを設定します。
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: 文字列 `"disable"`
@@ -5393,8 +5395,8 @@ Claude Code v2.1.307 より前は、Edit ツールは有効な設定ファイル
   * `"bedrock"`: [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)
   * `"vertex"`: [Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)（旧 Vertex AI）
   * `"foundry"`: [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md)
-  * `"anthropicAws"`: [AWS 上の Claude Platform](https://code.claude.com/docs/ja/claude-platform-on-aws.md)
-  * `"anthropicGoogleCloud"`: [Google Cloud 上の Claude Models（Anthropic 管理）](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)
+  * `"anthropicAws"`: [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)
+  * `"anthropicGoogleCloud"`: [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)
   * `"mantle"`: Amazon Bedrock [Mantle エンドポイント](https://code.claude.com/docs/ja/amazon-bedrock.md#use-the-mantle-endpoint)。[Invoke API と並行して Mantle を実行する](https://code.claude.com/docs/ja/amazon-bedrock.md#run-mantle-alongside-the-invoke-api)セッションは両方のプロバイダーを使用するため、`"bedrock"` と `"mantle"` をまとめてリストアップします
   * `"customEndpoint"`: 別のホストに送信される Anthropic API またはクラウドプロバイダーの API。`ANTHROPIC_BASE_URL` や、`ANTHROPIC_BEDROCK_BASE_URL` などのプロバイダーのエンドポイント変数で指定された [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)などです。Claude Code はそれを管理 [`env`](#env) ブロックがピンで留めた正確な値に対してのみ許可します
   * `"gateway"`: [Cloud gateway](https://code.claude.com/docs/ja/claude-apps-gateway) サインイン
@@ -5443,7 +5445,7 @@ Claude Code はこれらの場合に値をキャッシュし、コマンドを�
 
 * キャッシュの有効期限後。デフォルトは 5 分、または [`CLAUDE_CODE_API_KEY_HELPER_TTL_MS`](https://code.claude.com/docs/ja/env-vars) で設定した間隔
 * Anthropic API へのリクエスト（直接または [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)経由）が `401` または `403` で失敗した場合
-* Google Cloud の Agent Platform 用に [`CLAUDE_CODE_SKIP_VERTEX_AUTH`](https://code.claude.com/docs/ja/env-vars)、AWS 上の Claude Platform 用に `CLAUDE_CODE_SKIP_ANTHROPIC_AWS_AUTH`、または Amazon Bedrock Mantle 用に `CLAUDE_CODE_SKIP_MANTLE_AUTH` を設定している状態で、LLM ゲートウェイ経由のリクエストが `401` で失敗した場合（`403` の場合は除く）。Claude Code v2.1.318 以降が必要です。
+* Google Cloud の Agent Platform 用に [`CLAUDE_CODE_SKIP_VERTEX_AUTH`](https://code.claude.com/docs/ja/env-vars)、Claude Platform on AWS 用に `CLAUDE_CODE_SKIP_ANTHROPIC_AWS_AUTH`、または Amazon Bedrock Mantle 用に `CLAUDE_CODE_SKIP_MANTLE_AUTH` を設定している状態で、LLM ゲートウェイ経由のリクエストが `401` で失敗した場合（`403` の場合は除く）。Claude Code v2.1.318 以降が必要です。
 * Anthropic API へのリクエスト（直接または LLM ゲートウェイ経由）を送信する前に、キャッシュされた出力がヘルパーが生成した後に期限切れになった JWT である場合。Claude Code v2.1.246 以降が必要です。
 
 最後の 3 つのケースは、ヘルパーの出力が Claude Code が送信する認証情報であり、`ANTHROPIC_AUTH_TOKEN` が設定されていない場合にのみ適用されます。
@@ -5635,6 +5637,47 @@ Claude Code が Google Cloud Application Default Credentials の有効期限が�
 
 [高度な認証情報設定](https://code.claude.com/docs/ja/google-vertex-ai.md#advanced-credential-configuration)を参照してください。
 
+### `inferenceIdpOidc`
+
+開発者が会社のアカウントで [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)にサインインできるようにします。[会社のアカウントでのサインインを設定する](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)を参照してください。Claude Code v2.1.347 以降が必要です。
+
+* **スコープ**: [`Managed`](#scopes)。マシン上のソースからのみ読み取ります。`managed-settings.json`、macOS plist、または Windows HKLM レジストリ。Claude Code は、ユーザーごとのレジストリポリシー、サーバー管理設定、および[ポリシーヘルパー](#policyhelper)の出力ではこのキーを無視します。
+* **タイプ**: オブジェクト
+* **デフォルト**: 未設定。開発者は[ゲートウェイの認証情報](https://code.claude.com/docs/ja/llm-gateway-connect.md#set-the-credential-variable)で認証します
+
+この例では、このキーをゲートウェイのアドレスと一緒に設定します。アドレスは `https` で始まる必要があります。
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm-gateway.example.com"
+  },
+  "inferenceIdpOidc": {
+    "clientId": "YOUR_CLIENT_ID",
+    "issuer": "https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0"
+  }
+}
+```
+
+次の表に、オブジェクトのフィールドを示します。
+
+| フィールド | タイプ | 説明 |
+| :- | :- | :- |
+| `clientId` | string | 必須。ID プロバイダーから発行されたクライアント ID |
+| `issuer` | string | ID プロバイダーの発行者 URL。`authorizationUrl` と `tokenUrl` の両方を設定する場合を除き必須 |
+| `authorizationUrl` | string | ID プロバイダーの認可エンドポイント |
+| `tokenUrl` | string | ID プロバイダーのトークンエンドポイント |
+| `bearerTokenType` | string | Claude Code がゲートウェイに送信するトークン。デフォルトの `"id_token"`（オーディエンスはクライアント ID）、または `"access_token"`（オーディエンスはゲートウェイ） |
+| `scopes` | string | リクエストするスコープ（スペース区切り）。`bearerTokenType` が `"access_token"` の場合は必須。デフォルトは `openid profile email offline_access` |
+| `appendOfflineAccess` | Boolean | `bearerTokenType` が `"access_token"` の場合に `scopes` に `offline_access` を追加するかどうか。デフォルトは `true` |
+| `resource` | string | アクセストークンの対象となるゲートウェイ。RFC 8707 のリソースインジケーターとして送信されます |
+| `redirectHost` | string | [リダイレクトアドレス](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)のホスト。デフォルトの `"127.0.0.1"`、または `"localhost"` |
+| `redirectPort` | number | リダイレクトアドレスのポート。デフォルトでは、Claude Code はサインインごとに空いているポートを選択します |
+
+会社のアカウントでのサインインを使用するセッションでは、Claude Code はそのサインインのトークンのみをゲートウェイに送信し、開発者自身の API キー、認証トークン、`apiKeyHelper` の出力、claude.ai ログインは送信しません。
+
+Claude Desktop はこのキーを無視し、独自の設定から[同じ名前のキー](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceidpoidc)を読み取ります。`CLAUDE_CODE_USE_BEDROCK` などの変数を通じてクラウドプロバイダーを選択する場合、Claude Code は `inferenceIdpOidc` を無視します。
+
 ### `otelHeadersHelper`
 
 Claude Code が OpenTelemetry エクスポートで送信するヘッダーを生成するために独自のコマンドを実行します。トークンがローテーションされるバックエンド用です。Claude Code はスタートアップ時と定期的にその後実行し、stdout で文字列ヘッダー値の JSON オブジェクトを期待します。
@@ -5690,7 +5733,7 @@ Claude Code は `/config` の **Auto-update channel** で選択すると、ユ�
 }
 ```
 
-このキーは更新のみを制約します。Claude Code がバージョン以下で起動するのを拒否させるには、代わりに [`requiredMinimumVersion`](#requiredminimumversion) を使用します。[最小バージョンをピン留めする](https://code.claude.com/docs/ja/setup.md#pin-a-minimum-version)を参照してください。
+このキーは更新のみを制約します。Claude Code が特定のバージョン未満で起動するのを拒否させるには、代わりに [`requiredMinimumVersion`](#requiredminimumversion) を使用します。[最小バージョンをピン留めする](https://code.claude.com/docs/ja/setup.md#pin-a-minimum-version)を参照してください。
 
 ### `requiredMaximumVersion`
 
@@ -5888,13 +5931,13 @@ Claude Code が [セッショントランスクリプトおよび他のアプリ
 
 ### `desktopSessionCleanupPeriodDays`
 
-Claude Desktop または Cowork で開始または最後に続行したセッションのトランスクリプトに対して、日数での年齢制限を設定します。このキーがない場合、Claude Desktop で削除したセッションなどのケースを除き、Claude Code は [それらのトランスクリプトを任意の年齢で保持します](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)。Claude Code v2.1.248 以降が必要です。
+Claude Desktop または Cowork で開始または最後に続行したセッションのトランスクリプトに対して、日数での保持期限を設定します。このキーがない場合、Claude Desktop で削除したセッションなどのケースを除き、Claude Code は [それらのトランスクリプトを経過期間にかかわらず保持します](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)。Claude Code v2.1.248 以降が必要です。
 
 Claude Code は各トランスクリプトが、この制限と [`cleanupPeriodDays`](#cleanupperioddays) の両方より古い場合に削除します。したがって、`cleanupPeriodDays` がデフォルトの 30 の場合、`7` の値でも 30 日間保持されます。[自動クリーンアップ](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically) には、代わりに `cleanupPeriodDays` が適用され、Claude Code がこのキーを無視するケースが記載されています。
 
 * **スコープ**: [`User or managed`](#scopes)。Claude Code は `--settings` で渡すファイルからキーを読み込み、プロジェクトおよびローカル設定では無視します。
 * **タイプ**: 日数、整数、最小値 `0`
-* **デフォルト**: `0`。年齢制限を設定しません
+* **デフォルト**: `0`。保持期限を設定しません
 
 ```json settings.json theme={null}
 {
@@ -6137,6 +6180,7 @@ Claude Code は引数なしでヘルパーを実行し、その環境に `CLAUDE
 
 * **[`forceRemoteSettingsRefresh`](#forceremotesettingsrefresh)**: 起動時のチェックはヘルパーより前に実行され、任意の管理ソースを読み取ります
 * **[`enforceAnthropicSignIn`](#enforceanthropicsignin)**: Claude Code はこれを MDM ポリシーまたは管理設定ファイルから読み取ります
+* **[`inferenceIdpOidc`](#inferenceidpoidc)**: Claude Code はこれと、それに対応するゲートウェイアドレスを、ヘルパーを指定している MDM ポリシーまたは管理設定ファイルから読み取ります
 
 `managedSettings` を省略したエンベロープで `0` で終了するヘルパーは管理設定を提供せず、他のソースが通常どおり適用されます。
 
@@ -6461,7 +6505,7 @@ Claude Code は `settings.json` でこのキーを無視します。
 >
 > v2.1.234 で削除されました。その `/config` 行 **Default teammate model** と一緒に削除されました。現在のバージョンでこれを設定しても効果はありません。
 
-v2.1.233 まで、このキーを[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md#specify-teammates-and-models)のチームメイトのモデルに設定しました。プロンプトがモデルを指定しなかったチームメイト用：`"sonnet"` などのエイリアス、または `null` でリードのモデルに従う。Claude Code が現在そのようなチームメイト用に選択するモデルについては、[チームメイトとモデルを指定](https://code.claude.com/docs/ja/agent-teams.md#specify-teammates-and-models)を参照してください。
+v2.1.233 までは、プロンプトでモデルを指定しなかった[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md#specify-teammates-and-models)のチームメイトのモデルをこのキーに設定していました。`"sonnet"` などのエイリアス、またはチームリーダーのモデルに従う場合は `null` です。Claude Code が現在そのようなチームメイト用に選択するモデルについては、[チームメイトとモデルを指定](https://code.claude.com/docs/ja/agent-teams.md#specify-teammates-and-models)を参照してください。
 
 * **スコープ**: [`Global config`](#scopes)。v2.1.233 以前。
 * **タイプ**: 文字列、モデルエイリアスまたは完全なモデル ID、または `null`

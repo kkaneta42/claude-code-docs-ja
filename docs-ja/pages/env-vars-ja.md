@@ -80,7 +80,7 @@ agent:
 
 ### 設定ファイルで変数を設定する
 
-`settings.json` ファイルの `env` キーの下に変数を追加します。ファイルが存在しない場合は作成します。Claude Code はファイルから直接読み込むため、`claude` がどのように起動されたかに関わらず有効になります。実行中のセッションは、ファイルを保存するときに新しい値と変更された値を環境に適用しますが、[OpenTelemetry monitoring](https://code.claude.com/docs/ja/monitoring-usage.md) のように起動時に変数を一度だけ読み込む機能は、再起動するまで起動時の値を保持します。ファイルから変数を削除しても、実行中のセッションではその変数は設定解除されません。削除は `claude` を次に起動するときに有効になります。
+`settings.json` ファイルの `env` キーの下に変数を追加します。ファイルが存在しない場合は作成します。Claude Code はファイルから直接読み込むため、`claude` がどのように起動されたかに関わらず有効になります。実行中のセッションは、ファイルを保存するときに新しい値と変更された値を環境に適用しますが、[OpenTelemetry による監視](https://code.claude.com/docs/ja/monitoring-usage.md)のように起動時に変数を一度だけ読み込む機能は、再起動するまで起動時の値を保持します。ファイルから変数を削除しても、実行中のセッションではその変数は設定解除されません。削除は `claude` を次に起動するときに有効になります。
 
 ```json ~/.claude/settings.json theme={null}
 {
@@ -102,7 +102,7 @@ Claude Code はこれらの値を記述されたとおりに環境にコピー�
 | `.claude/settings.local.json` | このプロジェクトのみで、ユーザー自身。Claude Code が設定を保存するときに gitignore されます。手動で作成した場合は gitignore に追加してください |
 | 管理設定 | 組織内のすべての人、管理者によってデプロイ |
 
-各ファイルの場所については [Settings files](https://code.claude.com/docs/ja/settings.md#where-settings-live) を、複数のファイルが同じ変数を設定する場合の組み合わせ方については [設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence) を参照してください。
+各ファイルの場所については[設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)を、複数のファイルが同じ変数を設定する場合の組み合わせ方については [設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence) を参照してください。
 
 ## 優先順位
 
@@ -252,7 +252,7 @@ Claude Code はスタートアップ時にシェル環境変数を読み込む�
 | `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` | `1` に設定すると、Bash、PowerShell、サブエージェントツールから `run_in_background` パラメーターを削除し、Ctrl+B ショートカットと[フォークされたスキル](https://code.claude.com/docs/ja/skills.md#run-skills-in-a-subagent)のバックグラウンド実行をオフにします。その後、Claude Code は、サブエージェント、長い MCP ツール呼び出し、タイムアウトしたシェルコマンドを自動的にバックグラウンドに移動することも停止します。[MCP タスク](https://code.claude.com/docs/ja/mcp.md#make-claude-wait-for-the-result-of-an-mcp-task)と [Monitor ツール](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool)は引き続きバックグラウンドで実行されます。[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#turn-off-agent-view)もオフにするには、`CLAUDE_CODE_DISABLE_AGENT_VIEW` を `1` に設定します |
 | `CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_DEFAULT` | `1` に設定すると、`Content-Type` ヘッダーが欠落しているか空の [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) ストリーミングレスポンスを、Claude Code が Amazon Bedrock のバイナリイベントストリームとして扱わないようにします。デフォルトでは、Claude Code は、ゲートウェイがそれ以外は変更されていないレスポンスからヘッダーを削除したと想定してボディをデコードするため、ストリーミングは引き続き機能します。ストリームをサーバー送信イベントとして再送出するゲートウェイの場合にのみ設定してください。その場合、Claude Code はヘッダーのないボディをサーバー送信イベントとして読み取ります。Claude Code v2.1.239 以降が必要です |
 | `CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_GUARD` | `1` に設定すると、[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) のストリーミングレスポンスが `application/vnd.amazon.eventstream` の content-type を持つかどうかのチェックをスキップします。この変数がない場合、レスポンスが異なる content-type を持つと、Claude Code はその type を示すエラーでリクエストを失敗させます。これは[ゲートウェイまたはプロキシがレスポンスを変換している](https://code.claude.com/docs/ja/amazon-bedrock.md#streaming-errors-behind-a-gateway-or-proxy)ことを意味します。この変数を設定するのではなく、`Content-Type` ヘッダーとボディを変更せずに転送するようゲートウェイを設定してください。Claude Code v2.1.208 以降が必要です |
-| `CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF` | `1` に設定すると、[スーパーバイザー](https://code.claude.com/docs/ja/agent-view.md#the-supervisor-process) がセッションのプロセスを停止、再起動、または更新したときに、[バックグラウンドセッションの](https://code.claude.com/docs/ja/agent-view.md) 進行中の作業を、セッションの次のプロセスに引き継ぐのではなく停止します。その作業とは、セッションで実行中のバックグラウンドシェルコマンドと、v2.1.198 以降ではバックグラウンドサブエージェントです。影響するのはこの引き継ぎのみです。`←` や [`/background`](https://code.claude.com/docs/ja/agent-view#from-inside-a-session) でセッションをバックグラウンドに移動した場合は、進行中のバックグラウンド作業が引き続き引き継がれます。Claude Code v2.1.196 以降が必要です |
+| `CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF` | `1` に設定すると、[スーパーバイザー](https://code.claude.com/docs/ja/agent-view.md#the-supervisor-process) が [バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md) のプロセスを停止、再起動、または更新したときに、そのプロセスが開始したバックグラウンドシェルコマンドを停止します。デフォルトでは、コマンドはセッションの次のプロセスに引き継がれます。`←` または [`/background`](https://code.claude.com/docs/ja/agent-view#from-inside-a-session) でセッションをバックグラウンドに移動した場合は、引き続き実行中のバックグラウンド作業が引き継がれます。Claude Code v2.1.196 以降が必要です |
 | `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP` | `1` に設定すると、メモリ逼迫時に Claude Code が[バックグラウンドシェルコマンド](https://code.claude.com/docs/ja/interactive-mode.md#background-bash-commands)を終了しないようにします。デフォルトでは、macOS と Linux で、オペレーティングシステムが深刻なメモリ逼迫を報告し、かつセッションがターンやサブエージェントの実行なしで 30 分間アイドル状態だった場合、Claude Code はバックグラウンドシェルを終了します。Windows にはメモリ逼迫のシグナルがないため、この変数は効果がありません。Claude Code v2.1.193 以降が必要です |
 | `CLAUDE_CODE_DISABLE_BG_STABLE_PATH` | ネイティブインストーラーを使用した macOS で `1` に設定すると、各[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)のホストプロセスを、`~/.local/share/claude/ClaudeCode.app` ではなくインストール済みのバイナリから実行します。その場合、macOS は、各アップデート後も含め、[フォルダへのアクセス](https://code.claude.com/docs/ja/agent-view.md#background-sessions-can’t-read-desktop-documents-or-downloads-on-macos)などの権限を再度求める場合があります。シェルではなく、ユーザー設定、管理設定ファイル、または MDM ポリシーの [`env` ブロック](#in-settings-files)で設定してください。Claude Code v2.1.295 以降が必要です |
 | `CLAUDE_CODE_DISABLE_BUNDLED_SKILLS` | `1` に設定すると、Claude Code に含まれる[スキル](https://code.claude.com/docs/ja/skills.md)とワークフローを無効にします。バンドルスキルとワークフローは完全に削除され、`/init` などの組み込みコマンドは入力可能なままですが、モデルからは隠されます。`/doctor` は組み込みコマンドと同様に入力可能なままです。隠すには、代わりに `DISABLE_DOCTOR_COMMAND` を使用します。プラグイン、`.claude/skills/`、`.claude/commands/` のスキルは影響を受けません。[`disableBundledSkills`](https://code.claude.com/docs/ja/settings-reference#disablebundledskills) 設定と同等です |
@@ -633,7 +633,7 @@ Claude Code の一部の機能は、Anthropic から取得する機能フラグ�
 * ローカルセッションで[ファイル転送](https://code.claude.com/docs/ja/mcp.md#send-files-to-a-connector)を使用してコネクタにファイルを送信する
 * [アドバイザーツール](https://code.claude.com/docs/ja/advisor.md#requirements)を使用する。ただし、Claude Platform on AWS または [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/feature-availability.md#availability-by-model-provider) で Claude Code v2.1.300 以降を使用する場合を除きます
 * 対話型ターミナルセッションの外で、またはサブエージェントから [MCP タスク](https://code.claude.com/docs/ja/mcp.md#requirements-for-mcp-tasks)を使用する
-* [MCP サーバーのスキル](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)を使用する
+* [MCP サーバーのスキル](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)を使用する。ただし、管理者がこれを[オンにした](https://code.claude.com/docs/ja/mcp.md#mcp-skills-on-cloud-providers)クラウドプロバイダー上で Claude Code v2.1.347 以降を使用する場合を除きます
 * [`claude mcp add --web`](https://code.claude.com/docs/ja/mcp#add-a-connector-from-your-terminal) を実行する
 * Claude に[別の組織の公開アーティファクト](https://code.claude.com/docs/ja/artifacts.md#read-an-artifact-shared-with-you)を読ませる
 * `/design-sync` でデザインシステムをアーティファクトとして公開する。ただし、v2.1.334 以降を使用していて、`DISABLE_TELEMETRY`、`DO_NOT_TRACK`、または `CLAUDE_CODE_DISABLE_FEATURE_FLAGS` で取得をオフにした場合を除きます。その場合は、[`/design-sync` のその他の要件](https://code.claude.com/docs/ja/artifacts#design-sync-requirements)を確認してください

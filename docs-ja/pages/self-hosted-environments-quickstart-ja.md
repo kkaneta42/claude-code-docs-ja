@@ -28,7 +28,7 @@ agent:
 
 claude.ai 側には以下が必要です。
 
-* **Allow self-hosted environments** は、[**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)で[オーナー](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)によってオンにされます。**New** ボタンはそれがオンになるまで表示されません。ロールを保持していない場合、保持している人が環境を作成してシークレットを渡すことができます。このページのランナーとターミナルのステップには claude.ai ロールは不要です。ステップが管理 UI でステータスをチェックする場合、ランナー自身のログ行が同じシグナルを提供します。
+* **Allow self-hosted environments** は、[**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)で [Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) によってオンにされます。**New** ボタンはそれがオンになるまで表示されません。ロールを保持していない場合、保持している人が環境を作成してシークレットを渡すことができます。このページのランナーとターミナルのステップには claude.ai ロールは不要です。ステップが管理 UI でステータスをチェックする場合、ランナー自身のログ行が同じシグナルを提供します。
 * オーナーによってオンにされた [GitHub コネクタ](https://claude.ai/admin-settings/connectors)と、各開発者自身の [GitHub 接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)。これにより、開発者はセッションを開始するときに github.com のリポジトリを選択できます。
 
 ### ホストとネットワーク

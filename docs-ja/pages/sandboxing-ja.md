@@ -18,23 +18,23 @@ Claude は、パッケージのインストールやテストの実行などを�
 
 Bash サンドボックス化は、Claude のシェルコマンドをサンドボックス内で実行します。サンドボックスとは、オペレーティングシステムが実行中のプログラムに課す一連の制限です。サンドボックス化は、[オンにする](https://code.claude.com/docs/ja/sandbox-setup.md)までオフのままです。
 
+> [!WARNING]
+>
+> Bash サンドボックス化はセキュリティ境界ではありません。悪意のあるリポジトリなどを通じて Claude が実行するコマンドを選べる人は誰でも、これを回避できます。その方法の 1 つは、Claude にコマンドをサンドボックスの外で再実行させることです。Claude Code 自体がアクセスできる範囲を制限するには、[コンテナーまたは仮想マシン](https://code.claude.com/docs/ja/sandbox-environments.md)内で実行してください。
+
 サンドボックス化がオンの場合、Claude のシェルコマンドはデフォルトで次のアクセス権を持ちます。
 
 * **ファイルの書き込み**：コマンドは、Claude Code を起動したフォルダーと、Claude Code が作成する一時フォルダーに書き込めます。ホームフォルダーの直下など、それ以外の場所への書き込みは失敗する場合があります。
 * **ネットワークへの接続**：許可していない Web サイトやサーバー（パッケージレジストリなど）にコマンドが接続する前に、Claude Code がユーザーに確認することがあります。
 * **ファイルの読み取り**：コマンドは、多くの認証情報を含め、ユーザーのファイルの大部分を読み取れます。特定のファイルについては[アクセスを拒否](https://code.claude.com/docs/ja/sandbox-setup.md#protect-credentials)できます。
 
+Bash サンドボックス化は macOS、Linux、WSL2 で動作します。Windows で使用するには、Claude Code を [WSL2](https://code.claude.com/docs/ja/setup.md#install-in-wsl) 内で実行してください。チームでサンドボックス化を必須にするには、[組織で Bash サンドボックス化を必須にする](https://code.claude.com/docs/ja/sandbox-admin-config.md)を参照してください。
+
 ## Bash サンドボックス化を使用する場面
 
 Claude が実行するコマンドが、誤ったフォルダー内のファイルを削除したり、見慣れない Web サイトからスクリプトをダウンロードしたりするなど、意図しないことを不注意に行ってしまう場合があります。
 
 Bash サンドボックス化は、こうしたミスを食い止めることができます。サンドボックス化がオンの場合、そのようなコマンドは、Claude Code を起動したフォルダーの外にあるファイルを変更したり、許可していない Web サイトに接続したりする代わりに、失敗することがあります。これらの制限は、ユーザー自身がコマンドを承認する場合でも [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を使用する場合でも、サンドボックス化されたコマンドに適用されます。
-
-> [!WARNING]
->
-> Bash サンドボックス化はセキュリティ境界ではありません。悪意のあるリポジトリを通じてなど、Claude が実行するコマンドを選べる人であれば誰でも、これを回避できます。その方法の 1 つは、Claude にコマンドをサンドボックスの外で再実行させることです。Claude Code 自体がアクセスできる範囲を制限するには、[コンテナまたは仮想マシン](https://code.claude.com/docs/ja/sandbox-environments.md)内で Claude Code を実行してください。
-
-Bash サンドボックス化は macOS、Linux、WSL2 で動作します。Windows でこれを使用するには、[WSL2](https://code.claude.com/docs/ja/setup.md#install-in-wsl) 内で Claude Code を実行してください。チームにサンドボックス化を必須にするには、[組織に Bash サンドボックス化を必須にする](https://code.claude.com/docs/ja/sandbox-admin-config.md)を参照してください。
 
 ## Bash サンドボックス化の対象となるコマンド
 

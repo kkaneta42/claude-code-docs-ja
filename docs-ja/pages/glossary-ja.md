@@ -38,13 +38,13 @@ AI コーディングエージェント向けに作成するプロジェクト�
 
 ### Agent view
 
-[background sessions](#background-session) を開始し、どのセッションがユーザーの入力を必要としているかを確認できる画面。`claude agents` で開きます。Agent view はリサーチプレビュー段階です。
+[バックグラウンドセッション](#background-session)を開始し、どのセッションがユーザーの入力を必要としているかを確認できる画面。`claude agents` で開きます。Agent view はリサーチプレビュー段階です。
 
 詳細情報: [複数のエージェントをエージェントビューで管理する](https://code.claude.com/docs/ja/agent-view.md)
 
 ### Agentic coding
 
-AI がファイルを読み取り、コマンドを実行し、自律的に変更を加えることができるワークフロー。あなたが見守ったり、方向を修正したり、立ち去ったりできます。これは、自分で適用する必要があるテキストのみで応答するチャットベースのアシスタントとは異なります。Claude Code は agentic です。なぜなら、アドバイスするだけでなく、行動できる [tools](#tool) を持っているからです。
+AI がファイルを読み取り、コマンドを実行し、自律的に変更を加えることができるワークフロー。あなたが見守ったり、方向を修正したり、立ち去ったりできます。これは、自分で適用する必要があるテキストのみで応答するチャットベースのアシスタントとは異なります。Claude Code は agentic です。なぜなら、アドバイスするだけでなく、行動できる[ツール](#tool)を持っているからです。
 
 詳細情報: [Claude Code の仕組み](https://code.claude.com/docs/ja/how-claude-code-works.md)
 
@@ -56,13 +56,13 @@ AI がファイルを読み取り、コマンドを実行し、自律的に変�
 
 ### Agentic loop
 
-Claude がすべてのタスクで実行するサイクル: コンテキストを収集し、アクションを実行し、結果を検証し、完了するまで繰り返します。各ツール使用は次のステップに情報を提供します。ループはいつでも中断して方向を修正できます。[hooks](#hook)、[skills](#skill)、[MCP](#mcp-model-context-protocol) を含むほとんどの拡張ポイントは、このループの特定のフェーズにプラグインします。
+Claude がすべてのタスクで実行するサイクル: コンテキストを収集し、アクションを実行し、結果を検証し、完了するまで繰り返します。各ツール使用は次のステップに情報を提供します。ループはいつでも中断して方向を修正できます。[フック](#hook)、[スキル](#skill)、[MCP](#mcp-model-context-protocol) を含むほとんどの拡張ポイントは、このループの特定のフェーズにプラグインします。
 
 詳細情報: [Claude Code の仕組み](https://code.claude.com/docs/ja/how-claude-code-works.md#the-agentic-loop)
 
 ### Artifact
 
-Claude Code がセッションから claude.ai 上のプライベート URL に公開するライブでインタラクティブな Web ページ。出力を視覚的に確認したり、ターミナルテキストを読む代わりに共有したりできます。セッションが再公開されると、ページはその場で更新されます。Claude Code から作成した Artifact は、claude.ai の会話から作成した Artifact と同じギャラリーに表示されます。共有オプションはプランに依存します: [アーティファクトを共有する](https://code.claude.com/docs/ja/artifacts.md#share-an-artifact) を参照してください。
+Claude Code がセッションから claude.ai 上のプライベート URL に公開するライブでインタラクティブな Web ページ。出力を視覚的に確認したり、ターミナルテキストを読む代わりに共有したりできます。セッションがページを再公開すると、ページはその場で更新されます。Claude Code から作成した Artifact は、claude.ai の会話から作成した Artifact と同じギャラリーに表示されます。共有オプションはプランに依存します: [アーティファクトを共有する](https://code.claude.com/docs/ja/artifacts.md#share-an-artifact) を参照してください。
 
 詳細情報: [セッション出力をアーティファクトとして共有する](https://code.claude.com/docs/ja/artifacts.md)
 
@@ -74,12 +74,12 @@ Claude Code がセッションから claude.ai 上のプライベート URL に�
 
 ### Auto mode
 
-[permission mode](#permission-mode) の一種。ユーザーの代わりに別の分類器モデルがアクションをレビューするため、Claude Code はほとんどのアクションを確認なしで実行します。明示的な ask ルールに一致するアクションについては、Claude Code は引き続き実行前に確認を求めます。分類器はスコープエスカレーション、信頼されていないインフラストラクチャ、および [prompt injection](#prompt-injection) をブロックします。
+[権限モード](#permission-mode)の一種。ユーザーの代わりに別の分類器モデルがアクションをレビューするため、Claude Code はほとんどのアクションを確認なしで実行します。明示的な ask ルールに一致するアクションについては、Claude Code は引き続き実行前に確認を求めます。分類器はスコープエスカレーション、信頼されていないインフラストラクチャ、および[プロンプトインジェクション](#prompt-injection)をブロックします。
 
-* **Claude Code v2.1.283 以降**: auto モードは、インタラクティブなターミナルセッションと VS Code セッションの [built-in starting permission mode](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in) です
+* **Claude Code v2.1.283 以降**: auto モードは、インタラクティブなターミナルセッションと VS Code セッションの[組み込みの開始権限モード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in)です
 * **それ以前のバージョン**: auto モードが組み込みの開始権限モードとなるのは、Pro、Max、Ultra、Team プランのみです
 
-詳細情報: [Eliminate prompts with auto mode](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)
+詳細情報: [auto モードで権限プロンプトを排除する](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)
 
 ## B
 
@@ -203,7 +203,7 @@ Claude Code で設定するのではなく、claude.ai アカウントに追加�
 
 モデルが応答する前に実行するステップバイステップの推論です。[effort レベル](#effort-level) で調整するか、固定の思考予算を持つモデルでは `MAX_THINKING_TOKENS` で思考トークンの上限を設定できます。
 
-詳細情報: [Use extended thinking](https://code.claude.com/docs/ja/model-config.md#extended-thinking)
+詳細情報: [拡張思考を使用する](https://code.claude.com/docs/ja/model-config.md#extended-thinking)
 
 ## F
 
@@ -217,7 +217,7 @@ Claude Code で設定するのではなく、claude.ai アカウントに追加�
 
 Markdown ファイルの最上部にある YAML 設定ブロックで、開始の `---` 行と終了の `---` 行の間に配置されます。Skills、subagents、output styles、および rules は、それぞれ frontmatter から設定を読み込みます。例えば、skill の `description` や subagent の `tools` などであり、終了の `---` の後のすべてを指示として扱います。開始の `---` はファイルの最初の行である必要があります。各ファイルタイプは独自のフィールドセットを受け入れます。
 
-詳細情報：[Skill frontmatter](https://code.claude.com/docs/ja/skills.md#frontmatter-reference)、[Subagent frontmatter](https://code.claude.com/docs/ja/sub-agents.md#supported-frontmatter-fields)、[Output style frontmatter](https://code.claude.com/docs/ja/output-styles.md#frontmatter)、[Rule frontmatter](https://code.claude.com/docs/ja/memory.md#rules-frontmatter-reference)
+詳細情報：[スキルのフロントマター](https://code.claude.com/docs/ja/skills.md#frontmatter-reference)、[サブエージェントのフロントマター](https://code.claude.com/docs/ja/sub-agents.md#supported-frontmatter-fields)、[出力スタイルのフロントマター](https://code.claude.com/docs/ja/output-styles.md#frontmatter)、[ルールのフロントマター](https://code.claude.com/docs/ja/memory.md#rules-frontmatter-reference)
 
 ## H
 
@@ -239,7 +239,7 @@ Claude Code のライフサイクルの特定のポイント（ツール実行�
 
 IT または DevOps によって組織全体で実施される設定。Anthropic のサーバーから管理コンソール経由で配信されるか、`~/.claude` の外の OS レベルパスにデバイスにデプロイされます。ユーザーおよびプロジェクト設定は managed settings をオーバーライドすることはできません。サーバー管理配信は[対象となる構成](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)に適用されます。[セキュリティに関する考慮事項](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)を参照してください。セキュリティポリシー、コンプライアンス要件、またはフリート全体の標準化されたツールに使用します。
 
-詳細情報: [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) · [Settings files](https://code.claude.com/docs/ja/settings.md#where-settings-live)
+詳細情報: [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) · [設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)
 
 ### MCP (Model Context Protocol)
 
@@ -249,7 +249,7 @@ AI ツールを外部データソースとサービスに接続するための�
 
 ### MCP server
 
-Claude に [MCP](#mcp-model-context-protocol) 経由でツール、プロンプト、またはリソースを提供するプログラム。`claude mcp add` を使用して、`.mcp.json` で、[plugin](#plugin) を通じて、または claude.ai [connector](#connector) としてサーバーを追加します。ローカル stdio サーバーは Claude Code がその構成の `command` および `args` フィールドから開始するプロセスとして実行されます。これはプロンプトで入力する [commands](#command) とは関係ありません。
+Claude に [MCP](#mcp-model-context-protocol) 経由でツール、プロンプト、またはリソースを提供するプログラム。`claude mcp add` を使用して、`.mcp.json` で、[プラグイン](#plugin)を通じて、または claude.ai [コネクタ](#connector)としてサーバーを追加します。ローカル stdio サーバーは Claude Code がその構成の `command` および `args` フィールドから開始するプロセスとして実行されます。これはプロンプトで入力する[コマンド](#command)とは関係ありません。
 
 詳細情報: [Model Context Protocol](https://code.claude.com/docs/ja/mcp.md)
 
@@ -293,7 +293,7 @@ Claude Code が Claude に与える指示を変更して、応答動作、トー
 
 ### Permission rule
 
-ツール名と引数パターンに基づいてツール呼び出しを許可、質問、または拒否する設定エントリ。ルールは deny→ask→allow で評価され、最初にマッチしたものが優先されます。Permission rules は、より広い [permission mode](#permission-mode) の上に層状化された細粒度制御です。
+ツール名と引数パターンに基づいてツール呼び出しを許可、質問、または拒否する設定エントリ。ルールは deny→ask→allow で評価され、最初にマッチしたものが優先されます。Permission rules は、より広い[権限モード](#permission-mode)の上に層状化された細粒度制御です。
 
 詳細情報: [権限を設定する](https://code.claude.com/docs/ja/permissions.md)
 
@@ -307,7 +307,7 @@ Claude が調査を行い、変更を提案する [権限モード](#permission-
 
 skills、hooks、subagents、MCP servers のバンドル。単一のインストール可能なユニットとしてパッケージ化されます。Plugin skills は `plugin-name:skill-name` として名前空間化されるため、複数のプラグインが共存できます。[マーケットプレイス](#plugin-marketplace) を通じてチーム全体にプラグインを配布します。
 
-詳細情報: [Plugins](https://code.claude.com/docs/ja/plugins/overview.md)
+詳細情報: [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)
 
 ### Plugin marketplace
 
@@ -331,7 +331,7 @@ Claude が 1 つの継続中の会話から、関連する一連の作業を調�
 
 ### Remote Control
 
-ローカル Claude Code セッションをスマートフォンまたはブラウザから claude.ai 経由で続行する方法です。コード実行とファイルはマシンに留まります。インターフェースはリモートです。クラウドサンドボックスで実行される [cloud session](https://code.claude.com/docs/ja/claude-code-on-the-web.md) とは異なります。
+ローカル Claude Code セッションをスマートフォンまたはブラウザから claude.ai 経由で続行する方法です。コード実行とファイルはマシンに留まります。インターフェースはリモートです。クラウドサンドボックスで実行される[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)とは異なります。
 
 詳細情報: [Remote Control](https://code.claude.com/docs/ja/remote-control.md)
 
@@ -345,31 +345,31 @@ Claude が 1 つの継続中の会話から、関連する一連の作業を調�
 
 ### Sandboxing
 
-Bash ツールの OS レベルのファイルシステムおよびネットワーク分離。Sandboxing は [permission rules](#permission-rule) とは別のレイヤーです。
+Bash ツールの OS レベルのファイルシステムおよびネットワーク分離。Sandboxing は[権限ルール](#permission-rule)とは別のレイヤーです。
 
-詳細情報: [Sandboxing](https://code.claude.com/docs/ja/sandboxing.md)
+詳細情報: [サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)
 
 ### Scheduled task
 
 定期的な間隔で実行される、または設定した時刻に 1 回実行されるなど、自動的に実行されるプロンプト。スケジュールタスクは実行される場所によって異なります:
 
-* **[Cloud scheduled task](https://code.claude.com/docs/ja/routines.md)**: [cloud session](#cloud-session) として実行されます
-* **[Desktop scheduled task](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)**: Desktop アプリを通じてユーザーのマシン上で実行されます
-* **[Session-scoped scheduled task](https://code.claude.com/docs/ja/scheduled-tasks.md)**: 開いているセッション内で実行されます（たとえば `/loop` を使用）
+* **[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)**: [クラウドセッション](#cloud-session)として実行されます
+* **[Desktop スケジュールタスク](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)**: Desktop アプリを通じてユーザーのマシン上で実行されます
+* **[セッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks.md)**: 開いているセッション内で実行されます（たとえば `/loop` を使用）
 
 詳細情報: [スケジューリングオプションを比較する](https://code.claude.com/docs/ja/scheduled-tasks.md#compare-scheduling-options)
 
 ### Session
 
-現在のディレクトリに関連付けられた会話。独自の独立した [context window](#context-window) を持ちます。セッションは `claude -c` で再開でき、`--fork-session` でフォークして履歴を新しいセッション ID の下に保存でき、またはターミナル全体で並列実行できます。`/clear` を実行すると新しいセッションが開始されます。前のセッションは保存されたままで、`/resume` を通じて利用可能です。各セッションのトランスクリプトは `~/.claude/projects/` に保存されます。
+現在のディレクトリに関連付けられた会話。独自の独立した[コンテキストウィンドウ](#context-window)を持ちます。セッションは `claude -c` で再開でき、`--fork-session` でフォークして履歴を新しいセッション ID の下に保存でき、またはターミナル全体で並列実行できます。`/clear` を実行すると新しいセッションが開始されます。前のセッションは保存されたままで、`/resume` を通じて利用可能です。各セッションのトランスクリプトは `~/.claude/projects/` に保存されます。
 
 詳細情報: [セッションで作業する](https://code.claude.com/docs/ja/how-claude-code-works.md#work-with-sessions)
 
 ### Settings layers
 
-Claude Code が設定を読み取る階層。優先順位の高い順に、[managed policy](#managed-settings)、`--settings` フラグで渡す設定、`.claude/settings.local.json` のローカル設定、`.claude/settings.json` のプロジェクト設定、`~/.claude/settings.json` のユーザー設定のレイヤーがあります。`permissions.allow` などのほとんどのリストは、[ファイル間でマージされます](https://code.claude.com/docs/ja/settings.md#lists-merge-instead-of-overriding)。[設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence) を参照してください。
+Claude Code が設定を読み取る階層。優先順位の高い順に、[管理ポリシー](#managed-settings)、`--settings` フラグで渡す設定、`.claude/settings.local.json` のローカル設定、`.claude/settings.json` のプロジェクト設定、`~/.claude/settings.json` のユーザー設定のレイヤーがあります。`permissions.allow` などのほとんどのリストは、[ファイル間でマージされます](https://code.claude.com/docs/ja/settings.md#lists-merge-instead-of-overriding)。[設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence) を参照してください。
 
-詳細情報: [Settings files](https://code.claude.com/docs/ja/settings.md#where-settings-live)
+詳細情報: [設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)
 
 ### Skill
 
@@ -389,26 +389,26 @@ Skills は custom commands の推奨される後継者です。`.claude/commands
 
 ### Surface
 
-Claude Code にアクセスする任意の場所: CLI、VS Code、JetBrains、Desktop、または claude.ai。すべてのサーフェスは同じエンジンを共有します。マシン上のセッションはローカルの CLAUDE.md、設定、スキルを読み取ります。[cloud sessions](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup) はリポジトリの新しいクローンから開始され、マシン上の `~/.claude/` を読み取りません。Slack と Chrome 拡張機能は、サーフェス自体ではなくサーフェスに接続する統合です。
+Claude Code にアクセスする任意の場所: CLI、VS Code、JetBrains、Desktop、または claude.ai。すべてのサーフェスは同じエンジンを共有します。マシン上のセッションはローカルの CLAUDE.md、設定、スキルを読み取ります。[クラウドセッション](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)はリポジトリの新しいクローンから開始され、マシン上の `~/.claude/` を読み取りません。Slack と Chrome 拡張機能は、サーフェス自体ではなくサーフェスに接続する統合です。
 
 詳細情報: [プラットフォームと統合](https://code.claude.com/docs/ja/platforms.md)
 
 ### System prompt
 
-Claude Code がすべてのリクエストで会話の前に送信する指示。Claude がツールをどのように使用するか、安全に動作する方法、および応答をどのようにフォーマットするかについて説明します。`--append-system-prompt` でシステムプロンプトに追加するか、`--system-prompt` で置き換えることができます。システムプロンプトは [prompt cache](https://code.claude.com/docs/ja/prompt-caching.md#how-the-cache-is-organized) の最初のレイヤーです。
+Claude Code がすべてのリクエストで会話の前に送信する指示。Claude がツールをどのように使用するか、安全に動作する方法、および応答をどのようにフォーマットするかについて説明します。`--append-system-prompt` でシステムプロンプトに追加するか、`--system-prompt` で置き換えることができます。システムプロンプトは[プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md#how-the-cache-is-organized)の最初のレイヤーです。
 
-[CLAUDE.md](#claude-md) ファイルと [output style](#output-style) の指示はシステムプロンプトの一部ではありません。Claude Code はそれらを会話で [system reminder](#system-reminder) として配信します。
+[CLAUDE.md](#claude-md) ファイルと[出力スタイル](#output-style)の指示はシステムプロンプトの一部ではありません。Claude Code はそれらを会話で[システムリマインダー](#system-reminder)として配信します。
 
 詳細情報: [システムプロンプトフラグ](https://code.claude.com/docs/ja/cli-reference.md#system-prompt-flags)
 
 ### System reminder
 
-Claude Code が [harness](#agentic-harness) として会話に追加するメッセージ。Claude に文脈を提供します。システムリマインダーは自分で送信しません。Claude Code はセッションの実行中にそれらを挿入します。たとえば、セッションが開始されるときやフックがテキストを返すときです。Claude はそれらをメッセージと一緒に読みます。以下のすべてがシステムリマインダーとして Claude に到達します:
+Claude Code が[ハーネス](#agentic-harness)として会話に追加するメッセージ。Claude に文脈を提供します。システムリマインダーは自分で送信しません。Claude Code はセッションの実行中にそれらを挿入します。たとえば、セッションが開始されるときやフックがテキストを返すときです。Claude はそれらをメッセージと一緒に読みます。以下のすべてがシステムリマインダーとして Claude に到達します:
 
 * [CLAUDE.md](#claude-md) ファイル
-* [output style](#output-style) の指示
-* [hook](#hook) が `additionalContext` として返すテキスト
-* 利用可能な [skills](#skill) のリスト
+* [出力スタイル](#output-style)の指示
+* [フック](#hook)が `additionalContext` として返すテキスト
+* 利用可能な[スキル](#skill)のリスト
 * Claude が以前に編集したファイルがその後ディスク上で変更されたというメモ
 * コミットおよびプルリクエストの属性行
 
@@ -426,19 +426,19 @@ Claude Code が [harness](#agentic-harness) として会話に追加するメッ
 
 ### Tool
 
-Claude が実行できるアクション: ファイルを読み取る、コードを編集する、シェルコマンドを実行する、web を検索する、subagent を生成する。Tools は Claude Code を agentic にするものです。それらなしでは、Claude はテキストのみで応答できます。各ツール使用は、[agentic loop](#agentic-loop) での Claude の次の決定に情報を提供する結果を返します。
+Claude が実行できるアクション: ファイルを読み取る、コードを編集する、シェルコマンドを実行する、web を検索する、subagent を生成する。Tools は Claude Code を agentic にするものです。それらなしでは、Claude はテキストのみで応答できます。各ツール使用は、[エージェント型ループ](#agentic-loop)での Claude の次の決定に情報を提供する結果を返します。
 
-詳細情報: [Tools available to Claude](https://code.claude.com/docs/ja/tools-reference.md)
+詳細情報: [Claude が使用できるツール](https://code.claude.com/docs/ja/tools-reference.md)
 
 ### Transcript
 
-[session](#session) の保存されたレコード。会話はあなたと Claude が交換するもの。トランスクリプトはその会話をファイルとして保存したもので、デフォルトでは `~/.claude/projects/<project>/<session-id>.jsonl` に保存されます。Claude Code は再開時にファイルを読み込み直します。これにより、セッション終了後も会話が続きます。同じ会話の画面上のビューについては、[トランスクリプトビューア](https://code.claude.com/docs/ja/interactive-mode.md#transcript-viewer) を参照してください。
+[セッション](#session)の保存されたレコード。会話はあなたと Claude が交換するもの。トランスクリプトはその会話をファイルとして保存したもので、デフォルトでは `~/.claude/projects/<project>/<session-id>.jsonl` に保存されます。Claude Code は再開時にファイルを読み込み直します。これにより、セッション終了後も会話が続きます。同じ会話の画面上のビューについては、[トランスクリプトビューア](https://code.claude.com/docs/ja/interactive-mode.md#transcript-viewer) を参照してください。
 
 詳細情報: [トランスクリプトの保存場所](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)
 
 ### Turn
 
-Claude が [session](#session) 内で行う 1 つの完全な応答です。Turn は、メッセージを送信するときに開始され、Claude が応答を終了するときに終了します。その間に任意の数の [tool](#tool) 呼び出しがあります。[Stop hooks](#hook) は各 turn の終了時に発火します。セッションは多くの turn で構成され、[agentic loop](#agentic-loop) は 1 つの内部で何が起こるかを説明します。
+Claude が[セッション](#session)内で行う 1 つの完全な応答です。Turn は、メッセージを送信するときに開始され、Claude が応答を終了するときに終了します。その間に任意の数の[ツール](#tool)呼び出しがあります。[Stop フック](#hook)は各 turn の終了時に発火します。セッションは多くの turn で構成され、[エージェント型ループ](#agentic-loop)は 1 つの内部で何が起こるかを説明します。
 
 詳細情報: [Claude Code の仕組み](https://code.claude.com/docs/ja/how-claude-code-works.md#the-agentic-loop)
 
@@ -482,7 +482,7 @@ Claude を `.claude/worktrees/` の別の git worktree で実行する分離モ�
 | - | - | - |
 | Headless mode | [Non-interactive mode](#non-interactive-mode) | 同じ `-p` フラグ、同じ動作 |
 | Web session、およびクラウドセッション全般の名称としての「Claude Code on the web」 | [Cloud session](#cloud-session) | 「Claude Code on the web」は現在、claude.ai/code のブラウザサーフェスのみを指します |
-| Custom commands | [Skills](#skill) | `.claude/commands/` ファイルは引き続き機能 |
+| Custom commands | [スキル](#skill) | `.claude/commands/` ファイルは引き続き機能 |
 | Slash commands | Commands | 製品内の文言から「Slash」を削除 |
 | Routines | [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md) | `/routines` は `/schedule` のエイリアス |
 | Extra usage | [Usage credits](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription) | コマンドは `/usage-credits` |

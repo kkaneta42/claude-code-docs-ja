@@ -33,7 +33,7 @@ agent:
 * **環境シークレットをセッション実行ホストに置かない**：環境シークレットはランナーを登録し、環境でキューに入っているセッションを取得できます。固定フリートでは、シークレットはすべてのランナーホストに存在し、どのセッションのコードもシークレットファイルを読み取ることができます。[オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を優先してください。この場合、シークレットはユーザーコードを一切実行しないオーケストレーターホストに留まり、各ランナーは正確に 1 つのランナーを登録する単一使用の作業指示を受け取ります。固定フリートでは、環境シークレットファイルをすべてのセッションで読み取り可能として扱い、セッション侵害が疑われる場合はその後にシークレットをローテーションしてください。
   * **侵害が疑われる場合は、まず疑わしいセッションを取り消す**：ランナーを停止したりシークレットを取り消したりする前に、**Activity** タブでそのセッションのメニューから **Revoke token** を選択してください。これにより、どのランナーもそのセッションを再開できなくなります。
   * **次にシークレットを置き換える**：[Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) に環境の **Configuration** タブから新しいシークレットを作成して古いシークレットを取り消してもらい、その後、新しいシークレットを配布してください。Anthropic は、古いシークレットを使用するすべてのオーケストレーターとランナー（その作業指示から起動されたオンデマンドランナーを含む）を拒否します。ランナーは終了し、実行中のセッションは中断されます。
-* **デフォルト拒否ネットワーク出力**：すべての環境でランナーとセッションコンテナのアウトバウンドトラフィックをネットワーク境界で制限してください。[デフォルト拒否出力](#default-deny-egress)では、許可する内容と理由について説明しています。
+* **ネットワーク送信トラフィックのデフォルト拒否**：すべての環境でランナーとセッションコンテナのアウトバウンドトラフィックをネットワーク境界で制限してください。[デフォルト拒否の送信トラフィック](#default-deny-egress)では、許可する内容と理由について説明しています。
 * **最小権限ホスト IAM**：ランナーホストに接続されたコンピュート ID（インスタンスプロファイルやノードサービスアカウントなど）は、ランナー自体が必要とするもののみを付与する必要があります。セッションは、ホストの ID を継承するのではなく、ラッパースクリプトを通じて独自の認証情報を取得する必要があります。
 * **セッションからクラウドメタデータエンドポイントをブロックする**：セッションにホスト ID を使わせないようにするには、クラウドメタデータエンドポイントへのアクセスをブロックする必要があります。サブネットレベルの出力ポリシーはリンクローカルメタデータトラフィックをインターセプトしないため、コンテナ自体でブロックしてください：
 
@@ -54,11 +54,11 @@ agent:
 
 > [!NOTE]
 >
-> 組織で [IP 許可リスト](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)が有効になっている場合は、ランナーとセッションコンテナを起動する前に、それらのパブリック出力アドレスを許可リストに追加してください。[オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を実行する場合は、オーケストレーターホストのアドレスも追加してください。ランナーまたはセッショントラフィックのネットワーク制御として許可リストに依存しないでください。代わりに、独自のネットワーク境界でデフォルト拒否出力を適用してください。
+> 組織で [IP 許可リスト](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)が有効になっている場合は、ランナーとセッションコンテナを起動する前に、それらのパブリック送信元アドレスを許可リストに追加してください。[オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を実行する場合は、オーケストレーターホストのアドレスも追加してください。ランナーまたはセッショントラフィックのネットワーク制御として許可リストに依存しないでください。代わりに、独自のネットワーク境界で送信トラフィックのデフォルト拒否を適用してください。
 
 ## ネットワーク要件
 
-ランナーとそれが生成するセッション子は、以下のホストへのアウトバウンド接続を行います。セッションコンテナの出力をこれらのホストとセッションが到達する必要がある特定の内部サービスに制限してください。[デフォルト拒否出力](#default-deny-egress)では、方法と理由について説明しています。
+ランナーとそれが生成するセッション子は、以下のホストへのアウトバウンド接続を行います。セッションコンテナの送信トラフィックをこれらのホストとセッションが到達する必要がある特定の内部サービスに制限してください。[デフォルト拒否の送信トラフィック](#default-deny-egress)では、方法と理由について説明しています。
 
 これらのホストは常に必須です：
 
@@ -94,9 +94,9 @@ agent:
 * **ワンラインインストーラー**：インストール時に `claude.ai` から `install.sh` をフェッチします。
 * **インタラクティブな `claude auth login`**：`claude.ai`、`claude.com`、`platform.claude.com` を通じてサインインします。[ガイド付きセットアップ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#run-the-guided-setup)、`doctor` のサインイン済みモード、[CI ディスパッチ](https://code.claude.com/docs/ja/self-hosted-environments-testing.md#authenticate-from-ci)がこれを使用します。サインインに使用するブラウザーは、claude.ai サインインページのブラウザーチェックも `hcaptcha.com`、`*.hcaptcha.com`、`challenges.cloudflare.com` から読み込みます。組織でシングルサインオンを使用している場合、そのブラウザーは `sso.claude.com` 経由でリダイレクトされることもあります。
 
-### デフォルト拒否出力
+### デフォルト拒否の送信トラフィック
 
-ランナーとセッションコンテナを、アウトバウンドトラフィックが[ネットワーク要件テーブル](#network-requirements)のホスト、git ホスト、セッションが到達する必要がある特定の内部サービスに制限されるネットワークセグメントまたは名前空間にデプロイします。製品はこれを検証または適用できないため、すべての環境でネットワーク境界に適用してください。セッションコードはモデル指向であり、任意のホストへの接続を試みることができます。ネットワークレイヤーでのデフォルト拒否出力は、これらの試みが到達できる場所を制限します。これは権限モードに関係なく適用されます：デフォルトの事前承認ツールセットには既に `Bash` が含まれているため、[自動モード](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#permissions-and-tool-approval)がなくてもシェル出力はプロンプトなしで実行されます。
+ランナーとセッションコンテナを、アウトバウンドトラフィックが[ネットワーク要件テーブル](#network-requirements)のホスト、git ホスト、セッションが到達する必要がある特定の内部サービスに制限されるネットワークセグメントまたは名前空間にデプロイします。製品はこれを検証または適用できないため、すべての環境でネットワーク境界に適用してください。セッションコードはモデルの指示で動作し、任意のホストへの接続を試みることができます。ネットワークレイヤーでの送信トラフィックのデフォルト拒否は、これらの試みが到達できる場所を制限します。これは権限モードに関係なく適用されます：デフォルトの事前承認ツールセットには既に `Bash` が含まれているため、[auto モード](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#permissions-and-tool-approval)がなくてもシェルからの送信トラフィックはプロンプトなしで発生します。
 
 各セッションが出力するテレメトリとそれをオフにする方法の詳細については、[テレメトリ](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#telemetry)を参照してください。
 
@@ -314,7 +314,7 @@ Anthropic 管理の git を使用する場合は、イメージに GitHub CLI �
 
 このセクションは、セッションが Anthropic 管理の git を使用するランナーの環境で `GIT_SSL_CAINFO` または `GIT_SSL_NO_VERIFY` を設定した場合に適用されます。説明する処理には、ランナーが Claude Code v2.1.283 以降を実行する必要があります。
 
-ランナー上の git が TLS 検査プロキシが署名するプライベート認証局（CA）などのプライベート認証局を信頼する必要がある場合、通常のアプローチは次のように機能します：
+ランナー上の git が TLS 検査プロキシが署名に使用するプライベート認証局（CA）などのプライベート認証局を信頼する必要がある場合、通常のアプローチは次のように機能します：
 
 * **システム証明書ストア**：ランナーホストのシステム証明書ストアに CA をインストールし、git は変数なしでそれを信頼します。
 * **`GIT_SSL_CAINFO`**：CA の PEM ファイルに設定します。例えば `GIT_SSL_CAINFO=/etc/ssl/corp-ca.pem`。
@@ -326,12 +326,12 @@ Anthropic 管理の git を使用する場合は、イメージに GitHub CLI �
   * **ランナー独自のクローンとフェッチ**：変数なしで実行され、ランナーが書き込むセッションごとの証明書ファイルに対して Anthropic 管理の git をチェックします。ランナーは、ランナーホストのシステム CA バンドルと指定したファイル内の証明書からそのファイルを作成します。
   * **セッション内の git**：変数の代わりに `http.sslCAInfo` 設定を取得し、ファイルに名前を付けます。また、セッションごとのファイルに対して Anthropic 管理の git をチェックする `http.<url>.sslCAInfo` エントリを取得します。
   * **`checkout` および `post-session` フック**：変数を変更されずに継承します。
-* **`GIT_SSL_NO_VERIFY`**：証明書チェックが無効のままであるかは、git が実行される場所によって異なります：
+* **`GIT_SSL_NO_VERIFY`**：どの証明書チェックが無効のままになるかは、git が実行される場所によって異なります：
   * **ランナー独自のクローンとフェッチ**：変数なしで実行され、提示される証明書をチェックします。
   * **セッション内の git**：変数の代わりに `http.sslVerify=false` 設定を取得するため、他のホストのチェックは無効のままです。また、Anthropic 管理の git のチェックを有効に保つ `http.<url>.sslVerify=true` エントリを取得します。
   * **`checkout` および `post-session` フック**：セッションが Anthropic 管理の git 上のリポジトリを持つ場合、変数の代わりに `http.sslVerify=false` 設定を取得します。また、Anthropic 管理の git のチェックを有効に保つ `http.<url>.sslVerify=true` エントリを取得します。
 
-セッションごとの証明書ファイルには、ランナーホスト上の `/etc/ssl/certs/ca-certificates.crt` または `/etc/pki/tls/certs/ca-bundle.crt` のシステム CA バンドルが必要です。また、ランナーのユーザーが読み取ることができ、PEM `CERTIFICATE` ブロックを保持し、最大 1 MiB である `GIT_SSL_CAINFO` ファイルが必要です。ランナーがセッションごとのファイルを構築できない場合、`[runner:warn]` 行を記録します。これには `did not build the certificate file` と理由が含まれます。git はその後、Anthropic 管理の git のファイルをそのまま使用します。行が名前を付けるものを修正してください。
+セッションごとの証明書ファイルには、ランナーホスト上の `/etc/ssl/certs/ca-certificates.crt` または `/etc/pki/tls/certs/ca-bundle.crt` のシステム CA バンドルが必要です。また、ランナーのユーザーが読み取ることができ、PEM `CERTIFICATE` ブロックを保持し、最大 1 MiB である `GIT_SSL_CAINFO` ファイルが必要です。ランナーがセッションごとのファイルを構築できない場合、`[runner:warn]` 行を記録します。これには `did not build the certificate file` と理由が含まれます。git はその後、Anthropic 管理の git に対して、指定したファイルをそのまま使用します。その行に示された原因を修正してください。
 
 Anthropic 管理の git を使用する各セッションについて、ランナーは `[runner:warn]` 行をログに記録します。これは `governed git: GIT_SSL_CAINFO is set` または `governed git: GIT_SSL_NO_VERIFY is set` で始まります。行は、ランナーが独自の git、セッション内の git、およびライフサイクルフックのその変数で何をしたかを示します。何かを変更する必要があるかどうかで終わります。
 
@@ -612,7 +612,7 @@ kubectl create secret generic claude-runner-environment-secret -n claude-runners
 
 以下の Compose サービスは、ランナーが終了するたびに再起動します。これはクラッシュと通常のドレイン後の終了の両方をカバーします。Docker 再起動ポリシーは、書き込み可能なレイヤーを保持して同じコンテナを再起動するため、ランナーは[強化姿勢](#harden-your-deployment)が推奨する新しいファイルシステムではなく、再利用されたファイルシステムで戻ります。このレシピを評価に使用し、本番環境ではコンテナを実行ごとに再作成するか、そうするオーケストレーターを使用してください。
 
-Docker は、コンテナが終了し続ける前に、より長く待機してから再起動します。上限に達するまで、ランナーが起動できない場合、このレシピの下で厳しいループで再起動し続けることはありません。[ランナーが終了するとき](#when-the-runner-exits)は、その場合に確認する内容について説明しています。
+Docker は、終了し続けるコンテナを再起動するたびに、再起動前の待機時間を上限に達するまで長くしていきます。そのため、ランナーが起動できない場合、このレシピの下で短い間隔で再起動を繰り返すことはありません。[ランナーが終了するとき](#when-the-runner-exits)は、その場合に確認する内容について説明しています。
 
 ```yaml theme={null}
 services:
@@ -743,7 +743,7 @@ secrets:
 
 * **クローンの深さ**: クローンは `--depth` なしでビルドしてください。`--single-branch` の有無は問いません。ランナーは `origin` リモートを持つクローンにフェッチするとき、[`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/ja/self-hosted-environments-reference#environment-variable-only-settings) を設定していても `--depth` を渡しません。完全なクローンでは、各セッションはクローンに欠けているコミットのみをダウンロードします。シャロークローンでは、クローンの最も古いコミットより前に分岐したブランチ上のセッションは、そのブランチの履歴全体をダウンロードします。
 * **追跡された変更はリセットされ、追跡されていないファイルは保持される**: `--capacity 1` では、各セッションはハードリセットから開始され、前のセッションの追跡された変更を削除しますが、ランナーは `git clean` を実行しないため、ロックされたオーナーの以前のセッションからの追跡されていないファイルはツリーに残ります。
-* **セッションごとのディレクトリも保持される**: チェックアウトの横に、ランナーは実行するすべてのセッションに対して `<base-dir>/_sessions/` の下にセッションごとのエントリを作成します。セッションの Claude 設定ディレクトリは、会話トランスクリプトのローカルコピーを保持します。その横には、セッションがある場合、セッションのアップロードされたファイルが配置されます。セッションディレクトリもそこに配置されます。セッションの実行中、セッションごとの worktrees と `checkout` フックチェックアウトを保持し、Claude がそこに書き込んだ他のすべてのものを保持します。
+* **セッションごとのディレクトリも保持される**: チェックアウトの横に、ランナーは実行するすべてのセッションに対して `<base-dir>/_sessions/` の下にセッションごとのエントリを作成します。セッションの Claude 設定ディレクトリは、会話トランスクリプトのローカルコピーを保持します。その横には、セッションにアップロードされたファイルがある場合、それらのファイルが配置されます。セッションディレクトリもそこに配置されます。セッションの実行中はセッションごとの worktrees と `checkout` フックチェックアウトを保持し、Claude がそこに書き込んだ他のすべてのものは残します。
 
   デフォルトでは、ランナーはセッションが終了したときにこれらをそのまま残すため、ランナープロセスより長く存続するディスク上に蓄積されます。すべてのセッションはランナー自身のユーザーとして実行されるため、そのディスクが提供する後続のセッションはそれらを読み取ることができます。永続的な `--base-dir` を保持する場合は、その成長に対応するようにボリュームのサイズを設定してください。同じことは、[Docker Compose レシピ](#docker-compose) を含む、同じファイルシステム上でランナーを再起動するすべてのセットアップに適用されます。
 * **`--remove-session-state` を使用する場合、セッションごとのディレクトリは保持されない**: [`--remove-session-state`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) でランナーを起動して、セッションが終了するときに各セッションのセッションごとのディレクトリを削除させます。削除はベストエフォートです。ランナーがクリーンアップ実行前に強制終了された場合、ディレクトリは残ります。正規クローンとセッションがホスト上の他の場所（一時ディレクトリなど）に書き込んだファイルは、いずれにせよ残ります。
@@ -765,14 +765,14 @@ secrets:
 
 * **バージョンをピンする前に**：セッションが使用するすべてのモデルについて [モデルが必要とする Claude Code バージョン](https://code.claude.com/docs/ja/model-config.md#available-models) を確認してください。モデルがセッションで実行されるバージョンより新しいバージョンを必要とする場合、サーバーはそのモデルのリクエストを [Claude Code does not support this model](https://code.claude.com/docs/ja/errors.md#claude-code-does-not-support-this-model) で拒否します。
 * **フリートを 1 つのバージョンに保持するには**：ピンされたバージョンでイメージをビルドするか、ベアホストで[特定のバージョンをインストール](https://code.claude.com/docs/ja/setup.md#install-a-specific-version)し、[オートアップデートを無効にしてください](https://code.claude.com/docs/ja/setup.md#disable-auto-updates)
-* **固定フリートをアップグレードするには**：現在のバージョンとインストールするバージョンの間の [changelog](https://code.claude.com/docs/en/changelog.md) のエントリを確認してから、新しいバージョンをインストールするか、イメージを再ビルドしてランナーを再起動してください
-* **オンデマンドランナーをアップグレードするには**：現在のバージョンとインストールするバージョンの間の [changelog](https://code.claude.com/docs/en/changelog.md) のエントリを確認してから、[`spawn-runner` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#the-spawn-runner-hook)が起動するイメージを変更してください。新しいランナーにはそれぞれ新しいバージョンが適用されます。すでに起動しているランナー（[`--min-idle`](https://code.claude.com/docs/ja/self-hosted-environments-reference#orchestrator-cli-flags) によって起動されたスタンバイランナーを含む）は、終了するまでそのバージョンを維持します。その作業指示は一度しか使用できないため、再起動しないでください。
+* **固定フリートをアップグレードするには**：現在のバージョンとインストールするバージョンの間の[変更履歴](https://code.claude.com/docs/en/changelog.md)のエントリを確認してから、新しいバージョンをインストールするか、イメージを再ビルドしてランナーを再起動してください
+* **オンデマンドランナーをアップグレードするには**：現在のバージョンとインストールするバージョンの間の[変更履歴](https://code.claude.com/docs/en/changelog.md)のエントリを確認してから、[`spawn-runner` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#the-spawn-runner-hook)が起動するイメージを変更してください。新しいランナーにはそれぞれ新しいバージョンが適用されます。すでに起動しているランナー（[`--min-idle`](https://code.claude.com/docs/ja/self-hosted-environments-reference#orchestrator-cli-flags) によって起動されたスタンバイランナーを含む）は、終了するまでそのバージョンを維持します。その作業指示は一度しか使用できないため、再起動しないでください。
 * **セッションが別のバイナリを起動する場合**：[`--exec-path`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) または [`command` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#command)を使用してランナー独自のもの以外の Claude Code バイナリを起動する場合、セッションはそのバイナリのバージョンを実行します。ランナーをアップデートするときは、そのバイナリもアップデートしてください。
 * **プラグイン**：プラグインマーケットプレイスもオートアップデートしません。ランナーの環境で `FORCE_AUTOUPDATE_PLUGINS=1` を設定して、バイナリがピンされたままの間、プラグインをオートアップデートさせます
 
 ## フリートをスケーリングする
 
-オーケストレーターは、ランナーを追加または削除するタイミングを決定します。[ランナーのライフサイクル](https://code.claude.com/docs/ja/self-hosted-environments#runner-lifecycle)に関する 1 つのオーナーごとのロックのため、最小レプリカ数は、同時にアクティブになると予想されるユーザーと Claude Tag エージェントの数です。`--capacity` は、オーナー全体ではなく、1 つのオーナーのセッション内での並列処理を制御します。
+オーケストレーターは、ランナーを追加または削除するタイミングを決定します。[ランナー 1 つにつきオーナー 1 つのロック](https://code.claude.com/docs/ja/self-hosted-environments#runner-lifecycle)のため、最小レプリカ数は、同時にアクティブになると予想されるユーザーと Claude Tag エージェントの数です。`--capacity` は、オーナー全体ではなく、1 つのオーナーのセッション内での並列処理を制御します。
 
 2 つのスケーリングアプローチが利用可能です。
 
@@ -920,7 +920,7 @@ claude self-hosted-runner doctor
 * **ランナーが起動時に `RegisterRunner failed:` と TLS 証明書エラーで終了する**: エラーはたとえば `self signed certificate in certificate chain` となることがあります。TLS を検査するプロキシの背後にある場合のように、ランナーが受け取った証明書の背後にある認証局（CA）を信頼していません。ランナーの環境で [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/ja/network-config#custom-ca-certificates) に、プロキシのルート CA を含む PEM ファイルを設定してください。
 
   セッションはこれを継承するため、セッション用に再度設定する必要はありません。Git はこれを読み取りません。そのプロキシを経由したクローンには、[`GIT_SSL_CAINFO`](#trust-a-private-certificate-authority-with-anthropic-managed-git) も設定してください。
-* **開始スクリプトが `Resource temporarily unavailable` を含む書き込みエラーを出力して終了する**: スクリプトが、自身が起動する `claude self-hosted-runner` または [orchestrator](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners) プロセスと stdout または stderr を共有しており、そのプロセスが共有のパイプまたはソケットをノンブロッキングモードに切り替えています。パイプがいっぱいになると、スクリプトからの書き込みは待機せずにこのオペレーティングシステムのエラーで失敗し、`set -e` の下ではスクリプトが終了します。
+* **開始スクリプトが `Resource temporarily unavailable` を含む書き込みエラーを出力して終了する**: スクリプトが、自身が起動する `claude self-hosted-runner` または[オーケストレーター](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)プロセスと stdout または stderr を共有しており、そのプロセスが共有のパイプまたはソケットをノンブロッキングモードに切り替えています。パイプがいっぱいになると、スクリプトからの書き込みは待機せずにこのオペレーティングシステムのエラーで失敗し、`set -e` の下ではスクリプトが終了します。
 
   このエラーを止めるには、ランナーまたはオーケストレーターの出力を、スクリプトのユーザーが作成できるファイルに送ってください。それを起動するコマンドに、バックグラウンド化する `&` より前の位置で `>> "$HOME/claude-runner.log" 2>&1` を追加し、[クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-manually)の説明に従って `<writable-dir>` を置き換えます:
 
@@ -1147,8 +1147,8 @@ Anthropic が [Claude Tag](https://claude.com/docs/claude-tag/overview) セッ�
 
 | 理由 | 対処方法 |
 | :- | :- |
-| `network_or_provider` | プロキシまたはゲートウェイが[レビューのリクエストと結果を通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ようにしてください。経路にプロキシもゲートウェイもない場合は、[問題を報告](#report-an-issue)して、使用しているプロバイダーとリージョンでレビューが利用できるかどうかを確認してください。 |
-| `variable_off` | プロキシまたはゲートウェイが原因で [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) をオフにしていた場合は、まずプロキシまたはゲートウェイが[レビューを通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ようにしてください。その後、[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)、ランナーの環境変数、[`env` 設定](https://code.claude.com/docs/ja/settings-reference#env)など、変数が設定されている場所から削除してください。 |
+| `network_or_provider` | プロキシまたはゲートウェイが[レビューのリクエストと結果をそのまま転送する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ようにしてください。経路にプロキシもゲートウェイもない場合は、[問題を報告](#report-an-issue)して、使用しているプロバイダーとリージョンでレビューが利用できるかどうかを確認してください。 |
+| `variable_off` | プロキシまたはゲートウェイが原因で [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) をオフにしていた場合は、まずプロキシまたはゲートウェイが[レビューをそのまま転送する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ようにしてください。その後、[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)、ランナーの環境変数、[`env` 設定](https://code.claude.com/docs/ja/settings-reference#env)など、変数が設定されている場所から削除してください。 |
 | `betas_off` | プロキシまたはゲートウェイがベータ機能を受け入れるようになったら、設定されている場所から [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/ja/llm-gateway-protocol#disable-pre-release-capabilities) を削除してください。変数が設定されていない場合は、[問題を報告](#report-an-issue)してください。 |
 | `anthropic`、`set_by_server`、`rules_too_large`、またはその他の理由 | Anthropic が Claude Tag セッションに対してレビューをオンにしておらず、そのいずれかのセッションが `anthropic` または `set_by_server` を示している場合は、セットアップをそのままにしてください。それ以外の場合は、後でもう一度テストし、理由が繰り返される場合はセッションの ID を添えて問題を報告してください。 |
 
@@ -1158,7 +1158,7 @@ Anthropic が [Claude Tag](https://claude.com/docs/claude-tag/overview) セッ�
 
 1. セッションが Claude Code v2.1.341 以降の auto モードでコマンドを実行したことを確認します。
 
-2. コマンドの実行前にターンが失敗した場合は、プロキシまたはゲートウェイがレビューを求めるモデルリクエストを拒否していないか確認します。拒否している場合は、[レビューのリクエストと結果を通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ようにしてください。拒否によって、ランナーのログに警告が出ないままターンが失敗することがあります。
+2. コマンドの実行前にターンが失敗した場合は、プロキシまたはゲートウェイがレビューを求めるモデルリクエストを拒否していないか確認します。拒否している場合は、[レビューのリクエストと結果をそのまま転送する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ようにしてください。拒否によって、ランナーのログに警告が出ないままターンが失敗することがあります。
 
 3. ラッパースクリプトがある場合は、それが[ファイル記述子 3 を接続したままにしている](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)ことを確認します。
 

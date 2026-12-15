@@ -20,13 +20,13 @@ agent:
 >
 > Claude Code は一度に 1 つのサインインのみを使用します。ゲートウェイへのサインインは、Claude for Teams または Enterprise のログインに代わるものです。ゲートウェイセッションは claude.ai の管理コンソールで設定した[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を取得しないため、ゲートウェイの [`managed` ブロック](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed)から配信してください。そのブロックには `forceLoginMethod` と `forceLoginOrgUUID` を含めないでください。含めると、[サインイン済みの一部のセッションが起動時に終了します](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#client-side-managed-settings)。ゲートウェイセッションで失われるものについては、[可用性と制限事項](#availability-and-limitations)を参照してください。
 
-Claude アプリゲートウェイは、開発者の Claude Code クライアントとモデルプロバイダーの間に位置する自己ホスト型サービスです。開発者は API キーやクラウド認証情報を保持する代わりに、企業の ID プロバイダー（IdP）でサインインします。ゲートウェイはアップストリーム認証情報を保持し、IdP グループによるモデルアクセスと[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を強制し、使用状況テレメトリを独自の可観測性スタックにリレーします。
+Claude アプリゲートウェイは、開発者の Claude Code クライアントとモデルプロバイダーの間に位置する自己ホスト型サービスです。開発者は API キーやクラウド認証情報を保持する代わりに、企業の ID プロバイダー（IdP）でサインインします。ゲートウェイはアップストリーム認証情報を保持し、IdP グループによるモデルアクセスと[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を強制し、使用状況テレメトリを組織独自の可観測性スタックにリレーします。
 
 これは `claude` バイナリに含まれているため、ラップトップで Claude Code を実行する同じ実行ファイルが `claude gateway --config gateway.yaml` でゲートウェイサーバーを実行します。
 
 このページでは以下をカバーしています。
 
-* [Claude アプリゲートウェイを使用する理由](#why-claude-apps-gateway)、独自に実行する場合に何が追加されるか、および他の何かがより適切な場合
+* [Claude アプリゲートウェイを使用する理由](#why-claude-apps-gateway)、独自のゲートウェイを実行する場合と比べて何が追加されるか、および他の何かがより適切な場合
 * [前提条件](#prerequisites)を含む[クイックスタート](#quickstart)。ゲートウェイをゼロからサインイン済みの開発者まで進めます
 * [開発者の接続](#connect-developers)。管理設定を通じてゲートウェイ URL を設定することを含みます
 * [可用性と制限事項](#availability-and-limitations)。ゲートウェイを通じてどの Claude Code 機能が機能するか、およびサーバーが何をサポートするかをカバーしています
@@ -37,8 +37,8 @@ Claude アプリゲートウェイは、開発者の Claude Code クライアン
 
 [ゲートウェイの概要](https://code.claude.com/docs/ja/gateways.md)はゲートウェイが何をするか、なぜ実行するかをカバーしています。Claude apps gateway は Anthropic 独自のゲートウェイで、`claude` バイナリに組み込まれており、各 Claude Code リリースと一緒にテストされているため、Claude Code が送信する `anthropic-beta` の値とリクエストフィールドを、オペレーターが個別の許可リストを維持することなく転送します。デプロイされると、以下が得られます。
 
-* **認証情報**：アップストリーム API キーまたはクラウド認証情報は、インフラストラクチャ内にのみ存在します。開発者は企業 SSO で認証し、短期間有効なベアラートークンを受け取るため、オフボーディングは IdP で発生します。ユーザーをプロビジョニング解除すると、ゲートウェイアクセスはセッション有効期間内に期限切れになります。デフォルトは 1 時間です。
-* **アクセス制御**：IdP グループはモデル許可リスト、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)ポリシー、および[アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)にマップされます。ゲートウェイはモデルアクセスをサーバー側で強制し、許可されていないモデルのリクエストを拒否し、各グループの管理設定ポリシーを選択します。CLI は[管理設定層](https://code.claude.com/docs/ja/settings.md#settings-precedence)でこれを適用します。異なるチームは異なるモデル、ツール、および権限を取得し、開発者はポリシーがロックしているものを上書きできません。
+* **認証情報**：アップストリーム API キーまたはクラウド認証情報は、インフラストラクチャ内にのみ存在します。開発者は企業 SSO で認証し、[短期間有効なベアラートークン](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#session)を受け取ります。
+* **アクセス制御**：IdP グループはモデル許可リスト、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)ポリシー、および[アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)にマップされます。ゲートウェイはモデルアクセスをサーバー側で強制し、許可されていないモデルのリクエストを拒否し、各グループの管理設定ポリシーを選択します。CLI は[管理設定層](https://code.claude.com/docs/ja/settings.md#settings-precedence)でこれを適用します。異なるチームは異なるモデル、ツール、および権限を取得します。
 * **設定配信**：ゲートウェイ自体が管理設定をサインイン済みクライアントに配信し、claude.ai 管理コンソールからの[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の代わりになります。
 * **テレメトリ**：各設定先は、デフォルトではトークン数、モデル、ユーザーアイデンティティ、レイテンシを含む[OpenTelemetry Protocol（OTLP）メトリクス](https://code.claude.com/docs/ja/monitoring-usage.md)を受け取り、ログとトレースは宛先ごとのオプトインです。
 * **アップストリームルーティング**：クライアントは Anthropic Messages API をゲートウェイに話しかけ、ゲートウェイは各アップストリーム（Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Google Cloud の Agent Platform、Microsoft Foundry、または Anthropic API）に対して変換し、それらの間でフェイルオーバーします。開発者が気付いたり再設定したりすることなく、リージョン、プロバイダー、またはフェイルオーバー順序を変更できます。
@@ -118,7 +118,7 @@ oidc:
 
 session:
   jwt_secret: ${GATEWAY_JWT_SECRET}        # openssl rand -base64 32
-  ttl_hours: 1                             # IdP プロビジョニング解除時の失効レイテンシもバウンドします
+  ttl_hours: 1                             # セッションの有効期間
 
 store:
   postgres_url: ${GATEWAY_POSTGRES_URL}    # 管理 Postgres の場合は ?sslmode=require を追加します
@@ -542,7 +542,7 @@ Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェ
 
 ### 開発者に適用される制御
 
-これらの保証は、`/login` でサインインしたすべてのセッションに適用されます。Claude Desktop が起動する埋め込みセッションは、[Claude Desktop セッションにポリシーを配信する](#deliver-policy-to-claude-desktop-sessions)で説明されているとおりにポリシーを取得します。それらのエクスポートの送信先については、テレメトリの項目で説明しています。
+次の制御は、`/login` でサインインしたセッションに適用されます。Claude Desktop が起動する埋め込みセッションは、[Claude Desktop セッションにポリシーを配信する](#deliver-policy-to-claude-desktop-sessions)で説明されているとおりにポリシーを取得します。それらのエクスポートの送信先については、テレメトリの項目で説明しています。
 
 * **モデルへのアクセス**: ポリシーで許可されていないモデルへのリクエストは 400 を返し、`/model` ピッカーはポリシーの `availableModels` 許可リストに絞り込まれます。これには、開発者がモデルを選ぶ前にセッションが開始時に使用するモデルも含まれます。[ポリシーで許可されたモデルでセッションを開始する](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#start-sessions-on-a-model-the-policy-allows)を参照してください。
 * **テレメトリの送信先**: `/login` でサインインしたセッションでは、ポリシーで[コレクターをエンドポイントとして指定している](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#export-directly-to-your-collector)場合を除き、CLI は OTLP/HTTP のエクスポートを、ローカルで設定された `OTEL_EXPORTER_OTLP_ENDPOINT` ではなくゲートウェイに送信します。ゲートウェイは受信したエクスポートを [`telemetry.forward_to`](https://code.claude.com/docs/ja/claude-apps-gateway-config#telemetry) の送信先に中継します。
@@ -550,10 +550,10 @@ Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェ
   * あるシグナルに送信先が設定されていない場合、ゲートウェイはそのシグナルを受け入れて破棄します。
   * すでに Claude Code のテレメトリを直接収集している場合は、コレクターを `forward_to` の送信先として追加するか、ポリシーでコレクターを指定して中継を省略してください。
 * **認証情報**: Claude Code は、[Anthropic プロファイル](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials)や以前の claude.ai ログインではなく、ゲートウェイのトークンでモデルリクエストを認証します。設定済みの `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`apiKeyHelper` の認証情報、または以前の Claude Console ログインで保存された API キーについては、[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) を参照してください。
-* **管理設定**: ロックされたキーはローカルで上書きできません。CLI は起動時にポリシーを適用し、[次回の起動時にのみ適用される変更](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)を除き、1 時間ごとのポーリングで変更を適用します。
-* **ゲートウェイに到達できない場合の起動**: サインイン済みのセッションは、設定なしで起動するのではなく、約 10 秒後にエラーとともに起動時に終了します。
+* **管理設定**: CLI は起動時に[管理設定の階層](https://code.claude.com/docs/ja/settings.md#settings-precedence)でポリシーを適用します。その後、[次回の起動時にのみ適用される変更](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)を除き、1 時間ごとのポーリングで変更を適用します。
+* **ゲートウェイに到達できない場合の起動**: サインイン済みのセッションは、起動時にエラーとともに終了します。
 * **ゲートウェイがセッションを終了した後の起動**: ゲートウェイからサインアウトした状態で開く起動と、ゲートウェイが `401` を返したときに終了する起動については、[フェイルクローズの起動を強制する](https://code.claude.com/docs/ja/server-managed-settings.md#enforce-fail-closed-startup)を参照してください。
-* **プロビジョニング解除**: IdP でユーザーが無効化されたセッションは、次回の更新が失敗した時点で、`ttl_hours` 以内に期限切れになります。
+* **プロビジョニング解除**: 無効化されたユーザーの次回の更新を IdP が拒否した場合、そのセッションは [`ttl_hours`](https://code.claude.com/docs/ja/claude-apps-gateway-config#session) 以内に期限切れになります。
 * **サインアウト**: `/logout` は開発者のマシンからゲートウェイの認証情報を削除します。
   * ゲートウェイのディスカバリードキュメントが、ゲートウェイ URL 自体と同じスキーム、ホスト、ポート上の `revocation_endpoint` を公開している場合、`/logout` はゲートウェイ側でセッションを終了できるよう、保存されているトークンもそのエンドポイントに送信します。このリクエストはベストエフォートであるため、エンドポイントが応答するかどうかにかかわらず、開発者のマシン上のサインアウトは完了します。この失効処理には、開発者のマシンに Claude Code v2.1.275 以降が必要です。
   * `claude` バイナリに含まれるゲートウェイサーバーは失効エンドポイントを公開しないため、そこからのサインアウトは開発者のマシン上のセッションだけを終了します。サーバー側でセッションを強制的に終了させるには、[JWT シークレットのローテーション](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#jwt-secret-rotation)を参照してください。

@@ -127,7 +127,7 @@ v2.1.205 より前では、`Doctor` コンテキストと `/doctor` 診断スク
 | `chat:thinkingToggle` | Meta+T | 拡張思考を切り替えます |
 | `chat:submit` | Enter | メッセージを送信します |
 | `chat:queueSubmit` | Ctrl+X Enter | メッセージを、順番を待つよう印を付けて送信します。Claude が作業中の場合、Claude Code はそのメッセージを[キューに入れ](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)、ターンを中断することはありません。`chat:submit` とは異なり、オートコンプリートの候補がハイライトされている間もドラフトを送信します。v2.1.247 以降が必要です |
-| `chat:sendNow` | Ctrl+Enter, Ctrl+X Ctrl+S | [キューに入れたメッセージ](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)を、ドラフトと一緒にすぐに送信します。Claude が作業中のターンがどうなるかについては、[Claude Code がキューに入れた内容を送信するタイミング](https://code.claude.com/docs/ja/interactive-mode.md#when-claude-code-sends-what-you-queued)で説明しています。何も実行されていない場合、このキーはドラフトを送信します。[シェルモード](https://code.claude.com/docs/ja/interactive-mode.md#shell-mode-with-prefix)では、コマンドをキューに入れるだけです。拡張キーを報告しないターミナルでは `Ctrl+Enter` が通常の `Enter` として送られるため、どのターミナルでも機能するバインディングは `Ctrl+X Ctrl+S` です。v2.1.275 以降が必要です |
+| `chat:sendNow` | Ctrl+Enter, Ctrl+X Ctrl+S | [キューに入れたメッセージ](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)を、ドラフトと一緒にすぐに送信します。Claude が作業中のターンがどうなるかについては、[キューに入れたものを Claude Code が送信するタイミング](https://code.claude.com/docs/ja/interactive-mode.md#when-claude-code-sends-what-you-queued)で説明しています。何も実行されていない場合、このキーはドラフトを送信します。[シェルモード](https://code.claude.com/docs/ja/interactive-mode.md#shell-mode-with-prefix)では、コマンドをキューに入れるだけです。拡張キーを報告しないターミナルでは `Ctrl+Enter` が通常の `Enter` として送られるため、どのターミナルでも機能するバインディングは `Ctrl+X Ctrl+S` です。v2.1.275 以降が必要です |
 | `chat:newline` | Ctrl+J | 送信せずに改行を挿入します |
 | `chat:undo` | Ctrl+\_, Ctrl+Shift+- | 最後の操作を元に戻します |
 | `chat:externalEditor` | Ctrl+G, Ctrl+X Ctrl+E | 外部エディタで開きます。[エージェントビューのディスパッチ入力](https://code.claude.com/docs/ja/agent-view.md#keyboard-shortcuts)も、このアクションの単一キーストロークのバインディングに従います |
@@ -167,7 +167,7 @@ v2.1.205 より前では、`Doctor` コンテキストと `/doctor` 診断スク
 
 v2.1.257 より前は、デフォルトで `Ctrl+E` にバインドされた `confirm:toggleExplanation` アクションがあり、Bash と PowerShell の権限プロンプトで、モデルが生成したコマンドの説明を表示していました。
 
-ダイアログは、はい/いいえを尋ねるものでない場合でも、確定とキャンセルに `confirm:yes` と `confirm:no` を使用します。このコンテキストで `y` や `n` のような単一の文字をバインドすると、その文字は、キーとして表示していないダイアログでも機能します。`y` と `n` をキーとして表示するダイアログは、それらの文字を自身で読み取るため、バインディングは不要です。
+ダイアログは、はい/いいえを尋ねるものでない場合でも、確定とキャンセルに `confirm:yes` と `confirm:no` を使用します。このコンテキストで `y` や `n` のような修飾キーなしの文字をバインドすると、その文字は、キーとして表示していないダイアログでも機能します。`y` と `n` をキーとして表示するダイアログは、それらの文字を自身で読み取るため、バインディングは不要です。
 
 ほとんどのダイアログでは、`Ctrl+C` または `Ctrl+D` を 2 回押すと、Claude Code を終了するのではなくダイアログが閉じます。1 回目に押した後に表示されるヒントで、2 回目に押したときにダイアログが閉じるのか終了するのかがわかります。どちらのキーも[予約済み](#reserved-shortcuts)であり、再バインドできません。
 
@@ -693,11 +693,11 @@ Claude Code は、`ctrl+x` プレフィックスに以下のデフォルトの�
 
 ## テキストフィールド
 
-ベアレター、数字、またはスペースをバインドした場合でも、ダイアログまたはパネル内のテキストフィールドでそのキャラクターを入力できます。このようなフィールドの 1 つは、Claude が質問する「Other」の回答です。フィールドがフォーカスを持っている間、Ctrl、Alt、または Cmd なしで押したプリント可能なキーはフィールドに送られ、Claude Code はそれをバインディングと照合しません。
+修飾キーなしの文字、数字、またはスペースをバインドした場合でも、ダイアログまたはパネル内のテキストフィールドでその文字を入力できます。このようなフィールドの 1 つは、Claude が質問する「Other」の回答です。フィールドがフォーカスを持っている間、Ctrl、Alt、または Cmd なしで押したプリント可能なキーはフィールドに送られ、Claude Code はそれをバインディングと照合しません。
 
 これらのキーはフィールドがフォーカスを持っている間でもバインディングを実行します。
 
-* Enter、Escape、Tab、矢印キーなど、キャラクターを入力しないキー
+* Enter、Escape、Tab、矢印キーなど、文字を入力しないキー
 * Ctrl、Alt、または Cmd で押されたキー
 * 既に進行中の[キーシーケンス](#chords)の 2 番目のキーストローク
 

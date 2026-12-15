@@ -35,8 +35,8 @@ Claude は、選択した [GitHub リポジトリ](#connect-github)を分離さ�
 
 以下の手順は Anthropic がホストするセッションについて説明しています。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、クローンとそれ以降のすべてが組織独自のランナー上で実行され、ネットワーク境界、セットアップ、プッシュ動作はオペレーターが設定します。タスクを送信すると：
 
-1. **クローンと準備**：リポジトリが Anthropic が管理する VM にクローンされ、設定されている場合は [setup script](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts) が実行されます。
-2. **ネットワークの設定**：インターネットアクセスは環境の [access level](https://code.claude.com/docs/ja/cloud-environments.md#access-levels) に基づいて設定されます。
+1. **クローンと準備**：リポジトリが Anthropic が管理する VM にクローンされ、設定されている場合は[セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts)が実行されます。
+2. **ネットワークの設定**：インターネットアクセスは環境の[アクセスレベル](https://code.claude.com/docs/ja/cloud-environments.md#access-levels)に基づいて設定されます。
 3. **作業**：Claude はコードを分析し、変更を加え、テストを実行し、その作業をチェックします。全体を監視してステアリングすることも、完了したら戻ってくることもできます。
 4. **ブランチをプッシュ**：Claude が停止ポイントに達すると、ブランチを GitHub にプッシュします。diff をレビューし、インラインコメントを残し、PR を作成するか、別のメッセージを送信して続行します。
 
@@ -57,7 +57,7 @@ Claude Code はどこでも同じように動作します。変わるのは、�
 | **[権限モード](https://code.claude.com/docs/ja/permission-modes.md)** | 編集を受け入れる、Plan、Auto | ターミナルのすべてのモード。IDE と Desktop app については[権限モードを切り替える](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を参照してください | claude.ai とモバイルアプリから Manual、編集を受け入れる、Plan、または Auto |
 | **ネットワークアクセス** | 環境ごとに設定可能 | お客様のマシンのネットワーク | お客様のマシンのネットワーク |
 
-ローカルセッションをセットアップするには、[ターミナルクイックスタート](https://code.claude.com/docs/ja/quickstart.md)、[Desktop app](https://code.claude.com/docs/ja/desktop.md)、または [リモートコントロール](https://code.claude.com/docs/ja/remote-control.md) ドキュメントを参照してください。
+ローカルセッションをセットアップするには、[ターミナルクイックスタート](https://code.claude.com/docs/ja/quickstart.md)、[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)、または [Remote Control](https://code.claude.com/docs/ja/remote-control.md) ドキュメントを参照してください。
 
 ## GitHub を接続
 
@@ -83,26 +83,30 @@ GitHub への接続は 1 回限りのステップです。既に GitHub CLI を�
 
 **3. デフォルト環境をセットアップ**
 
-[cloud environment](https://code.claude.com/docs/ja/cloud-environments.md) は、セッション中に Claude が持つネットワークアクセスと、セッション開始時に実行される内容を制御する保存された設定です。GitHub を接続した後の動作はプランによって異なります。
+[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)は、セッション中に Claude が持つネットワークアクセスと、セッション開始時に実行される内容を制御する保存された設定です。GitHub を接続した後の動作はプランによって異なります。
 
 * **Pro、Max、および Ultra**：**Default** という名前の環境が自動的に用意されます。
 * **Team および Enterprise**：一部の組織では、claude.ai/code が **Default** を作成します。代わりに **Create your first cloud environment** フォームが表示された場合は、事前入力された名前とネットワークアクセスを変更せず、**Create & finish** ボタンをクリックして **Default** 環境を作成します。
 
 **Default** は [**Limited** ネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#access-levels) を使用します。セッションは [一般的なパッケージレジストリ](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains) およびその他の許可リストに登録されたドメインに到達できます。設定なしで利用可能な内容については、[インストール済みツール](https://code.claude.com/docs/ja/cloud-environments.md#installed-tools) を参照してください。
 
-最初のプロジェクトの場合、**Default** 環境はそのまま機能します。ネットワークアクセスを変更したり、環境変数を追加したり、セッション開始前に [setup script](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts) を実行したりするには、[環境を編集するか、追加の環境を作成](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment) してください。
+最初のプロジェクトの場合、**Default** 環境はそのまま機能します。ネットワークアクセスを変更したり、環境変数を追加したり、セッション開始前に[セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts)を実行したりするには、[環境を編集するか、追加の環境を作成](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment) してください。
 
 ### ターミナルから接続
 
 既に GitHub CLI（`gh`）を使用している場合は、ターミナルからクラウドセッション用に GitHub を接続できます。これには [Claude Code CLI](https://code.claude.com/docs/ja/quickstart.md) が必要です。Team および Enterprise プランでは、`/web-setup` は Owner が [Quick setup](https://code.claude.com/docs/ja/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise) をオンにした後にのみ利用可能です。
 
-`/web-setup` を実行すると、Claude Code は `gh auth token` が出力するトークンを読み取り、確認を求め、トークンを Anthropic に送信します。Anthropic はそれを claude.ai アカウントで暗号化して保存し、cloud セッションはそれを GitHub アクセスに使用します。これは [削除](#remove-the-web-setup-token) するまで続きます。自分で開始した cloud セッションは、そのトークンがアクセスできる任意のリポジトリにアクセスでき、Claude GitHub App をインストールする必要はありません。[project](https://code.claude.com/docs/ja/claude-projects.md#set-up-github-access) 内のスレッドは引き続き Claude GitHub App が必要です。
+`/web-setup` を実行すると、Claude Code は `gh auth token` が出力するトークンを読み取り、確認を求め、トークンを Anthropic に送信します。Anthropic はそれを claude.ai アカウントで暗号化して保存し、cloud セッションはそれを GitHub アクセスに使用します。これは [削除](#remove-the-web-setup-token) するまで続きます。自分で開始した cloud セッションは、そのトークンがアクセスできる任意のリポジトリにアクセスでき、Claude GitHub App をインストールする必要はありません。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#set-up-github-access)内のスレッドは引き続き Claude GitHub App が必要です。
 
 既にブラウザで GitHub を接続している場合、`/web-setup` は続行すると cloud セッションの接続が置き換わることを警告します。
 
 > [!NOTE]
 >
-> [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) が有効な組織、または [HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md) が適用されている組織は、`/web-setup` または他のクラウドセッション機能を使用できません。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用している組織も、クラウドセッションを開始できません。GitHub CLI がインストールされていない、または認証されていない場合、Claude Code はブラウザオンボーディングフローを開きます。
+> [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) が有効な組織は、`/web-setup` または他のクラウドセッション機能を使用できません。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用している組織も、クラウドセッションを開始できません。
+>
+> 組織に [HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md) が適用されている場合、`/web-setup` は使用できません。[統合 HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) が適用されると Owner はクラウドセッションをオンにできるため、それが適用されていてクラウドセッションがオンになっているかどうかを Owner に確認してください。
+
+GitHub CLI がインストールされていない、または認証されていない場合、Claude Code は代わりにブラウザオンボーディングフローを開きます。
 
 **1. GitHub CLI で認証**
 
@@ -173,7 +177,7 @@ Claude はリポジトリをクローンし、セットアップスクリプト�
 | `prompt` | 入力ボックスに事前入力するプロンプトテキスト。エイリアス `q` も受け入れられます。 |
 | `prompt_url` | クエリ文字列に埋め込むには長すぎるプロンプトのプロンプトテキストを取得する URL。URL はクロスオリジンリクエストを許可する必要があります。`prompt` も設定されている場合は無視されます。 |
 | `repositories` | 事前選択する `owner/repo` スラッグのコンマ区切りリスト。エイリアス `repo` も受け入れられます。 |
-| `environment` | 事前選択する [environment](#connect-github) の名前または ID。 |
+| `environment` | 事前選択する[環境](#connect-github)の名前または ID。 |
 
 各値を URL エンコードします。以下の例は、プロンプトとリポジトリが既に選択された状態でフォームを開きます：
 
@@ -244,7 +248,7 @@ Team および Enterprise プランでは、コマンドはデフォルトで非
 コマンドは他の 2 つのケースでも非表示になります。
 
 * 組織の `allow_remote_sessions` ポリシーがオフになっています。この場合、`/web-setup` を送信すると [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/ja/errors#cloud-sessions-are-disabled-by-your-organizations-policy) が返されます。v2.1.268 より前では、このケースも `Unknown command: /web-setup` を返していました。
-* Enterprise 組織で [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) が有効になっているか、[HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されています。いずれの場合もクラウドセッションは利用できなくなります。
+* Enterprise 組織で [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) が有効になっているか、[HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されています。
 
 ### `--cloud` を使用する場合に「Could not create a cloud environment」または「No cloud environment available」が表示される
 
@@ -252,7 +256,7 @@ Team および Enterprise プランでは、コマンドはデフォルトで非
 
 それ以外の場合、クラウドセッション機能は、環境がなければデフォルトのクラウド環境を自動的に作成します。「Could not create a cloud environment」が表示される場合、自動作成に失敗しました。「No cloud environment available」が表示される場合、CLI は自動作成より前のバージョンです。どちらの場合でも、Claude Code CLI で `/web-setup` を実行するか、[claude.ai/code](https://claude.ai/code) の[環境セレクター](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment)から環境を追加してください。
 
-### セットアップスクリプトが失敗した
+### Setup script failed
 
 [セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts)がゼロ以外のステータスで終了したため、セッションの開始に失敗したか、スクリプトがインストールに失敗したものがない状態でセッションが開始されました。セッションが開始された場合は、そのまま作業を続けられます。
 
@@ -271,7 +275,7 @@ Team および Enterprise プランでは、コマンドはデフォルトで非
 これを修正するには、スクリプトを調整して、5 分以内に確実に完了するようにしてください。
 
 * `&` と最終的な `wait` を使用して独立したインストールを並列で実行し、順序に実行する代わりに実行します。
-* 最大のダウンロードをセットアップスクリプトから[SessionStart hook](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts-vs-sessionstart-hooks)に移動して、バックグラウンドで起動し、セッションが完了中に使用可能になるようにします。
+* 最大のダウンロードをセットアップスクリプトから [SessionStart フック](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts-vs-sessionstart-hooks)に移動して、バックグラウンドで起動し、ダウンロードの完了を待たずにセッションが使用可能になるようにします。
 * セットアップスクリプトから長い再試行スリープを削除してください。停止した再試行ループは予算に対してカウントされるためです。
 
 ### タブを閉じた後もセッションが実行され続ける

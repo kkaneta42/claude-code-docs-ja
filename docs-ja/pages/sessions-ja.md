@@ -179,7 +179,7 @@ Claude Code は [`claude -p`](https://code.claude.com/docs/ja/headless)または
 | 起動時 | `claude -n auth-refactor` |
 | セッション中 | `/rename auth-refactor`。名前はプロンプトバーにも表示されます |
 | セッションピッカーから | セッションをハイライトして `Ctrl+R` を押します |
-| プラン受け入れ時 | [Plan Mode](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)でプランを受け入れると、既に設定していない限り、プランに基づいて生成されたタイトルがセッションに付けられます |
+| プラン受け入れ時 | [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)でプランを受け入れると、既にそのセッションに名前を付けていない限り、プランに基づいて生成されたタイトルがセッションに付けられます |
 | claude.ai または Claude アプリから | [Remote Control セッション](https://code.claude.com/docs/ja/remote-control.md#connect-from-another-device)の名前を変更します。Claude Code は CLI でも同じ名前を適用します。Claude Code v2.1.221 以降が必要です |
 | デスクトップアプリから | [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#organize-and-find-sessions)でセッションの名前を変更します |
 
@@ -265,7 +265,7 @@ claude --continue --fork-session
 
 * **Claude を 1 回実行して結果をキャプチャする**: [`--output-format json` または `stream-json`](https://code.claude.com/docs/ja/headless#get-structured-output) で `claude -p` を呼び出して、非インタラクティブ実行の結果、セッション ID、使用状況、およびコストを構造化 JSON としてキャプチャします。
 * **既存のセッションに質問する**: [`claude -p --resume`](https://code.claude.com/docs/ja/headless#continue-conversations) にセッション ID を渡して、フォローアップ プロンプト（要約リクエストなど）を送信し、構造化された応答をキャプチャします。
-* **セッションイベントに反応する**: [hooks](https://code.claude.com/docs/ja/hooks.md#common-input-fields) と [status line commands](https://code.claude.com/docs/ja/statusline.md#available-data) が入力として受け取る `transcript_path` フィールドを読みます。`SessionEnd` hook はセッションが終了したときにトランスクリプトをアーカイブできます。
+* **セッションイベントに反応する**: [フック](https://code.claude.com/docs/ja/hooks.md#common-input-fields)と[ステータスラインコマンド](https://code.claude.com/docs/ja/statusline.md#available-data)が入力として受け取る `transcript_path` フィールドを読みます。`SessionEnd` hook はセッションが終了したときにトランスクリプトをアーカイブできます。
 * **TypeScript または Python アプリに Claude を埋め込む**: [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) を使用して、各メッセージをプログラムで受け取ります。
 
 以下の例は 2 番目のインターフェースを使用しています。既存のセッションにフォローアップ プロンプトを送信し、`jq` で答えを読みます。
@@ -287,7 +287,7 @@ claude -p --resume <session-id> --output-format json "summarize what we changed"
 | `~/.claude` からストレージを移動する | [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) | 環境変数 |
 | [`<project>` ディレクトリに自分で名前を付ける](#name-the-project-directory-yourself) | [`CLAUDE_CODE_PROJECT_DIR_NAME`](https://code.claude.com/docs/ja/env-vars) | 環境変数 |
 | 30 日間の保持期間を変更する | [`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) | `settings.json` |
-| [Claude Desktop と Cowork トランスクリプト](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically) の年齢制限を設定する | [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) | ユーザー設定、管理設定、または `--settings` |
+| [Claude Desktop と Cowork トランスクリプト](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically) の保持期限を設定する | [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) | ユーザー設定、管理設定、または `--settings` |
 | `-p` または Agent SDK セッションのトランスクリプトファイルが大きくなるサイズを制限する | [`CLAUDE_CODE_TRANSCRIPT_LOCAL_GC`](https://code.claude.com/docs/ja/env-vars) | 環境変数 |
 | すべてのモードでトランスクリプト書き込みを抑制する | [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/ja/env-vars) | 環境変数 |
 | 1 つの非インタラクティブ実行の書き込みを抑制する | [`--no-session-persistence`](https://code.claude.com/docs/ja/cli-reference) | `claude -p` を使用した CLI フラグ |
@@ -298,7 +298,7 @@ claude -p --resume <session-id> --output-format json "summarize what we changed"
 
 ### プロジェクトディレクトリに自分で名前を付ける
 
-デフォルトでは、Claude Code は `<project>` 名をワーキングディレクトリパス全体から導出します。自分で名前を選択するには、`CLAUDE_CONFIG_DIR` と一緒に `CLAUDE_CODE_PROJECT_DIR_NAME` を設定してください。Claude Code はそのセッションのトランスクリプトと [自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory) をあなたの名前の下に保存します。これは Claude Code を埋め込み、各セッションに独自の設定ディレクトリを与えるホストに適しています。Claude Code v2.1.234 以降が必要です。
+デフォルトでは、Claude Code は `<project>` 名をワーキングディレクトリパス全体から導出します。自分で名前を選択するには、`CLAUDE_CONFIG_DIR` と一緒に `CLAUDE_CODE_PROJECT_DIR_NAME` を設定してください。Claude Code はそのセッションのトランスクリプトと [自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory) を指定した名前の下に保存します。これは Claude Code を埋め込み、各セッションに独自の設定ディレクトリを与えるホストに適しています。Claude Code v2.1.234 以降が必要です。
 
 たとえば、このローンチはテナント A のデータを `/srv/tenant-a` の下に保持し、そのプロジェクトディレクトリに `work` という名前を付けます。
 
@@ -314,7 +314,7 @@ Claude Code はセッションのトランスクリプトを `/srv/tenant-a/proj
 * **1 ～ 64 文字の英字、数字、ハイフン、またはアンダースコアを使用してください**: `con` などの Windows デバイス名を使用しないでください。Claude Code は他の値を無視し、導出された名前を使用します。
 * **`claude` を開始するシェル環境で設定してください**: Claude Code はスタートアップ時にその環境から一度だけ読み込むため、設定ファイルの `env` ブロックはそれを設定できません。
 
-設定ディレクトリのプロジェクトディレクトリに名前を付けたら、その名前でローンチし続けてください。同じ `CLAUDE_CONFIG_DIR` で Claude Code を開始しても `CLAUDE_CODE_PROJECT_DIR_NAME` がない場合、導出されたディレクトリを再度読み書きします。あなたの名前の下に保存されたセッションはディスク上に残ります。[セッションピッカー](#use-the-session-picker) で `Ctrl+A` を押して、その設定ディレクトリの下のすべてのプロジェクトディレクトリ（ピン留めされたものを含む）からセッションをリストアップし、どのようにローンチしても、[`claude --resume <session-id>`](#resume-a-session) はどちらの名前の下に保存されたセッションでも見つけます。
+設定ディレクトリのプロジェクトディレクトリに名前を付けたら、その名前でローンチし続けてください。同じ `CLAUDE_CONFIG_DIR` で Claude Code を開始しても `CLAUDE_CODE_PROJECT_DIR_NAME` がない場合、導出されたディレクトリを再度読み書きします。指定した名前の下に保存されたセッションはディスク上に残ります。[セッションピッカー](#use-the-session-picker) で `Ctrl+A` を押して、その設定ディレクトリの下のすべてのプロジェクトディレクトリ（ピン留めされたものを含む）からセッションをリストアップし、どのようにローンチしても、[`claude --resume <session-id>`](#resume-a-session) はどちらの名前の下に保存されたセッションでも見つけます。
 
 ## 関連項目
 
@@ -322,5 +322,5 @@ Claude Code はセッションのトランスクリプトを `/srv/tenant-a/proj
 
 * [Worktrees](https://code.claude.com/docs/ja/worktrees.md)：別のブランチで分離された並列セッションを実行します
 * [チェックポイント機能](https://code.claude.com/docs/ja/checkpointing.md)：コードと会話を以前のポイントに巻き戻します
-* [Context window](https://code.claude.com/docs/ja/context-window.md)：コンテキストを満たすもの、圧縮後に残るもの
-* [Non-interactive mode](https://code.claude.com/docs/ja/headless.md)：`claude -p` の下でのセッション動作
+* [コンテキストウィンドウ](https://code.claude.com/docs/ja/context-window.md)：コンテキストを満たすもの、圧縮後に残るもの
+* [非対話モード](https://code.claude.com/docs/ja/headless.md)：`claude -p` の下でのセッション動作

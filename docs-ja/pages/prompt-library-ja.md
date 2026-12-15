@@ -114,7 +114,7 @@ add rate limiting to the public API and make sure existing tests still pass
 write the migration, run it against the dev database, and confirm the schema matches
 ```
 
-**参照を指してください。** 既存のファイル、テスト、またはパターンに名前を付けて、新しいコードが既に持っているものと一致するようにしてください。
+**参照を指してください。** 既存のファイル、テスト、またはパターンを具体的に挙げて、新しいコードが既存のものと一致するようにしてください。
 
 ```text wrap theme={null}
 add a settings page that follows the same layout as the profile page
@@ -132,7 +132,7 @@ get the bundle size under 200KB and show me what you removed
 why is the build failing? @build.log
 ```
 
-**答えてほしい方法を言ってください。** 形式、長さ、または対象者に名前を付けて、説明がどのように使用するかに適合するようにしてください。すべての応答のデフォルトとして形式を作成するには、[出力スタイル](https://code.claude.com/docs/ja/output-styles.md)を設定してください。
+**答えてほしい方法を言ってください。** 形式、長さ、または対象者を指定して、説明が使い方に合うようにしてください。ある形式をすべての応答のデフォルトにするには、[出力スタイル](https://code.claude.com/docs/ja/output-styles.md)を設定してください。
 
 ```text wrap theme={null}
 explain how the payment retry logic works as an HTML page with a diagram, then open it in my browser

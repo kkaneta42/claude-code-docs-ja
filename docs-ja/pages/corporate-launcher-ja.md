@@ -18,7 +18,7 @@ agent:
 
 `CLAUDE_CODE_PROCESS_WRAPPER` は、Claude Code がそのバイナリから起動するすべてのプロセスをランチャーを通じて起動します。[バックグラウンドサービス](https://code.claude.com/docs/ja/agent-view.md#the-supervisor-process)、[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)でそれがホストするすべてのセッション、および更新後の Claude Code の再起動が含まれます。ランチャーの絶対パスに設定すると、Claude Code はランチャーを実行し、Claude Code コマンドをその引数として渡します。
 
-`PATH` 上の `claude` コマンドをラップするランチャーはこれらのプロセスに到達できません。これらのプロセスは `claude` を検索せずにバイナリの直接パスから起動するためです。
+`PATH` 上の `claude` コマンドをラップするランチャーは、バックグラウンドサービスやそれがホストするセッションに到達できません。これらのプロセスは `claude` を検索せずにバイナリの直接パスから起動するためです。
 
 > [!NOTE]
 >
@@ -35,7 +35,7 @@ agent:
 * 更新またはクラッシュ後にサービスが再生成するセッション。
 * 更新のインストールを完了するために Claude Code が自身を再起動するプロセス（エージェントビューの更新用再起動アクションを含む）。
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md) が起動するセッションプロセス。Claude Code v2.1.210 以降が必要です。
-* [agent teams](https://code.claude.com/docs/ja/agent-teams.md) が tmux または iTerm2 で起動するスプリットペインティームメイトセッション。ティームメイトペインはバックグラウンドプロセスではなくインタラクティブですが、Claude Code が独自のバイナリから起動するため、ランチャーがカバーします。Claude Code v2.1.210 以降が必要です。
+* [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)が tmux または iTerm2 で起動するスプリットペインのチームメイトセッション。チームメイトペインはバックグラウンドプロセスではなくインタラクティブですが、Claude Code が独自のバイナリから起動するため、ランチャーがカバーします。Claude Code v2.1.210 以降が必要です。
 
 Windows では、変数は無視されます。ランチャーコントラクトは `exec` に依存しており、Windows はこれをサポートしていません。変数が設定されている Windows マシンはすべてのプロセスをラップなしで実行し、正常に動作します。唯一の信号は[デバッグログ](https://code.claude.com/docs/ja/troubleshooting.md)の警告です。ランチャーポリシーが Windows をカバーしている場合、変数はそこでそれを満たしません。ロールアウトを計画する際に Windows マシンをラップなしとしてカウントしてください。
 
@@ -43,7 +43,7 @@ Windows では、変数は無視されます。ランチャーコントラクト
 
 以下のプロセスはランチャーを通じて起動しません。
 
-* ターミナルで自分で起動するセッション。これは呼び出し方法に関係なく実行されます。これらのセッションをカバーするには、`PATH` の前のディレクトリに `claude` という名前のスクリプトを配置し、ランチャーを実際のバイナリで実行します。管理されたシンボリックリンクを置き換えないでください。バックグラウンドサービスとそのセッションは `PATH` ルックアップなしで起動するため、2 つのランチャーはスタックしません。
+* ターミナルで自分で起動するセッション。これは呼び出したとおりの方法で実行されます。これらのセッションをカバーするには、`PATH` 上で先に現れるディレクトリに、実際のバイナリを指定してランチャーを実行する `claude` という名前のスクリプトを配置します。管理されたシンボリックリンクを置き換えないでください。バックグラウンドサービスとそのセッションは `PATH` ルックアップなしで起動するため、そこでは 2 つのランチャーはスタックしません。
 * `claude-cli://` ディープリンクから開かれたセッション。これはランチャーなしで新しいターミナルで起動します。新しいユーザーに対してディープリンクがセッションを開かないようにするには、そのユーザーが初めて Claude Code を実行する前に [`disableDeepLinkRegistration`](https://code.claude.com/docs/ja/settings-reference#disabledeeplinkregistration) を `"disable"` に設定してください。すでに[登録済みのハンドラー](https://code.claude.com/docs/ja/deep-links.md#registration-and-supported-platforms)があるユーザーの場合、この設定はハンドラーを削除しないため、ディープリンクは引き続きセッションを開きます。
 * `--worktree` と `--tmux` を組み合わせた再起動：ターミナルマルチプレクサーがそのペインを起動し、Claude Code のバイナリではありません。
 * [Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) が登録するネイティブメッセージングホスト：ブラウザーが起動し、Claude Code のバイナリではありません。
@@ -87,7 +87,7 @@ exec "$@"
 
 複数のソースが変数を設定する場合、管理設定値は `~/.claude/settings.json` とシェルでエクスポートされた値の両方をオーバーライドするため、ユーザーは自己生成を別のランチャーにポイントできません。
 
-[`processWrapper` 設定](https://code.claude.com/docs/ja/settings-reference#processwrapper)は名前付きのトップレベル設定キーと同じ値を持ちます。組織が設定を `env` ブロックではなく個別のキーとしてプッシュする場合に設定します。`processWrapper` 設定には Claude Code v2.1.210 以降が必要です。次の設定ファイルはキーを通じて同じランチャーを設定します。
+[`processWrapper` 設定](https://code.claude.com/docs/ja/settings-reference#processwrapper)は、同じ値を名前付きのトップレベル設定キーとして保持します。組織が設定を `env` ブロックではなく個別のキーとしてプッシュする場合に設定します。`processWrapper` 設定には Claude Code v2.1.210 以降が必要です。次の設定ファイルはキーを通じて同じランチャーを設定します。
 
 ```json theme={null}
 {
@@ -113,7 +113,7 @@ exec "$@"
 
 ## ランチャーコントラクト
 
-ランチャーが実行できない場合、Claude Code はプロセスをラップなしで起動する代わりに起動を拒否します。Windows では、[変数は無視され](#what-the-launcher-covers)、プロセスはラップなしで起動します。Claude Code はスクリプトをこれらのルールに保持します。
+ランチャーが実行できない場合、Claude Code はプロセスをラップなしで起動する代わりに起動を拒否します。Windows では、[変数は無視され](#what-the-launcher-covers)、プロセスはラップなしで起動します。Claude Code はスクリプトに次のルールへの準拠を求めます。
 
 * **`exec "$@"` で終了する。** フォークして終了するランチャーは、バックグラウンドサービスが追跡できない孤立した Claude Code プロセスをバックグラウンドに残します。エージェントビューはそのようなセッションを失敗とマークし、ランチャーを名前で示すメッセージを表示し、サービスはランチャーが残したものを回収します。
 * **Claude Code の引数を並べ替え、吸収、または追加しない。** 先頭に来るランチャーの[独自の引数](#pass-arguments-to-the-launcher)を取り除き、残りは受け取ったとおりに `exec` に渡します。
@@ -160,7 +160,7 @@ Claude Code が値から解決した起動コマンドを確認するには、[�
 
 ## `CLAUDE_CODE_SHELL_PREFIX` との関係
 
-`CLAUDE_CODE_PROCESS_WRAPPER` は Claude Code 独自のプロセスをラップし、コマンドを分離された argv トークンとしてランチャーに渡して `exec` します。[`CLAUDE_CODE_SHELL_PREFIX`](https://code.claude.com/docs/ja/env-vars) は Claude Code が代わりに実行するシェルコマンド（Bash ツール呼び出し、hooks、stdio MCP サーバーを起動するコマンドなど）をラップし、各コマンドを `$1` の単一のシェル引用文字列として渡して、ラッパーが再評価します。一方用に書かれたランチャーはもう一方として機能しません。
+`CLAUDE_CODE_PROCESS_WRAPPER` は Claude Code 独自のプロセスをラップし、コマンドを分離された argv トークンとしてランチャーに渡し、ランチャーがそれを `exec` します。[`CLAUDE_CODE_SHELL_PREFIX`](https://code.claude.com/docs/ja/env-vars) は Claude があなたに代わって実行するシェルコマンド（Bash ツール呼び出し、hooks、stdio MCP サーバーを起動するコマンドなど）をラップし、各コマンドを `$1` の単一のシェル引用文字列として渡して、ラッパーが再評価します。一方用に書かれたランチャーはもう一方として機能しません。
 
 ## 関連リソース
 

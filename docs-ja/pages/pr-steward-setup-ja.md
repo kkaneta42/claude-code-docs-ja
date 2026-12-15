@@ -118,7 +118,7 @@ PR Steward を開始するタイミングを選択します。
 | オプション | PR Steward が開始するタイミング |
 | :- | :- |
 | **Manual (@claude steward)** | 書き込みアクセス権を持つ人が `@claude steward` とコメントするか、`claude-pr-steward-watching` ラベルを追加したとき |
-| **On** | [対象となるプルリクエスト](https://code.claude.com/docs/ja/pr-steward.md#when-pr-steward-starts)が作成されたとき、再オープンされたとき、またはレビュー準備完了としてマークされたとき。また、まだ開始していないオープン中のプルリクエストへの次回のプッシュ時 |
+| **On** | [対象となるプルリクエスト](https://code.claude.com/docs/ja/pr-steward.md#when-pr-steward-starts)がオープン、再オープン、またはレビュー準備完了としてマークされたとき。また、まだ開始したことのないオープン中のプルリクエストに次のプッシュがあったとき。リストに登録されたボットのプルリクエストでは、[チェックが失敗した後](#when-pr-steward-starts-on-pull-requests-from-bots)、または誰かが依頼したときのみ |
 | **On (including drafts)** | **On** と同じで、ドラフトのプルリクエストも対象 |
 | **Off** | このリポジトリでは PR Steward は開始しない |
 
@@ -129,6 +129,122 @@ PR Steward を開始するタイミングを選択します。
 ### PR Steward の対象とする作成者を制限する
 
 作成者を対象外にするには、**Steward** スイッチの下にある **Excluded users** にその人の GitHub ユーザー名を追加します。
+
+## ボットからのプルリクエストで PR Steward を実行する
+
+PR Steward は、`renovate[bot]` や `dependabot[bot]` による依存関係の更新など、他のサービスのボットが作成したプルリクエストで作業できます。それらのプルリクエストでチェックが失敗すると、PR Steward は自ら開始して修正を試みることができます。そのためには、リポジトリが github.com 上にあり、その `.claude/skills/steward/SKILL.md` ファイルにボットが記載されている必要があります。
+
+ボットを記載する前に、[ブランチルールを追加](#require-reviews-with-branch-rules)し、次に [PR Steward をオンにしてリポジトリを追加](#turn-on-pr-steward-and-add-repositories)します。
+
+### 信頼するボットを決め、PR Steward がアクセスできる範囲を制限する
+
+ボットを記載するのは、そのプルリクエストを書き込みアクセス権を持つチームメイトのプルリクエストと同程度に信頼できる場合だけにしてください。たとえば、ミラーボットやインポートボットのように、外部のコントリビューターのコミットを含むプルリクエストを作成するボットは除外します。
+
+失敗したチェックを再現するために、PR Steward はプルリクエストのブランチをチェックアウトし、リポジトリのインストール、ビルド、テストを実行できます。その結果、更新された依存関係のコードが [PR Steward の実行場所](https://code.claude.com/docs/ja/pr-steward-security.md#pr-steward’s-session-environment)で実行されます。依存関係スキャナーやパッケージをブロックする他のツールによるチェックの失敗でも PR Steward が開始されることがあるため、CI が拒否したバージョンを PR Steward がインストールする可能性があります。
+
+ボットを記載する前に、[人が読む前に修正がマージされうる場合](#pull-requests-from-bots-with-auto-merge-on)と、[PR Steward セッション](https://code.claude.com/docs/ja/pr-steward-security.md)がアクセスできる範囲を確認してください。
+
+* **ブランチ**: セッションは、[GitHub が Claude GitHub App にプッシュを許可しているリポジトリ内の任意のブランチ](https://code.claude.com/docs/ja/pr-steward-security.md#requests-left-to-github’s-branch-rules)にプッシュできます。デフォルトブランチとリリースブランチに[ブランチルールを追加](#require-reviews-with-branch-rules)してください。アプリと、[セルフホスト環境のランナー](#run-pr-steward-in-a-self-hosted-environment)の Git ID は、それらのバイパスリストに含めないでください
+* **ワークフローファイル**: アプリのインストールが[ワークフローへの書き込み権限を付与しているか](https://code.claude.com/docs/ja/pr-steward-security.md#pr-steward’s-github-access)を確認してください。この権限があると、PR Steward はワークフローファイルへの変更をプッシュできます。この権限がある場合、セッションはワークフローファイルを新しいブランチにプッシュでき、GitHub Actions はそのブランチで Actions シークレットを使ってそれを実行できます。デフォルトブランチとリリースブランチのブランチルールは、そのブランチには適用されません
+* **環境と認証情報**: PR Steward の[環境](#choose-the-environment-pr-steward-runs-in)と[認証情報](#give-pr-steward-credentials-from-a-claude-tag-bundle)は、コードのビルドとテストに必要なものに限定してください。環境の[セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts)は、Claude Code の起動前にプルリクエストのブランチ上で実行されることがあります。それがリポジトリの依存関係をインストールする場合、PR Steward が作業を開始する前に更新された依存関係のコードが実行される可能性があります
+
+### PR Steward がトリガーする GitHub Actions ワークフローを確認する
+
+PR Steward のプッシュや、PR Steward が追加・削除する[ラベル](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#what-pr-steward-adds-to-a-pull-request)は、GitHub Actions ワークフローをトリガーすることがあります。その場合、それらのワークフローが更新された依存関係を実行する可能性があります。
+
+Dependabot を記載する前に、Actions シークレットと `GITHUB_TOKEN` の権限を確認してください。PR Steward がワークフローをトリガーした場合と Dependabot がトリガーした場合とでは、ワークフローが得るアクセス権が異なるためです。
+
+* **Dependabot が実行をトリガーした場合、または誰かがその実行を再実行した場合**: ほとんどのイベントで、GitHub はデフォルトで読み取り専用の `GITHUB_TOKEN` と、[Actions シークレットの代わりに Dependabot シークレット](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)を与えます
+* **PR Steward のプッシュまたはそのラベルのいずれかが実行をトリガーした場合**: その実行には、チームメイトがトリガーした実行と同じ `GITHUB_TOKEN` の権限と Actions シークレットが与えられます
+
+`github.actor != 'dependabot[bot]'` のように、`github.actor` の条件で記載済みのボットに対するジョブをスキップしている場合、PR Steward がワークフローをトリガーすると、そのジョブが実行される可能性があります。そのジョブがアクセスできる範囲を確認してください。
+
+### ボットに対して PR Steward をオンにする
+
+リポジトリには最大 20 個のボットを記載できます。ボットとは、ログイン名が `[bot]` で終わる他のサービスのアカウントです。`claude[bot]` は除外してください。リストにこのアカウントが含まれていると、PR Steward はリスト全体を拒否します。手順 2 と 3 には [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) ロールが必要です。
+
+ボットに対して PR Steward をオンにするには、ボットを記載し、組織の設定を確認して、結果をテストします。
+
+**1. .claude/skills/steward/SKILL.md にボットを記載する**
+
+デフォルトブランチで、リポジトリに `.claude/skills/steward/SKILL.md` がなければ作成し、そのフロントマターに `steward:` ブロックを追加します。
+
+次の例では、`renovate[bot]` を記載し、[支出上限](#spending-limit-for-pull-requests-from-bots)を設定しています。
+
+```markdown theme={null}
+---
+name: steward
+description: このリポジトリにおける PR Steward のハウスルール
+user-invocable: false
+disable-model-invocation: true
+steward:
+  bot_authors: ["bot:renovate"]
+  max_usd_per_pr: 10
+---
+```
+
+フロントマターはファイルの 1 行目から始める必要があります。各ボットは、`bot:` に続けて `[bot]` を除いたログイン名を記述します。ファイルに[すでにフロントマターがある](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository)場合は、`steward:` ブロックだけを追加します。
+
+**2. リポジトリの Steward を On に設定する**
+
+[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動し、リポジトリの横にある **Edit** をクリックします。PR Steward がボットのプルリクエストで、自ら、または誰かに依頼されたときに開始できるようにするには、**Steward** を **On** または **On (including drafts)** に設定します。どちらのオプションでも、PR Steward は人が作成した[対象となるプルリクエスト](https://code.claude.com/docs/ja/pr-steward.md#when-pr-steward-starts)でも自ら開始します。
+
+**3. PR Steward が対象とする作成者を確認する**
+
+**Edit** ダイアログを閉じます。**Claude Ship** ページで、**Steward** スイッチの下にある **Runs for** 設定を確認します。**Listed users only** になっている場合は、`renovate[bot]` などのボットのログイン名を記載ユーザーに追加します。
+
+**4. ボットのプルリクエストの 1 つで PR Steward をテストする**
+
+リポジトリにこれまで `steward:` ブロックがなかった場合は、それがデフォルトブランチに反映されてから最大 1 時間待ちます。その後、書き込みアクセス権を持つアカウントから、ドラフトではなく自動マージがオフになっている、ボットからのオープンなプルリクエストに `@claude steward` とコメントします。`claude-pr-steward-watching` ラベルと、**Claude PR Steward** という見出しのコメントが表示されます。
+
+`claude-pr-steward-watching` ラベルが表示されない場合は、[ボットからのプルリクエストで PR Steward が開始されなかった](https://code.claude.com/docs/ja/pr-steward-troubleshooting.md#pr-steward-didn’t-start-on-a-pull-request-from-a-bot)を参照してください。
+
+### ボットからのプルリクエストで PR Steward が開始されるタイミング
+
+記載済みのボットのプルリクエストでは、最新のコミットでチェックが失敗またはタイムアウトすると、PR Steward が自ら開始します。チェックは、プルリクエストが作成、再オープン、レビュー準備完了としてマーク、またはプッシュされてから 24 時間以内に失敗またはタイムアウトする必要があります。
+
+記載済みのボットからのプルリクエストでも、PR Steward が自ら開始しないものがあります。たとえば次のとおりです。
+
+* **ボットに対して PR Steward をオンにした時点ですでにオープンだったプルリクエスト**: PR Steward はボットの次のプッシュ後に開始できます。より早く開始するには、`@claude steward` とコメントします
+* **ドラフト**: **Steward** が **On (including drafts)** に設定されている場合を除き、レビュー準備完了としてマークします。チェックがすでに失敗している場合は、さらに `@claude steward` とコメントします
+* **`github-actions[bot]` からのプルリクエスト**: `@claude steward` とコメントします
+* **自動マージがオンになっているプルリクエスト**: [自動マージがオンになっているボットからのプルリクエスト](#pull-requests-from-bots-with-auto-merge-on)を参照してください
+
+その他の原因については、[ボットからのプルリクエストで PR Steward が開始されなかった](https://code.claude.com/docs/ja/pr-steward-troubleshooting.md#pr-steward-didn’t-start-on-a-pull-request-from-a-bot)を参照してください。
+
+### ボットからのプルリクエストの支出上限
+
+記載済みのボットからの各プルリクエストには独自の支出上限があり、そのプルリクエストでの PR Steward のすべてのセッションが対象になります。`max_usd_per_pr` キーを設定した場合を除き、上限は \$10 です。このキーには 5 から 50 までの数値を指定します。キーの変更が適用されるまでには最大 5 分かかることがあり、次回 PR Steward がそのプルリクエストで開始されたときに反映されます。
+
+上限に達すると、PR Steward はそのプルリクエストでの作業を停止し、その旨をコメントで伝えます。停止する前に支出が上限を超えることがあります。書き込みアクセス権を持つユーザーは、上限全額を使える状態で再び開始できます。
+
+次のコストと上限も適用されます。
+
+* **リポジトリの支出キャップと組織の上限**: [PR Steward の支出上限を設定する](#set-pr-steward’s-spend-limits)を参照してください。各セッションは、支出キャップとプルリクエストの上限の残額のうち、低い方で開始します
+* **Code Review**: [プッシュのたびにレビューが実行される](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)場合、PR Steward のプッシュによってレビューが開始されることがあり、これには[独自のコスト](https://code.claude.com/docs/ja/code-review-costs.md)がかかります
+
+### 自動マージがオンになっているボットからのプルリクエスト
+
+GitHub の自動マージがオンになっている記載済みのボットのプルリクエストでは、誰かが読む前に GitHub が修正をマージする可能性があるため、PR Steward は自ら開始しません。書き込みアクセス権を持つユーザーは、`@claude steward` でそこで開始できます。
+
+自動マージがオンのときに PR Steward が自ら開始できるようにするには、デフォルトブランチの `.claude/skills/steward/SKILL.md` で `steward:` の下に `allow_auto_merge: true` を追加します。キーを追加する前に PR Steward がプルリクエストをスキップしていた場合は、ボットにそのプルリクエストへ再度プッシュさせてください。
+
+> [!WARNING]
+>
+> PR Steward による修正は、誰かが読む前にマージされることがあります。たとえば次のような場合です。
+>
+> * `allow_auto_merge: true` を設定している
+> * 自動マージがオンになっているプルリクエストで、ユーザーが PR Steward を開始した
+> * PR Steward が開始した後に自動マージがオンにされた
+> * ボットが自身のプルリクエストをマージする
+>
+> 修正に事前のレビューが必要かどうかは、[ブランチルール](#require-reviews-with-branch-rules)によって決まります。
+
+### ボットからのプルリクエストで PR Steward を停止する
+
+ボットのプルリクエストで PR Steward が開始されないようにするには、デフォルトブランチの `.claude/skills/steward/SKILL.md` にある `bot_authors` リストからボットを削除します。変更が適用されるまでには最大 5 分かかることがあります。
+
+PR Steward は、すでに `claude-pr-steward-watching` ラベルが付いているプルリクエストでは作業を続けます。それらのプルリクエストのいずれかで停止するには、ラベルを削除するか、[`@claude stop` とコメント](https://code.claude.com/docs/ja/pr-steward-pull-requests#start-or-stop-pr-steward-on-one-pull-request)します。
 
 ## PR Steward の支出を管理する
 
@@ -144,6 +260,7 @@ PR Steward を開始するタイミングを選択します。
 
 * **PR Steward の月間上限、または組織の使用クレジット上限**：PR Steward は一時停止します。使用クレジットで再び支払えるようになると、次回のプッシュまたはコメント時に再開します
 * **支出上限額**：PR Steward はそのプルリクエストでの作業を停止します。停止する前に支出が上限額を超えることがあります。書き込みアクセス権を持つ人が、上限額を全額リセットした状態で再び開始できます。PR Steward が 1 つのプルリクエストで約 1 週間を超えて作業すると、新しい[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を開始することがあり、その場合は上限額が再び全額適用されます
+* **ボットのプルリクエストに対する上限**：[ボットからのプルリクエストの支出上限](#spending-limit-for-pull-requests-from-bots)を参照してください
 
 支出できる使用クレジットが残っていない場合、PR Steward は開始せず、**Claude Ship** ページに **Steward cannot start on pull requests** と表示されます。**Usage** ページで使用クレジットを追加するか、上限を引き上げてください。
 
@@ -171,7 +288,7 @@ PR Steward を実行する環境として、[セルフホスト環境](https://c
 >
 > PR Steward の最小バージョン以上を維持するには、Claude Code の新しいリリースが公開されるたびに[ランナーをアップグレード](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#pin-the-version)してください。
 >
-> ランナーで [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) を `0` に設定している場合は、プロキシやゲートウェイが [auto モードのサーバーレビューを通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ことを確認してから、この変数を削除してください。これは一時的な設定です。
+> ランナーで [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) を `0` に設定している場合は、プロキシやゲートウェイが [auto モードのサーバーレビューをそのまま転送する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ことを確認してから、この変数を削除してください。これは一時的な設定です。
 
 ### Claude Tag バンドルから PR Steward に認証情報を渡す
 

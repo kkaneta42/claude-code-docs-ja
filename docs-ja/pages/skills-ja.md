@@ -14,7 +14,7 @@ agent:
 
 > Claude Code でスキルを作成、管理、共有して Claude の機能を拡張します。カスタムコマンドとバンドルされたスキルが含まれます。
 
-スキルは Claude ができることを拡張します。`SKILL.md` ファイルに指示を記述すると、Claude はそれをツールキットに追加します。Claude は関連する場合にスキルを使用するか、`/skill-name` で直接呼び出すことができます。
+スキルは Claude ができることを拡張します。`SKILL.md` ファイルに指示を記述すると、Claude はそれをツールキットに追加します。Claude は関連する場合にスキルを使用します。ユーザーが `/skill-name` で直接呼び出すこともできます。
 
 同じ指示、チェックリスト、または複数ステップの手順をチャットに何度も貼り付けている場合、または CLAUDE.md のセクションが事実ではなく手順に成長している場合は、スキルを作成してください。CLAUDE.md のコンテンツとは異なり、スキルの本体は使用される場合にのみ読み込まれるため、長い参考資料は必要になるまでほぼコストがかかりません。
 
@@ -27,9 +27,9 @@ agent:
 > * **Claude が独自にコマンドを呼び出さないようにする**：コマンドファイルの[フロントマター](#frontmatter-reference)に [`disable-model-invocation: true`](#control-who-invokes-a-skill) を追加します
 > * **スクリプトなどの[サポートファイル](#add-supporting-files)を追加する**：コマンドをスキルに変換します。たとえば、`.claude/commands/deploy.md` を `.claude/skills/deploy/SKILL.md` に移動します。[フォルダ名がコマンドになる](#how-a-skill-gets-its-command-name)ため、引き続き `/deploy` と入力できます。
 
-Claude Code スキルは [Agent Skills](https://agentskills.io) オープンスタンダードに従い、複数の AI ツール全体で機能します。Claude Code は [呼び出し制御](#control-who-invokes-a-skill)、[サブエージェント実行](#run-skills-in-a-subagent)、[動的コンテキスト注入](#inject-dynamic-context)などの追加機能でスタンダードを拡張します。[Claude Code 外でスキルフロントマターを使用する](#using-skill-frontmatter-outside-claude-code)を参照して、どのフロントマターフィールドがスタンダードの一部であり、どれが Claude Code 拡張機能であるかを確認してください。
+Claude Code スキルは、複数の AI ツールで機能する [Agent Skills](https://agentskills.io) オープンスタンダードに従います。Claude Code は [呼び出し制御](#control-who-invokes-a-skill)、[サブエージェント実行](#run-skills-in-a-subagent)、[動的コンテキスト注入](#inject-dynamic-context)などの追加機能でスタンダードを拡張します。[Claude Code 外でスキルフロントマターを使用する](#using-skill-frontmatter-outside-claude-code)を参照して、どのフロントマターフィールドがスタンダードの一部であり、どれが Claude Code 拡張機能であるかを確認してください。
 
-## バンドルされたスキル
+## バンドルスキル
 
 Claude Code には、`/doctor`、`/code-review`、`/batch`、`/debug`、`/loop`、`/claude-api` などのバンドルされたスキルが含まれています。バンドルされたスキルはプロンプトベースです。Claude に詳細な指示を与え、ツールを使用して作業を調整させます。ほとんどの組み込みコマンドは、代わりに固定ロジックを直接実行します。
 
@@ -43,7 +43,7 @@ Claude Code には、`/doctor`、`/code-review`、`/batch`、`/debug`、`/loop`�
 >
 > [`/doctor`](https://code.claude.com/docs/ja/commands#all-commands) セットアップチェックアップは、`disableBundledSkills` がオンの場合でも入力可能なままです。これを非表示にするには、`DISABLE_DOCTOR_COMMAND` 環境変数を設定するか、[`skillOverrides`](#override-skill-visibility-from-settings) エントリ `"doctor": "off"` を設定します。
 
-バンドルされたスキルは、[コマンドリファレンス](https://code.claude.com/docs/ja/commands.md) に組み込みコマンドと一緒にリストされており、目的列に **Skill** とマークされています。
+バンドルされたスキルは、[コマンドリファレンス](https://code.claude.com/docs/ja/commands.md) に組み込みコマンドと一緒にリストされており、目的列に**スキル**とマークされています。
 
 ### `/doctor` でセットアップを確認する
 
@@ -106,13 +106,13 @@ Claude は、失敗したコマンドや欠落したステップなど、実行�
 | `latency-optimize` | 既存の Claude API コードのどこで時間がかかっているかを見つけ、待ち時間を短縮する変更を提案する | v2.1.319 以降 |
 | `build-eval` | Claude を搭載したアプリ用の eval セットをビルドする | v2.1.259 以降 |
 | `hillclimb` | 既存の eval に対してアプリを反復的に改善する | v2.1.259 以降 |
-| `preserved-thinking-migration` | 統合が以前のターン、システムプロンプト、またはツールリストに対して行う編集を見つけます。これは [preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking) ブロックを無効にし、各ブロックがどの程度の推論を削除するかを測定し、一度に 1 つずつ修正を提案します。各変更後に再測定します | v2.1.282 以降 |
+| `preserved-thinking-migration` | 統合が以前のターン、システムプロンプト、またはツールリストに対して行う編集のうち、[preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking) ブロックを無効にするものを見つけ、各編集で失われる推論の量を測定し、一度に 1 つずつ修正を提案します。各変更後に再測定します | v2.1.282 以降 |
 
 ## はじめに
 
 ### 最初のスキルを作成する
 
-この例では、Git リポジトリ内のコミットされていない変更を要約し、危険な点にフラグを付けるスキルを作成します。ライブ diff をプロンプトに取り込んでから Claude が読むため、Claude が開いているファイルから推測できるものではなく、実際の作業ツリーに基づいた応答が得られます。Claude は、変更について質問するときに自動的にスキルを読み込むか、`/summarize-changes` で直接呼び出すことができます。
+この例では、Git リポジトリ内のコミットされていない変更を要約し、危険な点にフラグを付けるスキルを作成します。ライブ diff をプロンプトに取り込んでから Claude が読むため、Claude が開いているファイルから推測できるものではなく、実際の作業ツリーに基づいた応答が得られます。Claude は、ユーザーが変更について質問するときに自動的にスキルを読み込みます。ユーザーが `/summarize-changes` で直接呼び出すこともできます。
 
 **1. スキルディレクトリを作成する**
 
@@ -338,14 +338,14 @@ Claude Code が同期スキルの本文をどう扱うかは、セッション�
 
 [MCP サーバーはスキルを提供できます](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)。これらを使用するには Claude Code v2.1.331 以降が必要です。Claude は、スキルのサポートファイルを [MCP リソース](https://code.claude.com/docs/ja/mcp.md#use-mcp-resources)としてサーバーから読み取ります。プロンプトとルールについては、[MCP スキルの承認](https://code.claude.com/docs/ja/mcp.md#approvals-for-mcp-skills)を参照してください。
 
-#### 適用されないスキル機能
+#### Claude Code が MCP スキルで無視する機能
 
 コンテンツはサーバーが提供するため、MCP スキルでは[ローカルスキル](#where-skills-live)の次の機能を使用できません。
 
-* **フロントマターのフィールド**：Claude Code は `allowed-tools`、`disallowed-tools`、`hooks`、`model`、`effort`、`context`、`agent`、`background`、`shell`、`paths`、`metadata` を無視します
-* **[`!` コマンド](#inject-dynamic-context)**：実行されません
-* **`@` 参照**：ファイルは添付されません
-* **`${CLAUDE_PROJECT_DIR}` と `${CLAUDE_SESSION_ID}`**：置換されません
+* **フロントマターのフィールド**：`allowed-tools`、`disallowed-tools`、`hooks`、`model`、`effort`、`context`、`agent`、`background`、`shell`、`paths`、`metadata`
+* [`!` コマンド](#inject-dynamic-context)
+* `@` ファイル参照
+* `${CLAUDE_PROJECT_DIR}` と `${CLAUDE_SESSION_ID}` の置換
 
 ### セッション中にスキルを編集する
 
@@ -1047,13 +1047,13 @@ Claude Code は、`allow` ルールをスキル自身の名前と Claude の呼�
 
 * **プロジェクトスキル**: `.claude/skills/` をバージョン管理にコミットする
 * **プラグイン**: [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)に `skills/` ディレクトリを作成する
-* **マネージド**: [マネージド設定](https://code.claude.com/docs/ja/managed-settings.md)を通じて組織全体にデプロイする
+* **マネージド**: [管理設定](https://code.claude.com/docs/ja/managed-settings.md)を通じて組織全体にデプロイする
 
 ## トラブルシューティング
 
 ### スキルがトリガーされない
 
-Claude がスキルを期待通りに使用しない場合：
+想定した場面で Claude がスキルを使用しない場合：
 
 1. 説明にユーザーが自然に言うキーワードが含まれているか確認してください
 2. スキルが `What skills are available?` に表示されているか確認してください
@@ -1126,7 +1126,7 @@ v2.1.280 より前は、`~/.claude/skills/` に `manifest.json` という名前�
 * **[スキル出力品質の評価](https://agentskills.io/skill-creation/evaluating-skills)**：agentskills.io の eval ファイル形式と反復ワークフロー
 * **[スキル作成のベストプラクティス](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)**：Claude 製品全体に適用される作成ガイダンス
 * **[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)**：特化したエージェントにタスクを委任する
-* **[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)**：他の拡張機能でスキルをパッケージ化して配布する
+* **[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)**：他の拡張機能と一緒にスキルをパッケージ化して配布する
 * **[フック](https://code.claude.com/docs/ja/hooks.md)**：ツールイベント周辺のワークフローを自動化する
 * **[メモリ](https://code.claude.com/docs/ja/memory.md)**：永続的なコンテキストのための CLAUDE.md ファイルを管理する
 * **[コマンド](https://code.claude.com/docs/ja/commands.md)**：組み込みコマンドとバンドルされたスキルのリファレンス

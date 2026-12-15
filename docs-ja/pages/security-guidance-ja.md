@@ -22,10 +22,10 @@ security guidance プラグインは、Claude が作業中に自身のコード�
 
 ## 前提条件
 
-* `PATH` 上の Python 3.7 以降。agentic コミットレビューには Python 3.10 以降が必要です。また、Claude Code が Amazon Bedrock や Google Cloud の Agent Platform などのサードパーティプロバイダーを使用する場合、すべてのモデルバックアップレビューにも Python 3.10 以降が必要です。プラグインは `python3.13` から `python3.10` のバージョン指定インタープリターを優先し、その後 `python3`、`python`、`py -3` にフォールバックします
+* `PATH` 上の Python 3.7 以降。agentic コミットレビューには Python 3.10 以降が必要です。また、Claude Code が Amazon Bedrock や Google Cloud の Agent Platform などのサードパーティプロバイダーを使用する場合、モデルによるすべてのレビューにも Python 3.10 以降が必要です。プラグインは `python3.13` から `python3.10` のバージョン指定インタープリターを優先し、その後 `python3`、`python`、`py -3` にフォールバックします
 * 作業するディレクトリ用の git リポジトリ。ターン終了とコミットレビューは git 状態に対して diff を行い、リポジトリ外では無音でスキップします。編集ごとのパターンチェックはどこでも機能します
 
-初回実行時、プラグインは `~/.claude/security/` の下に仮想環境を作成し、Claude Agent SDK をインストールします。これには `pip` とネットワークアクセスが必要です。そのインストールが失敗した場合、または利用可能な Python が 3.10 より古い場合、ファーストパーティ認証でのコミットレビューは agentic なものではなく、単一ショットレビューにフォールバックします。Amazon Bedrock や Google Cloud の Agent Platform などのサードパーティプロバイダーでは、モデルバックアップレビューは SDK 自体を必要とするため、スキップされます。プラグインは、古い Python が原因である場合、1 回限りの通知を表示します。
+初回実行時、プラグインは `~/.claude/security/` の下に仮想環境を作成し、Claude Agent SDK をインストールします。これには `pip` とネットワークアクセスが必要です。そのインストールが失敗した場合、または利用可能な Python が 3.10 より古い場合、ファーストパーティ認証でのコミットレビューは agentic なものではなく、単一ショットレビューにフォールバックします。Amazon Bedrock や Google Cloud の Agent Platform などのサードパーティプロバイダーでは、モデルによるレビューは SDK 自体を必要とするため、スキップされます。プラグインは、古い Python が原因である場合、1 回限りの通知を表示します。
 
 ## プラグインをインストールする
 
@@ -44,7 +44,7 @@ security guidance プラグインは、Claude が作業中に自身のコード�
 
 [スコープ](https://code.claude.com/docs/ja/plugins/install.md#choose-an-install-scope)を尋ねられた場合は、ユーザースコープを選択して、このマシンで開始するすべての新しいローカルセッションでプラグインが読み込まれるようにします。
 
-インストールが失敗した場合、Claude Code が報告するメッセージに一致させてください：
+インストールが失敗した場合、Claude Code が報告するメッセージに該当する項目を確認してください：
 
 * `Marketplace "claude-plugins-official" not found`：`/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行してください。
 * `Plugin "<name>" not found in marketplace "claude-plugins-official"`：ローカルにあるマーケットプレイスカタログのコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行してください。再試行しても同じメッセージが表示される場合は、[マーケットプレイスでプラグインが見つからない](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace)を参照してください。
@@ -53,7 +53,7 @@ security guidance プラグインは、Claude が作業中に自身のコード�
 
 ### ローカルセッションでチームに対して有効化する
 
-リポジトリで開始するローカルセッションでプラグインをオンにするには、プロジェクトのチェックイン設定で宣言します：
+チームメイトがリポジトリで開始するローカルセッションでプラグインをオンにするには、プロジェクトのチェックイン設定で宣言します：
 
 ```json .claude/settings.json theme={null}
 {
@@ -72,7 +72,7 @@ security guidance プラグインは、Claude が作業中に自身のコード�
 プラグインは 3 つのポイントで Claude の作業をレビューし、それぞれ異なる深さです：
 
 * [各ファイル編集時](#on-each-file-edit)：リスキーな呼び出しの高速パターンマッチ、モデル呼び出しなし
-* [各ターンの終了時](#at-the-end-of-each-turn)：そのターンが変更したすべてのバックグラウンドモデルレビュー
+* [各ターンの終了時](#at-the-end-of-each-turn)：そのターンが変更したすべての内容に対する、バックグラウンドでのモデルレビュー
 * [Claude が行う各コミットまたはプッシュ時](#on-each-commit-or-push-claude-makes)：周囲のコードを読む深い agentic レビュー
 
 各レイヤーは [独自のルールを追加](#add-your-own-rules) することで拡張できます。組み込みチェックは個別に削除することはできませんが、各レイヤーは [独立して無効化](#disable-or-uninstall) できます。
@@ -120,11 +120,11 @@ Claude が Bash ツールを通じて `git commit` または `git push` を実�
 
 ## 独自のルールを追加する
 
-プラグインには 2 つの拡張ポイントがあります：モデルバックアップレビュー用の Markdown ガイダンスファイルと、編集ごとの文字列マッチ用の YAML または JSON パターンファイルです。どちらも加算的です。チェックを追加できますが、これらのファイルから組み込みのものを無効化することはできません。
+プラグインには 2 つの拡張ポイントがあります：モデルによるレビュー用の Markdown ガイダンスファイルと、編集ごとの文字列マッチ用の YAML または JSON パターンファイルです。どちらも加算的です。チェックを追加できますが、これらのファイルから組み込みのものを無効化することはできません。
 
-### モデルバックアップレビュー用のガイダンスを追加する
+### モデルによるレビュー用のガイダンスを追加する
 
-プロジェクトに `.claude/claude-security-guidance.md` を作成し、脅威モデルとレビューチェックリストを平文で説明します。モデルバックアップレビューは、組み込みの脆弱性チェックリストと一緒に追加のコンテキストとして読み込みます。
+プロジェクトに `.claude/claude-security-guidance.md` を作成し、脅威モデルとレビューチェックリストを平易な言葉で説明します。モデルによるレビューは、組み込みの脆弱性チェックリストと一緒に追加のコンテキストとして読み込みます。
 
 以下の例は、ロールゲートされた管理ルートとカスタマーデータロギングポリシーを持つウェブサービス用です：
 
@@ -193,7 +193,7 @@ patterns:
 | `ENABLE_PATTERN_RULES=0` | [編集ごとのパターンチェック](#on-each-file-edit) を無効化 |
 | `ENABLE_STOP_REVIEW=0` | [ターン終了 diff レビュー](#at-the-end-of-each-turn) を無効化 |
 | `ENABLE_COMMIT_REVIEW=0` | [コミットとプッシュレビュー](#on-each-commit-or-push-claude-makes) を無効化 |
-| `ENABLE_CODE_SECURITY_REVIEW=0` | すべてのモデルバックアップレビューを一度に無効化 |
+| `ENABLE_CODE_SECURITY_REVIEW=0` | モデルによるすべてのレビューを一度に無効化 |
 | `SECURITY_GUIDANCE_DISABLE=1` | アンインストールせずにプラグイン全体を無効化 |
 
 ユーザースコープでプラグインを一時停止するには：
@@ -212,7 +212,7 @@ patterns:
 
 ## プラグインが Claude Code とどのように統合されるか
 
-プラグインは完全に [hooks](https://code.claude.com/docs/ja/hooks.md) 上に構築されています。これは Claude のループの特定のポイントで独自のコードを実行するメカニズムです。登録されます：
+プラグインは完全に[フック](https://code.claude.com/docs/ja/hooks.md)上に構築されています。これは Claude のループの特定のポイントで独自のコードを実行するメカニズムです。登録されます：
 
 | フックイベント | 目的 |
 | :- | :- |
@@ -253,5 +253,5 @@ Claude が書いている変更ではなく、既に持っているコード内�
 このページが触れるピースについてさらに深く掘り下げるには：
 
 * [Code Review](https://code.claude.com/docs/ja/code-review.md)：PR 時のマルチエージェントレビューをセットアップ
-* [フックでワークフローを自動化](https://code.claude.com/docs/ja/hooks-guide.md)：同じライフサイクルポイントで独自のチェックを構築
+* [フックでアクションを自動化する](https://code.claude.com/docs/ja/hooks-guide.md)：同じライフサイクルポイントで独自のチェックを構築
 * [公式マーケットプレイスでプラグインを検索](https://code.claude.com/docs/ja/plugins/anthropic-marketplaces.md#find-plugins-in-the-official-marketplace)：他の公式プラグインを参照する場所

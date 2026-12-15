@@ -354,13 +354,13 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
-| [Channels](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
+| [チャネル](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
 | [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
 | Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | Owner が有効化 | Owner が有効化 |
 | [Code Review](https://code.claude.com/docs/ja/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [Claude Approvals](https://code.claude.com/docs/ja/approvals.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
-| [Artifacts](https://code.claude.com/docs/ja/artifacts.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [アーティファクト](https://code.claude.com/docs/ja/artifacts.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [アナリティクスダッシュボードと貢献メトリクス](https://code.claude.com/docs/ja/analytics.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [Enterprise Analytics API](https://code.claude.com/docs/ja/analytics.md#access-data-programmatically) | ✗ | ✗ | ✗ | ✗ | ✓ |
 | [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
@@ -383,7 +383,7 @@ Claude Code では、Max と Ultra の機能は同じであり、[利用可能�
 
 ## モデルの利用可能性
 
-プロバイダーとリージョンごとに利用可能な Claude モデルとコンテキストウィンドウサイズについては、[モデル設定](https://code.claude.com/docs/ja/model-config.md)と [モデル概要](https://platform.claude.com/docs/en/about-claude/models/overview)を参照してください。Vision、PDF 入力、および拡張思考はモデル機能であり Claude Code 機能ではなく、モデルを提供するすべてのプロバイダーで動作します。[Prompt caching](https://code.claude.com/docs/ja/prompt-caching.md) はほとんどのプロバイダーで同じように動作します。Amazon Bedrock では、サポートはモデルによって異なります。
+プロバイダーとリージョンごとに利用可能な Claude モデルとコンテキストウィンドウサイズについては、[モデル設定](https://code.claude.com/docs/ja/model-config.md)と [モデル概要](https://platform.claude.com/docs/en/about-claude/models/overview)を参照してください。Vision、PDF 入力、および拡張思考はモデル機能であり Claude Code 機能ではなく、モデルを提供するすべてのプロバイダーで動作します。[プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)はほとんどのプロバイダーで同じように動作します。Amazon Bedrock では、サポートはモデルによって異なります。
 
 ## 関連リソース
 

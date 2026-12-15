@@ -20,12 +20,12 @@ Claude Code のゼロデータ保持（ZDR）は、Claude for Enterprise の適�
 >
 > ZDR は標準的な Claude for Enterprise プランに含まれておらず、管理者設定から有効化することはできません。適格なアカウントで利用可能であり、Anthropic による個別の有効化が必要です。組織が ZDR を必要とする場合は、[営業に連絡](https://www.anthropic.com/contact-sales?utm_source=claude_code\&utm_medium=docs\&utm_content=zero_data_retention_request)するか、Anthropic アカウントチームに連絡して適格性を確認してください。
 
-HIPAA を有効にした Claude for Enterprise の組織は、HIPAA 設定を Claude Code（ローカルモード）と Cowork（ローカルモード）に適用すると、ZDR なしで Claude Code CLI と Claude Desktop の Code タブをビジネスアソシエイト契約（BAA）の対象にできます。[HIPAA 対応組織向けに Claude Code（ローカルモード）をセットアップする](https://code.claude.com/docs/ja/hipaa-setup.md)を参照してください。HIPAA 設定のない組織では、Claude Code を BAA の対象とするために引き続き ZDR が必要です。対象サービス（Eligible Services）の一覧については、[実装ガイド](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)を参照してください。
+HIPAA を有効にした Claude for Enterprise の組織は、統合された HIPAA 設定、または以前の（ローカルモード）設定を適用すると、ZDR なしで Claude Code CLI と Claude Desktop の Code タブにおけるローカルセッションをビジネスアソシエイト契約（BAA）の対象にできます。[HIPAA 対応組織向けに Claude Code をセットアップする](https://code.claude.com/docs/ja/hipaa-setup.md)を参照してください。HIPAA 設定のない組織では、Claude Code を BAA の対象とするために引き続き ZDR が必要です。対象サービス（Eligible Services）の一覧については、[実装ガイド](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)を参照してください。
 
 Claude for Enterprise 上の ZDR により、エンタープライズカスタマーは Claude Code をゼロデータ保持で使用し、管理機能にアクセスできます：
 
 * ユーザーごとのコスト管理
-* [Analytics](https://code.claude.com/docs/ja/analytics.md) ダッシュボード
+* [分析](https://code.claude.com/docs/ja/analytics.md)ダッシュボード
 * [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)
 * 監査ログ
 
@@ -70,7 +70,7 @@ Claude for Enterprise 上の Claude Code 組織に対して ZDR が有効化さ�
 | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)（[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md#cloud-sessions)から開始されたものを含む） | セッションデータのサーバー側ストレージが必要です。これには、プロンプトと完了を含む会話履歴が含まれます。 |
 | [Chat と Cowork の統合](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization) | クラウドセッションが必要です。 |
 | [Claude Tag](https://claude.com/docs/claude-tag) | チャネルメモリとセッショントランスクリプトを保持します。 |
-| Claude Code の [Artifacts](https://code.claude.com/docs/ja/artifacts.md)（[Claude Docs](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) と [Claude Sheets](https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets) を含む） | Anthropic が運用するインフラストラクチャにそのコンテンツを保存する必要があります。 |
+| Claude Code の[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)（[Claude Docs](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) と [Claude Sheets](https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets) を含む） | Anthropic が運用するインフラストラクチャにそのコンテンツを保存する必要があります。 |
 | フィードバック送信（`/feedback`、`/bug`、`/share`） | フィードバックを送信すると、会話データが Anthropic に送信されます。 |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | Anthropic サーバーにセッショントランスクリプトを保存して、デバイス間で会話を同期します。 |
 

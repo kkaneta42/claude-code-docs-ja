@@ -491,7 +491,7 @@ ln -s AGENTS.md CLAUDE.md
 
 ## 自動メモリ
 
-自動メモリを使用すると、Claude は何も書かずにセッション間で知識を蓄積できます。Claude は作業中に自分自身のためにメモを 4 種類保存します。Claude はメモリファイルのフロントマターに `type` フィールドとして種類を記録します。
+自動メモリを使用すると、あなたが何も書かなくても、Claude はセッション間で知識を蓄積できます。Claude は作業中に自分自身のためにメモを 4 種類保存します。Claude はメモリファイルのフロントマターに `type` フィールドとして種類を記録します。
 
 * `user`：あなたの役割、専門知識、および作業の好み
 * `feedback`：Claude に与える修正と確認するアプローチ
@@ -674,6 +674,6 @@ v2.1.309 より前では、Claude Code はオンデマンドで読み込まれ�
 ## 関連リソース
 
 * [設定をデバッグする](https://code.claude.com/docs/ja/debug-your-config.md): CLAUDE.md または設定が有効にならない理由を診断する
-* [Skills](https://code.claude.com/docs/ja/skills.md): オンデマンドで読み込まれる反復可能なワークフローをパッケージ化する
-* [Settings](https://code.claude.com/docs/ja/settings.md): 設定ファイルで Claude Code の動作を設定する
+* [スキル](https://code.claude.com/docs/ja/skills.md): オンデマンドで読み込まれる反復可能なワークフローをパッケージ化する
+* [設定](https://code.claude.com/docs/ja/settings.md): 設定ファイルで Claude Code の動作を設定する
 * [Subagent メモリ](https://code.claude.com/docs/ja/sub-agents.md#enable-persistent-memory): subagent が独自の自動メモリを保持できるようにする

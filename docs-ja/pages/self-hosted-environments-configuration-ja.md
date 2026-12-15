@@ -270,7 +270,7 @@ exit "$rc"
 
 スクリプト内の `GIT_ALLOW_PROTOCOL` 行は、git を HTTPS、HTTP、SSH のリモートに制限します。ランナーの環境で独自の空でない `GIT_ALLOW_PROTOCOL` リストがすでに設定されている場合、スクリプトはそのリストを維持します。
 
-フックは、ランナーホスト上の独自の環境で利用可能な git 認証情報を使用してプッシュします。[イメージに認証情報がない姿勢](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git)の下では、組み込みクローンが Anthropic git プロキシを通過する場合を含めて、認証情報がないため、フック内で短期間のプッシュ認証情報を発行します。フックが受け取る `CLAUDE_CODE_SESSION_ACCESS_TOKEN` のセッショントークンを独自のトークンサービスと交換し、[Verify session identity](https://code.claude.com/docs/ja/self-hosted-environments-identity.md) が説明するように検証します。
+フックは、ランナーホスト上の独自の環境で利用可能な git 認証情報を使用してプッシュします。[イメージに認証情報がない姿勢](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git)の下では、組み込みクローンが Anthropic git プロキシを通過する場合を含めて、認証情報がないため、フック内で短期間のプッシュ認証情報を発行します。フックが受け取る `CLAUDE_CODE_SESSION_ACCESS_TOKEN` のセッショントークンを独自のトークンサービスと交換し、[セッション ID を検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md)の説明に従って検証します。
 
 フックが git に渡す認証情報はすべて、セッションが取得できるものとして扱い、このプッシュ以上のことができないように発行してください。フック内の git はセッションが書き込める設定ファイルを読み取り、そのいずれかで指定された認証情報ヘルパーやフィルタードライバーはフックの権限で実行されます。また、これらのファイル内の設定によって、どのリモートを指定してもプッシュの送信先が変わる可能性があります。ランナーがフック内で固定する git 設定と、これらのファイルに委ねる設定については、[ライフサイクルフック内の Git 設定](#git-configuration-inside-lifecycle-hooks)を参照してください。
 
@@ -535,7 +535,7 @@ claude self-hosted-runner orchestrator \
 
 オーケストレーターは、すでに送信済みのポーリングとすべてのフックが完了した時点で終了します。`--shutdown-drain-sec` の秒数が経過すると、まだ実行中のフックは `SIGTERM` を受け取り、オーケストレーターは終了します。2 回目の `SIGTERM` または任意の `SIGINT` を受け取った場合も、待機せずに同じ動作をします。`[runner:orchestrator] stop summary:` を含むログ行には、フックとスポーン要求の数が、それぞれの終了の仕方ごとに集計されます。
 
-`--shutdown-drain-sec` を指定しない場合、オーケストレーターは `SIGTERM` または `SIGINT` を受け取るとすぐに停止します。実行中の各フックは `SIGTERM` を受け取り、Anthropic には何も通知されません。その結果、ランナーが起動されなかったセッションは、Anthropic が[再要求する](#the-spawn-runner-hook)までキューに残る可能性があります。再要求は `--expected-spawn-seconds`（デフォルトは 120 秒）が経過した時点で行われます。
+`--shutdown-drain-sec` を指定していないオーケストレーターに `SIGTERM` または `SIGINT` を送信すると、実行中の各フックはすぐに `SIGTERM` を受け取り、フックが停止されたことは Anthropic に通知されません。その結果、ランナーが起動されなかったセッションは、Anthropic が[再要求する](#the-spawn-runner-hook)までキューに残る可能性があります。再要求は `--expected-spawn-seconds`（デフォルトは 120 秒）が経過した時点で行われます。
 
 > [!NOTE]
 >
@@ -632,7 +632,7 @@ env | grep -E 'CLAUDE_CODE_USE_(BEDROCK|VERTEX)'
 
 モデルリクエストを Amazon Bedrock または Google Cloud の Agent Platform に送信するセッションは、Anthropic API 上のセッションと次の点で異なります。
 
-* **claude.ai からのポリシー**：[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)はこれらのセッションに届きません。Owner が Claude Code の管理設定で設定する組織ポリシーも届かないため、Claude Code はセッション内でそれらを適用しません。依存するルールは、ランナーイメージの[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)に記述してください。
+* **claude.ai からのポリシー**：[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)はこれらのセッションに届きません。Owner が Claude Code の管理者設定で設定する組織ポリシーも届かないため、Claude Code はセッション内でそれらを適用しません。依存するルールは、ランナーイメージの[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)に記述してください。
 * **アカウントのスキルとプラグイン**：これらのセッションは、各ユーザーの claude.ai アカウントで有効になっているスキルやプラグインをダウンロードしません。[各セッションの設定の組み立て方](#how-each-session’s-config-is-assembled)を参照してください。
 * **ファイル**：claude.ai やモバイルアプリ、デスクトップアプリでセッションに添付されたファイルはセッションに届かず、Claude は [`SendUserFile` ツール](https://code.claude.com/docs/ja/tools-reference)でファイルを送り返すこともできません。代わりに、入力ファイルはリポジトリまたはランナー上に配置してください。
 * **モデルの選択**：Anthropic のコントロールプレーンが各セッションのモデルを送信し、モデルが指定されずにセッションが開始された場合、Claude Code はそのプロバイダーのデフォルトを使用します。ランナーの環境で `ANTHROPIC_MODEL` や `ANTHROPIC_DEFAULT_MODEL` を使ってモデルを選択することはできませんが、エイリアスの解決先を固定することはできます。
@@ -708,7 +708,7 @@ Anthropic のコントロールプレーンは、Claude Code Remote という名
 
 サーバー全体を指定するルールは、サーバーに後から追加されるツールにも適用されます。1 つのツールだけをオフにして残りを維持するには、`mcp__Claude_Code_Remote__add_repo` のように、各ルールにアンダースコアを 2 つとツール名を付け加えます。ツールを削除するのではなく、サーバーの接続そのものをブロックするには、代わりに 3 つの名前を `mcp__` プレフィックスなしで [`deniedMcpServers`](https://code.claude.com/docs/ja/managed-mcp#policy-based-control-with-allowlists-and-denylists) の下に `serverName` エントリとして追加します。
 
-ランナーを変更せずにセッションに適用するにはルールを[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)に、それ以外の場合はランナー上の `~/.claude/settings.json` に記述します。[モデルリクエストを Bedrock または Agent Platform に送信する](#send-model-requests-to-bedrock-or-agent-platform)ランナーでは、サーバー管理設定がそれらのセッションに届かないため、このファイルを使用してください。ランナー上の設定がセッションにどのように反映されるかについては、[権限とツールの承認](#permissions-and-tool-approval)で説明しています。
+ランナーを変更せずにセッションに適用するにはルールを[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)に、それ以外の場合はランナー上の `~/.claude/settings.json` に記述します。[モデルリクエストを Bedrock または Agent Platform に送信する](#send-model-requests-to-bedrock-or-agent-platform)ランナー、または Claude Tag のチャネルセッションを提供するランナーでは、サーバー管理設定がそれらのセッションに届かないため、このファイルを使用してください。ランナー上の設定がセッションにどのように反映されるかについては、[権限とツールの承認](#permissions-and-tool-approval)で説明しています。
 
 ルールが有効になったことを確認するには、その環境でセッションを開始し、Claude に MCP ツールの一覧を表示するよう依頼します。Claude Code は拒否されたツールを Claude のコンテキストから削除するため、拒否されたツールは回答に含まれません。
 
@@ -866,7 +866,7 @@ Anthropic のコントロールプレーンは、各セッションのツール�
 
 > [!NOTE]
 >
-> [デフォルト拒否ネットワーク出力](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#default-deny-egress) を実行するセッションコンテナと [強化セクション](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment) の残りを備えた環境でのみ、オートモードをピン留めします。ルーチンツール呼び出し（`Bash` ネットワークリクエストを含む）は、デフォルト事前承認ツールセットとオートモードの両方で人間のループなしで実行されるため、ネットワーク境界がそれらの呼び出しが到達できる場所を制限するものです。
+> [ネットワーク送信トラフィックのデフォルト拒否](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#default-deny-egress)を適用したセッションコンテナと [強化セクション](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment) の残りを備えた環境でのみ、オートモードをピン留めします。ルーチンツール呼び出し（`Bash` ネットワークリクエストを含む）は、デフォルト事前承認ツールセットとオートモードの両方で人間のループなしで実行されるため、ネットワーク境界がそれらの呼び出しが到達できる場所を制限するものです。
 
 claude.ai/code または別のクライアントがセッションの権限モードを設定するまでセッションを [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) で開始するには、ラッパースクリプトまたは [`command` フック](#command) から auto モードを固定します。ランナーは自身のフラグを引数としてラッパーを呼び出し、Claude Code はコマンドラインの最後の `--permission-mode` を適用するため、`"$@"` の後に自分のフラグを追加します。
 
@@ -911,6 +911,14 @@ Anthropic のコントロールプレーンがセッションに [Claude Code �
 [Claude Tag](https://claude.com/docs/claude-tag/overview) セッション以外では、セルフホスト環境のセッションはデフォルトで [自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory) がオフの状態で実行されます。セッションをまたいで引き継ぐべき指示には、ランナーイメージまたはリポジトリ内の `CLAUDE.md` を使用してください。
 
 ランナーによるホストの `~/.claude/` のスナップショットには `projects/` ディレクトリは含まれません。自動メモリのデフォルトの保存場所はこのディレクトリの下にあります。そこにメモリファイルを置いても、ランナーはそれらをセッションにシードせず、自動メモリがオンになることもありません。
+
+#### Kubernetes の ConfigMap または Secret からシードする
+
+Linux で Kubernetes の ConfigMap または Secret からセッションをシードするには、それをランナーの [ホスト設定ディレクトリ](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#environment-variable-only-settings)（デフォルトでは `~/.claude`）に読み取り専用でマウントします。そこにある `hooks/` や `skills/` などの Claude Code フォルダー、またはその配下にマウントすることもできます。Claude Code v2.1.339 以降が必要です。フックスクリプトの場合は、ボリュームに `defaultMode: 0755` を設定してください。セッションはボリュームのファイルを読み取れるため、認証情報はボリュームに含めないでください。
+
+> [!WARNING]
+>
+> v2.1.339 以降に更新する前に、ホスト設定ディレクトリまたはその配下にマウントしている ConfigMap や Secret を確認してください。更新後、セッションはそこに含まれる設定、ルール、フック、`env` を使用します。ラッパースクリプトまたはフックがボリュームからセッションの `CLAUDE_CONFIG_DIR` にファイルをコピーまたはリンクする場合は、そこに存在しないファイルのみを追加するようにしてください。
 
 ### サーバー管理設定の取得に失敗したセッションを停止する
 

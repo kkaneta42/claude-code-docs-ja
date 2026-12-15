@@ -19,7 +19,7 @@ agent:
 複数の製品が Claude Code という名前を共有しています。このページは、リポジトリ内のワークフローファイルで設定する `claude-code-action` ワークフロー統合について説明しています。関連製品については、以下を参照してください。
 
 * [Code Review](https://code.claude.com/docs/ja/code-review.md)：ワークフローを記述せずに、すべてのプルリクエストで自動レビュー
-* [Claude Code in the cloud](https://code.claude.com/docs/ja/claude-code-on-the-web.md)：クラウドインフラストラクチャで実行される Claude Code セッション（マシンではなく）
+* [クラウド上の Claude Code](https://code.claude.com/docs/ja/claude-code-on-the-web.md)：クラウドインフラストラクチャで実行される Claude Code セッション（マシンではなく）
 * [Claude Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md)：GitHub Actions 外のカスタム自動化。Claude Code GitHub Action は SDK の上に構築されています
 * [GitHub Enterprise Server](https://code.claude.com/docs/ja/github-enterprise-server.md)：自己ホスト型 GitHub での Claude Code
 
@@ -252,7 +252,7 @@ Claude は同じイシューまたは PR のコメントで応答し、作業中
 `prompt` 入力は、プレーンテキストだけでなく [スキル](https://code.claude.com/docs/ja/skills.md) 呼び出しも受け入れます。
 
 * リポジトリの `.claude/skills/` ディレクトリ内のスキルの場合、`anthropics/claude-code-action` ステップの前に `actions/checkout` を実行してスキルファイルをランナーで利用可能にし、`/skill-name` を `prompt` として渡します。
-* [plugin](https://code.claude.com/docs/ja/plugins/overview.md) にパッケージされたスキルの場合、`plugin_marketplaces` と `plugins` 入力でプラグインをインストールし、名前空間付きの `/plugin-name:skill-name` を `prompt` として渡します。`plugins` 入力は `plugin-name@marketplace-name` を取ります。マーケットプレイス名はマーケットプレイスのリポジトリ URL ではなく、マーケットプレイス自体のマニフェストから取得されます。
+* [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)にパッケージされたスキルの場合、`plugin_marketplaces` と `plugins` 入力でプラグインをインストールし、名前空間付きの `/plugin-name:skill-name` を `prompt` として渡します。`plugins` 入力は `plugin-name@marketplace-name` を取ります。マーケットプレイス名はマーケットプレイスのリポジトリ URL ではなく、マーケットプレイス自体のマニフェストから取得されます。
 
 次のワークフローは `code-review` プラグインをインストールし、プルリクエストが開かれた、更新された、レビュー準備完了、または再度開かれたときにそのスキルを実行します。クイックセットアップからのレビューワークフローと同じプラグインを実行します。プロンプト、モデル、トリガーを自分で制御したい場合は、このようなワークフローを使用します。ワークフローファイルを維持せずに自動レビューするには、[Code Review](https://code.claude.com/docs/ja/code-review.md) を参照してください。パブリックリポジトリでは、GitHub はフォークプルリクエストでトリガーされた実行からシークレットを保留するため、レビューは同じリポジトリ内のブランチからのプルリクエストでのみ実行されます。
 
@@ -342,7 +342,7 @@ jobs:
 
 両方の種類のコストを低下させるには、Claude により明確なコンテキストを提供し、各実行が実行できる作業量を制限します。
 
-* 特定の `@claude` リクエストを記述して、Claude が完了するのに必要なターン数を減らします
+* 具体的な `@claude` リクエストを記述して、Claude が完了するのに必要なターン数を減らします
 * イシューテンプレートを使用して事前にコンテキストを提供します
 * `CLAUDE.md` を簡潔に保ちます。Claude は実行ごとにそれを読み取るため
 * `claude_args` で `--max-turns` を設定して反復を制限します

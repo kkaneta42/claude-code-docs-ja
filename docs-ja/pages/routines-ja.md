@@ -444,6 +444,10 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 
 各スケジュールタスクは、ネットワークアクセス、環境変数、セットアップスクリプトを制御する[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)を使用します。タスクは、すべての実行でその環境のネットワークポリシーを継承します。
 
+> [!NOTE]
+>
+> 組織に統合 HIPAA 設定が適用されている場合、デフォルト許可リストとこのセクションの手順は適用されません。[統合 HIPAA 設定でのネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)に従ってください。新しいセッションを開始する実行では、そこで行った変更が使用されます。
+
 **Default** 環境は、**Allow package managers** がチェックされた **Limited** アクセスを使用するため、その実行は[デフォルト許可リスト](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)にアクセスできます。ブロックされたホストへのリクエストは、[`403` や `ENOTFOUND` などのエラー](https://code.claude.com/docs/ja/errors#host-not-allowed-in-a-cloud-session)で失敗します。
 
 独自の環境のいずれかで追加のドメインを許可するには、以下の手順に従います。[組織共有環境](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)はここでは読み取り専用で開くため、その場合は Owner が[管理設定](https://claude.ai/admin-settings)の **Cloud environments** ページからネットワークアクセスを変更します。

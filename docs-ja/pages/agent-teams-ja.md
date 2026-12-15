@@ -20,7 +20,7 @@ agent:
 
 エージェントチームを使用すると、複数の Claude Code インスタンスが連携して動作するように調整できます。1 つのセッションがチームリーダーとして機能し、作業を調整し、タスクを割り当て、結果を統合します。チームメンバーは独立して動作し、それぞれ独自のコンテキストウィンドウで動作し、互いに直接通信します。リーダーを経由せずに、任意のチームメンバーと直接対話することもできます。
 
-チームを設定する前に、より軽量なオプションで十分かどうかを確認してください。[Subagents](https://code.claude.com/docs/ja/sub-agents.md) は単一セッション内で動作し、[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md) を使用すると Claude は自分で実行するセッション間で検出結果を渡すことができます。
+チームを設定する前に、より軽量なオプションで十分かどうかを確認してください。[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)は単一セッション内で動作し、[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md) を使用すると Claude はユーザー自身が実行するセッション間で検出結果を渡すことができます。
 
 ## エージェントチームを使用する場合
 
@@ -31,15 +31,15 @@ agent:
 * **競合する仮説でのデバッグ**：チームメンバーが異なる理論を並列でテストし、より迅速に答えに収束できます
 * **クロスレイヤー調整**：フロントエンド、バックエンド、テストにまたがる変更で、それぞれ異なるチームメンバーが担当します
 
-エージェントチームは調整オーバーヘッドを追加し、単一セッションよりも大幅に多くのトークンを使用します。チームメンバーが独立して動作できる場合に最も効果的です。順序付きタスク、同じファイルの編集、または多くの依存関係を持つ作業の場合は、単一セッションまたは [subagents](https://code.claude.com/docs/ja/sub-agents.md) がより効果的です。
+エージェントチームは調整オーバーヘッドを追加し、単一セッションよりも大幅に多くのトークンを使用します。チームメンバーが独立して動作できる場合に最も効果的です。順序付きタスク、同じファイルの編集、または多くの依存関係を持つ作業の場合は、単一セッションまたは[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)がより効果的です。
 
 ### subagents との比較
 
-エージェントチームと [subagents](https://code.claude.com/docs/ja/sub-agents.md) の両方を使用すると、作業を並列化できますが、動作方法が異なります。チームなしでメッセージを相互に渡す別々のセッションについては、[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)を参照してください。
+エージェントチームと[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)の両方を使用すると、作業を並列化できますが、動作方法が異なります。チームなしでメッセージを相互に渡す別々のセッションについては、[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)を参照してください。
 
 ![Subagent とエージェントチームのアーキテクチャを比較する図。Subagents はメインエージェントによって生成され、作業を実行し、結果を報告します。エージェントチームは共有タスクリストを通じて調整され、チームメンバーが互いに直接通信します。](https://mintcdn.com/claude-code/nsvRFSDNfpSU5nT7/images/subagents-vs-agent-teams-light.png?fit=max\&auto=format\&n=nsvRFSDNfpSU5nT7\&q=85\&s=2f8db9b4f3705dd3ab931fbe2d96e42a)
 
-Subagents は結果をメインエージェントに報告します。エージェントチームでは、チームメンバーがタスクリストを共有し、作業を要求し、互いに直接通信します。
+サブエージェントは結果をメインエージェントに報告します。エージェントチームでは、チームメンバーがタスクリストを共有し、作業を引き受け、互いに直接通信します。
 
 | | サブエージェント | エージェントチーム |
 | :- | :- | :- |
@@ -79,7 +79,7 @@ their codebase. Spawn three teammates to explore this from different angles:
 one on UX, one on technical architecture, one playing devil's advocate.
 ```
 
-その後、Claude は [共有タスクリスト](https://code.claude.com/docs/ja/interactive-mode.md#task-list) を作成し、[Task ツールを持つセッション](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)内で各視点のチームメンバーを生成し、問題を探索させ、完了時に調査結果を統合します。
+その後、Claude は [Task ツールを持つセッション](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)内で[共有タスクリスト](https://code.claude.com/docs/ja/interactive-mode.md#task-list) を作成し、各視点のチームメンバーを生成し、問題を探索させ、完了時に調査結果を統合します。
 
 Claude は時々、チームを作成する代わりに [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)を使用することがあります。サブエージェントはチームメンバーと同じエージェントパネルに表示されるため、パネルだけではチームが形成されたことを確認できません。Claude がサブエージェントを生成した場合は、もう一度質問し、明示的にエージェントチームをリクエストしてください。
 
@@ -109,6 +109,8 @@ Claude は時々、チームを作成する代わりに [サブエージェン�
 > [!NOTE]
 >
 > `tmux` には特定のオペレーティングシステムでの既知の制限があり、従来は macOS で最も効果的に動作します。iTerm2 で `tmux -CC` を使用することが、`tmux` への推奨エントリーポイントです。
+>
+> 分割ペインを使用し、[`/tags`](https://code.claude.com/docs/ja/commands) で使用状況タグを設定する場合は、iTerm2 での `tmux -CC` を含め、tmux を使用してください。tmux を使用しない iTerm2 ペインで動作するチームメイトの使用状況にはタグが付けられません。
 
 エージェントチームを[有効化](#enable-agent-teams)した状態で、次の手順に従って各チームメイトに専用のペインを割り当てます。
 
@@ -152,9 +154,9 @@ claude --teammate-mode auto
 
 `--teammate-mode` フラグは実験的であり、`claude --help` に表示されません。
 
-### チームメンバーとモデルを指定する
+### チームメイトとモデルを指定する
 
-Claude はタスクに基づいて生成するチームメンバーの数を決定するか、正確に実行したい内容を指定できます。
+Claude はタスクに基づいて生成するチームメンバーの数を決定します。または、実行したい内容をユーザーが正確に指定することもできます。
 
 ```text wrap theme={null}
 Spawn 4 teammates to refactor these modules in parallel. Use Sonnet for
@@ -180,7 +182,7 @@ v2.1.251 より前は、`CLAUDE_CODE_SUBAGENT_MODEL` がこの順序で最初に
 
 Claude Code は、チームメンバーに対して選択したモデルを、[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection) 許可リストが存在する場合はそれに対してチェックします。許可リストが値をブロックすると、Claude Code は別のモデルを代替します。
 
-* **`opus` などのファミリーエイリアス**：Anthropic API および AWS 上の Claude Platform では、Claude Code はチームメンバーを許可リストが許可するそのファミリーの最新バージョンで実行します。プロバイダー固有のモデル ID を持つプロバイダーでは、[代替が動作しない](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)ため、ブロックされたエイリアスは次の箇条書きに従って他のブロックされた値のようにフォールバックします。
+* **`opus` などのファミリーエイリアス**：Anthropic API および Claude Platform on AWS では、Claude Code はチームメンバーを許可リストが許可するそのファミリーの最新バージョンで実行します。プロバイダー固有のモデル ID を持つプロバイダーでは、[代替が動作しない](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)ため、ブロックされたエイリアスは次の箇条書きに従って他のブロックされた値のようにフォールバックします。
 * **プロバイダー固有のモデル ID を持つプロバイダーで代替が動作しないファミリーエイリアス、またはそのファミリーに許可されたバージョンがないもの、またはその他のブロックされた値**：Claude Code はチームメンバーをリーダーのモデルで実行します。`CLAUDE_CODE_SUBAGENT_MODEL` を設定した場合、Claude Code はそのモデルを最初に試し、これらの同じルールの下で実行します。
 
 デフォルトでは、リーダーのモデルで動作するチームメイトはリーダーの [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)を継承します。分割ペインモードではこれは v2.1.186 から適用されます。それより前のバージョンではリーダーのセッションの effort を分割ペインのチームメイトに渡していませんでした。別のモデルで動作するチームメイトについては、[サブエージェントとチームメイトの effort レベル](https://code.claude.com/docs/ja/model-config.md#effort-level-of-subagents-and-teammates)を参照してください。
@@ -211,18 +213,18 @@ In-process チームメイトを表示している間、プレーンテキスト
 
 チームメイトのモデルと fast mode は、スポーン時に固定されます。
 
-### タスクを割り当てて要求する
+### タスクを割り当てて引き受ける
 
-共有タスクリストはチーム全体の作業を調整します。リーダーがタスクを作成し、チームメンバーがそれらを処理します。タスクには 3 つの状態があります。保留中、進行中、完了。タスクは他のタスクに依存することもでき、その場合は依存先のタスクが完了するまでタスクリストでブロック中として表示されます。チームメンバーはブロックされたタスクを自己要求しませんが、ユーザーまたはリーダーは引き続きそのタスクを割り当てることができます。
+共有タスクリストはチーム全体の作業を調整します。リーダーがタスクを作成し、チームメンバーがそれらを処理します。タスクには 3 つの状態があります。保留中、進行中、完了。タスクは他のタスクに依存することもでき、その場合は依存先のタスクが完了するまでタスクリストでブロック中として表示されます。チームメンバーはブロックされたタスクを自分で引き受けませんが、ユーザーまたはリーダーは引き続きそのタスクを割り当てることができます。
 
 [Task ツールを持たない](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)エージェントは、共有タスクリストの代わりにメッセージを通じて調整します。
 
-リーダーはタスクを明示的に割り当てるか、チームメンバーが自己要求できます。
+リーダーはタスクを明示的に割り当てるか、チームメンバーが自分で引き受けることができます。
 
 * **リーダーが割り当て**：リーダーにどのタスクをどのチームメンバーに与えるかを指示してください
-* **自己要求**：タスクを完了した後、チームメンバーは独立して次の未割り当て、ブロック解除されたタスクを選択します
+* **自分で引き受ける**：タスクを完了した後、チームメンバーは独立して次の未割り当て、ブロック解除されたタスクを選択します
 
-タスク要求はファイルロックを使用して、複数のチームメンバーが同時に同じタスクを要求しようとするときの競合状態を防ぎます。
+タスクの引き受けはファイルロックを使用して、複数のチームメンバーが同時に同じタスクを引き受けようとするときの競合状態を防ぎます。
 
 ### チームメンバーをシャットダウンする
 
@@ -238,7 +240,7 @@ Ask the researcher teammate to shut down
 
 ### hooks で品質ゲートを実施する
 
-[hooks](https://code.claude.com/docs/ja/hooks.md) を使用して、チームメンバーが作業を完了したときまたはタスクが作成または完了したときのルールを実施してください。
+[フック](https://code.claude.com/docs/ja/hooks.md)を使用して、チームメンバーが作業を完了したときまたはタスクが作成または完了したときのルールを実施してください。
 
 * [`TeammateIdle`](https://code.claude.com/docs/ja/hooks#teammateidle)：チームメンバーがアイドル状態になろうとしているときに実行されます。終了コード 2 でフィードバックを送信し、チームメンバーを動作させ続けてください。
 * [`TaskCreated`](https://code.claude.com/docs/ja/hooks#taskcreated)：タスクが作成されているときに実行されます。終了コード 2 で作成を防止し、フィードバックを送信してください。
@@ -556,6 +558,6 @@ Agent teams は実験的な機能です。現在の制限事項は以下の通�
 
 並列作業と委任の関連アプローチを探索してください。
 
-* **軽量委任**：[subagents](https://code.claude.com/docs/ja/sub-agents.md) はセッション内で調査または検証用のヘルパーエージェントを生成し、エージェント間調整が必要ないタスクに適しています
-* **セッション間のメッセージング**：[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md) により、Claude は自分で実行するセッション間で検出結果を渡すことができます
+* **軽量委任**：[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)はセッション内で調査または検証用のヘルパーエージェントを生成し、エージェント間調整が必要ないタスクに適しています
+* **自分のセッション間のメッセージング**：[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md) により、Claude はユーザー自身が実行するセッション間で検出結果を渡すことができます
 * **手動並列セッション**：[Git worktrees](https://code.claude.com/docs/ja/worktrees.md) を使用すると、自動チーム調整なしで複数の Claude Code セッションを自分で実行できます

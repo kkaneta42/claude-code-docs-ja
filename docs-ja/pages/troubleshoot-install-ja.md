@@ -1199,7 +1199,7 @@ npm install -g @anthropic-ai/claude-code@latest
 1. Claude 組織の Owner に、Claude Code アクセスを付与するカスタムロールをグループの 1 つに割り当てるか、ロールを Custom から User などの標準ロールに変更するよう依頼してください。Owner は組織の [ロール設定](https://claude.ai/admin-settings/roles) でロールを管理します。
 2. Owner が変更を加えた後、`claude` を実行してもう一度ログインしてください。
 
-### この組織はアクティブなサブスクリプションで無効になっています
+### アクティブなサブスクリプションがあるのに This organization has been disabled と表示される
 
 Claude Code が送信した認証情報が無効化された組織に属しているため、API がリクエストを拒否しました。その認証情報は、サブスクリプションのログインを上書きする API キーである可能性があります。それを見つけて置き換えるには、エラーリファレンスの [This organization has been disabled](https://code.claude.com/docs/ja/errors.md#this-organization-has-been-disabled) を参照してください。
 

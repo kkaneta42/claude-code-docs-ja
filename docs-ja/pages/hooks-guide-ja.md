@@ -10,19 +10,19 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# hooks でアクションを自動化する
+# フックでアクションを自動化する
 
 > Claude Code がファイルを編集したり、タスクを完了したり、入力が必要になったりしたときに、シェルコマンドを自動的に実行します。コードをフォーマットし、通知を送信し、コマンドを検証し、プロジェクトルールを適用します。
 
-Hooks はユーザー定義のシェルコマンドです。Claude Code はそのライフサイクルの特定のポイントで実行され、決定論的な制御を提供します。LLM が実行を選択するのに依存するのではなく、特定のアクションが常に発生します。Hooks を使用して、プロジェクトルールを適用し、反復的なタスクを自動化し、Claude Code を既存のツールと統合します。
+Hooks はユーザー定義のシェルコマンドです。Claude Code はそのライフサイクルの特定のポイントでこれらを実行し、決定論的な制御を提供します。LLM が実行を選択するのに依存するのではなく、特定のアクションが常に発生します。Hooks を使用して、プロジェクトルールを適用し、反復的なタスクを自動化し、Claude Code を既存のツールと統合します。
 
 判断が必要な決定については、決定論的なルールではなく、Claude モデルを使用して条件を評価する [プロンプトベースのフック](#prompt-based-hooks) または [エージェントベースのフック](#agent-based-hooks) を使用することもできます。
 
-Claude Code を拡張する他の方法については、Claude に追加の指示と実行可能なコマンドを与えるための [skills](https://code.claude.com/docs/ja/skills.md)、分離されたコンテキストでタスクを実行するための [subagents](https://code.claude.com/docs/ja/sub-agents.md)、プロジェクト全体で共有する拡張機能をパッケージ化するための [plugins](https://code.claude.com/docs/ja/plugins/overview.md) を参照してください。
+Claude Code を拡張する他の方法については、Claude に追加の指示と実行可能なコマンドを与えるための[スキル](https://code.claude.com/docs/ja/skills.md)、分離されたコンテキストでタスクを実行するための[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、プロジェクト全体で共有する拡張機能をパッケージ化するための[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)を参照してください。
 
 > [!TIP]
 >
-> このガイドでは一般的なユースケースと始め方をカバーしています。完全なイベントスキーマ、JSON 入力/出力形式、非同期 hooks や MCP ツール hooks などの高度な機能については、[Hooks リファレンス](https://code.claude.com/docs/ja/hooks.md) を参照してください。
+> このガイドでは一般的なユースケースと始め方をカバーしています。完全なイベントスキーマ、JSON 入力/出力形式、非同期 hooks や MCP ツール hooks などの高度な機能については、[フックリファレンス](https://code.claude.com/docs/ja/hooks.md)を参照してください。
 
 ## 最初の hook をセットアップする
 
@@ -895,7 +895,7 @@ Claude Code の実行中に設定ファイルを直接編集した場合、通�
 >
 > エージェント hooks は実験的です。動作と設定は将来のリリースで変更される可能性があります。本番ワークフローについては、[コマンド hooks](https://code.claude.com/docs/ja/hooks.md#command-hook-fields) を優先してください。
 
-検証がファイルの検査またはコマンドの実行を必要とする場合、`type: "agent"` hooks を使用します。プロンプト hooks は単一の LLM 呼び出しを行いますが、エージェント hooks は条件を返す前にファイルを読み取り、コードを検索し、他のツールを使用できる subagent を生成します。
+検証がファイルの検査またはコマンドの実行を必要とする場合、`type: "agent"` hooks を使用します。プロンプト hooks は単一の LLM 呼び出しを行いますが、エージェント hooks は決定を返す前にファイルを読み取り、コードを検索し、他のツールを使用して条件を検証できるサブエージェントを生成します。
 
 エージェント hooks は `"ok"` / `"reason"` 応答形式を使用し、最大 50 ツール使用ターンまで実行されます。プロンプト hooks の `impossible` フィールドはサポートされていません。`ok: false` の場合、Claude Code はエージェント hooks を同じイベント上で `continueOnBlock: true` を持つプロンプト hooks と同じ方法で処理するため、`PreToolUse` と `PostToolUse` ではターンが続行されます。エージェント hooks には `continueOnBlock` フィールドがありません。
 
@@ -963,7 +963,7 @@ HTTP hooks は、チームの共有監査サービスなど、Web サーバー�
 
 ヘッダー値は `$VAR_NAME` または `${VAR_NAME}` 構文を使用した環境変数補間をサポートします。`allowedEnvVars` 配列にリストされている変数のみが解決されます。他のすべての `$VAR` 参照は空のままです。
 
-完全な設定オプションとレスポンス処理については、リファレンスの [HTTP hooks](https://code.claude.com/docs/ja/hooks.md#http-hook-fields) を参照してください。
+完全な設定オプションとレスポンス処理については、リファレンスの [HTTP フック](https://code.claude.com/docs/ja/hooks.md#http-hook-fields)を参照してください。
 
 ## 制限事項とトラブルシューティング
 
@@ -1102,6 +1102,6 @@ fi
 
 ## 詳細を学ぶ
 
-* [Hooks リファレンス](https://code.claude.com/docs/ja/hooks.md)：完全なイベントスキーマ、JSON 出力形式、非同期 hooks、および MCP ツール hooks
+* [フックリファレンス](https://code.claude.com/docs/ja/hooks.md)：完全なイベントスキーマ、JSON 出力形式、非同期 hooks、および MCP ツール hooks
 * [セキュリティに関する考慮事項](https://code.claude.com/docs/ja/hooks.md#security-considerations)：共有または本番環境に hooks をデプロイする前に確認してください
 * [Bash コマンドバリデーター例](https://github.com/anthropics/claude-code/blob/main/examples/hooks/bash_command_validator_example.py)：完全なリファレンス実装

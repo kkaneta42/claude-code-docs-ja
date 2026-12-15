@@ -237,12 +237,12 @@ Claude がセッションをまたいで保存するメモである[自動メモ
 | 実行したいこと | 編集 | スコープ | リファレンス |
 | :- | :- | :- | :- |
 | Claude にプロジェクトコンテキストと規約を提供する | `CLAUDE.md` | プロジェクトまたはグローバル | [メモリ](https://code.claude.com/docs/ja/memory.md) |
-| 特定のツール呼び出しを許可またはブロックする | `settings.json` `permissions` または `hooks` | プロジェクトまたはグローバル | [パーミッション](https://code.claude.com/docs/ja/permissions.md)、[Hooks](https://code.claude.com/docs/ja/hooks.md) |
-| ツール呼び出しの前後にスクリプトを実行する | `settings.json` `hooks` | プロジェクトまたはグローバル | [Hooks](https://code.claude.com/docs/ja/hooks.md) |
+| 特定のツール呼び出しを許可またはブロックする | `settings.json` `permissions` または `hooks` | プロジェクトまたはグローバル | [権限](https://code.claude.com/docs/ja/permissions.md)、[フック](https://code.claude.com/docs/ja/hooks.md) |
+| ツール呼び出しの前後にスクリプトを実行する | `settings.json` `hooks` | プロジェクトまたはグローバル | [フック](https://code.claude.com/docs/ja/hooks.md) |
 | セッションの環境変数を設定する | `settings.json` `env` | プロジェクトまたはグローバル | [設定](https://code.claude.com/docs/ja/settings-reference.md#all-settings) |
 | 個人的なオーバーライドを git から除外する | `settings.local.json` | プロジェクトのみ | [設定スコープ](https://code.claude.com/docs/ja/settings.md#where-settings-live) |
-| `/name` で呼び出すプロンプトまたは機能を追加する | `skills/<name>/SKILL.md` | プロジェクトまたはグローバル | [Skills](https://code.claude.com/docs/ja/skills.md) |
-| 独自のツールを持つ特化した subagent を定義する | `agents/*.md` | プロジェクトまたはグローバル | [Subagents](https://code.claude.com/docs/ja/sub-agents.md) |
+| `/name` で呼び出すプロンプトまたは機能を追加する | `skills/<name>/SKILL.md` | プロジェクトまたはグローバル | [スキル](https://code.claude.com/docs/ja/skills.md) |
+| 独自のツールを持つ特化した subagent を定義する | `agents/*.md` | プロジェクトまたはグローバル | [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) |
 | スクリプトから多くの subagent をオーケストレーションする | `workflows/*.js` | プロジェクトまたはグローバル | [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md) |
 | MCP 経由で外部ツールを接続する | `.mcp.json` | プロジェクトのみ | [MCP](https://code.claude.com/docs/ja/mcp.md) |
 | Claude がレスポンスをフォーマットする方法を変更する | `output-styles/*.md` | プロジェクトまたはグローバル | [出力スタイル](https://code.claude.com/docs/ja/output-styles.md) |
@@ -271,10 +271,10 @@ Claude がセッションをまたいで保存するメモである[自動メモ
 | [`settings.local.json`](#ce-settings-local-json) | プロジェクトのみ | | 個人的なオーバーライド、Claude Code が設定を保存するときに gitignore | [設定スコープ](https://code.claude.com/docs/ja/settings.md#where-settings-live) |
 | [`.mcp.json`](#ce-mcp-json) | プロジェクトのみ | ✓ | チーム共有 MCP サーバー | [MCP スコープ](https://code.claude.com/docs/ja/mcp.md#mcp-installation-scopes) |
 | [`.worktreeinclude`](#ce-worktreeinclude) | プロジェクトのみ | ✓ | 新しい worktrees にコピーする gitignore ファイル | [Worktrees](https://code.claude.com/docs/ja/worktrees.md#copy-gitignored-files-into-worktrees) |
-| [`skills/<name>/SKILL.md`](#ce-skills) | プロジェクトおよびグローバル | ✓ | `/name` で呼び出される、または自動呼び出される再利用可能なプロンプト | [Skills](https://code.claude.com/docs/ja/skills.md) |
-| [`commands/*.md`](#ce-commands) | プロジェクトおよびグローバル | ✓ | シングルファイルプロンプト。skills と同じメカニズム | [Skills](https://code.claude.com/docs/ja/skills.md) |
+| [`skills/<name>/SKILL.md`](#ce-skills) | プロジェクトおよびグローバル | ✓ | `/name` で呼び出される、または自動呼び出される再利用可能なプロンプト | [スキル](https://code.claude.com/docs/ja/skills.md) |
+| [`commands/*.md`](#ce-commands) | プロジェクトおよびグローバル | ✓ | シングルファイルプロンプト。skills と同じメカニズム | [スキル](https://code.claude.com/docs/ja/skills.md) |
 | [`output-styles/*.md`](#ce-output-styles) | プロジェクトおよびグローバル | ✓ | Claude の動作方法を調整するカスタム指示セット | [出力スタイル](https://code.claude.com/docs/ja/output-styles.md) |
-| [`agents/*.md`](#ce-agents) | プロジェクトおよびグローバル | ✓ | 独自のプロンプトとツールを持つ subagent 定義 | [Subagents](https://code.claude.com/docs/ja/sub-agents.md) |
+| [`agents/*.md`](#ce-agents) | プロジェクトおよびグローバル | ✓ | 独自のプロンプトとツールを持つ subagent 定義 | [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) |
 | [`workflows/*.js`](#ce-workflows) | プロジェクトおよびグローバル | ✓ | Claude によって書かれ、`/workflows` から保存された動的ワークフロースクリプト。保存された各ワークフローは `/<name>` コマンドとして実行されます | [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md) |
 | [`agent-memory/<name>/`](#ce-agent-memory) | プロジェクトおよびグローバル | ✓ | subagents の永続メモリ | [永続メモリ](https://code.claude.com/docs/ja/sub-agents.md#enable-persistent-memory) |
 | [`~/.claude.json`](#ce-claude-json) | グローバルのみ | | アプリ状態、アカウント詳細、UI トグル、個人 MCP サーバー。存在しない場合、Claude Code はセッションの開始時や `claude auth status` などのサブコマンドの実行時に作成しますが、`--version` や `--help` では作成しません。 | [グローバル設定](https://code.claude.com/docs/ja/settings-reference.md#global-config-settings) |
@@ -345,17 +345,17 @@ Claude Code は、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings
 
 `sessions/` のセッションファイル、自動メモリ、Claude Desktop および Cowork トランスクリプトは、それぞれ独自の保持ルールに従います：
 
-* **`sessions/`**：実行中の各セッションに 1 つの小さいファイルを保持します。同時実行セッションとクラッシュを検出するために使用されます。年齢ベースのスイープの一部ではありません。Claude Code は、セッションが終了するときに各ファイルを削除し、次の起動時にクラッシュの残りをクリアします。
+* **`sessions/`**：実行中の各セッションに 1 つの小さいファイルを保持します。同時実行セッションとクラッシュを検出するために使用されます。経過期間ベースのスイープの一部ではありません。Claude Code は、セッションが終了するときに各ファイルを削除し、次の起動時にクラッシュの残りをクリアします。
 * **`seed-admin/`**：[ultrareview](https://code.claude.com/docs/ja/ultrareview.md) または[クラウドセッションのアップロード](https://code.claude.com/docs/ja/claude-code-on-the-web.md#send-local-repositories-without-github)のためにリポジトリをパッケージ化する際に、Claude Code が作成する一時的な git ディレクトリです。アップロードが終了したとき、または中断された場合は後のセッションで、Claude Code はそのアップロードのディレクトリを削除し、`seed-admin/` 自体はそのまま残します。
 * **自動メモリ**：スイープは、プロジェクトの[自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory)ディレクトリ `projects/<project>/memory/` 内のメモリファイルを削除しません。Claude Code は、保持期間全体が空だった場合にのみそのディレクトリを削除します。v2.1.228 より前では、スイープはメモリディレクトリ内のフォルダをセッションデータとして扱い、その下の古いファイルを削除できました。
-* **Claude Desktop および Cowork トランスクリプト**：Claude Code は、Claude Desktop または Cowork で開始または最後に続行したセッションのトランスクリプトを任意の年齢で保持します。これらのトランスクリプトに年齢制限を与えるには、[`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) を設定します。Claude Code v2.1.248 以降が必要です。それより前のバージョンでは、`cleanupPeriodDays` の後に削除します。
+* **Claude Desktop および Cowork トランスクリプト**：Claude Code は、Claude Desktop または Cowork で開始または最後に続行したセッションのトランスクリプトを経過期間にかかわらず保持します。これらのトランスクリプトに保持期限を設けるには、[`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) を設定します。Claude Code v2.1.248 以降が必要です。それより前のバージョンでは、`cleanupPeriodDays` の後に削除します。
 
   ただし、次のような場合、Claude Code はこれらのトランスクリプトを `cleanupPeriodDays` の経過後に削除します。
 
   * [管理設定](https://code.claude.com/docs/ja/managed-settings.md)で `cleanupPeriodDays` が設定されている
   * [HIPAA 設定がセッションに適用されている](https://code.claude.com/docs/ja/hipaa-setup.md#check-how-developers-sign-in-and-connect)
 
-Claude Code は、以下の場合に年齢ベースのスイープをスキップします：
+Claude Code は、以下の場合に経過期間ベースのスイープをスキップします：
 
 * **ベアモード**：[`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode)で `claude -p` を実行する場合、Claude Code はそのセッションでスイープを実行しません。
 * **一時停止されたスイープ**：Claude Code が保持期間を安全に判定できない場合、スイープを一時停止します。その理由は [`retention_sweep` イベント](https://code.claude.com/docs/ja/monitoring-usage#retention-sweep-event)で報告されます。原因が読み込みまたは解析できない設定ファイルである場合、または `cleanupPeriodDays` や `desktopSessionCleanupPeriodDays` が設定された状態で設定エラーがある場合は、原因を修正するまで `/status` に警告が表示されます。
@@ -410,7 +410,7 @@ Claude Code は、以下の場合に年齢ベースのスイープをスキッ�
 トランスクリプトと履歴は保存時に暗号化されません。OS ファイル権限が唯一の保護です。ツールが `.env` ファイルを読み込むか、コマンドが認証情報を出力する場合、その値は `projects/<project>/<session>.jsonl` に書き込まれます。露出を減らすには、以下の方法があります：
 
 * `cleanupPeriodDays` を低くして、Claude Code がトランスクリプトを保持する期間を短縮します
-* [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays)を設定して、Claude Desktop および Cowork トランスクリプトにも年齢制限を与えます
+* [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays)を設定して、Claude Desktop および Cowork トランスクリプトにも保持期限を設けます
 * [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/ja/env-vars)環境変数を設定して、任意のモードでトランスクリプトとプロンプト履歴の書き込みをスキップします。非対話モードでは、代わりに `-p` と一緒に `--no-session-persistence` を渡すか、TypeScript Agent SDK で `persistSession: false` を設定できます。Python SDK には同等のオプションがありません。
 * [権限ルール](https://code.claude.com/docs/ja/permissions.md)を使用して、認証情報ファイルの読み取りを拒否します
 

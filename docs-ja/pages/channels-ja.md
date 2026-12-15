@@ -249,7 +249,7 @@ Fakechat デモを試すには、以下が必要です。
 /plugin install fakechat@claude-plugins-official
 ```
 
-インストールが失敗した場合は、Claude Code が報告するメッセージに一致させてください。
+インストールが失敗した場合は、Claude Code が報告するメッセージと照合してください。
 
 * `Marketplace "claude-plugins-official" not found`：`/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行してください。
 * `Plugin "<name>" not found in marketplace "claude-plugins-official"`：ローカルにあるマーケットプレイスカタログのコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行してください。再試行しても同じメッセージが表示される場合は、[Plugin not found in marketplace](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace) を参照してください。
@@ -312,7 +312,7 @@ iMessage は異なります。自分自身にテキストを送信するとゲ�
 * **claude.ai Team および Enterprise**：チャネルは Owner が[有効にする](#enable-channels-for-your-organization)までブロックされます。
 * **Anthropic Console と API キー認証**：チャネルはデフォルトで許可されます。組織が管理設定をデプロイする場合のみこの設定が必要です。
 
-すべての場合において、ユーザーが `--channels` でセッションにオプトインするまで、チャネルは実行されません。
+すべての場合において、ユーザーが `--channels` でそのセッション向けにチャネルをオプトインするまで、そのチャネルは実行されません。
 
 | 設定 | 目的 | 設定されていない場合 |
 | :- | :- | :- |
@@ -327,7 +327,7 @@ Pro、Max、および Ultra プランでは、`channelsEnabled` なしでチャ�
 
 有効にすると、組織内のユーザーは `--channels` を使用して個別のセッションにチャネルサーバーをオプトインできます。設定が無効または未設定の場合、MCP サーバーは接続され、そのツールは機能しますが、チャネルメッセージは到着しません。スタートアップ警告は、ユーザーに管理者が設定を有効にするよう指示します。
 
-### チャネルプラグインが実行できるものを制限する
+### 実行できるチャネルプラグインを制限する
 
 デフォルトでは、Anthropic が管理する許可リスト上のプラグインはチャネルとして登録できます。Team、Enterprise、および Console の管理者は、管理設定で `allowedChannelPlugins` を設定することで、その許可リストを独自のものに置き換えることができます。これを使用して、許可されている公式プラグインを制限したり、独自の内部マーケットプレイスからチャネルを承認したり、その両方を行ったりします。
 

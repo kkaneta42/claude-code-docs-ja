@@ -23,7 +23,7 @@ agent:
 > * **セッション中にオートモードに切り替える、またはそこから戻る**: [権限モードの切り替え](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を参照してください
 > * **オートモードでセッションを開始する**: [別の権限モードで開始する](https://code.claude.com/docs/ja/permission-modes.md#start-in-a-different-mode)を参照してください
 
-オートモードは、Anthropic API、[AWS 上の Claude Platform](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、およびサインイン済みの[Claude アプリゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)セッションを含む、すべてのプロバイダーのすべてのユーザーが利用できます。Claude Code がアカウントでオートモードが利用できないと報告する場合は、[完全な要件](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を確認してください。これには、サポートされているモデルと Team および Enterprise プランでの組織レベルの制御も含まれます。
+オートモードは、Anthropic API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、およびサインイン済みの[Claude アプリゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)セッションを含む、すべてのプロバイダーのすべてのユーザーが利用できます。Claude Code がアカウントでオートモードが利用できないと報告する場合は、[完全な要件](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を確認してください。これには、サポートされているモデルと Team および Enterprise プランでの組織レベルの制御も含まれます。
 
 デフォルトでは、分類器は作業ディレクトリと現在のリポジトリの設定されたリモートのみを信頼します。会社のソース管理組織へのプッシュやチームクラウドバケットへの書き込みなどのアクションは、`autoMode.environment` に追加するまでブロックされます。
 
@@ -276,7 +276,7 @@ Claude Code のプロンプトで `/auto-mode-setup` と入力すると `Unknown
 
 各セクションは独立して評価されるため、`environment` のみを設定すると、デフォルトの `allow`、`soft_deny`、および `hard_deny` リストはそのままになります。
 
-## `/permissions` から編集ルール
+## `/permissions` からルールを編集する
 
 設定ファイルを開かずに分類器ルールと `environment` エントリを表示および編集するには、CLI で [`/permissions`](https://code.claude.com/docs/ja/permissions#manage-permissions) を実行して **Auto mode** タブを選択します。このタブは Claude Code v2.1.246 以降が必要であり、[auto モードがセッションで利用可能](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)な場合にのみ表示されます。
 
@@ -361,11 +361,11 @@ claude auto-mode critique
 claude auto-mode reset
 ```
 
-このコマンドは削除する内容を要約し、書き込む前に `Reset auto mode configuration to defaults?` と確認を求めます。`--yes` を渡すと確認をスキップできます。Reset は `~/.claude/settings.json` のみを変更します。[managed settings](https://code.claude.com/docs/ja/server-managed-settings.md) または `--settings` フラグからの `autoMode` ルールは引き続き適用されます。
+このコマンドは削除する内容を要約し、書き込む前に `Reset auto mode configuration to defaults?` と確認を求めます。`--yes` を渡すと確認をスキップできます。Reset は `~/.claude/settings.json` のみを変更します。[管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)または `--settings` フラグからの `autoMode` ルールは引き続き適用されます。
 
 ## 拒否の確認
 
-意図したアクションで Claude が停止し、`Blocked by auto mode` というプロンプトが表示された場合は、そのプロンプトからアクションを許可すると、Claude がアクションを再試行できます。シェルコマンドに対して **Always allow** を選択すると、Claude Code はそのコマンドに対する[権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)も追加できます。
+意図したアクションで Claude が停止し、`Blocked by auto mode` というプロンプトが表示された場合は、そのプロンプトからアクションを許可すると、Claude がアクションを再試行できます。シェルコマンドに対して **Always allow** を選択すると、Claude Code はそのコマンドに完全に一致する[権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)も追加できます。
 
 > [!NOTE]
 >

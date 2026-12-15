@@ -357,9 +357,14 @@ Claude Code がユーザーに代わってモデルを変更する場合、次�
 
 Team プランでは、claude.ai は[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の空でない `availableModels` リストを Cowork に適用します。Enterprise プランでは、このリストを使用して、メンバーの Cowork セッションや[新しい統合 Claude エクスペリエンス](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)での会話を制限することはできません。claude.ai は 2026 年 11 月 30 日に、これらへのリストの適用を停止しました。Cowork 以外の Claude Code は引き続きリストに従います。
 
-Enterprise プランで Cowork やこれらの会話からモデルを締め出すには、そのモデルを [**Organization settings > Models**](https://claude.ai/admin-settings/models) で無効にしてください。これにより[組織のモデル制限](#organization-model-restrictions)が設定されます。Models ページには、Haiku モデルや一般提供されていないモデルのスイッチはありません。そこでは 1 つの製品だけを対象にモデルを無効にすることはできないため、メンバーは Cowork だけでなく Claude Code とチャットでもそのモデルを使えなくなります。
+Enterprise プランで Cowork やこれらの会話からモデルを締め出すには、そのモデルを [**Organization settings > Models**](https://claude.ai/admin-settings/models) で無効にしてください。これにより[組織のモデル制限](#organization-model-restrictions)が設定されます。そこで **Auto model for unified Chat and Cowork** をオンにすると、この設定が適用されるメンバーは、無効にしたモデルのうち[この設定の対象となるモデル](https://support.claude.com/en/articles/18415222)を Cowork と統合された会話で引き続き使用できます。
 
-Team プランでは、メンバーは Cowork のピッカーとリモートで実行されるセッションでリストの制限を受けます。
+Models ページには次の制限があります。
+
+* Haiku モデルや一般提供されていないモデルのスイッチはありません。
+* そこでは 1 つの製品だけを対象にモデルを無効にすることはできません。
+
+Team プランでは、メンバーは Cowork のピッカーとリモートで実行されるセッションで `availableModels` リストの制限を受けます。
 
 * **モデルピッカー**: Cowork のピッカーは通常、セッションがどこで実行されるかにかかわらず、リスト外のモデルを非表示にするかグレーアウトします
 * **リモート Cowork セッション**: サーバーはユーザーが選択したモデルもチェックし、リスト外のモデルを拒否します
@@ -470,12 +475,12 @@ Claude Console にはモデル制限の制御機能はありません。Anthropi
 
 制限は組織全体またはロールごとに適用されます。
 
-* 組織レベルでモデルを無効にすると、すべてのメンバーからそのモデルが削除されます。
+* 組織レベルでモデルを無効にすると、すべてのメンバーからそのモデルが削除されます。ただし、[Auto モデル設定](#when-the-allowlist-limits-cowork)がそのモデルを対象とする Cowork と統合された会話は除きます。
 * ロールレベルのアクセスでは、カスタムロールごとに異なるモデルを付与でき、複数のロールを持つメンバーは、いずれかのロールが付与するモデルを使用できます。
 * Haiku モデルは常に利用可能で無効にできないため、すべてのメンバーは少なくとも 1 つの使用可能なモデルを保持します。
 * アクセスの変更は、約 1 分以内に新しいリクエストに反映されます。`/model` ピッカーには、次回のセッション開始時に反映されます。
 
-両方の制限は同時に適用されます。モデルが選択可能になるのは、`availableModels` で許可されていて、かつ組織によって制限されていない場合のみです。組織の制限が適用されるのは、Anthropic API および [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)のデプロイ上のセッションのみです。[ゲートウェイの認証情報](https://code.claude.com/docs/ja/llm-gateway#subscriptions-and-gateways)を使用する場合やその他のプロバイダーでは、代わりに `availableModels` を使用してください。
+両方の制限は同時に適用されます。モデルが選択可能になるのは、`availableModels` で許可されていて、かつ組織によって制限されていない場合のみです。組織の制限が適用されるのは、Anthropic API および [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)のデプロイ上のセッションのみです。[ゲートウェイの認証情報](https://code.claude.com/docs/ja/llm-gateway#subscriptions-and-gateways)を使用する場合、[会社アカウントでのサインイン](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)を使用する場合、またはその他のプロバイダーでは、代わりに `availableModels` を使用してください。
 
 ## 組織のデフォルトモデル
 

@@ -49,7 +49,7 @@ Claude が指示を無視したり、設定した機能が表示されない場�
 
 ## 解決された設定を確認する
 
-設定はマネージド、ユーザー、プロジェクト、ローカルスコープ全体でマージされます。マネージド設定が存在する場合は常に優先されます。その他の場合、より近いスコープが、ローカル、プロジェクト、ユーザーの順序でより広いスコープをオーバーライドします。一部の設定は、コマンドラインフラグまたは [環境変数](https://code.claude.com/docs/ja/env-vars.md) で設定することもでき、これは別のオーバーライドレイヤーとして機能します。設定が適用されないように見える場合、設定した値は通常、別のスコープまたは環境変数によってオーバーライドされています。
+設定はマネージド、ユーザー、プロジェクト、ローカルスコープ全体でマージされます。マネージド設定が存在する場合は優先して適用されます。それ以外のスコープの間では、より近いスコープが、ローカル、プロジェクト、ユーザーの順序でより広いスコープをオーバーライドします。一部の設定は、コマンドラインフラグまたは [環境変数](https://code.claude.com/docs/ja/env-vars.md) で設定することもでき、これは別のオーバーライドレイヤーとして機能します。設定が適用されないように見える場合、設定した値は通常、別のスコープまたは環境変数によってオーバーライドされています。
 
 無効な設定ファイルを見つけるには、ターミナルから `claude doctor` を実行してください。セッションを開始せずに、読み取り専用のインストールと設定の診断をプリントします。セッション内で完全なチェックアップを実行する場合は、[`/doctor`](https://code.claude.com/docs/ja/commands#all-commands) を実行してください。これは修正を提案し、適用する前に確認を求めます。
 
@@ -181,7 +181,7 @@ Claude Code のセッションを実行していない状態のシェルで、�
 | プロジェクト MCP サーバーが追加されたが表示されない | ワンタイム承認プロンプトが却下された | プロジェクトスコープのサーバーは承認が必要です。`claude mcp reset-project-choices` を実行し、Claude Code を再起動して、サーバーを承認してください。 |
 | MCP サーバーが一部のディレクトリから起動に失敗する | `command` または `args` が相対ファイルパスを使用している | ローカルスクリプトには絶対パスを使用してください。`npx` や `uvx` のような `PATH` 上の実行可能ファイルはそのまま機能します。 |
 | MCP サーバーが予期された環境変数なしで起動する | サーバーの設定エントリがそれらを設定していない、および Claude Code が stdio サーバーに渡す環境に含まれていない。その環境は、[サブプロセスから削除される変数](https://code.claude.com/docs/ja/monitoring-usage.md#administrator-configuration)を除いた独自の環境です | サーバーの `.mcp.json` エントリ内でサーバーごとの `env` を設定してください。これは起動環境またはワークスペーストラストに依存しません。 |
-| `Bash(rm *)` 拒否ルールが `/bin/rm` または `find -delete` をブロックしない | Bash ルールは基になる実行可能ファイルではなく、リテラルコマンド文字列にマッチします。[Bash ルールがマッチしないもの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)を参照してください | [PreToolUse hook](https://code.claude.com/docs/ja/hooks-guide.md) を使用してください。 |
+| `Bash(rm *)` 拒否ルールが `/bin/rm` または `find -delete` をブロックしない | Bash ルールは基になる実行可能ファイルではなく、リテラルコマンド文字列にマッチします。[Bash ルールがマッチしないもの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)を参照してください | [PreToolUse フック](https://code.claude.com/docs/ja/hooks-guide.md)を使用してください。 |
 
 ## 関連リソース
 
@@ -189,7 +189,7 @@ Claude Code のセッションを実行していない状態のシェルで、�
 
 * **[`.claude` ディレクトリリファレンス](https://code.claude.com/docs/ja/claude-directory)**: すべての設定ファイルの場所とそれを読むもの
 * **[設定](https://code.claude.com/docs/ja/settings.md)**: どのファイルを使用するか、および Claude Code が使用する値。[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md)に完全なキーリストがあります
-* **[Hooks リファレンス](https://code.claude.com/docs/ja/hooks.md)**: イベント名、ペイロード、および `--debug` 出力形式
+* **[フックリファレンス](https://code.claude.com/docs/ja/hooks.md)**: イベント名、ペイロード、および `--debug` 出力形式
 * **[MCP](https://code.claude.com/docs/ja/mcp.md)**: サーバー設定、承認、`/mcp` 出力
 * **[インストールとログインのトラブルシューティング](https://code.claude.com/docs/ja/troubleshoot-install.md)**: `command not found`、PATH、認証の問題
 * **[トラブルシューティング](https://code.claude.com/docs/ja/troubleshooting.md)**: パフォーマンス、ハング、検索の問題

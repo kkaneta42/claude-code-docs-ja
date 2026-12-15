@@ -205,6 +205,7 @@ agent:
 | クラウドセッションまたはクラウドのスケジュールタスクでの `x-deny-reason: host_not_allowed` 付きの `403` | [ネットワーク](#host-not-allowed-in-a-cloud-session) |
 | `proxy refused the connection` | [ネットワーク](#the-proxy-refused-the-connection) |
 | クラウドセッションでの `GitHub GraphQL is not available from Claude Code sessions` 付きの `403` | [GitHub プロキシ](https://code.claude.com/docs/ja/cloud-environments.md#github-proxy) |
+| クラウドセッションまたはクラウドスケジュールタスクでの、`Access restricted by network policy. Contact IT Administrator.` を伴う `403` | [ブロックされた Claude API 呼び出しを修正する](https://code.claude.com/docs/ja/cloud-environments.md#call-the-claude-api) |
 | `In this cloud session a host fails to resolve like this` を伴う `ENOTFOUND` | [ネットワーク](#host-not-allowed-in-a-cloud-session) |
 | `The cloud environments service returned an empty response` / `The cloud environments service returned a response in an unexpected format` | [ネットワーク](#the-cloud-environments-service-returned-an-empty-or-unexpected-response) |
 | `Failed to fetch session from Sessions API: Failed to fetch session logs` | [ネットワーク](#failed-to-fetch-session-from-sessions-api) |
@@ -300,8 +301,8 @@ agent:
 | `Cloud sessions aren't available:` の後に組織のポリシーを読み込めなかった理由が続くもの | [コマンドラインエラー](#couldnt-verify-your-organizations-policy-for-cloud-sessions) |
 | `Branch '<branch>' was not checked out` | [Teleport の要件](https://code.claude.com/docs/ja/claude-code-on-the-web.md#teleport-requirements) |
 | `Loaded from the session's last compaction, so the messages it summarized aren't here.` | [ターミナルでクラウドセッションを続行する](https://code.claude.com/docs/ja/claude-code-on-the-web.md#from-cloud-to-terminal) |
-| `Cloud sessions aren't available with this Console sign-in. They need a claude.ai sign-in.` | [組織 UUID を取得できない](https://code.claude.com/docs/ja/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
-| `Cloud sessions need a claude.ai sign-in` | [組織 UUID を取得できない](https://code.claude.com/docs/ja/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
+| `Cloud sessions aren't available with this Console sign-in. They need a claude.ai sign-in.` | [Unable to get organization UUID](https://code.claude.com/docs/ja/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
+| `Cloud sessions need a claude.ai sign-in` | [Unable to get organization UUID](https://code.claude.com/docs/ja/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
 | `Nothing was stashed: "<path>" is now a folder in place of a tracked file or link` / `are now folders in place of tracked files or links` | [コマンドラインエラー](#nothing-was-stashed-because-a-folder-replaced-a-tracked-file) |
 | `Nothing was stashed: this checkout has a MERGE_AUTOSTASH record` / `Nothing was stashed: refs/stash is set, but git lists no stash entries` / `the stash list holds something /teleport did not put there` | [Teleport の要件](https://code.claude.com/docs/ja/claude-code-on-the-web.md#teleport-requirements) |
 | `Error: --json-schema is not a valid JSON Schema` | [コマンドラインエラー](#the-json-schema-value-is-not-a-valid-json-schema) |
@@ -835,7 +836,7 @@ Request timed out
 
 ### No response from API
 
-Claude Code はストリーミングリクエストを送信しましたが、API は最初のバイトの期限内に応答ヘッダーを返しませんでした。Claude Code はこのようなリクエストを、完全な `API_TIMEOUT_MS` リクエストタイムアウトを待つ代わりに中止し、[retry budget](#tune-retry-behavior) が許可する場合は再度送信します。再試行でも期限が過ぎた場合、ターンはこのメッセージで終了し、各試行が待機した時間を示します。
+Claude Code はストリーミングリクエストを送信しましたが、API は最初のバイトの期限内に応答ヘッダーを返しませんでした。Claude Code はこのようなリクエストを、完全な `API_TIMEOUT_MS` リクエストタイムアウトを待つ代わりに中止し、[再試行回数](#tune-retry-behavior)の範囲内で再度送信します。再試行でも期限が過ぎた場合、ターンはこのメッセージで終了し、各試行が待機した時間を示します。
 
 [`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/ja/env-vars) を設定すると、Claude Code はターンを終了する代わりに、[再試行の動作を調整する](#tune-retry-behavior) で説明されているバジェットの下で再試行を続けます。
 
@@ -850,7 +851,7 @@ Claude Code は最初の試行の応答ヘッダーの待機と再試行の待�
 
   Amazon Bedrock を除き、`API_TIMEOUT_MS` を `0` に設定した場合、再試行は 10 分に 32KB ごとに 1 秒を加えた時間、または最初の試行の待機のほうが長い場合はその時間だけ待機します。
 
-どちらの待機も、正の `API_TIMEOUT_MS` より 1 秒少ない値を超えず、11 秒未満の正の `API_TIMEOUT_MS` は期限をオフにします。バイトレベルのウォッチドッグは応答ヘッダーが到着した後にのみ開始されるため、その後バイト送信を停止するレスポンスは、この期限ではなく [stalled-stream rules](#automatic-retries) に従います。
+どちらの待機も、正の `API_TIMEOUT_MS` より 1 秒少ない値を超えず、11 秒未満の正の `API_TIMEOUT_MS` は期限をオフにします。バイトレベルのウォッチドッグは応答ヘッダーが到着した後にのみ開始されるため、その後バイト送信を停止するレスポンスは、この期限ではなく[停止したストリームのルール](#automatic-retries)に従います。
 
 [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションでは、この期限は `CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS` を `1` 以上に設定して [オンにした](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#retry-an-unanswered-request-sooner-with-the-first-byte-deadline) 場合にのみ適用されます。
 
@@ -925,7 +926,7 @@ Claude Code が障害カテゴリを判定できる場合、`temporarily unavail
 
 * 数秒後に再試行してください。Claude は同じメッセージを見て、通常は自動的に再試行します。一時的な障害は [auto モードの利用資格](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) とは無関係です。設定を変更する必要はありません
 * 再試行が失敗し続ける場合は、読み取り専用タスクを続行し、後でブロックされたアクションに戻ってください
-* Amazon Bedrock では、メッセージがすべての再試行で返される場合は、アカウントがそれが示すモデルを呼び出せることを確認してください。標準の Amazon Bedrock モデルの場合、[IAM policy](https://code.claude.com/docs/ja/amazon-bedrock.md#iam-configuration) がそれを呼び出すことを許可していることを確認してください。Mantle モデル ID の場合は、[AWS アカウントチームに連絡してください](https://code.claude.com/docs/ja/amazon-bedrock.md#mantle-endpoint-errors)
+* Amazon Bedrock では、メッセージがすべての再試行で返される場合は、アカウントがそれが示すモデルを呼び出せることを確認してください。標準の Amazon Bedrock モデルの場合、[IAM ポリシー](https://code.claude.com/docs/ja/amazon-bedrock.md#iam-configuration)がそれを呼び出すことを許可していることを確認してください。Mantle モデル ID の場合は、[AWS アカウントチームに連絡してください](https://code.claude.com/docs/ja/amazon-bedrock.md#mantle-endpoint-errors)
 * メッセージがすべての再試行で返され、[`CLAUDE_CODE_AUTO_MODE_MODEL`](https://code.claude.com/docs/ja/permission-modes#choose-the-classifier-model) で設定したモデルを示している場合は、セッションが実行されている API またはクラウドプロバイダーがそのモデル ID を提供していることを確認してください。提供していない場合は、変数を提供されているモデル ID に設定するか、変数の設定を解除して [デフォルトの分類器モデル](https://code.claude.com/docs/ja/permission-modes.md#default-classifier-model) を使用してください。
 
 OAuth トークンの有効期限が切れたか、別のセッションによってローテーションされたために分類器リクエストが失敗した場合、Claude Code はトークンをリフレッシュし、リクエストを 1 回再試行するため、日常的なトークンの有効期限切れはこのメッセージとして表示されません。v2.1.216 より前では、有効期限が切れたまたはローテーションされたトークンによってすべての分類器リクエストが失敗し、トークンがリフレッシュされるまで auto モードはこのメッセージで確認対象のすべてのアクションを拒否していました。
@@ -2312,7 +2313,7 @@ v2.1.227 より前は、これらのコード付きメッセージはいずれ�
 * 同じシェルから `curl -I https://api.anthropic.com` を実行して、API ホストに到達できることを確認します。Windows PowerShell では、組み込みの `Invoke-WebRequest` エイリアスが使われないよう `curl.exe -I https://api.anthropic.com` を使用します。
 * 企業プロキシの内側にいる場合は、Claude Code を起動する前に `HTTPS_PROXY` を設定し、[ネットワーク設定](https://code.claude.com/docs/ja/network-config.md)を参照してください
 * LLM ゲートウェイやリレーを経由する場合は、[`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/env-vars) にそのアドレスを設定します。セットアップについては [Claude Code を LLM ゲートウェイに接続する](https://code.claude.com/docs/ja/llm-gateway-connect.md)を参照してください。
-* `ANTHROPIC_BASE_URL` がすでにゲートウェイを指しているのに、すべてのリクエストが `Connection dropped` で終わる場合は、ゲートウェイとその上流が [tool search](https://code.claude.com/docs/ja/mcp.md#tool-search-through-a-gateway) のフィールドを受け付けることを確認してください。デフォルトでは、Claude Code は `defer_loading` ツールフィールドと `tool_reference` ブロックを、それらを有効にする `anthropic-beta` ヘッダーとともに送信します。v2.1.304 より前は、`ENABLE_TOOL_SEARCH` でオンにしない限り、ゲートウェイの背後では tool search はオフでした。
+* `ANTHROPIC_BASE_URL` がすでにゲートウェイを指しているのに、すべてのリクエストが `Connection dropped` で終わる場合は、ゲートウェイとその上流が[ツール検索](https://code.claude.com/docs/ja/mcp.md#tool-search-through-a-gateway)のフィールドを受け付けることを確認してください。デフォルトでは、Claude Code は `defer_loading` ツールフィールドと `tool_reference` ブロックを、それらを有効にする `anthropic-beta` ヘッダーとともに送信します。v2.1.304 より前は、`ENABLE_TOOL_SEARCH` でオンにしない限り、ゲートウェイの背後では tool search はオフでした。
 * ファイアウォールが[ネットワークアクセス要件](https://code.claude.com/docs/ja/network-config.md#network-access-requirements)に記載されたホストを許可していることを確認します
 * 断続的な失敗は[自動的に再試行されます](#automatic-retries)
 
@@ -2457,6 +2458,8 @@ x-deny-reason: host_not_allowed
 * **Default 環境**: **Default** 環境は、**Allow package managers** がチェックされた **Limited** アクセスを使用します。そのセッションは、パッケージレジストリ、クラウドプロバイダーの API、コンテナレジストリ、一般的な開発用ドメインからなる[デフォルトの許可リスト](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)に到達できます。
 
 **対処方法:**
+
+組織に統合 HIPAA 設定が適用されている場合は、これらの手順をスキップし、[その設定でのネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)に従ってください。
 
 これらの手順は、ユーザー自身の環境のいずれかを変更するものです。[組織共有環境](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)はセレクターで読み取り専用として開くため、[管理設定](https://claude.ai/admin-settings)の **Cloud environments** ページからネットワークアクセスを変更するよう Owner に依頼してください。
 
@@ -2941,13 +2944,13 @@ There's an issue with the selected model (claude-...). It may not exist or you m
 
 ### Model is not a recognized model id
 
-モデルの切り替えに渡した文字列は、Claude Code がモデルとして使用できるものではないため、リクエストを送信せずに切り替えを拒否し、セッションは現在のモデルを保持します。[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/typescript.md) の `setModel()` メソッドでモデルを設定した場合、[Desktop app](https://code.claude.com/docs/ja/desktop.md) など Claude Code CLI を代わりに実行するアプリがモデルを設定した場合、または [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を通じて接続されたデバイスからモデルを選択した場合に、このエラーが発生する可能性があります。v2.1.200 より前では、Claude Code は文字列を保存し、次のリクエストで [There's an issue with the selected model](#theres-an-issue-with-the-selected-model)として失敗しました。
+モデルの切り替えに渡した文字列は、Claude Code がモデルとして使用できるものではないため、リクエストを送信せずに切り替えを拒否し、セッションは現在のモデルを保持します。[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/typescript.md) の `setModel()` メソッドでモデルを設定した場合、[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)など Claude Code CLI を代わりに実行するアプリがモデルを設定した場合、または [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を通じて接続されたデバイスからモデルを選択した場合に、このエラーが発生する可能性があります。v2.1.200 より前では、Claude Code は文字列を保存し、次のリクエストで [There's an issue with the selected model](#theres-an-issue-with-the-selected-model)として失敗しました。
 
 ```text theme={null}
 Model "Sonnet5" is not a recognized model id. Did you mean 'claude-sonnet-5'?
 ```
 
-この例では、アプリは表示名 `Sonnet 5` を送信し、メッセージはそれをスペースなしで繰り返しています。末尾のヒントは、最も近いエイリアスまたはモデル ID を示します。十分に近いものがない場合は、代わりに `Run /model to see available models.` と表示されます。[Desktop app](https://code.claude.com/docs/ja/desktop.md) が起動するセッションでは、一致なしの場合のヒントは `Switch to a different model.` と表示されます。
+この例では、アプリは表示名 `Sonnet 5` を送信し、メッセージはそれをスペースなしで繰り返しています。末尾のヒントは、最も近いエイリアスまたはモデル ID を示します。十分に近いものがない場合は、代わりに `Run /model to see available models.` と表示されます。[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)が起動するセッションでは、一致なしの場合のヒントは `Switch to a different model.` と表示されます。
 
 Agent SDK または Anthropic API 上のアプリを通じて切り替える場合、表示名や空の文字列など、モデル ID になり得ない文字列のみがこのエラーになります。
 
@@ -2985,7 +2988,7 @@ Model 'claude-opus-9' not found
 Couldn't confirm model "claude-sonnet-5" with the API. Try again, or run /model to see available models.
 ```
 
-[Desktop app](https://code.claude.com/docs/ja/desktop.md) が起動するセッションでは、メッセージは `Try again.` で終わります。
+[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)が起動するセッションでは、メッセージは `Try again.` で終わります。
 
 **対応方法：**
 
@@ -3485,7 +3488,7 @@ Cloud sessions are disabled by your organization's policy. Contact your organiza
 
 このメッセージは、[ターミナルからクラウドセッションを作成する](https://code.claude.com/docs/ja/claude-code-on-the-web.md#from-terminal-to-cloud)とき、および `/teleport`、`/remote-env`、`/web-setup` などのクラウドセッションを必要とするコマンドを送信したときに表示されます。v2.1.268 より前は、これらのコマンドを送信すると代わりに [`Unknown command`](#unknown-command) が返されていました。
 
-メッセージにこのセッションで使用中の認証情報が示され、末尾が `Cloud sessions use your claude.ai login.` になっている場合は、[Cloud sessions use your claude.ai login](#cloud-sessions-use-your-claude-ai-login) を参照してください。Claude Code が組織のポリシーをまったく読み込めなかった場合は、代わりに[別のメッセージ](#couldnt-verify-your-organizations-policy-for-cloud-sessions)が表示されます。
+組織に [HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている場合は、[HIPAA 構成でのクラウドセッションと Remote Control](https://code.claude.com/docs/ja/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) を参照してください。代わりにこのセッションが使用している認証情報の名前がメッセージに含まれ、`Cloud sessions use your claude.ai login.` で終わる場合は、[Cloud sessions use your claude.ai login](#cloud-sessions-use-your-claude-ai-login) を参照してください。Claude Code が組織のポリシーをまったく読み込めなかった場合は、代わりに[別のメッセージ](#couldnt-verify-your-organizations-policy-for-cloud-sessions)が表示されます。
 
 **対処方法:**
 
@@ -4647,7 +4650,7 @@ Failed to add marketplace: "claude.code.plugins" is another spelling of "claude-
 known_marketplaces.json has an entry named "claude.code.plugins", another spelling of the reserved marketplace name "claude-code-plugins", so it is ignored. Remove it with: claude plugin marketplace remove claude.code.plugins
 ```
 
-名前がシェルクォートを必要とする場合、追加時の拒否は `This marketplace's name is another spelling of "<reserved>", a reserved marketplace name. It is not exactly the reserved name it appears to be.` と読みます。
+名前がシェルクォートを必要とする場合、追加時の拒否は `This marketplace's name is another spelling of "<reserved>", a reserved marketplace name. It is not exactly the reserved name it appears to be.` と表示されます。
 
 **対処方法：**
 
@@ -4664,7 +4667,7 @@ known_marketplaces.json has an entry named "claude.code.plugins", another spelli
 Claude Code refuses the marketplace name "anthropic-plugins-v2"
 ```
 
-模倣する名前の場合、マーケットプレイス自体のエラーは `Claude Code refuses this marketplace's name: it looks like one of Anthropic's own` と読みます。`claude plugin marketplace add` は、`Marketplace name impersonates an official Anthropic/Claude marketplace` で任意の偽装名を拒否します。
+模倣する名前の場合、マーケットプレイス自体のエラーは代わりに `Claude Code refuses this marketplace's name: it looks like one of Anthropic's own` と表示されます。`claude plugin marketplace add` は、`Marketplace name impersonates an official Anthropic/Claude marketplace` で任意の偽装名を拒否します。
 
 v2.1.282 より前では、`claude plugin list` と `/plugin` は、マーケットプレイスの名前を原因として示さずに、模倣する名前のプラグインを読み込みに失敗したものとして報告していました。
 
@@ -4693,7 +4696,7 @@ Marketplace "acme-tools" is already added from a different source (github:acme/p
 
 ### プラグインコマンドがシェルコマンドで user\_config を参照しています
 
-プラグインフック、[monitor](https://code.claude.com/docs/ja/plugins/components.md#monitors)、または MCP [`headersHelper`](https://code.claude.com/docs/ja/mcp#use-dynamic-headers-for-custom-authentication)コマンドは、`${user_config.KEY}` [プラグインオプション](https://code.claude.com/docs/ja/plugins/manifest-reference.md#user-configuration)を参照し、置換された文字列がシェルに渡されることになります。`$(...)`、バックティック、または `;` を含む設定値はそこでコードとして実行されてしまうため、Claude Code は値を置換する代わりにコンポーネントの開始を拒否します。チェックはコマンドテンプレートで実行されるため、値がまだ設定されていない場合でもエラーが表示されます。v2.1.207 より前では、値はシェルコマンドに置換されていました。
+プラグインフック、[モニター](https://code.claude.com/docs/ja/plugins/components.md#monitors)、または MCP [`headersHelper`](https://code.claude.com/docs/ja/mcp#use-dynamic-headers-for-custom-authentication)コマンドは、`${user_config.KEY}` [プラグインオプション](https://code.claude.com/docs/ja/plugins/manifest-reference.md#user-configuration)を参照し、置換された文字列がシェルに渡されることになります。`$(...)`、バックティック、または `;` を含む設定値はそこでコードとして実行されてしまうため、Claude Code は値を置換する代わりにコンポーネントの開始を拒否します。チェックはコマンドテンプレートで実行されるため、値がまだ設定されていない場合でもエラーが表示されます。v2.1.207 より前では、値はシェルコマンドに置換されていました。
 
 表現は、どの表面がオプションを参照したかによって異なります。シェル形式フックは以下を報告します：
 
@@ -4731,7 +4734,7 @@ headersHelper for MCP server 'internal-api' references ${user_config.*}. The sub
 commands path escapes plugin directory: ./../shared.md
 ```
 
-`claude plugin` コマンド出力では、同じエラーは `Path escapes plugin directory: ./../shared.md (commands)` と読みます。
+`claude plugin` コマンド出力では、同じエラーは `Path escapes plugin directory: ./../shared.md (commands)` と表示されます。
 
 Claude Code は、`../shared-utils` のように書かれたプラグイン外を指すパスと、プラグイン外に導くシンボリックリンク（[マーケットプレイスシンボリックリンクルール](https://code.claude.com/docs/ja/plugins/host-marketplace.md#share-files-within-a-marketplace-with-symlinks)が許可するものではない）の両方を拒否します。シンボリックリンクの場合、メッセージはパスが解決される場所も示します：
 
@@ -4815,7 +4818,7 @@ Claude Code はプラグインパスが存在するかどうかをオペレー�
 skills path couldn't be checked: /home/user/my-plugin/skills (ELOOP)
 ```
 
-`claude plugin list` では、同じエラーは `Path not found: /home/user/my-plugin/skills (skills, ELOOP)` と読みます。
+`claude plugin list` では、同じエラーは `Path not found: /home/user/my-plugin/skills (skills, ELOOP)` と表示されます。
 
 このエラーを生成する原因には以下が含まれます：
 
@@ -4855,7 +4858,7 @@ Plugin source path refused: ./my-plugin does not stay inside its marketplace dir
 
 **対処方法：**
 
-* マーケットプレイスを維持する場合は、エントリの `source` を `./plugins/my-plugin` などの単純な相対パスとして書き、それが横断するシンボリックリンクをマーケットプレイスディレクトリ内を指すようにしてください
+* マーケットプレイスを保守している場合は、エントリの `source` を `./plugins/my-plugin` などのスラッシュ区切りの単純な相対パスとして書き、それが横断するシンボリックリンクがマーケットプレイスディレクトリ内を指すようにしてください
 * マーケットプレイスを直接 URL から追加した場合、相対エントリは解決できません。マーケットプレイス作成者に[別のプラグインソース](https://code.claude.com/docs/ja/plugins/marketplace-reference.md#plugin-sources)を使用するよう依頼するか、代わりに git リポジトリからマーケットプレイスを追加してください
 
 ### マーケットプレイス設定の読み込みに失敗しました
@@ -4993,7 +4996,7 @@ MCP server "<name>" is disabled — re-enable it via /mcp to use its tools
 
 ### MCP tool call timed out with the server's question unanswered
 
-[非対話モード](https://code.claude.com/docs/ja/headless.md) で、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md) がツール呼び出し中に [elicitation](https://code.claude.com/docs/ja/mcp.md#respond-to-mcp-elicitation-requests) を通じて入力を求めましたが、回答が届く前に呼び出しの制限時間が切れました。
+[非対話モード](https://code.claude.com/docs/ja/headless.md) で、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md) がツール呼び出し中に[エリシテーション](https://code.claude.com/docs/ja/mcp.md#respond-to-mcp-elicitation-requests)を通じて入力を求めましたが、回答が届く前に呼び出しの制限時間が切れました。
 
 ```text theme={null}
 MCP server "<name>" tool "<tool>" timed out after <N>s. The server asked the user a question, and no answer came before the time limit. Do not call this tool again in this turn. Tell the user that the server's question got no answer, and wait for their reply.
@@ -5231,7 +5234,7 @@ Claude Code は `~/.claude/teams/{team-name}/inboxes/` の下のチームメイ�
 Failed to write to researcher's inbox — nothing was sent. Try again, or message the lead.
 ```
 
-構造化された [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md) プロトコルメッセージは同じ方法で失敗し、エラーは配信されなかったメッセージを指定します。Claude Code が計画承認、計画却下、シャットダウン要求、またはシャットダウン却下を書き込むことができない場合、エラーは `Failed to write the <message> to <name>'s inbox — nothing was sent` と読みます。そのリストの `plan approval` はチームリーダーの決定であり、チームメイトの計画を承認します。チームメイトの計画提出は別の `plan approval request` メッセージです。そのメッセージと他の 2 つのプロトコルメッセージは、独自のメッセージテキストと結果を持ちます。
+構造化された [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md) プロトコルメッセージは同じ方法で失敗し、エラーは配信されなかったメッセージを指定します。Claude Code が計画承認、計画却下、シャットダウン要求、またはシャットダウン却下を書き込むことができない場合、エラーは `Failed to write the <message> to <name>'s inbox — nothing was sent` と表示されます。そのリストの `plan approval` はチームリーダーの決定であり、チームメイトの計画を承認します。チームメイトの計画提出は別の `plan approval request` メッセージです。そのメッセージと他の 2 つのプロトコルメッセージは、独自のメッセージテキストと結果を持ちます。
 
 * `Failed to write the plan approval request to the lead's inbox — plan not submitted; try again`: チームメイトの計画がチームリーダーに到達せず、チームメイトは再提出が成功するまで plan モードのままです
 * `The permission request could not be delivered to the team lead (mailbox write failed)`: チームメイトの権限要求がチームリーダーに到達しなかったため、誰もツール呼び出しを承認しませんでした
@@ -5632,7 +5635,7 @@ Unable to verify if domain example.com is safe to fetch. This may be due to netw
 * `rate-limited`: チェックエンドポイントは HTTP `429` で応答しました。メッセージは Claude にページなしで続行し、後で最大 1 回だけ再度試すよう指示します。Claude Code は失敗したチェックをキャッシュしないため、そのドメインの後の取得はチェックを再度実行します。ネットワーク上のセッションがこれに頻繁に該当する場合、設定で [`skipWebFetchPreflight: true`](https://code.claude.com/docs/ja/settings-reference#skipwebfetchpreflight) を指定してチェックをスキップできます。
 * `Unable to verify`: チェックリクエストが失敗した、タイムアウトした、または別のエラーステータスを受け取りました。ネットワークが `api.anthropic.com` をブロックする場合、そのドメインを許可リストに追加するか、設定で [`skipWebFetchPreflight: true`](https://code.claude.com/docs/ja/settings-reference#skipwebfetchpreflight) を指定してチェックをスキップします。
 
-v2.1.286 より前は、レート制限メッセージは `The safety check for domain example.com is temporarily rate-limited (too many domain checks from this network). Retry after about a minute; retrying sooner will fail the same way.` と読みました。
+v2.1.286 より前は、レート制限メッセージは `The safety check for domain example.com is temporarily rate-limited (too many domain checks from this network). Retry after about a minute; retrying sooner will fail the same way.` と表示されていました。
 v2.1.285 より前は、レート制限されたチェックは代わりに `Unable to verify` メッセージで報告されました。
 
 ## バックグラウンドセッションのエラー
@@ -5893,7 +5896,7 @@ No LLM gateway: a gateway set in your shell isn't passed to a session opened fro
 
 * **ゲートウェイを設定するプロジェクトでエージェントビューを使用した場合**: `ANTHROPIC_BASE_URL` とその API キーまたはトークンを [設定ファイルの `env` ブロック](https://code.claude.com/docs/ja/llm-gateway-connect#set-in-a-settings-file)に記述します。`~/.claude/settings.json`、またはセッション自身のプロジェクト内の `.claude/settings.local.json` を使用してください。どちらも再起動されたセッションが読み込みます。その後、任意のフォルダーからシェルで `claude respawn <id>` を実行します。
 * **ターミナルでゲートウェイをエクスポートした場合**: ゲートウェイ変数をエクスポートしたターミナルで、メッセージに示されたフォルダーに `cd` し、メッセージの `claude respawn <id>` コマンドを実行します。セッションは保存された会話から再起動されます。
-  * ゲートウェイがセッションに届くのは、[スーパーバイザー](https://code.claude.com/docs/ja/agent-view.md#the-supervisor-process)自体が同じゲートウェイをエクスポートしたシェルから起動された場合のみです。そうでない場合は、[Dispatch fails with `Could not resolve authentication method`](https://code.claude.com/docs/ja/agent-view#dispatch-fails-with-could-not-resolve-authentication-method) の説明に従ってそのターミナルからスーパーバイザーを再起動し、その後 respawn コマンドを再度実行します。
+  * ゲートウェイがセッションに届くのは、[スーパーバイザー](https://code.claude.com/docs/ja/agent-view.md#the-supervisor-process)自体が同じゲートウェイをエクスポートしたシェルから起動された場合のみです。そうでない場合は、[ディスパッチが `Could not resolve authentication method` で失敗する](https://code.claude.com/docs/ja/agent-view#dispatch-fails-with-could-not-resolve-authentication-method)の説明に従ってそのターミナルからスーパーバイザーを再起動し、その後 respawn コマンドを再度実行します。
 
 v2.1.302 より前は、この状況のバックグラウンドセッションでは、代わりに [`Not logged in · Please run /login`](#not-logged-in) などのサインインエラーが表示され、フォルダーは示されませんでした。
 
@@ -6194,7 +6197,7 @@ Failed to restore the code:
 No files were restored: 1 file failed (backup missing, or the file could not be updated)
 ```
 
-Claude Code は、[retention sweep](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically) でセッションのバックアップを削除します。デフォルトではセッションが最後にバックアップを保存してから約 30 日後です。その後にセッションを再開した場合、`/rewind` はそのチェックポイントをリストしますが、そのいずれかに rewind すると、このエラーで失敗する可能性があります。メッセージに `N paths were skipped for link safety` も表示されている場合は、これらのパスについて [Restored the code, but skipped files](#restored-the-code-but-skipped-files) を参照してください。
+Claude Code は、[保持期間スイープ](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)でセッションのバックアップを削除します。デフォルトではセッションが最後にバックアップを保存してから約 30 日後です。その後にセッションを再開した場合、`/rewind` はそのチェックポイントをリストしますが、そのいずれかに rewind すると、このエラーで失敗する可能性があります。メッセージに `N paths were skipped for link safety` も表示されている場合は、これらのパスについて [Restored the code, but skipped files](#restored-the-code-but-skipped-files) を参照してください。
 
 セッションをフォークする場合（例えば [`--fork-session`](https://code.claude.com/docs/ja/cli-reference#cli-flags) または [`/branch`](https://code.claude.com/docs/ja/sessions#branch-a-session) を使用する場合）、Claude Code は元のセッションのバックアップをフォークにコピーします。Claude Code がバックアップをコピーできない場合（例えばディスクがいっぱいの場合）、そのバックアップはフォークに存在しません。それを必要とするチェックポイントに rewind すると、このエラーで失敗する可能性があります。
 

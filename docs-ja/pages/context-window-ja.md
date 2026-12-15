@@ -78,7 +78,7 @@ Claude Code のコンテキストウィンドウには、セッションにつ�
 | サブディレクトリ内のネストされた CLAUDE.md | Claude Code が[必要に応じて](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load)再度読み込みます |
 | Claude が読み込んだまたは編集したファイル | Claude は最近変更されたファイルを最大 5 つまで取り戻します。ファイルのテキスト、またはファイルを再度読み込めるようにファイルのパスのいずれかを受け取ります |
 | 呼び出されたスキル本体 | スキルごとおよび合計の[トークン上限](https://code.claude.com/docs/ja/skills.md#skill-content-lifecycle)まで再度追加されます。最も古いものが最初にドロップされます |
-| [バックグラウンドコマンド](https://code.claude.com/docs/ja/interactive-mode.md#background-bash-commands)とバックグラウンド[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) | 実行を続けます。Claude Code は Claude に対して、どのコマンドがまだ実行中であるかを通知し、重複を開始しないようにします |
+| [バックグラウンドコマンド](https://code.claude.com/docs/ja/interactive-mode.md#background-bash-commands)とバックグラウンド[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) | 実行を続けます。Claude Code は Claude に対して、どれがまだ実行中であるかを通知し、重複を開始しないようにします |
 | フックが以前に追加したコンテキスト | 会話の残りの部分と一緒にまとめられます |
 | `compact` ソースと一致する [SessionStart フック](https://code.claude.com/docs/ja/hooks-guide.md#re-inject-context-after-compaction) | Claude Code がそれらを実行し、その出力を圧縮されたコンテキストに追加します |
 

@@ -43,7 +43,7 @@ Bash サンドボックス化を必須にするには、[ポリシーを管理�
 
 > [!WARNING]
 >
-> 一部のツールとコマンドはポリシーのもとでも[サンドボックス化されずに実行](#plan-for-what-runs-outside-the-sandbox)され、開発者は [`excludedCommands`](https://code.claude.com/docs/ja/settings-reference#sandbox-excludedcommands) キーでさらにコマンドを除外できます。Bash サンドボックス化は[セキュリティ境界ではありません](https://code.claude.com/docs/ja/sandboxing.md#limitations)。
+> 一部のツールとコマンドはポリシーのもとでも[サンドボックス化されずに実行](#plan-for-what-runs-outside-the-sandbox)され、開発者は [`excludedCommands`](https://code.claude.com/docs/ja/settings-reference#sandbox-excludedcommands) キーでさらにコマンドを除外できます。Bash サンドボックス化は[セキュリティ境界ではありません](https://code.claude.com/docs/ja/sandboxing.md)。
 
 このサンプルポリシーは、Bash サンドボックス化を必須にし、許可するホストの管理リストを設定し、2 つの認証情報パスと 1 つの環境変数を拒否します。ホストと認証情報のエントリは、自組織のものに置き換えてください。
 

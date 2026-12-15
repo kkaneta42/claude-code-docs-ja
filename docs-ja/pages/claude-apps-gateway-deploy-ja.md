@@ -47,13 +47,13 @@ agent:
 
 いくつかのプロバイダーはメールとグループクレームを異なる方法で処理します：
 
-* **Okta**：`https://example.okta.com` の org 認可サーバーは、`email` と `groups` を省略した薄い id\_token を返すため、issuer として使用する場合は常に `oidc.userinfo_fallback: true` を設定します。`https://example.okta.com/oauth2/default` などのカスタム認可サーバーは、id\_token に `email` と必要に応じて `groups` を含め、直接発行し、フォールバックは不要です。Okta は `oidc.scopes` で `groups` スコープがリクエストされ、アプリのグループクレームフィルターが許可する場合にのみ `groups` を発行します。`userinfo_fallback` は IdP がリクエストされなかったクレームを埋めることはできません。
+* **Okta**：`https://example.okta.com` の org 認可サーバーは、`email` と `groups` を省略した薄い id\_token を返すため、`issuer` として使用する場合は常に `oidc.userinfo_fallback: true` を設定します。`https://example.okta.com/oauth2/default` などのカスタム認可サーバーが id\_token に `email` と必要に応じて `groups` を含める場合は、それらを直接発行するため、フォールバックは不要です。Okta は `oidc.scopes` で `groups` スコープがリクエストされ、アプリのグループクレームフィルターが許可する場合にのみ `groups` を発行します。`userinfo_fallback` は IdP にリクエストされなかったクレームを埋めることはできません。
 * **Microsoft Entra ID**：`issuer` = `https://login.microsoftonline.com/<tenant-id>/v2.0`。Entra はグループ名ではなくグループオブジェクト ID を発行するため、`managed.policies.match.groups` で GUID を使用するか、人間が読める名前のためにアプリロールを使用します。テナントが `groups` の代わりに `roles` の下でロールを発行する場合は、`oidc.groups_claim: roles` を設定します。
 * **Google Workspace**：`issuer` = `https://accounts.google.com`。Google の id\_token はグループを含みません。Google を IdP として、グループベースの `allowed_groups` または `managed.policies` を使用するには、[`oidc.google_groups`](https://code.claude.com/docs/ja/claude-apps-gateway-config#oidc) を設定します。これは、ドメイン全体の委任を持つサービスアカウントを使用して Admin SDK Directory API を通じて各ユーザーのグループを検索します。これなしで、メンバーシップゲーティングに `oidc.allowed_email_domains` を使用し、ポリシー割り当てに `managed.policies.match.email_domain` を使用します。Google は標準の `offline_access` スコープも無視します。リフレッシュトークンの場合は、`oidc.scopes: [openid, profile, email]` と `oidc.extra_auth_params: { access_type: offline, prompt: consent }` を設定します。
 
 > [!WARNING]
 >
-> リフレッシュトークンにより、ゲートウェイは開発者のセッションをサイレントに更新でき、開発者をブラウザに戻す必要がありません。また、IdP がユーザーを無効にすると、次のリフレッシュが失敗し、セッションは `ttl_hours` 内に終了するため、プロビジョニング解除を駆動します。ゲートウェイはデフォルトでリフレッシュトークンを取得するために `offline_access` をリクエストします。IdP がオフラインアクセスに明示的な同意を必要とする場合は、OAuth クライアントを設定してそれを許可します。
+> リフレッシュトークンにより、ゲートウェイは開発者のセッションをサイレントに更新できます。IdP がユーザーを無効にして次のリフレッシュを拒否すると、セッションは [`ttl_hours`](https://code.claude.com/docs/ja/claude-apps-gateway-config#session) 以内に終了します。ゲートウェイはデフォルトでリフレッシュトークンを取得するために `offline_access` をリクエストします。IdP がオフラインアクセスに明示的な同意を必要とする場合は、OAuth クライアントを設定してそれを許可します。
 >
 > IdP がリフレッシュトークンをまったく発行できない場合、ゲートウェイは引き続き機能しますが、サイレント更新がないため、開発者はセッションの有効期限が切れるとブラウザログインを再実行します。これが 1 時間ごとに発生するのを防ぐには、[`session.ttl_hours`](https://code.claude.com/docs/ja/claude-apps-gateway-config#session) を `8` または `12` に上げます。トレードオフはプロビジョニング解除の遅延です。リフレッシュトークンなしでは、無効にされたユーザーはより長い TTL が経過するまでアクセスを保持します。
 
@@ -66,7 +66,7 @@ agent:
 * **コスト**：ゲートウェイの個別ライセンスまたはシートごとの料金はありません。ゲートウェイは `claude` バイナリの一部であるため、既存のコミットメントを通じて推論に対して支払い、ゲートウェイを実行するコンピュートに対しても支払います。
 * **バイパス**：ゲートウェイは、モデルへの唯一のルートがそれを通過することを強制しません。独自の認証情報を持つ開発者は引き続きプロバイダーを直接呼び出すことができるため、そのパスを閉じることはネットワークポリシーの決定です。例えば、`api.anthropic.com` へのエグレスをゲートウェイ以外からブロックします。そのエグレスをブロックすると、各開発者のマシンから `api.anthropic.com` を呼び出す [WebFetch ドメインセーフティチェック](https://code.claude.com/docs/ja/data-usage.md#webfetch-domain-safety-check) も破壊されます。管理ポリシーで `skipWebFetchPreflight: true` を設定して無効にします。
 * **複数ゲートウェイ**：各ゲートウェイは独自の設定を持つ個別のデプロイメントで、CLI はゲートウェイホスト名ごとに信頼と認証情報を保存するため、チームは競合なしに異なるゲートウェイを使用できます。複数の OIDC issuer を提供するには、個別のインスタンスを実行します。
-* **サーバーレス**：Cloud Run は機能します。`min-instances: 1` を設定して、コールド OIDC ディスカバリーを回避します。Lambda と Cloud Functions は機能しません。ゲートウェイは長時間実行 HTTP サーバーであるためです。
+* **サーバーレス**：Cloud Run は、`min-instances: 1` を設定してコールド OIDC ディスカバリーを回避すれば機能します。Lambda と Cloud Functions は機能しません。ゲートウェイは長時間実行 HTTP サーバーであるためです。
 
 ここのすべての本番トポロジーは、L7 プロキシ（Ingress、Cloud Run のフロントエンド、ALB など）をプレーン HTTP レプリカの前に配置します。[`listen.trusted_proxies`](https://code.claude.com/docs/ja/claude-apps-gateway-config#listen) をプロキシのソース範囲に設定して、ゲートウェイが `X-Forwarded-For` からクライアント IP を読み込みます。ゲートウェイは TCP ピアが信頼されている場合にのみヘッダーを尊重します。[Google Cloud](https://code.claude.com/docs/ja/claude-apps-gateway-on-gcp.md) と [AWS](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md) の実装例には、トポロジーごとに具体的な値があります。信頼されたプロキシなしでは、すべてのリクエストはプロキシの IP から来ているように見え、IP ごとのレート制限を 1 つの共有バケットに折りたたみ、監査イベントにプロキシの IP を記録します。
 
@@ -74,7 +74,7 @@ agent:
 
 プロキシに、ゲートウェイのキープアライブ間隔より長いアイドルタイムアウトを与えます。これは上流に依存します：
 
-* `provider: anthropic` 以外のすべての上流では、ゲートウェイはストリームが約 15 秒間サイレント状態になった後、SSE `ping` を 1 回書き込みます。
+* `provider: anthropic` 以外のすべての上流では、ゲートウェイはストリームが約 15 秒間サイレント状態になると、SSE `ping` を書き込みます。
 * `provider: anthropic` では、ゲートウェイは Anthropic API 独自の ping を含む応答をそのまま渡します。
 
 ALB の 60 秒などのデフォルトは、静かなストリームを開いたままにするのに十分です。[AWS の実装例](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md#troubleshooting) はとにかくそれを 1 時間に引き上げ、トラブルシューティング行は v2.1.229 より古いゲートウェイをカバーしており、現在 ping を取得する上流でサイレント期間中に何も送信しませんでした。
@@ -133,7 +133,7 @@ Google Cloud での完全な実装例（Cloud Run または GKE、Cloud SQL、Se
 
 これらの設定をデプロイすると、Claude Code は残存する API キーや claude.ai ログインをサインインとして受け付けなくなるため、プッシュはサインイン手順と併せて計画してください。[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) は開発者が見るメッセージについて説明しています。
 
-ファイルパスについては[各メカニズムがポリシーを保存する場所](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)を参照し、Claude Desktop `bootstrapUrl` 相当については[クライアント側で管理される設定](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#client-side-managed-settings)を参照してください。
+ファイルパスについては[各メカニズムがポリシーを保存する場所](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)を参照し、Claude Desktop `bootstrapUrl` 相当については[クライアント側の管理設定](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#client-side-managed-settings)を参照してください。
 
 ### 大規模なロールアウト
 
@@ -233,7 +233,7 @@ CPU に基づいてオートスケールしている場合、上限に達した�
 応答のないリクエストをより早く再試行するために [`API_TIMEOUT_MS`](https://code.claude.com/docs/ja/network-config#streaming-idle-watchdogs) を下げる場合は、ゲートウェイがストリーミングレスポンスの最初のバイトを送信するまでにかかる時間より大きい値を保ってください。それより長く待つリクエストはタイムアウトし、同じだけ待つ再試行もそれぞれタイムアウトして、[最初のバイトの期限](#retry-an-unanswered-request-sooner-with-the-first-byte-deadline)によって終了しない限り、最終的にターンが `Request timed out` で終了します。
 
 * **`provider: anthropic`**: アップストリームが最初のイベントを送信するまでにかかる最長時間より大きい値を `API_TIMEOUT_MS` に設定します。
-* **その他すべてのアップストリーム**: アップストリームがレスポンスヘッダーを返すまでにかかる最長時間より 20 秒以上大きい値を設定します。ゲートウェイは、アップストリームの最初のイベントがそれより早く届かない限り、それらのヘッダーの約 15 秒後に最初の [keepalive `ping`](#deployment) を送信します。v2.1.229 より古いゲートウェイは ping を送信しないため、その場合は `provider: anthropic` のルールを使用してください。
+* **その他すべてのアップストリーム**: アップストリームがレスポンスヘッダーを返すまでにかかる最長時間より 20 秒以上大きい値を設定します。ゲートウェイは、アップストリームの最初のイベントがそれより早く届かない限り、それらのヘッダーの約 15 秒後に最初の[キープアライブ `ping`](#deployment) を送信します。v2.1.229 より古いゲートウェイは ping を送信しないため、その場合は `provider: anthropic` のルールを使用してください。
 
 その時間に加えて、[空きスロットの待機](#concurrent-upstream-requests)と、[フェイルオーバー](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#multiple-upstreams)前のダウンしたアップストリームでの待機を考慮してください。また、最も長い[非ストリーミングリクエスト](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs)よりも大きい値を保ってください。
 
@@ -360,7 +360,7 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 
 ### 脅威モデルの概要
 
-ゲートウェイはネットワーク境界内に位置しますが、個々の開発者ラップトップは信頼されていないと見なされます。設計はこれを 3 つの方法で説明します：
+ゲートウェイはネットワーク境界内に位置しますが、個々の開発者ラップトップは信頼されていないと見なされます。設計ではこれに 3 つの方法で対処しています：
 
 * 開発者は生の上流キーの代わりに短命の JWT を保持します。CLI からゲートウェイへのレッグは RFC 8628 デバイスグラントを使用し、ゲートウェイの IdP との認可コード交換はデフォルト設定で PKCE を実行するため、インターセプトされた IdP 認可コードは無用です。
 * デバイス検証ページは同一オリジン POST と RFC 8628 §5.1 ごとの IP ごとのレート制限を実装します。[ユーザーコードブルートフォース耐性](#user-code-brute-force-resistance) を参照してください。
@@ -372,7 +372,7 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 
 独自のエグレス制御を追加する場合、ゲートウェイはワークロードアイデンティティなどのインスタンスメタデータ認証情報を使用するときはいつでもメタデータサーバーに到達する必要があります。
 
-2 つの脅威は、インフラストラクチャを保護するためのものであるため、スコープ外です：
+2 つの脅威は、あなたが保護すべきインフラストラクチャに関するものであるため、スコープ外です：
 
 * **侵害されたゲートウェイホスト**：ホストは上流認証情報を保持し、[管理設定](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#managed) をすべての接続された開発者に配布するため、ゲートウェイの設定の制御は MDM の制御に匹敵します。CLI の [承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory) はシェル対応設定のサイレント変更を制限しますが、ホストセキュリティの代わりにはなりません。
 * **悪意のある OIDC プロバイダー**：プロバイダーはゲートウェイが信頼する id\_token に署名するため、任意のアイデンティティを主張できます。IdP の検証と保護はあなたの責任です。
@@ -391,9 +391,9 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 * **エラー報告**：CLI はモデルリクエストが Anthropic のファーストパーティ API 以外のエンドポイント（Amazon Bedrock やカスタム `ANTHROPIC_BASE_URL` など）に行くときはいつでもエラー報告をオフにします。
 * **クライアントマシン**：開発者の CLI は、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` と `skipWebFetchPreflight: true` が設定されていない限り、WebFetch ホスト名チェックとバージョンチェックを Anthropic に送信し続けます。[プラグインマーケットプレイスのリクエスト](#plugin-marketplace-requests) には独自のオフスイッチがあります。[データ使用](https://code.claude.com/docs/ja/data-usage.md) を参照してください。
 * **サーベイ評価**：ゲートウェイにサインインしている間、CLI は Anthropic バウンド評価アップロードを分析ストリームと一緒に無効にするため、評価を Anthropic に送信しません。
-* **トランスクリプト共有**：サーベイのトランスクリプト共有プロンプトで「はい」を選択すると、Anthropic にアップロードする代わりに `~/.claude/feedback-bundles/` の下にローカルファイルを書き込みます。
+* **トランスクリプト共有**：サーベイのトランスクリプト共有プロンプトで「Yes」を選択すると、Anthropic にアップロードする代わりに `~/.claude/feedback-bundles/` の下にローカルファイルを書き込みます。
 * **クライアント更新**：更新チェックはゲートウェイトラフィックとは別です。独自の配布を通じてバージョンをピン留めし、ラップトップがリリースをフェッチしてはいけない場合は `DISABLE_UPDATES` を設定します。`DISABLE_AUTOUPDATER` はバックグラウンド更新のみを停止し、`claude update` は引き続き機能します。
-* **TLS**：本番環境で `public_url` を HTTPS 経由で提供します。ゲートウェイ自体のリスナー経由で `listen.tls` を使用するか、プレーン HTTP レプリカの前の TLS 終了 ingress から `listen.public_url` を設定します。どちらの場合でも。ゲートウェイはプレーン HTTP を拒否しません。IdP は本番環境で HTTPS を提供する必要があり、Postgres は `?sslmode=require` をサポートします。ingress で `Strict-Transport-Security` を設定します。
+* **TLS**：本番環境で `public_url` を HTTPS 経由で提供します。ゲートウェイ自体のリスナー経由で `listen.tls` を使用して提供するか、プレーン HTTP レプリカの前の TLS 終了 ingress から提供し、どちらの場合でも `listen.public_url` を設定します。ゲートウェイはプレーン HTTP を拒否しません。IdP は本番環境で HTTPS を提供する必要があり、Postgres は `?sslmode=require` をサポートします。ingress で `Strict-Transport-Security` を設定します。
 * **脆弱性開示**：[セキュリティ問題の報告](https://code.claude.com/docs/ja/security.md#reporting-security-issues) に従います
 
 ### プラグインマーケットプレイスのリクエスト

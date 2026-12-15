@@ -41,7 +41,7 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 
 auto モードのサーバー側チェックが対話型のターミナルセッションに届いておらず、かつ API が Claude Code のフォールバック分類器リクエストを受け付けなくなっている場合、auto モードがチェックするはずの各アクションをユーザーが承認することになります。プロンプトには `Auto mode can't check actions in this session, so this one needs your approval` と表示されます。
 
-プロンプトを止めるには、[セッションを対象にする](#make-the-session-eligible)で説明しているとおりにゲートウェイがサーバーのチェックを通過させるよう設定し、Claude Code を再起動します。`/clear` だけでは不十分です。
+プロンプトを止めるには、[セッションを対象にする](#make-the-session-eligible)で説明しているとおりにゲートウェイがサーバーのチェックをそのまま転送するよう設定し、Claude Code を再起動します。`/clear` だけでは不十分です。
 
 分類器の課金に関する通知で **Enter** を押しても、これらのプロンプトは止まりません。Claude Code が accept edits モードへの切り替えを提案した場合、そのモードには安全チェックがないことに注意してください。
 

@@ -155,7 +155,7 @@ Claude にアクセスを与えずにデバイスを自分で使用するには�
 * `disableMobileSimulatorTools` [管理設定](https://code.claude.com/docs/ja/desktop.md#managed-settings)は Claude のシミュレータツールをブロックします。シミュレータペインは独自のタップで使用可能なままで、設定はアプリ内からオーバーライドできません。
 * `requireCoworkFullVmSandbox` ポリシーキー。これは Claude のツールを Mac 上ではなく分離された仮想マシン内で実行し、シミュレータペインと Claude のシミュレータツールを完全に無効にするため、設定されている間はペインがデバイスを接続できません。
 
-Claude はどちらが適用されるかを通知します。
+いずれかが適用される場合、Claude がそのことを通知します。
 
 ## iPhone Duo でアプリをテストする
 

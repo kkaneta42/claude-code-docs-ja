@@ -67,9 +67,9 @@ Claude Code の一部のショートカットは Option キーを使用します
 
 > [tab] iTerm2
 >
-> 設定 → プロファイル → キー → 一般を開き、左 Option キーと右 Option キーを「Esc+」に設定します。
+> Settings → Profiles → Keys → General を開き、Left Option key と Right Option key を「Esc+」に設定します。
 >
-> iTerm2 で `/terminal-setup` を実行すると、設定 → 一般 → 選択の下で「Applications in terminal may access clipboard」が有効になり、`/copy` コマンドがシステムクリップボードに書き込むことができます。このコマンドは tmux 内から実行された場合でも iTerm2 を検出します。変更を有効にするために iTerm2 を再起動してください。
+> iTerm2 で `/terminal-setup` を実行すると、Settings → General → Selection の下で「Applications in terminal may access clipboard」が有効になり、`/copy` コマンドがシステムクリップボードに書き込むことができます。このコマンドは tmux 内から実行された場合でも iTerm2 を検出します。変更を有効にするために iTerm2 を再起動してください。
 
 > [tab] VS Code
 >
@@ -155,7 +155,7 @@ Shift+Enter を使うには、最後の 2 行を残したまま、tmux からデ
 
 ## Windows で Backspace がワード全体を削除する問題を修正する
 
-Windows では、Claude Code は Backspace として到着した `^H` を Ctrl+Backspace として読み込み、[前のワードを削除します](https://code.claude.com/docs/ja/interactive-mode.md#text-editing)。ただし、`TERM_PROGRAM` が `mintty` または `TERM` が `cygwin` の場合は除きます。macOS と Linux では、Claude Code はこれをプレーン Backspace として読み込みます。
+Windows では、Claude Code は `^H` として到着した Backspace を Ctrl+Backspace として読み込み、[前のワードを削除します](https://code.claude.com/docs/ja/interactive-mode.md#text-editing)。ただし、`TERM_PROGRAM` が `mintty` または `TERM` が `cygwin` の場合は除きます。macOS と Linux では、Claude Code はこれをプレーン Backspace として読み込みます。
 
 Backspace を押すたびにワード全体が削除される場合、ターミナルはプレーン Backspace に対して `^H` を送信しています。[`CLAUDE_CODE_BS_AS_CTRL_BACKSPACE=0`](https://code.claude.com/docs/ja/env-vars) を設定してください。その後、Backspace と Ctrl+H は各々 1 文字を削除します。macOS または Linux で Ctrl+Backspace が 1 文字だけを削除する場合、ターミナルが `^H` を送信しているため、代わりに変数を `1` に設定してください。
 

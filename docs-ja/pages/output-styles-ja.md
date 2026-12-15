@@ -165,7 +165,7 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 
 ### Frontmatter リファレンス
 
-出力スタイルを YAML [frontmatter](https://code.claude.com/docs/ja/glossary.md#frontmatter) で設定します。ファイルの上部の `---` マーカーの間に記述します。すべてのフィールドはオプションであり、フィールド名はハイフンで区切られた小文字の単語を使用します。スペルが間違ったフィールドはエラーなしで無視されます。YAML が解析できない場合、スタイルはファイル名で読み込まれ、フィールドは設定されません。`claude --debug` を実行して解析エラーを確認してください。
+出力スタイルを YAML [フロントマター](https://code.claude.com/docs/ja/glossary.md#frontmatter)で設定します。ファイルの上部の `---` マーカーの間に記述します。すべてのフィールドはオプションであり、フィールド名はハイフンで区切られた小文字の単語を使用します。スペルが間違ったフィールドはエラーなしで無視されます。YAML が解析できない場合、スタイルはファイル名で読み込まれ、フィールドは設定されません。`claude --debug` を実行して解析エラーを確認してください。
 
 | フィールド | 必須 | 説明 |
 | :- | :- | :- |
@@ -176,7 +176,7 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 
 ## 出力スタイルと他の機能の選択
 
-出力スタイルはセッション内のすべての応答に適用されます。これは Claude が従う指示であるため、何も強制しません。必要なものがすべての応答より狭い範囲である場合、または確実に発生する必要がある場合は、別の機能がより適切です。
+出力スタイルはセッション内のすべての応答に適用されます。これは Claude が従う指示であるため、それを強制するものはありません。必要なものがすべての応答より狭い範囲である場合、または確実に発生する必要がある場合は、別の機能がより適切です。
 
 この表は、必要なものを、それを実現する機能に対応させています。
 
@@ -184,12 +184,12 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 | :- | :- | :- |
 | 特定の声、長さ、または形式のすべての応答、または異なるロールの Claude | 出力スタイル | セッション全体に適用され、1 つのコマンドでスタイルを切り替えることができます |
 | Claude がプロジェクトの規約、コマンド、および構造を知っている | [CLAUDE.md](https://code.claude.com/docs/ja/memory.md) | Claude が知るべきコードベースについての情報を保持し、選択したスタイルに関係なく読み込まれたままになります |
-| リリースチェックリストやレビュー手順など、1 種類のタスクの指示 | [skill](https://code.claude.com/docs/ja/skills.md) | Claude はそれを呼び出すか、タスクが一致する場合にのみ読み込むため、関連のない応答を形成しません |
-| 各編集後のフォーマットやコマンドのブロックなど、例外なく毎回発生する必要があるもの | [hook](https://code.claude.com/docs/ja/hooks-guide.md) | Claude Code はライフサイクルイベントでフック自体を実行するため、Claude が指示に従うことに依存しません |
-| 焦点を絞ったタスク用に独自の指示、モデル、およびツールを備えたヘルパー | [subagent](https://code.claude.com/docs/ja/sub-agents.md) | 独自のシステムプロンプトを備えた別のコンテキストで実行され、会話に概要を返します |
+| リリースチェックリストやレビュー手順など、1 種類のタスクの指示 | [スキル](https://code.claude.com/docs/ja/skills.md) | Claude はそれを呼び出すか、タスクが一致する場合にのみ読み込むため、関連のない応答を形成しません |
+| 各編集後のフォーマットやコマンドのブロックなど、例外なく毎回発生する必要があるもの | [フック](https://code.claude.com/docs/ja/hooks-guide.md) | Claude Code はライフサイクルイベントでフック自体を実行するため、Claude が指示に従うことに依存しません |
+| 焦点を絞ったタスク用に独自の指示、モデル、およびツールを備えたヘルパー | [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) | 独自のシステムプロンプトを備えた別のコンテキストで実行され、会話に概要を返します |
 | Claude Code を開始するときに渡す Claude の指示への追加 | [`--append-system-prompt`](https://code.claude.com/docs/ja/cli-reference#system-prompt-flags) | 何も削除せずにシステムプロンプトに追加します |
 
-これらの機能は組み合わせることができます。たとえば、Claude が知るべきことに CLAUDE.md を使用し、応答方法に出力スタイルを使用し、保証する必要があるものに hook を使用できます。[Claude Code を拡張](https://code.claude.com/docs/ja/features-overview.md)すると、残りの拡張機能が比較されます。
+これらの機能は組み合わせることができます。たとえば、Claude が知るべきことに CLAUDE.md を使用し、応答方法に出力スタイルを使用し、保証する必要があるものに hook を使用できます。[Claude Code を拡張する](https://code.claude.com/docs/ja/features-overview.md)では、残りの拡張機能を比較しています。
 
 ## 出力スタイルの仕組み
 

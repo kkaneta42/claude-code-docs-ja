@@ -16,11 +16,11 @@ agent:
 
 > [!NOTE]
 >
-> 自己ホスト環境は Team および Enterprise プランでパブリックベータ版です。[オーナー](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)が [**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)で **Allow self-hosted environments** をオンにすることで有効になります。このページではセッション ID 検証について説明します。セットアップについては[クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md)を、フリート構成については[本番環境へのデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md)を参照してください。
+> 自己ホスト環境は Team および Enterprise プランでパブリックベータ版です。[Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) が [**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)で **Allow self-hosted environments** をオンにすることで有効になります。このページではセッション ID 検証について説明します。セットアップについては[クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md)を、フリート構成については[本番環境へのデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md)を参照してください。
 
-[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、Claude Code の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)が Anthropic のインフラストラクチャではなく、お客様が運用するインフラストラクチャ上で実行されます。セッションはお客様のネットワーク内で実行されるため、Claude はお客様の内部サービスを直接呼び出すことができます。これらのサービスは、リクエストが環境内の Claude Code セッションから来たことを確認し、そのセッションを作成したユーザーまたはサービス ID を識別する方法が必要です。
+[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、Claude Code の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)が Anthropic のインフラストラクチャではなく、組織が運用するインフラストラクチャ上で実行されます。セッションは組織のネットワーク内で実行されるため、Claude は組織の内部サービスを直接呼び出すことができます。これらのサービスは、リクエストが環境内の Claude Code セッションから来たことを確認し、そのセッションを作成したユーザーまたはサービス ID を識別する方法が必要です。
 
-自己ホスト環境内のすべてのセッションは、`CLAUDE_CODE_SESSION_ACCESS_TOKEN` 環境変数に署名付き JSON Web Token（JWT）を受け取ります。セッションはトークンをベアラー認証情報として提示します。たとえば、Claude が実行するスクリプトは `curl -H "Authorization: Bearer $CLAUDE_CODE_SESSION_ACCESS_TOKEN"` を使用してお客様のサービスを呼び出すことができます。Anthropic はトークンに署名し、検証キーを公開 JWKS エンドポイントで公開します。お客様のサービスはこれらのキーを取得し、署名を検証し、クレームを読んでアクセス権を決定します。
+自己ホスト環境内のすべてのセッションは、`CLAUDE_CODE_SESSION_ACCESS_TOKEN` 環境変数に署名付き JSON Web Token（JWT）を受け取ります。セッションはトークンをベアラー認証情報として提示します。たとえば、Claude が実行するスクリプトは `curl -H "Authorization: Bearer $CLAUDE_CODE_SESSION_ACCESS_TOKEN"` を使用して組織のサービスを呼び出すことができます。Anthropic はトークンに署名し、検証キーを公開 JWKS エンドポイントで公開します。組織のサービスはこれらのキーを取得し、署名を検証し、クレームを読んでアクセス権を決定します。
 
 ## セッショントークン
 
@@ -33,7 +33,7 @@ agent:
 * **証明すること**: Anthropic が特定の環境内の特定のセッション用にトークンを発行したこと、およびセッションがどのように作成されたか。組織内のユーザーによって、または組織のサービス ID によって（[Claude Tag チャネルセッション](https://claude.com/docs/claude-tag/concepts/agent-identity)の開始方法）
 * **証明しないこと**: ランナーホスト上のどのプロセスがそれを提示するか。トークンはセッション内の環境変数に存在するため、Claude が実行するコード、およびセッションが開始するツールまたは MCP サーバーは、それを読んで提示できます。
 
-お客様のサービスに対する 2 つの結果：
+組織のサービスに対する 2 つの結果：
 
 * `aud` クレームを環境 ID（[**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)で環境と共に表示される `ccpool_...` 値）に対して検証し、他の組織の環境に発行されたトークンを拒否します。
 * トークンから派生させた認証情報を、単一のコーディングセッションが実行できることにスコープします。セッションの作成者ができるすべてのことではなく。[派生認証情報のスコープ](#scope-derived-credentials)を参照してください。
@@ -228,25 +228,25 @@ JWKS を取得し、トークンヘッダーの `kid` と一致するキーを�
 | `act.attested_by` | 作成ユーザーに対するアップストリーム ID プロバイダーの証明のために予約されています。存在しないものと想定し、これに依存しないでください。`act.sub` でキーにします。アドレスが必要な場合は、`act.email` が存在するときにそれを読み取ります。 |
 | `act.act` | セッションを生成したランナー。`act.act.sub` は `ccr:runner:<runner_id>`。 |
 | `act.act.act` | 環境。`act.act.act.sub` は `ccr:pool:<pool_id>`。 |
-| `act.act.act.act` | ランナーが登録した環境シークレットを作成した ID。チェーンはここで終わります。 |
+| `act.act.act.act` | ランナーが登録に使用した環境シークレットを作成した ID。チェーンはここで終わります。 |
 
 ## 派生認証情報のスコープ
 
 セッショントークンはセッションを作成したユーザーまたはサービス ID を識別しますが、それを作成者が直接ログインするのと同等として扱わないでください。トークンはセッション内の環境変数に存在するため、Claude が実行するコード、およびセッションが開始するツールまたは MCP サーバーは、それを読んで提示できます。
 
-検証もオフラインです。JWKS に対して検証するトークンは、その `exp` まで有効なままで、セッションに何が起こったかに関係なく、Anthropic はセッショントークンの失効フィードを公開しません。トークンから派生させるものはそれに応じてバインドします。
+検証もオフラインです。JWKS に対して検証に成功するトークンは、その後セッションに何が起こったかに関係なく、その `exp` まで有効なままです。また、Anthropic はセッショントークンの失効フィードを公開しません。トークンから派生させるものは、それに応じて制限してください。
 
 サービスがトークンを内部認証情報と交換する場合、1 つのコーディングセッションが到達すべきことにスコープされた認証情報を発行します。
 
 * **機能を制限する**: セッションがコーディングタスクに必要なリソースへの読み取りおよび書き込みアクセスを付与し、作成者が他の場所で保持する管理機能は付与しません。
-* **有効期限を制限する**: 派生認証情報をトークンの `exp` またはそれより短い期間にバインドします。
+* **有効期限を制限する**: 派生認証情報の有効期限を、トークンの `exp` またはそれより短い期間に制限します。
 * **セッションとして監査する**: `ccr:session_id` と `jti` を作成者 ID と共に記録して、アクションを特定のセッションにトレースバックできるようにします。
 
 ## 関連環境変数
 
 作成者 ID は、トークンを検証しない 2 つのサーフェスのプレーンテキスト環境変数にも表示されます。
 
-* **[`spawn-runner` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#the-spawn-runner-hook)（オーケストレーター上）**: フックはキューに入れられたセッションのランナーが存在する前に実行され、`CLAUDE_RUNNER_ACCOUNT_EMAIL` や `CLAUDE_RUNNER_ACCOUNT_ID` などの変数で作成者 ID を受け取ります。オーケストレーターはワークオーダー（1 つのランナーを生成することを認可する署名付き 1 回限りのトークン）からそれらを読み取り、ワークオーダーの署名自体を検証せずに。クレームは環境シークレットが認証するオーケストレーターの Anthropic への接続を介してワークオーダーが到着するため、信頼されます。
+* **[`spawn-runner` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#the-spawn-runner-hook)（オーケストレーター上）**: フックはキューに入れられたセッションのランナーが存在する前に実行され、`CLAUDE_RUNNER_ACCOUNT_EMAIL` や `CLAUDE_RUNNER_ACCOUNT_ID` などの変数で作成者 ID を受け取ります。オーケストレーターはワークオーダー（1 つのランナーを生成することを認可する署名付き 1 回限りのトークン）からそれらを読み取りますが、ワークオーダーの署名自体は検証しません。クレームは環境シークレットが認証するオーケストレーターの Anthropic への接続を介してワークオーダーが到着するため、信頼されます。
 * **[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)（セッション内）**: ラッパーは `CCR_SESSION_ACCOUNT_EMAIL` を受け取ります。これは作成者のメールで、署名検証なしでトークンから事前に抽出されたものです。変数は認証決定ではなく、コミットトレーラーなどのラベル付けに適しています。
 
 オーケストレーター側の決定（マシンイメージの選択など）にはプレーンテキスト変数を使用します。ランナーの環境を信頼するのではなく、ダウンストリームサービスが独立した暗号化証明を必要とする場合は `CLAUDE_CODE_SESSION_ACCESS_TOKEN` を使用します。

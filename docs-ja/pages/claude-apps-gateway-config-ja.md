@@ -30,7 +30,7 @@ Claude apps gateway デプロイメントは、慣例的に `gateway.yaml` と�
 * [`oidc`](#oidc)：ID プロバイダー（IdP）、発行者、クライアント、クレームマッピング、サインイン可能なユーザーを含む
 * [`session`](#session)：ゲートウェイが発行するベアラートークン、シークレット、ライフタイム
 * [`store`](#store)：デバイスグラント、レート制限カウンター用の PostgreSQL
-* [`upstreams`](#upstreams)：推論の送信先、Anthropic、Amazon Bedrock、AWS 上の Claude Platform、Google Cloud 上の Claude Models（Anthropic 管理）、Google Cloud の Agent Platform、Microsoft Foundry のいずれか
+* [`upstreams`](#upstreams)：推論の送信先、Anthropic、Amazon Bedrock、Claude Platform on AWS、Google Cloud 上の Claude Models（Anthropic 管理）、Google Cloud の Agent Platform、Microsoft Foundry のいずれか
 
 **オプションセクション：**
 
@@ -51,7 +51,7 @@ Claude apps gateway デプロイメントは、慣例的に `gateway.yaml` と�
 | 形式 | 解決先 | 用途 |
 | - | - | - |
 | `${VAR}` | 環境変数 `VAR`。未定義の場合はブート失敗。 | コンテナ環境変数、env インジェクション経由の AWS Secrets Manager |
-| `${file:/path}` | そのパスにあるファイルの内容、トリミング済み。参照はフィールド全体の値である必要があります：`${VAR}` とは異なり、より長い文字列内で展開されないため、データベースパスワードの場合は `postgres_url` に埋め込むのではなく `store.password` を設定してください。 | Kubernetes Secret ボリュームマウント、Vault Agent、SOPS |
+| `${file:/path}` | その絶対パスにあるファイルの内容、トリミング済み。参照はフィールド全体の値である必要があります：`${VAR}` とは異なり、より長い文字列内で展開されないため、データベースパスワードの場合は `postgres_url` に埋め込むのではなく `store.password` を設定してください。 | Kubernetes Secret ボリュームマウント、Vault Agent、SOPS |
 
 ## 必須セクション
 
@@ -1078,9 +1078,9 @@ managed:
 >
 > ゲートウェイは独自のユーザーディレクトリを保持しません。ユーザーの IdP トークンから各リクエストを認可し、トークンの `groups` クレームからグループメンバーシップを読み取り、それに対してポリシーを評価します。列挙するロスターはなく、事前作成するアカウントもなく、したがって SCIM エンドポイントもありません。SCIM が同期する先がないためです。
 >
-> ユーザーとグループのライフサイクル管理は、信頼できる情報源である IdP のネイティブ SCIM プロビジョニングまたは専用のアイデンティティガバナンスプラットフォームで実行してください。そこで管理されるメンバーシップとプロビジョニング解除は、トークンを通じてゲートウェイに自動的に反映されます。Claude アカウント自体の SCIM プロビジョニングが必要な場合、それは [Claude for Enterprise](https://code.claude.com/docs/ja/admin-setup.md) の機能です。
+> ユーザーとグループのライフサイクル管理は、信頼できる情報源、つまり IdP のネイティブな SCIM プロビジョニングまたは専用の ID ガバナンスプラットフォームで実行してください。Claude アカウント自体の SCIM プロビジョニングは [Claude for Enterprise](https://code.claude.com/docs/ja/admin-setup.md) の機能です。
 >
-> 2 つの伝播タイミングがあります：
+> ポリシーの編集とグループの変更では、開発者に反映されるまでの時間が異なります：
 >
 > * **ポリシーの内容**：ポリシーを編集して再デプロイすると、[次回起動時にのみ適用される変更](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior) を除き、接続中の Claude Code クライアントに次回の管理設定のポーリング時（1 時間以内）に反映されます
 > * **グループメンバーシップ**：ユーザーのグループを変更すると、次の [サイレント更新](#session) 時（`session.ttl_hours` 以内）に一致するポリシーが変わります。実行中の Claude Code セッションは、その更新から最大 1 時間後の次回の管理設定のポーリング時に、新しいポリシーの権限ルールを取得します。
@@ -1916,7 +1916,7 @@ telemetry:
         Authorization: Bearer ${OTEL_TOKEN}
 ```
 
-## クライアント側で管理される設定
+## クライアント側の管理設定
 
 上記のすべてはゲートウェイサーバーを設定します。開発者マシンはゲートウェイに別途ポイントし、各デバイスで Claude Code の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を通じて設定します。ゲートウェイはログインキー自体をプッシュできません。これらのキーがクライアントにゲートウェイの場所を伝えるためです。
 

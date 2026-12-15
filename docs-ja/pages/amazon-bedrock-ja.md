@@ -155,7 +155,7 @@ Amazon Bedrock API キーで認証する場合を除き、[セットアップウ
 
 #### 高度な認証情報設定
 
-Claude Code は AWS SSO および企業 ID プロバイダーの自動認証情報更新をサポートしています。これらの設定を Claude Code 設定ファイルに追加してください（ファイルの場所については [Settings](https://code.claude.com/docs/ja/settings.md) を参照）。
+Claude Code は AWS SSO および企業 ID プロバイダーの自動認証情報更新をサポートしています。これらの設定を Claude Code 設定ファイルに追加してください（ファイルの場所については[設定](https://code.claude.com/docs/ja/settings.md)を参照）。
 
 これら 2 つの設定には異なるトリガー条件があります。
 
@@ -232,7 +232,7 @@ Claude Code で Amazon Bedrock を有効にする場合、以下の点に注意�
   `/status` を実行して、解決されたリージョンを確認してください。リージョンが AWS 設定ファイルまたはデフォルトフォールバックから来た場合、Claude Code は `/status` 出力でソースも記載します。
 * Amazon Bedrock を使用する場合、認証は AWS 認証情報を通じて処理されるため、`/logout` コマンドは利用できません。
 * WebSearch ツールは Amazon Bedrock では利用できません。[WebSearch ツールの動作](https://code.claude.com/docs/ja/tools-reference.md#websearch-tool-behavior)を参照してください。
-* `AWS_PROFILE` のような他のプロセスにリークしたくない環境変数に設定ファイルを使用できます。詳細については [Settings](https://code.claude.com/docs/ja/settings.md) を参照してください。
+* `AWS_PROFILE` のような他のプロセスにリークしたくない環境変数に設定ファイルを使用できます。詳細については[設定](https://code.claude.com/docs/ja/settings.md)を参照してください。
 
 ### 4. モデルバージョンをピンする
 
@@ -336,7 +336,7 @@ Claude Code は、次のピンについてはチェックも更新の促しも�
 
 管理設定のピンについて更新の促しが引き続き表示される場合は、Claude Code を v2.1.314 以降に更新してください。v2.1.314 より前では、受け入れた後も管理設定のピンが有効なままだったため、次回の起動時に再び促しが表示されていました。
 
-モデルをピン留めしておらず、現在のデフォルトがアカウントで利用できない場合、Claude Code は現在のセッションにフォールバックし、通知を表示します。デフォルトモデルの以前のバージョンを最初に試し、デフォルトが Opus モデルで Opus バージョンが利用できない場合、デフォルト Sonnet モデルにフォールバックします。フォールバックは保持されません。Amazon Bedrock アカウントで新しいモデルを有効にするか、[バージョンをピン留めして](#4-pin-model-versions)選択を永続的にしてください。
+モデルをピン留めしておらず、現在のデフォルトがアカウントで利用できない場合、Claude Code は現在のセッションについてフォールバックし、通知を表示します。デフォルトモデルの以前のバージョンを最初に試し、デフォルトが Opus モデルで Opus バージョンが利用できない場合、デフォルト Sonnet モデルにフォールバックします。フォールバックは保持されません。Amazon Bedrock アカウントで新しいモデルを有効にするか、[バージョンをピン留めして](#4-pin-model-versions)選択を永続的にしてください。
 
 ### 特定のモデルでセッションを開始する
 
@@ -568,7 +568,7 @@ Mantle モデルを `/model` ピッカーに表示するには、[設定ファ�
 
 ### Mantle をゲートウェイ経由でルーティングする
 
-組織がモデルトラフィックを集中化された [LLM gateway](https://code.claude.com/docs/ja/llm-gateway) を通じてルーティングし、AWS 認証情報をサーバー側に注入する場合、クライアント側認証を無効にして、Claude Code が SigV4 署名または `x-api-key` ヘッダーなしでリクエストを送信するようにします。
+組織がモデルトラフィックを集中化された [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を通じてルーティングし、AWS 認証情報をサーバー側に注入する場合、クライアント側認証を無効にして、Claude Code が SigV4 署名または `x-api-key` ヘッダーなしでリクエストを送信するようにします。
 
 ```bash theme={null}
 export CLAUDE_CODE_USE_MANTLE=1

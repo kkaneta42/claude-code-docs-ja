@@ -35,7 +35,7 @@ Claude Code で MCP サーバーを接続および設定するすべての方法
 
 以下の例は、[Claude Code ドキュメンテーション MCP サーバー](https://code.claude.com/docs/mcp)に接続します。これは Claude Code ドキュメント全体にフルテキスト検索を備えたホストされたサーバーです。認証や特別な設定は必要ないため、セットアップフローをテストするための最初のサーバーとして適しています。
 
-手順はすべてのサーバーで同じです。追加し、接続ステータスを確認し、セッションで使用し、最後にオプションのクリーンアップステップを実行します。[追加の MCP サーバーの例](#additional-mcp-server-examples)に示されているブラウザサインインなど、一部のサーバーはステップを追加します。接続するサーバーの詳細については、[Anthropic Directory](https://code.claude.com/docs/ja/mcp.md#find-and-build-mcp-servers)を参照してください。
+手順はすべてのサーバーで同じです。追加し、接続ステータスを確認し、セッションで使用し、最後にオプションのクリーンアップステップを実行します。[追加の MCP サーバーの例](#additional-mcp-server-examples)に示されているブラウザサインインなど、一部のサーバーはステップを追加します。接続できるその他のサーバーについては、[Anthropic Directory](https://code.claude.com/docs/ja/mcp.md#find-and-build-mcp-servers)を参照してください。
 
 **1. MCP サーバーを追加する**
 
@@ -91,7 +91,7 @@ Use the claude-code-docs server to look up what MCP_TIMEOUT does
 
 > [!NOTE]
 >
-> Claude は関連するツールを自動的に選択するため、通常はプロンプトでサーバーに名前を付ける必要はありません。ここで名前を付けることで、Web フェッチなど同じ質問に答えることができる別のツールではなく、新しいサーバーを通じてデモンストレーションが進むことを保証します。
+> Claude は関連するツールを自動的に選択するため、通常はプロンプトでサーバー名を指定する必要はありません。ここで名前を指定することで、Web フェッチなど同じ質問に答えることができる別のツールではなく、新しいサーバーを通じてデモンストレーションが進むことを保証します。
 
 Claude Code が初めてサーバーを呼び出すときに許可を求めた場合は、それを承認してください。Claude の出力のツール呼び出しはサーバー名でラベル付けされており、これにより答えが Claude の組み込み知識ではなく MCP サーバーから来たことを確認できます。
 
@@ -245,7 +245,7 @@ Claude Code に戻ると、サーバーのステータスが接続に変わり�
 
 Claude に `What Sentry projects do I have access to?` のようなサービスが必要な何かを尋ね、出力で `sentry` サーバー名でラベル付けされたツール呼び出しを探します。
 
-OAuth の代わりに静的トークンで認証するサーバーは、`--header "Authorization: Bearer <token>"` で追加時にトークンを取得します。[GitHub の例](https://code.claude.com/docs/ja/mcp.md#example-connect-to-github-for-code-reviews)で実装されたバージョンを参照してください。
+OAuth の代わりに静的トークンで認証するサーバーは、`--header "Authorization: Bearer <token>"` で追加時にトークンを受け取ります。[GitHub の例](https://code.claude.com/docs/ja/mcp.md#example-connect-to-github-for-code-reviews)で具体的な手順を参照してください。
 
 ## .mcp.json を直接編集する
 
@@ -282,11 +282,11 @@ Claude Code がサーバーの承認を求めてきた場合は、承認して�
 
 このガイドは `claude mcp` CLI コマンドを使用しますが、すべての Claude Code サーフェスは MCP サーバーに接続できます。
 
-* **Claude Code デスクトップアプリ**：[Connectors UI](https://code.claude.com/docs/ja/desktop.md#connect-external-tools)を通じてサーバーを追加します。
+* **Claude Code デスクトップアプリ**：[コネクタの UI](https://code.claude.com/docs/ja/desktop.md#connect-external-tools) を通じてサーバーを追加します。
 * **Claude Desktop チャットアプリ**：Claude Code とは別のアプリです。`claude_desktop_config.json` からサーバーを CLI にコピーするには、macOS または WSL で `claude mcp add-from-claude-desktop` を実行します。
 * **VS Code**：[MCP で外部ツールに接続する](https://code.claude.com/docs/ja/vs-code-guide.md#connect-to-external-tools-with-mcp)を参照してください。
 * **クラウドセッション**：[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)のスレッド以外では、リポジトリに `.mcp.json` をコミットします。1 つのリポジトリを持つセッションはそれを読み込みます。プロジェクト内のクラウドスレッドは、代わりに claude.ai のコネクタを使用します。[.mcp.json を直接編集する](#edit-mcp-json-directly)と[セットアップから引き継がれるもの](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)を参照してください。
-* **Claude.ai**：[claude.ai/customize/connectors](https://claude.ai/customize/connectors)で追加したコネクタは、そのアカウントでサインインするとき CLI に自動的に読み込まれます。[Claude.ai から MCP サーバーを使用する](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)を参照してください。
+* **Claude.ai**：[claude.ai/customize/connectors](https://claude.ai/customize/connectors)で追加したコネクタは、そのアカウントでサインインするとき CLI に自動的に読み込まれます。[claude.ai の MCP サーバーを使用する](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)を参照してください。
 
 ## トラブルシューティング
 
@@ -324,7 +324,7 @@ Claude Code がサーバーの承認を求めてきた場合は、承認して�
 > 応答は、どの種類の問題があるかを示します。
 >
 > * `404` または `405`：サーバーは稼働しています。多くの MCP エンドポイントは POST リクエストのみに応答するため、これでも URL がマシンから到達可能であることが確認されます。
-> * `401` または `403`：サーバーは稼働しており、認証が必要です。[サインインが必要なサーバーに接続する](#connect-a-server-that-requires-sign-in)でブラウザサインインを使用するか、GitHub のようなトークンを取得するサーバーの場合は、`claude mcp add` コマンドで `--header "Authorization: Bearer <token>"` で渡します。
+> * `401` または `403`：サーバーは稼働しており、認証が必要です。[サインインが必要なサーバーに接続する](#connect-a-server-that-requires-sign-in)でブラウザサインインを使用するか、GitHub のように代わりにトークンを受け付けるサーバーの場合は、`claude mcp add` コマンドで `--header "Authorization: Bearer <token>"` で渡します。
 > * 応答がない：URL とネットワークを確認します。
 >
 > stdio サーバーの場合、設定されたコマンドをターミナルで直接実行して、基になるエラーを確認します。このガイドの Playwright サーバーの場合、実行します。

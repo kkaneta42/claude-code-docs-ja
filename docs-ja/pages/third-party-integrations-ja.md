@@ -23,7 +23,7 @@ Contact sales
 
 ## デプロイメントオプションの比較
 
-ほとんどの組織では、Claude for Teams または Claude for Enterprise が最適なエクスペリエンスを提供します。チームメンバーは、単一のサブスクリプション、一元化された請求、インフラストラクチャセットアップが不要で、Claude Code と Web 上の Claude の両方にアクセスできます。
+ほとんどの組織では、Claude for Teams または Claude for Enterprise が最適なエクスペリエンスを提供します。チームメンバーは、単一のサブスクリプションと一元化された請求で、インフラストラクチャのセットアップなしに Claude Code と Web 上の Claude の両方にアクセスできます。
 
 **Claude for Teams** はセルフサービスで、コラボレーション機能、管理ツール、SSO、請求管理、および[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)（組織全体の Claude Code 構成用）が含まれています。迅速に開始する必要がある小規模なチームに最適です。
 
@@ -31,7 +31,7 @@ Contact sales
 
 [Team プラン](https://support.claude.com/en/articles/9266767-what-is-the-team-plan)と[Enterprise プラン](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan)の詳細をご覧ください。
 
-以下で比較されるデプロイメントオプションは、モデル推論が実行される場所をカバーしています。組織が運用するコンピュート上で Claude Code の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を実行するには、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)を参照してください。
+以下で比較されるデプロイオプションは、モデル推論が実行される場所をカバーしています。組織が運用するコンピュート上で Claude Code の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を実行するには、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)を参照してください。
 
 組織に特定のインフラストラクチャ要件がある場合は、以下のオプションを比較してください。
 

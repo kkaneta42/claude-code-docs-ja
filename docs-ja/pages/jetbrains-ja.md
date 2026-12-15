@@ -41,7 +41,7 @@ Claude Code プラグインは、以下を含むほとんどの JetBrains IDEs �
 
 **1. Claude Code CLI をインストールする**
 
-まだインストールしていない場合は、[クイックスタート](https://code.claude.com/docs/ja/quickstart.md) に従って CLI をインストールしてください。`claude` が PATH にない場合、プラグインは'Claude Code を起動できません'という通知を表示します。
+まだインストールしていない場合は、[クイックスタート](https://code.claude.com/docs/ja/quickstart.md) に従って CLI をインストールしてください。`claude` が PATH にない場合、プラグインは「Cannot launch Claude Code」という通知を表示します。
 
 **2. JetBrains プラグインをインストールする**
 
@@ -126,7 +126,7 @@ ESC キーが JetBrains ターミナルで Claude Code 操作を中断しない�
 
 ### WSL 設定
 
-Claude Code を WSL2 の JetBrains IDE で使用していて「No available IDEs detected」が表示される場合、原因は通常 WSL2 の NAT ネットワークまたは Windows ファイアウォールが WSL2 と Windows ホストで実行されている IDE 間の接続をブロックしていることです。WSL1 はホストのネットワークを直接使用するため、影響を受けません。
+WSL2 上の Claude Code を JetBrains IDE と組み合わせて使用していて「No available IDEs detected」が表示される場合、原因は通常 WSL2 の NAT ネットワークまたは Windows ファイアウォールが WSL2 と Windows ホストで実行されている IDE 間の接続をブロックしていることです。WSL1 はホストのネットワークを直接使用するため、影響を受けません。
 
 #### Windows ファイアウォール経由で WSL2 トラフィックを許可する
 

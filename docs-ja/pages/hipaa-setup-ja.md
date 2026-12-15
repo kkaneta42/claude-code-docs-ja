@@ -10,11 +10,15 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# HIPAA 対応組織向けに Claude Code（ローカルモード）をセットアップする
+# HIPAA 対応組織向けに Claude Code をセットアップする
 
-> HIPAA 設定の下で Claude Code（ローカルモード）を実行できるよう、開発者のコンピューターを準備します。バージョン、ネットワークアクセス、管理設定、ローカルデータについて説明します。
+> クラウドセッション、スケジュールタスク、Remote Control を含む統合 HIPAA 設定のもとで Claude Code を実行できるよう、コンピューターと組織の設定を準備します。
 
-HIPAA 設定は Claude Enterprise プランの組織設定で、保護対象医療情報（PHI）を扱い、Anthropic と[事業提携契約（BAA）](https://support.claude.com/en/articles/8114513-business-associate-agreements-baa-for-commercial-customers)を締結している組織を対象としています。この設定は Claude Code（ローカルモード）と Cowork（ローカルモード）に適用され、両製品の機能を制限します。
+統合 HIPAA 設定は、Claude Enterprise プランの組織設定です。保護対象保健情報（PHI）を扱い、Anthropic と事業提携契約（BAA）を締結している組織を対象としています。この設定には、チャット、Claude Code（ローカルモード）、Cowork（ローカルモード）、統合 Claude、Claude Code のクラウドセッション、クラウドで実行されるスケジュールタスク、Remote Control が含まれます。また、これらの製品の機能を制限します。
+
+統合 HIPAA 設定を適用しても、クラウドセッション、クラウドのスケジュールタスク、Remote Control はオンになりません。BAA がクラウドセッション、クラウドのスケジュールタスク、Remote Control を対象とするのは、統合 HIPAA 設定が適用され、かつ Owner がその機能をオンにした後に限られます。
+
+組織によっては、代わりに Claude Code（ローカルモード）と Cowork（ローカルモード）向けの[以前の HIPAA 設定](#check-which-configuration-is-applied)が適用されている場合があります。このページでは、「HIPAA 設定」はそのいずれかを指します。以前の設定では、クラウドセッション、クラウドのスケジュールタスク、Remote Control は利用できません。
 
 > [!NOTE]
 >
@@ -26,7 +30,7 @@ HIPAA 設定は Claude Enterprise プランの組織設定で、保護対象医�
 >
 > VS Code および JetBrains 向けの Claude Code 拡張機能は（ローカルモード）には含まれません。HIPAA 設定が適用された後も引き続き動作しますが、BAA の対象外です。対象サービス（Eligible Services）の完全な一覧については、[実装ガイド](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)を参照してください。
 
-このページは、開発者のコンピューターを準備する IT 管理者またはセキュリティ管理者を対象としています。設定そのものは Claude 組織の Primary Owner が適用します。BAA に含まれる内容、設定の適用方法、適用日のスケジュール方法については、[HIPAA 対応 Enterprise プランで Claude Code（ローカルモード）と Cowork（ローカルモード）を使用する](https://support.claude.com/en/articles/17318731)で説明しています。
+このページは、開発者のコンピューターを準備する IT 管理者またはセキュリティ管理者と、クラウド機能をオンにする Owner を対象としています。設定自体は、Claude 組織の Primary Owner が適用します。[Unified Claude Coverage for HIPAA customers](https://support.claude.com/en/articles/17318731) では、BAA に含まれる内容、オフになる設定、設定の適用方法を説明しています。
 
 組織のメンバーが Cowork も使用している場合は、[HIPAA 対応組織向けに Cowork（ローカルモード）をセットアップする](https://claude.com/docs/cowork/hipaa-setup)の手順にも従ってください。こちらでは Claude Desktop のポリシーと Cowork のローカルデータについて説明しています。
 
@@ -34,19 +38,26 @@ HIPAA 設定は Claude Enterprise プランの組織設定で、保護対象医�
 
 | 時期 | 行うこと |
 | :- | :- |
-| 設定が適用される前 | [コンピューターを準備する](#prepare-computers-before-the-hipaa-configuration-is-applied)：開発者の接続方法を確認し、アプリを更新し、ネットワークアクセスを許可し、管理設定をデプロイし、Claude Desktop へのサインインを制限します |
-| 適用された後 | Owner が再びオンにするまで Code タブはオフになります。[コンピューター上で設定を確認する](#confirm-the-configuration-on-a-computer) |
+| 設定が適用される前 | [コンピューターを準備する](#prepare-computers-before-the-hipaa-configuration-is-applied)：ローカルの作業をバックアップし、開発者の接続方法を確認し、アプリを更新し、ネットワークアクセスを許可し、管理設定をデプロイし、Claude Desktop のサインインを制限します。[統合設定の適用によって変わること](#what-applying-the-unified-configuration-changes)を読んでください |
+| 適用後 | [コンピューターで設定を確認する](#confirm-the-configuration-on-a-computer)：Claude Code のフッターと `/status` を確認し、Claude Desktop で Code タブがオンのままであることを確認します。設定を適用すると Code タブがオフになる場合があるためです。その後、[どのクラウド機能がオンのままかを確認します](#what-applying-the-unified-configuration-changes) |
+| 適用から 1 時間以上経過後 | 組織で使用する予定がある場合は、[クラウドセッションと Remote Control をオンにします](#turn-on-cloud-sessions-and-remote-control) |
 | 継続的に | [ローカルセッションデータを管理する](#manage-local-session-data) |
 
 ## HIPAA 設定が適用される前にコンピューターを準備する
 
 このセクションの作業から始め、設定が適用される前に完了しておくことをお勧めします。
 
+### ローカルの作業をバックアップする
+
+[管理設定をデプロイする](#deploy-managed-settings)前に、開発者に[ローカルの作業](#manage-local-session-data)をバックアップするよう依頼してください。設定が適用されると、開発者のコンピューターでは、30 日間、または管理者や開発者が設定したクリーンアップ期間にわたって使われていない作業が完全に削除される場合があります。対象には、Code タブのセッション、Cowork（ローカルモード）のタスク、Claude Code のトランスクリプトとプロンプト履歴が含まれます。この削除は、次にアプリを開いてから数分以内に始まることがあります。
+
+組織ですでに以前の（ローカルモードの）設定を使用している場合、統合された設定に移行してもローカルの作業は削除されません。開発者のコンピューターですでに実行されているクリーンアップはそのまま継続されます。
+
 ### 開発者のサインイン方法と接続方法を確認する
 
 HIPAA 設定が有効になるのは、開発者が Claude Enterprise アカウントでサインインし、Claude Code が Claude API に直接接続しているセッションのみです。それ以外の接続でも開発者は Claude Code を引き続き使用できますが、[HIPAA 設定](#what-developers-see-in-claude-code)は適用されません。
 
-次の表は、どの接続が対象となるかを示しています。「いいえ」の行に該当するセッションが BAA の対象となるかどうかについては、[HIPAA 対応 Enterprise プランで Claude Code（ローカルモード）と Cowork（ローカルモード）を使用する](https://support.claude.com/en/articles/17318731)を参照してください。
+次の表は、どの接続が対象となるかを示しています。「いいえ」の行のセッションが BAA の対象となるかどうかについては、[Unified Claude Coverage for HIPAA customers](https://support.claude.com/en/articles/17318731) を参照してください。
 
 | Claude Code の接続方法 | HIPAA 設定の対象 |
 | :- | :- |
@@ -136,6 +147,8 @@ Claude Code は、起動時と、セッションが使用されている間は�
 
 サンドボックス化、ネットワーク許可リスト、認証情報の保護、ローカルデータの保持を含むより完全な `managed-settings.json` については、[設定例リポジトリ](https://github.com/anthropics/claude-code/tree/main/examples/settings)の `settings-hipaa.json` と `README-hipaa.md` を参照してください。
 
+開発者がクラウドセッションを実行する場合は、Owner に[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)でポリシーを設定してもらってください。コンピューターにデプロイした管理設定はクラウドセッションには適用されないためです。管理設定ファイルのキーを含めてください。
+
 #### 各キーの役割
 
 次の表は、各キーに設定する値と、それに対して Claude Code が適用する内容を示しています。
@@ -167,7 +180,7 @@ HIPAA 設定は `cleanupPeriodDays` を制限しないため、開発者は自�
 * **サーバー管理設定**：組織で[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)も使用している場合は、Owner に同じキーをそこにも追加してもらってください。どのソースが適用されるかについては、[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)で説明しています。
 * **v2.1.285 より古いバージョン**：これらのバージョンは `allowedProviders` を無視するため、クラウドプロバイダーやゲートウェイ上で起動できてしまいます。v2.1.163 から v2.1.284 までのバージョンで起動を拒否させるには、[サンプルのキー](#deploy-managed-settings)と同じ管理設定に、`"2.1.285"` を設定した [`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion) を追加できます。v2.1.163 より前のバージョンは `allowedProviders` だけでなく `requiredMinimumVersion` も無視するため、[それらのコンピューターを更新してください](#update-claude-code-and-claude-desktop)。
 
-HIPAA 設定なしで実行されるセッションが BAA の対象となるかどうかについては、[HIPAA 対応 Enterprise プランで Claude Code（ローカルモード）と Cowork（ローカルモード）を使用する](https://support.claude.com/en/articles/17318731)を参照してください。
+HIPAA 設定なしで実行されるセッションが BAA の対象となるかどうかについては、[Unified Claude Coverage for HIPAA customers](https://support.claude.com/en/articles/17318731) を参照してください。
 
 ### Claude Desktop のサインインを制限する
 
@@ -176,6 +189,8 @@ HIPAA 設定なしで実行されるセッションが BAA の対象となるか
 ## コンピューター上で設定を確認する
 
 組織に設定が適用された後、管理対象のコンピューター 1 台でこの確認を行ってください。
+
+この確認はローカルセッションのみを対象とし、以前の（ローカルモードの）設定でも統合された設定でも同じ結果が表示されます。統合された設定が適用されているかどうかを確認するには、[適用されている設定を確認する](#check-which-configuration-is-applied)を参照してください。
 
 **1. Claude Code を再起動する**
 
@@ -195,7 +210,7 @@ Claude Code の起動時に `Per your organization's policy, some features are l
 
 **5. Claude Desktop を確認する**
 
-HIPAA 設定を適用すると、組織の Code タブはオフになります。組織で Code タブを使用している場合は、Owner に [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) に移動して **Desktop** トグルをオンにするよう依頼してください。Cowork については、[Claude Desktop で HIPAA 設定を確認する](https://claude.com/docs/cowork/hipaa-setup#confirm-the-hipaa-configuration-in-claude-desktop)を参照してください。
+HIPAA 設定を適用すると、組織で Code タブがオフになる場合があります。開発者が Code タブを使用している場合は、Owner に依頼して [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) の **Desktop** トグルがオンになっていることを確認してもらってください。Cowork については、[Claude Desktop で HIPAA 設定を確認する](https://claude.com/docs/cowork/hipaa-setup#confirm-the-hipaa-configuration-in-claude-desktop)を参照してください。
 
 Claude Desktop を再読み込みするか、再度サインインします。タイトルバーに **HIPAA configured** ラベルが表示されることを確認します。Mac では、サイドバーを開くと表示されます。
 
@@ -205,14 +220,100 @@ Claude Desktop を再読み込みするか、再度サインインします。�
 2. **ポリシーの取得がブロックされている**：`/status` で `Organization policy` 行を探します。この行に原因が示されます。セッション外では `claude doctor` を実行して同じ行を確認します。この行には、Claude Code がポリシーをどこから読み込んだか、またはポリシーが読み込まれなかった理由が示されます。プロキシで `api.anthropic.com` を許可してから、Claude Code を再起動してください。
 3. **設定がまだ適用されていない**：Primary Owner に設定を適用したかどうかを確認してください。
 
+## HIPAA 設定下でのクラウドセッションと Remote Control
+
+統合 HIPAA 設定が組織に適用された後、Owner はクラウドセッション、クラウドのスケジュールタスク、Remote Control をオンにできます。
+
+### 適用されている設定を確認する
+
+[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) に [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) を開いてもらい、**HIPAA configuration** 行の下を確認します。
+
+* **チェックマークがあり、ボタンのない Unified HIPAA configuration 行**：適用済みです。
+* **タイトルが HIPAA configuration で終わり、Apply ボタンのある行**：まだ適用されていません。適用できるのは Primary Owner のみで、元に戻すことはできません。Primary Owner に対してボタンがグレー表示になっている場合は、ボタンにカーソルを合わせて理由を確認してもらってください。
+* **上記のいずれでもない場合、または Apply HIPAA configuration とだけ表示されたボタンがある場合**：Anthropic のアカウントチームに連絡してください。アカウントチームがない場合は [Anthropic Support](https://support.claude.com) に連絡してください。**Apply HIPAA configuration** とだけ表示されたボタンは、統合設定が適用されていないことを意味し、クリックしても統合設定は適用されません。そのような行やボタンがまったくない場合、**Data and privacy** ページでは適用されているかどうかを確認できません。
+
+### 統合設定の適用によって変わること
+
+設定を適用すると、クラウドセッション、クラウドのスケジュールタスク、Remote Control がオフになることがあります。すでにオンでメンバーが利用可能だったものはオンのままになる場合があるため、適用後に 3 つすべてを確認してください。**Cloud sessions** と **Remote Control** は [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) に、**Scheduled tasks** は [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) にあります。ポリシーで許可されていないものはオフにしてください。
+
+組み込みの GitHub 連携はオフになります。ネットワークエグレスは、Owner がその規約に同意し、その同意が記録されている場合を除き、オフになります。オンのままの場合は、個人環境のセッションがそれらを使用するため、[**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) の **Allow network egress** の下にある行を確認してください。設定の適用前、または適用直後に開始されたセッションとスケジュール実行は停止されません。これらは以前のネットワークアクセスを維持できます。
+
+> [!WARNING]
+>
+> 組織で Claude Code の [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) を利用している場合、統合 HIPAA 設定を適用するとそれも終了し、元に戻すことはできません。
+
+### クラウドセッションと Remote Control をオンにする
+
+ポリシーで許可されているものだけをオンにしてください。設定の適用後、少なくとも 1 時間待ちます。その 1 時間の間、**Data and privacy** ページの **Unified HIPAA configuration** 行に終了時刻が表示されます。
+
+組織で Claude Code の Zero Data Retention を利用している場合、Anthropic が自動的にそれをオフにします。通常は適用から約 1 時間後です。それまでは、クラウドセッション、クラウドのスケジュールタスク、Remote Control は利用できないままで、行には終了時刻の代わりに **Cloud features aren't available yet** と表示されます。このメッセージが消えたら手順を開始してください。適用から 1 日経ってもメッセージが表示されたままの場合は、Anthropic のアカウントチームに連絡してください。
+
+待機後、Owner と一緒に次の手順を進めます。
+
+**1. クラウドセッションと Remote Control をオンにする**
+
+[**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) に移動し、**Cloud sessions** をオンにします。次に、必要であれば **Remote Control** をオンにします。Remote Control にはクラウドセッションがオンになっている必要があります。
+
+**2. GitHub とネットワークアクセスについて決める**
+
+まず自組織のネットワークポリシーを確認してください。どちらもクラウドセッションからの送信経路を開く可能性があり、それらを通じて外部に出るデータは BAA の対象外です。次の 3 つの手順のうち、不要と判断したものはスキップしてください。[**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) で **Allow network egress** がオンのままになっている場合は、オフにするか、不要になった行を変更してください。個人環境のセッション、およびチャットと Cowork でのコード実行がそれらを使用します。
+
+**3. GitHub が必要な場合はオンに戻す**
+
+開発者が github.com アカウントを接続する必要がある場合は、[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で GitHub をオンに戻し、通知に同意します。
+
+**4. セッションからプッシュする場合は GitHub 組織をリンクする**
+
+GitHub をオンにし、セッションからプッシュできるようにしたい場合は、[**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) で GitHub 組織をリンクします。リンクを行う人は、その GitHub 組織のオーナーである必要があります。GitHub 組織には Claude GitHub App がインストールされ、セッションがプッシュする各リポジトリへのアクセス権が付与されている必要があります。
+
+**5. セッションで追加のドメインが必要な場合は許可する**
+
+パッケージレジストリなど、クラウドセッションでドメインが必要な場合は、Owner に許可してもらいます。その後、各開発者が最後の手順を 1 つ行います。[統合 HIPAA 設定でのネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)を参照してください。
+
+**6. カスタムロールに権限を追加する**
+
+組織で[カスタムロール](https://support.claude.com/en/articles/13930452)を使用している場合は、そのロールを持つメンバーが機能を使用できるように、[**Organization settings > Roles**](https://claude.ai/admin-settings/roles) で権限を追加します。Remote Control には、クラウドセッションの権限と **Claude Code remote control** 権限の両方が必要です。スケジュールタスクには独自の権限があります。
+
+**7. スケジュールタスクについて決める**
+
+**Scheduled tasks** トグルがオンの間は、**Cloud sessions** がオフであっても、開発者のクラウドスケジュールタスクが実行されます。トグルがオフの間に実行予定時刻を迎えたタスクは、トグルをオンにしてから数秒後から約 1 時間後までの間に 1 回実行されます。
+
+[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) に移動します。[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)が必要な場合は、**Scheduled tasks** をオンにします。不要な場合は、オフになっていることを確認してください。
+
+**8. 開発者にスケジュールタスクを確認してもらう**
+
+**Scheduled tasks** トグルがオンの場合は、すぐに開発者に[クラウドスケジュールタスクを確認](https://code.claude.com/docs/ja/routines.md#edit-and-control-scheduled-tasks)し、不要になったものを一時停止または削除するよう依頼してください。各開発者は自分のタスクしか表示できず、しかもトグルがオンの間しか表示できないため、Owner が代わりに行うことはできません。Web では、タスク一覧の表示にも **Cloud sessions** がオンになっている必要があります。
+
+**9. 管理設定から Remote Control のキーを削除する**
+
+Remote Control を許可するには、[`settings-hipaa.json` の例](https://github.com/anthropics/claude-code/tree/main/examples/settings)のように管理設定で [`disableRemoteControl`](https://code.claude.com/docs/ja/settings-reference#disableremotecontrol) が `true` に設定されている場合、それを削除します。このキーをサーバー管理設定にコピーしている場合は、そちらからも削除してください。
+
+**10. Claude Code を再起動する**
+
+変更を反映させるため、開発者に Claude Code を再起動するよう依頼します。
+
+### クラウドセッションで開発者に見えること
+
+Owner がクラウドセッションをオンにした後も、次の制限が適用されます。
+
+| 開発者が気づくこと | 理由 |
+| :- | :- |
+| github.com リポジトリへのプッシュが拒否される | リポジトリが公開されているか、組織が **Git providers** でリンクした Claude GitHub App のインストールがそのリポジトリを対象としていません |
+| クラウドセッションがドメインにアクセスできない | クラウドセッションがアクセスできるドメインは Owner が設定します。正確な名前で [Owner にドメインの許可を依頼](https://code.claude.com/docs/ja/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)してください。クラウドセッションは、ワイルドカードのエントリや、`.internal` や `.local` で終わる名前などの内部名をスキップします |
+| `claude --cloud` がローカルリポジトリのアップロードを拒否する | ローカルリポジトリのアップロードはオフになっています。代わりに GitHub リポジトリからセッションを開始してください |
+| `/web-setup` が利用できない | クイックセットアップはオフになっています。開発者は代わりにブラウザで GitHub を接続します |
+| WebFetch ツールが利用できない | クラウドセッションでも WebFetch はオフになっています |
+| [Code Review](https://code.claude.com/docs/ja/code-review.md)、[ultrareview](https://code.claude.com/docs/ja/ultrareview.md)、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)が利用できない | これらをオンにする設定はありません |
+| クラウドセッションを共有できない | Owner が [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) で **Share cloud sessions** をオンにするまで、セッションの共有はオフになっています |
+
 ## Claude Code で開発者に表示される内容
 
-HIPAA 設定が適用されると、ターミナルで一部の Claude Code 機能がオフになるか、動作が変わります。次の表は、開発者から問い合わせを受ける可能性が高い変更を示しています。[HIPAA 機能の利用可否の表](https://support.claude.com/en/articles/8114513-business-associate-agreements-baa-for-commercial-customers)には、Owner が再びオンにできる機能を含め、Claude Code と Cowork のすべての機能が記載されています。
+HIPAA 設定が適用されると、ターミナルで一部の Claude Code 機能がオフになるか、動作が変わります。次の表は、開発者から問い合わせを受ける可能性が高い変更点をまとめたものです。以前の設定については、[HIPAA 機能の利用可否の表](https://support.claude.com/en/articles/8114513-business-associate-agreements-baa-for-commercial-customers)に、Owner が再びオンにできる機能も含めて Claude Code と Cowork の機能が記載されています。統合された設定については、[Unified Claude Coverage for HIPAA customers](https://support.claude.com/en/articles/17318731) を参照してください。
 
 | 開発者が気付くこと | 理由 |
 | :- | :- |
 | WebFetch ツールが使用できない | WebFetch はオフです。Web 検索は引き続き機能します |
-| `--cloud`、`/teleport`、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) が拒否される | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)と Remote Control はオフです |
+| `--cloud`、`/teleport`、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) が拒否される | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)と Remote Control はオフです。[統合 HIPAA 設定](#cloud-sessions-and-remote-control-under-the-hipaa-configuration)が適用されると、Owner はこれらをオンにできます |
 | `/feedback` と `/bug` が使用できない | フィードバックの送信はオフです |
 | Claude が[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)を公開できない | アーティファクトの公開はオフです |
 | MCP ツールが最初からコンテキストに読み込まれる | [MCP ツール検索](https://code.claude.com/docs/ja/mcp.md#configure-tool-search)はオフです。`ENABLE_TOOL_SEARCH` でも管理設定でも再びオンにすることはできません |
@@ -230,6 +331,8 @@ Claude が使用できるコマンドとホストを制限するには、[権限
 ## ローカルセッションデータを管理する
 
 Claude Code（ローカルモード）と Cowork（ローカルモード）は、各開発者のコンピューターにセッションデータを保存します。そのデータの保護と削除は組織の責任です。
+
+このセクションでは、コンピューター上のデータのみを扱います。クラウドセッションは Anthropic のサーバーに保存されます。[Remote Control のトランスクリプト](https://code.claude.com/docs/ja/remote-control.md)は、コンピューター上に加えて Anthropic のサーバーにも保存されます。[データの使用](https://code.claude.com/docs/ja/data-usage.md)を参照してください。
 
 ### Claude Code のデータ
 

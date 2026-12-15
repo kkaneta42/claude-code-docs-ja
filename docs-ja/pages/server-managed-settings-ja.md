@@ -39,7 +39,7 @@ Claude Code は、一元的な構成のための 2 つのアプローチをサ�
 | **サーバー管理設定** | MDM がない組織、または管理されていないデバイス上のユーザー | Claude Code が起動時に Anthropic のサーバーから取得し、セッション中に 1 時間ごとに更新する設定 |
 | **[エンドポイント管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)** | MDM またはエンドポイント管理がある組織 | MDM 構成プロファイル、レジストリポリシー、または管理設定ファイルを通じてデバイスに配置される設定 |
 
-デバイスが MDM またはエンドポイント管理ソリューションに登録されている場合、エンドポイント管理設定はより強力なセキュリティ保証を提供します。これは、設定ファイルが OS レベルでユーザーの変更から保護される可能性があるためです。エンドポイント管理設定は Anthropic がホストする環境の[クラウドセッション](https://code.claude.com/docs/ja/model-config.md#surface-coverage)に到達しないため、開発者がクラウドセッションを実行する組織はサーバー管理設定も構成する必要があります。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)内のセッションも、ランナーイメージ内の管理設定ファイルを読み取ります。以下の[設定の優先順位](#settings-precedence)は、そのファイルが適用される場合を示しています。
+デバイスが MDM またはエンドポイント管理ソリューションに登録されている場合、エンドポイント管理設定はより強力なセキュリティ保証を提供します。これは、設定ファイルを OS レベルでユーザーの変更から保護できるためです。エンドポイント管理設定は Anthropic がホストする環境の[クラウドセッション](https://code.claude.com/docs/ja/model-config.md#surface-coverage)に到達しないため、開発者がクラウドセッションを実行する組織はサーバー管理設定も構成することをお勧めします。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)内のセッションも、ランナーイメージ内の管理設定ファイルを読み取ります。以下の[設定の優先順位](#settings-precedence)は、そのファイルが適用される場合を示しています。
 
 ## サーバー管理設定を構成する
 
@@ -496,6 +496,6 @@ Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、および
 Claude Code 構成を管理するための関連ページ：
 
 * [すべての設定](https://code.claude.com/docs/ja/settings-reference.md)：すべての設定キー
-* [Endpoint-managed settings](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)：IT によってデバイスに配置される管理設定
+* [エンドポイント管理設定](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)：IT によってデバイスに配置される管理設定
 * [認証](https://code.claude.com/docs/ja/authentication.md)：Claude Code へのユーザーアクセスのセットアップ
 * [セキュリティ](https://code.claude.com/docs/ja/security.md)：セキュリティ保護とベストプラクティス

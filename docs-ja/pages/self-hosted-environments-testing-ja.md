@@ -12,26 +12,26 @@ agent:
 
 # 自己ホスト環境をエンドツーエンドでテストする
 
-> CI から自己ホスト実行イメージを検証します。CLI でセッションをディスパッチし、Stop フックを通じて Claude の返信を読み取り、完全なループをスクリプト化します。
+> CI から自己ホストランナーイメージを検証します。CLI でセッションをディスパッチし、Stop フックを通じて Claude の返信を読み取り、完全なループをスクリプト化します。
 
 > [!NOTE]
 >
 > 自己ホスト環境は Team および Enterprise プランでパブリックベータ版です。[利用可能性と制限事項](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations)に有効化パスが記載されています。このページは CI テストレシピです。セットアップについては[クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md)を、フリートレシピについては[本番環境へのデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md)をご覧ください。
 
-[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、Claude Code の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は、ユーザーが構築・管理する実行イメージ上で実行されます。新しいイメージを本番環境にロールアウトする前に、スクリプトからテスト環境に対して完全なセッションを実行します。セッションを作成し、Claude の返信を読み取り、フォローアップを送信し、その返信も読み取ります。これは実行イメージ、git アクセス、カスタムツールを検証する CI スモークテストの形です。
+[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)では、Claude Code の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は、ユーザーが構築・管理するランナーイメージ上で実行されます。新しいイメージを本番環境にロールアウトする前に、スクリプトからテスト環境に対して完全なセッションを実行します。セッションを作成し、Claude の返信を読み取り、フォローアップを送信し、その返信も読み取ります。これは、変更を昇格する前にランナーイメージ、git アクセス、カスタムツールを検証する CI スモークテストの形です。
 
 このレシピは、[環境とランナーのセットアップ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)が完了していること、および CI ジョブがテストスクリプトと同じホスト上でランナープロセスを開始することを前提としています。ランナーにインストールする Stop フックは、各ターンの最終返信をローカルファイルに書き込み、スクリプトはそこから読み取ります。テストランナーが別のインフラストラクチャ上にある場合は、[リモートテストランナー](#remote-test-runners)をご覧ください。
 
-## テスト実行イメージにキャプチャフックをインストールする
+## テストランナーにキャプチャフックをインストールする
 
-読み取りは Claude Code の[Stop フック](https://code.claude.com/docs/ja/hooks.md#stop)を通じて機能します。Claude がターンを完了すると、フックは最終アシスタントメッセージを stdin JSON の `last_assistant_message` として受け取り、`$E2E_REPLY_DIR/<session_id>.txt` に追加します。[commit-nudge Stop フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#prompt-sessions-to-push-their-work)と同じ方法でインストールします。実行イメージホストの `~/.claude/` にインストールします。実行イメージはこれをすべてのセッションにシードします。
+読み取りは Claude Code の[Stop フック](https://code.claude.com/docs/ja/hooks.md#stop)を通じて機能します。Claude がターンを完了すると、フックは最終アシスタントメッセージを stdin JSON の `last_assistant_message` として受け取り、`$E2E_REPLY_DIR/<session_id>.txt` に追加します。[commit-nudge Stop フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#prompt-sessions-to-push-their-work)と同じ方法でインストールします。ランナーホストの `~/.claude/` にインストールします。ランナーはこれをすべてのセッションにシードします。
 
 ### フックファイルを保存する
 
-実行イメージホストに以下の 2 つのファイルを保存します。
+ランナーホストに以下の 2 つのファイルを保存します。
 
-* 設定ブロック：実行イメージホストの `~/.claude/settings.json` にマージします
-* スクリプト：実行イメージホストに `~/.claude/hooks/e2e-stop-hook-capture.sh` として保存し、実行可能にします
+* 設定ブロック：ランナーホストの `~/.claude/settings.json` にマージします
+* スクリプト：ランナーホストに `~/.claude/hooks/e2e-stop-hook-capture.sh` として保存し、実行可能にします
 
 ```json theme={null}
 {
@@ -74,14 +74,14 @@ jq -r '.last_assistant_message // empty' >> "$E2E_REPLY_DIR/$sid.txt" 2>/dev/nul
 exit 0
 ```
 
-### 実行イメージを開始する前に
+### ランナーを開始する前に
 
 フックには以下の要件があります。
 
-* 実行イメージを開始する前にインストールします。実行イメージは起動時に `~/.claude/` をスナップショットするため、実行中の実行イメージに追加されたフックは再起動後にのみ有効になります。
-* 実行イメージプロセスに `E2E_REPLY_DIR` をエクスポートします。フックは変数が未設定または ディレクトリが存在しない場合は no-op です。実行イメージを開始する場所（systemd ユニット、pod spec、CI ステップなど）で設定します。以下のテストスクリプトもこれが必要です。
+* ランナーを開始する前にインストールします。ランナーは起動時に `~/.claude/` をスナップショットするため、実行中のランナーに追加されたフックは再起動後にのみ有効になります。
+* ランナープロセスに `E2E_REPLY_DIR` をエクスポートします。フックは変数が未設定または ディレクトリが存在しない場合は no-op です。ランナーを開始する場所（systemd ユニット、pod spec、CI ステップなど）で設定します。以下のテストスクリプトもこれが必要です。
 
-このフックはテスト環境にサービスを提供する実行イメージにのみインストールします。`E2E_REPLY_DIR` が存在するたびにすべてのセッションの最終返信をディスクに書き込みます。これは使い捨ての CI 実行イメージでは無害ですが、変数が誤って設定される可能性がある本番環境実行イメージには含めるべきではありません。
+このフックはテスト環境にサービスを提供するランナーにのみインストールします。`E2E_REPLY_DIR` が存在するたびにすべてのセッションの最終返信をディスクに書き込みます。これは使い捨ての CI ランナーでは無害ですが、変数が誤って設定される可能性がある本番環境ランナーイメージには含めるべきではありません。
 
 ## テストループを実行する
 
@@ -182,9 +182,9 @@ echo "PASS: test-environment round-trip (session $SESSION_ID)"
 
 `TURN1`/`TURN2` プロンプトと `EXPECT1`/`EXPECT2` センチネルを、カスタム MCP ツールの 1 つを実行するよう Claude に依頼し、その出力をアサートするなど、セットアップを実行するものに置き換えます。
 
-## リモートテスト実行イメージ
+## リモートテストランナー
 
-テスト実行イメージが別のインフラストラクチャ上にある場合（CI ジョブがファイルシステムを共有できない永続的な Kubernetes フリートなど）、Stop フックのファイル書き込みをドライバーがリッスンするエンドポイントへの POST に置き換えます。
+テストランナーが別のインフラストラクチャ上にある場合（CI ジョブがファイルシステムを共有できない永続的な Kubernetes フリートなど）、Stop フックのファイル書き込みをドライバーがリッスンするエンドポイントへの POST に置き換えます。
 
 ```sh theme={null}
 #!/bin/sh
@@ -198,7 +198,7 @@ jq -r '.last_assistant_message // empty' | \
 exit 0
 ```
 
-ドライバー側では、POST を受け入れ、テストが要求するまで返信を保持するものを実行します。CI ジョブ内の小さな HTTP リスナーや、既に実行している webhook レシーバーなどです。フックはインフラストラクチャ上で実行されるため、エンドポイントは実行イメージからのみ到達可能である必要があります。
+ドライバー側では、POST を受け入れ、テストが要求するまで返信を保持するものを実行します。CI ジョブ内の小さな HTTP リスナーや、既に実行している webhook レシーバーなどです。フックはインフラストラクチャ上で実行されるため、エンドポイントはランナーから到達可能であれば十分です。
 
 ## CI から認証する
 
@@ -210,9 +210,9 @@ exit 0
 
 CLI は短期アクセストークンを自動的に更新しますが、基盤となるリフレッシュトークングラントは初期ログインから 30 日間に制限されています。ログインの[最も早い終了日](https://code.claude.com/docs/ja/authentication.md#check-when-a-stored-login-ends)より前に、そのホストで `claude auth login` を対話的に再実行してください。
 
-### エフェメラル CI 実行イメージ
+### エフェメラル CI ランナー
 
-現在、これに対する長期間存続する CI トークンはありません。クラウドセッション制御を付与するスコープ `user:sessions:claude_code` はサーバー側で 30 日間に制限されているため、1 年間の推論のみのトークンを発行する `claude setup-token` はこれをカバーしていません。[環境シークレット](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)も受け入れられません。これは実行イメージが環境に登録することのみを認可し、セッションを作成することは認可しないためです。
+現在、これに対する長期間存続する CI トークンはありません。クラウドセッション制御を付与するスコープ `user:sessions:claude_code` はサーバー側で 30 日間に制限されているため、1 年間の推論のみのトークンを発行する `claude setup-token` はこれをカバーしていません。[環境シークレット](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)も受け入れられません。これはランナーが環境に登録することのみを認可し、セッションを作成することは認可しないためです。
 
 代わりに、[長期間存続する CI ホスト](#long-lived-ci-host)から `claude -p` を実行してください。人間のアカウントにバインドされていないマシンアイデンティティパスが必要な場合は、Anthropic アカウントチームにお問い合わせください。
 

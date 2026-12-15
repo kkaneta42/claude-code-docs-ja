@@ -73,7 +73,7 @@ Deny ルールは、ツール名を指定するか、ツール内のパターン
 >
 > 権限ルールはモデルではなく Claude Code によって適用されます。プロンプトまたは `CLAUDE.md` の指示は、Claude が何をしようとするかを形作りますが、これらのルールを変更するものではありません。アクセスを付与または取り消すには、`/permissions`、ここで説明されているルール、[権限モード](https://code.claude.com/docs/ja/permission-modes.md)、または [PreToolUse フック](#extend-permissions-with-hooks)を使用してください。
 
-[auto mode](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) がセッションで利用可能な場合、ダイアログには [auto mode classifier rules](https://code.claude.com/docs/ja/auto-mode-config.md#edit-rules-from-permissions) も含まれます。**Auto mode** タブを選択して、それらを表示します。
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)がセッションで利用可能な場合、ダイアログには [auto モードの分類器ルール](https://code.claude.com/docs/ja/auto-mode-config.md#edit-rules-from-permissions)も含まれます。**Auto mode** タブを選択して、それらを表示します。
 
 ## 権限モード
 
@@ -751,7 +751,7 @@ macOS のバックグラウンドセッションでは、セッションホス�
 
 移動するとすぐに、Claude Code は新しいディレクトリのプロジェクト設定を適用します。
 
-* プロジェクト設定（権限ルールと[hooks](https://code.claude.com/docs/ja/hooks.md)を含む）
+* プロジェクト設定（権限ルールと[フック](https://code.claude.com/docs/ja/hooks.md)を含む）
 * [`.mcp.json` サーバー](https://code.claude.com/docs/ja/mcp#project-scope)（起動時と同じ[サーバー承認](https://code.claude.com/docs/ja/mcp.md#project-server-approvals-and-workspace-trust)の対象）、およびそのディレクトリで登録した[ローカルスコープ](https://code.claude.com/docs/ja/mcp.md#local-scope) MCP サーバー
 * 設定が有効にする[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)、その[スキル](https://code.claude.com/docs/ja/skills.md#discovery-from-parent-and-nested-directories)、およびその[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)
 * [`env`](https://code.claude.com/docs/ja/settings-reference#env) 値（前のディレクトリの設定からの環境変数の上に適用されます。これらの環境変数は引き続き有効です）
@@ -788,7 +788,7 @@ Claude Code は現在の作業ディレクトリとその親、`~/.claude/` の�
 
 一方、`.claude/settings.local.json` は git リポジトリルートから読み込まれます。Claude Code をサブディレクトリで起動した場合でも同様ですが、Windows など Claude Code が[リポジトリルートを使用しない](https://code.claude.com/docs/ja/settings.md#where-claude-code-looks-for-each-file)場合を除きます。
 
-その設定をプロジェクト全体で共有するには、次のいずれかのアプローチを使用します。
+その設定を複数のプロジェクト間で共有するには、次のいずれかのアプローチを使用します。
 
 * **ユーザーレベルの設定**：`~/.claude/agents/`、`~/.claude/output-styles/`、または `~/.claude/settings.json` にファイルを配置して、すべてのプロジェクトで利用可能にします
 * **プラグイン**：設定を[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)としてパッケージ化および配布し、チームがインストールできるようにします
@@ -799,7 +799,7 @@ Claude Code は現在の作業ディレクトリとその親、`~/.claude/` の�
 権限と[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)は、次のように連携して機能します。
 
 * **権限**は、Claude Code が使用できるツールと、アクセスできるファイルやドメインを制御します。権限は Bash、Read、Edit、WebFetch、MCP、およびその他のツールに適用されます。他のツールが 1 つでも残っている間は、拒否ルールや確認ルールで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) をブロックすることはできません。
-* **サンドボックス化**は、シェルコマンドのファイルシステムおよびネットワークへのアクセスを制限する OS レベルの強制を提供します。これは Bash、PowerShell、[Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) ツールのコマンドとその子プロセスに適用されます。また、サンドボックス化は[セキュリティ境界ではありません](https://code.claude.com/docs/ja/sandboxing.md#limitations)。
+* **サンドボックス化**は、シェルコマンドのファイルシステムおよびネットワークへのアクセスを制限する OS レベルの強制を提供します。これは Bash、PowerShell、[Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) ツールのコマンドとその子プロセスに適用されます。また、サンドボックス化は[セキュリティ境界ではありません](https://code.claude.com/docs/ja/sandboxing.md)。
 
 Claude Code は、サンドボックス設定のパスとドメイン、および[設定内の権限ルール](https://code.claude.com/docs/ja/sandbox-reference.md#permission-rules)のパスとドメインを、最終的なサンドボックス設定にマージします。
 

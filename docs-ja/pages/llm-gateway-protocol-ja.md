@@ -123,30 +123,30 @@ Claude Code はストリーミングの推論応答を、到着したそばか�
 
 ## リクエストヘッダー
 
-Claude Code は API リクエストにこれらのヘッダーを含めます。ヘッダー名はワイヤ上では大文字と小文字を区別しません。`anthropic-version` および `anthropic-beta` を変更なしで転送し、アップストリームが [AWS 上の Claude Platform](https://code.claude.com/docs/ja/claude-platform-on-aws.md) の場合は `anthropic-workspace-id` も転送してください。また、ゲートウェイが独自のキーではなく開発者の claude.ai ログインで Anthropic に認証する場合は、`Authorization` も転送してください。残りはゲートウェイがルーティング、属性、およびトレース用に使用でき、転送する必要はありません。
+Claude Code は API リクエストにこれらのヘッダーを含めます。ヘッダー名はワイヤ上では大文字と小文字を区別しません。`anthropic-version` および `anthropic-beta` を変更なしで転送し、アップストリームが [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) の場合は `anthropic-workspace-id` も転送してください。また、ゲートウェイが独自のキーではなく開発者の claude.ai ログインで Anthropic に認証する場合は、`Authorization` も転送してください。残りはゲートウェイがルーティング、属性、およびトレース用に使用でき、転送する必要はありません。
 
 | ヘッダー | 説明 |
 | :- | :- |
-| `Authorization`、`x-api-key` | 開発者のゲートウェイ認証情報。開発者が設定した[認証情報変数](https://code.claude.com/docs/ja/llm-gateway-connect.md#set-the-credential-variable)に応じて、一方または両方のヘッダーに含まれます。claude.ai ログインを使用していてゲートウェイ認証情報がない場合、`Authorization` にはログインのトークンが含まれます |
+| `Authorization`、`x-api-key` | 開発者のゲートウェイ認証情報。開発者が設定した[認証情報変数](https://code.claude.com/docs/ja/llm-gateway-connect.md#set-the-credential-variable)に応じて、一方または両方のヘッダーに含まれます。[会社アカウントでのサインイン](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)を使用する場合、`Authorization` にはそのサインインのトークンが含まれます。claude.ai ログインを使用していて、ゲートウェイ認証情報も会社アカウントでのサインインもない場合、`Authorization` にはログインのトークンが含まれます |
 | `anthropic-version` | API バージョン。現在は `2023-06-01`。Amazon Bedrock および Google Cloud の Agent Platform フォーマットリクエストは、`anthropic_version` ボディフィールドも含みます。その値はこのヘッダーの値ではなく、プロバイダー方言文字列です |
-| `anthropic-beta` | リクエストの機能値をカンマで区切ったもの。ヘッダーをそのまま転送してください。個別の値をホワイトリストに登録しないでください。セットは Claude Code リリースで変わるためです。開発者が claude.ai ログインで認証する場合（`ANTHROPIC_BASE_URL` がゲートウェイクレデンシャル変数なしで設定されている場合に可能）、このヘッダーはアップストリームが必要とする OAuth 機能も含み、それを削除するとそれらのリクエストは `401` で失敗します |
+| `anthropic-beta` | リクエストの機能値をカンマで区切ったもの。ヘッダーをそのまま転送してください。個別の値を許可リストに登録しないでください。セットは Claude Code リリースで変わるためです。開発者が claude.ai ログインで認証する場合、このヘッダーはアップストリームが必要とする OAuth 機能も含み、それを削除するとそれらのリクエストは `401` で失敗します |
 | `x-claude-code-session-id` | 現在の Claude Code セッションの一意の識別子。リクエストボディを解析せずに 1 つのセッションからのすべてのリクエストを集約するために使用してください |
-| `x-claude-code-agent-id` | リクエストを発行した[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)の識別子。セッション内で Claude Code が生成したエージェントからのリクエストにのみ存在します。セッション ID と共に使用して、並列エージェントにコストを属性付けしてください |
+| `x-claude-code-agent-id` | リクエストを発行した[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)の識別子。セッション内で Claude Code が生成したエージェントからのリクエストにのみ存在します。セッション ID と共に使用して、並列エージェントにコストを帰属させてください |
 | `x-claude-code-parent-agent-id` | リクエストするエージェントを生成したエージェントの識別子。ネストされたエージェントにのみ存在します |
 
 サブエージェント ID は各スポーン時に新しく生成されます。チームメイトエージェント（[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)の名前付きメンバー）は、再接続全体で安定した名前ベースの ID を再利用します。どちらの場合も、ID はエージェントを識別し、人またはデバイスを識別しないため、エージェント ID ヘッダーをユーザー識別子として扱わないでください。
 
-開発者が `ANTHROPIC_CUSTOM_HEADERS` を設定した場合、それらのヘッダーもリクエストに表示されます。
+開発者が `ANTHROPIC_CUSTOM_HEADERS` を設定した場合、それらのヘッダーもリクエストに表示されます。[会社アカウントでのサインイン](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)を使用する場合、Claude Code はカスタムの `Authorization` または `x-api-key` ヘッダーを破棄します。
 
 ### ゲートウェイヒントヘッダー
 
-Claude Code はルーティングヒントも送信できます。ゲートウェイまたはルーターがリクエストをスケジュール、キャッシュ、または属性付けするために使用できるリクエストごとの事実です。Claude Code v2.1.273 以降が必要です。
+Claude Code はルーティングヒントも送信できます。ゲートウェイまたはルーターがリクエストのスケジュール、キャッシュ、または帰属先の特定に使用できるリクエストごとの事実です。Claude Code v2.1.273 以降が必要です。
 
 リクエストがそれらを含むかどうかは、Claude Code がそれをどこに送信するかによって異なります。
 
 * Anthropic API への直接接続：デフォルトで送信されます
 * カスタムベース URL：デフォルトでオフです。不明なヘッダーを拒否するプロキシはリクエストを失敗させるためです。それらを受け取るには、開発者向けに [`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1`](https://code.claude.com/docs/ja/env-vars) を設定してください。例えば、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)の `env` ブロックで設定できます
-* Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、AWS 上の Claude Platform を含む他のバックエンド：`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` が設定されている場合にのみ送信されます
+* Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、Claude Platform on AWS を含む他のバックエンド：`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` が設定されている場合にのみ送信されます
 
 `CLAUDE_CODE_GATEWAY_HINT_HEADERS` を `0` に設定すると、すべての接続でヘッダーが停止します。
 
@@ -159,7 +159,7 @@ Claude Code はルーティングヒントも送信できます。ゲートウ�
 | `x-claude-code-compaction` | [コンテキスト圧縮](https://code.claude.com/docs/ja/prompt-caching.md#compacting-the-conversation)中に会話を要約するリクエストに存在します。値は何がトリガーしたかを示します。会話が[自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#context-window-and-auto-compaction)に近づいた場合は `auto`、`/compact` の場合は `manual`、API がリクエストが長すぎると拒否した場合は `reactive`。インタラクティブなターミナルセッションでの[アイドル時の圧縮](https://code.claude.com/docs/ja/settings-reference.md#idlecompaction)の場合も値は `auto` です。他のすべてのリクエストでは存在しません。これには、圧縮の前にバックグラウンドで要約を書き込むリクエストも含まれます |
 | `x-claude-code-context-compacted` | コンパクト化後の最初のメイン会話リクエストに 1 回存在し、`x-claude-code-compaction` と同じ値を持ちます。このリクエストの前の会話プレフィックスはもう使用されないため、それをキーとしたキャッシュは削除できます |
 | `x-claude-code-prev-tool-durations` | このリクエストが含む結果のツール呼び出しの測定実行時間。`<name>=<ms>;<name>=<ms>` として、例えば `Bash=742;Read=9`。同じ会話のツール呼び出しのバッチ後の次のリクエストで送信されます。メインセッションまたはサブエージェントから送信されます |
-| `x-claude-code-prompt-id` | ユーザープロンプトがリクエストを提供するランダム UUID。1 つのプロンプトを提供するリクエストは値を共有します。これには、プロンプトが開始したサブエージェントのターンが含まれます。プロンプトに属性付けされていないリクエストはそれを省略します。セッションのリクエストをプロンプトでグループ化するために使用してください。Claude Code v2.1.283 以降が必要です |
+| `x-claude-code-prompt-id` | リクエストが処理するユーザープロンプトを識別するランダム UUID。1 つのプロンプトを処理するリクエストは値を共有します。これには、プロンプトが開始したサブエージェントのターンが含まれます。プロンプトに帰属しないリクエストはそれを省略します。セッションのリクエストをプロンプトでグループ化するために使用してください。Claude Code v2.1.283 以降が必要です |
 
 `x-claude-code-prev-tool-durations` を解析する前に、Claude Code が値をどのように構築し、何を除外するかを確認してください。
 
@@ -199,14 +199,14 @@ Claude Code は、クライアント名とバージョン、および会話か�
 * ブロックを独自の配列エントリに保ち、`system` を単一の文字列に変換しないでください。エンドポイントは属性ヘッダーで始まるマージされたブロックを属性全体として扱い、マージされたすべてのコンテンツ（システムプロンプトの残りを含む）を削除します。
 * ゲートウェイがシステムコンテンツを再形成する必要がある場合は、[`CLAUDE_CODE_ATTRIBUTION_HEADER=0`](https://code.claude.com/docs/ja/env-vars) を設定して Claude Code がブロックを省略するようにしてください。Anthropic とクラウドプロバイダーの Claude エンドポイントは属性用にブロックを読み取るため、ゲートウェイで削除または移動するのではなく、クライアント側で省略してください。
 
-この変数はゲートウェイとサードパーティキャッシング互換性のために存在し、プライバシーコントロールではありません。直接接続では、完全なリクエストはいずれにしても Anthropic API に送信されます。以下の両方が当てはまる場合、Claude Code は変数を `0` に設定した場合でも [auto mode](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) 分類器リクエストでブロックを保持します。
+この変数はゲートウェイとサードパーティキャッシング互換性のために存在し、プライバシーコントロールではありません。直接接続では、完全なリクエストはいずれにしても Anthropic API に送信されます。以下の両方が当てはまる場合、Claude Code は変数を `0` に設定した場合でも [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)の分類器リクエストでブロックを保持します。
 
 * リクエストは `api.anthropic.com` に送信され、`ANTHROPIC_BASE_URL` が設定されていないか、そのホストを指定しており、サードパーティプロバイダーが選択されていません。
 * アクティブな認証情報は [Anthropic プロファイルまたはフェデレーション認証情報](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials) ではありません。
 
 分類器リクエストは Claude Code のシステムプロンプトの残りをスキップするため、これらのリクエストではブロックはリクエストボディ内でそれらを Claude Code トラフィックとして識別する唯一のマーカーです。いずれかの条件が失敗した場合、LLM ゲートウェイを通じて、サードパーティプロバイダー上で、またはプロファイルまたはフェデレーション認証情報がアクティブな場合、`0` を設定すると分類器リクエストからもブロックが削除されます。v2.1.229 より前では、この例外は存在しませんでした。`0` を設定するとそれらの分類器リクエストからブロックが削除され、API がリクエストを拒否したときに、auto mode は分類器に送信するすべてのアクションで失敗しました。
 
-Claude Code v2.1.181 から、リクエストがカスタムベース URL を通じてルーティングされる場合、ブロックは会話の存続期間中安定しているため、完全なリクエストボディをキーとするゲートウェイ側プロンプトキャッシュは無効化せずに機能し、ゲートウェイが転送するすべてのプロバイダーは安定したプロンプトプレフィックスを受け取ります。v2.1.181 より前のバージョンでは、ブロックはリクエストごとのトークンを含み、システムプロンプトの開始を変更しました。それらのバージョンでは、ゲートウェイが以下のいずれかを実装する場合は `CLAUDE_CODE_ATTRIBUTION_HEADER=0` を設定してください。
+Claude Code v2.1.181 から、リクエストがカスタムベース URL を通じてルーティングされる場合、ブロックは会話の存続期間中安定しているため、完全なリクエストボディをキーとするゲートウェイ側プロンプトキャッシュは無効化せずに機能し、ゲートウェイが転送するすべてのプロバイダーは安定したプロンプトプレフィックスを受け取ります。v2.1.181 より前のバージョンでは、ブロックはリクエストごとのトークンを含み、リクエストのたびにシステムプロンプトの先頭が変わっていました。それらのバージョンでは、ゲートウェイが以下のいずれかを実装する場合は `CLAUDE_CODE_ATTRIBUTION_HEADER=0` を設定してください。
 
 * リクエストボディをキーとするプロンプトキャッシュを実装します。
 * Amazon Bedrock、Microsoft Foundry、Google Cloud の Agent Platform などのサードパーティプロバイダーにリクエストを転送します。Anthropic Messages 形式またはプロバイダー独自の形式で、変更されるプレフィックスはそのプロバイダー上のプロンプトキャッシュ再利用を削減します。
@@ -350,6 +350,38 @@ Claude Code v2.1.227 以降では、組織は [MCP ツール検索](https://code
 
 Claude Code が送信する機能セットはリリース全体で増加します。現在のベータヘッダー文字列については、[ベータヘッダーリファレンス](https://platform.claude.com/docs/en/api/beta-headers)を参照してください。観察されたリストに固定するのではなく、新しい Claude Code リリースに対してゲートウェイをテストしてください。
 
+## auto モードのチェックをデバッグする
+
+ゲートウェイの背後にいる開発者に [`this session isn't eligible`](https://code.claude.com/docs/ja/auto-mode-classifier-billing) や [`Auto mode can't check actions in this session`](https://code.claude.com/docs/ja/auto-mode-classifier-billing#stop-approval-prompts-behind-a-gateway) などのメッセージが表示される場合は、auto モードの[サーバー側チェック](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)がそれらの開発者に届いているかどうかを確認してください。
+
+セッションをテストするには、影響を受けている開発者が普段使用しているシェルで Claude Code v2.1.319 以降を使用します。ゲートウェイ経由で `claude --permission-mode auto` を実行します。最初のプロンプトの前に `/status` の **Auto mode server** 行を確認します。次に、Claude にシェルコマンドの実行を依頼し、応答の後にもう一度その行を確認します。
+
+2 つの値から、次に何を確認すべきかがわかります。
+
+* **両方とも `Enabled` で、コマンドが実行された場合**: ゲートウェイは [`safeguard_results`](#beta-header-and-body-field-pairs) を返しています。tool use ID も確認するには、[ログに記録されたリクエストを比較](#compare-a-logged-auto-mode-request)してください。
+* **両方とも `Enabled` だが、セッションに `auto mode's check had no usable answer` または [`gave no verdict`](https://code.claude.com/docs/ja/errors#the-server-returned-no-safety-verdict) と表示される場合**: レスポンスを途中で切り詰めるタイムアウトやバッファリングがないか確認してください。次に、レスポンスボディを書き換えるものがないか確認してください。フックなど、ゲートウェイ以外の原因については、リンク先の項目を参照してください。
+* **値に `not offered here` が含まれる場合**: このセッションではチェックを利用できないため、サポートに連絡してください。
+* **セッション開始直後から `Disabled` の場合**: Claude Code はチェックなしでリクエストを送信しています。テスト対象のセッションについて、設定ファイルとシェルから [`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/ja/env-vars) を削除してください。ゲートウェイがベータ機能を受け付ける場合は、[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) も削除してください。
+
+  `ANTHROPIC_BASE_URL` のゲートウェイで `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` が必要な場合は、それを残したまま、シェルまたはユーザー設定で `CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定してください。管理設定で `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` が設定されている場合は、そこにも `CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定してください。
+* **Claude の応答後に `Disabled` または `Not reaching this session` に変わった場合**: [ログに記録されたリクエストを比較](#compare-a-logged-auto-mode-request)してください。
+
+変更を行うたびに、Claude Code を再起動してもう一度確認してください。
+
+### ログに記録された auto モードのリクエストを比較する
+
+ゲートウェイがどのヘッダー値やフィールドを削除または変更しているかを特定するには、[テストしたセッション](#debug-auto-mode-checks)のゲートウェイのログを使用します。`safeguards` フィールドを含んでゲートウェイに到達した最初のリクエストを見つけてください。セッションは失敗後にそのフィールドの送信を停止することがあるためです。
+
+そのリクエストとそのレスポンスをゲートウェイの前後で比較し、次のうち欠落しているものや値が異なるものがあれば[パススルー](#beta-header-and-body-field-pairs)してください。
+
+* リクエスト内の `safeguards` フィールドと `dangerous-tool-use-2026-09-03` ベータ値
+* レスポンスの最後の `message_delta` イベント内の `safeguard_results`
+* レスポンス内の `tool_use` ID。開発者に `Auto mode couldn't check this action` が表示される場合は、まずこれらを確認してください。
+
+アップストリームのレスポンスに `safeguard_results` フィールドがない場合は、ルートが[アップストリームが受け付ける形式](#format-mismatch-with-the-upstream)の Claude モデルで終わっていることを確認してください。また、チェックが[そのプラットフォームにまだ提供されていない](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#why-the-notice-appears)可能性もあります。
+
+開発者に `Request too large` などのサイズエラーが表示される場合は、リクエストサイズの上限を確認してください。`safeguards` を含むリクエストは最大で約 1 MB 大きくなることがあるためです。
+
 ## モデル検出
 
 `ANTHROPIC_BASE_URL` が Anthropic Messages フォーマットを公開するゲートウェイを指す場合、Claude Code はスタートアップ時にゲートウェイの `/v1/models` エンドポイントをクエリし、返されたモデルを `/model` ピッカーに追加できます。あなたまたはあなたの管理者が [`modelPicker`](https://code.claude.com/docs/ja/settings-reference#modelpicker) ラインアップで `replaceBuiltInOptions` を設定した場合、Claude Code はピッカーから検出されたモデルを非表示にします。
@@ -373,10 +405,10 @@ Claude Code が送信する機能セットはリリース全体で増加しま�
 
 Claude Code は検出リクエストを以下の両方のクレデンシャルヘッダーで送信し、値が解決されないヘッダーは省略します。両方のヘッダーを送信するには Claude Code v2.1.248 以降が必要です。以前のバージョンは `ANTHROPIC_AUTH_TOKEN` が設定されている場合は `Authorization` のみを送信し、それ以外の場合は `x-api-key` のみを送信します。
 
-* `Authorization`：`ANTHROPIC_AUTH_TOKEN` をベアラートークンとして、またはそれ以外の場合は [`apiKeyHelper`](https://code.claude.com/docs/ja/llm-gateway-connect#rotate-credentials-with-apikeyhelper) 値をベアラートークンとして。
-* `x-api-key`：Claude Code が解決した API キー（`ANTHROPIC_API_KEY` など）。ヘルパー値が唯一のクレデンシャルである場合、このヘッダーもそれを含むため、値は両方のヘッダーに到達します。
+* `Authorization`：`ANTHROPIC_AUTH_TOKEN` をベアラートークンとして、またはそれ以外の場合は [`apiKeyHelper`](https://code.claude.com/docs/ja/llm-gateway-connect#rotate-credentials-with-apikeyhelper) 値をベアラートークンとして。[会社アカウントでのサインイン](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)を使用する場合は、代わりにサインインのトークン。
+* `x-api-key`：Claude Code が解決した API キー（`ANTHROPIC_API_KEY` など）。ヘルパー値が唯一の認証情報である場合、このヘッダーもそれを含むため、値は両方のヘッダーに到達します。会社アカウントでのサインインを使用する場合、Claude Code はこのヘッダーを省略します。
 
-Claude Code は `ANTHROPIC_CUSTOM_HEADERS` からのすべてのヘッダーも送信します。カスタムヘッダーが空でない値を持つ場合、Claude Code はそれを同じ名前の組み込みヘッダーの代わりに送信し、名前を大文字と小文字を区別せずにマッチングします。
+Claude Code は `ANTHROPIC_CUSTOM_HEADERS` からのすべてのヘッダーも送信します。カスタムヘッダーが空でない値を持つ場合、Claude Code はそれを同じ名前の組み込みヘッダーの代わりに送信し、名前を大文字と小文字を区別せずにマッチングします。会社アカウントでのサインインを使用する場合、カスタムの `Authorization` ヘッダーまたは `x-api-key` ヘッダーは破棄されます。
 
 どちらのクレデンシャルヘッダーの値も解決されない場合、Claude Code は検出をスキップし、`claude --debug` セッションのデバッグログに `[gatewayDiscovery] skipped` 行を書き込みます。`ANTHROPIC_CUSTOM_HEADERS` を通じてのみクレデンシャルを提供する場合、Claude Code は検出をスキップします。
 
@@ -403,14 +435,14 @@ Claude Code は `id` が文字列内の任意の場所に `claude` または `an
 
 検出は [`availableModels` マネージド設定](https://code.claude.com/docs/ja/settings-reference#availablemodels) が許可するモデルのみを追加します。
 
-各エントリはモデルの `description` も表示し、1 行に折りたたまれます。`description` がないエントリは代わりに「ゲートウェイから」と表示されます。v2.1.257 より前では、すべての検出されたエントリが「ゲートウェイから」と表示されていました。
+各エントリはモデルの `description` も表示し、1 行に折りたたまれます。`description` がないエントリは代わりに「From gateway」と表示されます。v2.1.257 より前では、すべての検出されたエントリが「From gateway」と表示されていました。
 
 検出された ID は、ピッカーに既に存在する行と一致する場合、独自の行を取得しません：
 
 * 同じ ID：検出された ID は既存の行の ID と正確に一致するか、2 つの ID は同じ [Fable](https://code.claude.com/docs/ja/model-config.md#work-with-fable) バージョンのスペルです。
 * 組み込みエイリアスと同じモデル：検出された明示的な ID が、組み込みエイリアスが現在解決されるモデルを指している場合、ピッカーはエイリアス行のみを表示します。たとえば、`sonnet` が `claude-sonnet-5-5` に解決される間、検出された `claude-sonnet-5-5` は `sonnet` 行に折りたたまれ、検出された `claude-sonnet-5` は依然として独自の行を取得します。
 
-結果は `~/.claude/cache/gateway-models.json` にキャッシュされます。Windows では `%USERPROFILE%\.claude\cache\gateway-models.json`。各スタートアップで更新されます。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) を設定した場合、キャッシュはそのディレクトリの代わりにそのディレクトリの下に存在します。リクエストが失敗するか、ゲートウェイが `/v1/models` を実装しない場合、ピッカーは前回のスタートアップからのキャッシュリストまたは組み込みモデルリストにフォールバックします。ゲートウェイが検出フィルターと一致しないエイリアスの下で Claude モデルを提供する場合、開発者は [モデル設定](https://code.claude.com/docs/ja/model-config.md) 変数を使用してそれらのエイリアスを手動で追加できます。
+結果は `~/.claude/cache/gateway-models.json`（Windows では `%USERPROFILE%\.claude\cache\gateway-models.json`）にキャッシュされ、起動のたびに更新されます。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) を設定した場合、キャッシュは `~/.claude` ではなく、そのディレクトリ配下に保存されます。リクエストが失敗した場合やゲートウェイが `/v1/models` を実装していない場合、ピッカーは前回の起動時にキャッシュされた一覧、または組み込みのモデル一覧にフォールバックします。ゲートウェイが検出フィルターに一致しないエイリアスで Claude モデルを提供している場合、開発者は[モデル設定](https://code.claude.com/docs/ja/model-config.md)の変数を使用して、それらのエイリアスを手動で追加できます。
 
 ## 関連リソース
 

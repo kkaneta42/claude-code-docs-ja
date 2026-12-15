@@ -31,7 +31,7 @@ Claude Code の会話内で `/tui fullscreen` を実行してください。CLI 
 Claude Code は、再起動されたセッションに以下を引き継ぎます。
 
 * 画面に表示されているとおりの会話。[`/rewind`](https://code.claude.com/docs/ja/checkpointing#rewind-and-summarize)の後、これは以下を意味します。
-  * セッションの前の方で巻き戻した場合、Claude Code はディスクに保存されている長いトランスクリプトではなく、巻き戻されたポイントから再起動されます。たとえば、最後の 3 つのメッセージを超えて巻き戻した場合、再起動されたセッションはそれらなしで開きます
+  * セッション中に以前巻き戻した場合、Claude Code はディスクに保存されている長いトランスクリプトではなく、巻き戻されたポイントから再起動されます。たとえば、最後の 3 つのメッセージを超えて巻き戻した場合、再起動されたセッションはそれらなしで開きます
   * 最初のメッセージの前に巻き戻した場合、Claude Code は空の会話で再起動されます
 * [権限モード](https://code.claude.com/docs/ja/permission-modes.md)と[努力レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)
 * [`/model`](https://code.claude.com/docs/ja/model-config#setting-your-model)で最後に選択したモデル
@@ -71,11 +71,11 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 
 機能フラグをフェッチしないセッションには、[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md)を通じたセッション、およびテレメトリがオフになっているセッションが含まれます。
 
-クラシックレンダラーで開始し、`tui` 設定を保存していない場合、Claude Code は起動時にスイッチを提供するダイアログを開く可能性があります。
+クラシックレンダラーで開始し、`tui` 設定を保存していない場合、Claude Code は起動時に切り替えを提案するダイアログを開く可能性があります。
 
 * 受け入れた場合、Claude Code は `/tui fullscreen` と同じ方法で再起動され、同じセッション状態を保持し、再起動されたセッションが[正常に開始](#fullscreen-renderer-didnt-finish-starting)されたら設定を保存します。
-* **Not now** を選択した場合、Claude Code はこのマシンで再度提供しません。
-* Claude Code は、3 回の起動でダイアログを表示した後、応答したかどうかに関わらず提供を停止します。
+* **Not now** を選択した場合、Claude Code はこのマシンで再度提案しません。
+* Claude Code は、3 回の起動でダイアログを表示した後、応答したかどうかに関わらず提案を停止します。
 
 ## 変更内容
 
@@ -101,7 +101,7 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 * **複数選択メニューのオプションをクリック**してトグルし、送信ボタンをクリックして選択を確認します。複数選択質問の `Other` 行など、自由形式の行をクリックすると、その入力フィールドにフォーカスが移り、回答を入力できます。
 * **`/config` パネルの設定値をクリック**して変更し、マウス ホイールで設定リストをスクロールします。Claude Code v2.1.271 以降が必要です。
 * **マウス ホイールで選択メニューまたは複数選択メニューをスクロール**します。短いターミナル ウィンドウの `/model` リストなど、一度に表示されるより多くのオプションがある場合に使用します。ポインタがオプションの上にある間、ホイールはリストをスクロールします。Claude Code v2.1.280 以降が必要です。
-* **スクロールバーでオーバーフローしているリストをスクロール**します。`/skills`、`/mcp`、`/plugin` のインストール済みリストなどのリスト パネルでは、ポインタがリストの上にある間、表示しきれないほど多くの行を持つリストの横にスクロールバーが表示されます。トラックをクリックしてその位置にジャンプするか、サムをドラッグします。Claude Code v2.1.281 以降が必要です。
+* **スクロールバーでオーバーフローしているリストをスクロール**します。`/skills`、`/mcp`、`/plugin` の Installed リストなどのリスト パネルでは、ポインタがリストの上にある間、表示しきれないほど多くの行を持つリストの横にスクロールバーが表示されます。トラックをクリックしてその位置にジャンプするか、サムをドラッグします。Claude Code v2.1.281 以降が必要です。
   * バーの両端に `↑` と `↓` の矢印がある場合は、矢印をクリックすると 1 行ずつスクロールし、押し続けるとスクロールし続けます。矢印には Claude Code v2.1.286 以降が必要です。
 * **リストの端にある `↑ N more` または `↓ N more` 行をクリック**すると、オプションを選択せずにリストのその端にジャンプします。Claude Code v2.1.286 以降が必要です。
 * **折りたたまれたツール結果をクリック**して展開し、完全な出力を表示します。もう一度クリックして折りたたみます。ツール呼び出しとその結果は一緒に展開されます。表示するものが多いメッセージのみがクリック可能です。
@@ -145,11 +145,11 @@ Copy on select がオフの場合、`Ctrl+Shift+c` を押して手動でコピ�
 | `Ctrl+End` | 最新メッセージにジャンプして自動フォローを再度有効化 |
 | マウスホイール | 一度に数行スクロール |
 
-MacBook キーボードのような専用の `PgUp`、`PgDn`、`Home`、`End` キーがないキーボードでは、`Fn` キーを矢印キーと一緒に押してください。`Fn+↑` は `PgUp` を送信し、`Fn+↓` は `PgDn` を送信し、`Fn+←` は `Home` を送信し、`Fn+→` は `End` を送信します。`Ctrl+Fn+→` は macOS の Claude Code に到達しないため、MacBook キーボードはデフォルトでは下部へのジャンプコードが機能しません。代わりに、以下のいずれかのオプションを使用してください。
+MacBook キーボードのような専用の `PgUp`、`PgDn`、`Home`、`End` キーがないキーボードでは、`Fn` キーを矢印キーと一緒に押してください。`Fn+↑` は `PgUp` を送信し、`Fn+↓` は `PgDn` を送信し、`Fn+←` は `Home` を送信し、`Fn+→` は `End` を送信します。`Ctrl+Fn+→` は macOS の Claude Code に到達しないため、MacBook キーボードはデフォルトでは下部へジャンプするキーの組み合わせが機能しません。代わりに、以下のいずれかのオプションを使用してください。
 
 * [下部へジャンプボタン](#auto-follow)をクリック。
 * マウスホイールで下部までスクロールしてフォローを再開。
-* `scroll:bottom` を、キーボードが送信できるコードに再バインド。
+* `scroll:bottom` を、キーボードが送信できるキーの組み合わせに再バインド。
 
 これらのアクションは再バインド可能です。アクション名の完全なリスト（デフォルトバインディングがない半ページおよび全ページバリアントを含む）については、[スクロールアクション](https://code.claude.com/docs/ja/keybindings.md#scroll-actions)を参照してください。
 
@@ -161,9 +161,9 @@ MacBook キーボードのような専用の `PgUp`、`PgDn`、`Home`、`End` �
 
 自動フォローが一時停止されている間、レスポンスのストリーミングが終了すると、ビューはスクロールした場所に留まります。
 
-ボタンのキーボードヒントは、キーボードが送信できるものを反映します。macOS では、`Ctrl+End` が Mac キーボードから Claude Code に到達しないため、クリックするか `Fn+↓` でスクロールすることを提案します。[`scroll:bottom`](https://code.claude.com/docs/ja/keybindings#scroll-actions)を再バインドすると、ボタンはすべてのプラットフォームでコードを表示します。
+ボタンのキーボードヒントは、キーボードが送信できるものを反映します。macOS では、`Ctrl+End` が Mac キーボードから Claude Code に到達しないため、クリックするか `Fn+↓` でスクロールすることを提案します。[`scroll:bottom`](https://code.claude.com/docs/ja/keybindings#scroll-actions)を再バインドすると、ボタンはすべてのプラットフォームでキーの組み合わせを表示します。
 
-ターミナルが完全なラベルに対して狭すぎる場合、ボタンはトランスクリプト行の下にラップするのではなく、ヒントを短縮します。
+ターミナルが完全なラベルに対して狭すぎる場合、ボタンは下のトランスクリプト行にラップするのではなく、ヒントを短縮します。
 
 #### Auto-scroll をオフにする
 
@@ -303,7 +303,7 @@ macOS または Linux の場合：
 CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT=1 claude
 ```
 
-Windows では、Claude Code はバックグラウンド セッションと [agent view](https://code.claude.com/docs/ja/agent-view.md) に対して既に自動的にフル リペイントを有効にしているため、直接起動したインタラクティブ フルスクリーン セッションに対してのみ変数を設定する必要があります。
+Windows では、Claude Code はバックグラウンド セッションと[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)に対して既に自動的にフル リペイントを有効にしているため、直接起動したインタラクティブ フルスクリーン セッションに対してのみ変数を設定する必要があります。
 
 ### 起動時に「Claude Code's fullscreen renderer didn't finish starting last time」が表示される
 

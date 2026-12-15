@@ -152,7 +152,7 @@ kill の時点を過ぎても続くターンは失われます。マージンの
 
 * [クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md): Claude Code をインストールし、環境を作成し、ランナーを開始し、最初のセッションをルーティングします。
 * [本番環境へのデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md): セキュリティ強化、ネットワーク送信、git 認証情報、Kubernetes および Compose レシピ、既知の問題、およびトラブルシューティング
-* [セッションをカスタマイズ](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md): セッションごとの認証情報、ライフサイクルフック、オンデマンドランナー、MCP サーバー、および権限のためのラッパースクリプト
+* [セッションをカスタマイズ](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md): セッションごとの認証情報のためのラッパースクリプト、ライフサイクルフック、オンデマンドランナー、MCP サーバー、および権限
 * [エンドツーエンドをテスト](https://code.claude.com/docs/ja/self-hosted-environments-testing.md): ランナーイメージをプロモーション前に検証する CI スモークテスト
 * [リファレンス](https://code.claude.com/docs/ja/self-hosted-environments-reference.md): すべての CLI フラグ、環境変数、メトリック、およびヘルスエンドポイント
 * [セッション ID を検証](https://code.claude.com/docs/ja/self-hosted-environments-identity.md): 独自のサービスからセッショントークンを検証してから、アクセスを許可します。

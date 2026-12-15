@@ -46,7 +46,7 @@ ARM64 プロセッサ搭載の Windows 10 にインストールするには、[A
 
 **1. インストールしてサインインする**
 
-macOS と Windows では、上記のリンクからインストーラーをダウンロードして実行します。Linux では、[Claude Desktop on Linux](https://code.claude.com/docs/ja/desktop-linux.md) のインストール手順に従ってください。macOS の Applications フォルダ、Windows の Start メニュー、または Linux のアプリケーションランチャーから Claude を起動し、Anthropic アカウントでサインインします。
+macOS と Windows では、上記のリンクからインストーラーをダウンロードして実行します。Linux では、[Linux 上の Claude Desktop](https://code.claude.com/docs/ja/desktop-linux.md) のインストール手順に従ってください。macOS の Applications フォルダ、Windows の Start メニュー、または Linux のアプリケーションランチャーから Claude を起動し、Anthropic アカウントでサインインします。
 
 **2. Code タブを開く**
 
@@ -76,11 +76,11 @@ Code タブを開いた状態で、プロジェクトを選択し、Claude に�
 
 * **Cloud**: アプリを閉じても続行されるセッションをクラウドで実行します。クラウドセッションの仕組みについては、[クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を参照してください。
 * **SSH**: SSH 経由でリモートマシン（独自のサーバー、クラウド VM、dev コンテナなど）に接続します。最初に[接続を追加](https://code.claude.com/docs/ja/desktop.md#ssh-sessions)してください。Desktop は初回接続時にリモートマシンに Claude Code を自動的にインストールします。実行中のタスクは [Desktop が切断されている間も続行できます](https://code.claude.com/docs/ja/desktop.md#keep-a-task-running-while-desktop-is-disconnected)が、Claude アカウントを使用している場合は、サインインの有効期限が切れると停止することがあります。
-* **WSL**（Windows）: [WSL 2 distribution](https://code.claude.com/docs/ja/desktop-wsl.md) 内でセッションを実行します。Claude Code、ツール、git は Linux 側でネイティブパスで実行されます。
+* **WSL**（Windows）: [WSL 2 ディストリビューション](https://code.claude.com/docs/ja/desktop-wsl.md)内でセッションを実行します。Claude Code、ツール、git は Linux 側でネイティブパスで実行されます。
 
 **2. モデルを選択する**
 
-プロンプトボックスの下の行の右端寄りにあるモデルピッカーからモデルを選択します。利用可能なモデルの比較については [models](https://code.claude.com/docs/ja/model-config.md#available-models) を参照してください。後でモデルピッカーからモデルを変更できます。
+プロンプトボックスの下の行の右端寄りにあるモデルピッカーからモデルを選択します。利用可能なモデルの比較については[モデル](https://code.claude.com/docs/ja/model-config.md#available-models)を参照してください。後でモデルピッカーからモデルを変更できます。
 
 **3. Claude に何をするかを指示する**
 

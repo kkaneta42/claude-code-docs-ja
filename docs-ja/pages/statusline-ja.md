@@ -1052,7 +1052,7 @@ process.stdin.on('end', () => {
 
 ### Windows 設定
 
-Windows では、Claude Code はステータスラインコマンドを Git Bash 経由で実行します。Git Bash がインストールされている場合、または Git Bash がない場合は PowerShell を通じて実行します。
+Windows では、Claude Code はステータスラインコマンドを、Git Bash がインストールされている場合は Git Bash 経由で、Git Bash がない場合は PowerShell を通じて実行します。
 
 Git Bash は引用符なしのバックスラッシュをエスケープ文字として扱うため、`C:\Users\username\script.mjs` のような Windows スタイルのパスはセパレーターが削除された状態でスクリプトランナーに到達し、目に見えるエラーなしでコマンドが失敗します。`command` 文字列のファイルパスを以下の例に示すようにフォワードスラッシュで記述します。`~` 短縮形も機能し、Windows ホームディレクトリに展開されます。
 

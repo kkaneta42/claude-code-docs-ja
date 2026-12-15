@@ -38,7 +38,7 @@ Remote Control を使用する前に、環境が以下の条件を満たして�
 * **認証**: `claude` を実行し、まだサインインしていない場合は `/login` を使用して claude.ai 経由でサインインします。適格なログインがない場合、`claude remote-control` はエラーで終了しますが、`claude --remote-control` は Remote Control がオフの状態で対話型セッションを開始します。
 * **API エンドポイント**: 以下のいずれかの構成では利用できません。
   * Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry を使用している。
-  * [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/env-vars) が `api.anthropic.com` 以外のホスト（[LLM gateway](https://code.claude.com/docs/ja/llm-gateway) やプロキシなど）を指している。Remote Control を使用するには、この変数を設定解除してください。
+  * [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/env-vars) が `api.anthropic.com` 以外のホスト（[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)やプロキシなど）を指している。Remote Control を使用するには、この変数を設定解除してください。
   * エンタープライズ [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) 経由でサインインしている。
 * **機能フラグ評価**: [環境変数を設定して機能フラグ評価をオフにする](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching) 場合、Remote Control が利用可能かどうかは、どの変数を設定するかによって異なります。
   * `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` または [`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`](https://code.claude.com/docs/ja/env-vars#variables) を設定した場合、Remote Control は利用できません。シェル環境または [`settings.json` ファイル](https://code.claude.com/docs/ja/settings-reference#all-settings) の `env` ブロックのいずれかで変数が設定されている場所で変数を設定解除して、Remote Control を使用してください。
@@ -273,7 +273,9 @@ Ctrl+C で `claude remote-control` を停止すると、提供していたセッ
 
 Remote Control が接続されている間、セッショントランスクリプト（メッセージ、Claude の応答、ツールアクティビティを含む）は Anthropic サーバーに保存されます。保存されたトランスクリプトは、デバイス間で会話を同期させ、ネットワーク障害後にセッションが再接続できるようにします。実行とファイルシステムアクセスはマシン上に留まり、保存されたトランスクリプトは [データ使用](https://code.claude.com/docs/ja/data-usage.md) ポリシーに基づいて保持されます。
 
-Remote Control を完全にオフにするには、[`disableRemoteControl`](https://code.claude.com/docs/ja/settings-reference#disableremotecontrol) 設定を使用します。[Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) が有効になっている組織、または [HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md) が適用されている組織は、Remote Control を有効にすることはできません。
+### Remote Control の利用可否
+
+[Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) が有効になっている組織は、Remote Control を有効にすることはできません。[HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md) が適用されている組織は、[統合 HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) を導入すると Remote Control を有効にできます。Remote Control をオフにするには、[`disableRemoteControl`](https://code.claude.com/docs/ja/settings-reference#disableremotecontrol) 設定を使用します。
 
 ## 信頼できるデバイス
 
@@ -320,7 +322,7 @@ Owner は claude.ai 組織設定から設定を有効にします。
 
 ### 登録されたデバイスを管理する
 
-メンバーはアカウント設定から独自のデバイスを確認および取り消すことができます。
+メンバーはアカウント設定から自分のデバイスを確認および取り消すことができます。
 
 [claude.ai/settings/account](https://claude.ai/settings/account#trusted-devices) を開き、**Trusted devices** セクションを見つけて、名前、プラットフォーム、登録日を含むすべての登録されたデバイスを確認します。デバイスを削除すると、その認証情報は即座に取り消され、デバイスは後で新しいサインイン後に再登録できます。認証情報は更新されない場合は自動的に有効期限が切れるため、未使用のデバイスは信頼できるリストから自動的に削除されます。
 
@@ -367,7 +369,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 
 通知が届かない場合：
 
-* `/config` に **No mobile registered** と表示されている場合は、Claude アプリをお客様の電話で開いて、プッシュトークンをリフレッシュしてください。リモートコントロールが次に接続するときに警告がクリアされます。
+* `/config` に **No mobile registered** と表示されている場合は、Claude アプリをお客様の電話で開いて、アプリがプッシュトークンをリフレッシュできるようにしてください。リモートコントロールが次に接続するときに警告がクリアされます。
 * iOS では、フォーカスモードと通知サマリーがプッシュを抑制または遅延させることができます。設定 → 通知 → Claude を確認してください。
 * Android では、積極的なバッテリー最適化により配信が遅延することがあります。システム設定で Claude アプリをバッテリー最適化から除外してください。
 
@@ -486,7 +488,9 @@ Claude Code は、Remote Control がアカウントに対して有効になっ�
 
 * **エラーが `disableRemoteControl` に言及している**：設定ファイルからこのキーを削除してください。[管理設定](https://code.claude.com/docs/ja/managed-settings.md)にある場合は、管理者に問い合わせてください。サインイン方法や組織のトグルを変更しても解決しません。
 * **claude.ai プランが Pro、Max、または Ultra である**：Claude Code は以前のログインから Team または Enterprise 組織の下でまだサインインしているため、その組織の Remote Control ポリシーをチェックします。`/status` を実行して、サインインが使用するプランと組織を確認してください。`claude auth logout` を実行してから `claude auth login` を実行して、現在のプランの下で再度サインインしてください。
-* **メッセージが組織管理者に連絡するよう指示していない**：組織に [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md) が適用されており、これにより Remote Control がオフになっています。確認するには、`/status` を実行し、`Organization configuration` 行に `HIPAA` があるかを確認してください。Owner には [管理設定](https://claude.ai/admin-settings/claude-code) の **Remote Control** トグルがグレーアウトして表示され、オンにすることはできません。この設定について質問がある場合は、Owner に問い合わせてください。Owner は組織の Anthropic アカウントチームに連絡できます。v2.1.267 より前では、このケースは「Remote Control isn't available for your organization due to its compliance policy」と表示されていました。
+* **メッセージが組織管理者に連絡するよう指示していない**：[HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている場合、Remote Control はデフォルトでオフになっており、統合された HIPAA 設定が適用されると Owner がオンにできます。v2.1.267 より前では、このケースは「Remote Control isn't available for your organization due to its compliance policy」と表示されていました。
+  * **確認するには**：`/status` を実行し、`Organization configuration` 行に `HIPAA` があるかを確認してください
+  * **オンにするには**：Owner に [HIPAA 設定下でのクラウドセッションと Remote Control](https://code.claude.com/docs/ja/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) の手順に従うよう依頼してから、Claude Code を再起動してください
 * **組織内の他のユーザーは Remote Control を使用できるが、自分は使用できない**：Enterprise 組織が [カスタムロール](https://support.claude.com/en/articles/13930452) でアクセスを管理している場合、ロールが原因である可能性があります。Remote Control には、クラウドセッションの権限と **Claude Code remote control** 権限の両方が必要です。Owner に、ロールに両方が含まれているかを確認し、不足しているものを [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) で追加するよう依頼してください。
 * **Owner に [管理設定](https://claude.ai/admin-settings/claude-code) で [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) バナーが表示される**：組織では Remote Control を利用できず、Owner もオンにすることはできません。
 * **それ以外の場合、Owner が組織に対して有効にしていない**：Remote Control は Team および Enterprise プランではデフォルトでオフです。Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) で **Remote Control** トグルをオンにすることで有効にできます。このトグルはサーバー側の組織設定です。
@@ -586,8 +590,8 @@ Remote Control サーバーはリクエストを受け入れましたが、リ�
 ## 関連リソース
 
 * [クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md): マシン上ではなくクラウドでセッションを実行します。[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)を通じて設定します
-* [クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md): Claude が他のマシンまたは [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)上のセッションにメッセージを送信できるようにします
-* [チャネル](https://code.claude.com/docs/ja/channels.md): Telegram、Discord、または iMessage をセッションに転送して、Claude が離席中にメッセージに反応するようにします
+* [クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md): Claude が他のマシン上のセッションまたは[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)にメッセージを送信できるようにします
+* [チャネル](https://code.claude.com/docs/ja/channels.md): Telegram、Discord、または iMessage をセッションに転送して、ユーザーの離席中に Claude がメッセージに反応するようにします
 * [認証](https://code.claude.com/docs/ja/authentication.md): `/login` をセットアップし、claude.ai の認証情報を管理します
 * [CLI リファレンス](https://code.claude.com/docs/ja/cli-reference.md): `claude remote-control` を含むフラグとコマンドの完全なリスト
 * [セキュリティ](https://code.claude.com/docs/ja/security.md): Remote Control セッションが Claude Code セキュリティモデルにどのように適合するか

@@ -152,12 +152,14 @@ Team または Enterprise プランで [Admin または User ロール](#require
 
 エージェントプロキシは、リクエストのホストがそのシークレットにリストしたものと一致する場合、シークレットをリクエストに添付します。セッションは、環境の [ネットワークアクセスレベル](#access-levels) がそれ以外の場合は許可しない場合でも、[シークレットを取得しないホスト](#requests-that-never-get-the-credential) を除いて、これらのホストに到達できます。シークレットは、誰が開始したかに関係なく、環境のセッションに適用されます。
 
+[統合 HIPAA 設定](#network-access-with-the-unified-hipaa-configuration) が適用されている場合は、Owner が先にそのホストを許可する必要があります。
+
 #### シークレットを取得しないリクエスト
 
 エージェントプロキシは、追加したシークレットをこれらのリクエストに添付しません。
 
 * **GitHub**: [GitHub プロキシ](#github-proxy) は代わりに GitHub へのリクエストを認証するため、GitHub に対してネットワークシークレットは不要です
-* **Anthropic API およびパブリックパッケージレジストリ**: `api.anthropic.com`、`registry.npmjs.org`、`jsr.io`、`npm.jsr.io`、`pypi.org`、`files.pythonhosted.org`、`index.crates.io`、および `proxy.golang.org`
+* **Anthropic API およびパブリックパッケージレジストリ**: `api.anthropic.com`、`registry.npmjs.org`、`jsr.io`、`npm.jsr.io`、`pypi.org`、`files.pythonhosted.org`、`index.crates.io`、および `proxy.golang.org`。プログラムが Console の API キーで Claude API を呼び出す場合は、[ブロックされた Claude API 呼び出しを修正する](#call-the-claude-api) を参照してください
 * **セットアップスクリプトリクエスト**: Claude Code は [セットアップスクリプト](#setup-scripts) が実行された後、起動時にエージェントプロキシに接続します
 * **Claude Code のテレメトリエクスポート**: Claude Code は [テレメトリエクスポート](https://code.claude.com/docs/ja/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag) を実行するコマンドではなく自身で送信し、そのリクエストはエージェントプロキシを通過しません
 
@@ -229,7 +231,7 @@ Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-setting
 
 ## ネットワークアクセス
 
-各環境は 1 つのネットワークアクセスレベルを設定します。これは、セッションが行える送信接続を制御します。新しい環境は **Allow package managers** がチェックされた **Limited** で開始されるため、そのセッションはパッケージレジストリおよび他の [許可リストに登録されたドメイン](#default-allowed-domains) に到達できます。
+各環境は 1 つのネットワークアクセスレベルを設定します。これは、セッションが行える送信接続を制御します。新しい環境は **Allow package managers** がチェックされた **Limited** で開始されるため、そのセッションはパッケージレジストリおよび他の [許可リストに登録されたドメイン](#default-allowed-domains) に到達できます。組織に統合 HIPAA 設定が適用されている場合は、まず [統合 HIPAA 設定でのネットワークアクセス](#network-access-with-the-unified-hipaa-configuration) をお読みください。
 
 環境のネットワークアクセスを変更するには、[編集用に開き](#configure-your-environment)、ダイアログの **Network access** セレクターを使用します。[共有環境](#organization-shared-environments) はそこで読み取り専用で開くため、Owner は [admin settings](https://claude.ai/admin-settings) の **Cloud environments** ページからネットワークアクセスを変更します。セレクターを開くコントロールは、[Default 環境](#the-default-environment) に記載されているアプリサーフェスと [クラウドスケジュールタスクエディター](https://code.claude.com/docs/ja/routines.md#environments-and-network-access) に表示されます。
 
@@ -239,11 +241,11 @@ Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-setting
 >
 > **None** に設定されている、または **Allow package managers** チェックボックスがオフの状態で **Limited** として保存されたことがある [共有環境](#organization-shared-environments) では、ホストがリストされていないコネクタなしでセッションが開始されることがあります。メンバーがセッションまたはスケジュールタスクで有効にしたコネクタを維持するには、Owner が **Limited** を選択し、そのサーバー URL のホストを **Allowed domains** フィールドに追加します。その後に開始されるセッションでそのコネクタが利用できるようになります。
 
-Anthropic ホスト環境のネットワークアクセスを変更すると、`curl` などのコマンドが [agent proxy](#add-network-secrets) を通じて送信するリクエストについて、既存のセッションは約 1 分以内に新しい設定に従います。その後もリクエストがブロックされる場合は、新しいセッションを開始してください。
+Anthropic ホスト環境のネットワークアクセスを変更すると、`curl` などのコマンドが[エージェントプロキシ](#add-network-secrets)を通じて送信するリクエストについて、既存のセッションは約 1 分以内に新しい設定に従います。その後もリクエストがブロックされる場合は、新しいセッションを開始してください。
 
 ### アクセスレベル
 
-[environment dialog](#configure-your-environment) の **Network access** フィールドは、3 つのレベルのいずれかを取ります。
+[環境ダイアログ](#configure-your-environment)の **Network access** フィールドは、3 つのレベルのいずれかを取ります。
 
 | レベル | 送信接続 |
 | :- | :- |
@@ -251,12 +253,14 @@ Anthropic ホスト環境のネットワークアクセスを変更すると、`
 | **Limited** | **Allow package managers** がチェックされている間はパッケージレジストリ、GitHub、クラウド SDK の [デフォルト許可リスト](#default-allowed-domains)、およびユーザーが [リストしたドメイン](#allow-specific-domains)。[ブロックされたリクエストの表示例](https://code.claude.com/docs/ja/errors.md#host-not-allowed-in-a-cloud-session) を参照してください。 |
 | **Full** | 任意のドメイン |
 
-どのレベルを選択しても、セッションはこれらに到達できます。各セッションはセッションのネットワーク許可リストを通じない経路を取るためです。
+どのレベルを選択しても、セッションはこれらに到達できます。これらはそれぞれ、セッションのネットワーク許可リストを通じない経路を取るためです。
 
-* GitHub（[separate proxy](#github-proxy) を通じて）
-* 自分の環境で有効にした [MCP connectors](#network-access)（Anthropic のサーバーを通じて）
+* GitHub（[別のプロキシ](#github-proxy)を通じて）
+* 自分の環境で有効にした [MCP コネクタ](#network-access)（Anthropic のサーバーを通じて）
 * 環境の [ネットワークシークレット](#add-network-secrets) にリストしたホスト（[シークレットを取得しないホスト](#requests-that-never-get-the-credential) を除く）
+  * [統合 HIPAA 設定](#network-access-with-the-unified-hipaa-configuration)が適用されている場合は、先に Owner がホストを許可する必要があります
 * Anthropic API（Claude Code 独自のリクエスト用。[セキュリティと分離](https://code.claude.com/docs/ja/claude-code-on-the-web.md#security-and-isolation) に記載されているように **None** でも）
+* Anthropic API（コードが行う呼び出し用。[ブロックされる呼び出し](#call-the-claude-api)を除く）
 
 **Trusted** または **Custom** として保存された環境は、引き続き同じホストに到達し、次のように開きます。
 
@@ -264,6 +268,8 @@ Anthropic ホスト環境のネットワークアクセスを変更すると、`
 * **Custom として保存された場合**：設定したとおりの **Allowed domains** リストと **Allow package managers** を持つ **Limited** として開きます。リストに単独の `*` が含まれていた場合は **Full** として開きます
 
 ### 特定のドメインを許可する
+
+統合 HIPAA 設定が適用されている場合は、代わりに [統合 HIPAA 設定でのネットワークアクセス](#network-access-with-the-unified-hipaa-configuration) に従ってください。
 
 [デフォルト許可リスト](#default-allowed-domains) にないドメインを許可するには、環境の **Network access** セレクターで **Limited** を選択し、**Allowed domains** フィールドに 1 行に 1 つのドメインをリストします。先頭の `*.` はすべてのサブドメインにマッチします。この例は、内部プロジェクトが必要とする 3 つのホストを許可します。
 
@@ -275,19 +281,89 @@ registry.example.com
 
 **Allow package managers** がチェックされている間、この環境のセッションはリストしたドメインに加えて [デフォルト許可リスト](#default-allowed-domains) にも到達します。デフォルト許可リストを除外するには、チェックボックスをオフにします。共有環境では、チェックボックスをオフにすると [コネクタも失われる場合があります](#network-access)。再度チェックしても、コネクタが戻らないことがあります。この許可リストを通じないトラフィックについては、[アクセスレベル](#access-levels) を参照してください。
 
-組織が [artifacts](https://code.claude.com/docs/ja/artifacts.md#availability) を使用する場合、セッションがそれらを読み取るために `*.frame.claudeusercontent.com` をリストに含める必要はありません。リストがそのホストを除外する場合、Claude Code はセッションの Anthropic への接続を通じてアーティファクトコンテンツを読み取ります。ホストを許可リストに保持する 2 つの状況があります。
+組織が[アーティファクト](https://code.claude.com/docs/ja/artifacts.md#availability)を使用する場合、セッションがそれらを読み取るために `*.frame.claudeusercontent.com` をリストに含める必要はありません。リストがそのホストを除外する場合、Claude Code はセッションの Anthropic への接続を通じてアーティファクトコンテンツを読み取ります。ホストを許可リストに保持する 2 つの状況があります。
 
 * **この環境のセッションが別の組織のパブリックアーティファクトを開く**：Claude Code はホストから直接それらをフェッチするため、このリストに追加します。
 * **ローカル CLI または自己ホスト型ランナーを設定している**：ホストをその許可リストに保持します。[ネットワークアクセス要件](https://code.claude.com/docs/ja/network-config.md#network-access-requirements) と自己ホスト型 [ネットワーク要件](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#network-requirements) を参照してください。
 
-各環境は独自の許可ドメインリストを持ちます。管理者がすべてのメンバーの環境にプッシュできる組織レベルの許可リストはありません。[server-managed setting](https://code.claude.com/docs/ja/server-managed-settings.md) も環境のネットワーク許可リストにドメインを追加しません。チームに 1 つの標準リストを提供するには、Owner が **Limited** ネットワークアクセスとそのリストを持つ [organization-shared environment](#organization-shared-environments) を作成できます。メンバーが独自のリストを使用できないようにするには、Owner は [個人環境をオフにする](#turn-off-personal-environments) ことができます。
+[統合 HIPAA 設定](#network-access-with-the-unified-hipaa-configuration)以外では、各環境は独自の許可ドメインリストを持ち、管理者がすべてのメンバーの環境にプッシュできる組織レベルの許可リストはありません。[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)も環境のネットワーク許可リストにドメインを追加しません。チームに 1 つの標準リストを提供するには、Owner が **Limited** ネットワークアクセスとそのリストを持つ[組織共有環境](#organization-shared-environments)を作成できます。
+
+メンバーが独自のリストを使用できないようにするには、Owner は [個人環境をオフにする](#turn-off-personal-environments) ことができます。
+
+### 統合 HIPAA 設定でのネットワークアクセス
+
+組織に[統合 HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)が適用されていて、クラウドセッションがパッケージレジストリなどの[ドメインに到達できない](https://code.claude.com/docs/ja/errors.md#host-not-allowed-in-a-cloud-session)場合は、Owner にそのドメインの許可を依頼してください。Owner には、ドメイン、セッションが実行される環境、およびそれに該当する以下の手順を伝えます。
+
+設定が適用されているかどうかを確認するには、**Default** または他の個人環境の[環境ダイアログ](#configure-your-environment)を開き、**Network access** を選択します。ダイアログに「Your organization's policy sets which domains cloud sessions can reach.」と表示されていれば、適用されています。
+
+#### 個人環境でドメインを許可する
+
+統合 HIPAA 設定が適用されている場合、**Default** およびメンバーの他の個人環境のセッションについては、Owner が最初の 2 つの手順を行い、開発者が 3 つ目の手順を行います。
+
+**1. ネットワーク送信をオンにする**
+
+[**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) に移動し、**Allow network egress** トグルをオンにして、通知が表示された場合は承諾します。チャットと Cowork でのコード実行も、ここで許可したドメインに到達できるようになります。
+
+以前に保存された値はトグルがオンになるとすぐに再び適用されるため、次の手順の行をすぐに確認し、不要になった値は変更してください。
+
+**2. ドメインを許可する**
+
+**Allow network egress** トグルの下に表示される行を設定します。
+
+* **Domain allowlist**：**Package managers only** を選択すると、npm、Yarn、PyPI、crates.io のレジストリと、Ubuntu のパッケージアーカイブや `raw.githubusercontent.com` などのいくつかの他のホストが許可されます。セッションは [デフォルト許可リスト](#default-allowed-domains) 全体を取得するわけではありません。**Additional allowed domains** にリストされたホストのみを許可するには、**None** を選択します。
+* **Additional allowed domains**：その他の各ホストを `registry.example.com` のように正確な名前で追加します。クラウドセッションは、`*.example.com` などのワイルドカードエントリや、`.internal` または `.local` で終わる名前などの内部名をスキップします。
+
+**Domain allowlist** が **All domains** に設定されている間、クラウドセッションはここで許可したどのドメインにも到達できないため、**Package managers only** または **None** を選択してください。変更後に通知が表示された場合は承諾します。
+
+**3. Limited を選択して新しいセッションを開始する**
+
+環境のダイアログで、アクティブなままの **Network access** セレクターで **Limited** を選択します。その後、保存して新しいセッションを開始します。**Full** は保存できません。また、セッションが [ネットワークシークレット](#add-network-secrets) のホストに到達するには、引き続き Owner がそのホストを許可する必要があります。
+
+#### 共有環境でドメインを許可する
+
+[共有環境](#organization-shared-environments)のセッションは、個人環境で許可されたドメインを取得しません。統合 HIPAA 設定が適用されている状態で 1 つの共有環境のセッションに対してドメインを許可するには、Owner が次の手順に従います。
+
+**1. 共有環境で Limited を選択する**
+
+[admin settings](https://claude.ai/admin-settings) の **Cloud environments** ページに移動し、環境を編集用に開きます。**Network access** で **Limited** を選択します。**Organization settings > Capabilities** の **Allow network egress** はそのままにしておきます。
+
+**2. ドメインを許可する**
+
+**Limited** の下に表示されるフィールドのいずれか、または両方を使用します。
+
+* **Allow package managers**：チェックすると、npm、Yarn、PyPI、crates.io のレジストリと、Ubuntu のパッケージアーカイブや `raw.githubusercontent.com` などのいくつかの他のホストが許可されます。セッションは [デフォルト許可リスト](#default-allowed-domains) 全体を取得するわけではありません。
+* **Allowed domains**：その他の各ホストを正確な名前で追加します。
+
+**3. 環境を保存する**
+
+環境を保存し、通知が表示された場合は承諾します。すべてがすでに設定されていた場合でも保存してください。統合 HIPAA 設定が適用された状態で Owner が保存するまで、セッションはそのドメインを一切取得しないためです。
+
+Owner が保存した後、開発者は共有環境で新しいセッションを開始します。
+
+### ブロックされた Claude API 呼び出しを修正する
+
+2026 年 12 月 14 日以降、**None** または **Limited** の[ネットワークアクセス](#access-levels)を持つ Anthropic ホストセッションでは、コードが別の組織の認証情報を使用して行う一部の Claude API 呼び出しが失敗します。セッションは claude.ai の組織で実行されるため、Claude Console の API キーは別の組織のものとして扱われます。ブロックされる呼び出しには、Messages、Files、[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) のリクエスト、および[スケジュールタスクのトリガー](https://code.claude.com/docs/ja/routines.md#trigger-a-scheduled-task)が含まれます。
+
+API キーを使用した場合、ブロックされた呼び出しのほとんどは、次のメッセージとともに HTTP 403 を返します。
+
+```text theme={null}
+Access restricted by network policy. Contact IT Administrator.
+```
+
+ファイルのアップロードとダウンロードは HTTP 404 を返します。一部の Managed Agents のエラーは、`Requests sent from a sandbox with restricted network access` または `The organization that sent this request is not allowed from this sandbox` で始まります。
+
+Console の API キーを引き続き使用するには、プログラムをローカルマシン、CI、または独自のサーバーで実行してください。その後、セッションがそのキーを使用しなくなるよう、次の場所からキーを削除します。
+
+* 環境の[変数](#set-environment-variables)と[セットアップスクリプト](#setup-scripts)。[共有環境](#organization-shared-environments)の場合は、Owner に依頼してください。
+* [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)のプロンプト
+* セッションが使用する `.env` ファイルとリポジトリ
 
 ### GitHub プロキシ
 
 Anthropic ホスト環境では、すべての GitHub 操作は、環境の [アクセスレベル](#access-levels) に関係なく、セッションの VM の外に実際の GitHub 認証情報を保つ専用プロキシを通じて行われます。自己ホスト型環境のセッションは、デプロイが提供する認証情報で git 操作を認証します。[git を設定する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git) はオプションをカバーしており、セッションごとにミントされた認証情報と同じプロキシへのオプトインが含まれます。プロキシは以下を提供します。
 
 * **Git credentials**：VM 内の git クライアントはスコープ付き認証情報を使用し、プロキシはそれを検証して実際の GitHub トークンと交換します。
-* **API requests**：組み込み GitHub ツールからのリクエスト、および [`proxy-injected` placeholder](#work-with-github-issues-and-pull-requests) の下の `gh` からのリクエストは、実際の認証情報が置き換えられて送信されます。
+* **API requests**：組み込み GitHub ツールからのリクエスト、および [`proxy-injected` プレースホルダー](#work-with-github-issues-and-pull-requests)の下の `gh` からのリクエストは、実際の認証情報に置き換えられて送信されます。
 * **Push restrictions**：プロキシは、ブランチの削除と、タグなどブランチ以外のもののプッシュを拒否します。プッシュで更新できるブランチは制限しません。それを制限するには、GitHub のブランチ保護ルールまたはルールセットを使用してください。
 * **Repository scope**：プロキシは、セッションに接続されたリポジトリに対する GitHub API リクエストを処理します。他のリポジトリに対する API リクエストは、`GitHub access to` で始まり `is not enabled for this session` を含むメッセージとともに 403 を受け取ります。`github.com/{owner}/{repo}/archive/` または `codeload.github.com` の URL 経由で取得するソースアーカイブも、リポジトリが接続されていない場合は、パブリックリポジトリであっても同じ 403 を受け取ります。
 * **GraphQL restrictions**：プロキシは GitHub の GraphQL エンドポイントへのリクエストを、`GitHub GraphQL is not available from Claude Code sessions` で始まり REST フォールバック `gh api repos/{owner}/{repo}/...` を示すメッセージとともに 403 で拒否します。`gh pr` や `gh issue` など GraphQL を使用する `gh` サブコマンドも同じ 403 を受け取ります。制限は、提供する認証情報に関係なく、プロキシを通じたすべてのリクエストに適用されるため、設定した `GH_TOKEN` は同じ 403 を取得します。Claude はプロキシを通じて Projects v2 などの GraphQL にのみ存在する GitHub API に到達できません。
@@ -296,7 +372,7 @@ Anthropic ホスト環境では、すべての GitHub 操作は、環境の [ア
 
 ### セキュリティプロキシ
 
-Anthropic ホスト環境のクラウドセッションは、セキュリティと不正使用防止のための HTTP/HTTPS ネットワークプロキシの背後で実行されます。[self-hosted environment](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#default-deny-egress) では、送信トラフィックは代わりに独自のネットワーク境界を通じて離脱します。Anthropic ホストセッションの VM からの送信インターネットトラフィックはこのプロキシを通じて渡され、このプロキシは以下を提供します。
+Anthropic ホスト環境のクラウドセッションは、セキュリティと不正使用防止のための HTTP/HTTPS ネットワークプロキシの背後で実行されます。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#default-deny-egress)では、送信トラフィックは代わりに独自のネットワーク境界を通じて離脱します。Anthropic ホストセッションの VM からの送信インターネットトラフィックはこのプロキシを通じて渡され、このプロキシは以下を提供します。
 
 * 悪意のあるリクエストに対する保護
 * レート制限と不正使用防止
@@ -391,7 +467,7 @@ EOF
 [環境設定](#set-environment-variables)で `GH_TOKEN` または `GITHUB_TOKEN` を自分で設定するか、両方を設定しないままにして[GitHub プロキシ](#github-proxy)に認証を処理させることができます：
 
 * トークンを設定した場合、コンテナに変更されずに渡されるため、スクリプトと GitHub の[`gh` CLI](https://cli.github.com)がそれを直接使用します。
-* どちらも設定せず、[GitHub プロキシ](#github-proxy)がセッションの認証を処理している場合、Claude が実行するコマンドでは両方の変数がプレースホルダー文字列 `proxy-injected` として読み取られ、プロキシは送信 GitHub リクエストで実際の認証情報を置き換えます。アタッチされたリポジトリに対する `gh api` 呼び出しは独自のトークンなしで動作しますが、`GITHUB_TOKEN` を直接読み取るスクリプトはプレースホルダーを取得し、使用可能なトークンは取得しません。
+* どちらも設定せず、[GitHub プロキシ](#github-proxy)がセッションの認証を処理している場合、Claude が実行するコマンドでは両方の変数がプレースホルダー文字列 `proxy-injected` として読み取られ、プロキシは送信 GitHub リクエストで実際の認証情報に置き換えます。アタッチされたリポジトリに対する `gh api` 呼び出しは独自のトークンなしで動作しますが、`GITHUB_TOKEN` を直接読み取るスクリプトはプレースホルダーを取得し、使用可能なトークンは取得しません。
 
 設定したトークンは通常の環境変数であるため、環境を使用する誰もがそれを読むことができます。プロキシパスは認証情報を環境構成とセッション VM から除外します。
 
@@ -458,7 +534,7 @@ Anthropic ホスト環境では、ビルド、インストール、テスト実�
   コマンドが[タイムアウト](https://code.claude.com/docs/ja/tools-reference.md#timeout-and-output-limits)に達すると、Claude Code はそれを[バックグラウンドに移動](https://code.claude.com/docs/ja/tools-reference.md#foreground-commands-that-move-to-the-background)できます。この方法で移動されたコマンドは、Claude Code が[バックグラウンド時間制限](https://code.claude.com/docs/ja/tools-reference.md#time-limit-for-background-commands)でそれを停止するまで実行し続けることができます。`BASH_DEFAULT_TIMEOUT_MS` を `1800000` ミリ秒より上に設定すると、その制限とフォアグラウンドデフォルトの両方が長くなります。
 * **SessionStart hooks**：Claude Code は、hook エントリで[`timeout`](https://code.claude.com/docs/ja/hooks#common-fields)（秒単位）を設定しない限り、600 秒後に `command` hook をキャンセルします。Claude Code は[`async: true`](https://code.claude.com/docs/ja/hooks#run-hooks-in-the-background)で実行する hook に対してタイムアウトを適用しません。
 * **セットアップスクリプト**：約 5 分以上かかるスクリプトはキャッシュされません。[スクリプト要件](#script-requirements)は、その制限内に留まる方法をカバーしています。
-* **アイドルセッション**：数分間アクティビティがない場合、セッションの VM はファイルが保存された状態で一時停止され、一時停止された VM は後で回収される可能性があります。[環境変数の設定](#set-environment-variables)は、各ケースでセッションが何を取得するかについて説明し、[Environment expired](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired)は VM が回収されたセッションを再度開く方法をカバーしています。組織が[個人環境をオフにした](#turn-off-personal-environments)場合、個人環境内の一時停止された VM は再起動できません。
+* **アイドルセッション**：数分間アクティビティがない場合、セッションの VM はファイルが保存された状態で一時停止され、一時停止された VM は後で回収される可能性があります。[環境変数の設定](#set-environment-variables)は、各ケースでセッションが何を取得するかについて説明し、[環境の有効期限切れ](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired)は VM が回収されたセッションを再度開く方法をカバーしています。組織が[個人環境をオフにした](#turn-off-personal-environments)場合、個人環境内の一時停止された VM は再起動できません。
 
 環境のセッションのコマンドタイムアウトを上げるには、[`BASH_DEFAULT_TIMEOUT_MS` と `BASH_MAX_TIMEOUT_MS`](https://code.claude.com/docs/ja/env-vars#variables)をその[環境変数](#set-environment-variables)に追加してください。どちらもミリ秒を取ります。例えば、`BASH_DEFAULT_TIMEOUT_MS=600000` は 10 分をデフォルトにします。
 
@@ -484,7 +560,7 @@ apt update && apt install -y shellcheck
 セットアップスクリプトには、対応する 4 つの制約があります。
 
 * **ゼロで終了**：スクリプトがゼロ以外で終了する場合、セッションは [開始に失敗](https://code.claude.com/docs/ja/web-quickstart.md#setup-script-failed) するか、スクリプトがインストールに失敗したものがない状態で開始されます。非重要なコマンドに `|| true` を追加して、一時的なインストール失敗によってスクリプトが失敗しないようにします。
-* **5 分以内に完了**：スクリプトの総実行時間を約 5 分以内に保つため、[環境キャッシュ](#environment-caching) をビルドできます。セットアップが 5 分以上かかる場合、環境はキャッシュされません。独立したインストールを `&` と `wait` で並列実行し、フィットしない単一ダウンロードを [SessionStart フック](#setup-scripts-vs-sessionstart-hooks) に移動して、バックグラウンドで起動します。新しいセッションがセットアップ中にハングまたはタイムアウトする場合は、[新しいセッションがセットアップ中にハングまたはタイムアウトする](https://code.claude.com/docs/ja/web-quickstart.md#new-sessions-hang-or-time-out-during-setup) を参照してください。
+* **5 分以内に完了**：スクリプトの総実行時間を約 5 分以内に保ち、[環境キャッシュ](#environment-caching) をビルドできるようにします。セットアップにそれより長くかかる場合、環境はキャッシュされません。独立したインストールを `&` と `wait` で並列実行し、その時間内に収まらない単一ダウンロードを [SessionStart フック](#setup-scripts-vs-sessionstart-hooks) に移動して、バックグラウンドで起動します。新しいセッションがセットアップ中に停止または失敗する場合は、[新しいセッションがセットアップ中にハングまたはタイムアウトする](https://code.claude.com/docs/ja/web-quickstart.md#new-sessions-hang-or-time-out-during-setup) を参照してください。
 * **インストール用のネットワークアクセス**：パッケージインストールはレジストリに到達する必要があります。**Allow package managers** にチェックが入ったデフォルトの **Limited** レベルは、npm、PyPI、RubyGems、crates.io を含む [一般的なパッケージレジストリ](#default-allowed-domains) をカバーします。**None** ネットワークアクセスでは、インストールは失敗します。
 * **環境の変数はまだ設定されていない**：スクリプトは、セッションが環境の [環境変数](#set-environment-variables) を設定する前に実行されます。スクリプトが必要とする値は、スクリプト自体で設定してください。
 
@@ -593,6 +669,8 @@ SessionStart フックはクラウドでローカルと同じように動作し�
 ベースイメージをカスタマイズするには、セットアップスクリプトを使用して [提供されたイメージ](#installed-tools) の上にインストールするか、`docker compose` で Claude と一緒にコンテナとして独自のイメージを実行します。ベースイメージ全体を置き換えることはまだサポートされていません。
 
 ## デフォルト許可ドメイン
+
+組織に統合 HIPAA 設定が適用されている場合、セッションが到達できるドメインについては[統合 HIPAA 設定でのネットワークアクセス](#network-access-with-the-unified-hipaa-configuration)を参照してください。
 
 **Limited** ネットワークアクセスで **Allow package managers** がオンになっている場合（新しい環境ではオンになっています）、セッションは次のドメインに到達できます。`*` でマークされたドメインはワイルドカードサブドメインマッチングを示すため、`*.gcr.io` は `gcr.io` のすべてのサブドメインを許可します。
 
@@ -853,11 +931,11 @@ SessionStart フックはクラウドでローカルと同じように動作し�
 
 ## 関連リソース
 
-* [Cloud sessions reference](https://code.claude.com/docs/ja/claude-code-on-the-web.md)：クラウドセッションを開始、管理、共有します
-* [Cloud sessions quickstart](https://code.claude.com/docs/ja/web-quickstart.md)：GitHub を接続して最初のクラウドセッションを開始します
+* [クラウドセッションのリファレンス](https://code.claude.com/docs/ja/claude-code-on-the-web.md)：クラウドセッションを開始、管理、共有します
+* [クラウドセッションのクイックスタート](https://code.claude.com/docs/ja/web-quickstart.md)：GitHub を接続して最初のクラウドセッションを開始します
 * [Claude Tag](https://claude.com/docs/claude-tag/overview)：Claude が Slack から開始するセッションは同じ環境で実行されます
 * [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)：スケジュール実行は同じ環境とネットワークアクセスレベルを使用します
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md)：代わりに独自のマシンのネットワークとファイルでセッションを実行します
 * [自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)：組織独自のインフラストラクチャでクラウドセッションを実行します
-* [SessionStart hooks](https://code.claude.com/docs/ja/hooks.md#sessionstart)：ローカルとクラウドセッションで実行されるリポジトリコミットセットアップ
+* [SessionStart フック](https://code.claude.com/docs/ja/hooks.md#sessionstart)：ローカルとクラウドセッションで実行されるリポジトリコミットセットアップ
 * [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)：管理コンソールから配信される組織ポリシー

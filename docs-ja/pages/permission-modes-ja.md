@@ -71,7 +71,7 @@ Claude Code は、`could not fully check your permission rules` としてフラ�
 
 Bash サンドボックスを権限モードと組み合わせるには、[サンドボックス化されたコマンドがプロンプトを表示する場合](https://code.claude.com/docs/ja/sandbox-setup.md#sandbox-modes)および[隔離が権限モードにどのように関連するか](https://code.claude.com/docs/ja/sandbox-environments.md#how-isolation-relates-to-permission-modes)を参照してください。
 
-## セッションが開始するモード
+## セッションが開始されるモード
 
 ターミナルで新しいセッションを開始すると、Claude Code は最初に適用されるものから権限モードを取得します。
 
@@ -289,7 +289,7 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 
 各パスは [シンボリックリンクチェック](https://code.claude.com/docs/ja/permissions.md#symlinks) も通過するため、そのスコープ外に解決される書き込みも自動承認されません。
 
-[PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool) が有効な場合、`acceptEdits` モードはスコープ内のパスに対して `Set-Content`、`Add-Content`、`Clear-Content`、`Remove-Item` も自動承認し、それらの一般的なエイリアスも承認します。同じスコープと保護されたパスのルールが適用され、`Remove-Item` は [独自のチェック](#remove-item-in-powershell) を取得します。`Set-Content .\notes.txt "It's done"` のようなアポストロフィを含む引用符を含む位置引数は、Claude Code が引用符付きと引用符なしの読み取りが異なるため、スコープ内のパスでもプロンプトが表示されます。`-Value` のような名前付きパラメーターを通じてコンテンツを渡してプロンプトを回避します。
+[PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool) が有効な場合、`acceptEdits` モードはスコープ内のパスに対して `Set-Content`、`Add-Content`、`Clear-Content`、`Remove-Item` も自動承認し、それらの一般的なエイリアスも承認します。同じスコープと保護されたパスのルールが適用され、`Remove-Item` は [独自のチェック](#remove-item-in-powershell) を取得します。`Set-Content .\notes.txt "It's done"` のアポストロフィのような引用符を含む位置引数は、引用符付きと引用符なしで解釈が異なる引数を Claude Code が静的に検証できないため、スコープ内のパスでもプロンプトが表示されます。`-Value` のような名前付きパラメーターを通じてコンテンツを渡してプロンプトを回避します。
 
 事実後にエディターまたは `git diff` 経由で変更をレビューしたい場合、各編集をインラインで承認するのではなく `acceptEdits` を使用します。
 
@@ -395,7 +395,7 @@ auto モードでは、Claude Code は独自の分類器リクエストを送信
 
   サーバーのレビュー後に[フック](https://code.claude.com/docs/ja/hooks.md#pretooluse-updatedinput-in-auto-mode)または [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) がアクションの入力を変更した場合、Claude Code は判定なしでそのアクションを拒否することがあります。Anthropic API への直接接続でのインタラクティブなターミナルセッションと VS Code セッションでは、拒否のテキストに `a hook changed this call's input after auto mode reviewed it` が含まれます。対処方法については、[該当するエラー項目](https://code.claude.com/docs/ja/errors.md#hook-changed-input-after-review)を参照してください。
 
-ゲートウェイまたはプロキシがサーバーレビューをブロックしている場合は、その運用担当者に[レビューのリクエストと結果を通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)よう依頼してください。ゲートウェイが修正されるまでの間、auto モードがアクションを拒否する場合は、[Manual モードに切り替えて](#switch-permission-modes)ください。`-p` 実行など、プロンプトを表示できないセッションでは、Claude に実行させたいアクションの[許可ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)も追加してください。
+ゲートウェイまたはプロキシがサーバーレビューをブロックしている場合は、その運用担当者に[レビューのリクエストと結果をそのまま転送する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)よう依頼してください。ゲートウェイが修正されるまでの間、auto モードがアクションを拒否する場合は、[Manual モードに切り替えて](#switch-permission-modes)ください。`-p` 実行など、プロンプトを表示できないセッションでは、Claude に実行させたいアクションの[許可ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)も追加してください。
 
 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定し、[`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) を未設定のままにすると、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明されている場合を除き、Claude Code はサーバーへの依頼を停止します。Anthropic API への直接接続では、`CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定すると、まだサーバーレビューが有効になっていないセッションでサーバーレビューがオンになります。ただし、`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` によってオフに保たれている場合を除きます。直接接続では、`CLAUDE_CODE_AUTO_MODE_SERVER` 変数には Claude Code v2.1.281 以降が必要です。
 
@@ -658,7 +658,7 @@ auto モードがセッションのアクションを承認できない場合、
 >
 > [Claude Code 独自の分類器リクエスト](#server-side-classifier-review)は、Enterprise プランではトークン使用量にカウントされます。Claude API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry を使用するアカウントでもカウントされます。各リクエストではトランスクリプトの一部と保留中のアクションが送信され、実行前に往復の通信が 1 回加わります。
 >
-> 分類器は、[サンドボックス化されたコマンドが明示するホスト](https://code.claude.com/docs/ja/sandboxing.md#per-command-allowed-domains-in-auto-mode)をコマンドと一緒に 1 回のレビューで判断します。その後 Claude Code は、分類器を再度呼び出すことなく、そのコマンドの接続を承認済みのホストと照合します。
+> 分類器は、[サンドボックス化されたコマンドが明示するホスト](https://code.claude.com/docs/ja/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)をコマンドと一緒に 1 回のレビューで判断します。その後 Claude Code は、分類器を再度呼び出すことなく、そのコマンドの接続を承認済みのホストと照合します。
 
 ## dontAsk モードで承認が必要なツール呼び出しを拒否する
 
@@ -866,7 +866,7 @@ Claude Code は、以下の `rm` および `rmdir` ターゲットも重要な�
 | シェル変数の直下のグロブまたは末尾のスラッシュ | `rm -rf "$DIR"/*` | 変数が空の場合、コマンドはファイルシステムルートからの削除になります |
 | `$1` または `$@` などの位置パラメータの下の同じ形式。コマンド内で値を与えるものがない場合 | `rm -rf "$1"/*` | コマンドはルートへの削除に展開されます |
 | シェル変数の後に `mnt`、`tmp`、`usr`、`Users` などの一般的なトップレベルディレクトリ名が続く場合 | `rm -rf "$TMPDIR/mnt"` | 変数が空に展開されると、コマンドは `/mnt` を削除します |
-| 同じコマンドが `$(pwd)` または `$(git rev-parse --show-toplevel)` などのディレクトリ出力置換から割り当てる変数 | `D=$(pwd); rm -rf "$D"` | 値は作業ディレクトリまたはリポジトリルートに名前を付けることができます |
+| 同じコマンドが `$(pwd)` または `$(git rev-parse --show-toplevel)` などのディレクトリ出力置換から割り当てる変数 | `D=$(pwd); rm -rf "$D"` | 値は作業ディレクトリまたはリポジトリルートを指す可能性があります |
 | コマンド置換の出力のみであるターゲット。`rm` が再帰的な場合 | `rm -rf "$(pwd)"` | Claude Code はコマンドが実行される前にターゲットをチェックできません |
 | 重要なパスの後に続く末尾のコマンド置換 | `rm -rf ~/$(cmd)` | Claude Code は、置換が空に展開された場合に残るパス（この例ではホームディレクトリ）をチェックします |
 | バックスラッシュのみであるターゲット | `rm -rf "\\"` | Windows 上の Git Bash は単一のバックスラッシュを現在のドライブのルートとして読み取るため、チェックはすべてのプラットフォームで適用されます |
@@ -896,7 +896,7 @@ Claude Code はこれらの構造内も確認します。
 * **ディレクトリ出力置換から割り当てられた変数**: リテラルパスを使用します。`"${D:?}"` ガードはこのチェックをクリアしません。変数は空ではないためです。
 * **コマンド置換の出力のみであるターゲット**: 置換を単独で実行してから、それが出力するリテラルパスを削除します。プロンプトは Claude に同じことを行うよう指示します。
 
-変数の下のグロブまたは末尾のスラッシュの場合、プロンプトはフラグが付いた `rm` に名前を付け、チェックに合格するように書き直す方法を説明します。
+変数の下のグロブまたは末尾のスラッシュの場合、プロンプトはフラグが付いた `rm` を示し、チェックに合格するように書き直す方法を説明します。
 
 ### `Dangerous rm operation not ruled out` プロンプト
 
@@ -912,7 +912,7 @@ Dangerous rm operation not ruled out — the shell may read this command differe
 This command could not be checked for dangerous rm operations: the shell may read it differently than it was parsed.
 ```
 
-Claude Code は、[権限モードに応じて](#critical-path-removals-in-each-permission-mode)このコマンドを重要なパスの削除として処理します。このコマンドは、`Bash` または `Bash(*)` の許可ルール、サンドボックスの[自動許可モード](https://code.claude.com/docs/ja/sandboxing.md#auto-allow-mode)、`"allow"` を返す `PreToolUse` フックでは承認できません。コマンドを読んでからプロンプトを承認してください。拒否された後は、シェルで実行できます。
+Claude Code は、[権限モードに応じて](#critical-path-removals-in-each-permission-mode)このコマンドを重要なパスの削除として処理します。このコマンドは、`Bash` または `Bash(*)` の許可ルール、サンドボックスの[自動許可モード](https://code.claude.com/docs/ja/sandbox-setup.md#auto-allow-mode)、`"allow"` を返す `PreToolUse` フックでは承認できません。コマンドを読んでからプロンプトを承認してください。拒否された後は、シェルで実行できます。
 
 ### マウントされたドライブのプロンプト
 
@@ -1092,7 +1092,7 @@ claude
 
 * [権限](https://code.claude.com/docs/ja/permissions.md)：allow、ask、deny ルール。管理ポリシー
 * [auto モードの設定](https://code.claude.com/docs/ja/auto-mode-config.md)：分類器に組織が信頼するインフラストラクチャを伝える
-* [Hooks](https://code.claude.com/docs/ja/hooks.md)：`PreToolUse` および `PermissionRequest` フック経由のカスタム権限ロジック
+* [フック](https://code.claude.com/docs/ja/hooks.md)：`PreToolUse` および `PermissionRequest` フック経由のカスタム権限ロジック
 * [セキュリティ](https://code.claude.com/docs/ja/security.md)：セキュリティ保護とベストプラクティス
-* [Sandboxing](https://code.claude.com/docs/ja/sandboxing.md)：Bash コマンドのファイルシステムとネットワーク隔離
-* [Non-interactive mode](https://code.claude.com/docs/ja/headless.md)：`-p` フラグで Claude Code を実行
+* [サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)：Bash コマンドのファイルシステムとネットワーク隔離
+* [非対話モード](https://code.claude.com/docs/ja/headless.md)：`-p` フラグで Claude Code を実行

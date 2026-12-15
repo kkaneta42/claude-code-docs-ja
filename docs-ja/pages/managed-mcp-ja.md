@@ -233,7 +233,7 @@ Claude アプリゲートウェイは起動時に同じチェックを実行し�
 
 ### `managedMcpServers` が適用される場所
 
-Claude Code は、[Claude Code がマネージドソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)の下で選択するマネージドソースから `managedMcpServers` を読み取ります。そのソースが [`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior) を `"merge"` に設定する場合、Claude Code は代わりにすべての管理者ソースからサーバーを提供し、2 つのソースが同じ名前を定義する場合、より高いランクのソースのエントリが全体に適用されます。ユーザーが書き込み可能な HKCU レジストリから、[埋め込みホストが提供する親設定](https://code.claude.com/docs/ja/managed-settings.md#parent-settings-from-embedding-hosts)から、またはユーザー、プロジェクト、またはローカル設定ファイルから読み取ることはなく、警告とともにキーをドロップします。
+Claude Code は、[Claude Code がマネージドソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)の下で選択するマネージドソースから `managedMcpServers` を読み取ります。そのソースが [`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior) を `"merge"` に設定する場合、Claude Code は代わりにすべての管理者ソースからサーバーを提供し、2 つのソースが同じ名前を定義する場合、より高いランクのソースのエントリ全体がそのまま適用されます。ユーザーが書き込み可能な HKCU レジストリから、[埋め込みホストが提供する親設定](https://code.claude.com/docs/ja/managed-settings.md#parent-settings-from-embedding-hosts)から、またはユーザー、プロジェクト、またはローカル設定ファイルから読み取ることはありません。ユーザー、プロジェクト、ローカルの設定ファイルでは、警告とともにキーをドロップします。
 
 Claude Code は、サードパーティデプロイメント上の Claude Desktop アプリの Code タブまたはアプリの Cowork セッションでキーを読み取りません。Claude Desktop はそれらのセッションの MCP サーバーを自身で提供およびロックするためです。マネージド設定がそこにキーを含む場合、`/status` と `claude doctor` はそう言います。
 

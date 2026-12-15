@@ -56,7 +56,7 @@ Google Cloud 認証情報を持っていて、Google Cloud の Agent Platform �
 
 **3. ウィザードプロンプトに従う**
 
-Google Cloud への認証方法を選択します。`gcloud` からの Application Default Credentials、サービスアカウントキーファイル、または環境内に既にある認証情報です。ウィザードはプロジェクトとリージョンを検出し、プロジェクトが呼び出せる Claude モデルを確認し、それらをピン留めできます。結果は[ユーザー設定ファイル](https://code.claude.com/docs/ja/settings.md)の `env` ブロックに保存されるため、環境変数を自分でエクスポートする必要はありません。
+Google Cloud への認証方法を選択します。`gcloud` からの Application Default Credentials、サービスアカウントキーファイル、または環境内に既にある認証情報です。ウィザードはプロジェクトとリージョンの入力を求め、プロジェクトが呼び出せる Claude モデルを確認し、それらをピン留めできます。結果は[ユーザー設定ファイル](https://code.claude.com/docs/ja/settings.md)の `env` ブロックに保存されるため、環境変数を自分でエクスポートする必要はありません。
 
 サインイン後、いつでも `/setup-vertex` を実行してウィザードを再度開き、認証情報、プロジェクト、リージョン、またはモデルピンを変更できます。モデルピンステップは、現在ピン留めされているモデルから開始します。ウィザードは `~/.claude/settings.json` に書き込むか、[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars#variables)が設定されている場合は `$CLAUDE_CONFIG_DIR/settings.json` に書き込みます。
 
@@ -297,7 +297,7 @@ v2.1.287 より前は、Fable モデルと Opus 4.7 以降は Google Cloud の A
 
 ## トラブルシューティング
 
-「デフォルト認証情報を読み込めません」エラーが発生した場合：
+「Could not load the default credentials」エラーが発生した場合：
 
 * `gcloud auth application-default login` を実行して Application Default Credentials をセットアップしてください
 * `GOOGLE_APPLICATION_CREDENTIALS` をサービスアカウントキーファイルパスに設定してください
@@ -307,7 +307,7 @@ v2.1.287 より前は、Fable モデルと Opus 4.7 以降は Google Cloud の A
 
 * [Cloud Console](https://cloud.google.com/docs/quotas/view-manage)を通じて現在のクォータを確認するか、クォータ増加をリクエストしてください
 
-「モデルが見つかりません」404 エラーが発生した場合：
+「model not found」404 エラーが発生した場合：
 
 * [Model Garden](https://console.cloud.google.com/vertex-ai/model-garden)でモデルが有効になっていることを確認してください
 * 指定したロケーションでモデルが利用可能であることを確認してください。一部のモデルは `global` またはマルチリージョンロケーション（`eu` および `us` など）でのみ提供され、特定のリージョンでは提供されていません

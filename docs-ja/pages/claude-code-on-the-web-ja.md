@@ -71,7 +71,9 @@ Anthropic ホスト環境では、GitHub 認証情報は Anthropic のサーバ�
 
 > [!NOTE]
 >
-> [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) が有効な組織、または [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている組織は、`/web-setup` またはその他のクラウドセッション機能を使用できません。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用している組織も、クラウドセッションを開始できません。
+> [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) が有効な組織は、`/web-setup` またはその他のクラウドセッション機能を使用できません。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用している組織も、クラウドセッションを開始できません。
+>
+> 組織に [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている場合、`/web-setup` は使用できません。[統合 HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)が適用されると Owner がクラウドセッションをオンにできるため、それが適用されていてクラウドセッションがオンになっているかどうかを Owner に確認してください。
 
 ### Team および Enterprise 向けの Quick setup
 
@@ -140,6 +142,10 @@ claude --cloud "Refactor the logger to use structured output"
 #### GitHub を使わずにローカルリポジトリを送信する
 
 [機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)を有効にして `claude --cloud` を実行すると、Claude Code はローカルリポジトリをバンドルし、クラウドセッション用にアップロードできます。たとえば、Git リモートのないリポジトリや、Claude GitHub App がインストールされていない github.com のリポジトリは、`/web-setup` で GitHub を接続している場合でもアップロードされます。
+
+> [!NOTE]
+>
+> [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている場合、Claude Code はローカルリポジトリのアップロードを拒否します。
 
 フルクローンの場合、バンドルにはすべてのブランチにわたるリポジトリの履歴と、追跡対象ファイルへのコミットされていない変更が含まれます。
 
@@ -422,7 +428,7 @@ auto-fix がアクティブな場合、Claude は新しいレビューコメン�
 
 ベースブランチが進み、マージコンフリクトが作成されるときに GitHub は webhook を発行しないため、auto-fix は単独でコンフリクトに反応することはできません。コンフリクトを解決するには、セッションを開き、Claude にリベースするよう依頼してください。
 
-Claude は PR を解決する際に GitHub のレビューコメントスレッドに返信する場合があります。これらの返信はあなたの GitHub アカウントを使用して投稿されるため、あなたのユーザー名の下に表示されますが、各返信は Claude Code から来たものとしてラベル付けされるため、レビュアーはそれがエージェントによって書かれたものであり、あなたが直接書いたものではないことを知っています。
+Claude は GitHub のレビューコメントスレッドを解決する一環として、そのスレッドに返信する場合があります。これらの返信はあなたの GitHub アカウントを使用して投稿されるため、あなたのユーザー名の下に表示されますが、各返信は Claude Code から来たものとしてラベル付けされるため、レビュアーはそれがエージェントによって書かれたものであり、あなたが直接書いたものではないことを知っています。
 
 > [!WARNING]
 >
@@ -459,7 +465,7 @@ Claude は PR を解決する際に GitHub のレビューコメントスレッ�
 
 セッションが v2.1.246 より前の Claude Code を使用する[セルフホストランナー](https://code.claude.com/docs/ja/self-hosted-environments)で実行されている場合、最新のメッセージ以外のメッセージで **Rewind to here** を実行すると、このエラーで失敗します。組織のランナーを運用している担当者に[アップグレード](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#pin-the-version)を依頼してください。
 
-### 組織 UUID を取得できない
+### Unable to get organization UUID
 
 `claude --cloud` と `claude --teleport` には claude.ai アカウントでのサインインが必要です。代わりに API キーまたは Console のサインインで認証している場合、あるいは保存されたアカウント詳細が古い場合、次のようなメッセージが表示されます。
 
@@ -470,7 +476,7 @@ Claude は PR を解決する際に GitHub のレビューコメントスレッ�
 
 シェルで [`claude auth login`](https://code.claude.com/docs/ja/cli-reference#cli-commands) を実行して claude.ai アカウントでサインインし、コマンドを再試行してください。実行中のセッション内では、`/login` でも同じことができます。エラーにプロバイダー名が示されている場合は、[エラーテーブル](#errors-when-sending-to-a-cloud-session)を参照してください。クラウドセッションはサードパーティプロバイダーを通じては利用できません。
 
-### ブランチが GitHub 上にない
+### Branch is not on GitHub
 
 `claude --cloud` が `Branch <name> is not on GitHub` で始まる行を出力した場合でも、クラウドセッションは開始されますが、そのブランチからは開始されません。この行には、代わりにセッションが開始される場所が示されます。ブランチの履歴にあるプッシュ済みのコミット、またはリポジトリのデフォルトブランチのいずれかです。ローカルマシンにのみ存在するコミットや、コミットされていない変更はセッションに含まれません。
 

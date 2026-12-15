@@ -44,10 +44,10 @@ Claude Code は、アクセスするプラットフォームに関係なく、An
 
 顧客が Anthropic と業務提携契約（BAA）を締結している場合、組織で利用可能なものに応じて、その BAA は次の 2 つの設定で Claude Code に適用されます。
 
-* **HIPAA 設定**：Claude for Enterprise アカウントで使用する Claude Code CLI または Claude Desktop の Code タブ。組織で HIPAA が有効化され、Claude Code（ローカルモード）と Cowork（ローカルモード）に HIPAA 設定が適用されている必要があります。[HIPAA 対応組織向けに Claude Code（ローカルモード）をセットアップする](https://code.claude.com/docs/ja/hipaa-setup.md)を参照してください。
+* **HIPAA 設定**：Claude for Enterprise アカウントで使用する、Claude Code CLI または Claude Desktop の Code タブでのローカルセッション。組織で HIPAA が有効化され、統合 HIPAA 設定、または以前の Claude Code（ローカルモード）と Cowork（ローカルモード）向けの設定が適用されている必要があります。[HIPAA 対応組織向けに Claude Code をセットアップする](https://code.claude.com/docs/ja/hipaa-setup.md)を参照してください。
 * **ゼロデータ保持**：該当する組織で [ゼロデータ保持（ZDR）](https://code.claude.com/docs/ja/zero-data-retention.md) が有効化された Claude Code。ZDR はすべての組織で利用できるわけではありません。
 
-HIPAA 設定では、クラウドセッション、Remote Control、Claude モバイルアプリ内の Claude Code、およびサードパーティのクラウドプロバイダーまたはゲートウェイを経由する Claude Code は対象外です。対象サービス（Eligible Services）の完全なリストについては、[実装ガイド](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)を確認してください。
+BAA がクラウドセッションと Remote Control に適用されるのは、統合 HIPAA 設定が適用され、かつ Owner がその機能を有効にした後に限られます。HIPAA 設定では、Claude モバイルアプリ内の Claude Code、およびサードパーティのクラウドプロバイダーまたはゲートウェイを経由する Claude Code は対象外です。対象サービス（Eligible Services）の完全なリストについては、[実装ガイド](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)を確認してください。
 
 ## 使用ポリシー
 

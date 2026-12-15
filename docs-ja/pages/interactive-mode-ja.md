@@ -43,7 +43,7 @@ agent:
 | `Up/Down arrows` または `Ctrl+P`/`Ctrl+N` | カーソルを移動またはコマンド履歴を移動 | 入力が複数の視覚行にまたがる場合（ラップされているか複数行かどうか）、最初にプロンプト内でカーソルを移動します。カーソルが最初または最後の視覚行にある場合、再度押すとコマンド履歴を移動します。メッセージがキューに入っている場合、最初の行から `Up` を押すと代わりに[キューに入れたものを取り戻します](#take-back-what-you-queued) |
 | `Esc` | Claude を割り込むか、ダイアログを閉じる | 現在の応答またはツール呼び出しを途中で停止して、リダイレクトできます。Claude はこれまでの作業を保持します。[メッセージがキューに入っている](#queue-messages-while-claude-works)場合、Claude Code は次にそれらを送信します。ダイアログが開いている場合、`Esc` はダイアログを閉じます。フッター項目（[サブエージェントパネル](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)内の行など）が選択されている場合、`Esc` は割り込みの代わりに[それを選択解除](https://code.claude.com/docs/ja/keybindings.md#footer-actions)します。権限プロンプトでは、`Esc` はアクション（[コメントなしの **No**](https://code.claude.com/docs/ja/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)と同じ）を拒否します |
 | `Esc` + `Esc` | 入力ドラフトをクリアするか、巻き戻す | [vim モード](#vim-editor-mode)以外では、プロンプト入力にテキストが含まれている場合、ダブル `Esc` はそれをクリアし、ドラフトを履歴に保存して `Up` で呼び出せるようにします。入力が空の場合、ダブル `Esc` は[巻き戻しメニュー](https://code.claude.com/docs/ja/checkpointing.md)を開いて、前の時点からコードと会話を復元または要約できます。vim モードでは、メニューは NORMAL モードから開きます |
-| `Ctrl+Enter` または `Ctrl+X Ctrl+S` | キューに入れたメッセージを今すぐ送信 | [キューに入れたメッセージ](#queue-messages-while-claude-works)とドラフトを直ちに送信します。[Claude Code がキューに入れたものを送信するとき](#when-claude-code-sends-what-you-queued)は、Claude が作業中のターンに何が起こるかについて説明しています。[シェルモード](#shell-mode-with-prefix)では、キーはコマンドをキューに入れるだけです。拡張キーを報告しないターミナルでは、`Ctrl+Enter` は通常の `Enter` として到着します。`Ctrl+X Ctrl+S` はすべてのターミナルで機能します。Claude Code v2.1.275 以降が必要です |
+| `Ctrl+Enter` または `Ctrl+X Ctrl+S` | キューに入れたメッセージを今すぐ送信 | [キューに入れたメッセージ](#queue-messages-while-claude-works)とドラフトを直ちに送信します。[キューに入れたものを Claude Code が送信するとき](#when-claude-code-sends-what-you-queued)は、Claude が作業中のターンに何が起こるかについて説明しています。[シェルモード](#shell-mode-with-prefix)では、キーはコマンドをキューに入れるだけです。拡張キーを報告しないターミナルでは、`Ctrl+Enter` は通常の `Enter` として到着します。`Ctrl+X Ctrl+S` はすべてのターミナルで機能します。Claude Code v2.1.275 以降が必要です |
 | `Shift+Tab`、または Node または Bun ランタイムが VT 入力モードを有効にしない場合は Windows で `Alt+M` | 権限モードを循環 | `default`（モード指標で Manual とラベル付け）、`acceptEdits`、`plan`、および利用可能な場合は `bypassPermissions` と `auto` を循環します。[権限モード](https://code.claude.com/docs/ja/permission-modes.md)を参照してください。ファイル権限プロンプトでは、同じキーが開いている[コメントフィールド](https://code.claude.com/docs/ja/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)を閉じます。フィールドが開いていない場合、プロンプトがそのオプションを提供するときに、セッションの残りの部分でアクションを許可するオプションを選択します。プラン承認プロンプトでは、プランを承認します |
 | `Option+P`（macOS）または `Alt+P`（Windows/Linux） | モデルを切り替え | プロンプトをクリアせずにモデルを切り替え |
 | `Option+T`（macOS）または `Alt+T`（Windows/Linux） | 拡張思考を切り替え | 拡張思考モードを有効または無効にします。Opus 5.5、Sonnet 5.5、Haiku 5.5、または Fable モデルには効果がありません。これらは常に拡張思考を使用します。macOS で Option を Meta として設定せずに動作します |
@@ -99,7 +99,7 @@ agent:
 | :- | :- | :- |
 | `/` で開始 | コマンドまたはスキル | [コマンド](#commands)と[スキル](https://code.claude.com/docs/ja/skills.md)を参照してください |
 | `!` で開始 | シェルモード | コマンドを直接実行し、その出力をセッションに追加し、Claude がそれに応答するようにします |
-| `@` | ファイルパスメンション | ファイルパスオートコンプリートをトリガーします。[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md#message-another-session)を使用するセッションでは、`@` の後に少なくとも 1 文字を入力すると、Claude Code はこのマシン上の他のライブセッションも提案するため、Claude にメッセージを送信するセッションを選択するよう指示できます。Claude Code v2.1.232 以降が必要です |
+| `@` | ファイルパスメンション | ファイルパスオートコンプリートをトリガーします。[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md#message-another-session)を使用するセッションでは、`@` の後に少なくとも 1 文字を入力すると、Claude Code はこのマシン上の他のライブセッションも提案するため、選択したセッションにメッセージを送信するよう Claude に指示できます。Claude Code v2.1.232 以降が必要です |
 | `:` | 絵文字ショートコード | 完全な `:name:` を入力して絵文字を挿入するか、2 文字以上で候補を表示します。[絵文字ショートコード](#emoji-shortcodes)を参照してください |
 | `?` 空の入力で | ショートカットヘルプパネルを切り替え | 入力にテキストが既に含まれている場合、`?` を入力すると文字が挿入されます |
 
@@ -124,7 +124,7 @@ agent:
 
 ## コマンド
 
-Claude Code で `/` と入力すると、利用可能なコマンドが表示されます。または `/` の後に任意の文字を入力してフィルタリングできます。`/` メニューには、組み込みコマンド、バンドルされたユーザー作成の [skills](https://code.claude.com/docs/ja/skills.md)、および [plugins](https://code.claude.com/docs/ja/plugins/overview.md) と [MCP servers](https://code.claude.com/docs/ja/mcp.md#use-mcp-prompts-as-commands) によって提供されるコマンドが表示されます。すべての組み込みコマンドがすべてのユーザーに表示されるわけではありません。プラットフォームまたはプランに依存するコマンドもあり、[設計上、メニューから非表示になっているが、完全な名前を入力すると実行される利用可能なコマンドもいくつかあります](https://code.claude.com/docs/ja/commands.md#how-the-command-menu-matches-what-you-type)。
+Claude Code で `/` と入力すると、利用可能なコマンドが表示されます。または `/` の後に任意の文字を入力してフィルタリングできます。`/` メニューには、組み込みコマンド、バンドルおよびユーザー作成の [スキル](https://code.claude.com/docs/ja/skills.md)、および [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md) と [MCP サーバー](https://code.claude.com/docs/ja/mcp.md#use-mcp-prompts-as-commands) によって提供されるコマンドが表示されます。すべての組み込みコマンドがすべてのユーザーに表示されるわけではありません。プラットフォームまたはプランに依存するコマンドもあり、[設計上、メニューから非表示になっているが、完全な名前を入力すると実行される利用可能なコマンドもいくつかあります](https://code.claude.com/docs/ja/commands.md#how-the-command-menu-matches-what-you-type)。
 
 [フルスクリーンレンダリング](https://code.claude.com/docs/ja/fullscreen.md#use-the-mouse) では、`/` コマンドと `@` ファイル提案リストもマウスに応答します。行にマウスを置くとハイライトされ、クリックするとそれが選択されます。
 
@@ -176,7 +176,7 @@ Claude Code に含まれるコマンドの完全なリストについては、[�
 
 シーケンスの最初の文字を入力すると、通常通り挿入されます。1 秒以内に 2 番目の文字を押すと、保留中の文字が削除され、NORMAL モードに切り替わり、入力に文字は残りません。1 秒のウィンドウの後、または異なるキーが続く場合、両方の文字はリテラルテキストとして残るため、2 つのキーの間で一時停止することで、シーケンスを含む単語を入力できます。
 
-Claude Code は、ユーザー設定ファイル、`--settings` フラグ、および[マネージド設定](https://code.claude.com/docs/ja/managed-settings.md)からのみこの設定を読み込みます。プロジェクトの `.claude/settings.json` または `.claude/settings.local.json` のエントリは無視されるため、チェックアウトされたリポジトリはキーストロークを再マップできません。
+Claude Code は、ユーザー設定ファイル、`--settings` フラグ、および[管理設定](https://code.claude.com/docs/ja/managed-settings.md)からのみこの設定を読み込みます。プロジェクトの `.claude/settings.json` または `.claude/settings.local.json` のエントリは無視されるため、チェックアウトされたリポジトリはキーストロークを再マップできません。
 
 ### ナビゲーション（NORMAL モード）
 
@@ -259,7 +259,7 @@ Claude Code は、ユーザー設定ファイル、`--settings` フラグ、お�
 | `c`/`s` | 選択を変更 |
 | `p`/`P` | 選択をレジスタの内容に置換 |
 | `r{char}` | 選択されたすべての文字を `{char}` に置換 |
-| `~`/`u`/`U` | 選択を切り替え、小文字、または大文字 |
+| `~`/`u`/`U` | 選択の大文字小文字を切り替え、小文字に変換、または大文字に変換 |
 | `>`/`<` | 選択された行をインデントまたはデデント |
 | `J` | 選択された行を結合 |
 | `o` | カーソルとアンカーを交換 |
@@ -379,7 +379,7 @@ Claude が作業中に、メッセージを入力して `Enter` キーを押す�
 
 送信されたメッセージとキューに入れられたメッセージは、Claude が応答を開始するまでグレーで表示されるため、Claude がまだ処理していないメッセージを判別できます。[接続された IDE](https://code.claude.com/docs/ja/vs-code-settings.md#the-built-in-ide-mcp-server)からの選択が付いたメッセージをキューに入れた場合、`Enter` キーを押したときに選択していた内容が保持されます。
 
-### Claude Code がキューに入れたものを送信するタイミング
+### キューに入れたものを Claude Code が送信するタイミング
 
 キューに入れたエントリが Claude に到達するタイミングは、何をキューに入れたかによって異なります。
 
@@ -433,7 +433,7 @@ Claude Code は、これらの次のプロンプト提案を、セッション�
 
 ### Claude Code が提案をスキップする場合
 
-インタラクティブモードでは、Claude Code はデフォルトでプロンプト提案をオフにし、`/config` の **Prompt suggestions** トグルを、[フィーチャーフラグを取得しないセッション](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)（サードパーティプロバイダー上のセッションや Claude アプリゲートウェイを通じたセッションなど）および[インストールまたはアップグレード後の最初のセッション](https://code.claude.com/docs/ja/env-vars.md#first-session-after-an-install-or-upgrade)（フラグがまだ到着していないセッション）で非表示にします。
+インタラクティブモードでは、[フィーチャーフラグを取得しないセッション](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)（サードパーティプロバイダー上のセッションや Claude アプリゲートウェイを通じたセッションなど）および[インストールまたはアップグレード後の最初のセッション](https://code.claude.com/docs/ja/env-vars.md#first-session-after-an-install-or-upgrade)（フラグがまだ到着していないセッション）で、Claude Code はデフォルトでプロンプト提案をオフにし、`/config` の **Prompt suggestions** トグルを非表示にします。
 
 Claude Code は、以下を含むいくつかの状況で個別の提案もスキップします。
 
@@ -442,7 +442,7 @@ Claude Code は、以下を含むいくつかの状況で個別の提案もス�
 * 前の応答がエラーで終了した場合
 * Plan Mode にいる場合
 * アカウントが使用制限に近い、またはその制限に達している場合。制限に達するまでこのスキップが適用されないようにするには、[`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION`](https://code.claude.com/docs/ja/env-vars) を `true` に設定します。v2.1.238 より前では、変数が `true` に設定されていても、Claude Code は制限に近い場合に提案をスキップしていました
-* [agent team](https://code.claude.com/docs/ja/agent-teams.md) では、デフォルトでチームメイトのセッションで。リーダーのセッションは提案を表示します
+* [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)では、デフォルトでチームメイトのセッションで。リーダーのセッションは提案を表示します
 
 `Showing fewer prompt suggestions · use one to bring them back` という通知は、提案を使用しないまま連続して多数見送ったため、Claude Code が提案を表示する頻度を下げていることを意味します。通常の頻度に戻すには、提案を使用するか、[`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION`](https://code.claude.com/docs/ja/env-vars) を `true` に設定します。
 
@@ -459,7 +459,7 @@ Print Mode では、Claude Code はデフォルトでは提案を生成しませ
   export CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false
   ```
 
-組織全体でプロンプト提案をオフにするには、[managed settings](https://code.claude.com/docs/ja/managed-settings.md) で `promptSuggestionEnabled` を `false` に設定します。また、ユーザーが独自の環境変数で再度有効にできないように、managed [`env`](https://code.claude.com/docs/ja/settings-reference#env) キーの下で `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` を `false` に設定します。
+組織全体でプロンプト提案をオフにするには、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で `promptSuggestionEnabled` を `false` に設定します。また、ユーザーが独自の環境変数で再度有効にできないように、managed [`env`](https://code.claude.com/docs/ja/settings-reference#env) キーの下で `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` を `false` に設定します。
 
 ## You should know の提案
 
@@ -619,7 +619,7 @@ Claude Code がチェッカーを実行し続けることができない場合�
 * チェッカーが 2 回連続で失敗する（起動時またはセッション中）。Claude Code は最初の失敗後に再起動し、2 番目の失敗後はチェックを停止します（Claude Code を再起動するまで）
 * チェッカーが 15 秒以上かかって回答する（3 回）。毎回、Claude Code は待機していた単語をマークしません。3 回目の後、Claude Code を再起動するまでチェックを停止します
 
-これらのうちどれが起こったかを確認するには、スペルチェックをオンにして `claude --debug` を開始し、単語を入力してください。次に、`~/.claude/debug/<session-id>.txt` のデバッグログで `[spellcheck]` 行を探してください。1 行は Claude Code が開始したプログラムに名前を付けるか、探したが見つからなかったプログラムをリストします。後の行は停止した理由を説明します。そこの辞書欠落エラーは、チェッカーが `language` 値の辞書を持っていないか、`language` が設定されていない場合はデフォルトの辞書を持っていないことを意味します。1 つをインストールするか、`language` を持っている辞書に設定してください。
+これらのうちどれが起こったかを確認するには、スペルチェックをオンにして `claude --debug` を開始し、単語を入力してください。次に、`~/.claude/debug/<session-id>.txt` のデバッグログで `[spellcheck]` 行を探してください。1 行は Claude Code が開始したプログラムの名前を示すか、探したが見つからなかったプログラムをリストします。後の行は停止した理由を説明します。そこの辞書欠落エラーは、チェッカーが `language` 値の辞書を持っていないか、`language` が設定されていない場合はデフォルトの辞書を持っていないことを意味します。1 つをインストールするか、`language` を持っている辞書に設定してください。
 
 ## プロンプト内の見えない文字
 

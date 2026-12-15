@@ -42,7 +42,7 @@ agent:
 * **チャットプラットフォーム**（Telegram、Discord）：プラグインはローカルで実行され、プラットフォームの API をポーリングして新しいメッセージを取得します。誰かがボットに DM を送信すると、プラグインはメッセージを受け取り、Claude に転送します。公開する URL は不要です。
 * **Webhook**（CI、監視）：サーバーはローカル HTTP ポートでリッスンします。外部システムがそのポートに POST し、サーバーはペイロードを Claude にプッシュします。
 
-![外部システムがローカルチャネルサーバーに接続し、stdio 経由で Claude Code と通信するアーキテクチャ図](https://mintcdn.com/claude-code/9FG0ZKj9uKYiHmbi/images/channel-architecture.svg?fit=max\&auto=format\&n=9FG0ZKj9uKYiHmbi\&q=85\&s=9a037b7da80184ae49015c0256b21a1f)
+![外部システムがローカルチャネルサーバーに接続し、そのサーバーが stdio 経由で Claude Code と通信するアーキテクチャ図](https://mintcdn.com/claude-code/9FG0ZKj9uKYiHmbi/images/channel-architecture.svg?fit=max\&auto=format\&n=9FG0ZKj9uKYiHmbi\&q=85\&s=9a037b7da80184ae49015c0256b21a1f)
 
 ## 必要なもの
 
@@ -267,7 +267,7 @@ build failed on main: https://ci.example.com/run/1234
 </channel>
 ```
 
-Claude Code は通知を確認しません。`mcp.notification()` の `await` は、メッセージがトランスポートに書き込まれるときに解決され、Claude が処理したときではありません。セッションがチャネルとしてサーバーを読み込んでいない場合、または組織ポリシーがそれをブロックしている場合、Claude Code はイベントをサイレントにドロップし、サーバーにエラーを返しません。
+Claude Code は通知の受信確認を返しません。`mcp.notification()` の `await` は、メッセージがトランスポートに書き込まれるときに解決され、Claude が処理したときではありません。セッションがチャネルとしてサーバーを読み込んでいない場合、または組織ポリシーがそれをブロックしている場合、Claude Code はイベントをサイレントにドロップし、サーバーにエラーを返しません。
 
 配信確認が必要な場合は、サーバーでイベント状態を追跡し、Claude が状態を報告するために呼び出せる[返信ツール](#expose-a-reply-tool)を公開します。
 
@@ -497,8 +497,8 @@ Claude Code からのアウトバウンド通知は `notifications/claude/channe
 
 Claude Code v2.1.211 以降のクライアントは、リレーする前に `description` と `input_preview` を 3 つの方法でサニタイズします：
 
-* Claude Code は方向オーバーライド文字、非表示文字、および引用符と角括弧のルックアライクを中立化します。
-* Claude Code は各ホワイトスペース実行を単一スペースに折ります。
+* Claude Code は方向オーバーライド文字、非表示文字、および引用符や山括弧に似た文字を中立化します。
+* Claude Code は連続するホワイトスペースをそれぞれ単一スペースにまとめます。
 * Claude Code はテキスト全体を最大 3,500 コードポイントまでリレーします。より長い値の場合、カウント済みの `⋯ N code points elided ⋯` マーカーの周りにその開始と終了を受け取ります。長いコマンドの終了は依然として承認者に到達します。
 
 `input_preview` の場合、Claude Code は 3,500 制限を引数の各トップレベルフィールドに個別に適用し、JSON 自体の構造的引用符を保持します。v2.1.211 より前のクライアントは `description` をそのままリレーし、`input_preview` を 200 UTF-16 ユニットに末尾の省略記号で切り詰めます。
@@ -774,7 +774,7 @@ Bun.serve({
 claude --dangerously-load-development-channels server:webhook
 ```
 
-このウォークスルーは権限ダイアログ自体をテストするため、セッションが開いたら、`Shift+Tab` を押してステータスバーが `⏸ manual mode on` を表示するまで。オートモードでは分類器は `reply` 呼び出しの代わりに決定し、リモート側が答えるためのダイアログは開きません。
+このウォークスルーは権限ダイアログ自体をテストするため、セッションが開いたら、ステータスバーが `⏸ manual mode on` を表示するまで `Shift+Tab` を押してください。オートモードでは分類器がユーザーの代わりに `reply` 呼び出しを判断し、リモート側が答えるためのダイアログは開きません。
 
 2 番目では、アウトバウンド側をストリーミングして、Claude の返信と権限プロンプトがライブで到着するのを見ることができます：
 
@@ -811,6 +811,6 @@ curl -d "yes <id>" -H "X-Sender: dev" localhost:8788
 ## 関連項目
 
 * [チャネル](https://code.claude.com/docs/ja/channels.md)：Telegram、Discord、iMessage、または fakechat デモをインストールして使用し、Team または Enterprise 組織のチャネルを有効化
-* [チャネル実装の動作](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins)：ペアリングフロー、返信ツール、ファイル添付を含む完全なサーバーコード
+* [動作するチャネル実装](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins)：ペアリングフロー、返信ツール、ファイル添付を含む完全なサーバーコード
 * [MCP](https://code.claude.com/docs/ja/mcp.md)：チャネルサーバーが実装する基礎となるプロトコル
 * [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)：チャネルをパッケージ化して、ユーザーが `/plugin install` でインストールできるようにする

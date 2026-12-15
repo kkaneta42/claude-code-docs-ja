@@ -83,9 +83,21 @@ agent:
 * ターミナルセッション。この場合、`/code-review` はレビューを[フォークされたサブエージェント](https://code.claude.com/docs/ja/skills.md#run-skills-in-a-subagent)として実行します
 * テキストまたは JSON 出力を使用する `-p` 実行
 
-[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#review-your-code)など、指摘事項のリストを要求するホストアプリケーションでは、Claude は代わりに [`ReportFindings` ツール](https://code.claude.com/docs/ja/tools-reference)を通じてレビューの指摘事項を報告します。レポートは指摘事項のリストとして表示され、各エントリにはファイルの場所、1 文の要約、そして指摘事項にカテゴリがある場合は `correctness` などのカテゴリタグが表示されます。ホストからの要求はすべての effort レベルに適用されます。
+[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#review-your-code)など、指摘事項のリストを要求するホストアプリケーションでは、Claude は代わりに [`ReportFindings` ツール](https://code.claude.com/docs/ja/tools-reference)を通じてレビューの指摘事項を報告します。ホストからの要求はすべての effort レベルに適用されます。セッションの後半で Claude が報告済みの指摘事項を修正すると、Claude は再度それらを報告します。その後、Claude Code は更新された指摘事項のリスト内の各指摘事項を、修正済み、スキップ、または変更不要としてマークします。
 
-セッションの後半で Claude が報告済みの指摘事項を修正すると、Claude は再度それらを報告します。その後、Claude Code は更新された指摘事項のリスト内の各指摘事項を、修正済み、スキップ、または変更不要としてマークします。
+指摘事項には、重大度の高い順に次のいずれかの重大度が付きます。
+
+| 重大度 | 意味 |
+| :- | :- |
+| Important | レビュー対象の変更によって追加された、または悪化したため、マージ前に修正すべきバグ |
+| Pre-existing | コードベースにすでに存在し、変更によってそのまま残されているバグ |
+| Nit | 修正する価値のある軽微な問題。`CLAUDE.md` のルールに違反するコードや、誤解を招くログメッセージのように誰にも害を与えないバグなど |
+
+### nit と既存のバグを表示する
+
+Claude Opus 5.5 および [Fable モデル](https://code.claude.com/docs/ja/model-config.md#work-with-fable)で [effort](#tune-effort-and-arguments) が `max` 未満の場合、`/code-review` はデフォルトで既存のバグと nit と呼ばれる軽微な問題を非表示にします。これらの指摘事項を含めるには、`/code-review --include-nits --include-pre-existing` を実行します。このデフォルトはターミナルで適用され、Claude Code v2.1.347 以降では [`claude -p`](https://code.claude.com/docs/ja/headless) と [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) でも適用されます。
+
+nit や既存のバグであっても、Claude がそれをセキュリティ上の問題または [`REVIEW.md`](https://code.claude.com/docs/ja/code-review-customize#use-review-md-for-review-only-rules) 違反としてマークした場合は表示されます。テキストまたは JSON 出力を使用する `claude -p` 実行では、Claude は応答テキスト内でこれらの指摘事項に `security` または `review-md` の `category` を付けてマークします。
 
 ## effort と引数を調整する
 
@@ -93,6 +105,7 @@ agent:
 
 * `--post`: `github.com` のプルリクエストに対する `ultra` クラウドレビューで、起動ダイアログにおいて完了した指摘事項を PR に投稿するオプションをあらかじめ選択します。[指摘事項をプルリクエストに投稿する](https://code.claude.com/docs/ja/ultrareview.md#post-findings-to-the-pull-request)を参照してください。Claude Code v2.1.227 以降が必要です。
 * `--max-findings <n>`、`--max-findings all`、または `--max-findings default`: レビューの通常の上限の代わりに、最大 `n` 件の指摘事項を報告します。`all` を指定すると上限がなくなります。レビューが `ReportFindings` ツールを通じて報告する場合、報告されるのは最大 32 件です。以降のレビューでは、`--max-findings default` を渡すまで入力した値が再利用されますが、非対話の `-p` 実行で渡した値は記憶されません。Claude Code v2.1.288 以降が必要です。
+* `--include-nits` と `--include-pre-existing`: レビューがデフォルトで非表示にする[細かな指摘と既存のバグ](#show-nits-and-pre-existing-bugs)を表示します。どちらか一方または両方を渡してください。Claude Code v2.1.339 以降が必要です。
 
 [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)を渡すと、網羅性と確信度のバランスを調整できます。`low` では、レビューは最も確信度の高い指摘事項を報告するため、誤検知が少なくなります。`medium` から `max` にかけて、レビューの網羅性が広がります。
 
