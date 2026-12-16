@@ -216,4 +216,4 @@ Search ツールまたは `@file` メンションがファイルを見つけら�
 3. [GitHub リポジトリ](https://github.com/anthropics/claude-code)で既知の問題を確認します
 4. Claude に直接その機能と機能について質問します。Claude はドキュメントへの組み込みアクセスを持っています。
 
-アカウント、請求、またはサブスクリプションの問題については、代わりに Anthropic サポートにお問い合わせください。[claude.ai](https://claude.ai) にサインインし（Console ユーザーの場合：[platform.claude.com](https://platform.claude.com)）、左下のイニシャルをクリックして、**Get help** を選択します。各プランで人間のエージェントに連絡できるユーザーを含む完全なフローについては、[How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support) を参照してください。
+アカウント、請求、またはサブスクリプションの問題については、代わりに Anthropic サポートにお問い合わせください。手順と、各プランで人間のエージェントに連絡できるユーザーについては、[How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support) を参照してください。

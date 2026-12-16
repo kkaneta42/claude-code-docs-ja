@@ -273,7 +273,7 @@ Sign-in ends: between 2026-11-20 and 2026-11-23 (2026-11-23T17:04:11.000Z)
 
 ### 認証の優先順位
 
-複数の認証情報が存在する場合、Claude Code は以下の順序で 1 つを選択します。組織が[会社のアカウントで組織の LLM ゲートウェイにサインインする](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)よう求めている場合、そのサインインが項目 2 から 7 に置き換わります。
+複数の認証情報が存在する場合、Claude Code は以下の順序で 1 つを選択します。組織が[会社のアカウントで組織の LLM ゲートウェイにサインインする](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)よう求めている場合、そのサインインが項目 2 から 7 の代わりに使われます。
 
 1. `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_VERTEX`、または `CLAUDE_CODE_USE_FOUNDRY` が設定されている場合のクラウドプロバイダー認証情報。セットアップについては、[サードパーティ統合](https://code.claude.com/docs/ja/third-party-integrations.md)を参照してください。
 2. `ANTHROPIC_AUTH_TOKEN` 環境変数。`Authorization: Bearer` ヘッダーとして送信されます。Anthropic API キーではなくベアラートークンで認証する [LLM ゲートウェイまたはプロキシ](https://code.claude.com/docs/ja/llm-gateway)を通じてルーティングする場合に使用します。

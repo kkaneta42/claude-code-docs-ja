@@ -290,7 +290,7 @@ Mac または Linux コンピューターをクラウドセッションに接続
 
 * **Claude が使用するファイル**：Claude はそのフォルダ内のファイルを使用します。これは、セッションがクラウド上に持つリポジトリのコピーとは別のものです。フォルダが、セッションからプッシュできる GitHub リポジトリのクローンである場合は、Claude にクラウドでの変更をプッシュさせ、それをフォルダにプルするよう依頼してください。
 * **Claude がアクセスできる範囲**：コマンドはフォルダ内で開始されますが、Claude はフォルダ外のファイルにもアクセスできます。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では事前に確認せずにコマンドを実行してファイルを編集し、[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)では確認せずにコマンドを実行できます。Claude を制限するには、コンピューター上の `~/.claude/settings.json` に[拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)を追加し、シェルコマンドの[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)をオンにします。
-* **共有とサインイン**：このセッションは共有できず、[信頼済みデバイス](https://code.claude.com/docs/ja/remote-control.md#trusted-devices)でのみ開けるため、まだ信頼されていないブラウザや Desktop アプリでは再度サインインを求められます。どちらの制限も、接続を解除した後もセッションに残ります。
+* **共有とサインイン**: セッションは共有できず、[信頼済みデバイス](https://code.claude.com/docs/ja/remote-control.md#trusted-devices)でのみ開くことができます。そのため、まだ信頼されていないブラウザや Desktop アプリでは、再度サインインを求められることがあります。これらの制限はどちらも、切断した後もセッションに適用されたままになります。
 
 claude.ai または Desktop でコンピューターの接続を解除するには、セッション上部にあるそのラベルを選択し、**Disconnect** ボタンを選択します。
 

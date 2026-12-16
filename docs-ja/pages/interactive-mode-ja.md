@@ -44,7 +44,7 @@ agent:
 | `Esc` | Claude を割り込むか、ダイアログを閉じる | 現在の応答またはツール呼び出しを途中で停止して、リダイレクトできます。Claude はこれまでの作業を保持します。[メッセージがキューに入っている](#queue-messages-while-claude-works)場合、Claude Code は次にそれらを送信します。ダイアログが開いている場合、`Esc` はダイアログを閉じます。フッター項目（[サブエージェントパネル](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)内の行など）が選択されている場合、`Esc` は割り込みの代わりに[それを選択解除](https://code.claude.com/docs/ja/keybindings.md#footer-actions)します。権限プロンプトでは、`Esc` はアクション（[コメントなしの **No**](https://code.claude.com/docs/ja/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)と同じ）を拒否します |
 | `Esc` + `Esc` | 入力ドラフトをクリアするか、巻き戻す | [vim モード](#vim-editor-mode)以外では、プロンプト入力にテキストが含まれている場合、ダブル `Esc` はそれをクリアし、ドラフトを履歴に保存して `Up` で呼び出せるようにします。入力が空の場合、ダブル `Esc` は[巻き戻しメニュー](https://code.claude.com/docs/ja/checkpointing.md)を開いて、前の時点からコードと会話を復元または要約できます。vim モードでは、メニューは NORMAL モードから開きます |
 | `Ctrl+Enter` または `Ctrl+X Ctrl+S` | キューに入れたメッセージを今すぐ送信 | [キューに入れたメッセージ](#queue-messages-while-claude-works)とドラフトを直ちに送信します。[キューに入れたものを Claude Code が送信するとき](#when-claude-code-sends-what-you-queued)は、Claude が作業中のターンに何が起こるかについて説明しています。[シェルモード](#shell-mode-with-prefix)では、キーはコマンドをキューに入れるだけです。拡張キーを報告しないターミナルでは、`Ctrl+Enter` は通常の `Enter` として到着します。`Ctrl+X Ctrl+S` はすべてのターミナルで機能します。Claude Code v2.1.275 以降が必要です |
-| `Shift+Tab`、または Node または Bun ランタイムが VT 入力モードを有効にしない場合は Windows で `Alt+M` | 権限モードを循環 | `default`（モード指標で Manual とラベル付け）、`acceptEdits`、`plan`、および利用可能な場合は `bypassPermissions` と `auto` を循環します。[権限モード](https://code.claude.com/docs/ja/permission-modes.md)を参照してください。ファイル権限プロンプトでは、同じキーが開いている[コメントフィールド](https://code.claude.com/docs/ja/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)を閉じます。フィールドが開いていない場合、プロンプトがそのオプションを提供するときに、セッションの残りの部分でアクションを許可するオプションを選択します。プラン承認プロンプトでは、プランを承認します |
+| `Shift+Tab`、または Node または Bun ランタイムが VT 入力モードを有効にしない場合は Windows で `Alt+M` | 権限モードを循環 | `default`（モードインジケーターでは Manual と表示）と `acceptEdits` を切り替え、利用可能な場合はさらに `plan`、`bypassPermissions`、`auto` も順に切り替えます。[権限モード](https://code.claude.com/docs/ja/permission-modes.md)を参照してください。ファイルの権限プロンプトでは、同じキーで開いている[コメントフィールド](https://code.claude.com/docs/ja/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)を閉じます。フィールドが開いていない場合は、プロンプトにセッションの残りの間その操作を許可するオプションがあれば、そのオプションを選択します。プランの承認プロンプトでは、プランを承認します |
 | `Option+P`（macOS）または `Alt+P`（Windows/Linux） | モデルを切り替え | プロンプトをクリアせずにモデルを切り替え |
 | `Option+T`（macOS）または `Alt+T`（Windows/Linux） | 拡張思考を切り替え | 拡張思考モードを有効または無効にします。Opus 5.5、Sonnet 5.5、Haiku 5.5、または Fable モデルには効果がありません。これらは常に拡張思考を使用します。macOS で Option を Meta として設定せずに動作します |
 | `Option+O`（macOS）または `Alt+O`（Windows/Linux） | 高速モードを切り替え | [高速モード](https://code.claude.com/docs/ja/fast-mode.md)を有効または無効にします |
@@ -429,7 +429,7 @@ Claude が応答した後、Claude Code は会話履歴に基づいて次のプ�
 * `Tab` キーまたは `Right arrow` キーを押して提案をプロンプト入力に配置し、`Enter` キーを押して送信します
 * 入力を開始して提案を閉じます
 
-Claude Code は、これらの次のプロンプト提案を、セッションが使用しているのと同じモデルへのバックグラウンドリクエストで生成します。このリクエストはプランの使用制限または API コストにカウントされます。会話のプロンプトキャッシュを再利用するため、主にキャッシュ読み取りと少数の出力トークンで構成されるため、追加コストは最小限です。
+Claude Code は、これらの次のプロンプト提案を、セッションが使用しているのと同じモデルへの短いバックグラウンドリクエストで生成します。このリクエストはプランの使用制限または API コストにカウントされます。会話のプロンプトキャッシュを再利用するため、主にキャッシュ読み取りと少数の出力トークンで構成されるため、追加コストは最小限です。
 
 ### Claude Code が提案をスキップする場合
 
@@ -441,7 +441,7 @@ Claude Code は、以下を含むいくつかの状況で個別の提案もス�
 * 会話の最初のターンの後、一部のセッションで
 * 前の応答がエラーで終了した場合
 * Plan Mode にいる場合
-* アカウントが使用制限に近い、またはその制限に達している場合。制限に達するまでこのスキップが適用されないようにするには、[`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION`](https://code.claude.com/docs/ja/env-vars) を `true` に設定します。v2.1.238 より前では、変数が `true` に設定されていても、Claude Code は制限に近い場合に提案をスキップしていました
+* アカウントが使用制限に近い、またはその制限に達している場合。制限に達するまでこのスキップが適用されないようにするには、[`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION`](https://code.claude.com/docs/ja/env-vars) を `true` に設定します
 * [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)では、デフォルトでチームメイトのセッションで。リーダーのセッションは提案を表示します
 
 `Showing fewer prompt suggestions · use one to bring them back` という通知は、提案を使用しないまま連続して多数見送ったため、Claude Code が提案を表示する頻度を下げていることを意味します。通常の頻度に戻すには、提案を使用するか、[`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION`](https://code.claude.com/docs/ja/env-vars) を `true` に設定します。
@@ -802,11 +802,11 @@ Continuing automatically at 3:45pm · Esc to cancel
 
 Claude Code は以下の場合に自動的に待機を開始しません。
 
-* **リモートコントロールとエージェントチームメイトセッション**：そのターミナルにいる人は依然として開始できます。
+* **Remote Control とエージェントチームメイトセッション**：そのターミナルにいる人は依然として開始できます。
 * **24 時間以上先のリセット**：週単位の制限は数日先にリセットされる可能性があります。
 * **そのファミリー外のモデルを実行している間の Opus または Sonnet 制限**：次のターン時にその制限に達しない可能性があります。[`opusplan`](https://code.claude.com/docs/ja/model-config#opusplan-model-setting) および制限されたファミリーでプランモードを実行する他のモデル設定はこの例外を取得しません。
 
-これらの場合、および自動続行がオフの場合、Claude Code は自分のターミナルで制限に達したときに、リセットウィンドウごとに 1 回使用制限オプションメニューを開きます。**Wait here, then continue automatically** で始まる行を選択して待機を開始してください。[リモートコントロール](https://code.claude.com/docs/ja/remote-control.md)または[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)メイトセッションでは、自分で `/rate-limit-options` を実行してメニューを開いてください。
+これらの場合、および自動続行がオフの場合、Claude Code は自分のターミナルで制限に達したときに、リセットウィンドウごとに 1 回使用制限オプションメニューを開きます。**Wait here, then continue automatically** で始まる行を選択して待機を開始してください。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) または[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)メイトセッションでは、自分で `/rate-limit-options` を実行してメニューを開いてください。
 
 Claude Code は以下の場合に待機をまったく提供しません。
 

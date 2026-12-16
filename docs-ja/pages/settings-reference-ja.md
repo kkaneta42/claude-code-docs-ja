@@ -37,6 +37,7 @@ agent:
 | [`allowManagedHooksOnly`](#allowmanagedhooksonly) | 組織がデプロイした[フック](https://code.claude.com/docs/ja/hooks.md)のみを実行します | フックと自動化 | Managed |
 | [`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) | 管理された [MCP](https://code.claude.com/docs/ja/mcp.md) 許可リストのみを適用します | MCP | Managed |
 | [`allowManagedPermissionRulesOnly`](#allowmanagedpermissionrulesonly) | [管理設定](https://code.claude.com/docs/ja/managed-settings.md)を[権限ルール](https://code.claude.com/docs/ja/permissions.md#managed-settings)の唯一の設定ソースにします | 権限設定 | Managed |
+| [`allowNestedModelAccessUnderForceLogin`](#allownestedmodelaccessunderforcelogin) | ログインを制限しているセルフホストのランナーホストで [`--nested-model-access`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を許可します | 認証とプロバイダー | Managed |
 | [`alwaysThinkingEnabled`](#alwaysthinkingenabled) | すべてのセッションで[拡張思考](https://code.claude.com/docs/ja/model-config.md#extended-thinking)をオフにします | モデルと応答 | Any file |
 | [`apiKeyHelper`](#apikeyhelper) | 独自のコマンドで [API 認証情報](https://code.claude.com/docs/ja/authentication.md#credential-management)を生成します | 認証とプロバイダー | Any file |
 | [`askUserQuestionTimeout`](#askuserquestiontimeout) | 未回答の質問が、アイドル時間の経過後に[自動で続行](https://code.claude.com/docs/ja/tools-reference.md#question-auto-continue-timeout)されるようにします | インターフェースとターミナル | User or managed |
@@ -244,9 +245,9 @@ agent:
 | [`spinnerTipsEnabled`](#spinnertipsenabled) | Claude の作業中にスピナーに表示されるヒントを非表示にします | インターフェースとターミナル | Any file |
 | [`spinnerTipsOverride`](#spinnertipsoverride) | スピナーのローテーションに独自のヒントを追加するか、組み込みのヒントを置き換えます | インターフェースとターミナル | Any file |
 | [`spinnerVerbs`](#spinnerverbs) | ターンの実行中に表示される動詞を追加または置き換えます | インターフェースとターミナル | Any file |
-| [`sshConfigs`](#sshconfigs) | Desktop の環境セレクターに [SSH 接続](https://code.claude.com/docs/ja/desktop.md#pre-configure-ssh-connections-for-your-team)を追加します | リモート、デスクトップ、通知 | User or managed |
-| [`sshHostAllowlist`](#sshhostallowlist) | [Desktop の SSH セッション](https://code.claude.com/docs/ja/desktop.md#restrict-which-ssh-hosts-users-can-connect-to)が到達できるホストを制限します | リモート、デスクトップ、通知 | Managed |
-| [`sshHostCommands`](#sshhostcommands) | [ホストをコマンドから取得する SSH 接続](https://code.claude.com/docs/ja/desktop.md#create-an-ssh-connection-from-a-command)を Desktop の環境セレクターに追加します | リモート、デスクトップ、通知 | User or managed |
+| [`sshConfigs`](#sshconfigs) | Desktop の環境セレクターに [SSH 接続](https://code.claude.com/docs/ja/desktop-ssh-admin.md#pre-configure-ssh-connections-for-your-team)を追加します | リモート、デスクトップ、通知 | User or managed |
+| [`sshHostAllowlist`](#sshhostallowlist) | [Desktop の SSH セッション](https://code.claude.com/docs/ja/desktop-ssh-admin.md#restrict-which-ssh-hosts-users-can-connect-to)が到達できるホストを制限します | リモート、デスクトップ、通知 | Managed |
+| [`sshHostCommands`](#sshhostcommands) | [ホストをコマンドから取得する SSH 接続](https://code.claude.com/docs/ja/desktop-ssh-admin.md#create-an-ssh-connection-from-a-command)を Desktop の環境セレクターに追加します | リモート、デスクトップ、通知 | User or managed |
 | [`statusLine`](#statusline) | 独自のコマンドを実行して、プロンプトの下に[ステータスライン](https://code.claude.com/docs/ja/statusline.md)をレンダリングします | インターフェースとターミナル | Any file |
 | [`strictKnownMarketplaces`](#strictknownmarketplaces) | ユーザーが追加してインストール元にできる[マーケットプレイス](https://code.claude.com/docs/ja/plugins/overview.md)ソースの許可リストを指定します | プラグインとスキル | Managed |
 | [`strictPluginOnlyCustomization`](#strictpluginonlycustomization) | ユーザーソースとプロジェクトソースからの[スキル](https://code.claude.com/docs/ja/skills.md)、[エージェント](https://code.claude.com/docs/ja/sub-agents.md)、[フック](https://code.claude.com/docs/ja/hooks.md)、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)をブロックします | プラグインとスキル | Managed |
@@ -281,7 +282,7 @@ agent:
 | [`worktree`](#worktree) | Claude Code が git の [worktree](https://code.claude.com/docs/ja/worktrees.md) を作成する方法を設定します | エージェント、セッション、worktree | Any file |
 | [`worktree.baseRef`](#worktree-baseref) | 新しい [worktree](https://code.claude.com/docs/ja/worktrees.md) を、リモートのデフォルトブランチまたはローカルの HEAD から分岐させます | エージェント、セッション、worktree | Any file |
 | [`worktree.bgIsolation`](#worktree-bgisolation) | バックグラウンドセッションが [worktree](https://code.claude.com/docs/ja/worktrees.md) なしで作業コピーを編集できるようにします | エージェント、セッション、worktree | Any file |
-| [`worktree.location`](#worktree-location) | [Desktop の SSH セッション](https://code.claude.com/docs/ja/desktop.md#ssh-sessions)がリモートマシン上で worktree を作成する場所を選択します | エージェント、セッション、worktree | User |
+| [`worktree.location`](#worktree-location) | [Desktop の SSH セッション](https://code.claude.com/docs/ja/desktop-ssh.md)がリモートマシン上で worktree を作成する場所を選択します | エージェント、セッション、worktree | User |
 | [`worktree.sparsePaths`](#worktree-sparsepaths) | 各 [worktree](https://code.claude.com/docs/ja/worktrees.md) で必要なディレクトリのみをチェックアウトします | エージェント、セッション、worktree | Any file |
 | [`worktree.symlinkDirectories`](#worktree-symlinkdirectories) | 大きなディレクトリを複製する代わりに、各 [worktree](https://code.claude.com/docs/ja/worktrees.md) にシンボリックリンクします | エージェント、セッション、worktree | Any file |
 | [`wslInheritsWindowsSettings`](#wslinheritswindowssettings) | WSL が Windows のポリシーチェーンから[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を読み取るようにします | エンタープライズと管理設定 | Managed |
@@ -657,7 +658,7 @@ Claude Code は解析できない行を削除し、残りを保持します。[�
 
 すべての金額を上乗せするには、`multiplier` を 1 より大きく 10 以下の値に設定します。上乗せには Claude Code v2.1.271 以降が必要です。それより前のバージョンでは、1 より大きい `multiplier` は警告付きで無視され、設定の残りは保持されます。
 
-料金が有効になっていることを確認する方法を含む手順については、[契約料金で支出を報告する](https://code.claude.com/docs/ja/costs.md#report-spend-at-your-contracted-rates)を参照してください。
+設定が読み込まれたことを確認する方法を含む手順については、[契約料金で支出をレポートする](https://code.claude.com/docs/ja/costs.md#report-spend-at-your-contracted-rates)を参照してください。
 
 #### `modelPricing` のフィールド
 
@@ -715,7 +716,7 @@ Claude Code は各エントリを `claude-opus-5-5` のようなモデルの正�
 
 名前で[出力スタイル](https://code.claude.com/docs/ja/output-styles.md)を選択します。出力スタイルとは、Claude の役割、トーン、出力形式を変更する指示の保存済みセットで、組み込みの Explanatory スタイルや Learning スタイル、または自分で作成したスタイルなどがあります。
 
-セッション中にこのキーを変更すると、Claude は次のメッセージから新しいスタイルを使用します。そのメッセージのプロンプトキャッシュにおけるコストについては、[出力スタイルの変更](https://code.claude.com/docs/ja/prompt-caching.md#changing-output-style)を参照してください。v2.1.251 より前は、変更は `/clear` を実行するか新しいセッションを開始した後にのみ適用されていました。
+セッション中にこのキーを変更すると、Claude は次のメッセージから新しいスタイルを使用します。そのメッセージのプロンプトキャッシュにおけるコストについては、[出力スタイルの変更](https://code.claude.com/docs/ja/prompt-caching.md#changing-output-style)を参照してください。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: 文字列。[組み込み](https://code.claude.com/docs/ja/output-styles.md#built-in-output-styles)または[カスタム](https://code.claude.com/docs/ja/output-styles.md#create-a-custom-output-style)の出力スタイルの名前
@@ -1210,7 +1211,7 @@ Claude Code 自身の一部のファイルは書き込み可能なままです�
 }
 ```
 
-このキーは、`-p` 実行、対話型ターミナルセッション、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)、[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)のローカルセッションと [SSH セッション](https://code.claude.com/docs/ja/desktop.md#why-a-task-waits-in-auto-mode-or-bypass-permissions)、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)に適用されます。代わりに単一の[非対話型](https://code.claude.com/docs/ja/headless.md)実行でプロンプトを表示するものを拒否するには、`-p` とともに [`--permission-prompts none`](https://code.claude.com/docs/ja/headless#turn-off-permission-prompts-in-unattended-runs) を渡します。
+このキーは、`-p` 実行、対話型ターミナルセッション、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)、[Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)のローカルセッションと [SSH セッション](https://code.claude.com/docs/ja/desktop-ssh.md)、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)に適用されます。代わりに単一の[非対話型](https://code.claude.com/docs/ja/headless.md)実行でプロンプトを表示するものを拒否するには、`-p` とともに [`--permission-prompts none`](https://code.claude.com/docs/ja/headless#turn-off-permission-prompts-in-unattended-runs) を渡します。
 
 #### `denyInsteadOfPrompting` が他に停止するもの
 
@@ -1612,13 +1613,13 @@ Claude Code は、セッションが読み込むすべての設定スコープ�
 
 [`denyRead`](#sandbox-filesystem-denyread) がブロックしている領域、または[デフォルトで隠される](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)領域内の特定のパスについて、読み取りを再び許可します。完全一致またはワイルドカードの `denyRead` エントリは、より広い `allowRead` ディレクトリ内でもブロックされたままです。
 
-`~/**/.env` のようなワイルドカードの `denyRead` エントリがディレクトリに一致した場合、Claude Code はその内容の読み取りもブロックします。macOS の v2.1.236 より前では、Claude Code は、ワイルドカードの `denyRead` エントリに一致したパスがより広い `allowRead` エントリにカバーされている場合には、そのパスを再び読み取り可能にしており、一致したディレクトリの内容も読み取り可能なままにしていました。
+`~/**/.env` のようなワイルドカードの `denyRead` エントリがディレクトリに一致した場合、Claude Code はその内容の読み取りもブロックします。
 
 * **スコープ**: [`Any file`](#scopes)。ただし[プロジェクト設定とローカル設定には制限があります](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)。プロジェクト設定またはローカル設定では、Claude Code は[デフォルトで隠される](https://code.claude.com/docs/ja/sandbox-reference.md#credentials-hidden-by-default)認証情報の場所、またはその内部のパスに対するエントリを無視します。
 * **Type**: [サンドボックスパスプレフィックス](#sandbox-path-prefixes)を使用するパス文字列の配列
 * **Default**: 未設定
 
-これにより、プロジェクト自体を除くホームディレクトリの読み取りがブロックされます：
+プロジェクト設定でこの例を使用すると、サンドボックス化されたコマンドがホームディレクトリ内で読み取れるものを制限し、プロジェクトは読み取り可能なままにします：
 
 ```json settings.json theme={null}
 {
@@ -1645,7 +1646,7 @@ Claude Code は、`.` エントリをプロジェクト設定ではプロジェ�
   * `false`: 他の設定ファイルからの `allowRead` エントリもマージされます
 * **Default**: `false`
 
-この例では、サンドボックス化されたコマンドによるホームディレクトリの読み取りをブロックし、`~/work` を再び許可し、他の設定ファイルの `allowRead` エントリを無視します：
+この例では、サンドボックス化されたコマンドがホームディレクトリ内で読み取れるものを制限し、`~/work` を再び許可し、他の設定ファイルの `allowRead` エントリを無視します：
 
 ```json managed-settings.json theme={null}
 {
@@ -2868,7 +2869,7 @@ Bash コマンドの実行中に Git リポジトリ内で変更されたファ�
 
 ### `companyAnnouncements`
 
-起動時に組織のお知らせをユーザーに表示します。複数を指定した場合、Claude Code はセッションごとに 1 つをランダムに選びます。ユーザーが初めて起動したときは、最初のエントリを表示します。
+起動時に組織のお知らせをユーザーに表示します。複数を指定した場合、ユーザーには初回以降の起動ごとに、ランダムに選ばれた異なるエントリが表示されることがあります。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: 文字列の配列
@@ -4030,7 +4031,7 @@ Claude Code に同梱されている[スキル](https://code.claude.com/docs/ja/
   * `true`: 未設定と同じです
 * **デフォルト**: 未設定。claude.ai アカウントでサインインしたセッションでプラグインが同期されます
 
-すべてではなく 1 つの同期プラグインだけをオフにするには、[`enabledPlugins`](#enabledplugins) で `"<name>@synced": false` を設定します。
+組織が必須としていない同期プラグインを 1 つオフにするには、[`enabledPlugins`](#enabledplugins) で `"<name>@synced": false` を設定します。
 
 この例では、ターミナルセッションがアカウントのプラグインをダウンロードしないようにします。
 
@@ -4153,7 +4154,7 @@ Claude Code v2.1.229 以降が必要です。
 
 ### `strictKnownMarketplaces`
 
-組織内のユーザーが追加し、プラグインをインストールできるプラグインマーケットプレイスソースを制限します。Claude Code は、マーケットプレイスの追加時と、プラグインのインストール、更新、リフレッシュ、自動更新の際に、ネットワーク操作やファイルシステム操作の前に許可リストを適用します。そのため、ポリシーを設定する前に誰かが追加したマーケットプレイスも、そのソースが一致しなくなった時点でプラグインの取得に使用できなくなります。ブロックされたユーザーには、管理ポリシーを示すエラーが表示されます。
+組織内のユーザーが追加し、プラグインのインストール元にできるプラグインマーケットプレイスソースを制限します。Claude Code は、マーケットプレイスの追加時と、プラグインのインストール、更新、リフレッシュ、自動更新の際に、ネットワーク操作やファイルシステム操作の前に許可リストを適用します。そのため、ポリシーを設定する前に誰かが追加したマーケットプレイスも、そのソースが一致しなくなった時点でプラグインの取得に使用できなくなります。ブロックされたユーザーには、管理ポリシーを示すエラーが表示されます。
 
 このキーを [claude.ai 管理コンソール](https://code.claude.com/docs/ja/server-managed-settings.md)で設定した場合、[制限の仕組み](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install)で説明しているとおり、組織内の誰かが claude.ai で git リポジトリからマーケットプレイスを追加するときにも claude.ai がこれを適用します。
 
@@ -4440,7 +4441,7 @@ owner ワイルドカードの `github` エントリと、正規表現で照合�
 
 [フォルダを信頼する前に実行されるもの](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)では、信頼ゲートとリポジトリが提供できるその他のコンテンツを比較しています。このキーは `additionalMarketplaces` と記述することもできます。[マーケットプレイスキーのエイリアス](#marketplace-key-aliases)を参照してください。
 
-`source` と併せて `"autoUpdate": true` を設定すると、Claude Code は起動後にバックグラウンドでそのマーケットプレイスをリフレッシュし、インストール済みのプラグインを更新します。省略した場合、`claude-plugins-official` とその他の大半の公式 Anthropic マーケットプレイスはデフォルトで `true` になり、サードパーティのマーケットプレイスはデフォルトで `false` になります。[自動更新を設定する](https://code.claude.com/docs/ja/plugins/install.md#keep-plugins-updated)を参照してください。
+`source` と併せて `"autoUpdate": true` を設定すると、そのマーケットプレイスとインストール済みのプラグインが[バックグラウンドの自動更新](https://code.claude.com/docs/ja/plugins/loading.md#when-auto-update-runs)の対象になります。省略した場合、`claude-plugins-official` とその他の大半の公式 Anthropic マーケットプレイスはデフォルトで `true` になり、サードパーティのマーケットプレイスはデフォルトで `false` になります。[自動更新を設定する](https://code.claude.com/docs/ja/plugins/install.md#keep-plugins-updated)を参照してください。
 
 複数の設定ファイルが同じ名前でマーケットプレイスのエントリを定義している場合、Claude Code は[優先順位が最も高いファイル](https://code.claude.com/docs/ja/settings.md#settings-precedence)のエントリ全体を使用します。そのエントリは優先順位の低いエントリを置き換え、そのフィールドを一切継承しないため、再定義によって、あるファイルの `source.headers` の認証情報を別のファイルが制御する URL と組み合わせることはできません。v2.1.228 より前は、Claude Code は同名のエントリをフィールドごとにマージしていたため、優先順位の高いファイルのエントリが、別のファイルの `headers` を含め、自身で設定していないフィールドを継承することがありました。
 
@@ -4449,15 +4450,15 @@ owner ワイルドカードの `github` エントリと、正規表現で照合�
 `source` オブジェクトは次のいずれかの形式をとります。
 
 * **`github`**: GitHub リポジトリ。`repo` を指定します
-* **`git`**: 任意の git URL。`url` を指定します
+* **`git`**: git リポジトリ。`url` を指定します
 * **`url`**: `marketplace.json` ファイルへの直接 URL。`url` と、認証付きアクセス用のオプションの `headers` および `headersHelper` を指定します。`headersHelper` は、`headers` に記載するには有効期間が短すぎる値を持つヘッダーを出力するコマンドを指定するもので、Claude Code v2.1.238 以降が必要です
 * **`file`**: `marketplace.json` ファイルへのローカルパス。`path` を指定します
 * **`directory`**: ローカルファイルシステムのパス。`path` を指定します。開発用、または組織が[各マシンにデプロイする](https://code.claude.com/docs/ja/plugins/mods/admin.md#install-your-organizations-mods)マーケットプレイスに使用します。
 * **`settings`**: ホストされたリポジトリなしで設定ファイル内に直接宣言されたインラインマーケットプレイス。`name` と `plugins` を指定します
 
-`git` ソースタイプは、セルフホストの GitLab や Bitbucket を含む任意の git ホスティングサービスで機能します。Claude Code は、そのマシン上で `git clone` が使用するのと同じ認証、つまり設定済みの認証情報ヘルパーまたは SSH キーでリポジトリをクローンします。`GITHUB_TOKEN` などのプロバイダートークンは、それを読み取る認証情報ヘルパーを通じて有効になります。セットアップの詳細については、[プライベートリポジトリ](https://code.claude.com/docs/ja/plugins/host-marketplace.md#grant-access-to-a-private-marketplace)を参照してください。
+`git` ソースタイプは、セルフホストの GitLab や Bitbucket を含む任意の git ホスティングサービスで機能します。Claude Code は git のプロンプトをオフにした状態で、マシンに設定済みの認証情報ヘルパーまたは SSH キーを使用してリポジトリをクローンします。`GITHUB_TOKEN` などのプロバイダートークンは、それを読み取る認証情報ヘルパーを通じて有効になります。セットアップの詳細については、[プライベートリポジトリ](https://code.claude.com/docs/ja/plugins/host-marketplace.md#grant-access-to-a-private-marketplace)を参照してください。
 
-`github` ソースと `git` ソースでは、Claude Code はマーケットプレイスリポジトリを追加または更新のためにクローンする際、[Git LFS](https://git-lfs.com) のコンテンツを一切ダウンロードしません。LFS で追跡されているファイルはポインターファイルとしてチェックアウトされ、追加または更新の出力にその数が表示されます。
+`github` ソースと `git` ソースでは、Claude Code はマーケットプレイスリポジトリを追加または更新のためにクローンする際、[Git LFS](https://git-lfs.com) のコンテンツをスキップします。LFS で追跡されているファイルはポインターファイルとしてチェックアウトされます。
 
 `source` オブジェクト内の `skipLfs` フィールドは受け付けられますが、効果はありません。v2.1.274 より前は、`"skipLfs": true` を設定しない限り、Claude Code は LFS コンテンツをダウンロードしていました。
 
@@ -4973,13 +4974,13 @@ Claude Code が `--worktree`、`EnterWorktree` ツール、および分離され
 
 ### `worktree.symlinkDirectories`
 
-メインリポジトリからディレクトリを各 worktree にシンボリックリンクして、ディスク上の大きなディレクトリを複製しないようにします。
+`--worktree` フラグ、`EnterWorktree` ツール、[分離されたサブエージェント](https://code.claude.com/docs/ja/worktrees.md#isolate-subagents-with-worktrees)、およびバックグラウンドセッションが作成する git worktree に、メインリポジトリからディレクトリをシンボリックリンクして、ディスク上の大きなディレクトリを複製しないようにします。
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列の配列、リポジトリルートに相対的なディレクトリパス
 * **デフォルト**: 未設定。Claude Code はディレクトリをシンボリックリンクしません
 
-この例は、メインリポジトリから `node_modules` と `.cache` をすべての新しい worktree にシンボリックリンクします：
+この例は、メインリポジトリから `node_modules` と `.cache` をシンボリックリンクします：
 
 ```json settings.json theme={null}
 {
@@ -4991,7 +4992,7 @@ Claude Code が `--worktree`、`EnterWorktree` ツール、および分離され
 
 ### `worktree.sparsePaths`
 
-git sparse-checkout を通じて、リストされたディレクトリを各 worktree にチェックアウトします。Claude Code はそれらのディレクトリとルートレベルのファイルをディスクに書き込みます。これは大規模なモノレポでより高速です。[必要なディレクトリのみをチェックアウトする](https://code.claude.com/docs/ja/large-codebases.md#check-out-only-the-directories-you-need)を参照してください。
+`--worktree` フラグ、`EnterWorktree` ツール、[分離されたサブエージェント](https://code.claude.com/docs/ja/worktrees.md#isolate-subagents-with-worktrees)、およびバックグラウンドセッションが作成する git worktree で、リストされたディレクトリを git sparse-checkout を通じてチェックアウトします。Claude Code はそれらのディレクトリとルートレベルのファイルをディスクに書き込みます。これは大規模なモノレポでより高速です。[必要なディレクトリのみをチェックアウトする](https://code.claude.com/docs/ja/large-codebases.md#check-out-only-the-directories-you-need)を参照してください。
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列の配列、リポジトリルートに相対的なディレクトリパス
@@ -4999,7 +5000,7 @@ git sparse-checkout を通じて、リストされたディレクトリを各 wo
 
 リストに `.claude` を含めると、各 worktree にもリポジトリの `.claude/settings.json` と `.claude/rules/` が含まれるようになります。
 
-この例は、各 worktree で `.claude`、`packages/my-app`、`shared/utils` とルートレベルのファイルをチェックアウトします：
+この例は、`.claude`、`packages/my-app`、`shared/utils` とルートレベルのファイルをチェックアウトします：
 
 ```json settings.json theme={null}
 {
@@ -5013,11 +5014,11 @@ git sparse-checkout を通じて、リストされたディレクトリを各 wo
 
 ### `worktree.bgIsolation`
 
-[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#how-file-edits-are-isolated)がファイル編集を分離する方法を選択します。`←` または `/background` でセッションをバックグラウンドに移動した場合、このキーの値にかかわらず、そのセッションはファイルをその場で編集します。`"worktree"` では、Claude Code はセッションが `EnterWorktree` を呼び出すまでメインチェックアウトで `Edit` と `Write` をブロックします。`"none"` では、バックグラウンドジョブはワーキングコピーを直接編集します。git worktree が実用的でないリポジトリの場合は `"none"` を設定します。
+[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#how-file-edits-are-isolated)がファイル編集を分離する方法を選択します。`←` または `/background` でセッションをバックグラウンドに移動した場合、このキーの値にかかわらず、そのセッションはファイルをその場で編集します。git worktree が実用的でないリポジトリの場合は `"none"` を設定します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列、以下のいずれか：
-  * `"worktree"`: Claude Code はセッションが `EnterWorktree` を呼び出すまでメインチェックアウトで `Edit` と `Write` をブロックします
+  * `"worktree"`: Claude Code は、セッションが `EnterWorktree` ツールを呼び出すまで、メインチェックアウト内のセッションの現在のディレクトリ配下で `Edit` と `Write` をブロックします
   * `"none"`: バックグラウンドジョブはワーキングコピーを直接編集します
 * **デフォルト**: `"worktree"`
 
@@ -5033,7 +5034,7 @@ git リポジトリの外では、失敗する [`WorktreeCreate` フック](http
 
 ### `worktree.location`
 
-[Desktop の SSH セッション](https://code.claude.com/docs/ja/desktop.md#choose-where-ssh-session-worktrees-go)が worktree を作成するリモートマシン上のフォルダーを、`<project-root>/.claude/worktrees/` の代わりに選択します。このキーを読み込むのはデスクトップアプリのみです。`--worktree`、`EnterWorktree` ツール、分離されたサブエージェント、およびバックグラウンドセッションはこのキーを無視します。Claude Desktop v1.44121.0 以降が必要です。
+[Desktop の SSH セッション](https://code.claude.com/docs/ja/desktop-ssh.md)が worktree を作成するリモートマシン上のフォルダーを、`<project-root>/.claude/worktrees/` の代わりに選択します。このキーを読み込むのはデスクトップアプリのみです。`--worktree`、`EnterWorktree` ツール、分離されたサブエージェント、およびバックグラウンドセッションはこのキーを無視します。Claude Desktop v1.44121.0 以降が必要です。
 
 * **スコープ**: [`User`](#scopes)、リモートマシン上の `~/.claude/settings.json` 内
 * **タイプ**: 文字列、絶対パスまたは `~/` で始まるパス
@@ -5134,7 +5135,7 @@ Claude Code が `claude-cli://` プロトコルハンドラーをオペレーテ
 開発者が SSH 経由でリモートマシンで作業する必要があるデプロイ向けに、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#local-sessions-on-managed-devices) でデバイス上で実行される Code セッションをオフにします。キーを `true` に設定すると、ユーザーには Code タブで次のように表示されます：
 
 * **環境セレクター**: ユーザーのコンピューターのエントリはグレーアウトされて選択できなくなり、ツールチップ **Disabled by your organization** が表示されます。Windows では WSL エントリも同じようにグレーアウトされますが、WSL セッションが管理対象デバイスで実行されるかどうか自体は [別途管理されます](https://code.claude.com/docs/ja/admin-setup.md#wsl-sessions-in-claude-code-desktop)。
-* **新しいセッション**: 設定されている場合は、最初の [SSH 接続](https://code.claude.com/docs/ja/desktop.md#ssh-sessions) がデフォルトになります
+* **新しいセッション**: 設定されている場合は、最初の [SSH 接続](https://code.claude.com/docs/ja/desktop-ssh.md) がデフォルトになります
 * **デバイス上のセッション**: アプリは、同じマシンへの SSH 接続を含め、デバイス上でのセッションの開始または再開を拒否します
 * **他のホストへの SSH セッションとクラウドセッション**: 影響を受けません
 
@@ -5220,7 +5221,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
 
 * **Scope**: [`Any file`](#scopes)。Claude Code は古いバージョンによって `~/.claude.json` に残された値も読み取ります。
 * **Type**: Boolean
-* **Default**: 未設定なので、Claude Code はアカウントに保存された値を使用します
+* **Default**: 未設定
 
 ```json settings.json theme={null}
 {
@@ -5228,7 +5229,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
 }
 ```
 
-このキーだけでは通知は届きません。通知を設定するには、[モバイルプッシュ通知](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications) の手順に従ってください。
+このキーを `~/.claude/settings.json` で設定すると、`/config` の **Push when actions required** 行にその値が表示されます。通知が従うアカウントに値を保存するには、この行を変更します。すでに目的の値が表示されている場合は、一度切り替えてから元に戻します。通知を設定するには、[モバイルプッシュ通知](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications) の手順に従ってください。
 
 ### `preferredNotifChannel`
 
@@ -5260,7 +5261,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
 * **Scope**: [`Any file`](#scopes)。自己ホスト環境 ID の場合、ユーザーまたはマネージド設定、または `--settings` フラグのみ。
 * **Type**: 文字列、`env_...` または `ccpool_...` などの環境 ID
 * **Default**: 未設定なので、Claude Code はリストに Anthropic ホスト環境がある場合はそれを使用し、そうでない場合は [Remote Control ブリッジ環境](https://code.claude.com/docs/ja/cloud-environments.md#the-default-environment) ではないリスト内の最初の環境を使用するか、すべてがブリッジ環境の場合は最初の環境を使用します
-* **セッションごとの上書き**: `--environment` はこのキーより優先され、作成する 1 つのクラウドセッションに適用されます
+* **セッションごとの上書き**: `ccpool_` ID を指定した `--environment` はこのキーより優先され、それが作成する 1 つのクラウドセッションに適用されます
 
 ```json settings.json theme={null}
 {
@@ -5281,7 +5282,7 @@ SSH または WSL セッションで、デスクトップアプリの Browser �
   * `true`: [キーを設定した場所](https://code.claude.com/docs/ja/remote-control.md#enable-remote-control-for-all-sessions) に応じて、Claude Code は各対話セッションの開始時に Remote Control を自動的に接続します
   * `false`: Claude Code は `/remote-control` を待ちます
 * **Default**: 未設定なので、[自動接続デフォルト](https://code.claude.com/docs/ja/remote-control.md#enable-remote-control-for-all-sessions) が適用されます
-* **セッションごとの上書き**: `--remote-control` はこのキーが `false` の場合でも 1 つのセッションに対して Remote Control をオンにし、フラグは 1 つのセッションに対してそれをオフにしません
+* **セッションごとの上書き**: `--remote-control` フラグは、このキーが `false` の場合でも 1 つのセッションに対して Remote Control をオンにします
 
 ```json settings.json theme={null}
 {
@@ -5293,13 +5294,13 @@ Claude Code はプロジェクトまたはローカル設定からの `true` を
 
 ### `sshConfigs`
 
-[Desktop](https://code.claude.com/docs/ja/desktop.md#pre-configure-ssh-connections-for-your-team) の環境セレクターに SSH 接続を追加します。管理者は `sshConfigs` を使用して、共有接続をチームに配布します。ユーザーは管理対象の接続を選択し、それに対して [独自の **Worktree folder** を設定](https://code.claude.com/docs/ja/desktop.md#set-the-worktree-folder-on-an-existing-connection) できます。アプリでそれ以外のフィールドを編集したり、接続を削除したりすることはできません。
+[Desktop](https://code.claude.com/docs/ja/desktop-ssh-admin.md#pre-configure-ssh-connections-for-your-team) の環境セレクターに SSH 接続を追加します。管理者は `sshConfigs` を使用して、共有接続をチームに配布します。ユーザーは管理対象の接続を選択し、それに対して [独自の **Worktree folder** を設定](https://code.claude.com/docs/ja/desktop-ssh.md#set-the-worktree-folder-on-an-existing-connection) できます。アプリでそれ以外のフィールドを編集したり、接続を削除したりすることはできません。
 
 * **Scope**: [`User or managed`](#scopes)。デスクトップアプリはこのキーを読み取ります。デフォルトでは、管理対象の接続を [1 つの管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) から読み取ります。
 * **Type**: オブジェクトの配列。各オブジェクトは必須の `id`、`name`、`sshHost` と、オプションの `sshPort` および `sshIdentityFile` を持ちます
 * **Default**: 未設定
 
-この例は、`user@dev.example.com` に接続する `Dev VM` という名前の 1 つの接続を追加します：
+この例は、`dev.example.com` に接続する `Dev VM` という名前の 1 つの接続を追加します：
 
 ```json settings.json theme={null}
 {
@@ -5307,7 +5308,7 @@ Claude Code はプロジェクトまたはローカル設定からの `true` を
     {
       "id": "dev-vm",
       "name": "Dev VM",
-      "sshHost": "user@dev.example.com"
+      "sshHost": "dev.example.com"
     }
   ]
 }
@@ -5315,9 +5316,9 @@ Claude Code はプロジェクトまたはローカル設定からの `true` を
 
 ### `sshHostAllowlist`
 
-[Desktop SSH セッション](https://code.claude.com/docs/ja/desktop.md#restrict-which-ssh-hosts-users-can-connect-to) が接続できるホストを制限します。デスクトップアプリのみがこのキーを読み取ります。CLI は読み取りません。パターンは大文字と小文字を区別しません。`*` は任意のホストに一致し、`*.example.com` は `example.com` とすべてのサブドメインに一致し、その他は `~/.ssh/config` 解決後のホスト名に対する完全一致です。空の配列は SSH セッションをオフにします。
+[Desktop SSH セッション](https://code.claude.com/docs/ja/desktop-ssh-admin.md#restrict-which-ssh-hosts-users-can-connect-to) が接続できるホストを制限します。デスクトップアプリのみがこのキーを読み取ります。CLI は読み取りません。パターンは大文字と小文字を区別しません。`*` は任意のホストに一致し、`*.example.com` は `example.com` とすべてのサブドメインに一致し、その他は `~/.ssh/config` 解決後のホスト名に対する完全一致です。空の配列は SSH セッションをオフにします。
 
-Claude Desktop v3.1623.0 以降では、セッションの [ジャンプホスト](https://code.claude.com/docs/ja/desktop.md#allow-jump-hosts) もパターンに一致する必要があります。
+Claude Desktop v3.1623.0 以降では、セッションの [ジャンプホスト](https://code.claude.com/docs/ja/desktop-ssh-admin.md#allow-jump-hosts) もパターンに一致する必要があります。
 
 * **Scope**: [`Managed`](#scopes)。サーバー管理設定を配信している場合は、そこと各コンピューターの両方で同じリストを設定してください。[適用される SSH ホスト許可リスト](https://code.claude.com/docs/ja/desktop.md#which-ssh-host-allowlists-apply) を参照してください。サーバー管理設定がない場合、デフォルトでは、Desktop は [1 つの管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources) からキーを読み取ります。Desktop はポリシーヘルパーからはこのキーを読み取らないため、[ヘルパーを指定しているポリシーまたはファイルで設定してください](#keys-that-only-claude-desktop-uses)。
 * **Type**: ホスト名パターンの配列
@@ -5337,12 +5338,16 @@ Claude Desktop v3.1623.0 以降では、セッションの [ジャンプホス�
 
 ### `sshHostCommands`
 
-コマンドからホストを取得する SSH 接続を [Desktop](https://code.claude.com/docs/ja/desktop.md#create-an-ssh-connection-from-a-command) の環境セレクターに追加します。接続を作成するとき、またはその接続用に別のマシンを作成するとき、Desktop はエントリのコマンドをコンピューター上で実行し、コマンドが出力したホストに接続します。
+コマンドからホストを取得する SSH 接続を [Desktop](https://code.claude.com/docs/ja/desktop-ssh-admin.md#create-an-ssh-connection-from-a-command) の環境セレクターに追加します。接続を作成するとき、またはその接続用に別のマシンを作成するとき、Desktop はエントリのコマンドをコンピューター上で実行し、コマンドが出力したホストに接続します。
 
-Claude アカウントにサインインした状態で、macOS または Linux では Claude Desktop v3.6556.0 以降、Windows では v4.16336.0 以降が必要です。Windows では、Desktop が [OpenSSH クライアント経由で接続する](https://code.claude.com/docs/ja/desktop.md#use-your-ssh-configuration) 必要もあります。
+Claude アカウントにサインインした状態で、macOS または Linux では Claude Desktop v3.6556.0 以降、Windows では v4.16336.0 以降が必要です。Windows では、Desktop が [OpenSSH クライアント経由で接続する](https://code.claude.com/docs/ja/desktop-ssh.md#use-your-ssh-configuration) 必要もあります。
 
-* **Scope**: [`User or managed`](#scopes)。このキーを読み取るのはデスクトップアプリのみです。管理対象のエントリはコンピューター上の [1 つの管理設定ファイルまたは MDM ポリシー](https://code.claude.com/docs/ja/desktop.md#distribute-commands-to-your-team) から読み取り、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) 内のこのキーは無視します。
-* **Type**: オブジェクトの配列。各オブジェクトは必須の `id`、`name`、`command` と、オプションの `sshIdentityFile` および `startDirectory` を持ちます。Desktop は `command` をシェル構文として読み取らないため、パイプや変数は機能しません。[プログラムとその引数として記述してください](https://code.claude.com/docs/ja/desktop.md#write-the-command)。
+* **Scope**: [`User or managed`](#scopes)。このキーを読み取るのはデスクトップアプリのみです。管理対象のエントリはコンピューター上の [1 つの管理設定ファイルまたは MDM ポリシー](https://code.claude.com/docs/ja/desktop-ssh-admin.md#distribute-commands-to-your-team) から読み取り、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) 内のこのキーは無視します。
+* **Type**: オブジェクトの配列。各オブジェクトは必須の `id`、`name`、`command` と、オプションの `sshIdentityFile` および `startDirectory` を持ちます。Desktop は `command` をシェル構文として読み取らないため、パイプや変数は機能しません。[プログラムとその引数として記述してください](https://code.claude.com/docs/ja/desktop-ssh-admin.md#write-the-command)。
+  * `id`: ASCII の英字、数字、`.`、`_`、`-` からなる最大 64 文字で、英字または数字で始まります。`sshHostCommands` または [`sshConfigs`](#sshconfigs) の他のどのエントリも持っていない `id` を使用してください。Desktop は接続のホストをこの `id` の下に保持するため、変更すると接続はホストのない状態からやり直しになります。その接続のマシンは実行を続け、Desktop は [引き続きそれらに接続できます](https://code.claude.com/docs/ja/desktop-ssh-admin.md#remove-an-entry)。
+  * `name`: 環境セレクターでの接続の名前。1 行で最大 200 文字
+  * `sshIdentityFile`: `~/.ssh/id_ed25519` などの秘密鍵へのパス。SSH 設定または SSH エージェントを使用する場合は省略します。
+  * `startDirectory`: リモートマシン上のデフォルトフォルダー。`/` または `~/` で始めるか、`~` を使用します。
 * **Default**: 未設定
 
 この例は、`Dev box` という名前の 1 つの接続を追加します。`acme-dev create` は独自のツールを表します：
@@ -5359,7 +5364,7 @@ Claude アカウントにサインインした状態で、macOS または Linux 
 }
 ```
 
-Windows では `acme-dev` のような名前だけの指定は機能しないため、[コマンドをプログラムのフルパスで始めてください](https://code.claude.com/docs/ja/desktop.md#write-the-command-on-windows)。
+Windows では、[コマンドをプログラムのフルパスで始めてください](https://code.claude.com/docs/ja/desktop-ssh-admin.md#write-the-command-on-windows)。
 
 Claude Code v2.1.307 より前は、Edit ツールは有効な設定ファイルにこのキーを追加する変更を拒否し、エラー `Unrecognized field: sshHostCommands` を表示していました。これらのバージョンでは、代わりにテキストエディターでキーを追加してください。Claude Code はこのキーを含むファイルを読み込みます。Desktop で対象となるバージョンは、ターミナルのバージョンではなく [Code タブの Claude Code バージョン](https://code.claude.com/docs/ja/desktop.md#claude-code-version-in-the-code-tab) です。
 
@@ -5426,6 +5431,25 @@ Claude Code がプロバイダー名として認識しないエントリは削�
 * **サーバー管理設定のみがリストを設定**: これらのサーバー管理設定の `env` 値もカウントされます
 
 リストは、クラウドプロバイダーの認証情報とテナンシー変数、または `HTTPS_PROXY` と証明書設定などのネットワークパスを判定しません。管理 `env` ブロックでフリート用にそれらを設定します。
+
+### `allowNestedModelAccessUnderForceLogin`
+
+管理設定で [`forceLoginOrgUUID`](#forceloginorguuid) を設定している、または [`forceLoginMethod`](#forceloginmethod) を `"claudeai"` に設定しているホスト上で、セルフホストランナーのセッション内の `claude -p` コマンドが [`--nested-model-access`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を使用できるようにします。Claude Code v2.1.327 以降が必要です。
+
+このキーはランナーホストでのみ設定してください。マシン上のどのプログラムもランナーになりすますことができるため、このキーを `true` に設定すると、`forceLoginOrgUUID` と `forceLoginMethod` はセキュリティ境界として機能しなくなります。
+
+* **スコープ**: [`Managed`](#scopes)。マシンに MDM ポリシーがある場合はそこで設定し、ない場合は管理設定ファイルで設定します。[`policyHelper`](#policyhelper) がマシンの設定を提供する場合は、ヘルパーの出力で設定します。Claude Code は、サーバー管理設定と [HKCU レジストリ](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)ではこのキーを無視します。
+* **タイプ**: ブール値
+* **デフォルト**: 未設定
+
+この例は、ログインを 1 つの組織に制限するホストで、ネストされたモデルアクセスを許可します。
+
+```json managed-settings.json theme={null}
+{
+  "forceLoginOrgUUID": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+  "allowNestedModelAccessUnderForceLogin": true
+}
+```
 
 ### `apiKeyHelper`
 
@@ -5617,17 +5641,17 @@ Anthropic の API での claude.ai ログイン、または [Enterprise Admin Co
 
 例のドキュメンテーション範囲を独自のブロックに置き換えます。Claude Code はドキュメンテーション範囲、VPN と NAT64 クライアントがローカルで使用する範囲、およびマルチキャストなどのネットワークが番号を付けられていない予約スペースを拒否します。
 
-エントリが無効であるか、値が文字列のリストでない場合、`/login` は問題を名前で指定し、値を修正するまでマシン上のすべての新しいゲートウェイサインインを拒否します。既存のサインインは機能し続けます。完全なルールと開発者が見るものについては、[所有する公開アドレススペース上のゲートウェイを許可する](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)を参照してください。
+エントリが無効であるか、値が文字列のリストでない場合、`/login` は問題を名前で指定し、値を修正するまでマシン上の新しいゲートウェイサインインを拒否します。完全なルールと開発者が見るものについては、[所有する公開アドレススペース上のゲートウェイを許可する](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)を参照してください。
 
 ### `gcpAuthRefresh`
 
-Claude Code が Google Cloud Application Default Credentials の有効期限が切れているか読み込めないことを検出したときにリフレッシュするために独自のコマンドを実行して、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md) リクエストが手動で再認証することなく機能し続けるようにします。
+[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md) などの Google Cloud プロバイダー向けの Application Default Credentials について、有効期限が切れているか読み込めないことを Claude Code が検出したときにリフレッシュするための独自のコマンドを実行します。
 
 同じコマンドと認証情報を使用する複数の Claude Code プロセス（別々のターミナルや IDE ウィンドウなど）が同時に認証情報の期限切れを検出した場合、1 つのプロセスがコマンドを実行し、残りのプロセスは独自に実行を開始する代わりにその実行を待機します。リクエストを保留したまま 60 秒間待機したプロセスは、自らコマンドを実行します。この動作をオフにするには、[`CLAUDE_CODE_DISABLE_AUTH_REFRESH_LOCK`](https://code.claude.com/docs/ja/env-vars) を `1` に設定します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列、シェルコマンドライン
-* **デフォルト**: 未設定。Claude Code の認証情報エラーは `gcloud auth application-default login` を自分で実行するよう指示します
+* **デフォルト**: 未設定。認証情報は自分でリフレッシュします
 
 ```json settings.json theme={null}
 {
@@ -5639,7 +5663,7 @@ Claude Code が Google Cloud Application Default Credentials の有効期限が�
 
 ### `inferenceIdpOidc`
 
-開発者が会社のアカウントで [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)にサインインできるようにします。[会社のアカウントでのサインインを設定する](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)を参照してください。Claude Code v2.1.347 以降が必要です。
+開発者を会社のアカウントで [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)にサインインさせます。[会社のアカウントでのサインインを設定する](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)を参照してください。Claude Code v2.1.347 以降が必要です。
 
 * **スコープ**: [`Managed`](#scopes)。マシン上のソースからのみ読み取ります。`managed-settings.json`、macOS plist、または Windows HKLM レジストリ。Claude Code は、ユーザーごとのレジストリポリシー、サーバー管理設定、および[ポリシーヘルパー](#policyhelper)の出力ではこのキーを無視します。
 * **タイプ**: オブジェクト
@@ -5680,11 +5704,11 @@ Claude Desktop はこのキーを無視し、独自の設定から[同じ名前�
 
 ### `otelHeadersHelper`
 
-Claude Code が OpenTelemetry エクスポートで送信するヘッダーを生成するために独自のコマンドを実行します。トークンがローテーションされるバックエンド用です。Claude Code はスタートアップ時と定期的にその後実行し、stdout で文字列ヘッダー値の JSON オブジェクトを期待します。
+Claude Code が `http/protobuf` または `http/json` 経由の OpenTelemetry エクスポートで送信するヘッダーを生成するために独自のコマンドを実行します。トークンがローテーションされるバックエンド用です。Claude Code はスタートアップ時と定期的にその後実行し、stdout で文字列ヘッダー値の JSON オブジェクトを期待します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列、実行可能パスまたはシェルコマンドライン
-* **デフォルト**: 未設定。Claude Code はヘルパー生成ヘッダーを追加しません
+* **デフォルト**: 未設定
 
 ```json settings.json theme={null}
 {
@@ -5864,7 +5888,7 @@ Claude Code は、次のすべてを満たすセッションでのみ、この�
 This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for usage reports (~/.claude/settings.json)
 ```
 
-Claude Code は値の形式のみをチェックするため、行に UUID が表示されている場合は、Project のアドレスと照合してください。`claude -p` や SDK の実行では、起動時の行は表示されません。
+行に UUID が表示されている場合は、それが自分で開くことのできる Project のアドレスと一致していることを確認してください。`claude -p` や SDK の実行では、起動時の行は表示されません。
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列。Project UUID、Project ID、または Claude apps ゲートウェイ上の請求グループ
@@ -6020,7 +6044,7 @@ Claude Code は各トランスクリプトが、この制限と [`cleanupPeriodD
 }
 ```
 
-サーバーがすべてインプロセスの `type: "sdk"` エントリである `--mcp-config` は引き続き受け入れられるため、Agent SDK と VS Code 拡張機能は引き続き動作します。ユーザーは引き続き `claude mcp add` や `.mcp.json` ファイルでサーバーを追加できます。サーバーごとに制御するには、[`allowedMcpServers`](https://code.claude.com/docs/ja/managed-mcp) もあわせて設定してください。Claude Code v2.1.193 以降が必要です。
+サーバーがすべてインプロセスの `type: "sdk"` エントリである `--mcp-config` は引き続き受け入れられるため、VS Code 拡張機能は引き続き動作します。ユーザーは引き続き `claude mcp add` や `.mcp.json` ファイルでサーバーを追加できます。サーバーごとに制御するには、[`allowedMcpServers`](https://code.claude.com/docs/ja/managed-mcp) もあわせて設定してください。Claude Code v2.1.193 以降が必要です。
 
 `disableSideloadFlags` は、次のソースからのプラグインフォルダーも拒否します。
 
@@ -6115,7 +6139,7 @@ Claude Code が[サーバー管理設定](https://code.claude.com/docs/ja/server
 * **[`modelOverrides`](#modeloverrides)**: `availableModels` と対になります。Claude Code は `modelOverrides` を設定している最上位のソースから採用しますが、上位のソースが `modelOverrides` なしで `availableModels` を設定している場合は例外です。その場合、すべてのソースの `modelOverrides` を無視します。
 * **[`forceLoginGatewayUrl`](#forcelogingatewayurl)、[`gatewayInternalNetworks`](#gatewayinternalnetworks)、[`forceLoginMethod`](#forceloginmethod) の `"gateway"` の値**: Claude Code はこれらをサーバー管理設定から読み取ることはないため、そこにある値は適用されず、MDM ポリシーや管理設定ファイルで設定された値を隠すこともありません。マシン上の管理ソースのうち、ポリシーキーを含む最上位のものだけがこれらを提供します。これはサーバー管理設定も存在するかどうかに関係ありません。
 * **[`forceLoginOrgUUID`](#forceloginorguuid) と [`forceLoginMethod`](#forceloginmethod) の `"claudeai"` と `"console"` の値**: どの値が適用されるかは、表ではなく[ログインキーを提供する管理ソース](https://code.claude.com/docs/ja/managed-settings.md#which-managed-source-supplies-login-keys)で確認してください。
-* **[`enforceAnthropicSignIn`](#enforceanthropicsignin) と [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids)**: どのソースがキーを提供するかは、それぞれのエントリのスコープの注記に記載されています。
+* **[`enforceAnthropicSignIn`](#enforceanthropicsignin)、[`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids)、[`allowNestedModelAccessUnderForceLogin`](#allownestedmodelaccessunderforcelogin)**: どのソースがキーを提供するかは、それぞれのエントリのスコープの注記に記載されています。
 * **[`allowedProviders`](#allowedproviders)**: 表のルールを適用した後も、そのエントリのスコープの注記にあるとおり、マシン自身のリストが結果を引き続き制限します。
 
 マシン上でどのソースが組み合わされたかを確認するには、`/status` を実行して [`Setting sources` 行を確認してください](https://code.claude.com/docs/ja/managed-settings#read-the-source-in-/status)。
@@ -6403,11 +6427,11 @@ Claude Code は `settings.json` でこのキーを無視します。
 
 ### `diffTool`
 
-[VS Code](https://code.claude.com/docs/ja/vs-code.md)または[JetBrains](https://code.claude.com/docs/ja/jetbrains.md#features) IDE が接続されているときに、Claude Code が提案する `Edit` または `Write` 変更の差分を表示する場所を選択します。`"auto"` は IDE の差分ビューアで開き、`"terminal"` はターミナルに保持します。Claude Code が VS Code または JetBrains IDE に接続されている場合のみ、`/config` に **Diff tool** として表示されます。
+[VS Code](https://code.claude.com/docs/ja/vs-code.md)または[JetBrains](https://code.claude.com/docs/ja/jetbrains.md#features) IDE が接続されているときに、Claude Code が承認を求める `Edit` または `Write` 変更の差分を表示する場所を選択します。Claude Code が VS Code または JetBrains IDE に接続されている場合のみ、`/config` に **Diff tool** として表示されます。
 
 * **スコープ**: [`Global config`](#scopes)
 * **タイプ**: 文字列、以下のいずれか：
-  * `"auto"`: Claude Code は VS Code または JetBrains IDE が接続されているときに IDE の差分ビューアで差分を開きます
+  * `"auto"`: Claude Code は、承認待ちの差分を、接続されている VS Code または JetBrains IDE の差分ビューアで開きます
   * `"terminal"`: Claude Code は差分をターミナルに保持します
 * **デフォルト**: `"auto"`
 
@@ -6514,9 +6538,9 @@ v2.1.233 までは、プロンプトでモデルを指定しなかった[エー�
 ## 関連項目
 
 * [権限を設定する](https://code.claude.com/docs/ja/permissions.md)：ルール構文、権限モード、ワークスペース信頼
-* [環境変数](https://code.claude.com/docs/ja/env-vars.md)：Claude Code が読み込むすべての `CLAUDE_*`、`ANTHROPIC_*`、およびプロバイダー変数
-* [Claude で利用可能なツール](https://code.claude.com/docs/ja/tools-reference.md)：組み込みツールと承認が必要なツール
+* [環境変数](https://code.claude.com/docs/ja/env-vars.md)：Claude Code を制御する変数
+* [Claude で利用可能なツール](https://code.claude.com/docs/ja/tools-reference.md)：組み込みツールとそれぞれの動作
 * [設定ファイルの例](https://code.claude.com/docs/ja/settings-example.md)：個人用ファイル、チームファイル、および組織の管理ファイル
 * [管理設定をセットアップする](https://code.claude.com/docs/ja/admin-setup.md)：組織が何を強制するかを決定する方法
 * [管理設定をデプロイする](https://code.claude.com/docs/ja/managed-settings.md)：配信メカニズム、管理層内の優先順位、および管理設定の無効なエントリ
-* [設定をデバッグする](https://code.claude.com/docs/ja/debug-your-config.md)：`claude doctor` と設定エラーダイアログ
+* [設定をデバッグする](https://code.claude.com/docs/ja/debug-your-config.md)：`claude doctor` コマンドで無効な設定ファイルを見つける

@@ -75,7 +75,7 @@ Code タブを開いた状態で、プロジェクトを選択し、Claude に�
 次のオプションも選択できます。
 
 * **Cloud**: アプリを閉じても続行されるセッションをクラウドで実行します。クラウドセッションの仕組みについては、[クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を参照してください。
-* **SSH**: SSH 経由でリモートマシン（独自のサーバー、クラウド VM、dev コンテナなど）に接続します。最初に[接続を追加](https://code.claude.com/docs/ja/desktop.md#ssh-sessions)してください。Desktop は初回接続時にリモートマシンに Claude Code を自動的にインストールします。実行中のタスクは [Desktop が切断されている間も続行できます](https://code.claude.com/docs/ja/desktop.md#keep-a-task-running-while-desktop-is-disconnected)が、Claude アカウントを使用している場合は、サインインの有効期限が切れると停止することがあります。
+* **SSH**: SSH 経由でリモートマシン（独自のサーバー、クラウド VM、dev コンテナなど）に接続します。最初に[接続を追加](https://code.claude.com/docs/ja/desktop-ssh.md)してください。Desktop は初回接続時にリモートマシンに Claude Code を自動的にインストールします。実行中のタスクは [Desktop が切断されている間も続行できます](https://code.claude.com/docs/ja/desktop-ssh.md#leave-a-task-running)が、Claude アカウントを使用している場合は、サインインの有効期限が切れると停止することがあります。
 * **WSL**（Windows）: [WSL 2 ディストリビューション](https://code.claude.com/docs/ja/desktop-wsl.md)内でセッションを実行します。Claude Code、ツール、git は Linux 側でネイティブパスで実行されます。
 
 **2. モデルを選択する**

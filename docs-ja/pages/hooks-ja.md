@@ -1521,7 +1521,10 @@ Setup フックは `CLAUDE_ENV_FILE` にアクセスできます。フックが�
 
 v2.1.346 以降では、Claude が [`AGENTS.md` を直接読み取った](https://code.claude.com/docs/ja/memory#agents-md)ときにも `InstructionsLoaded` イベントが発火します。
 
-matcher は `load_reason` に対して実行されます。たとえば、セッション開始時に読み込まれたファイルに対してのみ発火させるには `"matcher": "session_start"` を、遅延読み込みに対してのみ発火させるには `"matcher": "path_glob_match|nested_traversal"` を使用します。
+matcher は `load_reason` に対して実行されます。次に例を示します：
+
+* `"matcher": "session_start"` は、セッション開始時に読み込まれたファイルに対して発火します
+* `"matcher": "path_glob_match|nested_traversal"` は、遅延読み込みに対してのみ発火します
 
 #### InstructionsLoaded の入力
 
@@ -1581,7 +1584,7 @@ InstructionsLoaded フックには決定制御がありません。指示の読�
 
 [共通入力フィールド](#common-input-fields)に加えて、UserPromptSubmit フックは送信されたテキストを含む `prompt` フィールドを受け取ります。`[Pasted text #N]` プレースホルダーに折りたたまれた貼り付けコンテンツは、その場で展開された状態で届きます。Claude Code が[貼り付けたテキストを Claude 向けにマークする](https://code.claude.com/docs/ja/terminal-config.md#how-claude-treats-pasted-text)セッションでは、展開されたコンテンツは `<pasted_content id="…">` の行と `</pasted_content id="…">` の行の間に置かれるため、フックがプロンプトを解析する場合はこれらの行を考慮してください。
 
-UserPromptSubmit フックは、セッションにカスタムタイトルがある場合、`session_title` も受け取ります。意味は [SessionStart の `session_title` フィールド](#sessionstart-input)と同じです。
+UserPromptSubmit フックは、セッションにカスタムタイトルがある場合、`session_title` も受け取ります。意味は [SessionStart の `session_title` フィールド](#sessionstart-input)と同じです。v2.1.348 以降では、プロンプトとともに送信された画像とドキュメントの `attachments` 配列も受け取ります。各エントリの `type` は `image` または `document` で、`media_type` と、保存された画像の `file_path` を持つ場合があります。`@` などを使ってパスで参照されたファイルは含まれません。
 
 ```json theme={null}
 {
@@ -1594,7 +1597,9 @@ UserPromptSubmit フックは、セッションにカスタムタイトルがあ
 }
 ```
 
-プロンプトが入力した[スキル](https://code.claude.com/docs/ja/skills.md)またはカスタムコマンド（`/deploy staging` など）の場合、フックは展開されたスキルの内容ではなく、入力したとおりの行を受け取ります。フックがプロンプトをブロックするとコマンドは実行されないため、スキルが [`` !`<command>` `` で挿入する](https://code.claude.com/docs/ja/skills#inject-dynamic-context)シェルコマンドも実行されません。代わりにコマンドの名前や引数で照合するには、[UserPromptExpansion](#userpromptexpansion) を使用してください。
+プロンプトが入力した[スキル](https://code.claude.com/docs/ja/skills.md)またはカスタムコマンド（`/deploy staging` など）の場合、フックは展開されたスキルの内容ではなく、入力したとおりの行を受け取ります。VS Code 拡張機能では、`prompt` フィールドのコマンドの前に[開いているファイルのパスや選択したテキスト](https://code.claude.com/docs/ja/vs-code-guide.md#keep-your-selection-and-open-file-out-of-your-messages)が含まれる場合があるため、先頭をチェックするフックはコマンドを見逃すことがあります。代わりにコマンドの名前や引数で照合するには、[UserPromptExpansion](#userpromptexpansion) を使用してください。
+
+フックがプロンプトをブロックするとコマンドは実行されないため、スキルが [`` !`<command>` `` で挿入する](https://code.claude.com/docs/ja/skills#inject-dynamic-context)シェルコマンドも実行されません。
 
 #### UserPromptSubmit の決定制御
 
@@ -2115,6 +2120,8 @@ Claude Code v2.1.271 以降では、Claude Code が [auto モード](https://cod
 
 `PostToolUse` では、`tool_response` は承認された計画を保持する `plan` と `filePath` のフィールドと、内部のステータスフラグを持つオブジェクトです。計画の内容は、ディスクからファイルを読み直すのではなく、`tool_response.plan` から読み取ってください。
 
+[`/plan` がサイドバーを開く](https://code.claude.com/docs/ja/permission-modes#plan-in-a-sidebar)場合、Claude は `ExitPlanMode` を呼び出さずに計画を実行します。セッション開始時に、設定ファイルまたはプラグインの `hooks/hooks.json` 内のフックの [`matcher`](#matcher-patterns) フィールドに `ExitPlanMode` が含まれている場合、`/plan` は代わりに plan モードに入ります。スキルのフック、`*` matcher、`ExitPlanMode` に対する権限ルールなど、別の方法で計画をレビューする場合は、サイドバーをオフにしてください。
+
 #### PreToolUse の決定制御
 
 `PreToolUse` フックは、ツール呼び出しを続行するかどうかを制御できます。トップレベルの `decision` フィールドを使用する他のフックとは異なり、PreToolUse は `hookSpecificOutput` オブジェクト内で判定を返します。これにより、より豊富な制御が可能になります：4 つの結果（許可、拒否、確認、延期）に加えて、実行前にツールの入力を変更する機能です。
@@ -2124,7 +2131,7 @@ Monitor コマンドを許可または書き換えるには、[Monitor コマン
 | フィールド | 説明 |
 | :- | :- |
 | `permissionDecision` | `"allow"` は権限プロンプトをスキップします。ただし、[どのモードでも自動承認されないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)と[ネットワークパスからの読み取り](https://code.claude.com/docs/ja/permissions.md#network-paths)は除きます。また、[権限モードがその呼び出しを承認する](https://code.claude.com/docs/ja/agent-sdk/typescript.md#permission-modes-that-can-approve-an-always_ask-call)場合を除き、[Agent SDK アプリが `always_ask` とマークしたツール](https://code.claude.com/docs/ja/agent-sdk/custom-tools#require-approval-for-specific-tools)の呼び出しに対する承認もスキップしません。`AskUserQuestion` と `ExitPlanMode` には [`"allow"` と組み合わせた `updatedInput`](#allow-with-updatedinput) が必要です。plan モードについては、[plan モードでのフックによる承認](https://code.claude.com/docs/ja/permissions.md#hook-approvals-in-plan-mode)を参照してください。`"deny"` はツール呼び出しを防ぎます。`"ask"` はユーザーに確認を求めます。`"defer"` はツールを後で再開できるようにターンを終了し、`-p` フラグを使った[非対話モード](#defer-a-tool-call-for-later)が必要です。フックが何を返すかにかかわらず、[拒否ルールと確認ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)は引き続き評価されます |
-| `permissionDecisionReason` | `"ask"` の場合、権限プロンプトでユーザーに表示されます。そのプロンプトに誰も応答できない `-p` の実行で Claude Code が[呼び出しを拒否する](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs)場合は、代わりに Claude がツールの結果でその理由を読み取ります。`"deny"` の場合、Claude に表示されます。`"allow"` と `"defer"` の場合、[デバッグログ](#debug-hooks)にのみ書き込まれます |
+| `permissionDecisionReason` | `"ask"` の場合、権限プロンプトでユーザーに表示できます。誰もそのプロンプトに応答できない `-p` 実行で Claude Code が[呼び出しを拒否する](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs)場合は、代わりに Claude がツール結果で理由を読み取ります。`"deny"` の場合、Claude に表示されます。`"allow"` と `"defer"` の場合、[デバッグログ](#debug-hooks)にのみ書き込まれます |
 | `updatedInput` | 実行前にツールの入力パラメーターを変更します。入力オブジェクト全体を置き換えるため、変更したフィールドとともに変更していないフィールドも含めてください。Claude Code は、Claude が送信した入力ではなく、フックが返した入力に対して権限ルールと Bash コマンドの[自動バックグラウンド化の適格性](https://code.claude.com/docs/ja/tools-reference.md#foreground-commands-that-move-to-the-background)を評価します。自動承認するには `"allow"` と、変更した入力をユーザーに表示するには `"ask"` と組み合わせてください。`"defer"` の場合は無視されます。`permissionDecision` がない場合、[auto モードが変更された呼び出しを拒否する](#pretooluse-updatedinput-in-auto-mode)ことがあります |
 | `additionalContext` | ツールの結果とともに Claude のコンテキストに追加される文字列。[Claude 用のコンテキストを追加する](#add-context-for-claude)を参照してください |
 

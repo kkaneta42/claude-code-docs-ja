@@ -12,7 +12,7 @@ agent:
 
 # ツールリファレンス
 
-> Claude Code が使用できるツールのリファレンス。権限要件とツール別の動作を含みます。
+> Claude Code が使用できるツールのリファレンス。権限ルールの形式とツール別の動作を含みます。
 
 Claude Code は、コードベースを理解および変更するのに役立つ組み込みツールのセットにアクセスできます。ツール名は、[権限ルール](https://code.claude.com/docs/ja/permissions.md#tool-specific-permission-rules)、[サブエージェントツールリスト](https://code.claude.com/docs/ja/sub-agents.md)、および[フック matcher](https://code.claude.com/docs/ja/hooks.md)で使用する正確な文字列です。
 
@@ -20,75 +20,72 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 
 カスタムツールを追加するには、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)を接続します。再利用可能なプロンプトベースのワークフローで Claude を拡張するには、[スキル](https://code.claude.com/docs/ja/skills.md)を作成します。これは新しいツールエントリを追加するのではなく、既存の `Skill` ツールを通じて実行されます。
 
-> [!NOTE]
->
-> [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、分類器がほとんどの権限プロンプトを決定します。`権限が必要` 列は、ツールが [Manual モード](https://code.claude.com/docs/ja/permission-modes.md)で作業ディレクトリ内のパスに対してプロンプトを表示するかどうかを示します。`Read`、`Grep`、`Glob` を含むファイルアクセスツールは「いいえ」とマークされていますが、Claude Code 自体が必要とするファイルを除き、[作業ディレクトリと追加ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外のパスに対してはプロンプトを表示します。
->
-> `Bash` は「はい」とマークされていますが、プロンプトなしで組み込みの[読み取り専用コマンド](https://code.claude.com/docs/ja/permissions.md#read-only-commands)セットを実行します。
+次の表は、組み込みツールとそれぞれの機能をまとめたものです。
 
-| ツール | 説明 | 権限が必要 |
-| :- | :- | :- |
-| `Agent` | タスクを処理するために独自のコンテキストウィンドウを持つ[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)を生成します。[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)が有効な場合、`name` を含む呼び出しは[チームメイト](https://code.claude.com/docs/ja/agent-teams.md#how-claude-starts-agent-teams)を起動できます。[Agent ツールの動作](#agent-tool-behavior)を参照してください | いいえ |
-| `Artifact` | HTML または Markdown ファイルを claude.ai に[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)として公開します。これはプライベートでインタラクティブなページです。公開リンクで共有することも、Team および Enterprise プランの組織内で共有することもできます。Team および Enterprise プランでの公開共有には Owner による[有効化](https://code.claude.com/docs/ja/artifacts.md#control-public-sharing)が必要です。Pro、Max、Ultra、Team、または Enterprise プランと `/login` 認証が必要です。[利用可能性](https://code.claude.com/docs/ja/artifacts.md#availability)を参照してください | はい |
-| `AskUserQuestion` | 要件を収集したり曖昧さを明確にしたりするために、複数選択肢の質問をします。デフォルトでは、質問に答えるまで質問は開いたままになります。[AskUserQuestion ツールの動作](#askuserquestion-tool-behavior)を参照してください | いいえ |
-| `Bash` | 環境でシェルコマンドを実行します。[Bash ツールの動作](#bash-tool-behavior)を参照してください | はい |
-| `CronCreate` | 現在のセッション内で定期的または 1 回限りのプロンプトをスケジュールします。[セッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks.md)を参照してください | いいえ |
-| `CronDelete` | セッションスコープのスケジュールタスクを ID でキャンセルします | いいえ |
-| `CronList` | セッションスコープのすべてのスケジュールタスクをリストします | いいえ |
-| `Edit` | 特定のファイルに対して対象を絞った編集を行います。[Edit ツールの動作](#edit-tool-behavior)を参照してください | はい |
-| `EndConversation` | セッションを終了します。持続的な不正使用入力の稀なケース、またはユーザーが Claude にセッションの終了を求めたうえで確認した場合に使用します。[EndConversation ツールの動作](#endconversation-tool-behavior)を参照してください | いいえ |
-| `EnterPlanMode` | plan モードに切り替えて、コーディング前にアプローチを設計します | いいえ |
-| `EnterWorktree` | 分離された[git worktree](https://code.claude.com/docs/ja/worktrees.md)を作成してそれに切り替えるか、既存の worktree に切り替えます。[EnterWorktree ツールの動作](#enterworktree-tool-behavior)を参照してください | 一部の worktree |
-| `ExitPlanMode` | 承認のためのプランを提示し、plan モードを終了します | はい |
-| `ExitWorktree` | worktree セッションを終了し、元のディレクトリに戻ります。このツールは、[`isolation: worktree`](https://code.claude.com/docs/ja/sub-agents#supported-frontmatter-fields) を使用する場合など、すでに独自の作業ディレクトリで実行されているサブエージェントには提供されません。[`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockwritesoutsideworkingdirectories) が有効になると、このツールは削除されるか、拒否されます | v2.1.327 以降では「はい」。Claude Code が worktree を確認できない場合、またはプッシュされていないコミットや `git status` が一覧表示するファイルなど、失われるおそれのある作業を検出した場合に、worktree を削除するとき |
-| `Glob` | パターンマッチングに基づいてファイルを検索します。macOS、Linux、WSL ではデフォルトで存在しません。[Glob ツールの動作](#glob-tool-behavior)を参照してください | いいえ |
-| `Grep` | ファイルコンテンツ内のパターンを検索します。macOS、Linux、WSL ではデフォルトで存在しません。[Grep ツールの動作](#grep-tool-behavior)を参照してください | いいえ |
-| `ListAgents` | Claude が `SendMessage` でメッセージを送信できるエージェントをリストします。セッション内のサブエージェント、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)チームメイト、その他のローカル Claude Code セッション、およびこのセッションが [Remote Control](https://code.claude.com/docs/ja/remote-control.md) に接続されている間、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)と他のマシン上の Remote Control セッション。`/list-agents` コマンドをサポートします。[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)を参照してください。Claude Code v2.1.224 以降が必要で、[クロスセッションメッセージングが有効](https://code.claude.com/docs/ja/cross-session-messaging.md#availability)なセッションにのみ表示されます。チームメイト行とこのセッション独自の名前を示す最初の行には v2.1.239 以降が必要です | いいえ |
-| `ListMcpResourcesTool` | 接続された[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)によって公開されたリソースをリストします。[MCP Apps UI リソース](https://code.claude.com/docs/ja/mcp.md#reference-mcp-resources)は除外されます。これらはホストアプリケーションがレンダリングするためのページです | いいえ |
-| `ListPlugins` | [claude.ai アカウントで有効になっているプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)をリストします。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)または[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)が必要です。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)では利用できません | いいえ |
-| `ListSkills` | [claude.ai アカウントで有効になっているスキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)をリストします。`ListPlugins` と同じセッションで利用できます | いいえ |
-| `LSP` | 言語サーバー経由のコードインテリジェンス。定義にジャンプ、参照を検索、型エラーと警告をレポートします。[LSP ツールの動作](#lsp-tool-behavior)を参照してください | いいえ |
-| `Monitor` | コマンドをバックグラウンドで実行し、各出力行を Claude にフィードバックして、ログエントリ、ファイル変更、またはポーリングされたステータスに対応できるようにします。WebSocket を開いて、各受信メッセージをイベントとして扱うこともできます。[Monitor ツール](#monitor-tool)を参照してください | はい |
-| `NotebookEdit` | Jupyter ノートブックセルを変更します。[NotebookEdit ツールの動作](#notebookedit-tool-behavior)を参照してください | はい |
-| `PowerShell` | PowerShell コマンドをネイティブに実行します。[PowerShell ツール](#powershell-tool)の利用可能性を参照してください | はい |
-| `propose_skills` | 提案されたスキルのカードを表示し、ユーザーがレビューして claude.ai アカウントに保存できるようにします。クラウドの [Cowork](https://claude.com/docs/cowork/overview) セッションなど、一部のクラウドセッションで利用できます | いいえ |
-| `PushNotification` | ローカルセッションからデスクトップ通知を送信し、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) の使用時または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では電話へのプッシュ通知を送信します。プッシュ配信は Anthropic ホスト型インフラストラクチャを通じて実行されます。これは Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry からはアクセスできません | いいえ |
-| `Read` | ファイルの内容を読み取ります。[Read ツールの動作](#read-tool-behavior)を参照してください | いいえ |
-| `ReadMcpResourceTool` | URI で特定の MCP リソースを読み取ります | いいえ |
-| `RemoteTrigger` | claude.ai で[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)（旧ルーティン）を作成、更新、実行、リストします。`/schedule` コマンドをサポートします。タスクの作成、変更、実行には、Claude Code v2.1.317 以降では権限が必要です。[`RemoteTrigger` 入力リファレンス](https://code.claude.com/docs/ja/agent-sdk/typescript#remotetrigger)は、そのアクションと、ツールを削除する組織ポリシーを文書化しています。Pro、Max、Ultra、Team、または Enterprise プランが必要です。Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry では利用できません | 一部のアクション |
-| `REPL` | [Code Mode](https://code.claude.com/docs/ja/code-mode.md) で Claude が書いた JavaScript を実行します。Code Mode がオンの場合にのみ利用できます。そのコード内のツール呼び出しを Claude Code がどのようにチェックするかについては、[権限チェック](https://code.claude.com/docs/ja/code-mode.md#permission-checks)を参照してください | いいえ |
-| `ReportFindings` | コードレビューの検出結果を構造化リストとしてレポートします。検出結果ごとにファイル、概要、失敗シナリオを含め、Claude Code がそれらをレンダリングできるようにします。Claude はアクティブなコードレビュー指示がこれを呼び出すように指示する場合に呼び出します。Claude は検出結果に、`correctness` や `test-coverage` などのオプションの `category` スラッグを付けることもできます | いいえ |
-| `ScheduleWakeup` | [自分のペースで進む `/loop`](https://code.claude.com/docs/ja/scheduled-tasks#let-claude-choose-the-interval) の次の反復をスケジュールし直します。Claude は各反復の終了時にこれを呼び出して、次の反復をいつ実行するかを 1 分後から 1 時間後の間で選択します。ユーザーが直接呼び出すことはありません。代わりにループを終了するには、Claude はこれを `stop: true` で呼び出します。これは保留中のウェイクアップをキャンセルします。保留中のウェイクアップは[Stop フックの入力](https://code.claude.com/docs/ja/hooks.md#stop-input)の `session_crons` に表示されます | いいえ |
-| `SearchPlugins` | claude.ai のプラグインカタログを検索します。`ListPlugins` と同じセッションで利用できます | いいえ |
-| `SearchSkills` | claude.ai のスキルを検索します。`ListPlugins` と同じセッションで利用できます | いいえ |
-| `SendFeedback` | Claude Code に関するフィードバックレポートを作成します。製品の問題またはセッション内での Claude 自身の動作をカバーします。ユーザーがレビューできるよう、お使いのマシン上のキューに入れます。Claude Code は、ドラフトを送信することを選択するまで何も送信しません。[SendFeedback ツールの動作](#sendfeedback-tool-behavior)を参照してください。Claude Code v2.1.238 以降が必要です | いいえ |
-| `SendMessage` | 別のエージェントにメッセージを送信します。[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)チームメイト、[エージェント ID または名前で再開するサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#resume-subagents)、またはこのマシン上またはその外にある他の Claude Code セッションのいずれか。他のセッションへのメッセージングには Claude Code v2.1.224 以降が必要です。[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)は、Claude が到達できるセッション、[メッセージが到着したときの外観](https://code.claude.com/docs/ja/cross-session-messaging.md#what-a-message-looks-like)、および[別のセッションがアイドル状態になったときに Claude が通知を受け取る方法](https://code.claude.com/docs/ja/cross-session-messaging.md#get-a-notice-when-another-session-goes-idle)をカバーしています。Claude はオプションの `summary` 入力を含めることができます。通常は 5～10 語で、Claude Code は 1 行のプレビューとして表示します。Claude が[プレーンテキストメッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md#limitations)で省略した場合、Claude Code はメッセージの最初の行を概要として使用します。Claude Code は 200 文字を超える概要を省略記号で切り詰めます | いいえ |
-| `SendUserFile` | セッションからファイルをオプションのキャプション付きでユーザーに送信します。生成されたレポート、図、スクリーンショット、または構築されたアーティファクトがトランスクリプトで言及されるだけでなく、デバイスに届くようにします。オプションの `display` 入力は表示方法を制御します。`render` はファイルをクライアントにインラインで開き、`attach` はダウンロードカードのみを表示し、設定されていない場合、クライアントはファイルタイプで決定します。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) クライアントが接続されている場合、または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)で利用可能です。配信は Anthropic ホスト型インフラストラクチャを通じて実行されるため、このツールは Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry では利用できません | いいえ |
-| `ShareOnboardingGuide` | `ONBOARDING.md` をアップロードし、チームメイトが Claude Code で開くことができる共有リンクを返します。ガイドが作成された後、`/team-onboarding` から呼び出されます。Team および Enterprise プランの claude.ai サブスクライバーが利用できます | いいえ |
-| `Skill` | メイン会話内で[スキル](https://code.claude.com/docs/ja/skills.md#control-who-invokes-a-skill)を実行します。`allowed-tools`、`disallowed-tools`、または `hooks` を設定するスキル、および[MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#approvals-for-mcp-skills)ではプロンプトを表示する場合があります | 一部のスキル |
-| `SubagentHandback` | サブエージェントの最終レポートを、そのサブエージェントの結果を受け取る会話に配信します。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でのみ提供され、Agent ツールがローカルで実行するサブエージェント（[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)以外）に提供され、ターミナル CLI、IDE 拡張機能、クラウドセッション、および Agent SDK で利用可能です。分類器はレポートが配信される前にレビューします。Claude Code v2.1.271 以降が必要です | いいえ |
-| `SuggestPluginInstall` | 追加できる[推奨プラグインのカード](https://code.claude.com/docs/ja/claude-code-on-the-web.md#plugin-suggestions-in-the-conversation)を表示します。`ListPlugins` と同じセッションで利用できます | いいえ |
-| `SuggestSkills` | 追加できる claude.ai スキルのカードを表示します。`ListPlugins` と同じセッションで利用できます | いいえ |
-| `TaskCreate` | タスクリストに新しいタスクを作成します。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます | いいえ |
-| `TaskGet` | 特定のタスクの完全な詳細を取得します。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます | いいえ |
-| `TaskList` | すべてのタスクを現在のステータスでリストします。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます | いいえ |
-| `TaskOutput` | v2.1.277 で削除されました。以前はバックグラウンドタスクから出力を取得していました。現在、Claude はバックグラウンドタスクの[出力ファイル](https://code.claude.com/docs/ja/interactive-mode.md#how-backgrounding-works)を `Read` で読み取ります | いいえ |
-| `TaskStop` | 実行中のバックグラウンドタスクを ID で停止します。[エージェントチームのチームメイト](https://code.claude.com/docs/ja/agent-teams.md)や名前付きバックグラウンドエージェントも、エージェント ID または名前で受け付けます。ID に一致するタスクがない場合、エラーは実行中のバックグラウンドエージェントを ID と説明でリストします。別のエージェントが生成したエージェントも含まれます | いいえ |
-| `TaskUpdate` | タスクステータス、依存関係、詳細を更新するか、タスクを削除します。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます | いいえ |
-| `TodoWrite` | セッションタスクチェックリストを管理します。`TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` を優先して、デフォルトで無効になっています。[タスク追跡ツールを持つセッション](#task-tool-availability)で再度有効にするには、`CLAUDE_CODE_ENABLE_TASKS=0` を設定します | いいえ |
-| `ToolSearch` | [ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)が有効な場合、遅延ツールを検索してロードします | いいえ |
-| `WaitForMcpServers` | バックグラウンドでまだ接続中の 1 つ以上の[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)を待機して、セッションを再開しなくてもリクエストがそのツールを使用できるようにします。必要なサーバーがまだ接続されていない場合、Claude はこれを呼び出します。[ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)が無効な場合にのみ表示されます。有効な場合は `ToolSearch` が待機を処理します | いいえ |
-| `WebFetch` | 指定された URL からコンテンツを取得します。[WebFetch ツールの動作](#webfetch-tool-behavior)を参照してください | はい |
-| `WebSearch` | ウェブ検索を実行します。[WebSearch ツールの動作](#websearch-tool-behavior)を参照してください | はい |
-| `Workflow` | [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)を実行します。バックグラウンドで多くのサブエージェントをオーケストレーションし、1 つの統合結果を返すスクリプト | はい |
-| `Write` | ファイルを作成または上書きします。[Write ツールの動作](#write-tool-behavior)を参照してください | はい |
+| ツール | 説明 |
+| :- | :- |
+| `Agent` | タスクを処理するために独自のコンテキストウィンドウを持つ[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)を生成します。[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)が有効な場合、`name` を含む呼び出しは[チームメイト](https://code.claude.com/docs/ja/agent-teams.md#how-claude-starts-agent-teams)を起動できます。[Agent ツールの動作](#agent-tool-behavior)を参照してください |
+| `Artifact` | HTML または Markdown ファイルを claude.ai に[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)として公開します。これはプライベートでインタラクティブなページです。公開リンクで共有することも、Team および Enterprise プランの組織内で共有することもできます。Team および Enterprise プランでの公開共有には Owner による[有効化](https://code.claude.com/docs/ja/artifacts.md#control-public-sharing)が必要です。Pro、Max、Ultra、Team、または Enterprise プランと `/login` 認証が必要です。[利用可能性](https://code.claude.com/docs/ja/artifacts.md#availability)を参照してください |
+| `AskUserQuestion` | 要件を収集したり曖昧さを明確にしたりするために、複数選択肢の質問をします。デフォルトでは、質問に答えるまで質問は開いたままになります。[AskUserQuestion ツールの動作](#askuserquestion-tool-behavior)を参照してください |
+| `Bash` | 環境でシェルコマンドを実行します。[Bash ツールの動作](#bash-tool-behavior)を参照してください |
+| `CronCreate` | 現在のセッション内で定期的または 1 回限りのプロンプトをスケジュールします。[セッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks.md)を参照してください |
+| `CronDelete` | セッションスコープのスケジュールタスクを ID でキャンセルします |
+| `CronList` | セッションスコープのすべてのスケジュールタスクをリストします |
+| `Edit` | 特定のファイルに対して対象を絞った編集を行います。[Edit ツールの動作](#edit-tool-behavior)を参照してください |
+| `EndConversation` | セッションを終了します。持続的な不正使用入力の稀なケース、またはユーザーが Claude にセッションの終了を求めたうえで確認した場合に使用します。[EndConversation ツールの動作](#endconversation-tool-behavior)を参照してください |
+| `EnterPlanMode` | plan モードまたは[サイドバー](https://code.claude.com/docs/ja/permission-modes.md#plan-in-a-sidebar)で、コーディング前に Claude にアプローチを設計させます |
+| `EnterWorktree` | 分離された[git worktree](https://code.claude.com/docs/ja/worktrees.md)を作成してそれに切り替えるか、既存の worktree に切り替えます。[EnterWorktree ツールの動作](#enterworktree-tool-behavior)を参照してください |
+| `ExitPlanMode` | 承認のためのプランを提示し、plan モードを終了します |
+| `ExitWorktree` | worktree セッションを終了し、worktree を保持または削除して、元のディレクトリに戻ります。v2.1.327 以降の [Manual モード](https://code.claude.com/docs/ja/permission-modes.md#available-modes)では、プッシュされていないコミットや `git status` が一覧表示するファイルがある worktree を削除する前に確認します。[`isolation: worktree`](https://code.claude.com/docs/ja/sub-agents#supported-frontmatter-fields) を使用する場合など、すでに独自の作業ディレクトリで実行されているサブエージェントでは利用できません |
+| `Glob` | パターンマッチングに基づいてファイルを検索します。macOS、Linux、WSL ではデフォルトで存在しません。[Glob ツールの動作](#glob-tool-behavior)を参照してください |
+| `Grep` | ファイルコンテンツ内のパターンを検索します。macOS、Linux、WSL ではデフォルトで存在しません。[Grep ツールの動作](#grep-tool-behavior)を参照してください |
+| `ListAgents` | Claude が `SendMessage` でメッセージを送信できるエージェントとセッションをリストします。`/list-agents` コマンドをサポートします。[Claude が到達できるセッション](https://code.claude.com/docs/ja/cross-session-messaging.md#see-which-sessions-claude-can-reach)を参照してください。[クロスセッションメッセージングが有効](https://code.claude.com/docs/ja/cross-session-messaging.md#availability)なセッションにのみ表示されます |
+| `ListMcpResourcesTool` | 接続された[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)によって公開されたリソースをリストします。[MCP Apps UI リソース](https://code.claude.com/docs/ja/mcp.md#reference-mcp-resources)は除外されます。これらはホストアプリケーションがレンダリングするためのページです |
+| `ListPlugins` | [claude.ai アカウントで有効になっているプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)をリストします。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)または[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)が必要です。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)では利用できません |
+| `ListSkills` | [claude.ai アカウントで有効になっているスキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)をリストします。`ListPlugins` と同じセッションで利用できます |
+| `LSP` | 言語サーバー経由のコードインテリジェンス。定義にジャンプ、参照を検索、型エラーと警告をレポートします。[LSP ツールの動作](#lsp-tool-behavior)を参照してください |
+| `McpEvents` | 接続された MCP サーバーが提供するイベントをリストし、そのうちの 1 つをサブスクライブします。[MCP イベント](https://code.claude.com/docs/ja/mcp.md#mcp-events)を参照してください |
+| `Monitor` | コマンドをバックグラウンドで実行し、各出力行を Claude にフィードバックして、ログエントリ、ファイル変更、またはポーリングされたステータスに対応できるようにします。WebSocket を開いて、各受信メッセージをイベントとして扱うこともできます。[Monitor ツール](#monitor-tool)を参照してください |
+| `NotebookEdit` | Jupyter ノートブックセルを変更します。[NotebookEdit ツールの動作](#notebookedit-tool-behavior)を参照してください |
+| `PowerShell` | PowerShell コマンドをネイティブに実行します。[PowerShell ツール](#powershell-tool)の利用可能性を参照してください |
+| `propose_skills` | 提案されたスキルのカードを表示し、ユーザーがレビューして claude.ai アカウントに保存できるようにします。一部の [Projects](https://code.claude.com/docs/ja/claude-projects.md) およびクラウドの [Cowork](https://claude.com/docs/cowork/overview) セッションで利用できます |
+| `PushNotification` | ローカルセッションからデスクトップ通知を送信し、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) の使用時または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では電話へのプッシュ通知を送信します。プッシュ配信は Anthropic ホスト型インフラストラクチャを通じて実行されます。これは Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry からはアクセスできません |
+| `Read` | ファイルの内容を読み取ります。Manual モードでは、[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外のほとんどのファイルを読み取る前に確認します。[Read ツールの動作](#read-tool-behavior)を参照してください |
+| `ReadMcpResourceTool` | URI で特定の MCP リソースを読み取ります |
+| `RemoteTrigger` | claude.ai で[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)（旧ルーティン）を作成、更新、実行、リストします。`/schedule` コマンドをサポートします。タスクの作成、変更、実行には、Claude Code v2.1.317 以降では権限が必要です。[`RemoteTrigger` 入力リファレンス](https://code.claude.com/docs/ja/agent-sdk/typescript#remotetrigger)は、そのアクションと、ツールを削除する組織ポリシーを文書化しています。Pro、Max、Ultra、Team、または Enterprise プランが必要です。Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry では利用できません |
+| `REPL` | [Code Mode](https://code.claude.com/docs/ja/code-mode.md) で Claude が書いた JavaScript を実行します。Code Mode がオンの場合にのみ利用できます。そのコード内のツール呼び出しを Claude Code がどのようにチェックするかについては、[権限チェック](https://code.claude.com/docs/ja/code-mode.md#permission-checks)を参照してください |
+| `ReportFindings` | コードレビューの検出結果を構造化リストとしてレポートします。検出結果ごとにファイル、概要、失敗シナリオを含め、Claude Code がそれらをレンダリングできるようにします。Claude はアクティブなコードレビュー指示がこれを呼び出すように指示する場合に呼び出します。Claude は検出結果に、`correctness` や `test-coverage` などのオプションの `category` スラッグを付けることもできます |
+| `ScheduleWakeup` | [自分のペースで進む `/loop`](https://code.claude.com/docs/ja/scheduled-tasks#let-claude-choose-the-interval) の次の反復をスケジュールし直します。Claude は各反復の終了時にこれを呼び出して、次の反復をいつ実行するかを 1 分後から 1 時間後の間で選択します。代わりにループを終了するには、Claude はこれを `stop: true` で呼び出します。これは保留中のウェイクアップをキャンセルします。保留中のウェイクアップは[Stop フックの入力](https://code.claude.com/docs/ja/hooks.md#stop-input)の `session_crons` に表示されます |
+| `SearchPlugins` | claude.ai のプラグインカタログを検索します。`ListPlugins` と同じセッションで利用できます |
+| `SearchSkills` | claude.ai のスキルを検索します。`ListPlugins` と同じセッションで利用できます |
+| `SendFeedback` | Claude Code に関するフィードバックレポートを作成します。製品の問題またはセッション内での Claude 自身の動作をカバーします。ユーザーがレビューできるよう、お使いのマシン上のキューに入れます。Claude Code は、ドラフトを送信することを選択するまで何も送信しません。[SendFeedback ツールの動作](#sendfeedback-tool-behavior)を参照してください。Claude Code v2.1.238 以降が必要です |
+| `SendMessage` | [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイト、エージェント ID または名前で [Claude が再開するサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#resume-subagents)、または他の Claude Code セッションのいずれかにメッセージを送信します。Claude が到達できるセッションについては、[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)を参照してください |
+| `SendUserFile` | 生成されたレポート、図、スクリーンショットなど、セッションからのファイルをオプションのキャプション付きで Claude アプリに配信します。[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)、[Remote Control](https://code.claude.com/docs/ja/remote-control.md)、または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)が必要です。Remote Control の使用時またはクラウドセッションでは、ファイルは Anthropic ホスト型インフラストラクチャを経由します。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)のほとんどのセッションではオフになっています |
+| `ShareOnboardingGuide` | `ONBOARDING.md` をアップロードし、チームメイトが Claude Code で開くことができる共有リンクを返します。ガイドが作成された後、`/team-onboarding` から呼び出されます。Team および Enterprise プランの claude.ai サブスクライバーが利用できます |
+| `Skill` | [スキル](https://code.claude.com/docs/ja/skills.md#control-who-invokes-a-skill)を実行します。`allowed-tools`、`disallowed-tools`、または `hooks` を設定するスキル、または [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#approvals-for-mcp-skills)を実行する前に、ユーザーの承認を求める場合があります |
+| `SubagentHandback` | サブエージェントの最終レポートを、そのサブエージェントの結果を受け取る会話に配信します。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でのみ、[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)以外のほとんどのサブエージェントに提供されます。分類器はレポートが配信される前にレビューします。Claude Code v2.1.271 以降が必要です |
+| `SuggestPluginInstall` | 追加できる[推奨プラグインのカード](https://code.claude.com/docs/ja/claude-code-on-the-web.md#plugin-suggestions-in-the-conversation)を表示します。`ListPlugins` と同じセッションで利用できます |
+| `SuggestSkills` | 追加できる claude.ai スキルのカードを表示します。`ListPlugins` と同じセッションで利用できます |
+| `TaskCreate` | タスクリストに新しいタスクを作成します。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます |
+| `TaskGet` | 特定のタスクの詳細を取得します。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます |
+| `TaskList` | すべてのタスクを現在のステータスでリストします。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます |
+| `TaskOutput` | v2.1.277 で削除されました。以前はバックグラウンドタスクから出力を取得していました。現在、Claude はバックグラウンドタスクの[出力ファイル](https://code.claude.com/docs/ja/interactive-mode.md#how-backgrounding-works)を `Read` で読み取ります |
+| `TaskStop` | 実行中のバックグラウンドタスクを ID で停止します。[エージェントチームのチームメイト](https://code.claude.com/docs/ja/agent-teams.md)や名前付きバックグラウンドエージェントも、エージェント ID または名前で受け付けます。ID に一致するタスクがない場合、エラーは実行中のバックグラウンドエージェントを ID と説明でリストします。別のエージェントが生成したエージェントも含まれます |
+| `TaskUpdate` | タスクステータス、依存関係、詳細を更新するか、タスクを削除します。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます |
+| `TodoWrite` | セッションタスクチェックリストを管理します。`TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` を優先して、デフォルトで無効になっています。[タスク追跡ツールを持つセッション](#task-tool-availability)で再度有効にするには、`CLAUDE_CODE_ENABLE_TASKS=0` を設定します |
+| `ToolSearch` | [ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)が有効な場合、遅延ツールを検索してロードします |
+| `WaitForMcpServers` | バックグラウンドでまだ接続中の 1 つ以上の[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)を待機して、セッションを再開しなくてもリクエストがそのツールを使用できるようにします。[ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)が無効な場合にのみ表示されます。有効な場合は `ToolSearch` が待機を処理します |
+| `WebFetch` | 指定された URL からコンテンツを取得します。[WebFetch ツールの動作](#webfetch-tool-behavior)を参照してください |
+| `WebSearch` | ウェブ検索を実行します。[WebSearch ツールの動作](#websearch-tool-behavior)を参照してください |
+| `Workflow` | [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)を実行します。バックグラウンドで多くのサブエージェントをオーケストレーションし、1 つの統合結果を返すスクリプト |
+| `Write` | ファイルを作成または上書きします。[Write ツールの動作](#write-tool-behavior)を参照してください |
 
 ## 権限ルールとフックでツールを設定する
 
 ほとんどの場合、Claude がこれらのツールをいつ使用するかを決定するため、Claude と対話するときに自分でツール名を指定する必要はありません。権限やその他の設定を定義するときにツール名を直接参照します。
 
 * 設定の [`permissions.allow`](https://code.claude.com/docs/ja/settings-reference#permissions-allow) と [`permissions.deny`](https://code.claude.com/docs/ja/settings-reference#permissions-deny)、および `/permissions` インターフェース内
-* [CLI フラグ](https://code.claude.com/docs/ja/cli-reference.md)の `--allowedTools` と `--disallowedTools`
+* [CLI フラグ](https://code.claude.com/docs/ja/cli-reference.md)の `--allowedTools` と `--disallowedTools`。`--allowedTools` フラグを使用すると、[スクリプト内でツールを事前承認](https://code.claude.com/docs/ja/headless.md#auto-approve-tools)できます
 * Agent SDK の [`allowedTools` と `disallowedTools`](https://code.claude.com/docs/ja/agent-sdk/permissions#allow-and-deny-rules) オプション内
 * [スキルの `allowed-tools`](https://code.claude.com/docs/ja/skills#frontmatter-reference) frontmatter 内
 
@@ -361,9 +358,7 @@ null バイトを含む `pattern` または `path` 値はエラーを返し、Cl
 
 Grep ツールはファイルの内容からパターンを検索します。macOS、Linux、WSL では、Grep は Glob と同じ条件下ではデフォルトで存在しません。両方のツールが利用可能な場合については、[Glob ツールの動作](#glob-tool-behavior) を参照してください。
 
-Grep は [ripgrep](https://github.com/BurntSushi/ripgrep) に基づいており、POSIX grep ではなく ripgrep の正規表現構文を使用します。正規表現のメタ文字を含むパターンはエスケープが必要です。例えば、Go コードで `interface{}` を検索する場合、パターン `interface\{\}` が必要です。
-
-ripgrep が拒否するパターン、glob、またはファイルタイプは、ripgrep の診断を含むエラーを返すため、Claude は入力を修正して再度検索できます。v2.1.208 より前では、Claude Code は拒否された入力を、検索対象のテキストが対象ファイルに存在する場合でも、エラーではなく `No files found` として報告していました。
+Grep は [ripgrep](https://github.com/BurntSushi/ripgrep) に基づいており、ripgrep の正規表現構文を使用します。正規表現のメタ文字を含むパターンはエスケープが必要です。例えば、Go コードで `interface{}` を検索する場合、パターン `interface\{\}` が必要です。ripgrep が拒否するパターン、glob、またはファイルタイプは、ripgrep の診断を含むエラーを返すため、Claude は入力を修正して再度検索できます。
 
 3 つの出力モードが何を返すかを制御します。
 
@@ -843,7 +838,7 @@ Claude が現在の会話で既存ファイルを上書きする前に読む必�
 
 * Claude Opus 4.6、Claude Haiku 4.5、およびそれ以前のモデルは常に読み込みが必要なため、読み込まれていない既存ファイルへの Write は エラーで失敗します。
 * より新しいモデルは、[read-before-edit](#edit-tool-behavior) と同じ条件下で、このセッション中に読み込んだことのないファイルを上書きできます。読み込みが権限プロンプトを必要とせず、Read ツールが利用可能な場合です。
-* Jupyter ノートブック、および Claude が [`PARTIAL view` 通知](#large-files)で部分的にのみ読み込んだファイルは、すべてのモデルで読み込みが必要です。
+* 一部のファイルは、すべてのモデルで読み込みが必要です。たとえば、Jupyter ノートブックや、Claude が [`PARTIAL view` 通知](#large-files)付きで部分的にのみ読み込んだファイルなどです。
 
 この制約は新しいファイルには適用されません。
 

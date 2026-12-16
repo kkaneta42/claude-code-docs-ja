@@ -433,7 +433,7 @@ worktree の作成は以下のエラーで失敗することがあり、それ�
 | `Did not re-enter your worktree <path>` | Claude Code は worktree バインディングを安全でないとして拒否しました。バインディングをクリアし、セッションは分離なしで続行されます。メッセージには具体的な拒否理由が含まれています。一部の拒否では再作成、その他の拒否ではパスの変更が修正方法となるため、[Claude Code が worktree の使用を拒否する](#claude-code-refuses-to-use-a-worktree) と照らし合わせてください。 |
 | `Could not re-enter your worktree <path>` | 起動した場所から Claude Code が worktree を安全と確認できませんでした。最も一般的な原因は worktree 内から起動したことです。バインディングは保持されます。メッセージの残りの部分に修正方法が示されているので、[Claude Code が worktree の使用を拒否する](#claude-code-refuses-to-use-a-worktree) と照らし合わせてください。 |
 
-`-p` を使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)および [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/sessions.md) が実行する再開では、Claude Code は分離なしで続行するのではなく、worktree が存在しない場合を除くすべての拒否に対して stderr エラーで再開を停止します。
+[非対話的な `-p` 実行](https://code.claude.com/docs/ja/headless)および [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/sessions.md) では、Claude Code が stderr に `Notice:` メッセージを出力した場合、セッションは分離なしで続行されます。`Error:` メッセージを出力した場合は、再開を拒否して停止します。
 
 `--output-format stream-json` を使用すると、拒否は stdout にもサブタイプ `error_during_execution` の `result` メッセージとして届き、その `errors` 配列に同じテキストが含まれるため、Agent SDK アプリケーションはゼロ以外の終了コードだけでなく理由も受け取れます。v2.1.260 より前は、worktree の再開拒否で `result` メッセージは生成されませんでした。
 
@@ -444,7 +444,7 @@ worktree の作成は以下のエラーで失敗することがあり、それ�
   [トランスクリプトの書き込みを抑制](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)している場合、クリアを保存できません。その場合、エラーには同じコマンドが再び拒否されることが示され、worktree なしで続行する方法として `--fork-session` と新しい会話の開始が挙げられます。
 * `Could not verify` の場合は `Error: could not verify worktree <path> for this resume, so the resume was aborted...`
 * `Could not re-enter` の場合は `Error: ...The worktree binding is kept.`
-* worktree が存在しない場合は `Notice: the worktree <path> for this session no longer exists...`。Claude Code はこれを出力し、対話的な再開と同様にセッションを続行します
+* worktree が削除された場合は `Notice: the worktree <path> for this session no longer exists...` または `was partly removed...`。Claude Code はこれを出力し、対話的な再開と同様にセッションを続行します
 
 各エラーに埋め込まれた拒否の末尾は対話的な通知と共通であるため、引き続き [Claude Code が worktree の使用を拒否する](#claude-code-refuses-to-use-a-worktree) の該当項目と照らし合わせることができます。
 

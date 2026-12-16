@@ -26,7 +26,7 @@ Claude Code は API トークン消費によって課金されます。サブス
 
 > [!NOTE]
 >
-> `/usage` のセッションブロックは API トークン使用量を表示し、API ユーザーを対象としています。Claude Pro、Max、および Ultra サブスクライバーはサブスクリプションに使用量が含まれているため、セッションコスト数値は請求目的では関連がありません。サブスクライバーは同じ画面でプラン使用量バー、アクティビティ統計、および使用量の内訳を表示します。
+> `/usage` のセッションブロックは API トークン使用量を表示し、API ユーザーを対象としています。Pro、Max、および Ultra では、`Estimated cost` の数値は請求額ではありません。使用クレジットの課金方法については、[有料 Claude プランの使用クレジットを管理する](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) を参照してください。サブスクライバーには、同じ画面にプラン使用量バー、アクティビティ統計、および使用量の内訳が表示されます。
 
 Claude Code のプロンプトで `/usage` を実行し、**Session** 見出しの下で現在のセッションのトークン使用量を確認します。
 
@@ -72,7 +72,7 @@ Pro、Max、Ultra、Team、または Enterprise プランでは、`/usage` は�
 * **推奨事項**: 提案される変更。1 行に 1 つずつ表示されます。各行は最近の使用量のシェア（10% 以上）で始まります。例: `25%  Trim ~/code/api/CLAUDE.md · 49k tokens per request`。
   * **シェアの読み方**: その行が使用量のどれだけに当てはまるかを示すものであり、変更によってどれだけ節約できるかを示すものではありません。1 つのリクエストが複数の行にカウントされることがあるため、シェアの合計が 100% を超える場合があります。
   * **推奨事項の適用方法**: Claude Code に適用可能なものを適用させるには、[修正ショートカットで推奨事項を適用する](#apply-recommendations-with-the-fix-shortcut) を参照してください
-* **ループ**: 最近実行された最も負荷の高い [`/loop` またはその他のセッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks) ごとの行。合計トークン数で並べられ、残りの件数も表示されます。Claude Code v2.1.242 以降が必要です。
+* **ループ**: 最近ターミナルセッションで実行された最も負荷の高い [`/loop` またはその他のセッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks) ごとの行。合計トークン数で並べられ、残りの件数も表示されます。Claude Code v2.1.242 以降が必要です。
   * **各行が報告する内容**: タスクの実行頻度、実行回数、合計トークンと実行ごとのトークン、および最後の実行時刻
   * **停止して再作成したループ**: Claude Code はタスクのプロンプトをキーとして行を管理するため、停止して再作成したループは 1 つの行のままです
 
@@ -110,7 +110,7 @@ Pro、Max、Ultra、Team、または Enterprise プランでは、`/usage` は�
 
 #### 使用量リクエストが失敗した場合
 
-プラン制限のリクエストが失敗した場合（ほとんどの場合、使用量エンドポイントがレート制限されているため）、`/usage` は過去 60 分以内にこのマシンで読み込んだ最後の使用量バーを表示し、そのデータがいつ取得されたかを示す `Showing last-known usage` ノートが表示されます。`r` を押して再試行します。再試行が成功すると、最後に認識されたバーが新しいデータに置き換わります。過去 60 分以内のスナップショットがない場合、`/usage` は使用量エンドポイントがレート制限されていることを報告し、同じ再試行ショートカットを提供します。v2.1.208 より前では、使用量をまだ読み込んでいないセッションでレート制限されたリクエストは常にバーなしでエラーを表示していました。
+プラン制限のリクエストが失敗した場合（ほとんどの場合、使用量エンドポイントがレート制限されているため）、`/usage` は失敗に関する注記と、すでに取得済みの使用量バーを表示します。`Showing last-known usage` という注記が表示される場合、そのバーは過去 60 分以内にこのマシンに保存されたものです。`r` を押して再試行します。
 
 `/usage` に `rate limited until 3:14am` などのメッセージが表示される場合、それは Claude Code がその時刻までプラン制限を再取得できないことを意味し、Claude での作業が制限されているわけではありません。それより前に `r` を押しても、同じメッセージが表示されます。新しいデータを取得するには、その時刻以降に `r` を押してください。
 
@@ -144,24 +144,22 @@ Claude Code は最新のレポートを `~/.claude/usage-data/report.html` に�
 | :- | :- |
 | Pro、Max、または Ultra サブスクライバー | ブラウザで [**Settings > Usage**](https://claude.ai/settings/usage) を claude.ai で開きます。**Usage credits** セクションで、使用クレジットをオンまたはオフにし、クレジット残高、今月の支出、および月間支出制限を確認できます |
 | 請求アクセス権を持つ Team または Enterprise メンバー | 組織の使用量設定である [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) をブラウザで開きます |
-| 請求アクセス権を持たない Team または Enterprise メンバー | 確認を求めてから、組織の管理者にリクエストを送信します。v2.1.211 より前では、Claude Code は確認ステップなしでリクエストを送信していました |
-
-請求アクセス権を持たない Team および Enterprise メンバーの場合、確認はインタラクティブセッションでのみ表示されます。`-p` フラグを使用した非インタラクティブモードおよび [Remote Control](https://code.claude.com/docs/ja/remote-control.md) からは、コマンドはリクエストを送信せず、インタラクティブセッションで実行するよう指示します。
+| 請求アクセス権を持たない Team または Enterprise メンバー | [フォアグラウンド](https://code.claude.com/docs/ja/agent-view.md) のターミナルセッションで入力すると、Claude Code は確認を求めたうえで、組織の管理者にリクエストを送信できます。v2.1.211 より前では、Claude Code は確認ステップなしでリクエストを送信していました |
 
 以前のリクエストが管理者を待機している間に `/usage-credits` を再度実行した場合、Claude Code はリクエストが既に送信されたことを通知し、重複を送信しません。管理者がリクエストを却下した後、コマンドを再度実行すると新しいリクエストが送信されます。v2.1.222 より前では、却下されたリクエストも新しいリクエストをブロックしていました。
 
-Pro、Max、および Ultra プランでは、使用クレジットが残っている状態で支出制限に達すると、Claude Code は CLI を離れることなく制限を引き上げるか削除するよう促します。サーバーが変更を拒否した場合は、[Could not update your spend limit](https://code.claude.com/docs/ja/errors.md#could-not-update-your-spend-limit) を参照してください。
+Pro、Max、および Ultra プランでは、使用クレジットが残っている状態で支出制限に達した場合、ターミナルで `/rate-limit-options` を実行して制限を引き上げるか削除します。サーバーが変更を拒否した場合は、[Could not update your spend limit](https://code.claude.com/docs/ja/errors.md#could-not-update-your-spend-limit) を参照してください。
 
 ## 組織のコストを管理する
 
-Claude Code にアクセスする方法によって、利用可能なコントロールが異なります。Claude for Teams または Enterprise プラン、Claude Console、またはクラウドプロバイダーです。Teams および Enterprise プランでは、使用量は各メンバーのシート割り当てから引き出されます。Console およびクラウドプロバイダーでは、使用量はトークンごとに組織に請求されます。組織がサインイン方法を混在させている場合、各開発者は認証した方法に従ってメーター化されます。
+Claude Code にアクセスする方法によって、利用可能なコントロールが異なります。Claude for Teams または Enterprise プラン、Claude Console、またはクラウドプロバイダーです。Console およびクラウドプロバイダーでは、使用量はトークンごとに組織に請求されます。組織がサインイン方法を混在させている場合、各開発者は認証した方法に従ってメーター化されます。
 
 次の表は、各セットアップを、支出を確認する場所、支出をキャップする場所、およびユーザーごとの数値を取得する方法にマップしています。個別の Pro、Max、または Ultra プランでは、管理する組織がないため、[fast mode](https://code.claude.com/docs/ja/fast-mode.md#see-where-fast-mode-spend-appears) を含む [サブスクリプションに使用クレジットを追加](#add-usage-credits-to-your-subscription) の下で、独自の使用クレジット支出を追跡してください。
 
 | セットアップ | 支出を確認 | 支出をキャップ | ユーザーごとのレポート |
 | :- | :- | :- | :- |
 | [Claude for Teams または Enterprise](#claude-for-teams-and-enterprise) | [org analytics の支出レポート](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) | 管理者設定の支出制限 | [支出レポート CSV](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)、Enterprise の [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) |
-| [Claude Console（API）](#claude-console) | [Console の Cost ページ](https://platform.claude.com/cost) | ワークスペース支出制限 | [Console ダッシュボード](https://platform.claude.com/claude-code)、[Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) |
+| [Claude Console（API）](#claude-console) | [Console の Cost ページ](https://platform.claude.com/cost) | 組織およびワークスペースの支出制限 | [Console ダッシュボード](https://platform.claude.com/claude-code)、[Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) |
 | [Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry](#cloud-providers) | クラウド請求コンソール | クラウドの予算コントロール | [OpenTelemetry](https://code.claude.com/docs/ja/monitoring-usage.md) または [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway) |
 
 [OpenTelemetry エクスポート](https://code.claude.com/docs/ja/monitoring-usage.md) はすべてのセットアップで機能し、ユーザーごとのトークンおよびコストメトリクスをほぼリアルタイムで独自の可観測性スタックにストリーミングする唯一のオプションです。
@@ -182,28 +180,32 @@ Claude Code にアクセスする方法によって、利用可能なコント�
 
 [管理設定](https://code.claude.com/docs/ja/managed-settings.md)として配信してください。サーバー管理設定、MDM ポリシー、`managed-settings.json`、または [ポリシーヘルパー](https://code.claude.com/docs/ja/managed-settings.md#compute-the-policy-with-a-helper-program)。Claude Code はユーザー、プロジェクト、ローカル設定、および `--settings` のキーを無視します。
 
-レートが有効であることを確認するには、[管理設定を受け取った](https://code.claude.com/docs/ja/managed-settings.md#read-the-source-in-%2Fstatus) セッションで `/usage` を実行してください。Session ブロックの `Estimated cost` 行には `at your organization's configured rates` という注記が付きます。数値はあくまで推定値であり、請求書ではありません。`/model` ピッカーの 100 万トークンあたりの価格は定価のままです。
+設定が読み込まれたことを確認するには、[管理設定を受け取った](https://code.claude.com/docs/ja/managed-settings.md#read-the-source-in-%2Fstatus) セッションで `/usage` を実行してください。Session ブロックの `Estimated cost` 行には `at your organization's configured rates` という注記が付きます。数値は推定値です。`/model` ピッカーの 100 万トークンあたりの価格は定価のままです。
 
 ### Claude for Teams および Enterprise
 
-Claude for Teams および Enterprise プランでは、各メンバーの Claude Code 使用量は、ローリング 5 時間ウィンドウと週間ウィンドウでリセットされるシート単位の割り当てから引き出されます。割り当ては Claude チャットおよび Cowork と共有され、そのサイズはメンバーの [シート層](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)（Standard または Premium）に依存します。コントロールは Claude Console ではなく claude.ai 管理コンソールにあります。
+Claude for Teams および Enterprise プランでは、claude.ai を使用して Claude Code の支出を管理します。各プランの使用制限と請求については、[Team または Enterprise プランで Claude Code を使用する](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan) を参照してください。
 
-* **支出を確認**: [org analytics の支出レポート](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) は、ユーザーごとおよびモデルごとの推定支出を CSV エクスポート付きで表示し、毎日更新されます。レポートは使用クレジット支出をカバーし、使用クレジットがオンになると表示されます。シート割り当て内の使用量はドルでメーター化されません。
+* **支出を確認**: [org analytics の支出レポート](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) は、ユーザーごとおよびモデルごとの推定支出を CSV エクスポート付きで表示し、毎日更新されます。Team プランと、Standard シートおよび Premium シートを持つシートベースの Enterprise プランでは、レポートは使用クレジット支出をカバーし、Owner が [使用クレジット](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans) をオンにすると表示されます。
 * **採用を確認**: [analytics ダッシュボード](https://claude.ai/analytics/claude-code) は、日次アクティブユーザー、セッション、および貢献メトリクスを表示し、貢献データの CSV エクスポート付きです。[analytics でチーム使用状況を追跡](https://code.claude.com/docs/ja/analytics.md) を参照してください。
-* **支出をキャップ**: シート割り当てはデフォルトの上限です。メンバーがそれを超えて続行できるようにするには、[使用クレジット](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) をオンにして、組織、グループ、または個別メンバーレベルで支出制限を設定します。
+* **支出をキャップ**: [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) で支出制限を設定します。支出制限の仕組みについては、[Team およびシートベースの Enterprise プラン](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans) または [使用量ベースの Enterprise プラン](https://support.claude.com/en/articles/11526368-how-am-i-billed-for-my-enterprise-plan) のヘルプセンター記事を参照してください。
 * **ユーザーごとの数値を取得**: Enterprise プランでは、[Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) は Claude Code を含む Claude サーフェス全体のユーザーごとの使用状況およびコストレポートを返します。Primary Owner は [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys) で `read:analytics` スコープを持つキーを作成します。Teams プランでは、[支出レポート CSV](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) をエクスポートします。これはユーザーごとおよびモデルごとのトークン使用量と推定支出をリストします。
 
-[Claude Enterprise 消費ガイド](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide) は管理者向けの計画リファレンスです。Claude チャット、Claude Code、および Cowork 全体で消費がどのように異なるかを説明しています。チャットシートよりもコーディングシートに多くの予算を計上してください。各 Claude Code ターンはファイルコンテンツ、ツール呼び出し、および多段階推論を含むため、1 つのデバッグセッションがチャットの 1 日分以上を消費することがあります。
+[Claude Enterprise 消費ガイド](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide) は管理者向けの計画リファレンスです。Claude チャット、Claude Code、および Cowork 全体で消費がどのように異なるかを説明しています。
 
 ### Claude Console
 
-API 組織は [ワークスペース](https://platform.claude.com/docs/en/build-with-claude/workspaces) を通じて Claude Code 支出を管理します。Console で [ワークスペース支出制限を設定](https://platform.claude.com/docs/en/build-with-claude/workspaces#workspace-limits) したり、[コストと使用状況レポートを表示](https://platform.claude.com/docs/en/build-with-claude/workspaces#usage-and-cost-tracking) したりできます。
+API 組織は、組織の [支出制限](https://platform.claude.com/docs/en/api/rate-limits#setting-your-own-spend-limit) と [ワークスペース](https://platform.claude.com/docs/en/build-with-claude/workspaces) を使用して Claude Code 支出を管理します。Console で [ワークスペース支出制限を設定](https://platform.claude.com/docs/en/build-with-claude/workspaces#workspace-limits) したり、[コストと使用状況レポートを表示](https://platform.claude.com/docs/en/build-with-claude/workspaces#usage-and-cost-tracking) したりできます。
 
 > [!NOTE]
 >
 > メンバーが初めてサインインし、Claude Code がそのメンバー用に [API キーを作成](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key) すると、Console 組織に「Claude Code」というワークスペースが自動的に作成されます。このワークスペースの API キーを自分で作成することはできません。このワークスペースは Claude Code の認証と使用専用です。
 >
-> カスタムレート制限を持つ組織の場合、このワークスペースの Claude Code トラフィックは組織全体の API レート制限にカウントされます。Claude Console の [Rate limits ページ](https://platform.claude.com/usage/limits) で [このワークスペースのレート制限](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces) を設定すると、このワークスペースの割り当て分に上限を設け、他の本番ワークロードを保護できます。
+> カスタムレート制限を持つ組織の場合、このワークスペースの Claude Code トラフィックは組織全体の API レート制限にカウントされます。Claude Console の [Rate limits ページ](https://platform.claude.com/usage/limits) で [このワークスペースのレート制限](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces) を設定すると、このワークスペースの割り当て分に上限を設けることができます。
+
+Console の [Cost](https://platform.claude.com/spending/cost) ページと [Usage](https://platform.claude.com/spending/api-usage) ページでは、**No API key** に [API キーなしでサインインした](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key) 開発者の Claude Code 使用量が含まれます。
+
+API キーの有無にかかわらず各ユーザーの使用量を確認するには、いずれかのページで **Group by** を **User** に設定します。サービスアカウントの使用量など、特定の人物に紐付かない使用量は **No user** として表示されます。ユーザー別のグループ化には、すべてのメンバーとワークスペースを閲覧できる [Admin](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions) などのロールが必要です。
 
 ユーザーごとのレポートについては、[Console ダッシュボード](https://platform.claude.com/claude-code) はメンバーごとの支出と受け入れられた行を表示し、[Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) は [Admin API キー](https://platform.claude.com/settings/admin-keys) を使用してプログラムで日次のユーザーごとのメトリクスを返します。[API 顧客向けの analytics](https://code.claude.com/docs/ja/analytics.md#access-analytics-for-api-customers) を参照してください。
 
@@ -259,7 +261,6 @@ Amazon Bedrock、Google Cloud の Agent Platform、および Microsoft Foundry �
 * チームメイトに Sonnet を使用します。これは調整タスクの機能とコストのバランスを取ります。
 * チームを小さく保ちます。各チームメイトは独自のコンテキストウィンドウを実行するため、トークン使用量はおおよそチームサイズに比例します。
 * スポーンプロンプトを焦点を絞ったものにします。チームメイトは CLAUDE.md、MCP サーバー、およびスキルを自動的に読み込みますが、スポーンプロンプト内のすべてが最初からコンテキストに追加されます。
-* 作業が完了したらチームメイトをシャットダウンします。アクティブな各チームメイトは、終了するかセッションが終わるまでトークンを消費し続けます。
 * エージェントチームはデフォルトで無効になっています。[settings.json](https://code.claude.com/docs/ja/settings.md) または環境で `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` を設定して有効にします。[エージェントチームを有効にする](https://code.claude.com/docs/ja/agent-teams.md#enable-agent-teams) を参照してください。
 
 ## トークン使用量を削減する
@@ -272,7 +273,7 @@ Amazon Bedrock、Google Cloud の Agent Platform、および Microsoft Foundry �
 
 `/usage` を使用して現在のトークン使用量を確認するか、[ステータスラインを設定](https://code.claude.com/docs/ja/statusline.md#context-window-usage) して継続的に表示します。
 
-* **タスク間でクリアする**: 関連のない作業に切り替えるときは `/clear` を使用して新しく開始します。古いコンテキストは後続のすべてのメッセージでトークンを無駄にします。クリアする前に `/rename` を使用してセッションに名前を付けると、後で簡単に見つけることができます。その後 `/resume` を使用して復帰します。
+* **タスク間でクリアする**: 関連のない作業に切り替えるときは `/clear` を使用して新しく開始します。古いコンテキストは後続のすべてのメッセージでトークンを無駄にします。ターミナルでは、`/clear <name>` を実行して離れるセッションに名前を付け、その後 `/resume` でそのセッションに復帰します。
 * **カスタムのコンテキスト圧縮指示を追加する**: `/compact Focus on code samples and API usage` は、要約中に保持する内容を Claude に指示します。
 
 プロジェクトのルートにある CLAUDE.md ファイルで圧縮の動作をカスタマイズすることもできます。
@@ -285,7 +286,9 @@ When you are using compact, please focus on test output and code changes
 
 ### 適切なモデルを選択する
 
-ほとんどのコーディングやその他の複雑な多段階の作業には Opus から始め、より軽量で範囲が明確なタスクには Opus よりもコストが低い Sonnet に切り替えます。`/model` を使用してセッション中にモデルを切り替えるか、`/config` でデフォルトを設定します。Opus への切り替えは [セッションのモデルを継承するサブエージェント](https://code.claude.com/docs/ja/model-config.md#setting-your-model) にも適用されます。シンプルなサブエージェントタスクの場合は、[サブエージェント設定](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model) で `model: haiku` を指定します。
+ほとんどのコーディングやその他の複雑な多段階の作業には Opus から始め、より軽量で範囲が明確なタスクには Opus よりもコストが低い Sonnet に切り替えます。ターミナルでは `/model` を実行してモデルを切り替えます。この操作では選択内容がデフォルトとしても保存されます。このセッションのみで切り替えるには、`/model` ピッカーで `s` を押します。
+
+Opus への切り替えは [セッションのモデルを継承するサブエージェント](https://code.claude.com/docs/ja/model-config.md#setting-your-model) にも適用されます。シンプルなサブエージェントタスクの場合は、[サブエージェント設定](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model) で `model: haiku` を指定します。
 
 ### MCP サーバーのオーバーヘッドを削減する
 
@@ -358,7 +361,7 @@ MCP ツール定義は [デフォルトで遅延](https://code.claude.com/docs/j
 
 拡張思考はデフォルトで有効になっています。複雑な計画と推論タスクのパフォーマンスを大幅に向上させるためです。思考トークンは出力トークンとして課金され、デフォルトの予算はモデルに応じてリクエストあたり数万トークンになる可能性があります。
 
-深い推論が不要なシンプルなタスクの場合は、`/effort` または `/model` で [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) を下げるか、`/config` で思考を無効にすることでコストを削減できます。Opus 5.5、Sonnet 5.5、Haiku 5.5、または Fable モデルでは思考をオフにすることはできません。これらは常に拡張思考を使用します。
+よりシンプルなタスクの場合は、`/effort` または `/model` で [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) を下げることでコストを削減できます。代わりに `/config` で思考をオフにするには、[どのモデルとプロバイダーでそれが可能か](https://code.claude.com/docs/ja/model-config.md#where-you-cant-turn-thinking-off) を確認してください。
 
 [固定思考予算](https://code.claude.com/docs/ja/model-config.md#adaptive-reasoning-and-fixed-thinking-budgets) を持つモデルでは、`MAX_THINKING_TOKENS` [環境変数](https://code.claude.com/docs/ja/env-vars.md) を設定することで予算を下げることもできます。たとえば `MAX_THINKING_TOKENS=8000` です。適応推論モデルはゼロ以外の予算を無視するため、代わりに effort レベルを使用します。
 
@@ -380,7 +383,7 @@ MCP ツール定義は [デフォルトで遅延](https://code.claude.com/docs/j
 
 より長いまたはより複雑な作業の場合、これらの習慣は間違った方向に進むことからのトークン浪費を回避するのに役立ちます。
 
-* **複雑なタスクに plan モードを使用する**: Shift+Tab を押して実装前に [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode) に切り替えます。Claude はコードベースを探索し、承認のためのアプローチを提案し、初期の方向が間違っている場合の高額な再作業を防ぎます。
+* **複雑なタスクに plan モードを使用する**: 実装前に [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode) で開始します。Claude はコードベースを探索し、承認のためのアプローチを提案し、初期の方向が間違っている場合の高額な再作業を防ぎます。
 * **早期に方向を修正する**: Claude が間違った方向に向かい始めたら、Escape を押してすぐに停止します。`/rewind` を使用するか、Escape をダブルタップして、会話とコードを以前のチェックポイントに復元します。
 * **検証ターゲットを指定する**: テストケースを含める、スクリーンショットを貼り付ける、またはプロンプトで予想される出力を定義します。Claude が独自の作業を検証できる場合、修正を求める必要が生じる前に問題をキャッチします。
 * **段階的にテストする**: 1 つのファイルを作成し、テストしてから続行します。これにより、早期に問題をキャッチします。
@@ -402,7 +405,7 @@ MCP ツール定義は [デフォルトで遅延](https://code.claude.com/docs/j
 * **クロスセッションメッセージ**: Claude Code は[別のセッションからのメッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md)をこのセッションがアイドル状態のときに新しいターンとして配信し、毎回完全なコンテキストを送信します。受信メッセージを配信する代わりに保持するには、[`crossSessionInbound`](https://code.claude.com/docs/ja/settings-reference#crosssessioninbound)を`hold`に設定してください。
 * **ゴールチェックイン**: バックグラウンド作業がアクティブな[ゴール](https://code.claude.com/docs/ja/goal.md)を待機させている間、Claude Code はセッションがアイドル状態でも[その作業をチェックするよう Claude に要求](https://code.claude.com/docs/ja/goal.md#background-work-defers-evaluation)し、完全なコンテキストを送信する新しいターンを開始します。Claude Code はプロンプト間で最大 3 つのアイドルチェックインをゴールごとに開始します。v2.1.246 より前は、アイドルチェックインは無制限でした。チェックインをオフにするには、[`CLAUDE_CODE_GOAL_CHECKIN_MINUTES`](https://code.claude.com/docs/ja/env-vars)を`0`に設定してください。アイドルチェックインには Claude Code v2.1.236 以降が必要です。
 * **サブエージェントとワークフロー**: すべてのサブエージェント、および[動的ワークフロー](https://code.claude.com/docs/ja/workflows.md#cost)が生成するすべてのエージェントは、メイン会話の上に独自のリクエストを送信します。[属性の内訳](#plan-usage-breakdown)はサブエージェントのシェアを表示します。
-* **エージェントチームメイト**: アクティブな[チームメイト](#agent-team-token-costs)ごとに、終了するまでトークンを消費し続けます。
+* **エージェントチームメイト**: 各[チームメイト](#agent-team-token-costs)は、作業中に独自のリクエストを送信します。
 * **コンパクション**: `/compact`は要約するコンテキストを読み込むため、[大規模なコンテキストをコンパクトにする](https://code.claude.com/docs/ja/prompt-caching.md#compacting-the-conversation)こと自体が大規模なリクエストです。継続性ではなく新しいスタートが必要な場合、`/clear`はコストがかかりません。
 
 Pro、Max、Ultra、Team、または Enterprise プランで何を変更すべきかを確認するには、Claude Code のプロンプトで [`/usage`](#plan-usage-breakdown) を実行してください。その内訳は、最近の使用量の 10% 以上を占める動作について変更を推奨します。これらの動作には、長いコンテキストやキャッシュミスが含まれます。
@@ -411,9 +414,4 @@ Pro、Max、Ultra、Team、または Enterprise プランで何を変更すべ�
 
 Claude Code は定期的に更新を受け取り、機能の動作方法（コスト報告を含む）が変わる可能性があります。`claude --version` を実行して、現在のバージョンを確認してください。
 
-アカウント固有の請求に関する質問については、製品内メッセンジャーを通じて Anthropic サポートにお問い合わせください。
-
-* **サブスクリプションプラン**（Pro、Max、Ultra、Team、Enterprise）：[claude.ai](https://claude.ai) にサインインし、左下のイニシャルをクリックして、**Get help** を選択してください
-* **Console（API）請求**：[platform.claude.com](https://platform.claude.com) にサインインし、イニシャルをクリックして、**Get help** を選択してください
-
-各プランで人間のエージェントに連絡できるユーザーを含む完全なフローについては、[How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support) を参照してください。
+アカウントの請求に関する質問については、Anthropic サポートにお問い合わせください。手順と、各プランで人間のエージェントに連絡できるユーザーについては、[How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support) を参照してください。

@@ -79,11 +79,11 @@ GitHub がワークフローに発行する OIDC トークンを信頼するよ�
 
 > [tab] Google Cloud の Agent Platform
 >
-> Google Cloud プロジェクトでフェデレーションリソースを作成し、[ワークロードアイデンティティフェデレーションドキュメント](https://cloud.google.com/iam/docs/workload-identity-federation) に従います。
+> Claude Code 専用の Google Cloud プロジェクトで信頼構成をセットアップし、[ワークロードアイデンティティフェデレーションドキュメント](https://cloud.google.com/iam/docs/workload-identity-federation) に従います。
 >
-> * 3 つの API を有効にします：IAM Credentials、Security Token Service（STS）、および Agent Platform API（サービス名は `aiplatform.googleapis.com`）
+> * IAM、Resource Manager、Service Account Credentials、Security Token Service、および [Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#1-enable-agent-platform-api) の各 API を有効にします。次に、そのプロジェクトで [モデルアクセスを要求](https://code.claude.com/docs/ja/google-vertex-ai.md#2-request-model-access) します。
 > * 発行者が `https://token.actions.githubusercontent.com` である GitHub OIDC プロバイダーを持つワークロードアイデンティティプールを作成し、プールをリポジトリに制限する属性条件を追加します
-> * `Vertex AI User` ロール（`roles/aiplatform.user`）のみを持つ専用サービスアカウントを作成し、プールがそれを偽装することを許可します
+> * `aiplatform.endpoints.predict` 権限のみを持つ [カスタムロール](https://code.claude.com/docs/ja/google-vertex-ai.md#iam-configuration) を付与した専用サービスアカウントを作成し、プールがそれを偽装することを許可します
 >
 > プロバイダーの完全なリソース名とサービスアカウントのメールアドレスをメモします。次のステップでシークレットとして追加します。
 

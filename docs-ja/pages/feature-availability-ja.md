@@ -62,6 +62,7 @@ Claude Code CLI はすべてのプロバイダーで動作します。プロバ�
 * [PR Steward](https://code.claude.com/docs/ja/pr-steward.md)：Team および Enterprise プラン
 * [Claude Approvals](https://code.claude.com/docs/ja/approvals.md)：Team および Enterprise プラン
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md)
+* [MCP イベント](https://code.claude.com/docs/ja/mcp.md#mcp-events)
 * [Chrome 拡張機能](https://code.claude.com/docs/ja/chrome.md)
 * [コンピューター操作](https://code.claude.com/docs/ja/computer-use.md)
 * [アーティファクト](https://code.claude.com/docs/ja/artifacts.md)：Pro、Max、Ultra、Team、Enterprise プラン
@@ -353,9 +354,11 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | :- | :- | :- | :- | :- | :- |
 | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
+| [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | Owner が有効化 | Owner が有効化 |
+| 音声通話（[Desktop と claude.ai/code](https://code.claude.com/docs/ja/desktop.md#talk-to-claude-in-a-voice-call)） | ✓ | ✓ | ✓ | ✓ | ✗ |
 | [チャネル](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
 | [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
+| [MCP イベント](https://code.claude.com/docs/ja/mcp.md#mcp-events) | ✓ | ✓ | ✓ | ✗ | ✗ |
 | Computer use（[CLI](https://code.claude.com/docs/ja/computer-use.md)） | ✓ | ✓ | ✓ | Owner が有効化 | Owner が有効化 |
 | [Code Review](https://code.claude.com/docs/ja/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

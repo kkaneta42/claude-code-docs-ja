@@ -240,13 +240,11 @@ Agent SDK および `-p` で開始した非対話型セッションでは、Clau
 
 受信したトレースコンテキストは[イベント](#events)にも適用されます。`TRACEPARENT` が設定された Agent SDK および `-p` セッションでは、トレースエクスポーターが設定されていない場合でも、各 OTLP イベントログレコードにアプリケーションのトレースと結び付ける `trace_id` と `span_id` の値が付与されるため、ログバックエンドでイベントをトレースの他の部分と関連付けることができます。
 
-インタラクションがアクティブな間に出力されたレコードには、Claude Code がスパンの非同期コンテキストの外で出力した場合（権限プロンプトのコールバック内や、起動中にバッファリングされて後でエクスポートされたレコードなど）でも、インタラクションスパンの ID が付与されます。アクティブなインタラクションスパンがない状態で出力されたレコードには、受信した `TRACEPARENT` の ID が直接付与されます。
-
 #### スパンの階層
 
 ターンを開始するユーザープロンプトは、`claude_code.interaction` ルートスパンを開始します。API 呼び出し、ツール呼び出し、フックの実行は、そのスパンの子として記録されます。
 
-ツールスパンには独自の子スパンが 2 つあります。1 つは権限の決定を待つ時間、もう 1 つは実行自体の時間です。Agent ツールまたはレガシーの Task ツールがサブエージェントを起動すると、サブエージェントの API スパンとツールスパンは親の `claude_code.tool` スパンの下にネストされます。
+ツールスパンには独自の子スパンが 2 つあります。1 つは権限の決定を待つ時間、もう 1 つは実行自体の時間です。Agent ツールまたはレガシーの Task ツールがサブエージェントを起動すると、サブエージェントの API スパンとツールスパンは、そのツール呼び出しの `claude_code.tool.execution` スパンの下にネストされます。
 
 Code Mode では、[コードからの呼び出し](https://code.claude.com/docs/ja/code-mode.md#trace-calls-from-code)は `REPL` ツールの `claude_code.tool.execution` スパンの下にネストされます。
 
@@ -256,13 +254,26 @@ claude_code.interaction
 ├── claude_code.hook                    (requires detailed beta tracing)
 └── claude_code.tool
     ├── claude_code.tool.blocked_on_user
-    ├── claude_code.tool.execution
-    └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
+    └── claude_code.tool.execution
+        └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
 ```
 
 Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` が設定されている場合、`claude_code.interaction` 自体が呼び出し元のスパンの子になります。
 
 `PreToolUse` フックが[ツール呼び出しを延期](https://code.claude.com/docs/ja/hooks.md#defer-a-tool-call-for-later)すると、Claude Code は延期したターンのトレースコンテキストを保存します。セッションを再開してツールが再実行されると、そのツールのスパンは以前のターンのトレースに、そのターンの `claude_code.interaction` スパンの子として加わります。
+
+#### イベントのスパン ID
+
+[`tool_decision`](#tool-decision-event) イベントまたは [`tool_result`](#tool-result-event) イベントを対応する `claude_code.tool` スパンと照合するには、`tool_use_id` 属性で結合します。
+
+[トレース](#traces-beta)がオンの場合、スパンがアクティブな間に出力された[イベント](#events)には、そのスパンの `trace_id` と `span_id` が付与されます。
+
+たとえば、以下のイベントには次のスパンの ID が付与されます。
+
+* **`tool_decision`**: 権限ルール、権限モード、ターミナルでの権限プロンプトへの回答、または Agent SDK の [`canUseTool` コールバック](https://code.claude.com/docs/ja/agent-sdk/user-input)が呼び出しを決定した場合は、そのツール呼び出しの `claude_code.tool.blocked_on_user` スパン
+* **メインセッション内の、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)と [Code Mode](https://code.claude.com/docs/ja/code-mode.md) の外での `tool_result`**: `claude_code.interaction` スパン
+
+環境に `TRACEPARENT` が設定された Agent SDK および `claude -p` セッションでは、アクティブなスパンがない状態で出力されたイベントには、その変数の ID が付与されます。
 
 #### スパン属性
 
@@ -501,9 +512,9 @@ Claude Code は、これらの値を OTLP リソースブロックで送信す�
 
 ### Desktop SSH セッションにテレメトリを関連付ける
 
-[Desktop SSH セッション](https://code.claude.com/docs/ja/desktop.md#ssh-sessions)がどのリモートマシンで実行されたかを確認するには、[`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on) を設定するか、[カスタム属性で各マシンに名前を付けます](#name-each-remote-machine-in-a-custom-attribute)。メトリクスのデータポイントに名前が必要な場合は、カスタム属性を選択してください。`OTEL_RESOURCE_INCLUDE_HOST=1` では、`host.name` はリソースブロックにのみ表示されます。
+[Desktop SSH セッション](https://code.claude.com/docs/ja/desktop-ssh.md)がどのリモートマシンで実行されたかを確認するには、[`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on) を設定するか、[カスタム属性で各マシンに名前を付けます](#name-each-remote-machine-in-a-custom-attribute)。メトリクスのデータポイントに名前が必要な場合は、カスタム属性を選択してください。`OTEL_RESOURCE_INCLUDE_HOST=1` では、`host.name` はリソースブロックにのみ表示されます。
 
-`OTEL_RESOURCE_INCLUDE_HOST` は、リモートマシン上の、[セッションが読み取る管理設定ファイル](https://code.claude.com/docs/ja/desktop.md#managed-settings)内でテレメトリをオンにする `env` ブロックで設定します。[セッションが実行する Claude Code のコピー](https://code.claude.com/docs/ja/desktop.md#files-and-processes-on-the-remote-machine)は v2.1.326 以降である必要があります。`host.name` と `host.id` が届かない場合は、[ホスト属性が見つからない場合のトラブルシューティング](#troubleshoot-missing-host-attributes)を参照してください。
+`OTEL_RESOURCE_INCLUDE_HOST` は、リモートマシン上の、[セッションが読み取る管理設定ファイル](https://code.claude.com/docs/ja/desktop.md#managed-settings)内でテレメトリをオンにする `env` ブロックで設定します。[セッションが実行する Claude Code のコピー](https://code.claude.com/docs/ja/desktop-ssh-admin.md#files-and-processes-on-the-remote-machine)は v2.1.326 以降である必要があります。`host.name` と `host.id` が届かない場合は、[ホスト属性が見つからない場合のトラブルシューティング](#troubleshoot-missing-host-attributes)を参照してください。
 
 #### カスタム属性で各リモートマシンに名前を付ける
 
@@ -1722,10 +1733,18 @@ OpenTelemetry イベントは Claude Code アクティビティの監査デー�
 
 開発者が開始したセッションでは、MCP ツール呼び出し、Bash コマンド、ファイル編集はその開発者に帰属します。このようなセッションでは、Claude Code は個別のサービスアカウントとして動作することはありません。各イベントに記録される ID は、開発者自身の Claude アカウント、または [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションでの開発者の IdP ID です。Claude Tag チャネルセッションでは、Claude は代わりにあなたの組織の [共有 ID](https://code.claude.com/docs/ja/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) として機能します。
 
-Claude Code が直接 API キーで認証する場合、または Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry に対して認証する場合、セッションに Claude アカウントはなく、`user.id` と `session.id` のみが入力されます。これらのデプロイメントでは、`OTEL_RESOURCE_ATTRIBUTES` を使用してユーザー ID を自分で添付し、[管理設定](#administrator-configuration) ファイルまたはローンチラッパーを通じてユーザーごとに設定します。Claude apps gateway セッションはこれを必要としません：[標準属性](#standard-attributes) を参照して、それらのエクスポートが持つ ID を確認してください。
+#### API キーおよびクラウドプロバイダーのセッションにユーザー ID を追加する
 
-```bash theme={null}
-export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+Claude Code が直接 API キーで認証する場合、または Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry に対して認証する場合、ID 属性は `user.id` と `session.id` のみです。ユーザー ID を添付するには、[管理設定](#administrator-configuration) ファイルで `OTEL_RESOURCE_ATTRIBUTES` をユーザーごとに設定し、[チーム属性](#multi-team-organization-support) があれば同じ値に含めます。`/login` を通じてサインインした Claude apps gateway セッションには、すでに [ユーザー ID](#standard-attributes) が含まれています。
+
+この例では、ユーザーのメールアドレスとディレクトリ ID を各イベントに追加します：
+
+```json theme={null}
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+  }
+}
 ```
 
 ### MCP アクティビティを監査する

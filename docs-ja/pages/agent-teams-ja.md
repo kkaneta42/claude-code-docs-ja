@@ -104,7 +104,7 @@ Claude は時々、チームを作成する代わりに [サブエージェン�
 エージェントチームは 2 つの表示モードをサポートしています。
 
 * **In-process**：すべてのチームメンバーがメインターミナル内で実行されます。エージェントパネルで上下矢印キーを使用してチームメンバーを選択し、Enter キーを押してそれを表示して、直接メッセージを入力してください。任意のターミナルで動作します。
-* **分割ペイン**：各チームメンバーが独自のペインを取得します。すべてのユーザーの出力を一度に表示でき、ペインをクリックして直接対話できます。tmux または iTerm2 が必要です。
+* **分割ペイン**：各チームメンバーが独自のペインを取得します。すべてのチームメンバーの出力を一度に表示でき、ペインをクリックして直接対話できます。tmux または iTerm2 が必要です。
 
 > [!NOTE]
 >
@@ -174,13 +174,11 @@ Claude Code は各チームメンバーのモデルを、以下の最初に適�
 
 [`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`](https://code.claude.com/docs/ja/sub-agents#run-every-subagent-on-one-model) を設定した場合、最初の 2 つのソースは適用されません。Claude Code は `CLAUDE_CODE_SUBAGENT_MODEL` が `inherit` 以外に設定されている場合はそこからすべてのチームメンバーのモデルを選択し、それ以外の場合はリーダーの現在のモデルから選択します。Claude Code v2.1.257 以降が必要です。
 
-v2.1.251 より前は、`CLAUDE_CODE_SUBAGENT_MODEL` がこの順序で最初に来ていました。
-
 > [!NOTE]
 >
 > `teammateDefaultModel` は v2.1.234 で削除されました。Claude Code は残された値を無視します。代わりにプロンプトでモデルを指定してください。
 
-Claude Code は、チームメンバーに対して選択したモデルを、[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection) 許可リストが存在する場合はそれに対してチェックします。許可リストが値をブロックすると、Claude Code は別のモデルを代替します。
+Claude Code は、チームメンバーに対して選択したモデルを、[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection) 許可リストが存在する場合はそれに対してチェックします。許可リストが値をブロックすると、Claude Code は別のモデルで代替します。
 
 * **`opus` などのファミリーエイリアス**：Anthropic API および Claude Platform on AWS では、Claude Code はチームメンバーを許可リストが許可するそのファミリーの最新バージョンで実行します。プロバイダー固有のモデル ID を持つプロバイダーでは、[代替が動作しない](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)ため、ブロックされたエイリアスは次の箇条書きに従って他のブロックされた値のようにフォールバックします。
 * **プロバイダー固有のモデル ID を持つプロバイダーで代替が動作しないファミリーエイリアス、またはそのファミリーに許可されたバージョンがないもの、またはその他のブロックされた値**：Claude Code はチームメンバーをリーダーのモデルで実行します。`CLAUDE_CODE_SUBAGENT_MODEL` を設定した場合、Claude Code はそのモデルを最初に試し、これらの同じルールの下で実行します。
@@ -189,7 +187,9 @@ Claude Code は、チームメンバーに対して選択したモデルを、[`
 
 ### チームメンバーが実装前にプランを立てるようにする
 
-複雑またはリスクの高いタスクの場合、チームメンバーが実装前にプランを立てることができます。リーダーが [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)にある間に Claude がスポーンするチームメンバーも、プランが準備できるまで plan モードで動作します。まずリーダーを plan モードに切り替えてから、チームメンバーを要求してください。
+複雑またはリスクの高いタスクの場合、チームメンバーが実装前にプランを立てることができます。リーダーが [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)にある間に Claude がスポーンするチームメンバーも、プランが準備できるまで plan モードで動作します。
+
+`--permission-mode plan` フラグを付けてリーダーを起動してから、チームメンバーを要求してください。
 
 ```text wrap theme={null}
 Spawn an architect teammate to refactor the authentication module.
@@ -309,7 +309,7 @@ Claude Code は指定されたサブエージェント定義を読み込み、�
 * **`skills`**: Claude Code は、どちらの表示モードでも定義の `skills` をチームメイトに適用しません。チームメイトはプロジェクト設定とユーザー設定からスキルを読み込みます。
 * **`mcpServers`**: 分割ペインのチームメイトの場合、Claude Code は[このフィールドのルール](https://code.claude.com/docs/ja/sub-agents.md#scope-mcp-servers-to-a-subagent)に従って定義の `mcpServers` を適用します。このルールは `--agent` で開始したセッションにも適用されます。インプロセスのチームメイトはこのフィールドを無視し、プロジェクト設定とユーザー設定から MCP サーバーを読み込みます。
 
-Claude がすでに実行されていないインプロセスのチームメイトにメッセージを送ると、Claude Code は同じセッション内でそのチームメイトを復帰させ、保存されている会話があれば復元し、そのメッセージを次のプロンプトとして渡します。セッションを再開した後は、[再開に関する制限](#limitations)により、チームメイトはこの方法では復帰しません。
+Claude がすでに実行されていないインプロセスのチームメイトにメッセージを送ると、Claude Code は同じセッション内でそのチームメイトを復帰させます。チームメイトには保存されている会話があれば復元され、そのメッセージが次のプロンプトとして渡されます。終了して再開したセッションについては、[制限事項](#limitations)を参照してください。
 
 復帰させたチームメイトについて、Claude Code は、プロジェクトの `.claude/agents/` ディレクトリまたは `--add-dir` ディレクトリから取得した定義を、[エージェントファイルがあるフォルダーを信頼](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)している場合にのみ再適用します。親フォルダーを信頼していても対象にはなりません。信頼するまでは、チームメイトは定義のツールや指示を一切持たずに復帰し、Claude Code がすべてのインプロセスのチームメイトに追加するツールのみを保持します。通知テキストについては、[チームメイトのエージェント定義が復元されなかった場合](https://code.claude.com/docs/ja/errors.md#teammate-agent-definition-not-restored)を参照してください。
 
@@ -544,7 +544,7 @@ tmux -L claude-swarm-<lead-pid> kill-session -t claude-swarm
 
 Agent teams は実験的な機能です。現在の制限事項は以下の通りです。
 
-* **インプロセス teammates でのセッション再開非対応**: `/resume` と `/rewind` はインプロセス teammates を復元しません。セッションを再開した後、lead が存在しなくなった teammates にメッセージを送ろうとする可能性があります。この場合、lead に新しい teammates をスポーンするよう指示してください。
+* **終了して再開するとインプロセスのチームメイトは停止したままになる**: その後、チームリーダーがチームメイトに連絡できない場合は、新しいチームメイトをスポーンするようチームリーダーに指示してください。
 * **タスク状態が遅延することがある**: teammates は時々タスク完了のマークに失敗し、これが依存タスクをブロックします。タスクが止まっているように見える場合、実際に作業が完了しているかどうかを確認し、タスク状態を手動で更新するか、lead に teammate に促すよう指示してください。
 * **シャットダウンが遅い可能性がある**: teammates は現在のリクエストまたはツール呼び出しを完了してからシャットダウンするため、時間がかかる可能性があります。
 * **セッションごとに 1 つのチーム**: セッションは正確に 1 つのチームを持ち、そのセッションにスコープされています。追加の名前付きチームを作成したり、セッション間でチームを共有したりすることはできません。

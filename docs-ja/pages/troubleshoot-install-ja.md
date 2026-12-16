@@ -1324,4 +1324,4 @@ az login
 1. [GitHub リポジトリ](https://github.com/anthropics/claude-code/issues)で既知の問題を確認するか、オペレーティングシステム、実行したインストールコマンド、および完全なエラー出力を含めて新しい問題を開いてください
 2. `claude --version` が機能するが他に何か問題がある場合は、`claude doctor` を実行して自動診断レポートを取得してください
 3. セッションを開始できる場合は、Claude Code 内で `/feedback` を使用して問題を報告してください
-4. 問題がインストールではなくアカウントに関するものである場合（ログインループ、認識されないサブスクリプション、無効な組織など）は、Anthropic サポートにお問い合わせください。[claude.ai](https://claude.ai)（Console ユーザーの場合：[platform.claude.com](https://platform.claude.com)）にサインインし、左下のイニシャルをクリックして、**Get help** を選択してください。完全なフローについては、[How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support)を参照してください。
+4. 問題がインストールではなくアカウントに関するものである場合（ログインループ、認識されないサブスクリプション、無効な組織など）は、Anthropic サポートにお問い合わせください。手順については、[How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support) を参照してください。

@@ -96,7 +96,7 @@ GitHub への接続は 1 回限りのステップです。既に GitHub CLI を�
 
 既に GitHub CLI（`gh`）を使用している場合は、ターミナルからクラウドセッション用に GitHub を接続できます。これには [Claude Code CLI](https://code.claude.com/docs/ja/quickstart.md) が必要です。Team および Enterprise プランでは、`/web-setup` は Owner が [Quick setup](https://code.claude.com/docs/ja/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise) をオンにした後にのみ利用可能です。
 
-`/web-setup` を実行すると、Claude Code は `gh auth token` が出力するトークンを読み取り、確認を求め、トークンを Anthropic に送信します。Anthropic はそれを claude.ai アカウントで暗号化して保存し、cloud セッションはそれを GitHub アクセスに使用します。これは [削除](#remove-the-web-setup-token) するまで続きます。自分で開始した cloud セッションは、そのトークンがアクセスできる任意のリポジトリにアクセスでき、Claude GitHub App をインストールする必要はありません。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#set-up-github-access)内のスレッドは引き続き Claude GitHub App が必要です。
+`/web-setup` を実行すると、Claude Code は `gh auth token` が出力するトークンを読み取り、確認を求め、トークンを Anthropic に送信します。Anthropic はそれを claude.ai アカウントに紐づけ、暗号化して保存し、cloud セッションはそれを GitHub アクセスに使用します。これは [削除](#remove-the-web-setup-token) するまで続きます。自分で開始した cloud セッションは、そのトークンがアクセスできる任意のリポジトリにアクセスでき、Claude GitHub App をインストールする必要はありません。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#set-up-github-access)内のスレッドは引き続き Claude GitHub App が必要です。
 
 既にブラウザで GitHub を接続している場合、`/web-setup` は続行すると cloud セッションの接続が置き換わることを警告します。
 

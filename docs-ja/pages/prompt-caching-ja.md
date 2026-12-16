@@ -88,8 +88,6 @@ Claude Code は会話中にシステムコンテキスト（ファイル変更�
 
 ターミナルで `/model` を実行すると、キャッシュがまだ温かく、新しいモデルが最後の応答を生成したモデルではない場合にのみ、Claude Code はスイッチの確認を求めます。キャッシュは、Claude Code がこの会話で最後にリクエストを送信した後、または Claude が最後に応答した後、1 つの [キャッシュ TTL](#cache-lifetime) の間、温かいままです。その時間が経過すると、キャッシュは期限切れになるため、Claude Code は確認なしで切り替えます。
 
-v2.1.238 より前では、Claude Code はキャッシュ TTL をチェックせず、キャッシュが期限切れになった後でも確認を求めていました。
-
 [PreModelSwitch フック](https://code.claude.com/docs/ja/hooks.md#premodelswitch-decision-control) を使用して、この確認を必須にするか、スキップすることもできます。
 
 [`opusplan` モデル設定](https://code.claude.com/docs/ja/model-config#opusplan-model-setting) は、plan モード中は Opus に、実行中は Sonnet に解決されるため、各 plan モード切り替えはモデルスイッチであり、新しいキャッシュを開始します。
@@ -105,8 +103,6 @@ Fable モデル、Opus 5.5、Sonnet 5.5、および Opus 5 の [自動モデル�
 ほとんどのモデルでは、セッション中に [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) を変更すると、次のリクエストはキャッシュヒットなしで会話履歴全体を読み込みます。キャッシュがまだ温かい間、Claude Code は最初に変更を確認するよう求めます。
 
 API キーまたは Claude サブスクリプションを使用する場合、Fable 5.1 以降、Opus 5.5、Sonnet 5.5、および Haiku 5.5 では、effort を変更してもキャッシュが保持されます。Claude Code は確認なしに [新しいレベルを適用](https://code.claude.com/docs/ja/model-config.md#when-a-new-effort-level-starts) します。Amazon Bedrock、Google Cloud の Agent Platform、または [Claude アプリゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway) を使用する場合、あるいは [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/ja/llm-gateway-protocol#disable-pre-release-capabilities) を設定した場合や組織が HIPAA 構成を持つ場合は、ほとんどのモデルと同じように動作します。
-
-v2.1.260 より前では、API キーまたは Claude サブスクリプションを使用する Fable 5.1 の effort を変更すると、キャッシュも無効化されていました。
 
 ### fast mode のオン
 
@@ -239,8 +235,6 @@ Claude がすでに読んだソースファイルを編集しても、キャッ�
 ### 出力スタイルを変更する
 
 セッション中に [`/output-style`](https://code.claude.com/docs/ja/output-styles#change-your-output-style)、`/config`、または `outputStyle` 設定で[出力スタイル](https://code.claude.com/docs/ja/output-styles.md)を切り替えると、Claude は次のメッセージから新しいスタイルを使用します。Claude Code は新しいスタイルの指示をメッセージとして会話に配信するため、そのリクエストはシステムプロンプトと以前の会話をキャッシュから読み取ります。
-
-v2.1.251 より前では、セッション中のスタイル切り替えはキャッシュを保持していましたが、`/clear` を実行するか新しいセッションを開始するまで適用されませんでした。
 
 ### スキルとコマンドを呼び出す
 

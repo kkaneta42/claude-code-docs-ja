@@ -335,7 +335,7 @@ Claude Code は `Authorization: Bearer` ヘッダーで ID トークンをゲー
 
 組織が [fast mode](https://code.claude.com/docs/ja/fast-mode.md)を使用する場合は、ここで `/fast` も実行してください。可用性チェックはゲートウェイベース URL に従う代わりに `api.anthropic.com` に直接呼び出すため、ゲートウェイルーティングセッションは推論が機能していても fast mode が利用不可または無効と報告することがあります。[プロキシと LLM ゲートウェイの背後で fast mode を使用する](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-behind-proxies-and-llm-gateways)は、各メッセージを、fast mode を復元する変数に対応付けています。これらの変数は[設定の残り](#distribute-the-configuration)と一緒に配布されます。
 
-最後に、送信したメッセージのゲートウェイログをチェックします。認証情報は開発者を識別し、[`x-claude-code-session-id` ヘッダー](https://code.claude.com/docs/ja/llm-gateway-protocol#request-headers)はセッションごとにリクエストをグループ化します。機能が [トラブルシューティング症状](https://code.claude.com/docs/ja/llm-gateway-connect.md#troubleshoot-gateway-errors)で失敗する場合、ゲートウェイはヘッダーを削除またはエラーを書き直しています。上記の [ゲートウェイ要件](#gateway-requirements)を参照してください。
+最後に、送信したメッセージのゲートウェイログをチェックします。認証情報は開発者を識別し、[`x-claude-code-session-id` ヘッダー](https://code.claude.com/docs/ja/llm-gateway-protocol#request-headers)はセッションごとにリクエストをグループ化します。機能が失敗して [トラブルシューティング症状](https://code.claude.com/docs/ja/llm-gateway-connect.md#troubleshoot-gateway-errors)が現れる場合、ゲートウェイはヘッダーを削除またはエラーを書き直しています。上記の [ゲートウェイ要件](#gateway-requirements)を参照してください。
 
 ## ゲートウェイを維持する
 

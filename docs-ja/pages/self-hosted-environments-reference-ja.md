@@ -53,6 +53,9 @@ agent:
 | `--log-file <path>` | `SELF_HOSTED_RUNNER_LOG_FILE` | 未設定 | stdout と stderr に加えて、ランナーのログをファイルにも出力します。ファイルは `0600` の権限で作成されます。`self-hosted-runner doctor` がローカルでログを tail するために必要です。 |
 | `--log-level <level>` | なし | `info` | `info` または `debug` |
 | `--max-hold-min <n>` | `SELF_HOSTED_RUNNER_MAX_HOLD_MS` | `1440` | `--hold-idle-file` を使用している場合でも、保持されているセッションを、アイドル状態になってから N 分後に解放します。`--release-idle-session-min` 以下の値では何も保持されません。`0` で保持がオフになります。Claude Code v2.1.311 以降が必要です。 |
+| `--nested-model-access [bool]` | `SELF_HOSTED_RUNNER_NESTED_MODEL_ACCESS` | オフ | セッション内のコマンドが `claude -p` を実行し、セッションのオーナーとしてモデルを呼び出せるようにします。これらの呼び出しは確認なしに使用クレジットを請求する可能性があり、セッションの記録には残りません。ユーザーごとのアクセスを分離するには、各ユーザーのセッションを別々の Unix ユーザーとして実行してください。ランナーがセッションに対してアクセスを開放しない場合は、その理由とともに `nested model access NOT OPENED` をログに記録します。Claude Code v2.1.327 以降が必要です。 |
+| `--nested-model-allow <models>` | `SELF_HOSTED_RUNNER_NESTED_MODEL_ALLOW` | 未設定 | `--nested-model-access` が呼び出しを転送する先のモデル ID をカンマ区切りで指定します。ランナーは各呼び出しのモデルを、ホストの `availableModels` 設定ではなくこのリストと照合します。`*` で終わる ID はプレフィックスに一致します。繰り返し指定可能で、`--nested-model-access` を使用する場合は必須です。 |
+| `--nested-model-call-budget <n>` | `SELF_HOSTED_RUNNER_NESTED_MODEL_CALL_BUDGET` | `200` | `--nested-model-access` を通じたセッションあたりのモデル呼び出しの最大数。この上限は呼び出し回数をカウントするもので、支出額を制限するものではありません。カウントは、ランナーの再起動時と、セッションが別のランナーに移動したときにリセットされます。 |
 | `--post-session-hook-timeout-sec <n>` | `SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS` | `60` | ランナーのシャットダウンを含む、すべてのセッション終了時の [`post-session` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#post-session)に割り当てる時間 |
 | `--proxy-authorization-command <command>` | `SELF_HOSTED_RUNNER_PROXY_AUTHORIZATION_COMMAND` | 未設定 | エグレスプロキシへの接続ごとにランナーが実行するシェルコマンド。前後の空白を除去した stdout を `Proxy-Authorization` ヘッダーの値として使用します。`HTTPS_PROXY` または `HTTP_PROXY` が必要で、`--proxy-authorization-file` と組み合わせることはできません。[エグレスプロキシに認証する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#authenticate-to-an-egress-proxy)を参照してください。Claude Code v2.1.238 以降が必要です。 |
 | `--proxy-authorization-file <path>` | `SELF_HOSTED_RUNNER_PROXY_AUTHORIZATION_FILE` | 未設定 | エグレスプロキシへの接続ごとにランナーが読み取るファイル。前後の空白を除去した内容を `Proxy-Authorization` ヘッダーの値として使用します。別のプロセスがその場でローテーションするトークンには、このフラグを使用してください。`--proxy-authorization-command` と同じ要件があり、それと組み合わせることはできません。[エグレスプロキシに認証する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#authenticate-to-an-egress-proxy)を参照してください。Claude Code v2.1.238 以降が必要です。 |
@@ -100,7 +103,7 @@ agent:
 
 | フラグ | デフォルト | 説明 |
 | :- | :- | :- |
-| `--hook-concurrency <n>` | `4` | 並列実行される `spawn-runner` フックの最大数です。1 回のポーリングで取得する起動リクエストの数の上限にもなります。オーケストレーターは、開始したすべてのフックが終了してから新しい起動リクエストを確認するため、1 つのフックが遅いと、そのオーケストレーターの次のフックも遅れます。 |
+| `--hook-concurrency <n>` | `4` | 並列実行される `spawn-runner` フックの最大数です。1 回のポーリングで取得する起動リクエストの数の上限にもなります。 |
 | `--hook-timeout <sec>` | `60` | この秒数が経過するとフックのプロセスツリーを終了します。タイムアウトに 5 秒の強制終了猶予を加えた値は `--expected-spawn-seconds` 未満である必要があり、オーケストレーターは起動時にこれを検証します。 |
 | `--hook-label <label>=<values>` | 未設定 | セッションの [`--metadata`](https://code.claude.com/docs/ja/cli-reference#cli-flags) ラベルを `CLAUDE_RUNNER_META_<LABEL>` としてフックに渡します。許可する値は `size=small,large` や `cpus=1..64` のように列挙します。それ以外の値を持つ起動リクエストは、[セッションの起動がブロックされます](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#the-spawn-runner-hook)。固定フリートのランナーはラベルを無視し、そのセッションを引き受けることができます。ラベルごとにフラグを繰り返し指定し、すべてのレプリカで同一に設定してください。`--min-idle 0` と Claude Code v2.1.328 以降が必要です。 |
 | `--expected-spawn-seconds <sec>` | `120` | オーケストレーターが起動リクエストを受け取ってからランナーが登録されるまでの想定 p99 時間です。プラットフォーム上でキャパシティを待つ時間も含みます。サーバーは 10 から 3600 の範囲を強制します。サーバー側のリースとしてポーリングのたびに送信され、この時間内にランナーが登録されない場合、セッションは新しいオーダー ID で再提供されます。すべてのレプリカで同じ値を使用する必要があります。 |
@@ -145,7 +148,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 
 ## テレメトリ
 
-セッション子は、オフにしない限り、運用テレメトリを Anthropic に送信します。コードまたはリポジトリコンテンツは送信されません。ランナープロセスでテレメトリ変数を設定します。ランナーはサーバー提供の環境変数を適用した後、それらを再アサートするため、オペレーターの設定は常に優先されます。
+セッション子は、オフにしない限り、運用テレメトリを Anthropic に送信します。コードまたはリポジトリコンテンツは送信されません。ランナープロセスでテレメトリ変数を設定します。ランナーはサーバー提供の環境変数を適用した後、それらを再アサートするため、オペレーターの設定がサーバーの設定より優先されます。
 
 1 つのコントロールはセルフホスト環境に固有です。`CLAUDE_CODE_BYOC_ENABLE_DATADOG=1` は Datadog 運用メトリクスにオプトインします。これはセルフホスト環境ではデフォルトでオフです。一般的な Claude Code テレメトリコントロール `DISABLE_TELEMETRY`、`DO_NOT_TRACK`、`DISABLE_ERROR_REPORTING`、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` は [環境変数リファレンス](https://code.claude.com/docs/ja/env-vars.md) に記載されているようにセッション子に適用されます。[`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`](https://code.claude.com/docs/ja/env-vars#variables) は関連していますが異なります。`CLAUDE_CODE_DISABLE_FEATURE_FLAGS=1` を設定するとフィーチャーフラグフェッチが無効になり、`DISABLE_TELEMETRY` も設定されない限りテレメトリはオンのままです。`CLAUDE_CODE_DISABLE_FEATURE_FLAGS` には Claude Code v2.1.319 以降が必要です。
 
@@ -160,10 +163,14 @@ SCM コネクタは利用できないため、このセクションのフラグ�
   "status": "ok",
   "runner_id": "ccrunner_...",
   "active_sessions": 2,
+  "connected": true,
+  "last_error": null,
   "last_poll_at": "2026-03-31T18:04:11.220Z",
   "last_poll_age_ms": 842
 }
 ```
+
+最後のポーリングが失敗した理由を確認するには、`last_error` フィールドを参照してください。ポーリングが 1 回失敗すると `connected` フィールドは `false` に設定され、次に成功すると `true` に設定されます。そのため、`false` が 1 回返されただけでランナーを再起動しないでください。ヘルスポートに到達できるユーザーは誰でも `last_error` を読み取ることができ、そこにはホスト名や、プロキシまたはサーバーが返した文言が表示される場合があります。どちらのフィールドにも Claude Code v2.1.347 以降が必要です。
 
 `last_poll_age_ms` に対してアラートを設定しますが、ライブネスプローブには使用しないでください。ライブネスプローブは HTTP ステータスコードに基づくようにしてください。この値は最後に成功したポーリングからの経過時間であるため、ランナーが Anthropic に到達できない間も増加します。`last_poll_at` と `last_poll_age_ms` の両方は、最初のポーリングが成功するまで `null` です。最初から失敗しているポーリングを検出するには、[Prometheus メトリクス](#prometheus-metrics)に記載されている `claude_code_self_hosted_runner_poll_errors_total` に対してもアラートを設定してください。
 
@@ -179,6 +186,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | :- | :- |
 | `claude_code_self_hosted_runner_info{runner_id,version,client_label}` | 常に `1`。フリートのインベントリ把握やバージョンのずれの検出に役立ちます |
 | `claude_code_self_hosted_runner_capacity` | 設定された `--capacity` |
+| `claude_code_self_hosted_runner_memory_available_bytes` | Linux で、カーネルがプロセスを強制終了するまでに残っているおおよそのメモリ量。この値が、ランナーのコンテナまたはマシンのメモリ上限である `claude_code_self_hosted_runner_memory_limit_bytes` の 10% を下回ると、ランナーは `memory is running out` をログに記録します。`--capacity` を下げるか、メモリを追加してください。Claude Code v2.1.347 以降が必要です。 |
 | `claude_code_self_hosted_runner_active_sessions` | 現在実行中のセッション |
 | `claude_code_self_hosted_runner_locked_account{email}` | ランナーがユーザーにロックされ、`act.email` クレームを含むセッショントークンが発行された時点で存在します。Claude Tag エージェントにロックされたランナーでは、そのセッショントークンに `act.email` が含まれないため、この系列は存在しません。ラベルの値はアカウントのメールアドレスです。メトリクスストアを広く閲覧できる場合は、Prometheus の `metric_relabel_configs` などを使って、スクレイプ時にこのラベルを削除またはハッシュ化してください。 |
 | `claude_code_self_hosted_runner_environment_secret_expiration_timestamp_seconds` | ランナーの環境シークレットが期限切れになる Unix 時刻。期限切れのシークレットではどのランナーも登録できないため、それまでに環境の **Configuration** タブで新しいシークレットを作成してください。[ワークオーダー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)で起動されたランナーには存在しません。v2.1.346 以降が必要です。 |
@@ -188,6 +196,8 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `claude_code_self_hosted_runner_sessions_completed_total{client_platform}` | 正常に終了したセッション。ラベルは同様です。単純な正常終了よりも範囲が広いため、何がカウントされるかについては[セッションライフサイクルカウンターのセマンティクス](#session-lifecycle-counter-semantics)を参照してください。 |
 | `claude_code_self_hosted_runner_sessions_failed_total{client_platform}` | 失敗で終了したセッション。ラベルは同様です。同じ注意点があります。[セッションライフサイクルカウンターのセマンティクス](#session-lifecycle-counter-semantics)を参照してください。 |
 | `claude_code_self_hosted_runner_sessions_interrupted_total{client_platform}` | セッションの結果ではなく運用上の理由でランナーが終了させたセッション。ラベルは同様です。[セッションライフサイクルカウンターのセマンティクス](#session-lifecycle-counter-semantics)を参照してください。 |
+| `claude_code_self_hosted_runner_order_to_registered_seconds` | [オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)で、Anthropic がワークオーダーを発行してからランナーの登録を受け付けるまでの秒数。Claude Code v2.1.330 以降が必要です。 |
+| `claude_code_self_hosted_runner_order_to_first_session_seconds` | オンデマンドランナーで、Anthropic がワークオーダーを発行してからランナーに最初のセッションを割り当てるまでの秒数。`--min-idle` が起動するスタンバイランナーには存在しません。Claude Code v2.1.330 以降が必要です。 |
 | `claude_code_self_hosted_runner_initializing_sessions` | 現在初期化フェーズにあるセッション（割り当てから子プロセスの init イベントまで） |
 | `claude_code_self_hosted_runner_ready_idle_sessions` | `initializing_sessions` のカウントに含まれるセッションのうち、実行するものがない状態で読み込まれたセッション（ユーザーがメッセージを送信せずに開いた一時停止中のセッションなど）。ランナーと子プロセスの両方で v2.1.337 以降が必要です。 |
 | `claude_code_self_hosted_runner_session_queue_wait_seconds` | ポーリングによってランナーに割り当てられるまでに、各セッションが環境のキューで待機した秒数のヒストグラム。[オーケストレーター](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)なしでキュー時間のアラートを行う場合に使用してください。まだ待機中のセッションはサンプリングされません。v2.1.346 以降が必要です。 |
@@ -216,6 +226,8 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `claude_code_self_hosted_orchestrator_pool_active_sessions` | この環境で稼働中のランナーに現在割り当てられているセッション。環境全体の集計値であり、すべてのオーケストレーターインスタンスで同一です。インスタンス間では `SUM` ではなく `MAX` を使用してください。 |
 | `claude_code_self_hosted_orchestrator_spawn_hooks_total{result}` | `spawn-runner` フックの結果の累計：`ok`、`retryable`、`non_retryable`。ランナーが起動するセッション子プロセスではなく、オーケストレーターによるフック呼び出しをカウントします。1 を超える capacity、ウォームプール、同じセッションに対してランナーが再度起動されるケースのすべてで両者がずれるため、`sessions_started_total` とは比較できません。 |
 | `claude_code_self_hosted_orchestrator_spawn_hook_duration_seconds` | フック所要時間のヒストグラム |
+| `claude_code_self_hosted_orchestrator_spawn_hook_slots`、`claude_code_self_hosted_orchestrator_spawn_hook_slots_busy` | `spawn-runner` フックスロットの合計数とビジー数。合計は `--hook-concurrency` フラグで設定します。すべてのスロットがビジーの場合、オーケストレーターはセッションをポーリングする前に空きスロットを待機します。Claude Code v2.1.348 以降が必要です。 |
+| `claude_code_self_hosted_orchestrator_nack_errors_total{error_kind}` | オーケストレーターが Anthropic に報告できなかった起動失敗（報告が失敗した理由別）：`transport`、`timeout`、`5xx`、`429`、`4xx`。Claude Code v2.1.348 以降が必要です。 |
 | `claude_code_self_hosted_orchestrator_warm_hints_dispatched_total` | プロセス開始以降にディスパッチされたスタンバイ起動リクエスト |
 | `claude_code_self_hosted_orchestrator_session_queue_wait_seconds` | オーケストレーターが起動のために取得するまでに各セッションがキューで待機した秒数のヒストグラム。コントロールプレーンが各セッションの起動リクエストとともに送信するキュー待機タイムスタンプから記録されます。p50/p99 のキュー時間のアラートに使用してください。事前ウォーミングによる起動はサンプリングされません。 |
 | `claude_code_self_hosted_orchestrator_session_queue_wait_by_reason_seconds{reason}` | [起動理由](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#find-out-why-a-spawn-request-was-sent)（`resumed` など）別のキュー待機のヒストグラム。Claude Code v2.1.328 以降が必要です。 |

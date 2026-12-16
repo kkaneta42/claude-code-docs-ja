@@ -176,7 +176,7 @@ VS Code 拡張機能は `vscode://anthropic.claude-code/open` で独自のハン
 
 ## SSH 接続で Claude Desktop セッションを開く
 
-Claude Desktop は独自の `claude://` リンクを処理します。SSH 経由でリモートマシン上の Desktop セッションを開くには、[リンクから SSH セッションを開く](https://code.claude.com/docs/ja/desktop.md#open-an-ssh-session-from-a-link)を参照してください。
+Claude Desktop は独自の `claude://` リンクを処理します。SSH 経由でリモートマシン上の Desktop セッションを開くには、[SSH セッションを開くリンクを共有する](https://code.claude.com/docs/ja/desktop-ssh-admin.md#open-an-ssh-session-from-a-link)を参照してください。
 
 ## Claude モバイルアプリでセッションを開く
 

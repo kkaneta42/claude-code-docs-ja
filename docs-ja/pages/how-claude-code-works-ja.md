@@ -167,7 +167,7 @@ Claude Code は Claude が編集するファイルのスナップショットを
 
 ### Claude ができることを制御する
 
-Claude が確認なしで実行できる操作を設定するには、権限モードを選択します。`Shift+Tab` を押すと権限モードが順に切り替わります：
+Claude が確認なしで実行できる操作を設定するには、[権限モード](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を選択します：
 
 * **Auto**: 分類器がバックグラウンドでほとんどのアクションをレビューし、確認を求める代わりにリスクのあるものをブロックします。Claude Code v2.1.283 以降では、インタラクティブターミナルと VS Code セッションの [組み込みの開始権限モード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in) です。以前のバージョンでは、Pro、Max、Ultra、Team プランでのみ組み込みの開始権限モードになります。
 * **Manual**: Claude はファイル編集とシェルコマンドの前に確認します
@@ -214,7 +214,7 @@ That's not quite right. The issue is in the session handling.
 最初からやり直すことなく、いつでも Claude の方向を変えられます。次のいずれかを行います。
 
 * **`Esc` を押す**と、Claude をすぐに停止できます。実行中のツール呼び出しはキャンセルされ、Claude は次の指示を待ちます。キューに入っているメッセージがある場合、Claude Code は[それらを次に送信します](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)。
-* **修正を入力して `Enter` キーを押す**と Claude を停止せずに実行します。メッセージは会話内でキューに入っているものとして表示されます。Claude がツール呼び出しを実行している場合、それらの呼び出しが完了するとすぐに、同じターン内でメッセージを読み取り、次のステップの前に調整します。[Claude が作業している間にメッセージをキューに入れる](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)は、他のキューに入っているエントリがいつ送信されるかについて説明しています。
+* **修正を入力して `Enter` キーを押す**と、Claude を停止せずに指示を送れます。メッセージは会話内でキューに入っているものとして表示されます。Claude がツール呼び出しを実行している場合、それらの呼び出しが完了するとすぐに、同じターン内でメッセージを読み取り、次のステップの前に調整します。[Claude が作業している間にメッセージをキューに入れる](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)は、他のキューに入っているエントリがいつ送信されるかについて説明しています。
 
 ### 指示するのではなく委譲する
 

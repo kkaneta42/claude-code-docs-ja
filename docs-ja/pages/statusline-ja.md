@@ -196,7 +196,7 @@ Claude Code は、stdin 経由で以下の JSON フィールドをスクリプ�
 | `workspace.project_dir` | Claude Code が起動されたディレクトリ。セッション中に作業ディレクトリが変更された場合、`cwd` と異なることがあります |
 | `workspace.added_dirs` | `/add-dir` または `--add-dir` で追加されたディレクトリ。何も追加されていない場合は空の配列です |
 | `workspace.git_worktree` | 現在のディレクトリが `git worktree add` で作成されたリンク済み worktree 内にある場合の Git worktree 名。メインの作業ツリーでは存在しません。`worktree.*` はセッションが [worktree セッション](https://code.claude.com/docs/ja/worktrees.md)にある間のみ存在するのに対し、こちらはあらゆる git worktree で設定されます |
-| `workspace.repo.host`, `workspace.repo.owner`, `workspace.repo.name` | `origin` リモートから解析されたリポジトリの識別情報。例：`"github.com"`、`"anthropics"`、`"claude-code"`。git リポジトリの外にいる場合や、`origin` リモートが設定されていない場合は存在しません。サブグループにネストされた gitlab.com プロジェクトの場合、`owner` は `"group/subgroup"` のようにスラッシュを含む完全な名前空間パスになります。v2.1.260 より前は、これらのプロジェクトでは `workspace.repo` が存在しませんでした |
+| `workspace.repo.host`, `workspace.repo.owner`, `workspace.repo.name` | `origin` リモートから解析されたリポジトリの識別情報。例：`"github.com"`、`"anthropics"`、`"claude-code"`。git リポジトリの外にいる場合や、`origin` リモートが設定されていない場合は存在しません。サブグループにネストされた gitlab.com プロジェクトの場合、`owner` は `"group/subgroup"` のようにスラッシュを含む完全な名前空間パスになります |
 | `cost.total_cost_usd` | 推定セッションコスト（USD）。[`modelPricing`](https://code.claude.com/docs/ja/settings-reference#modelpricing) テーブルが有効でない限り、クライアント側で定価に基づいて計算されます。実際の請求額とは異なる場合があります。`/clear` で新しいセッションが開始されると \$0 にリセットされます |
 | `cost.total_duration_ms` | セッションが実行されている合計の実時間（ミリ秒）。再開をまたいで累積され、セッションが実行されていない間の時間は含まれません |
 | `cost.total_api_duration_ms` | API レスポンスの待機に費やされた合計時間（ミリ秒） |

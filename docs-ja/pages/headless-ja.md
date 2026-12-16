@@ -282,6 +282,7 @@ API リクエストが再試行可能なエラーで失敗すると、Claude Cod
 | `retry_delay_ms` | integer | 次の試行までのミリ秒 |
 | `error_status` | integer または null | 失敗した試行の HTTP ステータスコード、または試行が API から HTTP レスポンスを受け取らなかった場合は `null` |
 | `no_response` | object、省略可 | 失敗した試行が[時間内にレスポンスヘッダーを受け取らなかった](https://code.claude.com/docs/ja/errors.md#no-response-from-api)場合にのみ存在します。`waited_ms` はその試行が待機した時間で、`retry_wait_ms` は再試行が待機する時間です。Claude Code v2.1.261 以降が必要です |
+| `usage_limit` | object、省略可 | [`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/ja/errors#tune-retry-behavior) が設定されていて、再試行が[使用制限](https://code.claude.com/docs/ja/errors.md#youve-hit-your-session-limit)のリセットを待機している間にのみ存在します。`resets_at` は Unix 秒単位のリセット時刻です。省略可能な `rate_limit_type` は、`seven_day` などの制限の名前を示します。Claude Code v2.1.348 以降が必要です |
 | `error` | string | エラーカテゴリ：`authentication_failed`、`oauth_org_not_allowed`、`account_on_hold`、`billing_error`、`rate_limit`、`overloaded`、`invalid_request`、`model_not_found`、`server_error`、`max_output_tokens`、`cloud_credential_error`、または `unknown` |
 | `uuid` | string | 一意のイベント識別子 |
 | `session_id` | string | イベントが属するセッション |

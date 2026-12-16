@@ -65,7 +65,7 @@ CLAUDE.md ファイルはいくつかの場所に配置でき、それぞれ異�
 | スコープ | 場所 | 目的 | ユースケース例 | 共有対象 |
 | - | - | - | - | - |
 | **管理ポリシー** | • macOS: `/Library/Application Support/ClaudeCode/CLAUDE.md` • Linux と WSL: `/etc/claude-code/CLAUDE.md` • Windows: `C:\Program Files\ClaudeCode\CLAUDE.md` | IT/DevOps が管理する組織全体の指示 | 企業のコーディング標準、セキュリティポリシー、コンプライアンス要件 | 組織内のすべてのユーザー |
-| **ユーザー指示** | `~/.claude/CLAUDE.md` | すべてのプロジェクトの個人的な設定 | コードスタイルの設定、個人的なツーリングショートカット | 自分のみ（すべてのプロジェクト） |
+| **ユーザー指示** | `~/.claude/CLAUDE.md`、または [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars#variables) として設定したディレクトリ内の `CLAUDE.md` | すべてのプロジェクトの個人的な設定 | コードスタイルの設定、個人的なツーリングショートカット | 自分のみ（すべてのプロジェクト） |
 | **プロジェクト指示** | `./CLAUDE.md` または `./.claude/CLAUDE.md`。`./AGENTS.md` がそれらの代わりに、または一緒にロードされるタイミングについては [AGENTS.md](#agents-md) を参照してください | プロジェクトのチーム共有指示 | プロジェクトアーキテクチャ、コーディング標準、一般的なワークフロー | ソース管理を通じたチームメンバー |
 | **ローカル指示** | `./CLAUDE.local.md` | 個人的なプロジェクト固有の設定。`.gitignore` に追加してください | サンドボックス URL、推奨テストデータ | 自分のみ（現在のプロジェクト） |
 
@@ -112,6 +112,10 @@ Claude に指示ファイルで古い内容または矛盾する内容をチェ�
 CLAUDE.md ファイルは `@path/to/import` 構文を使用して追加ファイルをインポートできます。インポートされたファイルは展開され、それらを参照する CLAUDE.md と一緒にコンテキストにロードされます。
 
 相対パスと絶対パスの両方が許可されます。相対パスは、作業ディレクトリではなく、インポートを含むファイルを基準に解決されます。インポートされたファイルは他のファイルを再帰的にインポートでき、最大深度は 4 ホップです。
+
+> [!NOTE]
+>
+> Windows では、`@C:/Users/me/docs/api-conventions.md` のように、インポートパスをスラッシュで記述してください。フォルダをバックスラッシュで区切ると、ファイルはロードされません。
 
 パスにスペースが含まれるファイルをインポートするには、各スペースの前にバックスラッシュを付けます。バックスラッシュがない場合、インポートが独立した行にあっても、パスは最初のスペースで終了します。引用符で囲まれたパスは、バックスラッシュの有無にかかわらず、まったくインポートされません。このインポートは `Design Docs` という名前のフォルダからファイルをロードします。
 
@@ -286,7 +290,9 @@ ln -s ~/company-standards/security.md .claude/rules/security.md
 
 #### ユーザーレベルルール
 
-`~/.claude/rules/` の個人的なルールはマシン上のすべてのプロジェクトに適用されます。プロジェクト固有ではない設定に使用してください。
+`~/.claude/rules/` の個人的なルールはマシン上のすべてのプロジェクトに適用されます。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars#variables) を設定している場合は、代わりに `$CLAUDE_CONFIG_DIR/rules/` フォルダにルールを保持してください。既存のルールを引き続き使用するには、そのフォルダを `~/.claude/rules` へのシンボリックリンクにしてください。
+
+すべてのプロジェクトで適用したい設定には、個人的なルールを使用してください。
 
 ```text theme={null}
 ~/.claude/rules/
@@ -601,6 +607,7 @@ Claude が指示に従わない場合は、以下の手順が役立ちます：
 * `Instruction file not loaded` という通知が表示された場合は、[その意味と対処方法](https://code.claude.com/docs/ja/errors.md#instruction-file-not-loaded) を参照してください。
 * 作業ディレクトリのサブディレクトリにある `CLAUDE.md` は、起動時ではなくオンデマンドで読み込まれるため、**Memory files** の下には表示されません。読み込まれると、そのパスを含む `Loaded` 行がターミナルに表示されます。新しいファイルをテストするには、Claude に書き込みを依頼するのではなくシェルから作成し、そのサブディレクトリ内のファイルを読むよう Claude に依頼します。
 * 関連する CLAUDE.md がセッションに読み込まれる場所にあることを確認します（[CLAUDE.md ファイルをどこに配置するかを選択する](#choose-where-to-put-claude-md-files) を参照）。
+* [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars#variables) を設定している場合、v2.1.347 以降では `~/.claude` 内の指示ファイルが読み込まれなくなることがあります。既存の `CLAUDE.md` ファイルを引き続き読み込むには、`$CLAUDE_CONFIG_DIR/CLAUDE.md` に `@~/.claude/CLAUDE.md` を追加します。
 * 指示をより具体的にします。「Use 2-space indentation」は「format code nicely」よりも効果的です。
 * CLAUDE.md ファイル全体で矛盾する指示を探します。2 つのファイルが同じ動作に対して異なるガイダンスを提供する場合、Claude は任意に 1 つを選択する可能性があります。
 * Claude Code が独自に追加するガイダンスと指示が競合しているかどうかを確認します。CLAUDE.md がコミットまたはプルリクエストルールを設定する場合、[`includeGitInstructions`](https://code.claude.com/docs/ja/settings-reference#includegitinstructions) で組み込みのものをオフにするか、[`attribution`](https://code.claude.com/docs/ja/settings-reference#attribution) で属性テキストを変更します。

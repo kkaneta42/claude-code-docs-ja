@@ -508,12 +508,13 @@ v2.1.283 より前は、`/mcp` のツールリストは、バインディング�
 | `scroll:fullPageDown` | （未割り当て） | ビューポートの高さ全体分下にスクロールします |
 | `selection:copy` | Ctrl+Shift+C / Cmd+C | 選択したテキストをクリップボードにコピーします |
 | `selection:clear` | （未割り当て） | アクティブなテキスト選択を解除します。v2.1.234 以降が必要です |
-| `selection:extendLeft` | Shift+Left | アクティブな選択を 1 列左に拡張します |
+| `selection:extendLeft` | Shift+Left | アクティブな選択を 1 列左に拡張します。プロンプトが空で何も選択されていない場合は、会話内にカーソルを表示します。矢印キーでカーソルを移動し、Shift+矢印キーでテキストを選択します。カーソルには v2.1.348 以降が必要です |
 | `selection:extendRight` | Shift+Right | アクティブな選択を 1 列右に拡張します |
 | `selection:extendUp` | Shift+Up | アクティブな選択を 1 行上に拡張します。選択が上端に達するとビューポートをスクロールします |
 | `selection:extendDown` | Shift+Down | アクティブな選択を 1 行下に拡張します。選択が下端に達するとビューポートをスクロールします |
 | `selection:extendLineStart` | Shift+Home | アクティブな選択を行頭まで拡張します |
 | `selection:extendLineEnd` | Shift+End | アクティブな選択を行末まで拡張します |
+| `selection:openLink` | Ctrl+] | `selection:extendLeft` が表示するカーソルの位置にあるリンクを開きます。v2.1.348 以降が必要です |
 
 ## キーストロークシンタックス
 

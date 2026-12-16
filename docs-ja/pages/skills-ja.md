@@ -234,7 +234,7 @@ Claude Code は、起動したディレクトリと、そこからリポジト�
 | エンタープライズ、個人、またはプロジェクトのスキルと、[プロジェクト外の追加ディレクトリ](#skills-from-additional-directories)内のスキル | エンタープライズ、個人、またはプロジェクトのスキル。追加ディレクトリのスキルはプレフィックス付きの名前で実行されます。[追加ディレクトリから同じ名前のスキルを実行する](#run-a-same-named-skill-from-an-added-directory)を参照してください |
 | プロジェクト外の 2 つの[追加ディレクトリ](#skills-from-additional-directories) | `--add-dir` または `/add-dir` の順序で先に追加したディレクトリのスキル。もう一方は[プレフィックス付きの名前](#run-a-same-named-skill-from-an-added-directory)で実行されます |
 | プラグインスキルと上記いずれかの場所のスキル | プラグインスキルは `/plugin-name:skill-name` として名前空間が分けられるため、両方とも読み込まれます |
-| 上記のいずれかと、[claude.ai アカウントから同期された](#how-synced-skills-behave)スキルの短い名前 | もう一方のスキルまたはコマンド。同期スキルはその場合、完全な名前でのみ一覧表示・実行されます。[同期スキルの名前が別のコマンドと一致する場合](#when-a-synced-skill-name-matches-another-command)を参照してください |
+| 上記のいずれかと、[claude.ai アカウントから同期された](#how-synced-skills-behave)スキル | [同期スキルの名前が別のコマンドと一致する場合](#when-a-synced-skill-name-matches-another-command)を参照してください |
 
 ### Cowork とクラウドセッションでスキルを使う
 
@@ -257,12 +257,7 @@ Claude Code は、セッションが実行されるマシン上でユーザー�
 
 Cowork またはクラウドセッションでは、Claude Code は claude.ai アカウントで有効なスキルを読み込みます。これらのセッションがどのスキルを取得するかの選び方は、[Cowork とクラウドセッションでのスキル](#skills-in-cowork-and-cloud-sessions)で説明しています。
 
-ターミナルでは、Claude Code は claude.ai アカウントでサインインしたセッションでこれらのスキルを同期します。セッション開始時に、Claude Code はアカウントのスキルをバックグラウンドで `~/.claude/skills/synced/` にダウンロードし、その後セッション実行中に claude.ai の変更を確認します。確認によって claude.ai でスキルが追加、編集、またはオフにされたことが分かると、Claude Code は再起動なしで、実行中のセッションでそれを追加、更新、または削除します。ターミナルセッションでの同期には Claude Code v2.1.273 以降が必要です。
-
-セッションがアイドル状態の間は、確認の頻度が下がります。
-
-* **ユーザーまたは Claude がセッションで作業している間**：約 10 分ごとに確認が実行されます。
-* **セッションがアイドル状態の間**：約 40 分ごとに確認が実行されます。セッションで再び入力したとき、前回の確認から 10 分以上経過していれば、Claude Code は数分以内に確認します。
+ターミナルでは、Claude Code は claude.ai アカウントでサインインしたセッションでこれらのスキルを同期します。セッション開始時に、Claude Code はアカウントのスキルをバックグラウンドでダウンロードします。ターミナルセッションでの同期には Claude Code v2.1.273 以降が必要です。
 
 短い[非対話型](https://code.claude.com/docs/ja/headless.md)の実行は、新しく追加されたスキルのダウンロード前に終了することがあり、その場合は後のセッションでダウンロードされます。非対話型の実行でスキルをダウンロードし、プロンプトに応答する前に一覧を待つようにするには、[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) を `1` に設定します。
 
@@ -294,24 +289,16 @@ Claude Code は同期スキルをダウンロードするだけで、アップ�
 
 #### 同期スキルの名前が別のコマンドと一致する場合
 
-同期スキルは、短い名前 `/<name>` でも、完全な名前 `/anthropic-skills:<name>` でも呼び出せます。別のコマンドが短い名前を使用している場合、`/<name>` はその別のコマンドを実行し、同期スキルは `/anthropic-skills:<name>` としてのみ実行されます。ローカルの `deploy` スキルと同期された `deploy` がある場合、`/deploy` はローカルのスキルを実行し、`/anthropic-skills:deploy` は同期されたものを実行します。v2.1.269 より前は、同期スキルには短い名前しかありませんでした。
+claude.ai から同期されたスキルのうち、別のコマンドと同じ名前を持つものを実行するには、`/` に続けてスキルの完全な名前を入力します。たとえば Anthropic の `pdf` スキルであれば `/anthropic-skills:pdf` です。完全な名前を確認するには、ターミナルで `/skills` を開き、`claude.ai sync` というラベルが付いたスキルの行を確認してください。
 
-`/` メニュー、`/skills`、`/context` では、同期スキルは短い名前で表示されますが、別のコマンドが短い名前を使用している間は完全な名前で表示されます。セッションで `/skills` を実行してください。一覧の下の注記で、短い名前を失った各同期スキルについて説明されます。`~/.claude/` 内の個人スキルやコマンドファイルのいずれかがその名前を使用している場合、その名前を解放するために何の名前を変更または削除すればよいかも注記に示されます。
+共通の名前 `/<name>` を入力すると、別のコマンドが次のようなものである場合、その別のコマンドが実行されます。
 
-v2.1.269 から v2.1.280 までは、これらの一覧ではすべての同期スキルが完全な名前で表示され、`/skills` にはこのような注記がありませんでした。どちらも v2.1.281 で変更されました。
-
-短い名前を使用するコマンドは、次のいずれかです。
-
-* 組み込みコマンドまたは[バンドルスキル](#bundled-skills)。バンドルスキルをオフにした後など、セッションで利用できないものも含みます
+* 組み込みコマンドまたは[バンドルスキル](#bundled-skills)
 * いずれかの[ローカルレベル](#where-skills-live)のスキル、または `.claude/commands/` 内のファイル
-* プラグインスキル
-* [MCP プロンプト](https://code.claude.com/docs/ja/mcp.md#use-mcp-prompts-as-commands)
 
 Claude Code は、由来が分かるように同期スキルにラベルを付けます。`/skills` メニューと `/context` は同期スキルを `claude.ai sync` の下にグループ化し、`/` コマンドメニューは claude.ai 由来であることを示します。
 
-名前を比較する際、Claude Code は大文字・小文字、スペース、不可視文字を無視し、全角文字やダッシュのバリアントなどの互換形式を、対応する通常の文字として扱います。たとえば、`Commit` という名前の同期スキルと `commit` という名前のローカルスキルは同じ名前とみなされるため、`/commit` は引き続きローカルスキルを実行します。
-
-別のアルファベットの似た文字だけが異なる名前は別の名前とみなされ、`claude.ai sync` ラベルによって両者を区別できます。これらのチェックとラベルには Claude Code v2.1.228 以降が必要です。
+別のアルファベットの似た文字だけが異なる名前は別の名前とみなされ、`claude.ai sync` ラベルによって両者を区別できます。
 
 #### 同期スキル用に予約された名前
 
@@ -364,7 +351,7 @@ Claude Code は、[bare モード](https://code.claude.com/docs/ja/headless.md#s
 * **個人またはプロジェクトのスキル**：スキルのディレクトリ `~/.claude/skills/<skill-name>/` または `.claude/skills/<skill-name>/` を削除します。Claude Code は[現在のセッションで `/skills` からそれを除外します](#live-change-detection)。Claude Code がすでにそこから読み込んだ内容は、[スキルコンテンツのライフサイクル](#skill-content-lifecycle)に従います。
 * **エンタープライズスキル**：管理者が、[管理設定ディレクトリ](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)内の `.claude/skills/` からスキルのディレクトリを削除します。たとえば Linux では `/etc/claude-code/.claude/skills/<skill-name>/` です。
 * **プラグインスキル**：`/plugin` メニューから、または `/plugin uninstall <plugin-name>@<marketplace-name>` で、そのスキルを提供するプラグインを無効化またはアンインストールします。Claude Code は、[変更が適用された](https://code.claude.com/docs/ja/plugins/cli-reference.md#reload-plugins)とき、または再起動したときに、プラグインのスキルをアンロードします。
-* **claude.ai から同期されたスキル**：[有効にした](#skills-in-cowork-and-cloud-sessions)のと同じ場所で、claude.ai アカウントのスキルをオフにします。Claude Code は、次回[スキルを同期する](#where-synced-skills-load)ときに、`~/.claude/skills/synced/` からそれを削除します。代わりにディレクトリを手動で削除した場合、claude.ai でスキルが有効なままであれば、次回の同期で再びダウンロードされます。
+* **claude.ai から同期されたスキル**：[有効にした](#skills-in-cowork-and-cloud-sessions)のと同じ場所で、claude.ai アカウントのスキルをオフにします。ターミナルでは、Claude Code を再起動して `/skills` を実行し、スキルが表示されなくなったことを確認します。スキルがまだ一覧に表示される場合は、10 分待ってから再度再起動してください。代わりにスキルのファイルを手動で削除した場合、claude.ai でスキルが有効なままであれば、次回の同期で再びダウンロードされます。
 * **バンドルスキル**：[`disableBundledSkills`](#bundled-skills) を `true` に設定するとバンドルスキルがオフになります。また、[`skillOverrides`](#override-skill-visibility-from-settings) で特定のスキルを `"off"` に設定すると、そのスキルを非表示にできます。
 
 個人またはプロジェクトのスキルを残したまま、Claude が自らそれを呼び出さないようにするには、フロントマターで [`disable-model-invocation: true`](#control-who-invokes-a-skill) を設定します。ファイルを編集したくない場合は、[`skillOverrides`](#override-skill-visibility-from-settings) で `"user-invocable-only"` を設定します。
@@ -485,7 +472,7 @@ Unexpected key(s) in SKILL.md frontmatter: argument-hint. Allowed properties are
 | `.claude/commands/` のサブディレクトリ内のファイル | `commands/` からの相対サブディレクトリパス（各 `/` を `:` に置換）、その後に拡張子を除いたファイル名 | `.claude/commands/frontend/component.md` → `/frontend:component` |
 | プラグインの `skills/` サブディレクトリ | フロントマターの `name` またはディレクトリ名（プラグインで名前空間化） | `my-plugin/skills/review/SKILL.md` → `/my-plugin:review`、または `name: fancy` の場合は `/my-plugin:fancy` |
 | プラグインルートの `SKILL.md` | フロントマターの `name`（フォールバックとしてプラグインのディレクトリ名） | `name: review` を持つ `my-plugin/SKILL.md` → `/my-plugin:review`。[プラグインルートの単一スキル](https://code.claude.com/docs/ja/plugins/components.md#skills)を参照 |
-| [claude.ai から同期された](#how-synced-skills-behave)スキル | claude.ai アカウント上のスキル名に `anthropic-skills:` のプレフィックスを付けたもの | アカウントのスキル `deploy` → `/anthropic-skills:deploy`、または他のコマンドがその名前を使用していない間は `/deploy` |
+| [claude.ai から同期された](#how-synced-skills-behave)スキル | claude.ai アカウント上のスキル名 | アカウントのスキル `deploy` → [他のコマンドがその名前を使用していない](#when-a-synced-skill-name-matches-another-command)間は `/deploy` |
 
 プラグインスキルでは、フロントマターの `name` がコマンドの最後のセグメントにあるディレクトリ名を置き換えるため、`name: fancy` を持つ `my-plugin/skills/review/SKILL.md` は `/my-plugin:fancy` になります。別のコマンドがすでにその名前を使用していない限り、プレフィックスなしの `/fancy` でもスキルを呼び出せます。記述した `name` がすでにプラグイン自身のプレフィックスで始まっている場合、v2.1.246 以降の Claude Code はプレフィックスを再度追加しません。たとえば、`name: my-plugin:fancy` は `/my-plugin:fancy` のままになります。v2.1.216 から v2.1.245 までは、`name` がすでにプレフィックスを含んでいる場合、Claude Code はプレフィックスを二重に付けていました。
 
@@ -947,7 +934,7 @@ Skill(deploy *)
 
 v2.1.260 より前は、拒否ルールで修飾されていない名前のみを指定した場合、修飾名で一覧表示されるネストされたスキルを Claude Code はブロックしませんでした。
 
-Claude Code は、`allow` ルールをスキル自身の名前と Claude の呼び出しにおける名前とのみ照合します。[同期されたスキル](#how-synced-skills-behave)をプロンプトなしで承認するには、その[予約済み名前空間](#names-reserved-for-synced-skills)内で名前を指定します。
+Claude Code は、`allow` ルールをスキル自身の名前と Claude の呼び出しにおける名前とのみ照合します。[同期されたスキル](#how-synced-skills-behave)をプロンプトなしで承認するには、その `Use skill` プロンプトに表示される名前で `allow` ルールを追加します。次の例では、[予約済みの `anthropic-skills` 名前空間](#names-reserved-for-synced-skills)内の名前を使用しています。
 
 * `Skill(anthropic-skills:pdf)` は同期された `pdf` スキルを承認します
 * `Skill(anthropic-skills *)` はその名前空間内のすべての同期されたスキルを承認します
@@ -1112,7 +1099,7 @@ Claude Code は `description` フィールドと `when_to_use` フィールド�
 
 ### 個人スキルが消えた
 
-`~/.claude/skills/` に作成したスキルフォルダが消えている場合は、`~/.claude/skills/.trash/` を確認してください。Claude Code が [claude.ai からスキルを同期](#how-synced-skills-behave)する場合、それらを別の `synced` サブフォルダにダウンロードし、作成したフォルダを移動または削除しません。
+`~/.claude/skills/` に作成したスキルフォルダが消えている場合は、`~/.claude/skills/.trash/` を確認してください。
 
 v2.1.280 より前は、`~/.claude/skills/` に `manifest.json` という名前のファイルがあると、Claude Code はそのファイルがリストしたスキルフォルダを `~/.claude/skills/.trash/` の下のタイムスタンプ付きフォルダに移動し、それらのスキルは読み込まれなくなりました。
 

@@ -157,7 +157,7 @@ Dependabot を記載する前に、Actions シークレットと `GITHUB_TOKEN` 
 * **Dependabot が実行をトリガーした場合、または誰かがその実行を再実行した場合**: ほとんどのイベントで、GitHub はデフォルトで読み取り専用の `GITHUB_TOKEN` と、[Actions シークレットの代わりに Dependabot シークレット](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)を与えます
 * **PR Steward のプッシュまたはそのラベルのいずれかが実行をトリガーした場合**: その実行には、チームメイトがトリガーした実行と同じ `GITHUB_TOKEN` の権限と Actions シークレットが与えられます
 
-`github.actor != 'dependabot[bot]'` のように、`github.actor` の条件で記載済みのボットに対するジョブをスキップしている場合、PR Steward がワークフローをトリガーすると、そのジョブが実行される可能性があります。そのジョブがアクセスできる範囲を確認してください。
+`github.actor != 'dependabot[bot]'` のように、`github.actor` の条件を使って記載済みのボットに対するジョブをスキップしている場合、PR Steward がワークフローをトリガーすると、そのジョブが実行される可能性があります。そのジョブがアクセスできる範囲を確認してください。
 
 ### ボットに対して PR Steward をオンにする
 

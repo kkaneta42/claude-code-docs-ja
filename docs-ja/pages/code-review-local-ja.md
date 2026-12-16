@@ -62,7 +62,7 @@ agent:
 | 番号で指定したプルリクエスト | `/code-review 1234` |
 | ファイルまたはディレクトリのパス | `/code-review src/auth` |
 
-対象を指定しない場合、`/code-review` はブランチのアップストリームブランチより先行しているコミットと、コミットされていない変更をレビューします。ブランチにアップストリームがない場合、Claude は `main` または 1 つ前のコミットと比較します。
+対象を指定しない場合、`/code-review` は `origin` リモートのデフォルトブランチより先行しているブランチのコミットと、追跡対象ファイルへのコミットされていない変更をレビューします。Graphite または git-town でスタックされたブランチでは、Claude Code v2.1.347 以降は親ブランチと比較します。
 
 `ultra` を指定した場合、[effort レベルとフラグの後のテキスト](#text-after-the-effort-level-and-flags)で説明しているように、Claude Code は対象を異なる方法で解釈します。
 
@@ -155,8 +155,6 @@ Claude は、ユーザーがコマンドを入力しなくても、自ら `/code
   }
 }
 ```
-
-v2.1.246 より前は、Claude が自ら `/code-review` を開始するのは、Anthropic から取得した機能フラグによって有効化されている場合のみでした。[機能フラグを取得しないセッション](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)では、`/code-review` はユーザーが入力した場合にのみ実行され、スケジュールされた `/code-review` はプレーンテキストとして Claude に届いていました。
 
 ## ultrareview にエスカレーションする
 

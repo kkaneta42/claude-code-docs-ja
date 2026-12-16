@@ -227,11 +227,14 @@ export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 
 `upstreams` は順序付きリストです。ゲートウェイは、要求されたモデルを解決できる最初のアップストリームに推論を転送します。その際、[`groups` リスト](#send-each-team-to-its-own-upstream)にその開発者が含まれていないアップストリームはスキップします。
 
-`5xx`、`429`、`401`、`403`、`404`、またはタイムアウトの場合、ゲートウェイは次のアップストリームにフェイルオーバーします。その他の `4xx` ではフェイルオーバーしません。これらのエラーはアップストリームではなくリクエストに起因するためです。`401` または `403` は、ゲートウェイが使用した認証情報をアップストリームが拒否したか、たとえば要求されたモデルへのアクセスを拒否したことを意味します。`404` は、そのアップストリームが要求されたモデルを提供していないことを意味するため、リスト内の後続のアップストリームが提供できる可能性があります。
-
-アップストリームで `forward_user_identity: true` を設定した場合、開発者のメールアドレスを含むリクエストに対してそのアップストリームが返す `429` はフェイルオーバーしません。[ユーザーごとの制限による拒否が開発者にどのように届くか](#per-user-identity-headers-for-a-proxy-you-run)を参照してください。
+`5xx`、`429`、`401`、`403`、`404`、またはタイムアウトの場合、ゲートウェイは次のアップストリームにフェイルオーバーします。その他の `4xx` ではフェイルオーバーしません。これらのエラーはリクエストに起因するためです。`401` または `403` は、ゲートウェイが使用した認証情報をアップストリームが拒否したか、たとえば要求されたモデルへのアクセスを拒否したことを意味します。`404` は、そのアップストリームが要求されたモデルを提供していないことを意味するため、リスト内の後続のアップストリームが提供できる可能性があります。
 
 `404` でのフェイルオーバーには、ゲートウェイ v2.1.198 以降が必要です。それより前のリリースでは、リスト内の後続のアップストリームがモデルを提供している場合でも、最初の `404` をクライアントに返していました。
+
+ゲートウェイは、次の `429` および `403` レスポンスではフェイルオーバーしません。
+
+* **`429`**: `forward_user_identity: true` を設定したアップストリームが、開発者のメールアドレスを含むリクエストに対して返したもの。[ユーザーごとの制限による拒否が開発者にどのように届くか](#per-user-identity-headers-for-a-proxy-you-run)を参照してください。
+* **`403`**: Amazon Bedrock が、[ユーザープロファイル ID](https://platform.claude.com/docs/en/manage-claude/user-profiles/platforms#amazon-bedrock) を含むリクエストに対して、ゲートウェイの AWS 認証情報や Bedrock の IAM 権限以外の理由で返したもの。Anthropic が[そのユーザープロファイルを制限または禁止しているかどうか](https://platform.claude.com/docs/en/manage-claude/user-profiles/manage-profiles#check-whether-anthropic-has-restricted-or-banned-a-profile)を確認してください。この例外にはゲートウェイ v2.1.348 以降が必要です。
 
 同じプロバイダーの複数のアップストリームには、それぞれ異なる `name:` を設定する必要があります。
 
@@ -739,7 +742,7 @@ AWS SigV4 でリクエストに署名する Amazon Bedrock または Claude Plat
 
 同じプロバイダーを、異なる `name:` を付けて複数回指定できます。これにより、異なるリージョン、異なる認証情報チェーンによる異なるアカウント、プロビジョンドスループットとオンデマンド、プロバイダー間のフォールバックに対応できます。
 
-ゲートウェイはアップストリームを順番に試行します。`5xx`、`429`、`401`、`403`、`404`、タイムアウト、エンドポイントの欠如（`501`）はフェイルオーバーします。その他の `4xx` はフェイルオーバーしません。
+ゲートウェイはアップストリームを順番に試行します。`5xx`、`429`、`401`、`403`、`404`、タイムアウト、エンドポイントの欠如（`501`）は、[一部の `429` および `403` レスポンス](#upstreams)を除いてフェイルオーバーします。
 
 `429` はアップストリームごとの容量を表すため、プロビジョンドスループット（PT）を使い切るとオンデマンドにフェイルオーバーします。アップストリームで [`forward_user_identity: true`](#per-user-identity-headers-for-a-proxy-you-run) を設定した場合、開発者のメールアドレスを含むリクエストへの `429` は代わりにユーザーごとの拒否となり、フェイルオーバーしません。
 
@@ -841,7 +844,9 @@ upstreams:
 | `payments-eng` と `search-eng` | `bedrock-payments`、次に `bedrock-search`、次に `bedrock-shared` |
 | いずれでもない | `bedrock-shared` |
 
-チームのアップストリームが要求されたモデルを `403` で拒否した場合、ゲートウェイはそのチームの行にある、そのモデルを提供する次のアップストリームを試行します。チームを 1 つのアップストリームにとどめるには、すべてのアップストリームに `groups` リストを指定し、そのチームの開発者が属するグループを他のアップストリームが列挙していないことを確認してください。この場合、そのチームにはフェイルオーバーがなくなり、列挙されたどのグループにも属さない開発者のリクエストは [`400` で失敗します](#what-happens-when-a-developer-is-in-no-listed-group)。
+チームのアップストリームが、[フェイルオーバーする](#upstreams) `403` で要求されたモデルを拒否した場合、ゲートウェイはそのチームの行にある、そのモデルを提供する次のアップストリームを試行します。
+
+チームを 1 つのアップストリームにとどめるには、すべてのアップストリームに `groups` リストを指定し、そのチームの開発者が属するグループを他のアップストリームが列挙していないことを確認してください。この場合、そのチームにはフェイルオーバーがなくなり、列挙されたどのグループにも属さない開発者のリクエストは [`400` で失敗します](#what-happens-when-a-developer-is-in-no-listed-group)。
 
 各開発者を意図したアップストリームに到達させるには、完全に一致するエントリを記述し、制限のないアップストリームを最後に配置します。
 
@@ -1078,7 +1083,7 @@ managed:
 >
 > ゲートウェイは独自のユーザーディレクトリを保持しません。ユーザーの IdP トークンから各リクエストを認可し、トークンの `groups` クレームからグループメンバーシップを読み取り、それに対してポリシーを評価します。列挙するロスターはなく、事前作成するアカウントもなく、したがって SCIM エンドポイントもありません。SCIM が同期する先がないためです。
 >
-> ユーザーとグループのライフサイクル管理は、信頼できる情報源、つまり IdP のネイティブな SCIM プロビジョニングまたは専用の ID ガバナンスプラットフォームで実行してください。Claude アカウント自体の SCIM プロビジョニングは [Claude for Enterprise](https://code.claude.com/docs/ja/admin-setup.md) の機能です。
+> ユーザーとグループのライフサイクル管理は、信頼できる唯一の情報源、つまり IdP のネイティブな SCIM プロビジョニングまたは専用の ID ガバナンスプラットフォームで実行してください。Claude アカウント自体の SCIM プロビジョニングは [Claude for Enterprise](https://code.claude.com/docs/ja/admin-setup.md) の機能です。
 >
 > ポリシーの編集とグループの変更では、開発者に反映されるまでの時間が異なります：
 >
@@ -1938,7 +1943,11 @@ CLI の場合、OS ごとの `managed-settings.json` でこれらのキーを設
 
 デフォルトでは、Windows のレジストリポリシーまたは macOS のマネージドプリファレンス plist は、[上記の例外キーとクロスソースチェック](#precedence-with-other-managed-sources)を除き、`managed-settings.json` ファイルとマージするのではなく置き換えます。このスニペットの 3 つのキーはすべて最優先ソースルールに従うため、Group Policy または設定プロファイルを通じてポリシーを配信するフリートは、代わりにそのメカニズムにすべての 3 つを配置する必要があります。
 
-Claude Desktop の場合、Claude Desktop 独自の[マネージド設定](https://claude.com/docs/third-party/claude-desktop/configuration)で `bootstrapUrl` キーを `<listen.public_url>/user/bootstrap` に設定します。サインインフロー及びグループごとのポリシーは、ポリシーが `desktop` キーでサーバー側で opt-in した後、CLI のものと一致します。opt-in がない場合、`/user/bootstrap` は 404 を返します。[Claude Desktop オーバーレイ](#claude-desktop-overlay)でサーバー側の半分を参照してください。
+### Claude Desktop を Claude apps ゲートウェイに接続する
+
+Claude Desktop の場合、Claude Desktop 独自の[マネージド設定](https://claude.com/docs/third-party/claude-desktop/configuration)で `bootstrapUrl` キーを `<listen.public_url>/user/bootstrap` に設定します。その後、ポリシーが `desktop` キーでサーバー側で opt-in すると、サインインフローは CLI のものと一致します。opt-in がない場合、`/user/bootstrap` は 404 を返します。[Claude Desktop オーバーレイ](#claude-desktop-overlay)でサーバー側の半分を参照してください。
+
+### マネージドソースでゲートウェイのサインインキーを設定する
 
 Claude Code は [`forceLoginGatewayUrl`](https://code.claude.com/docs/ja/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/ja/settings-reference#gatewayinternalnetworks)、および [`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) の `"gateway"` 値をマシン上のマネージドソースから認識します。`managed-settings.json`、macOS plist または Windows HKLM レジストリ、またはポリシーヘルパーです。ゲートウェイペイロードでこれらを設定しても、ゲートウェイのサインインは設定されません。開発者自身の `~/.claude/settings.json` については、[ユーザー設定でゲートウェイ URL を設定する](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url-in-user-settings)を参照してください。
 

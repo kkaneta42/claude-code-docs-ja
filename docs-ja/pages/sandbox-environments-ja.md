@@ -14,7 +14,7 @@ agent:
 
 > Claude Code のサンドボックスオプションを比較します。組み込みのサンドボックス化された Bash ツール、サンドボックスランタイム、dev コンテナ、Docker、VM があります。脅威モデルに適した分離を選択してください。
 
-Claude Code を分離することで、セッションが読み取り、書き込み、ネットワーク上でアクセスできる内容を制限します。これは、Claude に権限プロンプトを少なくして作業させたり、無人で実行したりする場合に最も重要です。
+Claude Code を分離することで、セッションが変更できるファイルと、ネットワーク上でアクセスできる範囲を制限します。これは、Claude に権限プロンプトを少なくして作業させたり、無人で実行したりする場合に最も重要です。
 
 Claude Code は、軽量なコマンド単位のサンドボックスから完全に独立した仮想マシンまで、複数の種類の分離環境で実行できます。このページでは、それらを分離内容と必要な要件で比較し、脅威モデルに合ったものを選択するのに役立ち、組織全体でその選択を強制する方法を示します。
 
@@ -49,7 +49,7 @@ Claude Code は、軽量なコマンド単位のサンドボックスから完�
 
 | 実現したいこと | 開始するもの |
 | :- | :- |
-| 自分のマシンでの日常的な作業中に権限プロンプトを減らす | 自動許可モードの [サンドボックス化された Bash ツール](https://code.claude.com/docs/ja/sandboxing.md)（`/sandbox` で設定） |
+| 自分のマシンで [auto モード](https://code.claude.com/docs/ja/permission-modes.md)以外の場合に権限プロンプトを減らす | 自動許可モードの [サンドボックス化された Bash ツール](https://code.claude.com/docs/ja/sandboxing.md)（`/sandbox` で設定） |
 | Claude に `--dangerously-skip-permissions` または自動モードで無人で作業させる | 事前設定された [dev コンテナ](https://code.claude.com/docs/ja/devcontainer.md)、任意のコンテナまたは VM、または [サンドボックスランタイム](#sandbox-runtime) |
 | Bash だけでなく MCP サーバーと hooks も分離し、Docker なしで実行する | サンドボックスランタイム |
 | チーム全体でサンドボックス化された環境を標準化する | 事前設定された [dev コンテナ](https://code.claude.com/docs/ja/devcontainer.md)（リポジトリにコピー） |
@@ -77,7 +77,7 @@ Claude Code は、軽量なコマンド単位のサンドボックスから完�
 
 サンドボックス化された Bash ツールは Claude Code に組み込まれています。オペレーティングシステムプリミティブを使用して、Claude が実行する Bash、PowerShell、Monitor ツールのコマンドのファイルシステムとネットワークアクセスを制限します。
 
-`/sandbox` コマンドを実行してサンドボックスパネルを開き、モードを選択してください。[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)ガイドでは、承認モード、デフォルトの制限、およびそれらを変更する方法について説明しています。
+`/sandbox` コマンドを実行してサンドボックスパネルを開き、モードを選択してください。[Bash のサンドボックス化を設定する](https://code.claude.com/docs/ja/sandbox-setup.md)では、サンドボックスモードと、サンドボックス化されたコマンドがアクセスできる範囲を変更する方法について説明しています。
 
 コマンド単位のサンドボックスはセッションで実行されるすべてをカバーしていません。
 
@@ -109,7 +109,7 @@ Linux と WSL2 では、ランタイムは組み込みサンドボックスと�
 セッションが必要とするネットワークドメインを許可してください：
 
 * `api.anthropic.com`、または設定したプロバイダーのエンドポイント。サードパーティプロバイダーでは、`api.anthropic.com` も保持してください。WebFetch ドメインセーフティチェックは、`skipWebFetchPreflight: true` を設定しない限り、デフォルトでそれを呼び出します。
-* `claude.ai` および `platform.claude.com`。[OAuth サインインとトークンリフレッシュ](https://code.claude.com/docs/ja/network-config.md#network-access-requirements)に必要です。API キーで認証された実行では、これら 2 つを削除できます。
+* `claude.ai` および `platform.claude.com`。[OAuth サインインとトークンリフレッシュ](https://code.claude.com/docs/ja/network-config.md#network-access-requirements)に必要です。
 
 Linux と WSL2 では、ランタイムは既に存在するパスにのみ書き込み許可を適用します。新しい環境では、最初の起動前に Claude Code の設定パスを作成してください：
 

@@ -482,7 +482,7 @@ claude --worktree feature-auth
 claude --permission-mode plan
 ```
 
-セッション中に `Shift+Tab` を押してステータスバーが `⏸ plan mode on` と表示されるまで切り替えることもできます。承認フローとテキストエディタで計画を編集する方法については、[計画モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)を参照してください。
+承認フローとテキストエディタで計画を編集する方法については、[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)を参照してください。
 
 ## 研究を subagent に委譲する
 

@@ -22,6 +22,356 @@ Claude Code公式ドキュメントの日本語版を自動更新・管理する
 **変更ファイル:**
 
 ```
+ docs-ja/pages/admin-setup-ja.md                    |    6 +-
+ docs-ja/pages/agent-teams-ja.md                    |   14 +-
+ docs-ja/pages/agent-view-ja.md                     |    2 +-
+ docs-ja/pages/amazon-bedrock-ja.md                 |    6 +-
+ docs-ja/pages/artifacts-ja.md                      |    8 +-
+ docs-ja/pages/authentication-ja.md                 |    2 +-
+ docs-ja/pages/champion-kit-ja.md                   |   10 +-
+ docs-ja/pages/changelog.md                         |  107 ++
+ docs-ja/pages/channels-ja.md                       |    8 +-
+ docs-ja/pages/channels-reference-ja.md             |    4 -
+ docs-ja/pages/chrome-ja.md                         |    2 +-
+ docs-ja/pages/claude-apps-gateway-config-ja.md     |   23 +-
+ docs-ja/pages/claude-apps-gateway-deploy-ja.md     |    6 +-
+ docs-ja/pages/claude-apps-gateway-ja.md            |   13 +-
+ docs-ja/pages/claude-apps-gateway-on-aws-ja.md     |    2 +-
+ docs-ja/pages/claude-code-on-the-web-ja.md         |    2 +-
+ docs-ja/pages/cli-reference-ja.md                  |    2 +-
+ docs-ja/pages/code-mode-ja.md                      |    2 +-
+ docs-ja/pages/code-review-local-ja.md              |    4 +-
+ docs-ja/pages/commands-ja.md                       |   11 +-
+ docs-ja/pages/common-workflows-ja.md               |    2 +-
+ docs-ja/pages/costs-ja.md                          |   54 +-
+ docs-ja/pages/data-usage-ja.md                     |    2 +-
+ docs-ja/pages/deep-links-ja.md                     |    2 +-
+ docs-ja/pages/desktop-ios-simulator-ja.md          |   23 +-
+ docs-ja/pages/desktop-ja.md                        | 1878 +++-----------------
+ docs-ja/pages/desktop-quickstart-ja.md             |    2 +-
+ docs-ja/pages/desktop-scheduled-tasks-ja.md        |    2 +-
+ docs-ja/pages/desktop-ssh-admin-ja.md              |  551 +++++-
+ docs-ja/pages/desktop-ssh-ja.md                    |  217 ++-
+ docs-ja/pages/desktop-ssh-troubleshooting-ja.md    |  425 ++++-
+ docs-ja/pages/devcontainer-ja.md                   |    6 +-
+ docs-ja/pages/env-vars-ja.md                       |   25 +-
+ docs-ja/pages/errors-ja.md                         |   75 +-
+ docs-ja/pages/fast-mode-ja.md                      |    2 +-
+ docs-ja/pages/feature-availability-ja.md           |    5 +-
+ docs-ja/pages/fullscreen-ja.md                     |    2 +
+ docs-ja/pages/gateways-ja.md                       |    4 +-
+ docs-ja/pages/github-actions-cloud-providers-ja.md |    6 +-
+ docs-ja/pages/glossary-ja.md                       |    4 +-
+ docs-ja/pages/google-vertex-ai-ja.md               |    4 +-
+ docs-ja/pages/headless-ja.md                       |    1 +
+ docs-ja/pages/hipaa-setup-ja.md                    |   31 +-
+ docs-ja/pages/hooks-ja.md                          |   15 +-
+ docs-ja/pages/how-claude-code-works-ja.md          |    4 +-
+ docs-ja/pages/interactive-mode-ja.md               |   10 +-
+ docs-ja/pages/keybindings-ja.md                    |    3 +-
+ docs-ja/pages/large-codebases-ja.md                |    2 +-
+ docs-ja/pages/llm-gateway-connect-ja.md            |   16 +-
+ docs-ja/pages/llm-gateway-protocol-ja.md           |   14 +-
+ docs-ja/pages/llm-gateway-rollout-ja.md            |    2 +-
+ docs-ja/pages/managed-settings-ja.md               |    6 +-
+ docs-ja/pages/mcp-ja.md                            |   49 +-
+ docs-ja/pages/memory-ja.md                         |   11 +-
+ docs-ja/pages/model-config-ja.md                   |   18 +-
+ docs-ja/pages/monitoring-usage-ja.md               |   39 +-
+ docs-ja/pages/network-config-ja.md                 |    2 +-
+ docs-ja/pages/permission-modes-ja.md               |   41 +-
+ docs-ja/pages/platforms-ja.md                      |    2 +-
+ docs-ja/pages/pr-steward-pull-requests-ja.md       |    4 +-
+ docs-ja/pages/pr-steward-setup-ja.md               |    2 +-
+ docs-ja/pages/prompt-caching-ja.md                 |    6 -
+ docs-ja/pages/quickstart-ja.md                     |   10 +-
+ docs-ja/pages/remote-control-ja.md                 |   29 +-
+ docs-ja/pages/routines-ja.md                       |    2 +
+ docs-ja/pages/sandbox-environments-ja.md           |    8 +-
+ docs-ja/pages/security-guidance-ja.md              |    2 +-
+ .../self-hosted-environments-configuration-ja.md   |   40 +-
+ .../pages/self-hosted-environments-deploy-ja.md    |   47 +-
+ docs-ja/pages/self-hosted-environments-ja.md       |    2 +-
+ .../pages/self-hosted-environments-reference-ja.md |   16 +-
+ docs-ja/pages/settings-ja.md                       |    6 +-
+ docs-ja/pages/settings-reference-ja.md             |  130 +-
+ docs-ja/pages/setup-ja.md                          |   19 +-
+ docs-ja/pages/share-sessions-ja.md                 |    4 +-
+ docs-ja/pages/skills-ja.md                         |   33 +-
+ docs-ja/pages/statusline-ja.md                     |    2 +-
+ docs-ja/pages/sub-agents-ja.md                     |    2 +-
+ docs-ja/pages/terminal-config-ja.md                |    2 +-
+ docs-ja/pages/tools-reference-ja.md                |  129 +-
+ docs-ja/pages/troubleshoot-install-ja.md           |    2 +-
+ docs-ja/pages/troubleshooting-ja.md                |    2 +-
+ docs-ja/pages/ultrareview-ja.md                    |    2 -
+ docs-ja/pages/voice-dictation-ja.md                |    2 +-
+ docs-ja/pages/vs-code-guide-ja.md                  |    4 +-
+ docs-ja/pages/vs-code-settings-ja.md               |    8 +-
+ docs-ja/pages/web-quickstart-ja.md                 |    2 +-
+ docs-ja/pages/worktrees-ja.md                      |    4 +-
+ 88 files changed, 2237 insertions(+), 2075 deletions(-)
+```
+
+<details>
+<summary>admin-setup-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/admin-setup-ja.md b/docs-ja/pages/admin-setup-ja.md
+index ddaad9b..cc693ce 100644
+--- a/docs-ja/pages/admin-setup-ja.md
++++ b/docs-ja/pages/admin-setup-ja.md
+@@ -37,5 +37,5 @@ Claude Code は複数の API プロバイダーのいずれかを通じて Claud
+ | プロバイダー | 選択する場合 |
+ | :- | :- |
+-| Claude for Teams / Enterprise | Claude Code と claude.ai を 1 つのシート単位のサブスクリプションで実行したい場合。実行するインフラストラクチャは不要です。これがデフォルトの推奨事項です。 |
++| Claude for Teams / Enterprise | Claude Code と claude.ai を 1 つのサブスクリプションにまとめたい場合。実行するインフラストラクチャは不要です。これがデフォルトの推奨事項です。 |
+ | Claude Console | API ファーストまたは従量課金を希望する場合 |
+ | Amazon Bedrock | 既存の AWS コンプライアンス制御と課金を継承したい場合 |
+@@ -106,5 +106,5 @@ WSL 2 ユーティリティ VM 内のプロセスは、Windows 側のエンド
+ | [管理ポリシーの CLAUDE.md](https://code.claude.com/docs/ja/memory.md#deploy-organization-wide-claude-md) | クライアントで強制されるルールではなく、組織全体で Claude に与える動作のガイダンス | 管理ポリシーのパスに置くファイル |
+ | [MCP サーバーの制御](https://code.claude.com/docs/ja/managed-mcp.md) | ユーザーが追加または接続できる MCP サーバーを制限したり、固定のセットをデプロイしたり、各ユーザー自身のサーバーに加えてリモートサーバーを全ユーザーに提供したりします | `allowedMcpServers`、`deniedMcpServers`、`allowManagedMcpServersOnly`、`managedMcpServers`、またはデプロイされた `managed-mcp.json` ファイル |
+-| [プラグインマーケットプレイスの制御](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install) | ユーザーが追加およびインストールできるマーケットプレイスソースを制限し、単一の実行のためにプラグイン、エージェント、MCP サーバーをサイドロードする CLI フラグを拒否します。[`command` プラグインソース](https://code.claude.com/docs/ja/plugins/marketplace-reference#command-plugin-source)をブロックし、ターミナルでどのマーケットプレイスのプラグインを提案できるかを許可リストで指定します | `strictKnownMarketplaces`、`blockedMarketplaces`、`disableSideloadFlags`、`disableCommandPluginSources`、`pluginSuggestionMarketplaces` |
++| [プラグインマーケットプレイスの制御](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install) | ユーザーが追加してインストール元にできるマーケットプレイスソースを制限し、単一の実行のためにプラグイン、エージェント、MCP サーバーをサイドロードする CLI フラグを拒否します。[`command` プラグインソース](https://code.claude.com/docs/ja/plugins/marketplace-reference#command-plugin-source)をブロックし、ターミナルでどのマーケットプレイスのプラグインを提案できるかを許可リストで指定します | `strictKnownMarketplaces`、`blockedMarketplaces`、`disableSideloadFlags`、`disableCommandPluginSources`、`pluginSuggestionMarketplaces` |
+ | [カスタマイズのロックダウン](https://code.claude.com/docs/ja/settings-reference.md#strictpluginonlycustomization) | ユーザーおよびプロジェクトのソースからのスキル、エージェント、フック、MCP サーバーをブロックします。スキルをロックすると、[開発者が claude.ai で有効にしたスキル](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)の同期も停止します | `strictPluginOnlyCustomization` |
+ | [claude.ai 同期の無効化](https://code.claude.com/docs/ja/settings-reference.md#syncclaudeaiskills) | 開発者が claude.ai で有効にした[スキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)と[プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)をターミナルセッションがダウンロードしないようにします。claude.ai で組織の **Plugins and skills** 設定をオフにすると、Claude Code は両方の同期を停止します。v2.1.273 以降では、同期済みのものも削除します。その設定をオンのままにしていずれかを停止するには、管理設定でそのキーを `false` に設定します | `syncClaudeAiSkills`、`syncClaudeAiPlugins` |
+@@ -201,5 +201,5 @@ Team または Enterprise プランでは、[Owner](https://code.claude.com/docs
+ | 分析ダッシュボード | Teams / Enterprise でのリーダーボード付き採用度と貢献度メトリクス、Console でのユーザーごとの使用状況と支出メトリクス | Teams / Enterprise は [claude.ai/analytics](https://claude.ai/analytics/claude-code)、Console は [platform.claude.com/claude-code](https://platform.claude.com/claude-code) | [分析](https://code.claude.com/docs/ja/analytics.md) |
+ | プログラムによるレポート | API を通じたユーザーごとの使用状況とコストデータ | Enterprise 向け [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics)、Console 向け [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) | [コスト](https://code.claude.com/docs/ja/costs.md#manage-costs-for-your-organization) |
+-| 支出管理 | 支出制限とレート制限 | Teams / Enterprise の [組織設定](https://claude.ai/admin-settings/usage)、Console のワークスペース制限、サードパーティクラウドではクラウド予算管理またはユーザーごとの [支出制限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md) を備えた [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) | [コスト](https://code.claude.com/docs/ja/costs.md#manage-costs-for-your-organization) |
++| 支出管理 | 支出制限とレート制限 | Teams / Enterprise の [組織設定](https://claude.ai/admin-settings/usage)、Console の組織およびワークスペース制限、サードパーティクラウドではクラウド予算管理またはユーザーごとの [支出制限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md) を備えた [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) | [コスト](https://code.claude.com/docs/ja/costs.md#manage-costs-for-your-organization) |
+ 
+ Teams および Enterprise では、ユーザーごとの使用状況と支出の数値は分析ダッシュボードではなく、組織の分析設定の [支出レポート](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) から取得されます。クラウドプロバイダーは AWS Cost Explorer、GCP Billing、または Azure Cost Management を通じて支出を公開します。Claude チャット、Claude Code、Cowork 全体にわたるエンタープライズ予算計画については、[Claude Enterprise 消費ガイド](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide) を参照してください。
+```
+
+</details>
+
+<details>
+<summary>agent-teams-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/agent-teams-ja.md b/docs-ja/pages/agent-teams-ja.md
+index 3c79d67..9137c87 100644
+--- a/docs-ja/pages/agent-teams-ja.md
++++ b/docs-ja/pages/agent-teams-ja.md
+@@ -105,5 +105,5 @@ Claude は時々、チームを作成する代わりに [サブエージェン
+ 
+ * **In-process**：すべてのチームメンバーがメインターミナル内で実行されます。エージェントパネルで上下矢印キーを使用してチームメンバーを選択し、Enter キーを押してそれを表示して、直接メッセージを入力してください。任意のターミナルで動作します。
+-* **分割ペイン**：各チームメンバーが独自のペインを取得します。すべてのユーザーの出力を一度に表示でき、ペインをクリックして直接対話できます。tmux または iTerm2 が必要です。
++* **分割ペイン**：各チームメンバーが独自のペインを取得します。すべてのチームメンバーの出力を一度に表示でき、ペインをクリックして直接対話できます。tmux または iTerm2 が必要です。
+ 
+ > [!NOTE]
+@@ -175,11 +175,9 @@ Claude Code は各チームメンバーのモデルを、以下の最初に適
+ [`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`](https://code.claude.com/docs/ja/sub-agents#run-every-subagent-on-one-model) を設定した場合、最初の 2 つのソースは適用されません。Claude Code は `CLAUDE_CODE_SUBAGENT_MODEL` が `inherit` 以外に設定されている場合はそこからすべてのチームメンバーのモデルを選択し、それ以外の場合はリーダーの現在のモデルから選択します。Claude Code v2.1.257 以降が必要です。
+ 
+-v2.1.251 より前は、`CLAUDE_CODE_SUBAGENT_MODEL` がこの順序で最初に来ていました。
+-
+ > [!NOTE]
+ >
+ > `teammateDefaultModel` は v2.1.234 で削除されました。Claude Code は残された値を無視します。代わりにプロンプトでモデルを指定してください。
+ 
+-Claude Code は、チームメンバーに対して選択したモデルを、[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection) 許可リストが存在する場合はそれに対してチェックします。許可リストが値をブロックすると、Claude Code は別のモデルを代替します。
++Claude Code は、チームメンバーに対して選択したモデルを、[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection) 許可リストが存在する場合はそれに対してチェックします。許可リストが値をブロックすると、Claude Code は別のモデルで代替します。
+ 
+ * **`opus` などのファミリーエイリアス**：Anthropic API および Claude Platform on AWS では、Claude Code はチームメンバーを許可リストが許可するそのファミリーの最新バージョンで実行します。プロバイダー固有のモデル ID を持つプロバイダーでは、[代替が動作しない](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)ため、ブロックされたエイリアスは次の箇条書きに従って他のブロックされた値のようにフォールバックします。
+@@ -190,5 +188,7 @@ Claude Code は、チームメンバーに対して選択したモデルを、[`
+ ### チームメンバーが実装前にプランを立てるようにする
+ 
+-複雑またはリスクの高いタスクの場合、チームメンバーが実装前にプランを立てることができます。リーダーが [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)にある間に Claude がスポーンするチームメンバーも、プランが準備できるまで plan モードで動作します。まずリーダーを plan モードに切り替えてから、チームメンバーを要求してください。
++複雑またはリスクの高いタスクの場合、チームメンバーが実装前にプランを立てることができます。リーダーが [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)にある間に Claude がスポーンするチームメンバーも、プランが準備できるまで plan モードで動作します。
++
+```
+
+</details>
+
+<details>
+<summary>agent-view-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/agent-view-ja.md b/docs-ja/pages/agent-view-ja.md
+index c8087f5..be7ba42 100644
+--- a/docs-ja/pages/agent-view-ja.md
++++ b/docs-ja/pages/agent-view-ja.md
+@@ -593,5 +593,5 @@ git worktree が実用的でないリポジトリで worktree 分離をオフに
+ git リポジトリの外では、セッションは作業ディレクトリに直接書き込み、互いに分離されないため、同じファイルを編集する並列セッションのディスパッチは避けてください。別のバージョン管理システムを使用している場合は、[`WorktreeCreate` フック](https://code.claude.com/docs/ja/worktrees#non-git-version-control) を設定すると、Claude は git の場合と同じ方法で編集を分離します。
+ 
+-git リポジトリではないディレクトリでフックが失敗した場合、Claude はそのディレクトリの分離をスキップし、作業ディレクトリをその場で編集します。git リポジトリ内では、編集前に Claude が worktree に移動させるセッションは、その移動が行われるまで共有チェックアウトに対して `Edit`、`Write`、`NotebookEdit` ツールを使用できません。
++git リポジトリではないディレクトリでフックが失敗した場合、Claude はそのディレクトリの分離をスキップし、作業ディレクトリをその場で編集します。Claude が分離するセッションでは、Claude がセッションを worktree に移動するまで、`Edit`、`Write`、`NotebookEdit` ツールは現在のディレクトリ配下にあるメインチェックアウトのパスを拒否します。
+ 
+ セッションの worktree のパスを確認するには、アタッチしてその作業ディレクトリを確認します。
+```
+
+</details>
+
+<details>
+<summary>amazon-bedrock-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/amazon-bedrock-ja.md b/docs-ja/pages/amazon-bedrock-ja.md
+index 2a190d7..8856ccc 100644
+--- a/docs-ja/pages/amazon-bedrock-ja.md
++++ b/docs-ja/pages/amazon-bedrock-ja.md
+@@ -299,5 +299,5 @@ export ANTHROPIC_MODEL='arn:aws:bedrock:us-east-2:your-account-id:application-in
+ ```
+ 
+-1 時間のキャッシュ TTL はデフォルトの 5 分より高いレートで請求されます。[キャッシュの有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)を参照してください。メイン会話と Claude Code が外部で行うリクエストに異なる TTL を設定するには、[TTL を自分で選択してください](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself)。
++1 時間のキャッシュ TTL はデフォルトの 5 分より高いレートで請求されます。[キャッシュの有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)を参照してください。メイン会話と Claude Code がその外部で行うリクエストに異なる TTL を設定するには、[TTL を自分で選択してください](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself)。
+ 
+ > [!NOTE]
+@@ -322,5 +322,7 @@ export ANTHROPIC_MODEL='arn:aws:bedrock:us-east-2:your-account-id:application-in
+ ```
+ 
+-ユーザーが `/model` でこれらのバージョンのいずれかを選択すると、Claude Code はマップされた ARN で Amazon Bedrock を呼び出します。同じマッピングは `--model` または `ANTHROPIC_MODEL` を通じて Anthropic モデル ID を直接渡す場合に適用されます。オーバーライドのないバージョンは、組み込み Amazon Bedrock モデル ID またはスタートアップで検出された一致する推論プロファイルにフォールバックします。v2.1.200 より前では、`--model` と `ANTHROPIC_MODEL` の値はオーバーライドマップを通さずに Amazon Bedrock に到達していました。オーバーライドが `availableModels` および他のモデル設定とどのように相互作用するかについては、[バージョンごとのモデル ID の上書き](https://code.claude.com/docs/ja/model-config.md#override-model-ids-per-version) を参照してください。
++ユーザーが `/model` でこれらのバージョンのいずれかを選択すると、Claude Code はマップされた ARN で Amazon Bedrock を呼び出します。同じマッピングは、`--model` または `ANTHROPIC_MODEL` を通じて Anthropic モデル ID を直接渡す場合にも適用されます。上書きのないバージョンは、組み込み Amazon Bedrock モデル ID またはスタートアップで検出された一致する推論プロファイルにフォールバックします。
++
++上書きが `availableModels` および他のモデル設定とどのように相互作用するかについては、[バージョンごとのモデル ID の上書き](https://code.claude.com/docs/ja/model-config.md#override-model-ids-per-version) を参照してください。
+ 
+ ## スタートアップモデルチェック
+```
+
+</details>
+
+<details>
+<summary>artifacts-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/artifacts-ja.md b/docs-ja/pages/artifacts-ja.md
+index 663ca14..0a2ef2e 100644
+--- a/docs-ja/pages/artifacts-ja.md
++++ b/docs-ja/pages/artifacts-ja.md
+@@ -56,6 +56,6 @@ Build a dashboard artifact of last week's deploy failures by service and keep it
+ 最初の公開後、Claude は URL を出力し、ブラウザで新しいページが開きます。
+ 
+-* **ページを再度開く**：任意の時点で `Ctrl+]` を押すと、セッションの最新のアーティファクトを再度開けます
+-* **このセッションのアーティファクトを確認する**：プロンプトの下にある `⧉` ピルに、アーティファクトの名前、またはセッションに複数ある場合はその数が表示されます。[フルスクリーンレンダリング](https://code.claude.com/docs/ja/fullscreen.md)では、これをクリックすると [`/artifacts`](#find-an-artifact-again) の一覧が開きます
++* **ページを再度開く**：`Ctrl+]` を押すと、セッションの最新のアーティファクトを再度開けます
++* **このセッションのアーティファクトを確認する**：プロンプトの下にある `⧉` ピルに、アーティファクトの名前、またはセッションに複数ある場合はその数が表示されます。[フルスクリーンモード](https://code.claude.com/docs/ja/fullscreen.md)では、これをクリックすると [`/artifacts`](#find-an-artifact-again) の一覧が開きます
+ * **ブラウザが開かないようにする**：環境で `CLAUDE_CODE_ARTIFACT_AUTO_OPEN=0` を設定します
+ * **Remote Control**：claude.ai、Claude Desktop、または Claude モバイルアプリから [Remote Control](https://code.claude.com/docs/ja/remote-control.md) 経由でプロンプトを送信した場合、セッションを実行しているマシンではタブが開きません。ブラウザは、ターミナルで入力したプロンプトから Claude が次にアーティファクトを公開したときに開きます
+@@ -395,5 +395,5 @@ claude.ai で [**Settings > Design systems**](https://claude.ai/settings/design-
+ **2. アーティファクトの編集権限を取得する**
+ 
+-他のユーザーがアーティファクトのオーナーである場合は、ユーザー本人を[編集者](#let-someone-edit-with-you)にするよう依頼してください。
++他のユーザーがアーティファクトのオーナーである場合は、自分を[編集者](#let-someone-edit-with-you)にするよう依頼してください。
+ 
+ **3. 同期を開始する**
+@@ -439,5 +439,5 @@ Claude がスタンドアロンのプロジェクトにアクセスできない
+ | ソースファイルタイプ | 公開されるファイルは `.html`、`.htm`、または `.md` である必要があり、UTF-8 として、またはバイトオーダーマークによってリトルエンディアン UTF-16 としてデコードできる必要があります。Markdown ファイルはスタイル付きドキュメントページとしてレンダリングされ、構文強調表示されたコードが含まれます。デコードできないファイル、または置換文字 `U+FFFD` を含むファイルは、[修正する行と列とともに拒否されます](https://code.claude.com/docs/ja/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
+ | ソースの場所 | ネットワークホストを指すパスにあるファイルは、読み込まれることなく拒否されます。拒否されるパスと、Windows でのマップされたドライブの例外については、[公開されませんでした：そのファイルはネットワーク共有上にあります](https://code.claude.com/docs/ja/errors.md#not-published-that-file-is-on-a-network-share)を参照してください。 |
+-| レンダリングサイズ | レンダリングされたページは 16 MiB 以下である必要があります。大きな埋め込み画像は、サイズ超過で公開が失敗する場合の通常の原因です。 |
++| レンダリングサイズ | レンダリングされたページは 23 MiB 以下である必要があります。16 MiB を超えるページには Claude Code v2.1.348 以降が必要です。大きな埋め込み画像は、サイズ超過で公開が失敗する場合の通常の原因です。 |
+ 
+ アーティファクトを生成することは、他のレスポンスと同様に出力トークンを使用し、スタイル付きページはターミナルテキストと同じコンテンツよりもトークン集約的です。インライン CSS、インタラクティブコントロール用の JavaScript、特にデータ URI として埋め込まれた画像が主な要因です。アーティファクトのトークンコストを削減するには：
+```
+
+</details>
+
+<details>
+<summary>authentication-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/authentication-ja.md b/docs-ja/pages/authentication-ja.md
+index ceede60..3e7e184 100644
+--- a/docs-ja/pages/authentication-ja.md
++++ b/docs-ja/pages/authentication-ja.md
+@@ -274,5 +274,5 @@ Sign-in ends: between 2026-11-20 and 2026-11-23 (2026-11-23T17:04:11.000Z)
+ ### 認証の優先順位
+ 
+-複数の認証情報が存在する場合、Claude Code は以下の順序で 1 つを選択します。組織が[会社のアカウントで組織の LLM ゲートウェイにサインインする](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)よう求めている場合、そのサインインが項目 2 から 7 に置き換わります。
++複数の認証情報が存在する場合、Claude Code は以下の順序で 1 つを選択します。組織が[会社のアカウントで組織の LLM ゲートウェイにサインインする](https://code.claude.com/docs/ja/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)よう求めている場合、そのサインインが項目 2 から 7 の代わりに使われます。
+ 
+ 1. `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_VERTEX`、または `CLAUDE_CODE_USE_FOUNDRY` が設定されている場合のクラウドプロバイダー認証情報。セットアップについては、[サードパーティ統合](https://code.claude.com/docs/ja/third-party-integrations.md)を参照してください。
+```
+
+</details>
+
+<details>
+<summary>champion-kit-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/champion-kit-ja.md b/docs-ja/pages/champion-kit-ja.md
+index f3bbb35..56a194f 100644
+--- a/docs-ja/pages/champion-kit-ja.md
++++ b/docs-ja/pages/champion-kit-ja.md
+@@ -51,5 +51,5 @@ agent:
+ 
+ * 「ディレクトリを @-mention することが機能することを学びました。`@src/components/` を指して、どれがテストを欠いているかを尋ねたところ、見落としていた 2 つが浮かび上がりました。」
+-* 「plan モード（`Shift+Tab`）は提案された変更を最初に示してくれます。だからこそ、共有コードでも安心して使えます。」
++* 「plan モードは提案された変更を最初に示してくれます。だからこそ、共有コードでも安心して使えます。」
+ * 「Stop hook を設定して、長いタスクが完了したときにデスクトップ通知を受け取るようにしました。設定はスレッドにあります。」
+ * 「`/init` を実行すると、リポジトリから `CLAUDE.md` が生成されるため、アシスタントは規約について再度質問するのを停止します。」
+@@ -86,5 +86,5 @@ Stop フックを設定して、長いタスクが完了したときにデスク
+ ```text theme={null}
+ plan モードがあるからこそ、重要なコードでも安心してこれを使えます。
+-「plan」が表示されるまで Shift+Tab を押してください。Claude は作業を始める前に、
++ターミナルで claude --permission-mode plan を実行してください。Claude は作業を始める前に、
+ 提案する変更を示してくれます。
+ ```
+@@ -108,5 +108,5 @@ plan モードがあるからこそ、重要なコードでも安心してこれ
+ ### ドキュメントではなく機能を指す
+ 
+-「Plan mode を試してください。`Shift+Tab` を押して、それが表示されるまで」のような応答は、その瞬間のドキュメントへのリンクよりも有用です。後で詳細が必要な場合、その人は自分で見つけます。今、彼らはブロックを解除する 1 つのことが必要です。
++「プロンプトの先頭に `/plan` を付けてください」のような応答は、その場ではドキュメントへのリンクよりも有用です。後で詳細が必要な場合、その人は自分で見つけます。今、彼らはブロックを解除する 1 つのことが必要です。
+ 
+ ### 聞く可能性のある質問
+@@ -115,5 +115,5 @@ plan モードがあるからこそ、重要なコードでも安心してこれ
+ | - | - | - |
+ | 「最初に何を試すべきですか？」 | 実際だが限定的なタスク、理想的には退屈だが難しくないため、その人が延期している bug または chore を推奨します。 | [一般的なワークフロー](https://code.claude.com/docs/ja/common-workflows.md) |
+-| 「自分のコードを任せても大丈夫ですか？」 | plan モードを紹介します。`Shift+Tab` を押すと plan モードに切り替わり、Claude は作業を始める前に調査を行い、変更を提案します。 | [権限](https://code.claude.com/docs/ja/permissions.md) |
++| 「自分のコードを任せても大丈夫ですか？」 | plan モードを紹介します。Claude は作業を始める前に調査を行い、変更を提案します。 | [権限](https://code.claude.com/docs/ja/permissions.md) |
+```
+
+</details>
+
+<details>
+<summary>changelog.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/changelog.md b/docs-ja/pages/changelog.md
+index 8e4a7db..97a48f0 100644
+--- a/docs-ja/pages/changelog.md
++++ b/docs-ja/pages/changelog.md
+@@ -1,4 +1,111 @@
+ # Changelog
+ 
++## 2.1.348
++
++- Added `attachments` to the input of `UserPromptSubmit` hooks: the images and documents sent with the prompt, with a file path for each image
++- Added keys to select text and open links in fullscreen mode: `Shift+Left` at an empty prompt shows a cursor to select from, and `Ctrl+]` opens the link under it
++- Added `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`: with it set, `claude -p` restores a damaged `~/.claude.json` from its newest good backup instead of exiting
++- Added a warning on stderr when `claude -p` continues although a managed hook couldn't run, timed out or returned invalid JSON (on Windows, only with text output in a terminal)
++- Added a note field to permission prompts in screen reader mode. Select an option, then press Tab
++- Windows: Added a check that refuses an `rm` of your home folder typed directly in a Git Bash command, though not one in a script, `bash -c` or PowerShell
++- Fixed some HTTP MCP servers losing their tools after a short network loss (regression in 2.1.347)
++- Fixed every message failing on newer models behind a gateway or cloud proxy that refuses a new beta header with a 403 naming it (regression in 2.1.347)
++- Fixed Claude restarting a background command, agent, monitor or MCP call that you had stopped, after the app restarts or you reopen the session
++- Fixed the usage limit message repeating each time a background command, scheduled task, teammate or other notice woke Claude at the limit
++- Fixed messages typed during `/compact` or a `!` command being sent as separate turns, one per message
++- Fixed Claude removing passwords and codes from auto memory after you had asked it to remember them, in conversations started on 2.1.341 through 2.1.346
++- Fixed auto mode blocking steps of a plan that you had just approved in the terminal, VS Code or Claude Desktop's Code tab
++- Fixed auto mode refusing Claude's first edit to common project files, such as `package.json`, just because your `PreToolUse` or `PermissionRequest` hooks mention them (regression in 2.1.346)
++- Fixed auto mode refusing some Bash commands that delete nothing as dangerous removals
++- Fixed Claude waiting indefinitely when told to continue only after a background subagent completes
++- Fixed auto mode behind a gateway sending a message up to 13 times when the gateway refuses it with an unexplained 400 or 422 later in a session (regression in 2.1.347)
++- Fixed a slow commit or push being moved to the background when a subagent reported back, where a failing commit hook could erase Claude's next edits
++- Fixed resumed sessions outside auto mode failing with a 400 at every message when a non-Claude model behind a gateway requires its earlier thinking (regression in 2.1.347)
++- Fixed a session resumed right after a compaction overwriting its earlier file backups, so that rewinding code restored the wrong text
++- Fixed rewinds in cloud and `claude remote-control` sessions: one to before a `/compact` came undone when the session restarted, and some were reported as done though the server hadn't saved them
+```
+
+</details>
+
+*...以降省略*
+
+</details>
+
+
+<details>
+<summary>2026-12-16</summary>
+
+**変更ファイル:**
+
+```
  docs-ja/pages/accessibility-ja.md                  |   2 +-
  docs-ja/pages/admin-setup-ja.md                    |  10 +-
  docs-ja/pages/advisor-ja.md                        |   6 +-
@@ -2946,350 +3296,6 @@ index 6b896ac..6155261 100644
 +次の表は、各監視機能で得られる内容と、その機能が利用可能な場所を示しています。
  
  | 機能 | 取得内容 | 利用可能性 | 開始場所 |
-```
-
-</details>
-
-<details>
-<summary>agent-teams-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agent-teams-ja.md b/docs-ja/pages/agent-teams-ja.md
-index e90e72c..c8e2907 100644
---- a/docs-ja/pages/agent-teams-ja.md
-+++ b/docs-ja/pages/agent-teams-ja.md
-@@ -227,5 +227,5 @@ Ask the researcher teammate to shut down
- リーダーはシャットダウンリクエストを送信します。チームメンバーは承認して適切に終了するか、説明付きで却下できます。
- 
--チームの共有ディレクトリは、セッションが終了すると自動的にクリーンアップされるため、別のクリーンアップステップはありません。削除されるディレクトリと、ディスク上に残るディレクトリについては、[Architecture](#architecture) を参照してください。
-+リーダーのセッションが正常に終了すると、Claude Code はチーム設定ディレクトリを削除します。削除されるディレクトリと、ディスク上に残るディレクトリについては、[Architecture](#architecture) を参照してください。
- 
- ### hooks で品質ゲートを実施する
-@@ -266,5 +266,5 @@ Claude Code はタスクの依存関係を自動的に管理します。他の
- チームとタスクは、セッションから派生した名前でローカルに保存されます。名前は `session-` の後にセッション ID の最初の 8 文字が続く形式です。
- 
--* **チーム設定**: `~/.claude/teams/{team-name}/config.json`。Claude Code はセッション終了時にチーム設定ディレクトリを削除します。
-+* **チーム設定**: `~/.claude/teams/{team-name}/config.json`。Claude Code は、リーダーのセッションが正常に終了したときにチーム設定ディレクトリを削除します。
- * **タスクリスト**: `~/.claude/tasks/{team-name}/`。このディレクトリはセッション終了後もディスク上に残ります。[Claude Code がこれを保持する期間](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)を変更するには、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) を設定してください。
- 
-@@ -496,11 +496,39 @@ Claude にチームメンバーを生成するよう指示した後、チーム
- ### 孤立した tmux セッション
- 
--チームが終了した後、tmux セッションが持続する場合、完全にクリーンアップされていない可能性があります。セッションをリストして、チームによって作成されたセッションを終了してください。
-+リーダーのセッションが終了した後も tmux で実行中のチームメイトを停止する方法は、リーダーをどこで起動したかによって異なります。
-+
-+* **tmux 内**：自分の tmux ウィンドウでチームメイトのペインを閉じます
-+* **tmux 外**：ペインは別の tmux サーバー上の `claude-swarm` という名前のセッションにあり、tmux の `-L` フラグを使用してアクセスします
-+
-+残っている `claude-swarm` セッションを終了するには、シェルで以下の手順に従ってください。
-+
-+**1. サーバーのソケットを見つける**
-```
-
-</details>
-
-<details>
-<summary>agent-view-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agent-view-ja.md b/docs-ja/pages/agent-view-ja.md
-index e19bddc..508a678 100644
---- a/docs-ja/pages/agent-view-ja.md
-+++ b/docs-ja/pages/agent-view-ja.md
-@@ -240,7 +240,9 @@ Completed
- 選択した行で `Enter` または `→` を押してアタッチします。エージェントビューは完全なインタラクティブセッションに置き換えられます。アタッチすると、Claude は不在中に何が起こったかの短い要約を投稿します。
- 
--アタッチ中は、[コマンド](https://code.claude.com/docs/ja/commands.md)、キーボードショートカット、機能はすべて動作しますが、以下の例外があります。[`/ship` または `/steward` のウォッチ](https://code.claude.com/docs/ja/ship-command-troubleshooting#a-session-setting-blocks-a-watch) は、バックグラウンドセッションでは開始されません。
-+アタッチ中は、[コマンド](https://code.claude.com/docs/ja/commands.md)、キーボードショートカット、機能はすべて動作しますが、以下の例外があります。[`/ship` または `/steward` のウォッチ](https://code.claude.com/docs/ja/ship-command-troubleshooting#a-session-setting-blocks-a-watch) は、バックグラウンドセッションでは開始されません。Linux では、[`/desktop` コマンド](https://code.claude.com/docs/ja/desktop#coming-from-the-cli) はバックグラウンドセッションでは利用できません。
- 
--アタッチ中は、ターミナルにいる人がダイアログを完了できるため、`/install-github-app` と [`/mcp`](https://code.claude.com/docs/ja/mcp) 設定リストは通常どおり機能します。誰もアタッチしていない場合、これらのコマンドはダイアログを開けないため、セッションはエージェントビューの `Needs input` の下に `open this session to manage MCP servers` のような行とともに表示され、トランスクリプトの返信にも同じ内容が示されます。続行するにはアタッチしてコマンドを再度実行します。アタッチすると入力が必要な行はクリアされます。`/mcp reconnect <server>`、`/mcp enable`、および `/mcp disable` は、どちらの場合もアタッチせずに機能します。
-+> [!NOTE]
-+>
-+> [`/mcp`](https://code.claude.com/docs/ja/mcp) または `/install-github-app` をバックグラウンドセッションに送信し、その行に `open this session to manage MCP servers` のようなテキストが表示された場合は、その行で `Enter` を押してアタッチします。次に、セッションのプロンプトでコマンドを再度入力します。アタッチせずにサーバーを管理するには、[ピークパネル](#peek-and-reply) から `/mcp reconnect <server>`、`/mcp enable <server>`、または `/mcp disable <server>` を送信します。
- 
- バックグラウンドセッションには追記先となるターミナルのスクロールバックがないため、アタッチされたセッションは `tui` 設定に関係なく、常に [フルスクリーンモード](https://code.claude.com/docs/ja/fullscreen.md) でレンダリングされます。`PgUp`、`PgDn`、またはマウスホイールでスクロールし、トランスクリプトモードには `Ctrl+O` を押します。ターミナルのネイティブスクロールと tmux のコピーモードは現在のビューポートのみを表示します。これはフルスクリーンアプリケーションを実行するときと同じです。
-@@ -260,44 +262,23 @@ Windows では、アタッチしてから約 0.5 秒以内に `←` を押すと
- #### ターミナルを離れずにセッションを切り替える
- 
--フォアグラウンドで実行しているセッション、つまりエージェントビューからアタッチするのではなくターミナルで開始したセッションでは、空のプロンプトで `←` を押すとセッションがバックグラウンドになり、その行が選択された状態でエージェントビューが開くため、ターミナルを離れずにセッションを切り替えられます。同じ 1 回の押下で、アタッチされたセッションはデタッチされます。
--
--プロンプトのテキストの最後の文字を削除した直後、またはプロンプト履歴を移動した直後に `←` を押すと、Claude Code は確認を求めます。切り替えるには `←` を再度押します。
-+ターミナルを離れずにセッションを切り替えるには、そのターミナルで開始したセッションの空のプロンプトで `←` を押します。セッションはバックグラウンドに移動し、その行が選択された状態でエージェントビューが開きます。
- 
--`←` でセッションをバックグラウンドにした後：
-+その後、別のセッションを開く、元に戻る、または終了することができます：
- 
--* `Enter` を押して会話を再度開きます。
--* `Esc` を押して切り替えを元に戻し、会話に戻ります。`Esc` で `Still starting — try again in a moment` が表示される場合、バックグラウンドセッションはまだ準備ができていないため、しばらくしてから `Esc` を再度押します。
-+* 行を選択して `Enter` を押すと、そのセッションが開きます。
-```
-
-</details>
-
-<details>
-<summary>amazon-bedrock-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/amazon-bedrock-ja.md b/docs-ja/pages/amazon-bedrock-ja.md
-index 5faa379..a266295 100644
---- a/docs-ja/pages/amazon-bedrock-ja.md
-+++ b/docs-ja/pages/amazon-bedrock-ja.md
-@@ -367,8 +367,10 @@ Amazon Bedrock がセッションのモデルをアカウントで利用でき
- [フォールバックモデルチェーン](https://code.claude.com/docs/ja/model-config.md#fallback-model-chains)を設定している場合、Claude Code は代わりに設定したフォールバックに切り替えます。チェーンがない場合、次のようなケースではリクエストが失敗します。
- 
--* セッションが、ピン留めされたモデル、選択した特定のバージョン、または[アプリケーション推論プロファイル ARN](#map-each-model-version-to-an-inference-profile) で実行されている
-+* セッションが[ピン留めされたモデル](#4-pin-model-versions)または[アプリケーション推論プロファイル ARN](#map-each-model-version-to-an-inference-profile) で実行されている
-+* セッションが、`--model` フラグなどで[開始時に指定した特定の Sonnet または Opus バージョン](#start-a-session-on-a-specific-model)のまま実行されている
-+* このセッションで、最後に `/model` を特定の[デフォルト以外の](#4-pin-model-versions) Sonnet または Opus バージョン（Opus 4.8 など）に設定した
- * [Claude Code が試すモデル](#startup-model-checks)がどれも利用できない。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)では、Claude Code は Amazon Bedrock で auto モードがサポートするモデルにのみ切り替えます。
- 
--作業を続けるには、セッションで `/model` を実行し、アカウントで使用できるモデル上で `s` を押してください。この操作ではデフォルトは変更されません。`403` は [AWS authentication failed](https://code.claude.com/docs/ja/errors.md#aws-authentication-failed) として表示されます。
-+モデルが利用できないためにリクエストが失敗した場合は、[`/model`](https://code.claude.com/docs/ja/model-config#setting-your-model) を実行し、アカウントで使用できるモデルをハイライトして `s` を押すと、このセッションのモデルを切り替えられます。`403` は [AWS authentication failed](https://code.claude.com/docs/ja/errors.md#aws-authentication-failed) として表示されます。
- 
- 拒否されたリクエストが切り替わるのではなく失敗するようにするには、[`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/ja/env-vars)を設定してください。フォールバックモデルチェーンを設定している場合は、Claude Code が引き続きそのフォールバックに移行するため、チェーンも削除してください。
-@@ -640,5 +642,5 @@ Mantle エンドポイントからの `403` の意味は、エラーで IAM ア
- モデル ID が示された `400` は、そのモデルが Mantle で提供されていないことを意味します。Mantle には標準の Amazon Bedrock カタログとは別の独自のモデルラインナップがあるため、`us.anthropic.claude-sonnet-4-6` などの推論プロファイル ID は機能しません。
- 
--エラーを解消するには:
-+解決方法は、ゲートウェイを経由して接続するかどうかによって異なります。
- 
- * **ゲートウェイを使用しない場合**: Mantle が提供している [Mantle 形式の ID](#select-a-mantle-model) を使用するか、[Mantle を Invoke API と併用して実行](#run-mantle-alongside-the-invoke-api)し、他の形式の ID をその API に送信します。
-```
-
-</details>
-
-<details>
-<summary>approvals-classifiers-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/approvals-classifiers-ja.md b/docs-ja/pages/approvals-classifiers-ja.md
-index cca4c9e..be3ee01 100644
---- a/docs-ja/pages/approvals-classifiers-ja.md
-+++ b/docs-ja/pages/approvals-classifiers-ja.md
-@@ -7,5 +7,5 @@
- > Claude Approvals のルールを、Code Review の回答やユーザーが定義した質問に依存させます。分類器を追加し、その回答を読み取り、実行にかかるコストを制限します。
- 
--[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) では、[ポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md)内のルールによって、プルリクエストを誰が承認する必要があるかが決まります。分類器を使うと、Code Review に合格したかどうかや変更のリスクの高さなど、変更についての判断にルールを依存させることができます。たとえば、ルールで 2 人を求めつつ、分類器が変更を低リスクと評価した場合には 1 人だけを求めることができます。
-+[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) では、[ポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md)にルールを記述することで、プルリクエストを誰が承認する必要があるかを決めます。分類器は、Code Review に合格したかどうかや変更のリスクの高さなど、変更に関する質問に回答します。ルールをその回答に依存させることができます。たとえば、2 人を求めつつ、分類器が変更を低リスクと評価した場合には 1 人だけを求めることができます。
- 
- ルールは、パス、ファクト、分類器に基づいて判断できます。
-@@ -63,5 +63,5 @@ outputs:
- 分類器の名前はフォルダー名から付けられます。この例は `.claude/classifiers/change_risk/def.yml` に保存されているため、ポリシーファイルのルールでは `repo/change_risk` と記述します。
- 
--評価を使用するには、ルールの条件でそれを値と比較します。たとえば、`if: "repo/change_risk = low"` は、モデルが `low` と回答した場合に真になります。その条件下で求める人数を減らすルールについては、[ルールから分類器の回答を読み取る](#read-a-classifier’s-answer-from-a-rule)を参照してください。
-+評価を使用するには、ルールの条件でそれを値と比較します。たとえば、`if: "repo/change_risk = low"` は、モデルが `low` と回答した場合に真になります。その条件下で求める人数を減らすには、[ルールから分類器の回答を読み取る](#read-a-classifier’s-answer-from-a-rule)を参照してください。
- 
- ## Anthropic が提供する分類器
-@@ -103,5 +103,5 @@ Claude Approvals には、事前構築済みの分類器 `claude/code_review` 
- ### 分類器の回答が表示されるタイミング
- 
--分類器の定義と、その分類器を指定するルールをマージしたら、5 分待ちます。その後、ドラフトではなく、かつそのルールの `paths` に一致するファイルを変更するプルリクエストを開きます。次のいずれかの場所で、分類器の行を探します。
-+分類器の定義と、その分類器を指定するルールをマージしたら、5 分待ちます。その後、ドラフトではなく、かつそのルールの `paths` パターンに一致するファイルを変更するプルリクエストを開きます。次のいずれかの場所で、分類器の行を探します。
- 
- * **Claude のコメント**: **Classifier results** の下
-@@ -117,9 +117,9 @@ Claude Approvals には、事前構築済みの分類器 `claude/code_review` 
- ## ルールから分類器の回答を読み取る
- 
--ルールを分類器の回答に依存させるには、条件に分類器の名前を記述します。条件とは、ルール自体の `if`、または[上書き](https://code.claude.com/docs/ja/approvals-policy.md#override)の `if` です。`repo/change_risk` が `advisory` の下で適切に回答するようになったら、その名前を上書きの `if` に移します。
-+ルールを分類器の回答に依存させるには、条件に分類器の名前を記述します。条件とは、ルール自体の `if`、または [`override`](https://code.claude.com/docs/ja/approvals-policy#override) の `if` です。`repo/change_risk` が `advisory` の下で適切に回答するようになったら、その名前を上書きの `if` に移します。
-```
-
-</details>
-
-<details>
-<summary>approvals-github-rules-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/approvals-github-rules-ja.md b/docs-ja/pages/approvals-github-rules-ja.md
-index f76edbe..5a722a7 100644
---- a/docs-ja/pages/approvals-github-rules-ja.md
-+++ b/docs-ja/pages/approvals-github-rules-ja.md
-@@ -5,5 +5,5 @@
- # Claude Approvals と GitHub のルール
- 
--> Claude Approvals のチェックが必須レビュー、CODEOWNERS、マージキューとどのように連携するか、人を介さずにマージできるもの、ポリシーを変更できる人を確認します
-+> Claude Approvals チェックが必須レビュー、CODEOWNERS、マージキューとどのように連携するか、人によるレビューなしでマージできるもの、ポリシーを変更できるユーザーについて説明します
- 
- [Claude Approvals](https://code.claude.com/docs/ja/approvals.md) は、評価対象の GitHub プルリクエストにチェックを追加します。このチェックは、リポジトリ内のファイルである[ポリシー](https://code.claude.com/docs/ja/approvals-policy.md)に従って、プルリクエストを誰が承認する必要があるかを報告します。このチェックがマージをブロックするのは、GitHub で必須チェックにした場合のみであり、何がマージされるかはブランチのルールによって決まります。
-@@ -11,5 +11,5 @@
- リポジトリを管理している場合やセキュリティをレビューしている場合は、[ポリシーを適用する](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)前に、ポリシーと GitHub の設定がどのように連携するかを確認してください。
- 
--* **[人によるレビューなしのマージ](#merges-without-human-review)**: 作成者以外のレビューなしでプルリクエストをマージできてしまう設定と、作成者ではない人を求めるルール
-+* **[人によるレビューなしのマージ](#merges-without-human-review)**: それを可能にする設定と、作成者以外の人による承認を必須にする方法
- * **[必須レビューと CODEOWNERS](#required-reviews-and-codeowners)**: GitHub 独自のレビュールールが Claude の承認レビューをどのようにカウントするか、および何を設定するか
- * **[自動マージとマージキュー](#auto-merge-and-merge-queues)**: 誰も操作せずにマージされ得るもの
-@@ -18,5 +18,5 @@
- ## 人によるレビューなしのマージ
- 
--Approvals をオンにしていても、プルリクエストは作成者以外の誰も確認しないまま、またボットが作成した場合は誰も確認しないままマージされる可能性があります。これは、GitHub が **Claude Approvals** チェックを必須にしていない場合に起こり得ます。また、作成者以外の人がいなくてもチェックが成功する場合にも起こり得ます。たとえば、次のような場合です。
-+GitHub で **Claude Approvals** チェックが任意になっている場合、またはポリシーが [observe モード](https://code.claude.com/docs/ja/approvals-pull-requests.md#approvals-in-observe-mode)の場合、プルリクエストは人によるレビューなしでマージされる可能性があります。チェックを必須にしてポリシーを enforce モードにした後でも、プルリクエストが人によるレビューなしでマージされる可能性はあります。原因には次のようなものがあります。
- 
- * `seats: 0`
-@@ -26,5 +26,5 @@ Approvals をオンにしていても、プルリクエストは作成者以外
- * プッシュ後もシートを維持する [`reuse`](https://code.claude.com/docs/ja/approvals-policy#reuse)
- * どのルールもカバーしないファイル。この場合、GitHub は neutral の結果を成功としてカウントします
--* ルールの `if`、上書きの `if`、または `reuse` 内で[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)の回答を参照する条件。その回答は[プルリクエストのテキストによって誘導され得る](#classifier-answers-that-a-pull-request-can-steer)ものです
-+* ルールまたは上書きの `if` 条件、あるいは `reuse` 条件で使用する[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)の回答。[プルリクエストのテキストがこの回答を誘導できる](#classifier-answers-that-a-pull-request-can-steer)ためです。誘導された回答が変更できる範囲を制限するには、[作成者を除外するルールを追加します](#ask-for-a-person-who-isn’t-an-author)
-```
-
-</details>
-
-*...以降省略*
-
-</details>
-
-
-<details>
-<summary>2026-12-03</summary>
-
-**変更ファイル:**
-
-```
- docs-ja/pages/advisor-ja.md                        |   2 +-
- docs-ja/pages/agent-teams-ja.md                    |   4 +-
- docs-ja/pages/agent-view-ja.md                     |   4 +-
- docs-ja/pages/agents-ja.md                         |   2 +-
- docs-ja/pages/analytics-ja.md                      |   5 +-
- docs-ja/pages/approvals-policy-ja.md               |   2 +-
- docs-ja/pages/artifacts-ja.md                      |  34 +--
- docs-ja/pages/auto-mode-config-ja.md               |   4 +-
- docs-ja/pages/best-practices-ja.md                 |   8 +-
- docs-ja/pages/changelog.md                         | 286 +++++++++++++++++++++
- docs-ja/pages/claude-apps-gateway-config-ja.md     |   9 +-
- docs-ja/pages/claude-apps-gateway-deploy-ja.md     |   2 +-
- .../pages/claude-apps-gateway-spend-limits-ja.md   |   2 +-
- docs-ja/pages/claude-code-on-the-web-ja.md         |   8 +-
- docs-ja/pages/claude-directory-ja.md               |   3 +-
- docs-ja/pages/claude-projects-ja.md                |  17 +-
- docs-ja/pages/claude-ship-ja.md                    |   2 +-
- docs-ja/pages/cli-reference-ja.md                  |   6 +-
- docs-ja/pages/cloud-environments-ja.md             |   8 +-
- docs-ja/pages/code-mode-ja.md                      |  19 +-
- docs-ja/pages/code-review-setup-ja.md              |  29 +--
- docs-ja/pages/code-review-troubleshooting-ja.md    |  34 +--
- docs-ja/pages/commands-ja.md                       |   7 +-
- docs-ja/pages/computer-use-ja.md                   |   4 +-
- docs-ja/pages/context-window-ja.md                 |   6 +-
- docs-ja/pages/costs-ja.md                          |   2 +-
- docs-ja/pages/cross-session-messaging-ja.md        |   1 -
- docs-ja/pages/debug-your-config-ja.md              |  15 +-
- docs-ja/pages/deep-links-ja.md                     |   2 -
- docs-ja/pages/desktop-ja.md                        | 149 +++++++++--
- docs-ja/pages/env-vars-ja.md                       |  33 +--
- docs-ja/pages/errors-ja.md                         |  36 +--
- docs-ja/pages/fast-mode-ja.md                      |   4 +-
- docs-ja/pages/feature-availability-ja.md           |   5 +-
- docs-ja/pages/glossary-ja.md                       |   8 +-
- docs-ja/pages/headless-ja.md                       |   2 +-
- docs-ja/pages/hooks-guide-ja.md                    |  12 +-
- docs-ja/pages/hooks-ja.md                          |  20 +-
- docs-ja/pages/how-claude-code-works-ja.md          |   2 +-
- docs-ja/pages/interactive-mode-ja.md               |   8 +-
- docs-ja/pages/large-codebases-ja.md                |  10 +-
- docs-ja/pages/legal-and-compliance-ja.md           |   2 +-
- docs-ja/pages/llm-gateway-protocol-ja.md           |  31 ++-
- docs-ja/pages/managed-settings-ja.md               |   2 +-
- docs-ja/pages/mcp-ja.md                            |  31 ++-
- docs-ja/pages/model-config-ja.md                   |  89 +++++--
- docs-ja/pages/monitoring-usage-ja.md               |  40 ++-
- docs-ja/pages/network-config-ja.md                 |   3 +-
- docs-ja/pages/permission-modes-ja.md               |  38 +--
- docs-ja/pages/permissions-ja.md                    |   7 +-
- docs-ja/pages/plugin-evals-ja.md                   |   4 +-
- docs-ja/pages/pr-steward-pull-requests-ja.md       |  16 +-
- docs-ja/pages/pr-steward-security-ja.md            |   2 +-
- docs-ja/pages/pr-steward-setup-ja.md               |  12 +-
- docs-ja/pages/pr-steward-troubleshooting-ja.md     |   4 +-
- docs-ja/pages/remote-control-ja.md                 |   6 +-
- docs-ja/pages/scheduled-tasks-ja.md                |   4 +-
- docs-ja/pages/security-ja.md                       |   4 +-
- .../pages/self-hosted-environments-deploy-ja.md    |   6 +-
- docs-ja/pages/server-managed-settings-ja.md        |  36 +--
- docs-ja/pages/sessions-ja.md                       |   1 -
- docs-ja/pages/settings-ja.md                       |   4 +-
- docs-ja/pages/settings-reference-ja.md             | 203 ++++++++++-----
- docs-ja/pages/ship-command-ja.md                   |  18 +-
- docs-ja/pages/ship-command-troubleshooting-ja.md   |  12 +-
- docs-ja/pages/skills-ja.md                         |  24 +-
- docs-ja/pages/statusline-ja.md                     |   2 +-
- docs-ja/pages/sub-agents-ja.md                     |  32 ++-
- docs-ja/pages/terminal-config-ja.md                |   6 +-
- docs-ja/pages/tools-reference-ja.md                |  14 +-
- docs-ja/pages/voice-dictation-ja.md                |   2 +
- docs-ja/pages/vs-code-ja.md                        |  40 ++-
- docs-ja/pages/web-quickstart-ja.md                 |   4 +-
- docs-ja/pages/workflows-ja.md                      |   4 +-
- docs-ja/pages/worktrees-ja.md                      |  16 +-
- 75 files changed, 1079 insertions(+), 456 deletions(-)
-```
-
-<details>
-<summary>advisor-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/advisor-ja.md b/docs-ja/pages/advisor-ja.md
-index 2f5635b..c42ee78 100644
---- a/docs-ja/pages/advisor-ja.md
-+++ b/docs-ja/pages/advisor-ja.md
-@@ -117,5 +117,5 @@ Claude Code はリクエストを送信する前にペアリングを検証し
- 一部のプランでは、Fable の使用は使用クレジットに請求され、アドバイザーとしての Fable も同じ方法で請求されます。アカウントで [Fable の使用を使用クレジットに請求するための同意](https://code.claude.com/docs/ja/model-config.md#fable-and-usage-credits) が必要な場合は、Fable をアドバイザーとして使用する前にその同意を受け入れてください。
- 
--それを受け入れる前に、Claude Code は `/advisor fable` を入力するか `/advisor` ピッカーで Fable を選択するときに Fable をアドバイザーとして保存しません。代わりに `/model fable` を指します。`claude --advisor fable` を使用すると、Claude Code は起動時に `/model fable` を指すメッセージで終了します。[バックグラウンドセッション](#use-the-advisor-flag) では、終了する代わりにアドバイザーなしでセッションを開始します。Fable が既に `advisorModel` として保存されている場合、Claude Code はアドバイザーなしでリクエストを送信します。メインモデルがアドバイザーをサポートする対話型セッションでは、`/model fable` を指す通知も表示されます。
-+同意を受け入れる前は、`/advisor fable` を入力するか `/advisor` ピッカーで Fable を選択しても、Claude Code は Fable をアドバイザーとして保存しません。ピッカーは代わりに `/model fable` を案内します。Fable が既に `advisorModel` として保存されている場合、Claude Code はアドバイザーなしでリクエストを送信します。
- 
- 同意を受け入れるには、`/model fable` を実行し、Fable で続行することを選択します。Claude Code は同意を記録し、[Fable を選択したモデルとして保存します](https://code.claude.com/docs/ja/model-config.md#default-model-setting)。その後、Fable をアドバイザーとして選択します。
-```
-
-</details>
-
-<details>
-<summary>agent-teams-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agent-teams-ja.md b/docs-ja/pages/agent-teams-ja.md
-index 54721cb..e90e72c 100644
---- a/docs-ja/pages/agent-teams-ja.md
-+++ b/docs-ja/pages/agent-teams-ja.md
-@@ -291,5 +291,5 @@ Spawn a teammate using the security-reviewer agent type to audit the auth module
- Claude Code は指定されたサブエージェント定義を読み込み、その次の部分をチームメイトに適用します。ある部分がチームメイトの[表示モード](#choose-a-display-mode)に依存する場合は、その項目に記載しています。
- 
--* **`tools`**: Claude Code は、チームメイトが使用できるツールを定義の `tools` リストにあるツールに限定します。インプロセスのチームメイトの場合、Claude Code はそのリストに `SendMessage` を追加し、[Task ツールを持つセッション](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)では `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` も追加します。
-+* **`tools`**: Claude Code は、チームメイトが使用できるツールを定義の `tools` リストにあるツールに限定します。定義で[永続メモリ](https://code.claude.com/docs/ja/sub-agents.md#enable-persistent-memory)が有効になっている場合は、これに Read、Write、Edit が加わります。インプロセスのチームメイトの場合、Claude Code はそのリストに `SendMessage` を追加し、[Task ツールを持つセッション](https://code.claude.com/docs/ja/tools-reference.md#task-tool-availability)では `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` も追加します。
- * **`model`**: 生成プロンプトでモデルが指定されていない場合、Claude Code はどちらの表示モードでも定義の `model` を使用します。[Claude Code がチームメイトのモデルを選択する方法](#specify-teammates-and-models)を参照してください。
- * **`disallowedTools`**: インプロセスのチームメイトの場合、Claude Code は定義の `disallowedTools` にあるツールをチームメイトのツールセットから削除します。`SendMessage` と Claude Code が追加する Task ツールは、リストに含まれていても引き続き使用できます。
-@@ -325,5 +325,5 @@ Claude がすでに実行されていないインプロセスのチームメイ
- #### エージェント間のメッセージ
- 
--あるエージェントが `SendMessage` を介して別のエージェントにメッセージを送ると、Claude Code は受信側のエージェントに、そのメッセージがユーザーからではなく別の Claude セッションから来たものであることを伝えます。チームメイトはユーザーに代わって権限プロンプトを承認したり同意を与えたりすることはできず、アクションを拒否されたチームメイトがチェックを回避するためにそのアクションを別のチームメイトに中継することもできません。チームの外部にある[ユーザーの他の Claude Code セッションのいずれか](https://code.claude.com/docs/ja/cross-session-messaging.md#how-a-session-treats-an-incoming-message)から届いたメッセージにも、同じルールが適用されます。
-+チームメイトまたは[ユーザーの他の Claude Code セッションのいずれか](https://code.claude.com/docs/ja/cross-session-messaging.md#how-a-session-treats-an-incoming-message)が `SendMessage` で送信したメッセージは、ユーザーに代わって権限プロンプトに応答することはできません。
- 
- [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、分類器はエージェント間のメッセージに 2 つのチェックを適用します。
-```
-
-</details>
-
-<details>
-<summary>agent-view-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agent-view-ja.md b/docs-ja/pages/agent-view-ja.md
-index 4e810da..e19bddc 100644
---- a/docs-ja/pages/agent-view-ja.md
-+++ b/docs-ja/pages/agent-view-ja.md
-@@ -246,6 +246,4 @@ Completed
- バックグラウンドセッションには追記先となるターミナルのスクロールバックがないため、アタッチされたセッションは `tui` 設定に関係なく、常に [フルスクリーンモード](https://code.claude.com/docs/ja/fullscreen.md) でレンダリングされます。`PgUp`、`PgDn`、またはマウスホイールでスクロールし、トランスクリプトモードには `Ctrl+O` を押します。ターミナルのネイティブスクロールと tmux のコピーモードは現在のビューポートのみを表示します。これはフルスクリーンアプリケーションを実行するときと同じです。
- 
--アタッチされたセッションは [ターミナルにステータスを報告しません](https://code.claude.com/docs/ja/terminal-config.md#see-session-status-in-your-terminal)。
--
- 空のプロンプトで `←` を押すか、`/exit` を実行してデタッチし、エージェントビューに戻ります。エージェントビューからセッションを開いたか、シェルから `claude attach <id>` を実行したかに関係なく機能します。
- 
-@@ -669,5 +667,5 @@ worktree が原因で Claude Code がセッションの削除を拒否した場
- * **モデル**: `/model <name>`。例: `/model opus`
- * **[effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)**: `/effort` に `low`、`medium`、`high`、`xhigh`、`max` のいずれかを指定します。例: `/effort high`。[ultracode](https://code.claude.com/docs/ja/workflows.md#let-claude-decide-with-ultracode) でセッションを開始するには、代わりにシェルから [`claude agents --effort ultracode`](#dispatch-defaults) でエージェントビューを開いてください。ディスパッチ入力は `/effort ultracode` を受け付けません
--* **fast mode**: `/fast on` または `/fast off`。まず `/model` で [fast mode をサポートするモデル](https://code.claude.com/docs/ja/fast-mode.md) のいずれかを選択してください。セッションが fast mode で開始されるのは、fast mode が [利用可能](https://code.claude.com/docs/ja/fast-mode.md#requirements) な場合のみです。新しいセッションが fast mode で開始されるかどうかは、ヘッダーではなく入力の下のヒントで確認できます。
-+* **fast mode**: `/fast on` または `/fast off`。まず `/model` で [fast mode をサポートするモデル](https://code.claude.com/docs/ja/fast-mode.md) のいずれかを選択してください。ディスパッチするセッションが fast mode で開始されるのは、fast mode が [利用可能](https://code.claude.com/docs/ja/fast-mode.md#requirements) な場合のみです。新しいセッションが fast mode で開始されるかどうかを確認するには、エージェントビューのヘッダーではなく、ディスパッチ入力の下のヒントを確認してください。
- 
- 選択を取り消すには、値として `default` を指定します（例: `/effort default`）。
 ```
 
 </details>

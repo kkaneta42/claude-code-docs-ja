@@ -47,7 +47,7 @@ Claude アプリゲートウェイは、開発者の Claude Code クライアン
 
 > [!NOTE]
 >
-> ゲートウェイ独自のデータプレーンは、Anthropic API が設定されたアップストリームでない限り、Anthropic インフラストラクチャに何も送信しません。テレメトリ、監査ログ、管理設定、および開発者の IdP アイデンティティがどこに行くかを制御し、ゲートウェイはそれらのいずれも Anthropic に送信しません。残りのトラフィック CLI プロセスが送信できる方法と、それを閉じる方法については、[コンプライアンスポスチャ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#compliance-posture)を参照してください。
+> ゲートウェイ独自のデータプレーンは、Anthropic API が設定されたアップストリームでない限り、Anthropic インフラストラクチャに何も送信しません。テレメトリ、監査ログ、管理設定、および開発者の IdP アイデンティティがどこに行くかを制御し、ゲートウェイはそれらのいずれも Anthropic に送信しません。CLI プロセスが送信しうる残りのトラフィックと、それを遮断する方法については、[コンプライアンスポスチャ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#compliance-posture)を参照してください。
 
 ゲートウェイを通じてどの Claude Code 機能が機能するか、およびサーバー自体が何をサポートするかについては、以下の[可用性と制限](#availability-and-limitations)を参照してください。コスト、バイパス、複数ゲートウェイの実行、サーバーレスプラットフォームなどの決定については、[デプロイメントガイド](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#deployment)を参照してください。
 
@@ -208,7 +208,7 @@ volumes: { pgdata: }
 
 **5. 認証サーフェスを確認する**
 
-3 つのチェックは、ゲートウェイが開発者に渡す前に実際のユーザーを認証できることを確認します。
+3 つのチェックは、ゲートウェイを開発者に共有する前に、ゲートウェイが実際のユーザーを認証できることを確認します。
 
 例はゲートウェイのパブリック URL を使用します。イングレスのないローカル Compose セットアップの場合、最初の 2 つのチェックで `http://localhost:8080` に置き換えます。3 番目のチェックは `verification_uri_complete` を開きます。これは `public_url` から構築されるため、ローカル Compose の場合は `gateway.yaml` で `public_url: http://localhost:8080` を設定し、ゲートウェイが `public_url` から IdP `redirect_uri` を構築するため、ステップ 1 の OAuth クライアントに 2 番目のリダイレクト URI として `http://localhost:8080/oauth/callback` を追加します。検証リンクはローカルブラウザで開きます。
 
@@ -344,7 +344,7 @@ Claude Code は、`/login` 時にゲートウェイに接続する前にこの�
 
 `managed-settings.json` とその `managed-settings.d/` ドロップインファイルのブロックは 1 つのリストに結合され、これらの制限は結合後のリストに適用されます。ブロックを絞り込むには、ドロップインで重複する 2 つ目のエントリを追加するのではなく、既存のエントリを置き換えてください。重複があると `/login` は拒否します。
 
-エントリがいずれかのルールに違反している場合、または値が文字列のリストでない場合、Claude Code はそのマシン上での新しいゲートウェイへのサインインをすべて拒否し、メッセージで問題を示します。プライベートアドレス上のゲートウェイへのサインインも失敗しますが、既存のサインインは引き続き機能します。デプロイする前に、1 台のマシンで値を試してください。また、Claude Code は型が誤っている値を、[報告する無効な管理設定](https://code.claude.com/docs/ja/managed-settings.md#keys-that-fail-closed)の一覧に含めます。
+エントリがいずれかのルールに違反している場合、または値が文字列のリストでない場合、Claude Code はそのマシン上での新しいゲートウェイへのサインインを拒否します。デプロイする前に、1 台のマシンで値を試してください。また、Claude Code は型が誤っている値を、[報告する無効な管理設定](https://code.claude.com/docs/ja/managed-settings.md#keys-that-fail-closed)の一覧に含めます。
 
 リストが有効な場合、`/login` はアドレスが列挙されたブロック内にあるゲートウェイに対して 3 つのチェックを行います。
 
@@ -414,7 +414,10 @@ Claude Desktop だけを実行するマシンでは、オプトインが必要�
 
 プラグインマーケットプレイスの許可リストも、親設定としてのみ埋め込みセッションに届きます。Claude Desktop の管理設定でユーザーが追加したプラグインマーケットプレイスをオフにすると、Claude Desktop 2.16120.0 以降は、組織がプロビジョニングしていないマーケットプレイスを非表示にし、そこからのインストールを拒否します。それらのマーケットプレイスからすでにインストールされているプラグインを埋め込みセッションが読み込まないようにするため、Claude Desktop は `strictKnownMarketplaces` リストを親設定としてセッションに送信します。オプトインがないと、Claude Code はそのリストを無視し、それらのプラグインは引き続き読み込まれます。
 
-開発者が `/login` でサインインするマシンでは、オプトインは必要ありません。各 Claude Code セッションがポリシーをゲートウェイから取得するためです。
+クライアント側の管理設定があるマシンでは、オプトインが必要かどうかはセッションの種類によって異なります。
+
+* **Cowork セッション、および [`cli` ポリシー](https://code.claude.com/docs/ja/claude-apps-gateway-config#choose-cli-or-code)下の Code タブのセッション**: オプトインを設定します。SSH 経由の Code タブのセッションの場合は、リモートホストで設定します。
+* **開発者が `/login` でサインインするセッション**: 各セッションは、オプトインなしでゲートウェイからポリシーを取得します。
 
 [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) が管理設定を提供するフリートでは、オプトインを使用できません。そのようなフリートでは、Claude Code は管理設定をヘルパーの出力だけから読み取るため、親設定を一切マージしません。
 
@@ -530,7 +533,7 @@ HKLM のレジストリポリシーや管理対象設定の plist などの OS �
 
 [Claude Desktop](https://code.claude.com/docs/ja/desktop.md) は、別の MDM キーを通じて同じゲートウェイに接続します。Claude Desktop の[管理設定](https://claude.com/docs/third-party/claude-desktop/configuration)で `bootstrapUrl` を `<listen.public_url>/user/bootstrap` に設定し、`desktop` キーでユーザーのポリシーをオプトインさせます。この両方については [Claude Desktop オーバーレイ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-desktop-overlay)で説明しています。ゲートウェイサーバーに Claude Code v2.1.203 以降が必要です。接続後、Claude Desktop は有効なすべてのタブからのモデルリクエストをゲートウェイ経由で送信します。
 
-Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェイの ID プロバイダーを通じて開発者をサインインさせ、その後 Anthropic ではなくゲートウェイから設定を取得します。モデルへのアクセスとポリシーには、CLI と同じグループごとのルールが適用されます。CLI と Claude Desktop の両方を使用する開発者は、それぞれに個別にサインインします。
+Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェイの ID プロバイダーを通じて開発者をサインインさせ、その後ゲートウェイから設定を取得します。モデルへのアクセスには、CLI と同じ[グループごとのルール](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#managed)が適用されます。CLI と Claude Desktop の両方を使用する開発者は、それぞれに個別にサインインします。
 
 ### CI パイプラインとリモートマシン
 

@@ -236,7 +236,12 @@ Claude Desktop を再読み込みするか、再度サインインします。�
 
 設定を適用すると、クラウドセッション、クラウドのスケジュールタスク、Remote Control がオフになることがあります。すでにオンでメンバーが利用可能だったものはオンのままになる場合があるため、適用後に 3 つすべてを確認してください。**Cloud sessions** と **Remote Control** は [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) に、**Scheduled tasks** は [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) にあります。ポリシーで許可されていないものはオフにしてください。
 
-組み込みの GitHub 連携はオフになります。ネットワークエグレスは、Owner がその規約に同意し、その同意が記録されている場合を除き、オフになります。オンのままの場合は、個人環境のセッションがそれらを使用するため、[**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) の **Allow network egress** の下にある行を確認してください。設定の適用前、または適用直後に開始されたセッションとスケジュール実行は停止されません。これらは以前のネットワークアクセスを維持できます。
+設定を適用すると、GitHub とネットワークアクセスも変わります。
+
+* **GitHub**：[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で組み込みの GitHub 連携がオフになるため、開発者は github.com アカウントを接続できなくなります。クラウドセッションとクラウドのスケジュールタスクは、設定の適用前に開発者が接続したアカウントを使用して、引き続きクローンとフェッチを行えます。また、[Claude GitHub App](https://github.com/apps/claude) がアクセス権を持っている場合は、組織の[リンクされた GitHub アカウント](https://code.claude.com/docs/ja/admin-setup.md#connected-github-accounts)内の非公開リポジトリにプッシュすることもできます。
+* **ネットワークエグレス**：ネットワークエグレスは、Owner がその規約に同意し、その同意が記録されている場合を除き、オフになります。オンのままの場合は、個人環境のセッションがそれらを使用するため、[**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) の **Allow network egress** の下にある行を確認してください。
+
+設定の適用前、または適用直後に開始されたセッションとスケジュール実行は停止されません。これらは以前のネットワークアクセスを維持できます。
 
 > [!WARNING]
 >
@@ -256,39 +261,43 @@ Claude Desktop を再読み込みするか、再度サインインします。�
 
 **2. GitHub とネットワークアクセスについて決める**
 
-まず自組織のネットワークポリシーを確認してください。どちらもクラウドセッションからの送信経路を開く可能性があり、それらを通じて外部に出るデータは BAA の対象外です。次の 3 つの手順のうち、不要と判断したものはスキップしてください。[**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) で **Allow network egress** がオンのままになっている場合は、オフにするか、不要になった行を変更してください。個人環境のセッション、およびチャットと Cowork でのコード実行がそれらを使用します。
+まず自組織のネットワークポリシーを確認してください。どちらもクラウドセッションからの送信経路を開く可能性があり、それらを通じて外部に出るデータは BAA の対象外です。GitHub をオフのままにしても、セッションは[設定の適用前に開発者が接続した GitHub アカウントを引き続き使用できます](#what-applying-the-unified-configuration-changes)。次の 4 つの手順のうち、不要なものはスキップしてください。
 
-**3. GitHub が必要な場合はオンに戻す**
+**3. オンのままになったネットワークエグレスを確認する**
+
+[**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) で **Allow network egress** がオンのままになっている場合は、オフにするか、不要になった行を変更してください。個人環境のセッション、およびチャットと Cowork でのコード実行がそれらを使用します。
+
+**4. GitHub が必要な場合はオンに戻す**
 
 開発者が github.com アカウントを接続する必要がある場合は、[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で GitHub をオンに戻し、通知に同意します。
 
-**4. セッションからプッシュする場合は GitHub 組織をリンクする**
+**5. セッションからプッシュする場合は GitHub 組織をリンクする**
 
-GitHub をオンにし、セッションからプッシュできるようにしたい場合は、[**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) で GitHub 組織をリンクします。リンクを行う人は、その GitHub 組織のオーナーである必要があります。GitHub 組織には Claude GitHub App がインストールされ、セッションがプッシュする各リポジトリへのアクセス権が付与されている必要があります。
+まだリンクされていない GitHub 組織にセッションからプッシュできるようにするには、**Connectors** で GitHub がオンになっている間に、[**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) でその組織をリンクします。リンクを行う人は、その GitHub 組織のオーナーである必要があります。GitHub 組織には Claude GitHub App がインストールされ、セッションがプッシュする各リポジトリへのアクセス権が付与されている必要があります。
 
-**5. セッションで追加のドメインが必要な場合は許可する**
+**6. セッションで追加のドメインが必要な場合は許可する**
 
 パッケージレジストリなど、クラウドセッションでドメインが必要な場合は、Owner に許可してもらいます。その後、各開発者が最後の手順を 1 つ行います。[統合 HIPAA 設定でのネットワークアクセス](https://code.claude.com/docs/ja/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)を参照してください。
 
-**6. カスタムロールに権限を追加する**
+**7. カスタムロールに権限を追加する**
 
 組織で[カスタムロール](https://support.claude.com/en/articles/13930452)を使用している場合は、そのロールを持つメンバーが機能を使用できるように、[**Organization settings > Roles**](https://claude.ai/admin-settings/roles) で権限を追加します。Remote Control には、クラウドセッションの権限と **Claude Code remote control** 権限の両方が必要です。スケジュールタスクには独自の権限があります。
 
-**7. スケジュールタスクについて決める**
+**8. スケジュールタスクについて決める**
 
 **Scheduled tasks** トグルがオンの間は、**Cloud sessions** がオフであっても、開発者のクラウドスケジュールタスクが実行されます。トグルがオフの間に実行予定時刻を迎えたタスクは、トグルをオンにしてから数秒後から約 1 時間後までの間に 1 回実行されます。
 
 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) に移動します。[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)が必要な場合は、**Scheduled tasks** をオンにします。不要な場合は、オフになっていることを確認してください。
 
-**8. 開発者にスケジュールタスクを確認してもらう**
+**9. 開発者にスケジュールタスクを確認してもらう**
 
 **Scheduled tasks** トグルがオンの場合は、すぐに開発者に[クラウドスケジュールタスクを確認](https://code.claude.com/docs/ja/routines.md#edit-and-control-scheduled-tasks)し、不要になったものを一時停止または削除するよう依頼してください。各開発者は自分のタスクしか表示できず、しかもトグルがオンの間しか表示できないため、Owner が代わりに行うことはできません。Web では、タスク一覧の表示にも **Cloud sessions** がオンになっている必要があります。
 
-**9. 管理設定から Remote Control のキーを削除する**
+**10. 管理設定から Remote Control のキーを削除する**
 
 Remote Control を許可するには、[`settings-hipaa.json` の例](https://github.com/anthropics/claude-code/tree/main/examples/settings)のように管理設定で [`disableRemoteControl`](https://code.claude.com/docs/ja/settings-reference#disableremotecontrol) が `true` に設定されている場合、それを削除します。このキーをサーバー管理設定にコピーしている場合は、そちらからも削除してください。
 
-**10. Claude Code を再起動する**
+**11. Claude Code を再起動する**
 
 変更を反映させるため、開発者に Claude Code を再起動するよう依頼します。
 

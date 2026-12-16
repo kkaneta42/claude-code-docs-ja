@@ -155,9 +155,15 @@ v2.1.225 以降では、VS Code は `initialPermissionMode` をユーザー設�
 | `environmentVariables` | `[]` | チャットパネルのセッション用の環境変数を、`name` フィールドと `value` フィールドを持つオブジェクトのリストとして設定します |
 | `usePythonEnvironment` | `true` | Claude の実行時にワークスペースの Python 環境をアクティブにします。Python 拡張機能が必要です。 |
 | `disableLoginPrompt` | `false` | 認証プロンプトをスキップします（サードパーティプロバイダーのセットアップ向け） |
-| `claudeProcessWrapper` | - | Claude プロセスの起動に使用する実行ファイル。バンドルされたバイナリのパスが存在する場合は、引数として渡されます。拡張機能のビルドにお使いのプラットフォーム用のバイナリが含まれていない場合は、別途インストールした `claude` バイナリを設定してください。 |
+| `claudeProcessWrapper` | - | Claude プロセスの起動に使用する実行ファイル。バンドルされたバイナリのパスが存在する場合は、最初の引数として渡されます。拡張機能のビルドにお使いのプラットフォーム用のバイナリが含まれていない場合は、別途インストールした `claude` バイナリを設定してください。 |
 
 `environmentVariables` 設定で [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) 変数を設定する場合は、絶対パスを使用してください。拡張機能は `~` を展開せず、相対パスの値は無視します。
+
+#### 独自の Claude Code バイナリを実行する
+
+VS Code 拡張機能にバイナリがバンドルされている場合に、チャットパネルで独自の `claude` バイナリを実行するには、`claudeProcessWrapper` を Claude Code v2.1.339 以降のバイナリに設定します。これを設定すると、他の動作も変わります。たとえば、会話が別の[権限モード](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)で開始される場合があり、[ターミナルとタブへのアクセス](https://code.claude.com/docs/ja/vs-code-troubleshooting.md#troubleshoot-access-to-your-terminal-and-tabs)は利用できません。
+
+それより前のバイナリは、バンドルされたバイナリのパスをプロンプトとして読み取り、`unknown option` エラーで失敗することがあります。macOS または Linux でそれより前のバイナリを使用するには、最初の引数を破棄して残りの引数をそのバイナリに渡す実行可能なシェルスクリプトを `claudeProcessWrapper` に設定します。
 
 ## プロンプトボックスのコマンドメニューを使用する
 

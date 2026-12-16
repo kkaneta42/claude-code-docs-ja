@@ -65,9 +65,9 @@ Enterprise プランと Team プランでは、claude.ai 組織の他のメン�
 Max、Ultra、Pro プランでは、リンクを持ち claude.ai にサインインしているユーザーであれば誰でも、共有されたセッションを開ける場合があります。
 
 * **公開範囲のオプション**：**Private** と **Public**
-* **リポジトリへのアクセス**：**Require repository access** はデフォルトでオフです。オンにすると、共有するクラウドセッションを、各セッションのプライベートリポジトリへのアクセス権を持つ受信者に限定できます。リポジトリへのアクセス権を持たないユーザーでも、Remote Control セッションのリンクは開ける場合があります。
+* **リポジトリへのアクセス**：**Require repository access to view your shared sessions** トグルはデフォルトでオフです。オンにすると、共有するクラウドセッションを、各セッションのプライベートリポジトリへのアクセス権を持つ受信者に限定できます。リポジトリへのアクセス権を持たないユーザーでも、Remote Control セッションのリンクは開ける場合があります。
 
-**Require repository access** をオンにする、または **Show your name** をオフにするには、claude.ai で [**Settings > Privacy**](https://claude.ai/settings/data-privacy-controls) に移動し、**Shared Code sessions** の横にある **Manage** をクリックします。
+このトグルをオンにする、または **Show your name** トグルをオフにするには、claude.ai で [**Settings > Privacy**](https://claude.ai/settings/data-privacy-controls) に移動し、**Shared Code sessions** の横にある **Manage** をクリックします。
 
 ## セッションの共有を停止する
 

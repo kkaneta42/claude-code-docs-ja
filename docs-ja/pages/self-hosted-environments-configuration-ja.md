@@ -43,7 +43,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 | 変数 | 説明 |
 | :- | :- |
-| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | セッション JWT。プレフィックス `sk-ant-cc-` が付きます。その `act` クレームはセッション作成者を識別し、作成サーフェスが記録した場合は作成者のメールを含みます。値はスポーン時のトークンです。更新はこどもの stdin を介して到着するため、ラッパーは初期値のみを見ます。[セッション ID を検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md) を参照してください。 |
+| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | セッション JWT。プレフィックス `sk-ant-cc-` が付きます。その `act` クレームはセッション作成者を識別し、作成サーフェスが記録した場合は作成者のメールを含みます。値はスポーン時のトークンです。更新は子プロセスの stdin を介して到着するため、ラッパーは初期値のみを見ます。[セッション ID を検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md) を参照してください。 |
 | `CCR_SESSION_ACCOUNT_EMAIL` | セッション作成者のメール。ランナーによってトークンの `act.email` クレームから署名検証なしで事前抽出されます。コミットトレーラーなどのラベリングに適しています。メールが認証情報の発行をゲートする場合、トークンを検証し、代わりにクレームから読み取ります。[セッション作成者にスコープされた認証情報をプロビジョニングする](#provision-credentials-scoped-to-the-session-creator) を参照してください。トークンが作成者メールを含まない場合（例えば、組織のサービス ID が作成するセッション）は設定されません。個人識別情報として扱います。 |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | セッションを作成したクライアントサーフェス（`web_claude_ai`、`desktop_app`、`ios`、`claude_code_cli`、`scheduled_trigger` など）。Anthropic はセッション作成時に値を 1 回記録するため、ラッパーとすべてのライフサイクルフックは同じ値を見ます。採用分析とラベリングにのみ使用し、認可シグナルとしては使用しないでください。セッションに記録または認識されたサーフェスがない場合は設定されません。Claude Code v2.1.229 以降が必要です。 |
 | `CLAUDE_RUNNER_CLAUDE_BIN` | ランナー自体の Claude Code バイナリへの絶対パス。`exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"` でラッパーを終了して、インストールパスをハードコードせずにピン留めされたバイナリに制御を渡します。 |
@@ -52,17 +52,17 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 | `CLAUDE_CODE_REMOTE_SLACK_THREAD_URL` | 1 つの Slack スレッドに属する [Claude Tag](https://claude.com/docs/claude-tag/overview) セッションの場合、そのスレッドへのリンク。他のセッションでは設定されず、スレッドセッションでも設定されない場合があります。 |
 | `CLAUDE_CODE_REMOTE_SLACK_THREAD_TS` | 1 つの Slack スレッドに属する Claude Tag セッションの場合、そのスレッドの Slack タイムスタンプ（`1700000000.000100` など）。設定されない場合があり、`CLAUDE_CODE_REMOTE_SLACK_THREAD_URL` が設定されていないときに設定される場合もあるため、各変数を個別に確認してください。 |
 | `CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID` | Claude Tag セッションの場合、セッションが対応する、またはそのスレッドが属する Slack チャンネルまたはダイレクトメッセージの ID（`C0123ABCDE` など）。Slack タイムスタンプは 1 つのチャンネル内のメッセージを識別するため、この ID は `CLAUDE_CODE_REMOTE_SLACK_THREAD_TS` と一緒に記録してください。他のセッションでは設定されず、Claude Tag セッションでも設定されない場合があります。 |
-| `CLAUDE_SESSION_INGRESS_TOKEN_FILE` | 現在のセッション JWT を保持する、セッションごとのファイルへの絶対パス。トークン更新全体で最新に保たれます。シェルサブプロセスは、ユーザーがセッションに追加した添付ファイルをダウンロードするときに、その `Authorization` ヘッダーに対して読み取ります。`exec` は変数を自動的に保持します。子の環境を再構築するラッパーは変数を引き継ぐ必要があります。そうしないと、添付ファイルのダウンロードが静かに停止します。 |
+| `CLAUDE_SESSION_INGRESS_TOKEN_FILE` | 現在のセッション JWT を保持する、セッションごとのファイルへの絶対パス。トークン更新全体で最新に保たれます。シェルサブプロセスは、ユーザーがセッションに追加した添付ファイルをダウンロードするときに、その `Authorization` ヘッダーに対して読み取ります。`exec` は変数を自動的に保持します。子プロセスの環境を再構築するラッパーは変数を引き継ぐ必要があります。そうしないと、添付ファイルのダウンロードが静かに停止します。 |
 | `CLAUDE_CONFIG_DIR` | セッションごとの Claude 設定ディレクトリ。ランナーが起動時にキャプチャするランナーホストの設定のスナップショットからセッション開始時に書き込まれます。[権限とツール承認](#permissions-and-tool-approval) を参照してください。このディレクトリへの書き込みはこのセッションに分離されます。ディレクトリはセッション終了後、ランナーを [`--remove-session-state`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) で起動しない限り `<base-dir>/_sessions/` の下に留まります。[事前ウォーミングされたチェックアウトを再利用する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout) を参照してください。 |
-| `CLAUDE_CODE_REMOTE_MCP_CONFIG` | コントロールプレーンが配信した MCP サーバーを保持する、`CLAUDE_CONFIG_DIR` 内のファイルへのパス。ラッパーが子の環境を再構築する場合は、この変数、[`CLAUDE_CODE_REMOTE`](https://code.claude.com/docs/ja/env-vars#variables)、`CLAUDE_CODE_ENVIRONMENT_KIND` を変更せずに引き継いでください。ランナーはこの 3 つすべてを設定します。`CLAUDE_CODE_REMOTE` が届いても、この変数または `CLAUDE_CODE_ENVIRONMENT_KIND` が届かない場合、配信されたサーバーの更新に含まれない stdio、HTTP、SSE サーバーのうち、ラッパーが [`--mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で追加したものを子が停止します。Claude Code v2.1.299 以降が必要です。 |
-| `ANTHROPIC_BASE_URL` | こどもが使用する API ベース URL。コントロールプレーンによってセッションごとに配信され、通常は `https://api.anthropic.com` です。上書きしないでください。セッションの推論認証情報は Anthropic が発行した OAuth トークンであり、他のプロバイダーはこれを受け入れません。 |
-| `CLAUDE_CODE_OAUTH_TOKEN` | 子がモデル推論に使用する短期 OAuth アクセストークン。約 30 分の有効期限があります。ランナーは有効期限前に再発行し、子の stdin を介して更新を配信するため、[stdin を接続したままにしない](#keep-stdin-and-file-descriptor-3-attached) ラッパーは初期値のみを見ます。組織の IP 許可リストに依存してこのトークンの使用を制限しないでください。リークした場合に約 30 分間使用可能なままのベアラー認証情報として扱い、ログに記録したり、ディスクに書き込んだり、セッションコンテナの外に転送したりしないでください。 |
-| `CLAUDE_RUNNER_ALIVE_EVERY_MS` | [子の初期化前にターンが開始した](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#session-startup-timeout)場合に、子が生存を報告する間隔（ミリ秒）をランナーが設定します。ラッパーが子の環境を再構築する場合は、この変数を引き継いでください。引き継がないと、ランナーがそのターン中にセッションを解放し、`no child output for <n> — releasing` をログに記録する可能性があります。ランナーと子の両方で v2.1.309 以降が必要です。 |
-| `CLAUDE_RUNNER_REPORT_READY_IDLE` | ランナーはこの変数を `1` に設定し、セッションが実行するものがない状態で読み込まれたときに子がそれを報告するようにします。ラッパーが子の環境を再構築する場合は、この変数を引き継いでください。引き継がないと、`ready_idle_sessions` [メトリクス](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#prometheus-metrics)が `0` のままになります。ランナーと子の両方で v2.1.337 以降が必要です。 |
-| `SESSION_INGRESS_URL`, `CLAUDE_RUNNER_API_BASE_URL` | セッションスコープの呼び出しに使用する Anthropic API のアドレス。ラッパーが子の環境を再構築する場合は、両方の変数を引き継いでください。ラッパーは v2.1.339 以降のランナーから `CLAUDE_RUNNER_API_BASE_URL` を受け取ります。 |
-| `CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN` | 設定されている場合、ランナーの[プロキシ認可リスナー](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#what-the-runner-changes-while-a-proxy-authorization-flag-is-set)のアドレス。ラッパーが子の環境を再構築する場合は、この変数を引き継いでください。ランナーと子の両方で v2.1.339 以降が必要です。 |
+| `CLAUDE_CODE_REMOTE_MCP_CONFIG` | コントロールプレーンが配信した MCP サーバーを保持する、`CLAUDE_CONFIG_DIR` 内のファイルへのパス。ラッパーが子プロセスの環境を再構築する場合は、この変数、[`CLAUDE_CODE_REMOTE`](https://code.claude.com/docs/ja/env-vars#variables)、`CLAUDE_CODE_ENVIRONMENT_KIND` を変更せずに引き継いでください。ランナーはこの 3 つすべてを設定します。`CLAUDE_CODE_REMOTE` が届いても、この変数または `CLAUDE_CODE_ENVIRONMENT_KIND` が届かない場合、配信されたサーバーの更新に含まれない stdio、HTTP、SSE サーバーのうち、ラッパーが [`--mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で追加したものを子プロセスが停止します。Claude Code v2.1.299 以降が必要です。 |
+| `ANTHROPIC_BASE_URL` | 子プロセスが使用する API ベース URL。コントロールプレーンによってセッションごとに配信され、通常は `https://api.anthropic.com` です。上書きしないでください。セッションの推論認証情報は Anthropic が発行した OAuth トークンであり、他のプロバイダーはこれを受け入れません。 |
+| `CLAUDE_CODE_OAUTH_TOKEN` | 子プロセスがモデル推論に使用する短期 OAuth アクセストークン。約 30 分の有効期限があります。ランナーは有効期限前に再発行し、子プロセスの stdin を介して更新を配信するため、[stdin を接続したままにしない](#keep-stdin-and-file-descriptor-3-attached) ラッパーは初期値のみを見ます。組織の IP 許可リストに依存してこのトークンの使用を制限しないでください。リークした場合に約 30 分間使用可能なままのベアラー認証情報として扱い、ログに記録したり、ディスクに書き込んだり、セッションコンテナの外に転送したりしないでください。 |
+| `CLAUDE_RUNNER_ALIVE_EVERY_MS` | [子プロセスの初期化前にターンが開始した](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#session-startup-timeout)場合に、子プロセスが生存を報告する間隔（ミリ秒）をランナーが設定します。ラッパーが子プロセスの環境を再構築する場合は、この変数を引き継いでください。引き継がないと、ランナーがそのターン中にセッションを解放し、`no child output for <n> — releasing` をログに記録する可能性があります。ランナーと子プロセスの両方で v2.1.309 以降が必要です。 |
+| `CLAUDE_RUNNER_REPORT_READY_IDLE` | ランナーはこの変数を `1` に設定し、セッションが実行するものがない状態で読み込まれたときに子プロセスがそれを報告するようにします。ラッパーが子プロセスの環境を再構築する場合は、この変数を引き継いでください。引き継がないと、`ready_idle_sessions` [メトリクス](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#prometheus-metrics)が `0` のままになります。ランナーと子プロセスの両方で v2.1.337 以降が必要です。 |
+| `SESSION_INGRESS_URL`, `CLAUDE_RUNNER_API_BASE_URL` | セッションスコープの呼び出しに使用する Anthropic API のアドレス。ラッパーが子プロセスの環境を再構築する場合は、両方の変数を引き継いでください。ラッパーは v2.1.339 以降のランナーから `CLAUDE_RUNNER_API_BASE_URL` を受け取ります。 |
+| `CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN` | 設定されている場合、ランナーの[プロキシ認可リスナー](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#what-the-runner-changes-while-a-proxy-authorization-flag-is-set)のアドレス。ラッパーが子プロセスの環境を再構築する場合は、この変数を引き継いでください。ランナーと子プロセスの両方で v2.1.339 以降が必要です。 |
 
-ラッパーはこどもの管理環境の残りの部分も継承します。これには、サーバーが提供する環境変数が含まれます。`exec` はすべてを自動的に伝播します。ラッパーが別の方法でこどもをスポーンする場合、完全な環境を転送します。
+ラッパーは子プロセスの管理環境の残りの部分も継承します。これには、サーバーが提供する環境変数が含まれます。`exec` はすべてを自動的に伝播します。ラッパーが別の方法で子プロセスをスポーンする場合、完全な環境を転送します。
 
 `CLAUDE_CODE_REMOTE_SLACK_*` 変数は、ラッパーまたは [`command` フック](#command) で読み取ることができます。また、シェルコマンド、git フック、Claude Code フックなど、セッションが実行するものでも読み取れます。`checkout`、`post-session`、`spawn-runner` フックはこれらを受け取りません。
 
@@ -80,9 +80,9 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 ### stdin とファイルディスクリプタ 3 を接続したままにする
 
-こどもの stdin はランナーのコントロールチャネルです。トークン更新とセッション終了シグナルがそこに到着します。ランナーはファイルディスクリプタ 3 でパイプも開き、こどものアクティビティシグナルを読み取ってアイドルおよびスタートアップタイムアウトを駆動します。プレーンな `exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"` は両方を自動的に保持します。
+子プロセスの stdin はランナーのコントロールチャネルです。トークン更新とセッション終了シグナルがそこに到着します。ランナーはファイルディスクリプタ 3 でパイプも開き、子プロセスのアクティビティシグナルを読み取ってアイドルおよびスタートアップタイムアウトを駆動します。プレーンな `exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"` は両方を自動的に保持します。
 
-ラッパーが裸の `&` でこどもをバックグラウンドにする場合、こどもの stdin が切断されます。セッションは初期 OAuth トークンの約 30 分の有効期限が切れるまで健全に見えますが、その後そのトークンを使用するすべての API 呼び出しが `401 authentication_error` で失敗します。ラッパーがこどもをバックグラウンドにする必要がある場合（例えば、ティアダウントラップを生かしておくため）、stdin をファイルディスクリプタ 9 に保存し、明示的に再接続します。
+ラッパーが裸の `&` で子プロセスをバックグラウンドにする場合、子プロセスの stdin が切断されます。セッションは初期 OAuth トークンの約 30 分の有効期限が切れるまで健全に見えますが、その後そのトークンを使用するすべての API 呼び出しが `401 authentication_error` で失敗します。ラッパーが子プロセスをバックグラウンドにする必要がある場合（例えば、ティアダウントラップを生かしておくため）、stdin をファイルディスクリプタ 9 に保存し、明示的に再接続します。
 
 ```bash theme={null}
 exec 9<&0   # ランナーは 3 を使用し、v2.1.309 以降は 4 と 5 を予約します
@@ -92,11 +92,11 @@ trap 'teardown' EXIT
 wait "$CHILD"
 ```
 
-こどもの stdout はリダイレクトできます。ファイルディスクリプタ 3 と stderr はランナーに接続したままにしてください。
+子プロセスの stdout はリダイレクトできます。ファイルディスクリプタ 3 と stderr はランナーに接続したままにしてください。
 
-* **ファイルディスクリプタ 3**: こどものアクティビティシグナルをランナーに伝えます。ラッパーで閉じたり再利用したりしないでください。
-* **ファイルディスクリプタ 4 と 5**: Claude Code v2.1.309 以降のランナーは、これらを子用に予約しています。ラッパーで閉じたり再利用したりしないでください。ラッパーでいずれかを使用している場合（例えば stdin の保存のため）、その用途を 6 から 9 のディスクリプタに移してください。これらは以前のバージョンでも空いています。
-* **stderr**: ラッパーまたはこどもがゼロ以外で終了すると、ランナーは stderr の最後の数行をセッションに投稿し、自身のログにも出力します。セッションのユーザーにはこれらの行が表示されるため、シークレットを stderr に出力しないでください。また、ラッパーをデプロイする前に `set -x` を削除してください。stderr をリダイレクトしてもセッションは実行されますが、ランナーは終了コードのみで失敗を報告します。
+* **ファイルディスクリプタ 3**: 子プロセスのアクティビティシグナルをランナーに伝えます。ラッパーで閉じたり再利用したりしないでください。
+* **ファイルディスクリプタ 4 と 5**: Claude Code v2.1.309 以降のランナーは、これらを子プロセス用に予約しています。ラッパーで閉じたり再利用したりしないでください。ラッパーでいずれかを使用している場合（例えば stdin の保存のため）、その用途を 6 から 9 のディスクリプタに移してください。これらは以前のバージョンでも空いています。
+* **stderr**: ラッパーまたは子プロセスがゼロ以外で終了すると、ランナーは stderr の最後の数行をセッションに投稿し、自身のログにも出力します。セッションのユーザーにはこれらの行が表示されるため、シークレットを stderr に出力しないでください。また、ラッパーをデプロイする前に `set -x` を削除してください。stderr をリダイレクトしてもセッションは実行されますが、ランナーは終了コードのみで失敗を報告します。
 
 ### システムプロンプトフラグをそのまま渡す
 
@@ -316,7 +316,7 @@ PATH で解決された `claude` ではなく、ランナー自身のバイナ�
 
 固定フリートを実行する代わりに、セッションごとに 1 つのランナーをブートできます。オーケストレーターは別の、ステートレスなサブコマンドで、Anthropic にスポーン要求をポーリングします。利用可能なランナーがないキューに入っているセッションごとに 1 つの要求をポーリングし、各要求に対して `spawn-runner` フックを実行します。フックは、ワークロードをプラットフォームに送信します。Kubernetes Job、EC2 インスタンス、Nomad dispatch などです。
 
-オンデマンドランナーは認証情報の衛生状態を改善します。固定フリートでは、環境シークレットはすべてのランナーホストに存在し、これはユーザーセッションを実行するのと同じホストです。オーケストレーターを使用すると、環境シークレットはオーケストレーターホストにのみ存在し、ユーザーコードは実行されません。各スポーンされたランナーは、正確に 1 つのランナーを登録してから期限切れになる単一用途の作業指示を受け取ります。
+オンデマンドランナーは認証情報の衛生状態を改善します。固定フリートでは、すべてのランナーホストが環境シークレットを保持し、ユーザーセッションを実行します。フックが各ランナーをオーケストレーターとは別のホストで起動する場合、環境シークレットはオーケストレーターホストにのみ存在し、ユーザーセッションからは切り離されます。各スポーンされたランナーは、正確に 1 つのランナーを登録してから期限切れになる単一用途の作業指示を受け取ります。
 
 オーケストレーターを開始するには、環境シークレットと実行可能な `spawn-runner` スクリプトを含むフックディレクトリを渡します。
 
@@ -866,7 +866,7 @@ Anthropic のコントロールプレーンは、各セッションのツール�
 
 > [!NOTE]
 >
-> [ネットワーク送信トラフィックのデフォルト拒否](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#default-deny-egress)を適用したセッションコンテナと [強化セクション](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment) の残りを備えた環境でのみ、オートモードをピン留めします。ルーチンツール呼び出し（`Bash` ネットワークリクエストを含む）は、デフォルト事前承認ツールセットとオートモードの両方で人間のループなしで実行されるため、ネットワーク境界がそれらの呼び出しが到達できる場所を制限するものです。
+> [ネットワーク送信トラフィックのデフォルト拒否](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#default-deny-egress)を適用したセッションコンテナと [強化セクション](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment) の残りを備えた環境でのみ、auto モードをピン留めします。ルーチンツール呼び出し（`Bash` ネットワークリクエストを含む）は、デフォルト事前承認ツールセットと auto モードの両方で人間のループなしで実行されるため、ネットワーク境界がそれらの呼び出しが到達できる場所を制限するものです。
 
 claude.ai/code または別のクライアントがセッションの権限モードを設定するまでセッションを [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) で開始するには、ラッパースクリプトまたは [`command` フック](#command) から auto モードを固定します。ランナーは自身のフラグを引数としてラッパーを呼び出し、Claude Code はコマンドラインの最後の `--permission-mode` を適用するため、`"$@"` の後に自分のフラグを追加します。
 
@@ -877,7 +877,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --permission-mode auto
 
 クライアントがモードを設定すると、追加したモードは適用されなくなります。これはランナー上でセッションが再起動した後も同様です。たとえば claude.ai/code は、モードのドロップダウンに Auto が表示されている場合、または誰かがそこでモードを選択した場合に、セッションの最初のメッセージでモードを設定します。
 
-auto モードでは、別の分類器モデルがアクションの実行前にレビューを行い、拒否したものをブロックします。明示的な確認ルールがある場合は、引き続き権限プロンプトが表示されます。[拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions) がブロックする呼び出しは、どのモードでもブロックされたままです。
+auto モードでは、分類器モデルがアクションの実行前にレビューを行い、拒否したものをブロックします。[拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions) がブロックする呼び出しは、どのモードでもブロックされたままです。
 
 ### 特定のツールを事前承認する
 
@@ -963,7 +963,7 @@ claude.ai の管理コンソールでもキーを設定している場合でも�
 * **リポジトリにコミットされた設定**：`"Edit(/**)"` のように、ルールをワークスペースにスコープします。単一の先頭スラッシュはプロジェクトルートからの相対パスです。
 * **ランナーホストの `settings.json`**：ベアなファイルツールルールを使用できます。
 
-`defaultMode` の `auto` はイメージ全体またはユーザーレベルの設定ファイルからのみ尊重されるため、チェックアウトされたリポジトリはそれ自体にオートモードを許可できません。クラウドセッションが受け入れるモードと完全なルール構文については、[権限モード](https://code.claude.com/docs/ja/permission-modes.md) を参照してください。
+`defaultMode` の `auto` はイメージ全体またはユーザーレベルの設定ファイルからのみ尊重されるため、チェックアウトされたリポジトリはそれ自体に auto モードを許可できません。クラウドセッションが受け入れるモードと完全なルール構文については、[権限モード](https://code.claude.com/docs/ja/permission-modes.md) を参照してください。
 
 ## 次のステップ
 

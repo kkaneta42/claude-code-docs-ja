@@ -299,9 +299,7 @@ Telegram と Discord はペアリングでリストをブートストラップ�
 
 iMessage は異なります。自分自身にテキストを送信するとゲートを自動的にバイパスし、`/imessage:access allow` でハンドルを使用して他の連絡先を追加します。
 
-その上に、`--channels` で各セッションで有効なサーバーを制御し、組織は claude.ai Team および Enterprise プランと、管理設定をデプロイする Console 組織で [`channelsEnabled`](#enterprise-controls) で可用性を制御します。
-
-`.mcp.json` にあるだけではメッセージをプッシュするのに十分ではありません。サーバーも `--channels` で名前を付ける必要があります。
+各セッションでどのサーバーを有効にするかは `--channels` で制御します。組織は、claude.ai Team および Enterprise プランと、管理設定をデプロイする Console 組織で、[`channelsEnabled`](#enterprise-controls) によって可用性を制御します。`.mcp.json` にあるだけでは、チャネルメッセージをプッシュするのに十分ではありません。
 
 許可リストは、チャネルが宣言する場合、[パーミッションリレー](https://code.claude.com/docs/ja/channels-reference.md#relay-permission-prompts)もゲートします。チャネルを通じて返信できるすべてのユーザーは、セッションでのツール使用を承認または拒否できるため、その権限を任せられると信頼できる送信者だけを許可リストに追加してください。
 
@@ -368,10 +366,10 @@ Claude Code のいくつかの機能はターミナルの外のシステムに�
 | - | - | - |
 | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | GitHub からクローンされた新しいクラウドサンドボックスでタスクを実行 | 後で確認する自己完結型の非同期作業を委任する |
 | [Claude Tag](https://claude.com/docs/claude-tag/overview) | チャンネルまたはスレッドの `@Claude` メンションからクラウドセッションを生成 | チームの会話から直接タスクを開始する |
-| 標準 [MCP サーバー](https://code.claude.com/docs/ja/mcp.md) | Claude はタスク中にそれをクエリします。セッションには何もプッシュされません | Claude にシステムを読み取るまたはクエリするオンデマンドアクセスを提供する |
+| 標準 [MCP サーバー](https://code.claude.com/docs/ja/mcp.md) | Claude はタスク中にそれをクエリするか、[そのイベントをサブスクライブ](https://code.claude.com/docs/ja/mcp.md#mcp-events)します | Claude にシステムを読み取るまたはクエリするオンデマンドアクセスを提供する |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | claude.ai または Claude モバイルアプリからローカルセッションを駆動 | デスクから離れている間に進行中のセッションを操舵する |
 
-チャネルは、Claude 以外のソースからのイベントをすでに実行中のローカルセッションにプッシュすることで、そのリストのギャップを埋めます。
+チャネルは、Claude 以外のソースからのメッセージを、すでに実行中のローカルセッションにプッシュします。
 
 * **チャットブリッジ**：Telegram、Discord、または iMessage を通じて電話から Claude に何かを尋ね、答えが同じチャットに戻ってきます。作業はマシンで実際のファイルに対して実行されます。
 * **[ウェブフックレシーバー](https://code.claude.com/docs/ja/channels-reference.md#example-build-a-webhook-receiver)**：CI、エラートラッカー、デプロイパイプライン、または他の外部サービスからのウェブフックが、Claude がファイルをすでに開いており、デバッグしていたことを覚えている場所に到着します。

@@ -156,9 +156,9 @@ Dev Container Feature は常に最新の Claude Code リリースをインスト
 
 コンテナは Claude Code を非ルートユーザーとして実行し、コマンド実行をコンテナに限定するため、無人操作のために `--dangerously-skip-permissions` を渡すことができます。CLI はルートとして起動された場合、このフラグを拒否するため、`remoteUser` が非ルートアカウントに設定されていることを確認します。
 
-権限プロンプトをスキップすると、実行前にツール呼び出しを確認する機会が失われます。Claude はバインドマウントされたワークスペース内のあらゆるファイルを変更でき、これはホストに直接表示され、コンテナのネットワークポリシーが許可するものに到達できます。このフラグを上記の[ネットワークエグレス制限](#restrict-network-egress)と組み合わせて、バイパスされたセッションが到達できるものを制限します。
+権限プロンプトをスキップすると、実行前にツール呼び出しを確認する機会が失われます。Claude は依然としてバインドマウントされたワークスペース内のあらゆるファイルを変更でき、これはホストに直接表示され、コンテナのネットワークポリシーが許可するものに到達できます。このフラグを上記の[ネットワークエグレス制限](#restrict-network-egress)と組み合わせて、権限をバイパスしたセッションが到達できるものを制限します。
 
-安全チェックを無効にせずにプロンプトを減らしたい場合は、代わりに[自動モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を検討してください。これは、実行前にアクションを確認するための分類器を備えています。エンジニアが `--dangerously-skip-permissions` をまったく使用できないようにするには、[管理設定](https://code.claude.com/docs/ja/settings-reference.md#permission-settings)で `permissions.disableBypassPermissionsMode` を `"disable"` に設定します。
+安全チェックを無効にせずにプロンプトを減らしたい場合は、代わりに [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を検討してください。これは、実行前にアクションを確認するための分類器を備えています。エンジニアが `--dangerously-skip-permissions` をまったく使用できないようにするには、[管理設定](https://code.claude.com/docs/ja/settings-reference.md#permission-settings)で `permissions.disableBypassPermissionsMode` を `"disable"` に設定します。
 
 ## リファレンスコンテナを試す
 
@@ -202,4 +202,4 @@ Claude Code が開発コンテナで実行されたら、以下のページは�
 * [`.claude` ディレクトリを探索する](https://code.claude.com/docs/ja/claude-directory)：ボリュームマウントが保持するもの（認証情報、設定、セッション履歴を含む）
 * [サンドボックス環境](https://code.claude.com/docs/ja/sandbox-environments.md)：開発コンテナと組み込み Bash サンドボックス、カスタムコンテナ、VM を比較します
 * [セキュリティモデル](https://code.claude.com/docs/ja/security.md)：Claude Code の権限システム、サンドボックス、プロンプトインジェクション保護がどのように組み合わさるか
-* [権限モード](https://code.claude.com/docs/ja/permission-modes.md)：プランモードから自動モードからバイパスまでの完全な範囲、および各モードを使用する場合
+* [権限モード](https://code.claude.com/docs/ja/permission-modes.md)：plan モードから auto モード、バイパスまでの完全な範囲、および各モードを使用する場合

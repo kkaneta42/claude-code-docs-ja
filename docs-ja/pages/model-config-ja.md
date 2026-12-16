@@ -284,7 +284,7 @@ Claude Code が新しいセッションをこの変数のモデルで開始す�
 
 Claude Code を組み込み、[`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/ja/env-vars) を設定しているプラットフォームでは、ホストのモデル設定が管理モデル設定よりも優先されます。ただし、管理設定の `availableModels` 許可リストは、ホストが独自の許可リストを提供しない限り引き続き有効です。ホストがどのキーと変数を上書きするかについては、[管理設定の優先順位の例外](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)を参照してください。
 
-`availableModels` が設定されている場合、許可リストはユーザーがモデルを指定できるすべての場所に適用されます。
+`availableModels` が設定されている場合、許可リストは次のモデル選択に適用されます。
 
 * **メインセッションのモデル**: `/model`、`--model` フラグ、`ANTHROPIC_MODEL` 環境変数、`model` 設定、[`ANTHROPIC_DEFAULT_MODEL`](#set-a-default-model-for-new-sessions)、および[セッションの再開](#setting-your-model)時に復元されるモデル
 * **エイリアスの解決**: `ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL`、`ANTHROPIC_DEFAULT_FABLE_MODEL` 環境変数を使って、許可されたエイリアスをリスト外のモデルにリダイレクトすることはできません
@@ -350,14 +350,14 @@ Claude Code がユーザーに代わってモデルを変更する場合、次�
 * 管理設定ファイルは、セッションが実行される場所に存在する場合に Cowork セッションに適用されます。リモート Cowork セッションは Anthropic が管理する VM 上で実行され、そこにはデバイスにデプロイされたファイルは存在しません。
 * Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) などの[サードパーティプロバイダー](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)上のセッションでは、MDM または管理設定ファイルを通じて許可リストを配信してください。
 * 管理コンソールからの配信では、セッションが組織への[対象となるログイン](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)、または組織向けに発行された OAuth トークンを使用して取得を行う必要があります。API キーで認証するフリートでは、キーが直接設定されたものか [`apiKeyHelper`](https://code.claude.com/docs/ja/settings-reference#apikeyhelper) スクリプトによって生成されたものかにかかわらず、MDM または管理設定ファイルを通じて許可リストを配信してください。
-* Desktop の Code タブは [SSH セッション](https://code.claude.com/docs/ja/desktop.md#ssh-sessions)もホストしており、これらは実行先のリモートホストから管理設定ファイルを読み取ります。[Desktop の管理設定](https://code.claude.com/docs/ja/desktop.md#managed-settings)を参照してください。
+* Desktop の Code タブは [SSH セッション](https://code.claude.com/docs/ja/desktop-ssh.md)もホストしており、これらはリモートホスト上で実行されます。サーバー管理設定などの[より上位のソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)が優先されない限り、これらはそのホストの管理設定ファイルを読み取ります。[Desktop の管理設定](https://code.claude.com/docs/ja/desktop.md#managed-settings)を参照してください。
 * claude.ai および Desktop アプリにある Claude Code のモデルピッカーは、組織の許可リストによって除外されたモデルを非表示にするかグレーアウトします。ピッカーの状態はユーザーの利便性のためのものであり、許可リストを適用するものではありません。
 
 #### 許可リストが Cowork を制限する場合
 
 Team プランでは、claude.ai は[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の空でない `availableModels` リストを Cowork に適用します。Enterprise プランでは、このリストを使用して、メンバーの Cowork セッションや[新しい統合 Claude エクスペリエンス](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)での会話を制限することはできません。claude.ai は 2026 年 11 月 30 日に、これらへのリストの適用を停止しました。Cowork 以外の Claude Code は引き続きリストに従います。
 
-Enterprise プランで Cowork やこれらの会話からモデルを締め出すには、そのモデルを [**Organization settings > Models**](https://claude.ai/admin-settings/models) で無効にしてください。これにより[組織のモデル制限](#organization-model-restrictions)が設定されます。そこで **Auto model for unified Chat and Cowork** をオンにすると、この設定が適用されるメンバーは、無効にしたモデルのうち[この設定の対象となるモデル](https://support.claude.com/en/articles/18415222)を Cowork と統合された会話で引き続き使用できます。
+Enterprise プランで Cowork やこれらの会話からモデルを締め出すには、そのモデルを [**Organization settings > Models**](https://claude.ai/admin-settings/models) で無効にしてください。これにより[組織のモデル制限](#organization-model-restrictions)が設定されます。そこで **Auto model for unified Chat and Cowork** をオンにすると、この設定が適用されるメンバーは、無効にしたモデルのうち[この設定の対象となるモデル](https://support.claude.com/en/articles/18415222)を Cowork および統合された会話で引き続き使用できます。
 
 Models ページには次の制限があります。
 
@@ -475,7 +475,7 @@ Claude Console にはモデル制限の制御機能はありません。Anthropi
 
 制限は組織全体またはロールごとに適用されます。
 
-* 組織レベルでモデルを無効にすると、すべてのメンバーからそのモデルが削除されます。ただし、[Auto モデル設定](#when-the-allowlist-limits-cowork)がそのモデルを対象とする Cowork と統合された会話は除きます。
+* 組織レベルでモデルを無効にすると、すべてのメンバーからそのモデルが削除されます。ただし、[Auto モデル設定](#when-the-allowlist-limits-cowork)がそのモデルを対象とする Cowork および統合された会話は除きます。
 * ロールレベルのアクセスでは、カスタムロールごとに異なるモデルを付与でき、複数のロールを持つメンバーは、いずれかのロールが付与するモデルを使用できます。
 * Haiku モデルは常に利用可能で無効にできないため、すべてのメンバーは少なくとも 1 つの使用可能なモデルを保持します。
 * アクセスの変更は、約 1 分以内に新しいリクエストに反映されます。`/model` ピッカーには、次回のセッション開始時に反映されます。
@@ -537,7 +537,7 @@ effort 上限は[組織のモデル制限](#organization-model-restrictions)と�
 * **Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed）、Amazon Bedrock、Google Cloud's Agent Platform**：デフォルトは Opus 5.5
 * **Microsoft Foundry**：デフォルトは Sonnet 5.5
 
-v2.1.280 より前は、`default` は Pro と Team Standard では Sonnet 5 に、Max、Ultra、Team Premium、Enterprise、Anthropic API では Opus 5 に解決され、Claude Platform on AWS、Amazon Bedrock、Google Cloud's Agent Platform では v2.1.219 以降 Opus 5 に解決されていました。v2.1.219 より前は、`default` は Anthropic API、Max、Ultra、Team Premium、Enterprise の従量課金では v2.1.154 以降 Opus 4.8 に解決され、Claude Platform on AWS、Amazon Bedrock、Google Cloud's Agent Platform では v2.1.207 以降 Opus 4.8 に解決されていました。v2.1.207 より前は、`default` は Claude Platform on AWS では Opus 4.7 に、Amazon Bedrock と Google Cloud's Agent Platform では Sonnet 4.5 に解決されていました。
+v2.1.280 より前は、`default` は Pro と Team Standard では Sonnet 5 に解決されていました。
 
 管理者が[組織のデフォルトモデル](#organization-default-model)を設定している場合、`default` は上記のアカウント種類ごとのデフォルトではなく、そのモデルに解決されます。Claude Code v2.1.196 以降が必要です。また、`default` は、該当セクションに記載された条件のもとで [`ANTHROPIC_DEFAULT_MODEL`](#set-a-default-model-for-new-sessions) で設定したモデルに解決されることや、[アカウントに記録されている](#setting-your-model)モデルに解決されることもあります。
 
@@ -596,7 +596,7 @@ Claude Code は起動時にチェーンを確認せず、`/status` にも表示�
 * **コンテキスト圧縮中のより小さいコンテキストウィンドウ**：チェーンは[コンテキスト圧縮](https://code.claude.com/docs/ja/context-window.md#what-survives-compaction)にも適用されますが、Claude Code はプライマリモデルより小さいコンテキストウィンドウを持つモデルにはフォールバックしません。そこで要約すると、会話の一部が先に切り捨てられてしまうためです。すべてのフォールバックがより小さい場合、圧縮は元のエラーを表示し、再試行できます。
 * **auto モードでサポートされていない**：[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)、および分類器がコマンドを審査している間の plan モードでは、Claude Code は auto モードがサポートしていないモデルをスキップします。いずれかのモードを使用する場合は、サポートされているモデルを含めてください。
 
-Claude Code はチェーンを[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)にも適用します。サブエージェントのリクエストがフェイルオーバーすると、Claude Code は設定されたフォールバックモデルを順に試し、サブエージェントはリクエストを受け付けたモデルで処理を続行します。セッションのモデルは変わりません。v2.1.247 より前は、チェーンの対象となる失敗が発生するとサブエージェントが終了していました。
+Claude Code はチェーンを[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)にも適用します。サブエージェントのリクエストがフェイルオーバーすると、Claude Code は設定されたフォールバックモデルを順に試し、サブエージェントはリクエストを受け付けたモデルで処理を続行します。セッションのモデルは変わりません。
 
 ### 自動モデルフォールバック
 
@@ -821,8 +821,6 @@ effort は次のいずれかの方法で変更できます。
 * **ターンの終了後**：それまで何もする必要はなく、ターンが以前のレベルのまま終了するのは想定どおりです
 * **Claude がまだ作業している間**：`keep going` などのメッセージを入力して `Enter` を押すと、ターンを中断せずにキューに追加できます。Claude は現在のツール呼び出しが完了したとき、遅くともターンの終了時にそのメッセージを受け取り、それ以降は新しいレベルで作業します。
 
-v2.1.242 より前は、Claude Code がターンの終了まで `/effort` 自体をキューに入れることがあり、[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)上など、[機能フラグを取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)しないセッションでは常にそうなっていました。
-
 #### effort レベルを送信しない
 
 Claude Code が[サポートされているモデル](#adjust-effort-level)に effort レベルを送信しない場合、Claude Code のデフォルトではなく [API のデフォルト](https://platform.claude.com/docs/en/build-with-claude/effort)が適用されます。Claude Code が何も送信しないようにするには、`CLAUDE_CODE_EFFORT_LEVEL` を値 `auto` または値 `unset` で export しているシェルから `claude` を起動します。どちらの値も同じ動作になります。
@@ -834,7 +832,9 @@ export CLAUDE_CODE_EFFORT_LEVEL=auto
 effort レベルが送信されていない間、セッションヘッダーとフッターには effort レベルが表示されません。送信されていないことを確認するには、Claude Code のプロンプトで `/effort status` を実行します。
 
 * **`Effort level: auto`**：effort レベルは送信されていません。
-* **`Effort level: auto (currently <level>)`**：レベルがまだ送信されています。`max` 未満の [`maxEffortLevel`](https://code.claude.com/docs/ja/settings-reference#maxeffortlevel) 設定がアクティブなモデルに適用されている場合、Claude Code はそのモデルに対する独自のデフォルトを、その上限まで下げて送信します。この設定を削除するか、`max` に設定してください。
+* **`Effort level: auto (currently <level>)`**：レベルがまだ送信されています。何も送信しないようにするには、effort レベルの上限をすべて解除します。
+  * **[`maxEffortLevel`](https://code.claude.com/docs/ja/settings-reference#maxeffortlevel) 設定**：削除するか、`max` に設定します
+  * **[ロールごとの制限](#organization-effort-limits)**：組織の管理者に `high` 以上への引き上げを依頼し、その後 Claude Code を再起動します
 
 > [!NOTE]
 >

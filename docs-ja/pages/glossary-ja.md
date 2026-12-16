@@ -74,7 +74,7 @@ Claude Code がセッションから claude.ai 上のプライベート URL に�
 
 ### Auto mode
 
-[権限モード](#permission-mode)の一種。ユーザーの代わりに別の分類器モデルがアクションをレビューするため、Claude Code はほとんどのアクションを確認なしで実行します。明示的な ask ルールに一致するアクションについては、Claude Code は引き続き実行前に確認を求めます。分類器はスコープエスカレーション、信頼されていないインフラストラクチャ、および[プロンプトインジェクション](#prompt-injection)をブロックします。
+[権限モード](#permission-mode)の一種。ユーザーの代わりに分類器モデルがアクションをレビューするため、Claude Code はほとんどのアクションを確認なしで実行します。明示的な ask ルールに一致するアクションについては、Claude Code は引き続き実行前に確認を求めます。分類器はスコープエスカレーション、信頼されていないインフラストラクチャ、および[プロンプトインジェクション](#prompt-injection)がないかを確認し、リスクがあると判断したアクションをブロックします。
 
 * **Claude Code v2.1.283 以降**: auto モードは、インタラクティブなターミナルセッションと VS Code セッションの[組み込みの開始権限モード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in)です
 * **それ以前のバージョン**: auto モードが組み込みの開始権限モードとなるのは、Pro、Max、Ultra、Team プランのみです
@@ -299,7 +299,7 @@ Claude Code が Claude に与える指示を変更して、応答動作、トー
 
 ### Plan mode
 
-Claude が調査を行い、変更を提案する [権限モード](#permission-mode)。読み取り、検索、探索コマンドの実行を行い、作業を開始する前に承認用の計画を提示します。`/plan` を入力するか、`Shift+Tab` を押して plan モードに入ります。
+Claude が調査を行い、変更を提案する [権限モード](#permission-mode)。読み取り、検索、探索コマンドの実行を行い、作業を開始する前に承認用の計画を提示します。
 
 詳細情報: [編集前に分析する（plan mode）](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)
 

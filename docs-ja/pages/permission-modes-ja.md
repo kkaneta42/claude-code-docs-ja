@@ -14,7 +14,7 @@ agent:
 
 > Claude が行動する前に確認するかどうかを制御します。CLI では Shift+Tab で、VS Code ではモード表示で、Desktop ではモードセレクターで権限モードを切り替えます。
 
-権限モードは、セッション内で Claude Code が最初にあなたに確認することなく実行できるアクションを設定します。Manual モードでは、Claude Code はファイルを編集したり、シェルコマンドを実行したり、ネットワークに到達したりするほとんどのアクションの前に停止して確認を求めます。[auto モード](#eliminate-prompts-with-auto-mode)では、分類器という 2 番目のモデルがあなたの代わりにアクションをレビューします。[分類器がアクションを評価する方法](#how-the-classifier-evaluates-actions)には、分類器がレビューするアクションと、スキップするアクションが記載されています。
+権限モードは、セッション内で Claude が事前に確認を求めずに実行できるアクションを設定します。Manual モードでは、Claude Code はファイルを編集したり、シェルコマンドを実行したり、ネットワークに到達したりするほとんどのアクションの前に停止して確認を求めます。[auto モード](#eliminate-prompts-with-auto-mode)では、ユーザーの代わりに分類器モデルがアクションをレビューします。[分類器がアクションを評価する方法](#how-the-classifier-evaluates-actions)には、分類器がレビューするアクションと、スキップするアクションが記載されています。
 
 Claude Code v2.1.283 以降では、auto モードはインタラクティブターミナルと VS Code セッションの組み込みの開始権限モードです。それより前のバージョンでは、Pro、Max、Ultra、Team プランでのみ組み込みの開始権限モードです。[セッションが開始される権限モード](#which-mode-a-session-starts-in)は、開始権限モードを変更するサーフェスと設定をカバーしています。また、実行中のセッションの権限モードはいつでも変更できます。
 
@@ -24,7 +24,7 @@ Claude Code v2.1.283 以降では、auto モードはインタラクティブタ
 
 | モード | 確認なしで実行される操作 | 最適な用途 |
 | :- | :- | :- |
-| `default` | 作業ディレクトリ内のファイル読み取りと、サブエージェントの起動など、その他の[承認が不要な操作](https://code.claude.com/docs/ja/tools-reference.md) | 機密性の高い作業、慣れていないコード |
+| `default` | 作業ディレクトリ内のファイル読み取りと、[サブエージェントの起動](https://code.claude.com/docs/ja/tools-reference.md#agent-tool-behavior)などの操作 | 機密性の高い作業、慣れていないコード |
 | [`acceptEdits`](#auto-approve-file-edits-with-acceptedits-mode) | 読み取り、ファイル編集、一般的なファイルシステムコマンド（`mkdir`、`touch`、`mv`、`cp` など） | レビュー中のコードの反復的な修正 |
 | [`plan`](#analyze-before-you-edit-with-plan-mode) | 読み取り、および [auto モード](#eliminate-prompts-with-auto-mode)が利用可能な場合は分類器が承認したコマンド | 変更前のコードベースの調査 |
 | [`auto`](#eliminate-prompts-with-auto-mode) | すべて（バックグラウンドの安全性チェック付き） | 長時間のタスク、プロンプト疲れの軽減 |
@@ -47,6 +47,7 @@ Claude Code は、`bypassPermissions` を含むどのモードでも、次の操
 * Google Drive、Gmail、Microsoft 365 以外の各対応コネクタへの、コンピューターからの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)
 * 認識された `rm` および `rmdir` による[重要パスの削除](#critical-paths)と、[`Dangerous rm operation not ruled out`](#dangerous-rm-operation-not-ruled-out) としてフラグが付けられた Bash コマンド。ただし、[auto モードの分類器が判断するもの](#critical-path-removals-in-each-permission-mode)は除きます。どの許可ルールや `PreToolUse` フックの `"allow"` でも、重要パスの削除は承認されません
 * [セッション間メッセージングの安全策](#skip-all-checks-with-bypasspermissions-mode)
+* [MCP イベント](https://code.claude.com/docs/ja/mcp.md#mcp-events)へのサブスクリプション
 * [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) が有効な間の作業ディレクトリ外の読み取り: 認識されたファイル読み取り用の Bash コマンドは、auto モードや `bypassPermissions` モードであってもプロンプトを表示します。サンドボックスの外で実行するために承認が必要な[サンドボックス外での再試行](https://code.claude.com/docs/ja/sandboxing.md#the-unsandboxed-retry-escape-hatch)も同様にプロンプトを表示します。Claude Code v2.1.257 以降が必要です。
 
   ディレクトリを複数回変更するコマンドやサブシェルを実行するコマンドなど、シェルパーサーが追跡できないコマンドは、外部のパスを指定していない場合でも同じようにプロンプトを表示します。このプロンプトは、コマンドが[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)内で実行され、サンドボックスがブロックを強制している場合には適用されません。
@@ -180,19 +181,20 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 
 > [tab] CLI
 >
-> **セッション中**：`Shift+Tab` を押して権限モードをサイクルします。`auto` からの場合、最初のプレスで `default` に切り替わり、その後サイクルは `default` → `acceptEdits` → `plan` の順に進みます。オプションモードは `plan` の後にスロットインします。ステータスバーはアクティブなモードを、`default` の場合はグレーの `⏸ manual mode on`、または `⏵⏵ accept edits on`、`⏸ plan mode on`、`⏵⏵ auto mode on`、`⏵⏵ don't ask on`、または `⏵⏵ bypass permissions on` として表示します。
+> **セッション中**：`Shift+Tab` を押して権限モードをサイクルします。`auto` からの場合、最初のプレスで `default` に切り替わり、その後サイクルは `default` → `acceptEdits` の順に進み、利用可能な場合は次に `plan` に進みます。ステータスバーはアクティブなモードを、`default` の場合はグレーの `⏸ manual mode on`、または `⏵⏵ accept edits on`、`⏸ plan mode on`、`⏵⏵ auto mode on`、`⏵⏵ don't ask on`、または `⏵⏵ bypass permissions on` として表示します。
 >
-> auto モードで開始したセッションのこのクリップで、ステータスバーに注目してください。`Shift+Tab` を押すたびに、`auto mode on` から `manual mode on`、`accept edits on`、`plan mode on` へと変わり、再び `auto mode on` に戻ります。
+> auto モードで開始したセッションのこのクリップで、ステータスバーに注目してください。
 >
 > <video autoPlay muted loop playsInline src="https://mintcdn.com/claude-code/tA-x-5L2YsYSVdee/images/permission-modes-cycle-light.mp4?fit=max&auto=format&n=tA-x-5L2YsYSVdee&q=85&s=3927dd62d59b01efd81b3578f2a6f971" aria-label="Claude Code のプロンプトの下にあるステータスバーが、Shift+Tab を押すたびに auto mode on、manual mode on、accept edits on、plan mode on、そして再び auto mode on へと変わります。" />
 >
 > すべてのモードがデフォルトサイクルに含まれるわけではありません。
 >
 > * `auto`：[auto モードが利用可能](#eliminate-prompts-with-auto-mode)な場合に表示されます。auto へのサイクルは確認プロンプトなしで権限モードを切り替えます
-> * `bypassPermissions`：`--permission-mode bypassPermissions`、`--dangerously-skip-permissions`、`--allow-dangerously-skip-permissions`、または [ユーザー、`--settings`、または管理設定](https://code.claude.com/docs/ja/settings-reference#permissions-defaultmode)の `permissions.defaultMode: "bypassPermissions"` で開始した後に表示されます。`--allow-` バリアントはモードをサイクルに追加しますが、アクティブ化しません
+> * `bypassPermissions`：`--permission-mode bypassPermissions`、`--dangerously-skip-permissions`、`--allow-dangerously-skip-permissions`、または [ユーザー、`--settings`、または管理設定](https://code.claude.com/docs/ja/settings-reference#permissions-defaultmode)の `permissions.defaultMode: "bypassPermissions"` で開始した後に表示されます。`--allow-` バリアントは権限モードをサイクルに追加しますが、アクティブ化しません
 > * `dontAsk`：サイクルに表示されることはありません。`--permission-mode dontAsk` で設定します
+> * `plan`：[`/plan` がサイドバーを開く](#plan-in-a-sidebar)セッションではスキップされます
 >
-> 有効なオプションモードは `plan` の後にスロットインし、`bypassPermissions` が最初で `auto` が最後です。両方が有効な場合、`bypassPermissions` から `auto` へのサイクルを通過します。
+> 有効な場合、`bypassPermissions` と `auto` はこの順でサイクルの最後に来ます。両方を有効にしている場合、`auto` に到達する途中で `bypassPermissions` を通過します。
 >
 > **Bash 権限プロンプトから**：Manual と `acceptEdits` 権限モードで、[auto モード](#eliminate-prompts-with-auto-mode)が利用可能な場合、Claude Code は Bash コマンドの権限プロンプトに **Yes, and switch to auto mode** を追加します。それを選択してコマンドを承認し、セッションを auto モードに切り替えます。[PowerShell ツール](https://code.claude.com/docs/ja/tools-reference.md#powershell-tool)プロンプトはオプションを提供しません。Claude Code v2.1.247 以降が必要です。
 >
@@ -309,13 +311,13 @@ plan モードは、作業を始める前に調査と変更の提案を行うよ
 * **[auto モード](https://code.claude.com/docs/ja/auto-mode-config.md)が利用可能で、`useAutoModeDuringPlan` 設定がオン**（デフォルトでオン）: 分類器が、[クリティカルパスの削除](#critical-paths)の一部を除くシェルコマンドを、プロンプトを表示する代わりにレビューします。
 * **auto モードが利用できない、または `useAutoModeDuringPlan` がオフ**: [組み込みの読み取り専用セット](https://code.claude.com/docs/ja/permissions.md#read-only-commands)に含まれないコマンドは、サンドボックスの [auto-allow モード](https://code.claude.com/docs/ja/sandbox-setup.md#sandbox-modes)が有効な場合も含めて、承認を求めるプロンプトが表示されます。
 
-plan モードに入るには、`Shift+Tab` を押すか、単一のプロンプトの先頭に `/plan` を付けます。CLI から plan モードで開始することもできます。
+plan モードでセッションを開始するには、`--permission-mode plan` フラグを渡します。
 
 ```bash theme={null}
 claude --permission-mode plan
 ```
 
-承認プロンプトが表示されていない状態で plan モードを終了するには、もう一度 `Shift+Tab` を押します。承認プロンプトでは `Shift+Tab` を押すと計画が承認されるため、先に `Esc` を押してください。
+セッションで [`/plan` がサイドバーを開く](#plan-in-a-sidebar)場合を除き、`Shift+Tab` を押すか、単一のプロンプトの先頭に `/plan` を付けることでも plan モードに入れます。承認プロンプトが表示されていない状態で plan モードを終了するには、もう一度 `Shift+Tab` を押します。承認プロンプトでは `Shift+Tab` を押すと計画が承認されるため、先に `Esc` を押してください。
 
 ### 計画をレビューして承認する
 
@@ -325,11 +327,25 @@ claude --permission-mode plan
 * **Yes, manually approve edits**: 承認し、各編集を個別にレビューします。
 * **No, keep planning**: plan モードにとどまり、変更してほしい内容を Claude に伝えます。
 
-計画を承認すると plan モードが終了し、セッションは各承認の選択肢に記載された権限モードに切り替わり、Claude が編集を開始します。再度計画するには、`Shift+Tab` で plan モードに戻すか、次のプロンプトの先頭に `/plan` を付けます。
+計画を承認すると plan モードが終了し、セッションは各承認の選択肢に記載された権限モードに切り替わり、Claude が編集を開始します。
 
 `Ctrl+G` を押すと、提案された計画をデフォルトのテキストエディタで開き、Claude が処理を進める前に直接編集できます。[`showClearContextOnPlanAccept`](https://code.claude.com/docs/ja/settings-reference#showclearcontextonplanaccept) が有効な場合、計画を承認して計画のコンテキストをクリアする選択肢がリストの先頭に追加されます。
 
 計画を承認すると、すでにセッションに名前を付けていない限り、計画に基づいて[生成されたタイトル](https://code.claude.com/docs/ja/sessions.md#name-your-sessions)もセッションに付けられます。
+
+### サイドバーで計画する
+
+Claude Code v2.1.346 以降では、`/plan` で Claude の計画をサイドバーに開くことができます。サイドバーが表示されるのは、幅が 110 列以上のターミナルでセッションが[フルスクリーンモード](https://code.claude.com/docs/ja/fullscreen.md)で開始された場合のみです。計画の準備ができたら、空のプロンプト入力欄で次のキーを使用します。
+
+* **計画を実行する**: `Enter` を押します
+* **先に行にコメントする**: `→` を押し、`↑` と `↓` で行を選択し、コメントを入力して `Enter` を押します
+
+`/plan` がサイドバーを開くセッションでは、`/plan` を実行したり、ターミナルで計画や plan モードを求めたりしても、現在の権限モードのままになります。Claude は計画中も、編集を含め、現在のモードで許可されている任意の操作を実行できます。
+
+代わりに plan モードを使用するには、次のいずれかの方法があります。
+
+* **1 つのセッションの場合**: `--permission-mode plan` フラグを付けて Claude Code を起動します
+* **すべてのセッションの場合**: サイドバーをオフにして、`/plan` と `Shift+Tab` で再び plan モードに入るようにします。サイドバーがあるセッションで `/plugin` を実行し、**Built-in** タブで `cc-plugin-plan` [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md#mods-built-into-claude-code) を検索して無効にします。
 
 ### plan モードをデフォルトに設定する
 
@@ -337,7 +353,7 @@ claude --permission-mode plan
 
 ## auto モードで権限プロンプトを排除する
 
-auto モードを使用すると、Claude は日常的な権限プロンプトなしで実行できます。別の分類器モデルが実行前にアクションをレビューし、[リスクがあると判断した](#what-the-classifier-blocks-by-default)ものをブロックします。分類器は、リクエストの範囲を超えるアクション、認識されていないインフラストラクチャを対象とするアクション、または Claude が読んだ悪意のあるコンテンツに従うアクションを探します。
+auto モードを使用すると、Claude は日常的な権限プロンプトなしで実行できます。分類器モデルが実行前にアクションをレビューし、[リスクがあると判断した](#what-the-classifier-blocks-by-default)ものをブロックします。分類器は、リクエストの範囲を超えるアクション、認識されていないインフラストラクチャを対象とするアクション、または Claude が読んだ悪意のあるコンテンツに従うアクションを探します。
 
 Claude Code v2.1.283 以降では、auto モードはすべてのプランとプロバイダーにおいて、インタラクティブなターミナルセッションと VS Code セッションの[組み込みの開始権限モード](#which-mode-a-session-starts-in)です。
 
@@ -678,6 +694,7 @@ Claude は、Manual モードで承認が不要なアクション（作業ディ
 * 認識された `rm` および `rmdir` による[重要なパス](#critical-paths)の削除（`rm -rf /` や `rm -rf ~` など）
 * [ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)からの読み取り
 * Google Drive、Gmail、Microsoft 365 以外の対応する各コネクタへの、コンピューターからの最初の[ファイル転送](https://code.claude.com/docs/ja/mcp.md#approve-files-sent-to-a-connector)
+* [MCP イベント](https://code.claude.com/docs/ja/mcp.md#mcp-events)へのサブスクリプション
 
 [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は `defaultMode: "dontAsk"` を無視します。詳細については、[bypassPermissions](#skip-all-checks-with-bypasspermissions-mode) を参照してください。
 
@@ -733,13 +750,13 @@ claude --permission-mode bypassPermissions
 
   `"skipDangerousModePermissionPrompt": true` を `~/.claude/settings.json` に追加してから、新しいバックグラウンドセッションを開始してください。
 
-Linux と macOS では、Claude Code は root として、または `sudo` の下で実行されている場合、`bypassPermissions` モードでの起動を拒否します。
+Linux と macOS では、次のメッセージは、root として、または `sudo` の下で `bypassPermissions` モードを開始または許可したことを意味します。
 
 ```text theme={null}
 --dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons
 ```
 
-チェックは認識されたサンドボックス内では自動的にスキップされます。コンテナで自律的に実行するには、[dev コンテナ](https://code.claude.com/docs/ja/devcontainer.md)設定を使用してください。これは Claude Code を非 root ユーザーとして実行します。
+非 root ユーザーとして Claude Code を再度起動してください。コンテナで自律的に実行するには、[dev コンテナ](https://code.claude.com/docs/ja/devcontainer.md)設定を使用してください。これは Claude Code を非 root ユーザーとして実行します。
 
 [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) は設定ファイルから `defaultMode: "bypassPermissions"` または `"dontAsk"` を尊重しないため、リポジトリのチェックイン設定はクラウドセッションをバイパス権限モードで開始できません。設定はサイレントに無視され、セッションはモードドロップダウンに表示される権限モードで開始されます。[権限モードを切り替える](#switch-permission-modes)を参照して、クラウドセッションが提供するモードを確認してください。
 

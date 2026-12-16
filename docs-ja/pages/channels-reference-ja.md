@@ -187,8 +187,6 @@ build failed on main: https://ci.example.com/run/1234
 * **`curl` が「connection refused」で失敗する**：ポートがまだバインドされていないか、以前の実行で残った古いプロセスがポートを占有しています。`lsof -i :<port>` で待ち受けているものを確認できます。セッションを再起動する前に、古いプロセスを `kill` してください。
 * **`curl` が `forbidden` を出力する**：サーバーは、`Host` が `localhost` または `127.0.0.1` で、かつ `Origin` ヘッダーがないリクエストのみを受け付けます。`Origin` ヘッダーを付けずに、使用しているポートの `localhost` にリクエストを送信してください。
 
-[fakechat サーバー](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/fakechat)は、このパターンを拡張し、Web UI、ファイル添付、双方向チャットのための返信ツールを追加しています。
-
 ## リサーチプレビュー中のテスト
 
 リサーチプレビュー中、すべてのチャネルは登録するために[承認許可リスト](https://code.claude.com/docs/ja/channels.md#research-preview)にある必要があります。開発フラグは、確認プロンプトの後、特定のエントリの許可リストをバイパスします。この例は両方のエントリタイプを示しています：
@@ -436,8 +434,6 @@ Bun.serve({
   },
 })
 ```
-
-[fakechat サーバー](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/fakechat)は、ファイル添付とメッセージ編集を含むより完全な例を示しています。
 
 ## インバウンドメッセージをゲート
 

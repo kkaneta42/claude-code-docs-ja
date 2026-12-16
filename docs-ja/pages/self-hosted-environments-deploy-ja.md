@@ -30,9 +30,9 @@ agent:
 * **ホストの GitHub 認証情報をセッションから遠ざける**：Claude は、セッションが読み取れる任意の GitHub 認証情報を、その認証情報が付与するアクセス権の範囲で使用できます。ランナーホスト自身の広範なスコープを持つ GitHub 認証情報は、セッションが読み取れる場所に置かないでください。このような認証情報には、パーソナルアクセストークン、`gh auth login` がアカウント用に保存するトークン、ランナーの環境内の `GH_TOKEN` などがあります。
   * **[Anthropic 管理の git](#use-the-anthropic-git-proxy) を使用する場合**：このような認証情報があると、Claude は Anthropic 管理の git を経由せずに GitHub に直接アクセスします。
   * **Anthropic 管理の git を使用しない場合**：[イメージに git 設定を含める](#ship-git-config-in-your-image)で説明しているとおりに厳密にスコープを限定すれば、クローン用の認証情報をイメージに残しておくことができます。
-* **環境シークレットをセッション実行ホストに置かない**：環境シークレットはランナーを登録し、環境でキューに入っているセッションを取得できます。固定フリートでは、シークレットはすべてのランナーホストに存在し、どのセッションのコードもシークレットファイルを読み取ることができます。[オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を優先してください。この場合、シークレットはユーザーコードを一切実行しないオーケストレーターホストに留まり、各ランナーは正確に 1 つのランナーを登録する単一使用の作業指示を受け取ります。固定フリートでは、環境シークレットファイルをすべてのセッションで読み取り可能として扱い、セッション侵害が疑われる場合はその後にシークレットをローテーションしてください。
+* **環境シークレットをセッション実行ホストに置かない**：環境シークレットはランナーを登録し、環境でキューに入っているセッションを取得できます。[オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を優先してください。オンデマンドランナーは、それを起動するオーケストレーターとは別のホスト上で起動するため、シークレットはオーケストレーターホストに留まります。固定フリートでは、環境シークレットファイルをすべてのセッションで読み取り可能として扱い、セッション侵害が疑われる場合はその後にシークレットをローテーションしてください。
   * **侵害が疑われる場合は、まず疑わしいセッションを取り消す**：ランナーを停止したりシークレットを取り消したりする前に、**Activity** タブでそのセッションのメニューから **Revoke token** を選択してください。これにより、どのランナーもそのセッションを再開できなくなります。
-  * **次にシークレットを置き換える**：[Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) に環境の **Configuration** タブから新しいシークレットを作成して古いシークレットを取り消してもらい、その後、新しいシークレットを配布してください。Anthropic は、古いシークレットを使用するすべてのオーケストレーターとランナー（その作業指示から起動されたオンデマンドランナーを含む）を拒否します。ランナーは終了し、実行中のセッションは中断されます。
+  * **次にシークレットを置き換える**：[Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) に環境の **Configuration** タブから新しいシークレットを作成して古いシークレットを取り消してもらい、その後、新しいシークレットを配布してください。Anthropic は、古いシークレットを使用するすべてのオーケストレーターとランナー（その[作業指示](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)から起動されたオンデマンドランナーを含む）を拒否します。ランナーは終了し、実行中のセッションは中断されます。
 * **ネットワーク送信トラフィックのデフォルト拒否**：すべての環境でランナーとセッションコンテナのアウトバウンドトラフィックをネットワーク境界で制限してください。[デフォルト拒否の送信トラフィック](#default-deny-egress)では、許可する内容と理由について説明しています。
 * **最小権限ホスト IAM**：ランナーホストに接続されたコンピュート ID（インスタンスプロファイルやノードサービスアカウントなど）は、ランナー自体が必要とするもののみを付与する必要があります。セッションは、ホストの ID を継承するのではなく、ラッパースクリプトを通じて独自の認証情報を取得する必要があります。
 * **セッションからクラウドメタデータエンドポイントをブロックする**：セッションにホスト ID を使わせないようにするには、クラウドメタデータエンドポイントへのアクセスをブロックする必要があります。サブネットレベルの出力ポリシーはリンクローカルメタデータトラフィックをインターセプトしないため、コンテナ自体でブロックしてください：
@@ -113,9 +113,10 @@ agent:
 
 #### ランナーが起動を拒否する設定
 
-各フラグには環境変数形式もあり、[ランナー CLI フラグリファレンス](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#runner-cli-flags)に記載されています。ランナーがプロキシまたはコントロールプレーンに接続する前に、フラグとその変数をチェックし、3 つの場合に起動を拒否します：
+各フラグには環境変数形式もあり、[ランナー CLI フラグリファレンス](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#runner-cli-flags)に記載されています。ランナーがプロキシまたはコントロールプレーンに接続する前に、フラグとその変数をチェックし、以下の場合に起動を拒否します：
 
 * **両方のフラグが設定されている**：1 つのフラグと他のフラグの環境変数は、両方を設定することとしてカウントされます。
+* **いずれかのフラグと `--nested-model-access` の併用**：プロキシ認可フラグを削除するか、`--nested-model-access` をオフにしてください。
 * **プロキシ URL がない**：`HTTPS_PROXY` も `HTTP_PROXY` も `http://` または `https://` URL を保持していません。ランナーは両方の変数を大文字または小文字で読み取り、`ALL_PROXY` を参照しません。
 * **フラグがオーケストレーターサブコマンドに渡される**：`self-hosted-runner orchestrator` はフラグまたはそれらの環境変数を受け入れません。代わりに、オーケストレーターが開始する各ランナーにフラグを渡してください。
 
@@ -138,7 +139,7 @@ agent:
 
 github.com 上のリポジトリについては、[`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) でランナーを開始するか、`CLAUDE_RUNNER_USE_GIT_PROXY=1` を設定して、ランナーのセッションの git を提供するよう Anthropic に求めることもできます。
 
-ランナーホストの Git バージョンフロア：[`--configure-git`](#let-the-runner-configure-git) SSH コミット署名には Git 2.34 以降が必要です。[`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) には 2.32 以降が必要です。[`--push-outcome-on-release`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) でプッシュされたブランチからセッションを再開するには 2.29 以降が必要です。3 つすべてを省略して git ID を自分で管理する場合は、Git 2.24 で十分です。
+ランナーホストの Git の最小バージョン：[`--configure-git`](#let-the-runner-configure-git) SSH コミット署名には Git 2.34 以降が必要です。[`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) には 2.32 以降が必要です。[`--push-outcome-on-release`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) でプッシュされたブランチからセッションを再開するには 2.29 以降が必要です。3 つすべてを省略して git ID を自分で管理する場合は、Git 2.24 で十分です。
 
 ### ランナーに git を設定させる
 
@@ -757,6 +758,18 @@ secrets:
 
 ランナーがクローンを見つけているにもかかわらずセッションの起動が遅い場合は、クローンがシャロークローンになっていないか確認してください。
 
+## Claude Code のアップデートに向けてランナーを準備する
+
+ランナーを Claude Code v2.1.345 以降にアップデートする前に、[テスト環境](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)でランナーを 1 つアップデートし、セッションでコミット、プッシュ、再開ができることを確認してください。残りのランナーをアップデートする前に、ご自身のセットアップに該当する変更を行ってください。
+
+* **社内のルート証明書**：v2.1.347 では、ルート証明書のチェックがより厳格になります。テスト用のランナーを登録できない場合は、証明書を再発行してもらい、古いコピーを置き換えてください。
+* **未保存の作業**：`post-session` フックで、[すべての終了理由](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#post-session)について作業を保存してください。[`--push-outcome-on-release`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を使用している場合は、セッションごとに新しいディスクを割り当ててください。
+* **Amazon Bedrock または Google Cloud の設定**：セッションの料金をクラウドアカウントに請求したい場合を除き、ランナーイメージの管理設定ファイルから削除してください。
+* **ツール呼び出しをブロックするフック**：リポジトリのフックを無視する [`--trust-workspace false`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を使用している場合は、それらのフックを[管理設定](https://code.claude.com/docs/ja/managed-settings.md#choose-a-delivery-mechanism)に追加してください。ランナーイメージのファイルを使用し、サーバー管理設定がある場合はそちらも使用してください。
+* **Claude Code または `git` のラッパースクリプト**：意図的にブロックするもの以外のすべての引数と、独自のシークレットを除くすべての環境変数を引き渡してください。セッションで独自の API キーまたは LLM ゲートウェイを使用する場合は、Claude Code ラッパーの変数リストを維持してください。`CLAUDE_CODE_IGNORE_PERSISTED_TRUST` と、[v2.1.339](https://code.claude.com/docs/en/changelog.md#2-1-339) および [v2.1.341](https://code.claude.com/docs/en/changelog.md#2-1-341) で挙げられている変数を追加してください。ラッパーが起動する Claude Code のコピーもすべてアップデートしてください。
+
+サンドボックス、プラグイン、権限ルールなどに関するその他の変更については、[変更履歴](https://code.claude.com/docs/en/changelog.md)を参照してください。
+
 ## バージョンをピンする
 
 各セッションの子プロセスはデフォルトでランナー独自のバイナリを実行し、ランナーは自身が起動するセッション内でオートアップデートをオフにします。このデフォルトでは、すべてのセッションはホストにインストールされたか、イメージに組み込まれたバージョンを実行します。ホストレベルのアップデートはランナーが次に開始するときに有効になります。
@@ -769,6 +782,30 @@ secrets:
 * **オンデマンドランナーをアップグレードするには**：現在のバージョンとインストールするバージョンの間の[変更履歴](https://code.claude.com/docs/en/changelog.md)のエントリを確認してから、[`spawn-runner` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#the-spawn-runner-hook)が起動するイメージを変更してください。新しいランナーにはそれぞれ新しいバージョンが適用されます。すでに起動しているランナー（[`--min-idle`](https://code.claude.com/docs/ja/self-hosted-environments-reference#orchestrator-cli-flags) によって起動されたスタンバイランナーを含む）は、終了するまでそのバージョンを維持します。その作業指示は一度しか使用できないため、再起動しないでください。
 * **セッションが別のバイナリを起動する場合**：[`--exec-path`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) または [`command` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#command)を使用してランナー独自のもの以外の Claude Code バイナリを起動する場合、セッションはそのバイナリのバージョンを実行します。ランナーをアップデートするときは、そのバイナリもアップデートしてください。
 * **プラグイン**：プラグインマーケットプレイスもオートアップデートしません。ランナーの環境で `FORCE_AUTOUPDATE_PLUGINS=1` を設定して、バイナリがピンされたままの間、プラグインをオートアップデートさせます
+
+### auto モード用にランナーを更新する
+
+auto モードのチェックは Claude Code からサーバーへ移行しつつあります。セルフホストランナーを準備するには、まず専用の[テスト環境](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)にある 1 つのランナーで以下の手順を試してください。
+
+[オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を使用している場合は、`spawn-runner` フックが使用するイメージと環境変数でこれらの変更を行ってください。これらのランナーは再起動しないでください。以下の手順で再起動するよう記載されている箇所では、代わりに新しく起動したランナーで新しいセッションを開始します。
+
+1. **ゲートウェイを確認します。** プロキシまたはゲートウェイを使用している場合は、それが [auto モードのチェックを通過させる](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ことを確認してください。
+2. サーバー側のチェックがすでにオンになっている場合でも、**Claude Code を[最新バージョン](#pin-the-version)（最低でも v2.1.345）に更新します**。
+3. **チェックをオフにする設定を削除します:**
+   * `CLAUDE_CODE_AUTO_MODE_SERVER=0`
+   * `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`。ゲートウェイまたはクラウドプロバイダーでこれが必要な場合は、そのまま残し、ランナーの環境で `CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定します。管理設定でこれを設定している場合は、管理設定で設定します。
+4. **リポジトリの接続設定をランナーにコピーします。** auto モードが機能するためには、リポジトリの Claude Code 設定で Claude がモデルに接続する方法を制御することはできません。リポジトリの設定でこれらのいずれかを設定しており、それを信頼できる場合は、ランナーにも設定してください。ランナーに設定すると、すべてのリポジトリに適用されます:
+
+   * **Amazon Bedrock または Google Cloud:** [こちらのガイドに従ってください](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)。
+   * **プロキシまたは証明書**（`HTTPS_PROXY` や `NODE_EXTRA_CA_CERTS` など）: ランナーの環境変数に追加します。
+
+   ランナーはゲートウェイアドレス（`ANTHROPIC_BASE_URL`）を上書きするため、ランナーには設定しないでください。
+5. **[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)を確認します。** 特定の環境変数のみを Claude Code に渡している場合は、`CLAUDE_CODE_AUTO_MODE_SERVER` と、手順 4 で設定した環境変数を追加してください。
+6. **ランナーがアイドル状態のときに再起動し、**[サーバー側のチェックがオンになっていることを確認します](#check-auto-mode-server-review)。このテストでは、手順 4 を見落としていたかどうかはわかりません。
+
+**他のランナーも**同じ方法で**更新します**。再起動する前に、セッションに[作業をプッシュ](#resumed-sessions-lose-unpushed-work)させてください。
+
+**セッションが動作しなくなった場合は、**セッションに作業をプッシュさせ、これらの変更を元に戻し、ランナーがアイドル状態のときに再起動します。これは一時的な対処にすぎません。
 
 ## フリートをスケーリングする
 
@@ -899,7 +936,7 @@ Anthropic は、コネクタのツールをランナーからではなく、Anth
 * **ランナーの喪失によって中断されたコマンドが再度実行されることがある**: セッションが別のランナーで再開されると、中断されたツール呼び出しが、その成否が不明であることを示す結果とともに Claude に表示されます。
 * **セッションの途中で追加したリポジトリのクローンが失敗することがある**: Claude は HTTPS 経由の `git clone` でリポジトリをクローンします。[`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) を使用していないランナーでは、ホスト上にリポジトリを読み取れるものが何もない場合、クローンは git の認証エラーで失敗します。可能であれば、セッションの作成時に、セッションで必要なすべてのリポジトリを選択してください。
   * **セッションが再開されるとき**: 追加したリポジトリに対しても [`checkout` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#checkout)が実行され、その際 [`CLAUDE_RUNNER_REPO_REF`](https://code.claude.com/docs/ja/self-hosted-environments-configuration#checkout) は空になります。フックでこれを処理できるようにしてください。
-* **一部のコネクタがセルフホストセッションに表示されない**: claude.ai の設定でまだ接続していないコネクタはセルフホストセッションに表示されず、セッションから接続を求められることもありません。まず設定で接続してから、新しいセッションを開始してください。また、すでに実行中のセッションにコネクタを追加しても、そのツールは Claude で使用できるようになりません。新しく追加したコネクタを反映するには、新しいセッションを開始してください。
+* **一部のコネクタがセルフホストセッションに表示されない**: claude.ai の設定でまだ接続していないコネクタは、セルフホストセッションに表示されません。まず設定で接続してください。新しく追加したコネクタを反映するには、新しいセッションを開始してください。
 
 ### 問題を報告する
 

@@ -159,12 +159,12 @@ v2.1.296 より前は、Windows 上の Claude Code は、先に stdin を閉じ�
 
 ### オプション 4: リモート WebSocket サーバーを追加する
 
-WebSocket サーバーは永続的な双方向接続を保持するため、Claude にイベントを自発的にプッシュするリモート MCP サーバーに適しています。サーバーがリクエストに応答するだけの場合は、代わりに HTTP を使用してください。HTTP は OAuth と `claude mcp add --transport` フラグをサポートしていますが、WebSocket はどちらもサポートしていません。
+WebSocket サーバーは永続的な双方向接続を保持します。OAuth、`claude mcp add --transport` フラグ、または [MCP イベント](#mcp-events)が必要な場合は、代わりに HTTP を使用してください。
 
 WebSocket サーバーは、`.mcp.json` で、または `claude mcp add-json` を使って設定します。
 
 ```bash theme={null}
-claude mcp add-json events-server \
+claude mcp add-json socket-server \
   '{"type":"ws","url":"wss://mcp.example.com/socket","headers":{"Authorization":"Bearer YOUR_TOKEN"}}'
 ```
 
@@ -363,7 +363,7 @@ v2 では、Claude Code はさらに次のことを行います。
 * 新しいリビジョンのサーバーから、[開いたまま保持するストリーム](#notification-streams-on-the-v2-runtime)を介して `list_changed` 通知を受信します。
 * 新しいリビジョンで接続する[チャネル](#push-messages-with-channels)サーバーは登録しません。そのリビジョンではチャネルメッセージを伝送できないためです。
 * 認可レスポンスで予期しない発行者が示された [MCP OAuth サインイン](#authenticate-with-remote-mcp-servers)を失敗させます。
-* [MCP OAuth](#authenticate-with-remote-mcp-servers) の認証情報を、HTTPS で提供されるトークンエンドポイント、または `localhost`、`127.0.0.1`、`::1` にあるトークンエンドポイントにのみ送信します。それ以外の場所（ローカルネットワーク上のデバイスなど）でトークンエンドポイントがプレーンな `http://` であるサーバーでは、サインインが失敗します。[Refusing to send credentials to non-https token endpoint](https://code.claude.com/docs/ja/errors.md#refusing-to-send-credentials-to-non-https-token-endpoint) を参照してください。
+* [MCP OAuth](#authenticate-with-remote-mcp-servers) の認証情報を、HTTPS で提供されるトークンエンドポイント、または `localhost`、`*.localhost`、`127.0.0.1`、`::1` にあるトークンエンドポイントにのみ送信します。それ以外の場所（ローカルネットワーク上のデバイスなど）でトークンエンドポイントが `http://` を使用しているサーバーでは、サインインが失敗します。[Refusing to send credentials to non-https token endpoint](https://code.claude.com/docs/ja/errors.md#refusing-to-send-credentials-to-non-https-token-endpoint) を参照してください。
 
 Anthropic は、Claude Code が取得する機能フラグによって、特定のサーバーを以前のプロトコルのままにしたり、そのストリームから外したりすることがあります。ランタイムを自分で選択するには、[`MCP_SDK_GENERATION`](https://code.claude.com/docs/ja/env-vars) を `v1` または `v2` に設定します。
 
@@ -441,7 +441,7 @@ HTTP または SSE サーバーの最初の接続が、5xx レスポンス、接
 
 ### チャネルでメッセージをプッシュする
 
-MCP サーバーは、セッションに直接メッセージをプッシュすることもでき、これにより Claude は CI の結果、監視アラート、チャットメッセージなどの外部イベントに反応できます。これを有効にするには、サーバーが `claude/channel` 機能を宣言し、起動時に `--channels` フラグでオプトインします。公式にサポートされているチャネルを使用するには[チャネル](https://code.claude.com/docs/ja/channels.md)を、独自のチャネルを作成するには[チャネルリファレンス](https://code.claude.com/docs/ja/channels-reference.md)を参照してください。
+MCP サーバーは、セッションに直接メッセージをプッシュすることもでき、これにより Claude は CI の結果、監視アラート、チャットメッセージなどの外部イベントに反応できます。公式にサポートされているチャネルを使用するには[チャネル](https://code.claude.com/docs/ja/channels.md)を、独自のチャネルを作成するには[チャネルリファレンス](https://code.claude.com/docs/ja/channels-reference.md)を参照してください。
 
 [v2 ランタイム](#mcp-client-runtimes)では、MCP プロトコルリビジョン 2026-07-28 をネゴシエートしたチャネルサーバーはチャネルメッセージを配信できないため、Claude Code はそれをチャネルとして登録しません。そのリビジョンをサポートしていないチャネルサーバーは、以前のハンドシェイクで接続し、これまでどおり登録されます。
 
@@ -461,6 +461,45 @@ Claude Code は、デフォルトで stdio サーバーにそのリビジョン�
 > * サーバーの `.mcp.json` エントリにミリ秒単位の `timeout` フィールドを追加して、サーバーごとのツール実行タイムアウトを設定します（例: 10 分の場合は `"timeout": 600000`）。これは、そのサーバーに対してのみ `MCP_TOOL_TIMEOUT` 環境変数を上書きします
 > * ツール出力のサイズの制限については、[MCP の出力の制限と警告](#mcp-output-limits-and-warnings)を参照してください
 > * OAuth 2.0 認証を必要とするリモートサーバーでの認証には、`/mcp` を使用します
+
+### MCP サーバーからのイベントをサブスクライブする
+
+接続されたサーバーがビルドの完了などの MCP イベントを提供している場合、Claude はそのイベントをサブスクライブし、イベントが届いたときに作業を開始できます。
+
+> [!WARNING]
+>
+> MCP イベントはパブリックベータであり、変更される可能性があります。問題が発生した場合は、[issue を作成](https://github.com/anthropics/claude-code/issues)してください。
+>
+> 信頼できるサーバーからのイベントのみをサブスクライブしてください。イベントには、他のリスクに加えて、Claude を操作するために他者が書いたテキスト（[プロンプトインジェクション](https://code.claude.com/docs/ja/security.md#protect-against-prompt-injection)と呼ばれます）が含まれている可能性があります。Claude は、ユーザーが離席している間に、現在の権限でイベントに基づいて行動することがあります。
+
+MCP イベントには Claude Code v2.1.345 以降が必要です。イベントをサブスクライブするには、次のセットアップを使用します。
+
+* **アカウント**: Pro、Max、または Ultra プランでの claude.ai サインイン
+* **セッション**: [Code Mode](https://code.claude.com/docs/ja/code-mode.md) がオフのローカルの対話型ターミナルセッション
+* **接続**: [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を使用せず、[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)がオン
+* **モデル**: [auto モードをサポートする](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)モデル
+* **サーバー**: `claude mcp add` や `.mcp.json` などで Claude Code に追加した、[プロトコルリビジョン 2026-07-28](#mcp-client-runtimes) の HTTP または stdio サーバー。[claude.ai コネクタ](#use-mcp-servers-from-claude-ai)はまだサポートされていません
+
+[`bypassPermissions`](https://code.claude.com/docs/ja/permission-modes#skip-all-checks-with-bypasspermissions-mode) や [`dontAsk`](https://code.claude.com/docs/ja/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) など、一部の権限モードでは Claude はサブスクライブできません。
+
+イベントをオンにするには、この変数を設定した状態でシェルから Claude Code を起動します。
+
+> [tab] macOS, Linux, WSL
+>
+> ```bash theme={null}
+> CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude
+> ```
+
+> [tab] Windows PowerShell
+>
+> ```powershell theme={null}
+> $env:CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS = "1"
+> claude
+> ```
+
+サブスクライブできる MCP イベントを Claude に尋ねます。次に、`Subscribe to build.finished for the main branch` のようにイベントを 1 つ指定し、権限プロンプトを承認します。Claude にイベント用のツールがない場合は、このセクションの冒頭にある要件を確認してください。要件を満たしている場合は、Code Mode をオフに保つために `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` を `0` に設定し、新しいセッションを開始してください。
+
+サブスクリプションを停止するには、Claude に停止を依頼するか、[`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) を実行してサブスクリプションを選択し、`x` を押します。Claude Code を終了するか `/clear` を実行した場合も、サブスクリプションは終了します。サブスクライブ時に [Remote Control](https://code.claude.com/docs/ja/remote-control.md) がオンになっている場合、サブスクリプションは最長 30 分で終了します。
 
 ### MCP ツール呼び出しの時間制限
 
@@ -1808,7 +1847,7 @@ Claude Code がツールを除外する場合、その理由をサーバーの�
 * Claude はツールを変更されないまま受け取り、サーバーのログにはそのツールについて `input schema would be rejected by the Anthropic API` が記録されます
 * その後 API がスキーマを拒否した場合は、[API が入力スキーマを拒否するツール](#tools-whose-input-schema-the-api-refuses)を参照してください
 
-v2.1.328 より前では、取得がオフの場合もツールは除外されていませんでした。v2.1.216 より前では、どのデプロイでもこれらのチェックは実行されていませんでした。
+v2.1.328 より前では、取得がオフの場合もツールは除外されていませんでした。
 
 ### API が入力スキーマを拒否するツール
 
