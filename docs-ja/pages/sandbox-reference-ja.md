@@ -144,7 +144,7 @@ Claude Code で設定されたプログラムは、ユーザーがコンピュ�
 | 権限モード | 許可していないホスト | 承認が必要なサンドボックス化されないコマンド |
 | :- | :- | :- |
 | 手動、`acceptEdits` | 確認を求められます | 確認を求められます |
-| `auto` | Claude はコマンドの `allowed_domains` パラメーターでホストを指定し、[分類器](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)がコマンドとともに確認できるようにします。Claude が指定しなかったホストはブロックされることがあります | 分類器が判断します |
+| `auto` | Claude はコマンドの `allowed_domains` パラメーターでホストを指定し、[分類器](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)がコマンドとともに確認できるようにします。Claude が指定しなかったホストはブロックされることがあります | [どのモードでも自動承認されないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)を除き、分類器が判断します |
 | `plan` | `bypassPermissions` モードが利用可能な場合、コマンドは接続できます。それ以外の場合は、確認を求められます | [plan モードでのコマンドの扱い](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)を参照してください |
 | `dontAsk` | ブロックされます | 拒否されます |
 | `bypassPermissions` | コマンドは確認なしで接続します | [どのモードでも自動承認されないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)を除き、コマンドは確認なしで実行できます |
@@ -162,7 +162,7 @@ Claude Code で設定されたプログラムは、ユーザーがコンピュ�
 * [Bash の拒否ルール](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)、または `Bash(git push *)` のような[確認ルール](https://code.claude.com/docs/ja/permissions.md#how-permissions-interact-with-sandboxing)に一致するコマンド
 * [`Read` または `Edit` の拒否ルール](https://code.claude.com/docs/ja/permissions#read-and-edit)の対象となるパスを指定する一部のコマンド（そのパスが [`allowRead` リスト](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowread)にある場合も含む）。Claude Code v2.1.345 以降が必要です
 * 認識された[重要なパス](https://code.claude.com/docs/ja/permission-modes.md#which-paths-are-critical)に対するトップレベルの `rm` または `rmdir` コマンド
-* 自動許可は Bash ツールのみを対象とするため、Monitor コマンドと PowerShell コマンド
+* PowerShell コマンドと一部の Monitor コマンド
 * [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)または [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でのコマンド
 * `FOO=bar npm test` のように、最初に変数を設定するコマンド
 

@@ -90,7 +90,7 @@ Noise       4.1 comments per review of a healthy PR, 0.3 of them important
 これらの行は、`/code-review` の成績を示します。
 
 * **Recall**：既知のバグのうち `/code-review` が検出した数。各バグが 1 つの検出項目（finding）であり、1 つのプルリクエストに複数ある場合もあります。そのプルリクエストのレビューの半数を超えるものがそのバグに重要度 important を付けた場合に、そのバグは検出されたとみなされます。
-* **Noise**：`/code-review` が正常なプルリクエストをレビューするときに付けるコメントの平均数。ユーザーが実際のバグとしてラベル付けしたコメントはカウントされません。
+* **Noise**：`/code-review` が正常なプルリクエストをレビューするときに付けるコメントの平均数。この数には、[レビューで非表示にできる細かい指摘（nit）と既存のバグ](https://code.claude.com/docs/ja/code-review-local.md#show-nits-and-pre-existing-bugs)も含まれます。ユーザーが実際のバグとしてラベル付けしたコメントはカウントされません。
 
 > [!NOTE]
 >

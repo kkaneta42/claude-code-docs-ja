@@ -30,7 +30,7 @@ Claude Code は、パワーと安全性のバランスを取るために、段�
 
 権限プロンプトには、Claude が実行しようとしている内容が表示され、その後に選択肢が続きます。次の例は、Manual モードのセッションにおける Bash コマンドのプロンプトです。
 
-![Bash command というタイトルの Claude Code の権限プロンプト。説明「Run the test suite」とコマンド npm test が表示され、続いて「Do you want to proceed?」と尋ね、4 つのオプション（Yes、Yes, and don't ask again for: npm test \*、Yes, and switch to auto mode、No）が表示されています。フッターには Tab to amend と Esc to cancel が含まれています。](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
+![Bash command というタイトルの Claude Code の権限プロンプト。説明「Run the test suite」とコマンド npm test が表示され、続いて「Do you want to proceed?」と尋ね、4 つのオプション（Yes、Yes, and don't ask again for: npm test \*、Yes, and switch to auto mode、No）が表示されています。フッターには修正とキャンセルのためのキーが表示されています。](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
 
 3 番目のオプションである **Yes, and switch to auto mode** は、[すべてのプロンプトに表示されるわけではありません](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)。
 
@@ -753,7 +753,8 @@ macOS のバックグラウンドセッションでは、セッションホス�
 
 * プロジェクト設定（権限ルールと[フック](https://code.claude.com/docs/ja/hooks.md)を含む）
 * [`.mcp.json` サーバー](https://code.claude.com/docs/ja/mcp#project-scope)（起動時と同じ[サーバー承認](https://code.claude.com/docs/ja/mcp.md#project-server-approvals-and-workspace-trust)の対象）、およびそのディレクトリで登録した[ローカルスコープ](https://code.claude.com/docs/ja/mcp.md#local-scope) MCP サーバー
-* 設定が有効にする[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)、その[スキル](https://code.claude.com/docs/ja/skills.md#discovery-from-parent-and-nested-directories)、およびその[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)
+* 設定が有効にする[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)（[インストールが必要なもの](https://code.claude.com/docs/ja/plugins/loading.md#enabled-in-project-settings-but-not-installed)を除く）
+* そのディレクトリの[スキル](https://code.claude.com/docs/ja/skills.md#discovery-from-parent-and-nested-directories)と[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)
 * [`env`](https://code.claude.com/docs/ja/settings-reference#env) 値（前のディレクトリの設定からの環境変数の上に適用されます。これらの環境変数は引き続き有効です）
 
 Claude Code はまた、前のディレクトリのプロジェクトと[ローカルスコープ](https://code.claude.com/docs/ja/mcp.md#local-scope) MCP サーバーを切断し、移動後に有効でなくなった[プラグイン](https://code.claude.com/docs/ja/mcp.md#plugin-provided-mcp-servers)のサーバーを切断します。前のディレクトリの[追加ディレクトリ](#working-directories)を新しいディレクトリのものに置き換え、このセッション用に `--add-dir` または `/add-dir` で追加したディレクトリは保持します。
@@ -766,7 +767,7 @@ Claude Code はまた、前のディレクトリのプロジェクトと[ロー�
 
 ディレクトリを追加すると、Claude がファイルを読み取りおよび編集できる場所が拡張されます。そのディレクトリを完全な設定ルートにはしません。ほとんどの `.claude/` 設定は追加ディレクトリから検出されませんが、いくつかのタイプは例外として読み込まれます。
 
-これらの例外は、`--add-dir` フラグまたは `/add-dir` コマンドで追加されたディレクトリにのみ適用されます（Agent SDK がフラグを通じて追加するディレクトリを含む）。設定ファイルの `permissions.additionalDirectories` にリストされているディレクトリは、ファイルアクセスのみを許可し、以下の設定は読み込みません。
+これらの例外は、`--add-dir` フラグまたは `/add-dir` コマンドで追加されたディレクトリ（Agent SDK がフラグを通じて追加するディレクトリを含む）に適用されます。`permissions.additionalDirectories` のエントリからスキル、コマンド、およびサブエージェントを読み込むには、Claude Code v2.1.349 以降で[そのディレクトリを `.claude/settings.local.json` にリスト](#load-skills-from-a-listed-directory)します。
 
 Agent SDK の TypeScript の [`additionalDirectories`](https://code.claude.com/docs/ja/agent-sdk/typescript#options) オプションと Python の [`add_dirs`](https://code.claude.com/docs/ja/agent-sdk/python#claudeagentoptions) オプションは、TypeScript オプションが設定キーと同じ名前を共有していても、例外を受け取ります。SDK は各エントリを Claude Code に `--add-dir` として渡すため、これらのディレクトリはフラグで追加されたディレクトリのように動作します。任意のフラグで追加されたディレクトリからのスキル、コマンド、およびサブエージェントは、`project` [設定ソース](https://code.claude.com/docs/ja/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources)を通じて読み込まれるため、CLI で [`--setting-sources`](https://code.claude.com/docs/ja/cli-reference) を使用するか SDK で `settingSources` を使用してそのソースを除外した場合は読み込まれず、[bare モード](https://code.claude.com/docs/ja/headless.md#start-faster-with-bare-mode)はそれらの中のコマンドとサブエージェントをスキップします。
 
@@ -781,6 +782,16 @@ Agent SDK の TypeScript の [`additionalDirectories`](https://code.claude.com/d
 | [CLAUDE.md](https://code.claude.com/docs/ja/memory.md)ファイル、`.claude/rules/`、および `CLAUDE.local.md` | `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` が設定されている場合のみ。`CLAUDE.local.md` はさらに `local` 設定ソースが必要です。これはデフォルトで有効になっています |
 
 [主要な作業ディレクトリ](#working-directories)のサブディレクトリからスキル、コマンド、およびサブエージェントをセッション中に読み込むには、そのサブディレクトリのパスで `/add-dir` を実行します。Claude Code は作業ディレクトリを追加せずに、セッションの残りの間それらを読み込みます。これには Claude Code v2.1.257 以降が必要です。
+
+#### `settings.local.json` にリストされたディレクトリからスキルを読み込む
+
+ディレクトリが他の[作業ディレクトリ](#working-directories)の外にある場合、`.claude/settings.local.json` にリストしたディレクトリからスキル、コマンド、およびサブエージェントを読み込めます。Claude Code v2.1.349 以降が必要です。
+
+プロジェクトが Git リポジトリ内にない場合、または Git が `.claude/settings.local.json` を追跡したことがある場合は、`--add-dir` フラグでディレクトリを渡します。それ以外の場合は、ディレクトリをリストしてから、そのディレクトリとプロジェクトを信頼します。
+
+1. プロジェクトの `.claude/settings.local.json` ファイルの `permissions.additionalDirectories` にディレクトリをリストします。`/add-dir` の **Yes, and remember this directory** でこのプロジェクトにディレクトリを保存済みの場合は、この手順をスキップします。
+2. リストしたディレクトリで Claude Code を起動し、[信頼ダイアログ](#project-allow-rules-and-workspace-trust)が表示された場合は受け入れます。
+3. プロジェクトで Claude Code を起動します。信頼ダイアログが表示された場合は受け入れてから、Claude Code を再起動します。
 
 #### 出力スタイル、フック、ローカル設定の読み込み元
 

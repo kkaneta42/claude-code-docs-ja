@@ -323,7 +323,7 @@ Claude Code がコマンドをバックグラウンドで実行する場合、�
 * Claude Code にコマンドをバックグラウンドで実行するよう指示する
 * `Ctrl+B` を押して、通常の Bash ツール呼び出しをバックグラウンドに移動する。Tmux ユーザーは tmux のプリフィックスキーのため、`Ctrl+B` を 2 回押す必要があります。
 
-コマンドが完了する前にタイムアウトに達した場合、Claude Code は自動的に[それをバックグラウンドに移動](https://code.claude.com/docs/ja/tools-reference.md#foreground-commands-that-move-to-the-background)します。停止する代わりにバックグラウンドに移動します。ただし、コマンドが `sleep` で始まる場合は除きます。[`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/ja/env-vars#variables) でバックグラウンドコマンドをオフにしているか、[bare モード](https://code.claude.com/docs/ja/headless.md#start-faster-with-bare-mode)で開始している場合、コマンドはタイムアウト時に停止します。タイムアウトを変更するには、[Bash タイムアウト環境変数](https://code.claude.com/docs/ja/tools-reference.md#timeout-and-output-limits)を設定してください。
+コマンドが完了する前にタイムアウトに達した場合、Claude Code は[それをバックグラウンドに移動](https://code.claude.com/docs/ja/tools-reference.md#foreground-commands-that-move-to-the-background)できます。[`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/ja/env-vars#variables) でバックグラウンドコマンドをオフにしているか、[bare モード](https://code.claude.com/docs/ja/headless.md#start-faster-with-bare-mode)で開始している場合、コマンドはタイムアウト時に停止します。タイムアウトを変更するには、[Bash タイムアウト環境変数](https://code.claude.com/docs/ja/tools-reference.md#timeout-and-output-limits)を設定してください。
 
 **主な機能：**
 
@@ -365,7 +365,7 @@ Claude Code がコマンドをバックグラウンドで実行する場合、�
 * 長時間実行コマンドの同じ `Ctrl+B` バックグラウンド実行をサポートします
 * Claude がコマンドを解釈または承認する必要がありません
 * 履歴ベースのオートコンプリートをサポートします。部分的なコマンドを入力して `Tab` を押すと、現在のプロジェクトの前の `!` コマンドから完成します
-* ライブファイルパスオートコンプリートをサポートします。`./src/` または `~/` などのフォワードスラッシュを含むトークンを入力して、一致するファイルとディレクトリのドロップダウンを表示し、`Tab` を押して受け入れます。Windows でもフォワードスラッシュを使用してください。ドロップダウンは `/` でトリガーされ、`\` ではありません
+* ライブファイルパスオートコンプリートをサポートします。`./src/` または `~/` などのフォワードスラッシュを含むトークンを入力して、一致するファイルとディレクトリのドロップダウンを表示し、`Tab` を押して受け入れます。Windows でもフォワードスラッシュを使用してください
 * 空のプロンプトで `Escape`、`Backspace`、または `Ctrl+U` で終了します
 * `!` で始まるテキストを空のプロンプトに貼り付けると、シェルモードが自動的に入力されます。入力された `!` の動作と一致します
 
@@ -446,7 +446,7 @@ Claude Code は、以下を含むいくつかの状況で個別の提案もス�
 
 `Showing fewer prompt suggestions · use one to bring them back` という通知は、提案を使用しないまま連続して多数見送ったため、Claude Code が提案を表示する頻度を下げていることを意味します。通常の頻度に戻すには、提案を使用するか、[`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION`](https://code.claude.com/docs/ja/env-vars) を `true` に設定します。
 
-Print Mode では、Claude Code はデフォルトでは提案を生成しません。Claude Code が生成した各ターンの後に `prompt_suggestion` メッセージを出力するには、`-p "<prompt>" --output-format stream-json --verbose` で [`--prompt-suggestions`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を渡します。ジェネレータはここでも非常に短い会話とコールドプロンプトキャッシュをスキップするため、単一の短い `-p` クエリは何も出力しない可能性があります。
+Print Mode では、Claude Code はデフォルトでは提案を生成しません。提案が生成された各ターンの後に `prompt_suggestion` メッセージを出力するには、`-p "<prompt>" --output-format stream-json --verbose` で [`--prompt-suggestions`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を渡します。ジェネレータはここでも非常に短い会話とコールドプロンプトキャッシュをスキップするため、単一の短い `-p` クエリは何も出力しない可能性があります。
 
 ### プロンプト提案をオフにする
 
@@ -628,7 +628,7 @@ Claude Code がチェッカーを実行し続けることができない場合�
 Claude Code が何かを削除した場合、クリーンアップされたプロンプトを送信するか、確認できるように入力ボックスに戻すかのどちらかです。どちらになったかは、通知で確認できます。
 
 * **`Removed 3 invisible characters from your prompt`**: 入力ボックスが空の場合、プロンプトはそれらの文字を除いて送信されています。プロンプトがまだ残っている場合は送信されていないため、もう一度 Enter キーを押してください。
-* **`Removed 3 invisible characters · review your prompt · Enter to send`**: 何も送信されていません。入力ボックス内のクリーンアップされたプロンプトを確認してから Enter キーを押すと、表示されたとおりに送信されます。
+* **`Removed 3 invisible characters · review your prompt · enter to send`**: 何も送信されていません。入力ボックス内のクリーンアップされたプロンプトを確認してから Enter キーを押すと、表示されたとおりに送信されます。
 
 `claude "fix the login bug"` のようにコマンドラインでプロンプトを渡す場合、Claude Code は文字を削除し、通知を表示し、クリーンアップされたプロンプトを送信します。クリーンアップされたプロンプトが `/` で始まる場合は、代わりに Claude Code はそれを入力ボックスに入れて、確認して送信するようにします。
 
@@ -689,16 +689,16 @@ Claude がファイルを編集すると、リストの上に `source` ピッカ
 /btw what was the name of that config file again?
 ```
 
-Claude は、会話にすでに含まれている内容（ユーザーのメッセージ、Claude の返答、Claude が収集したツール結果）からサイドクエスチョンに回答します。Claude がすでに読み込んだコード、以前に行った判断、その他セッション内のあらゆる内容について質問できます。後のサイドクエスチョンからは、それ以前のサイドクエスチョンも参照できます。Claude Code は、ユーザーがクリアするまで、質問のたびに最新 20 件のやり取りを再送します。質問と回答が会話履歴に入ることはありません。ターミナルでは、閉じることのできるオーバーレイに表示されます。ターミナルはこのスレッドをメモリに保持します。`x` を押すと以前のやり取りをクリアできます。また、スレッドは Claude Code を終了すると消去されます。
+Claude は、会話にすでに含まれている内容（ユーザーのメッセージ、Claude の返答、Claude が収集したツール結果）を参照します。Claude がすでに読み込んだコード、以前に行った判断、その他セッション内のあらゆる内容について質問できます。ローカルセッションのターミナルに表示される、閉じることのできるオーバーレイでは、ユーザーがクリアするか Claude Code を終了するまで、Claude は最新 20 件の `/btw` のやり取りも参照します。
 
 VS Code 拡張機能については、[VS Code での補足質問](#side-questions-in-vs-code)を参照してください。
 
 * **Claude の作業中でも利用可能**: Claude が応答を処理している間でも `/btw` を実行できます。サイドクエスチョンは独立して実行され、メインのターンを中断しません。Claude がまだ書いている途中の返信を除き、これまでの会話のすべてを参照できます。
 * **ツールアクセスなし**：補足質問は既にコンテキストにあるものからのみ回答します。
 * **単一の応答**：オーバーレイにはフォローアップターンがありません。スレッドを続行するには、別の `/btw` 質問をしてください。ローカルセッションで完全なツールアクセスを続行するには、`f` を押してこの質問と回答を[バックグラウンドサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)にフォークします。
-* **低コスト**：会話の[プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)がウォーム状態の間、補足質問は回答自体を超えるコストはほとんどかかりません。
+* **低コスト**：会話の[プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)がウォーム状態の間、メインの会話に関するオーバーレイでの補足質問は、回答自体を超えるコストはほとんどかかりません。
 
-5 つの最新の以前の補足質問は、現在の回答の上に薄い色のリストとして表示され、古いものの数がカウントされます。
+オーバーレイでは、5 つの最新の以前の補足質問が、現在の回答の上に薄い色のリストとして表示され、古いものの数がカウントされます。
 
 オーバーレイを却下した後に戻るには、質問なしで `/btw` を実行します。オーバーレイは最新のやり取りで再度開きます。
 
@@ -713,7 +713,7 @@ VS Code 拡張機能については、[VS Code での補足質問](#side-questio
 | `f` | 親会話に加えてこの質問と回答も継承する[フォークされたサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)を開始して、完全なツールアクセスで続行できるようにします。現在のセッションに留まり、プロンプトの下の[パネル](https://code.claude.com/docs/ja/sub-agents.md#observe-and-steer-running-forks)でフォークを見つけます。ローカルセッションでのみ利用可能 |
 | `x` | 現在の回答の上に表示される以前の `/btw` やり取りのリストをクリア |
 
-接続された[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#attach-to-a-session)では、`Left` はデタッチしてエージェントビューに戻ります。これは、回答がまだ到着している間でも行われます。補足質問は、あなたが離れている間も実行を続けます。次回セッションに接続するときに、オーバーレイは補足質問、またはその回答で再度開きます。v2.1.257 より前では、`Left` はそこでデタッチしませんでした。
+接続された[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#attach-to-a-session)でオーバーレイを開いている場合、`Left` を押すとデタッチしてエージェントビューに戻ります。補足質問は、離れている間も実行を続けます。次回セッションに接続するときに、オーバーレイは補足質問、またはその回答で再度開きます。v2.1.257 より前では、`Left` はそこでデタッチしませんでした。
 
 `/btw` は完全な会話、または[開いているサブエージェントのトランスクリプト](#ask-btw-about-a-subagent)を参照しますが、ツールはありません。[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)はツールを持ち、受け取るプロンプトから開始します。[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)はこの会話のコピーから開始します。`/btw` を使用して、Claude がこのセッションから既に知っていることについて質問してください。サブエージェントを使用して、何か新しいことを見つけてください。
 
@@ -769,14 +769,14 @@ Claude Code が待機している間、セッションの下部に、制限が�
 
 ```text theme={null}
 Usage limit reached · limit resets 3:45pm
-Continuing automatically at 3:45pm · Esc to cancel
+Continuing automatically at 3:45pm · esc to cancel
 ```
 
 いずれの行にも、これらの文言の後に追加の内容が続く場合があります。たとえば、1 行目にはヘルプリンク、2 行目には `/usage-credits to continue now` が表示されることがあります。
 
 セッションをオープンのままにしておいてください。その後の動作は、待機の終わり方によって異なります。
 
-* **リセット時**：2 行目が `Continuing shortly · Esc to cancel` に変わります。その後、会話に `Usage limit reset · Continuing automatically` が表示され、Claude Code は Claude に停止した場所からタスクを再開するよう促します。最後のメッセージは再送信されません。
+* **リセット時**：2 行目が `Continuing shortly · esc to cancel` に変わります。その後、会話に `Usage limit reset · Continuing automatically` が表示され、Claude Code は Claude に停止した場所からタスクを再開するよう促します。
 * **コンピューターがスリープした後**：約 30 分以上スリープし、スリープ中に制限がリセットされた場合、1 行目は `Your usage limit has reset` と表示されます。`Enter` キーを押して続行してください。スリープが短かった場合や、リセット前にスリープが終了した場合は、Claude Code が自動的に続行します。
 * **早期**：待機中に `/usage-credits` で[使用クレジットを追加](https://code.claude.com/docs/ja/costs.md#add-usage-credits-to-your-subscription)したり、`/upgrade` の後に再度サインインしたり、`/model` でモデルを切り替えたりした場合、Claude Code は使用可能な使用量があるかどうかを確認し、ある場合はすぐに続行します。ブラウザで自分で行ったアップグレードまたは購入の後は確認されません。[`opusplan`](https://code.claude.com/docs/ja/model-config#opusplan-model-setting) および他のモデル設定で異なるモデルでプランモードを実行する場合、Claude Code はリセットを待機します。
 
@@ -880,7 +880,7 @@ Claude Code は、参照が指すリポジトリではなく、git remote から
 
 | リポジトリのホスト | `owner/repo#123` のリンク先 |
 | :- | :- |
-| github.com、GitHub Enterprise ホスト、または以下にリストされていないホスト | `https://<host>/owner/repo/issues/123` |
+| github.com または GitHub Enterprise ホスト | `https://<host>/owner/repo/issues/123` |
 | gitlab.com | `https://gitlab.com/owner/repo/-/issues/123` |
 | bitbucket.org、codeberg.org、または gitea.com | リンクなし；参照はプレーンテキストのままです |
 

@@ -82,6 +82,7 @@ agent:
 | `host is on the deny list` | [`sandbox.network.deniedDomains` リスト](https://code.claude.com/docs/ja/settings-reference#sandbox-network-denieddomains)からホストを削除するか、そのホストに対する `WebFetch(domain:...)` 拒否ルールを削除します |
 | `not in this command's allowed_domains` | auto 権限モードで、[コマンドの `allowed_domains` パラメータにホストを含めてコマンドを再実行する](https://code.claude.com/docs/ja/sandbox-reference#per-command-allowed-domains-in-auto-mode)よう Claude に依頼します |
 | `only managed settings can add it` | 管理者が管理設定にホストを追加する必要があります |
+| `For AWS STS and IAM the sandbox signs only GetCallerIdentity, because other calls can return credentials it cannot mask` | [その他の STS および IAM の呼び出し](https://code.claude.com/docs/ja/settings-reference.md#sandbox-credentials-awspairs)を許可するには、メッセージに示された STS または IAM のホストを、アクセスキー ID の [`sandbox.credentials.envVars` エントリ](https://code.claude.com/docs/ja/settings-reference#sandbox-credentials-envvars)の `injectHosts` リストに追加します。このリストは、許可されたすべてのホストというデフォルトを置き換えるため、`*.amazonaws.com` など、アクセスキーが必要とするその他のホストも含めてください。管理設定がアクセスキー ID をマスクしている場合は、管理者がホストを追加する必要があります |
 
 ### サンドボックス化された Git コマンドが SSH 経由で失敗する
 

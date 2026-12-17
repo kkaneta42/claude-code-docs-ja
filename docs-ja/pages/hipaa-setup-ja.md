@@ -99,7 +99,7 @@ HIPAA 設定が適用された組織では、Anthropic のサーバーは最小�
 
 | アプリ | 古いバージョンで開発者に表示される内容 |
 | :- | :- |
-| Claude Code | 各リクエストが [`API Error`](https://code.claude.com/docs/ja/errors#claude-code-does-not-support-this-model) で失敗し、バージョンが組織のポリシーで必要な最小バージョンより古いことが示されます |
+| Claude Code | 各リクエストが [`API Error`](https://code.claude.com/docs/ja/errors#claude-code-does-not-support-this-model) で失敗し、最小バージョンと開発者が使用しているバージョンが示されます |
 | Claude Desktop | **Update required** ダイアログが表示され、**Code** タブを引き続き使用するには Claude Desktop を更新するよう開発者に求めます |
 
 開発者がサポートされているバージョンを使い続けるようにするには、[Claude Code を最新の状態に保ちます](https://code.claude.com/docs/ja/setup.md#update-claude-code)。Claude Desktop については、[Claude Desktop を更新する](https://claude.com/docs/cowork/hipaa-setup#update-claude-desktop)を参照してください。
@@ -130,7 +130,7 @@ Claude Code は、起動時と、セッションが使用されている間は�
 
 ### 管理設定をデプロイする
 
-[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を使用すると、開発者に Claude Enterprise アカウントでサインインさせ、クラウドプロバイダーとゲートウェイをブロックし、すべてのコンピューターがローカルセッションデータを保持する日数を設定できます。これらの設定は、HIPAA 設定が有効かどうかにかかわらず適用されます。
+[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を使用すると、開発者を Claude Enterprise アカウントでのサインインに誘導し、クラウドプロバイダーとゲートウェイをブロックし、すべてのコンピューターがローカルセッションデータを保持する日数を設定できます。これらの設定は、HIPAA 設定が有効かどうかにかかわらず適用されます。
 
 このセクションの設定は、出発点としてお勧めするサンプルです。自組織の環境に何が必要かを判断し、その設定がそれらの要件を満たしていることを確認する責任は組織にあります。
 
@@ -273,7 +273,7 @@ Claude Desktop を再読み込みするか、再度サインインします。�
 
 **5. セッションからプッシュする場合は GitHub 組織をリンクする**
 
-まだリンクされていない GitHub 組織にセッションからプッシュできるようにするには、**Connectors** で GitHub がオンになっている間に、[**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) でその組織をリンクします。リンクを行う人は、その GitHub 組織のオーナーである必要があります。GitHub 組織には Claude GitHub App がインストールされ、セッションがプッシュする各リポジトリへのアクセス権が付与されている必要があります。
+まだリンクされていない GitHub 組織にセッションからプッシュできるようにするには、**Connectors** で GitHub がオンになっている間に、[**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) でその組織をリンクします。リンクを行う人は、その GitHub 組織のオーナーである必要があります。GitHub 組織には Claude GitHub App がインストールされ、セッションがプッシュする各リポジトリへのアクセス権がその App に付与されている必要があります。
 
 **6. セッションで追加のドメインが必要な場合は許可する**
 
@@ -335,7 +335,34 @@ HIPAA 設定が適用されると、Claude Code は、自身が起動するシ�
 
 HIPAA 設定はクラウドプロバイダーや GitHub の認証情報は削除しないため、GitHub にプッシュしたり他のサービスを呼び出したりするコマンドは、その開発者のアクセス権で引き続き機能します。そこに送信されるデータは、Anthropic との BAA の対象外です。対象サービスの完全な一覧については、[実装ガイド](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)を参照してください。
 
-Claude が使用できるコマンドとホストを制限するには、[権限ルール](https://code.claude.com/docs/ja/permissions.md)と[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)を参照してください。
+## 開発者のコンピューターから Claude Code がアクセスできる範囲を制限する
+
+デフォルトでは、開発者のコンピューター上で Claude Code が起動するプログラムは、開発者と同じファイルやサービスにアクセスできます。
+
+これらのプログラムには次のものが含まれます。
+
+* Claude が実行するシェルコマンド
+* フックとローカル MCP サーバー（プラグインに由来するものを含む）
+* [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) が起動するプログラム
+
+[コネクタをブロック](https://code.claude.com/docs/ja/mcp.md#organization-controls-on-connector-tools)した場合や、[WebFetch がオフ](https://code.claude.com/docs/ja/tools-reference.md#webfetch-availability)になっている間も、これらのプログラムは開発者のアクセス権を保持します。たとえば、Slack コネクタをブロックした後、Claude はそのコネクタを使用できなくなりますが、シェルコマンドやフックは引き続き Slack に接続できます。
+
+実行されるものや、シェルコマンドが接続できるホストを制限するには、[管理設定](#deploy-managed-settings)で次の制限を設定します。
+
+| 制限する対象 | 設定 |
+| :- | :- |
+| Claude が実行するコマンド | [権限ルール](https://code.claude.com/docs/ja/permissions.md#managed-settings) |
+| サンドボックス化されたシェルコマンドが接続するホスト | [必須の Bash サンドボックス化](https://code.claude.com/docs/ja/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)と、[ロックされた許可ホストのリスト](https://code.claude.com/docs/ja/sandbox-admin-config.md#keep-developers-from-widening-the-policy) |
+| 開発者とそのプラグインが追加するフックと mod | [`allowManagedHooksOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedhooksonly) キー。設定時に[引き続き実行されるもの](https://code.claude.com/docs/ja/settings-reference.md#what-runs-under-allowmanagedhooksonly)を確認してください |
+| 読み込まれる MCP サーバー | サーバーの許可リストなどの[管理 MCP 設定](https://code.claude.com/docs/ja/managed-mcp.md) |
+| 開発者がプラグインをインストールする場所 | [マーケットプレイスの許可リストまたは拒否リスト](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install) |
+
+コネクタのブロックやサンドボックスの必須化には、次のような抜け穴が残ります。
+
+* **独自の MCP サーバーを持つプラグイン**: コネクタをブロックしても、同じサービス用の独自のサーバーを含むプラグインはブロックされません。これらをブロックするには、各コンピューターにインストールする管理設定で [MCP サーバーを制限](https://code.claude.com/docs/ja/managed-mcp.md#policy-based-control-with-allowlists-and-denylists)してください。
+* **サンドボックス外のプログラム**: フック、ローカル MCP サーバー、mod は[サンドボックスの外で実行](https://code.claude.com/docs/ja/sandbox-reference.md#what-runs-outside-the-sandbox)され、デフォルトでは開発者がコマンドをサンドボックスから除外できます。Bash のサンドボックス化は[セキュリティ境界ではありません](https://code.claude.com/docs/ja/sandboxing.md)。
+
+開発者のコンピューター上で実行されるその他のものを制限するには、デバイス管理ツールやファイアウォールツールを使用してください。
 
 ## ローカルセッションデータを管理する
 
@@ -366,23 +393,37 @@ Windows では、`~` は `%USERPROFILE%` を意味します。
 
 ### セッションデータをすぐに削除する
 
-保持期間のスイープで削除される前に開発者のセッションデータを削除する必要がある場合は、1 つのコマンドでその大部分を削除できます。その開発者としてコンピューターにサインインし、任意のシェルを開いて、インストールされている Claude Code のバージョンに対応するコマンドを実行します。
+[保持期間に基づくクリーンアップ](#claude-code-data)で削除される前に開発者のセッションデータを削除する必要がある場合は、[`claude purge`](https://code.claude.com/docs/ja/claude-directory#clear-local-data) コマンドでその大部分を削除できます。
 
-Claude Code v2.1.288 以降では、`claude purge` を実行します。
+パージでは次のデータが削除されます。
+
+* `~/.claude/projects/` 内のトランスクリプトと自動メモリ
+* `~/.claude/` 内の `tasks/`、`debug/`、`file-history/` フォルダのエントリ
+* `~/.claude/history.jsonl` 内のプロンプト履歴
+* `~/.claude.json` 内のプロジェクトエントリ
+
+パージする前に、その開発者としてコンピューターにサインインし、Claude Desktop を完全に終了して、ターミナルまたはエディターで実行中のすべての Claude Code セッションを終了してください。ターミナルで開いたままのセッションに入力された新しいプロンプトは、パージ後に保存されます。
+
+開発者が Claude Code を使用している各環境（Windows や WSL など）で、次のコマンドを実行して[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#manage-sessions-from-the-shell)を停止し、データをパージします。
 
 ```bash theme={null}
+claude daemon stop --any
 claude purge --all --yes
 ```
 
-v2.1.126 から v2.1.287 では、同じフラグを受け付ける `claude project purge` を実行します。
+先に削除計画を確認して承認するには、`--yes` フラグを省略してください。
 
-```bash theme={null}
-claude project purge --all --yes
-```
+> [!NOTE]
+>
+> `claude purge` コマンドには Claude Code v2.1.288 以降が必要です。v2.1.126 から v2.1.287 では、2 つ目のコマンドとして `claude project purge --all --yes` を実行してください。
 
-どちらのコマンドも、すべてのプロジェクトのトランスクリプトと自動メモリ、`tasks/`、`debug/`、`file-history/` 内のエントリ、`history.jsonl`、および `~/.claude.json` 内のプロジェクトエントリを削除します。`--yes` を指定しない場合は、計画を表示してから確認を求めます。
+パージではセッションの内容を含む可能性のある他のデータが残るため、次の場所も確認してください。
 
-パージでは、`paste-cache/` 内の貼り付けられたテキストなど、セッションの内容を保持する可能性のある他のパスは残ります。手動で削除できるパスは、[ローカルデータを消去する](https://code.claude.com/docs/ja/claude-directory.md#clear-local-data)に記載されています。再割り当ての前などにコンピューターを完全に消去するには、[コンピューターをワイプします](#offboard-a-developer)。
+* **`~/.claude/jobs/` 内のバックグラウンドセッションのフォルダ**: 各セッションに対して [`claude rm <id>`](https://code.claude.com/docs/ja/agent-view#manage-sessions-from-the-shell) を実行します。`<id>` はフォルダの名前です。Claude Code が[セッションの削除を拒否した](https://code.claude.com/docs/ja/agent-view.md#delete-a-session-after-claude-code-refuses)場合、そのフォルダは残ります。
+* **Claude Desktop のデータフォルダと Cowork のデータ**: 場所については [Code タブのデータ](#code-tab-data)と [Cowork のデータ](#cowork-data)を参照してください。
+* **`~/.claude/paste-cache/` 内の貼り付けられたテキストなど、その他のパス**: 自分で削除できるパスは[ローカルデータを消去する](https://code.claude.com/docs/ja/claude-directory.md#clear-local-data)に記載されています。
+
+コンピューターを完全に消去するには（たとえば再割り当ての前など）、[コンピューターをワイプ](#offboard-a-developer)してください。
 
 ### 開発者をオフボーディングする
 

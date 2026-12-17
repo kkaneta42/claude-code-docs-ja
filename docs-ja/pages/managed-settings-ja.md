@@ -374,7 +374,7 @@ Claude Code は [`policyHelper`](https://code.claude.com/docs/ja/settings-refere
 これらのケースは閉じた状態で失敗しません。
 
 * `null` はキーを削除します。
-* 無効な `disableAllHooks` は、引用符で囲まれたブール値であっても警告とともにドロップされます。`true` を適用すると、組織自身の管理設定がデプロイするフックもアンロードされてしまうためです。
+* デプロイする設定では、無効な `disableAllHooks` は、引用符で囲まれたブール値であっても警告とともにドロップされます。`true` を適用すると、管理対象のフックもアンロードされてしまうためです。[埋め込みホスト](#let-an-embedding-host-add-policy)からの無効な値は、引き続きユーザー、プロジェクト、およびローカルのフックをオフにできます。
 * このルールが対象とするその他のすべてのブール キーについては、文字列 `"true"` または `"false"` はそのブール値として読み取られ、`/status` に引用符を削除するよう求める通知が表示されます。
 
 Claude Code は `permissions`、`autoMode`、`worktree`、および `attribution` ブロックをフィールドごとに修復します。全体をドロップするのではなく。
@@ -400,7 +400,7 @@ Claude Code は `permissions`、`autoMode`、`worktree`、および `attribution
 | [`availableModelsMatch`](https://code.claude.com/docs/ja/settings-reference#availablemodelsmatch) | 値が修正されるまで `exact` として扱われます。 |
 | [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/ja/settings-reference#allowedadminconsoleorguuids) | 値が修正されるまで空のリストとして扱われます。 |
 | `forceLoginOrgUUID` | 値が修正されるまで、組織がログインすることは許可されません。 |
-| `gatewayInternalNetworks` | 無効な値がそのマシン上で最も優先度の高いマネージドソースに由来する場合、値が修正されるまで、`/login` はそのマシンでの新しい[クラウドゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)へのサインインを拒否します。 |
+| `gatewayInternalNetworks` | 無効な値がそのマシン上で最も優先度の高いマネージドソースに由来する場合、値が修正されるまで、`/login` はそのマシンでの[クラウドゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)への新規サインインを拒否します。 |
 | `crossSessionInbound` | 最も制限的な値である `refuse` として扱われるため、値が修正されるまで[クロスセッション メッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md#control-inbound-messages)のインバウンドは拒否されます。開発者は[警告](https://code.claude.com/docs/ja/errors.md#crosssessioninbound-must-be-one-of-accept-hold-refuse)を見ます。 |
 | `deniedMcpServers` | 個別の無効なエントリは削除され、有効なサブセットが適用されます。完全に無効な値は警告とともにドロップされます。すべてのサーバーを拒否するとポリシーが名前を付けなかったサーバーがブロックされるためです。 |
 | [`deniedModels`](https://code.claude.com/docs/ja/settings-reference#deniedmodels) | 文字列以外のエントリは削除され、リストの残りが適用されます。完全に無効な値は警告とともにドロップされ、修正されるまでモデルはブロックされません。 |

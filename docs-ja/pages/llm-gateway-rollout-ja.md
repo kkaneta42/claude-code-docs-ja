@@ -26,7 +26,7 @@ agent:
 ロールアウトを完了するには、以下が必要です。
 
 * インフラストラクチャにデプロイされたゲートウェイ。HTTPS で開発者に配布する正確なアドレスで提供され、ゲートウェイへリダイレクトするアドレスではなく、Claude モデル名をプロバイダーにルーティングするように設定されている
-* ゲートウェイが転送するプロバイダー認証情報。以下のいずれか。
+* ゲートウェイがリクエストの転送に使用するプロバイダー認証情報。以下のいずれか。
   * Anthropic API の場合：[Claude Console](https://platform.claude.com/settings/keys)から取得した API キー
   * クラウドプロバイダーの場合：モデルアクセス権を持つクラウド認証情報。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#prerequisites)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#prerequisites)、または [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md#prerequisites)ページの前提条件を参照してください
 * 開発者マシンに設定ファイルを配信する方法。MDM または設定管理など

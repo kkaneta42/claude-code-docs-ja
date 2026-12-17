@@ -111,7 +111,7 @@ Claude に指示ファイルで古い内容または矛盾する内容をチェ�
 
 CLAUDE.md ファイルは `@path/to/import` 構文を使用して追加ファイルをインポートできます。インポートされたファイルは展開され、それらを参照する CLAUDE.md と一緒にコンテキストにロードされます。
 
-相対パスと絶対パスの両方が許可されます。相対パスは、作業ディレクトリではなく、インポートを含むファイルを基準に解決されます。インポートされたファイルは他のファイルを再帰的にインポートでき、最大深度は 4 ホップです。
+相対パスは、作業ディレクトリではなく、インポートを含むファイルを基準に解決されます。インポートされたファイルは他のファイルを再帰的にインポートでき、最大深度は 4 ホップです。
 
 > [!NOTE]
 >
@@ -610,7 +610,7 @@ Claude が指示に従わない場合は、以下の手順が役立ちます：
 * [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars#variables) を設定している場合、v2.1.347 以降では `~/.claude` 内の指示ファイルが読み込まれなくなることがあります。既存の `CLAUDE.md` ファイルを引き続き読み込むには、`$CLAUDE_CONFIG_DIR/CLAUDE.md` に `@~/.claude/CLAUDE.md` を追加します。
 * 指示をより具体的にします。「Use 2-space indentation」は「format code nicely」よりも効果的です。
 * CLAUDE.md ファイル全体で矛盾する指示を探します。2 つのファイルが同じ動作に対して異なるガイダンスを提供する場合、Claude は任意に 1 つを選択する可能性があります。
-* Claude Code が独自に追加するガイダンスと指示が競合しているかどうかを確認します。CLAUDE.md がコミットまたはプルリクエストルールを設定する場合、[`includeGitInstructions`](https://code.claude.com/docs/ja/settings-reference#includegitinstructions) で組み込みのものをオフにするか、[`attribution`](https://code.claude.com/docs/ja/settings-reference#attribution) で属性テキストを変更します。
+* Claude Code が独自に追加するガイダンスと指示が競合しているかどうかを確認します。CLAUDE.md がコミットまたはプルリクエストルールを設定する場合、[`includeGitInstructions`](https://code.claude.com/docs/ja/settings-reference#includegitinstructions) で組み込みのものをオフにするか、[`attribution`](https://code.claude.com/docs/ja/settings-reference#attribution) で帰属表示テキストを変更します。
 
 指示が各コミットの前やファイル編集後など、特定の時点で実行する必要があるものである場合は、代わりに [フック](https://code.claude.com/docs/ja/hooks-guide.md) として記述します。フックはシェルコマンドとして固定されたライフサイクルイベントで実行され、Claude が何をすることに決めたかに関係なく適用されます。
 
@@ -642,7 +642,7 @@ v2.1.280 より前では、`/memory` と `/context` は Claude が直接読み�
 
 200 行を超えるファイルはより多くのコンテキストを消費し、準拠を減らす可能性があります。Claude Code は 4 MiB を超えるファイルをスキップします。[パススコープルール](#path-specific-rules) を使用して、Claude が一致するファイルで作業する場合にのみ指示を読み込むか、すべてのセッションで必要でないコンテンツをトリミングします。[`@path` インポート](#import-additional-files) に分割すると、組織化に役立ちますが、インポートされたファイルはそれをインポートする CLAUDE.md と一緒に読み込まれるため、コンテキストは削減されません。
 
-ターミナルでは、セッション開始時に読み込まれる CLAUDE.md、ルールファイル、または `@path` インポートが大きすぎる場合、起動時と `/status` に警告が表示されます。200K のコンテキストウィンドウでは、ファイルごとに 40,000 文字から警告が表示されます。また、そのサイズ未満のファイルでも、合計が上限を超える場合には警告が表示されます。
+ターミナルでは、セッション開始時に読み込まれる CLAUDE.md、ルールファイル、または `@path` インポートが大きすぎる場合、`/status` に警告が表示されます。200K のコンテキストウィンドウでは、ファイルごとに 40,000 文字から警告が表示されます。また、そのサイズ未満のファイルでも、合計が上限を超える場合には警告が表示されます。
 
 [`/doctor`](https://code.claude.com/docs/ja/commands#all-commands) チェックアップは、チェックインされた CLAUDE.md のトリミングを提案します。コードベースから派生できるコンテンツ（ディレクトリレイアウト、依存関係リスト、アーキテクチャの概要など）を削除し、落とし穴、根拠、およびツールのデフォルトと異なる規約を保持します。
 

@@ -151,7 +151,7 @@ Owner がドラフトを含めるように設定したリポジトリで PR Stew
 
 自分が作成するすべてのプルリクエストで PR Steward に同じ指示を与えるには、claude.ai の **Settings > Code** にある [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) に移動します。
 
-**Instructions for Steward** 設定の横にある **Edit** をクリックし、最大 1,000 文字を入力して、**Save changes** をクリックします。
+**Off** オプションを選択している場合は、**Edit** ボタンを表示するために[別のオプションを選択します](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)。**Instructions for Steward** 設定の横にある **Edit** をクリックし、最大 1,000 文字を入力して、**Save changes** をクリックします。
 
 これらの指示は、PR Steward にコミットを小さく保つよう求め、レビュアーへの返答はユーザーに任せるようにします：
 

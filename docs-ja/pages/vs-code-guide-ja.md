@@ -306,11 +306,15 @@ Activity Bar の長いセッション一覧を絞り込むには、一覧上部�
 ウィンドウを再読み込みしたり VS Code を再起動したりした後に会話が再び開くかどうかは、会話をどこで開いていたかによって異なります。
 
 * **エディタータブ**：会話はタブとともに戻ります
-* **サイドバー**：ユーザーまたは Claude が過去 10 分以内に書き込んでいた場合、会話は戻ります。それ以外の場合は、[会話を再開してください](#resume-past-conversations)
+* **サイドバー**：過去 10 分以内にユーザーがメッセージを送信したか、Claude の応答が完了した場合、会話は戻ります。自分で再び開くには、[会話を再開してください](#resume-past-conversations)
 
-再読み込みによって過去 1 時間以内に Claude が中断された場合、別の Claude Code プロセスがそのセッションを開いている場合を除き、Claude はデフォルトで中断されたステップを続行します。再読み込み後に Claude がユーザーを待つようにするには、[`continueAfterReload` 設定](https://code.claude.com/docs/ja/vs-code-settings#extension-settings)のチェックを外します。`CLAUDE_CODE_RESUME_` で始まる[変数](https://code.claude.com/docs/ja/env-vars.md#variables)は、VS Code の環境または [`environmentVariables` 設定](https://code.claude.com/docs/ja/vs-code-settings#startup-settings)で設定した場合、チャットパネルでは効果がありません。
+再読み込みによって過去 1 時間以内に Claude が中断された場合、Claude はデフォルトで中断されたステップを続行します。別の Claude Code プロセスがそのセッションを開いている場合など、Claude がユーザーを待つ場合もあります。再読み込み後に Claude がユーザーを待つようにするには、[`continueAfterReload` 設定](https://code.claude.com/docs/ja/vs-code-settings#extension-settings)のチェックを外します。
 
 [plan モード](#review-a-plan)がオフになったという通知が表示された場合、Claude は続行していません。計画を続けるには、次のメッセージを送信する前に[権限モードを](#switch-permission-modes) **Plan** に切り替えてください。
+
+> [!NOTE]
+>
+> `CLAUDE_CODE_RESUME_` で始まる[変数](https://code.claude.com/docs/ja/env-vars.md#variables)は、VS Code の環境または [`environmentVariables` 設定](https://code.claude.com/docs/ja/vs-code-settings#startup-settings)で設定した場合、チャットパネルでは効果がありません。
 
 ## MCP サーバー、プラグイン、Chrome に接続する
 

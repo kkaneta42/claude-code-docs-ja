@@ -170,11 +170,11 @@ Claude Code にアクセスする方法によって、利用可能なコント�
 
 **1. 契約からレートを取得する**
 
-契約からのトークンあたり百万単位のレートを入力してください。Claude Code は Claude Console から取得しないため、契約が変更されたときに設定を更新してください。
+契約からの 100 万トークンあたりのレートを入力してください。Claude Code は Claude Console から取得しないため、契約が変更されたときに設定を更新してください。
 
 **2. 設定を書き込む**
 
-定価からのフラット割引に対して `multiplier` を 1 未満に設定するか、マークアップに対して 1 を超えて設定し、`overrides` の下に各モデルの 4 つのトークンあたりレートをリストするか、またはその両方を実行してください。マークアップには Claude Code v2.1.271 以降が必要です。[`modelPricing` エントリ](https://code.claude.com/docs/ja/settings-reference#modelpricing) には形状とペースト可能な例があります。
+`multiplier` を設定するか（定価からのフラット割引には 1 未満、マークアップには 1 超）、`overrides` の下に各モデルのトークンあたりの 4 つのレートをリストするか、またはその両方を実行してください。マークアップには Claude Code v2.1.271 以降が必要です。[`modelPricing` エントリ](https://code.claude.com/docs/ja/settings-reference#modelpricing) には形状とペースト可能な例があります。
 
 **3. マネージド設定を通じてデプロイする**
 
@@ -203,9 +203,9 @@ API 組織は、組織の [支出制限](https://platform.claude.com/docs/en/api
 >
 > カスタムレート制限を持つ組織の場合、このワークスペースの Claude Code トラフィックは組織全体の API レート制限にカウントされます。Claude Console の [Rate limits ページ](https://platform.claude.com/usage/limits) で [このワークスペースのレート制限](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces) を設定すると、このワークスペースの割り当て分に上限を設けることができます。
 
-Console の [Cost](https://platform.claude.com/spending/cost) ページと [Usage](https://platform.claude.com/spending/api-usage) ページでは、**No API key** に [API キーなしでサインインした](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key) 開発者の Claude Code 使用量が含まれます。
+Console の [Cost](https://platform.claude.com/spending/cost) ページと [Usage](https://platform.claude.com/spending/api-usage) ページでは、**No API key** の項目に、[API キーなしでサインインした](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key)開発者による Claude Code の使用量が含まれます。
 
-API キーの有無にかかわらず各ユーザーの使用量を確認するには、いずれかのページで **Group by** を **User** に設定します。サービスアカウントの使用量など、特定の人物に紐付かない使用量は **No user** として表示されます。ユーザー別のグループ化には、すべてのメンバーとワークスペースを閲覧できる [Admin](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions) などのロールが必要です。
+各ユーザーの使用量を確認するには、Cost ページまたは Usage ページで **Group by** を **User** に設定します。サービスアカウントの使用量など、特定の人物に紐付かない使用量は **No user** として表示されます。ユーザー別のグループ化には、すべてのメンバーとワークスペースを閲覧できる [Admin](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions) などのロールが必要です。
 
 ユーザーごとのレポートについては、[Console ダッシュボード](https://platform.claude.com/claude-code) はメンバーごとの支出と受け入れられた行を表示し、[Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) は [Admin API キー](https://platform.claude.com/settings/admin-keys) を使用してプログラムで日次のユーザーごとのメトリクスを返します。[API 顧客向けの analytics](https://code.claude.com/docs/ja/analytics.md#access-analytics-for-api-customers) を参照してください。
 

@@ -49,7 +49,7 @@ Claude Code はどこでも同じように動作します。変わるのは、�
 | | クラウドセッション | ローカルセッション | [リモートコントロール](https://code.claude.com/docs/ja/remote-control.md)を使用したローカルセッション |
 | :- | :- | :- | :- |
 | **コードが実行される場所** | クラウド VM、Anthropic 管理（デフォルト） | お客様のマシン | お客様のマシン |
-| **セッションを開始する場所** | claude.ai/code、Claude モバイルアプリ、**Cloud** が選択された Desktop app、または `claude --cloud` | お客様のターミナル、お客様の IDE、または **Local** が選択された Desktop app | お客様のターミナル、VS Code 拡張機能、または Desktop app |
+| **セッションを開始する場所** | claude.ai/code、Claude モバイルアプリ、**Cloud** が選択された Desktop app、または `claude --cloud` | ターミナル、IDE、または **Local** が選択された Desktop app | ターミナル、VS Code 拡張機能、Desktop app、または[スマートフォンやブラウザ](https://code.claude.com/docs/ja/remote-control.md#start-a-new-session-from-your-phone-or-browser) |
 | **チャットを行う場所** | claude.ai、モバイルアプリ、または Desktop app | セッションを開始した場所 | claude.ai またはモバイルアプリ、およびセッションを開始した場所 |
 | **ローカル設定を使用** | いいえ、リポジトリのみ | はい | はい |
 | **GitHub が必要** | GitHub リポジトリの場合ははい（`--cloud` で[ローカルリポジトリをバンドル](https://code.claude.com/docs/ja/claude-code-on-the-web.md#send-local-repositories-without-github)する場合を除く） | いいえ | いいえ |
@@ -96,7 +96,7 @@ GitHub への接続は 1 回限りのステップです。既に GitHub CLI を�
 
 既に GitHub CLI（`gh`）を使用している場合は、ターミナルからクラウドセッション用に GitHub を接続できます。これには [Claude Code CLI](https://code.claude.com/docs/ja/quickstart.md) が必要です。Team および Enterprise プランでは、`/web-setup` は Owner が [Quick setup](https://code.claude.com/docs/ja/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise) をオンにした後にのみ利用可能です。
 
-`/web-setup` を実行すると、Claude Code は `gh auth token` が出力するトークンを読み取り、確認を求め、トークンを Anthropic に送信します。Anthropic はそれを claude.ai アカウントに紐づけ、暗号化して保存し、cloud セッションはそれを GitHub アクセスに使用します。これは [削除](#remove-the-web-setup-token) するまで続きます。自分で開始した cloud セッションは、そのトークンがアクセスできる任意のリポジトリにアクセスでき、Claude GitHub App をインストールする必要はありません。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#set-up-github-access)内のスレッドは引き続き Claude GitHub App が必要です。
+`/web-setup` のプロンプトを確認すると、Claude Code は `gh` トークンを Anthropic に送信します。Anthropic はそれを claude.ai アカウントに紐づけて暗号化して保存し、クラウドセッションは、トークンの有効期限が切れるか [削除](#remove-the-web-setup-token) するまで、それを GitHub アクセスに使用します。これにより、自分で開始したクラウドセッションは、Claude GitHub App なしで、そのトークンがアクセスできる任意のリポジトリにアクセスできます。
 
 既にブラウザで GitHub を接続している場合、`/web-setup` は続行すると cloud セッションの接続が置き換わることを警告します。
 
@@ -128,9 +128,9 @@ Claude Code CLI で以下を実行します：
 /web-setup
 ```
 
-`gh` トークンを Claude アカウントに送信するプロンプトを確認します。成功すると、Claude Code は `Connected as <your-github-username>` を出力し、[claude.ai/code](https://claude.ai/code) をブラウザで開きます。
+`gh` トークンを Claude アカウントに送信するプロンプトを確認します。成功すると、Claude Code は `Connected as <your-github-username>` を出力し、[claude.ai/code](https://claude.ai/code) をブラウザで開きます。保存された `gh` トークンが数時間ごとに更新される場合、Claude Code v2.1.349 以降ではプロンプトをスキップし、代わりに GitHub を接続するページを開きます。
 
-クラウド環境がまだない場合、組織が [個人環境をオフにしている](https://code.claude.com/docs/ja/cloud-environments.md#if-your-organization-turned-off-personal-environments) 場合を除き、`/web-setup` はデフォルトの **Limited** ネットワークアクセスで、setup script なしの環境を作成します。後で [環境を編集したり、変数を追加](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment) できます。`/web-setup` が完了したら、[`--cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#from-terminal-to-cloud) でターミナルからクラウドセッションを開始するか、[`/schedule`](https://code.claude.com/docs/ja/routines) で定期的なタスクをセットアップできます。
+クラウド環境がまだない場合、`/web-setup` はトークンを送信した後に [**Default** 環境](https://code.claude.com/docs/ja/cloud-environments.md#the-default-environment) の作成を試みます。新しい環境は **Limited** ネットワークアクセスを持ち、セットアップスクリプトはありません。[環境セレクター](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment) を開いて、環境があるか確認したり、編集したり、環境変数を追加したりできます。`/web-setup` が完了したら、[`--cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#from-terminal-to-cloud) でターミナルからクラウドセッションを開始するか、[`/schedule`](https://code.claude.com/docs/ja/routines) で定期的なタスクをセットアップできます。
 
 #### `/web-setup` トークンを削除
 
@@ -144,13 +144,13 @@ GitHub を接続して環境を作成したら、タスクを送信する準備�
 
 **1. リポジトリとブランチを選択する**
 
-[claude.ai/code](https://claude.ai/code) または Claude モバイルアプリの Code タブで、入力ボックスの下にあるリポジトリセレクターをクリックし、Claude が作業するリポジトリを選択します。複数のリポジトリを追加して、1 つのセッションでそれらにまたがって作業することもできます。
+[claude.ai/code](https://claude.ai/code) または Claude モバイルアプリの Code タブで、入力ボックスの下にあるリポジトリセレクターをクリックし、Claude が作業するリポジトリを選択します。claude.ai/code の入力ボックスがウィンドウの中央にある場合は、その下にある最初のコントロールであるフォルダメニューを開き、**Repositories** サブメニューを開きます。複数のリポジトリを追加して、1 つのセッションでそれらにまたがって作業することもできます。
 
-claude.ai/code で、デフォルトではなくフィーチャーブランチから Claude を開始するには、リポジトリセレクターの後にあるコントロールでブランチを変更します。claude.ai/code でリポジトリなしで開始するには、リポジトリセレクターで **No repository** を選択します。
+claude.ai/code で、デフォルトではなくフィーチャーブランチから Claude を開始するには、リポジトリセレクターの後にあるコントロールでブランチを変更します。claude.ai/code でリポジトリなしで開始するには、リポジトリセレクターで **No repository** または **Start from scratch** オプションを選択します。
 
 **2. 権限モードを選択する**
 
-[権限モードコントロール](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)には、セッションが実行される権限モードが表示されます。
+[権限モードコントロール](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)には、セッションが実行される権限モードが表示されます。claude.ai/code では、入力ボックスの **+** メニューで **Permission mode** オプションを選択してから、権限モードを選択します。
 
 * **Auto**：ユーザーに確認する代わりに、分類器が Claude のアクションをレビューします。組織が [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)をオフにしていない限り表示されます。claude.ai/code でグレー表示になっている場合は、auto モードをサポートするモデルを選択してください
 * **Accept edits**：Claude はユーザーに確認せずに、ほとんどのシェルコマンドを実行し、ほとんどのファイル編集を行えます
@@ -193,7 +193,8 @@ Claude が完了したら、変更をレビューし、特定の行にフィー�
 
 Claude が変更をブランチにプッシュすると、チャットの横にあるパネルの **Changes** カードに、セッション全体で追加および削除された行が表示されます（例：`+42 -18`）。これらの数値をクリックすると差分ビューが開きます。
 
-* パネルが非表示になっているときに表示するには、セッションのタイトルバーにある **Activity panel** または **Show session rail** をクリックします。どちらのボタンも表示されない場合は、バーの **⋯** メニューにある **View options** で **Show session rail** を選択します。
+* パネルが非表示になっているときに表示するには、セッションのタイトルバーにある **Activity panel** または **Show session rail** をクリックします。
+  * どちらのボタンも表示されない場合は、タイトルバーの **⋯** メニューを開きます。**View options** または **More > View options** を選択し、**Show session rail** を選択します。
 * [**Changes** をペインとして開く](https://code.claude.com/docs/ja/desktop.md#arrange-your-workspace)こともできます。
 
 差分はデフォルトではセッションの変更をベースブランチと比較します。別のブランチと比較するには、**Compare against** を選択して 1 つを選びます。ベースブランチと比較する場合、差分には[まだプッシュされていない変更が含まれないことがあります](https://code.claude.com/docs/ja/claude-code-on-the-web.md#troubleshoot-a-missing-file-in-the-diff-view)。
@@ -254,7 +255,7 @@ Team および Enterprise プランでは、コマンドはデフォルトで非
 
 組織で[個人環境がオフになっている](https://code.claude.com/docs/ja/cloud-environments.md#if-your-organization-turned-off-personal-environments)場合は、[組織共有](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)環境または[セルフホスト](https://code.claude.com/docs/ja/self-hosted-environments)環境を選択してください。
 
-それ以外の場合、クラウドセッション機能は、環境がなければデフォルトのクラウド環境を自動的に作成します。「Could not create a cloud environment」が表示される場合、自動作成に失敗しました。「No cloud environment available」が表示される場合、CLI は自動作成より前のバージョンです。どちらの場合でも、Claude Code CLI で `/web-setup` を実行するか、[claude.ai/code](https://claude.ai/code) の[環境セレクター](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment)から環境を追加してください。
+それ以外の場合、クラウドセッション機能は、環境がなければデフォルトのクラウド環境を自動的に作成します。「Could not create a cloud environment」が表示される場合、自動作成に失敗しました。「No cloud environment available」が表示される場合、CLI は自動作成より前のバージョンです。どちらの場合でも、[claude.ai/code](https://claude.ai/code) の[環境セレクター](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment)から環境を追加してください。
 
 ### Setup script failed
 

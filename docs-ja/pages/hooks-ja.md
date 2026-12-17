@@ -2131,7 +2131,7 @@ Monitor コマンドを許可または書き換えるには、[Monitor コマン
 | フィールド | 説明 |
 | :- | :- |
 | `permissionDecision` | `"allow"` は権限プロンプトをスキップします。ただし、[どのモードでも自動承認されないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)と[ネットワークパスからの読み取り](https://code.claude.com/docs/ja/permissions.md#network-paths)は除きます。また、[権限モードがその呼び出しを承認する](https://code.claude.com/docs/ja/agent-sdk/typescript.md#permission-modes-that-can-approve-an-always_ask-call)場合を除き、[Agent SDK アプリが `always_ask` とマークしたツール](https://code.claude.com/docs/ja/agent-sdk/custom-tools#require-approval-for-specific-tools)の呼び出しに対する承認もスキップしません。`AskUserQuestion` と `ExitPlanMode` には [`"allow"` と組み合わせた `updatedInput`](#allow-with-updatedinput) が必要です。plan モードについては、[plan モードでのフックによる承認](https://code.claude.com/docs/ja/permissions.md#hook-approvals-in-plan-mode)を参照してください。`"deny"` はツール呼び出しを防ぎます。`"ask"` はユーザーに確認を求めます。`"defer"` はツールを後で再開できるようにターンを終了し、`-p` フラグを使った[非対話モード](#defer-a-tool-call-for-later)が必要です。フックが何を返すかにかかわらず、[拒否ルールと確認ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)は引き続き評価されます |
-| `permissionDecisionReason` | `"ask"` の場合、権限プロンプトでユーザーに表示できます。誰もそのプロンプトに応答できない `-p` 実行で Claude Code が[呼び出しを拒否する](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs)場合は、代わりに Claude がツール結果で理由を読み取ります。`"deny"` の場合、Claude に表示されます。`"allow"` と `"defer"` の場合、[デバッグログ](#debug-hooks)にのみ書き込まれます |
+| `permissionDecisionReason` | `"ask"` の場合、権限プロンプトでユーザーに表示されることがあります。誰もそのプロンプトに応答できない `-p` 実行で Claude Code が[呼び出しを拒否する](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs)場合は、代わりに Claude がツール結果で理由を読み取ります。`"deny"` の場合、Claude に表示されます。`"allow"` と `"defer"` の場合、[デバッグログ](#debug-hooks)にのみ書き込まれます |
 | `updatedInput` | 実行前にツールの入力パラメーターを変更します。入力オブジェクト全体を置き換えるため、変更したフィールドとともに変更していないフィールドも含めてください。Claude Code は、Claude が送信した入力ではなく、フックが返した入力に対して権限ルールと Bash コマンドの[自動バックグラウンド化の適格性](https://code.claude.com/docs/ja/tools-reference.md#foreground-commands-that-move-to-the-background)を評価します。自動承認するには `"allow"` と、変更した入力をユーザーに表示するには `"ask"` と組み合わせてください。`"defer"` の場合は無視されます。`permissionDecision` がない場合、[auto モードが変更された呼び出しを拒否する](#pretooluse-updatedinput-in-auto-mode)ことがあります |
 | `additionalContext` | ツールの結果とともに Claude のコンテキストに追加される文字列。[Claude 用のコンテキストを追加する](#add-context-for-claude)を参照してください |
 
@@ -2225,10 +2225,7 @@ a hook changed this call's input after auto mode reviewed it
 
 `"defer"` は、`claude -p` をサブプロセスとして実行し、その JSON 出力を読み取るインテグレーション（Agent SDK アプリや Claude Code 上に構築したカスタム UI など）向けです。これにより、呼び出し元のプロセスはツール呼び出しの時点で Claude を一時停止し、独自のインターフェースで入力を収集して、中断したところから再開できます。
 
-Claude Code が `"defer"` に従うのは、`-p` フラグを指定した[非対話モード](https://code.claude.com/docs/ja/headless.md)で、かつ Claude がそのターンで単一のツール呼び出しを行う場合のみです。
-
-* **対話セッションの場合**: 警告をログに記録し、フックの結果を無視します
-* **複数のツール呼び出しを同時に行う場合**: `"defer"` は警告とともに無視され、ツールは通常の権限フローに進みます
+対話ターミナルセッションのメインの会話での呼び出しに対してフックが `"defer"` を返した場合、その呼び出しは代わりに通常の権限フローに進みます。
 
 典型的な例は `AskUserQuestion` ツールです。Claude はユーザーに何かを尋ねたいのですが、回答するためのターミナルがありません。`-p` の実行では、`--permission-prompt-tool` で渡す MCP ツールなどの[権限ホスト](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs)がある場合にのみ `AskUserQuestion` が提供されるため、権限ホストを指定して実行を開始してください。往復の流れは次のとおりです：
 
@@ -2263,6 +2260,12 @@ Claude Code が `"defer"` に従うのは、`-p` フラグを指定した[非対
 > 遅延されたセッションを plan モードで再開するには、Claude Code が計画を提示して承認を求められるように、`--resume` とともに [`--permission-prompt-tool`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を渡してください。その他の条件については、[`-p` で plan モードのまま再開する](https://code.claude.com/docs/ja/sessions#resume-in-plan-mode-with-p)を参照してください。Claude Code v2.1.246 以降が必要です。
 >
 > `-p` で再開する場合、Claude Code はそれ以外に保存されている権限モードを復元しません。新しい `claude -p` の実行が開始されるのと同じ権限モードで実行を開始するため、後回しにしたセッションで `--permission-mode` または `--dangerously-skip-permissions` を使用していた場合は、再度渡してください。
+
+##### 1 つの応答で複数のツール呼び出しを後回しにする
+
+Claude が 1 つの応答で複数のツール呼び出しを行ったときにフックが `"defer"` を返した場合、保留状態のまま残る呼び出しは最大 1 つです。`deferred_tool_use` フィールドはその呼び出し、つまりフックが最初に後回しにした呼び出しを示します。Claude Code は、フックが後回しにしたその他の呼び出しを拒否し、呼び出しをやり直すよう Claude に伝えます。繰り返された呼び出しに対して、フックは再度実行されます。v2.1.349 より前では、Claude Code は後回しにした呼び出しを 1 つ保持し、それ以外は実行しませんでした。
+
+Claude Code が[ストリーミングなしで応答を再試行する](https://code.claude.com/docs/ja/errors.md#streaming-response-ended-before-any-complete-data-was-received)場合、フックが後回しにしたすべての呼び出しを拒否し、それぞれをやり直すよう Claude に伝えるため、保留状態のまま残る呼び出しはありません。v2.1.349 より前では、これらの呼び出しは通常の権限フローに進んでいました。
 
 ##### 後回しにしたツールが利用できない場合の再開
 
@@ -2692,7 +2695,7 @@ Claude Code が通知を送信するときに実行されます。通知タイ�
 | Matcher | 発火するタイミング |
 | :- | :- |
 | `permission_prompt` | Claude がツールの使用またはサンドボックス化されたコマンドの[ネットワークリクエスト](https://code.claude.com/docs/ja/sandbox-setup.md#network-isolation)の承認を必要としており、プロンプトが約 6 秒待機したとき |
-| `idle_prompt` | Claude が約 60 秒前に応答を完了し、それ以降ユーザーが入力していないとき |
+| `idle_prompt` | ターミナルまたは[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)で、Claude が約 60 秒前に応答を完了し、それ以降ユーザーが入力していないとき |
 | `auth_success` | 認証が完了したとき |
 | `auth_storage_failure` | サインインは完了したものの、Claude Code が新しい認証情報を[認証情報ストレージ](https://code.claude.com/docs/ja/authentication.md#credential-management)に保存できない場合。`auth_success` の代わりに発火します |
 | `elicitation_dialog` | MCP サーバーが elicitation フォームを開き、ユーザーが約 6 秒間入力していないとき |
@@ -3052,7 +3055,7 @@ Claude Code は連続 8 回の継続上限を適用します。Stop フックが
 | フィールド | 説明 |
 | :- | :- |
 | `decision` | `"block"` は Claude の停止を阻止します。Claude の停止を許可するには省略します |
-| `reason` | `decision` が `"block"` の場合は必須です。Claude が続行すべき理由を伝えます |
+| `reason` | Claude が続行すべき理由を伝えます |
 | `hookSpecificOutput.additionalContext` | Claude へのエラーではないフィードバック。Claude がそれに対応できるよう、会話が続行されます |
 
 終了コード 2 で終了してブロックするフックは、`reason` と同じ方法で処理されます。Claude は stderr メッセージを、続行すべき理由の説明として受け取ります。
@@ -3060,7 +3063,7 @@ Claude Code は連続 8 回の継続上限を適用します。Stop フックが
 ```json theme={null}
 {
   "decision": "block",
-  "reason": "Must be provided when Claude is blocked from stopping"
+  "reason": "The tests still fail. Fix them before you stop."
 }
 ```
 
@@ -3218,8 +3221,6 @@ exit 0
 
 セッション中に設定ファイルが変更されたときに実行されます。設定の変更を監査したり、[その後に続く再読み込みをブロック](#configchange-decision-control)したりするために使用します。
 
-Claude Code は、設定ファイル、管理ポリシーファイル、またはスキルファイルが変更されたときに ConfigChange フックを実行します。管理ポリシーについては、`managed-settings.json` または `managed-settings.d/` 内のファイルが変更された場合にのみ実行します。
-
 matcher は設定のソースでフィルタリングします。
 
 | Matcher | 発火するタイミング |
@@ -3228,7 +3229,7 @@ matcher は設定のソースでフィルタリングします。
 | `project_settings` | `.claude/settings.json` が変更されたとき |
 | `local_settings` | `.claude/settings.local.json` が変更されたとき |
 | `policy_settings` | `managed-settings.json` または `managed-settings.d/` 内のファイルが変更されたとき |
-| `skills` | `.claude/skills/` 内のスキルファイルが変更されたとき |
+| `skills` | ユーザーまたはプロジェクトの `.claude/skills/`、`.claude/commands/`、または `.claude/agents/` フォルダ内の Markdown ファイルが変更されたとき |
 
 次のような変更は、フックを実行せずに反映されます。
 
@@ -3469,7 +3470,7 @@ WorktreeCreate フックは、Claude が Bash を通じて追加する worktree 
 
 デフォルトでは、Claude Code は `git worktree` を使って分離された作業コピーを作成します。WorktreeCreate フックを設定すると、このデフォルトの git の動作が置き換えられ、SVN、Perforce、Mercurial などの別のバージョン管理システムを使用できるようになります。
 
-フックはデフォルトの動作を完全に置き換えるため、[`.worktreeinclude`](https://code.claude.com/docs/ja/worktrees#copy-gitignored-files-into-worktrees) は処理されません。`.env` のようなローカルの設定ファイルを新しい worktree にコピーする必要がある場合は、フックスクリプトの中で行ってください。
+フックはデフォルトの動作を置き換えるため、CLI は [`.worktreeinclude`](https://code.claude.com/docs/ja/worktrees#copy-gitignored-files-into-worktrees) を処理しません。`.env` のようなローカルの設定ファイルを新しい worktree にコピーする必要がある場合は、フックスクリプトの中で行ってください。
 
 フックは、作成した worktree ディレクトリへのパスを返す必要があります。Claude Code はこのパスを、分離されたセッションの作業ディレクトリとして使用します。各フックタイプがパスを返す方法については、[WorktreeCreate の出力](#worktreecreate-output)を参照してください。
 
@@ -3536,7 +3537,9 @@ Claude Code は、`.` や `..` のセグメントを含む絶対パスと、リ�
 
 `claude remote-control` が worktree をクリーンアップする場合、フックはプロンプトなしで実行されるものと考えてください。フックで作成された worktree の削除を Claude に依頼した場合、Claude が [`discard_changes: true`](https://code.claude.com/docs/ja/agent-sdk/typescript#exitworktree) を渡さない限り、`ExitWorktree` は拒否するものと考えてください。
 
-Claude Code は git を使って変更済みまたは未追跡のファイルを探すため、git のチェックアウトではない worktree やその中にない worktree では、ディレクトリにコミットされていない作業があっても何も見つけません。WorktreeRemove フックでは、何かを削除する前にそのような作業がないか確認してください。
+> [!WARNING]
+>
+> フックがディレクトリを削除する前に、コミットされていない作業と、内部にマウントされたディスクがないかを確認させてください。Claude Code は git を使って変更を探すため、worktree が git のチェックアウト内にない場合、コミットされていない作業は検出されません。`rm -rf` はマウントされたディスク上のファイルも削除します。
 
 git ベースの worktree では、Claude Code は `git worktree remove` でクリーンアップを自動的に処理します。WorktreeCreate フックを設定した場合は、WorktreeRemove フックと組み合わせてクリーンアップを制御してください。
 
@@ -3550,25 +3553,6 @@ git ベースの worktree では、Claude Code は `git worktree remove` でク�
 Claude Code は WorktreeCreate フックが返したパスしか知らないため、フックで作成された worktree に属するブランチを削除することはありません。WorktreeCreate フックでブランチを作成する場合は、WorktreeRemove フックでそのブランチを削除してください。Claude Code は、`systemMessage` や `continue` など、WorktreeRemove フックの [JSON 出力フィールド](#json-output)を破棄します。
 
 バックグラウンドセッションの削除では、Claude Code はフックを実行する前に保存されている worktree のパスを検証し、シンボリックリンクであるパスや、リポジトリルート以下でシンボリックリンクを経由するパスを拒否します。この経路では、まだファイルを含む worktree に対してフックが実行されるのは、[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md#what-deleting-a-session-removes)で削除を確定した場合のみです。そのような worktree に対しては、[`claude rm`](https://code.claude.com/docs/ja/agent-view#manage-sessions-from-the-shell) は代わりにセッションと worktree を保持します。
-
-Claude Code は、WorktreeCreate が返したパスをフックの入力の `worktree_path` として渡します。次の例はそのパスを読み取り、ディレクトリを削除します。
-
-```json theme={null}
-{
-  "hooks": {
-    "WorktreeRemove": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -c 'p=$(jq -er .worktree_path) && rm -rf -- \"$p\"'"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
 
 #### WorktreeRemove の入力
 
@@ -4218,7 +4202,7 @@ Claude Code は、どの `action` を返した場合でも、ElicitationResult �
 * `UserPromptExpansion`
 * `UserPromptSubmit`
 
-`PermissionRequest` は `command`、`http`、`mcp_tool`、`prompt` フックをサポートしますが、`agent` フックはサポートしません。このイベントにエージェント フックを設定した場合、Claude Code はそれをスキップし、権限フローは変更されずに進行します。フックから許可または拒否するには、コマンド フックまたは HTTP フックから[決定オブジェクト](#permissionrequest-decision-control)を返します。
+`PermissionRequest` は `command`、`http`、`mcp_tool`、`prompt` フックをサポートします。このイベントにエージェント フックを設定した場合、Claude Code はそれをスキップし、権限フローは変更されずに進行します。フックから許可または拒否するには、コマンド フック、HTTP フック、または MCP ツール フックから[決定オブジェクト](#permissionrequest-decision-control)を返します。
 
 `command`、`http`、`mcp_tool` フックをサポートするが、`prompt` または `agent` をサポートしないイベント：
 

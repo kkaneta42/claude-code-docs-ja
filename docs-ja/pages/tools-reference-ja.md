@@ -25,14 +25,15 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | ツール | 説明 |
 | :- | :- |
 | `Agent` | タスクを処理するために独自のコンテキストウィンドウを持つ[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)を生成します。[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)が有効な場合、`name` を含む呼び出しは[チームメイト](https://code.claude.com/docs/ja/agent-teams.md#how-claude-starts-agent-teams)を起動できます。[Agent ツールの動作](#agent-tool-behavior)を参照してください |
-| `Artifact` | HTML または Markdown ファイルを claude.ai に[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)として公開します。これはプライベートでインタラクティブなページです。公開リンクで共有することも、Team および Enterprise プランの組織内で共有することもできます。Team および Enterprise プランでの公開共有には Owner による[有効化](https://code.claude.com/docs/ja/artifacts.md#control-public-sharing)が必要です。Pro、Max、Ultra、Team、または Enterprise プランと `/login` 認証が必要です。[利用可能性](https://code.claude.com/docs/ja/artifacts.md#availability)を参照してください |
+| `Artifact` | HTML ファイルを claude.ai に[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)として公開します。これはプライベートでインタラクティブなページです。公開リンクで共有することも、Team および Enterprise プランの組織内で共有することもできます。Team および Enterprise プランでの公開共有には Owner による[有効化](https://code.claude.com/docs/ja/artifacts.md#control-public-sharing)が必要です。Pro、Max、Ultra、Team、または Enterprise プランと `/login` 認証が必要です。[利用可能性](https://code.claude.com/docs/ja/artifacts.md#availability)を参照してください |
 | `AskUserQuestion` | 要件を収集したり曖昧さを明確にしたりするために、複数選択肢の質問をします。デフォルトでは、質問に答えるまで質問は開いたままになります。[AskUserQuestion ツールの動作](#askuserquestion-tool-behavior)を参照してください |
 | `Bash` | 環境でシェルコマンドを実行します。[Bash ツールの動作](#bash-tool-behavior)を参照してください |
+| `CodeHost` | ユーザーの名前で、コメントの投稿、スレッドの解決、または失敗した GitLab や Azure DevOps のチェックの再実行を行います。GitLab、Bitbucket、または Azure DevOps での [`/ship` または `/steward` の監視](https://code.claude.com/docs/ja/ship-command#what-claude-does-during-a-watch)中に利用できます。ただし、[制限付きの監視](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#your-session-has-a-limited-watch)中は除きます。Claude Code v2.1.348 以降が必要です |
 | `CronCreate` | 現在のセッション内で定期的または 1 回限りのプロンプトをスケジュールします。[セッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks.md)を参照してください |
 | `CronDelete` | セッションスコープのスケジュールタスクを ID でキャンセルします |
 | `CronList` | セッションスコープのすべてのスケジュールタスクをリストします |
 | `Edit` | 特定のファイルに対して対象を絞った編集を行います。[Edit ツールの動作](#edit-tool-behavior)を参照してください |
-| `EndConversation` | セッションを終了します。持続的な不正使用入力の稀なケース、またはユーザーが Claude にセッションの終了を求めたうえで確認した場合に使用します。[EndConversation ツールの動作](#endconversation-tool-behavior)を参照してください |
+| `EndConversation` | セッションを終了します。持続的な攻撃的入力の稀なケース、またはユーザーが Claude にセッションの終了を求めたうえで確認した場合に使用します。[EndConversation ツールの動作](#endconversation-tool-behavior)を参照してください |
 | `EnterPlanMode` | plan モードまたは[サイドバー](https://code.claude.com/docs/ja/permission-modes.md#plan-in-a-sidebar)で、コーディング前に Claude にアプローチを設計させます |
 | `EnterWorktree` | 分離された[git worktree](https://code.claude.com/docs/ja/worktrees.md)を作成してそれに切り替えるか、既存の worktree に切り替えます。[EnterWorktree ツールの動作](#enterworktree-tool-behavior)を参照してください |
 | `ExitPlanMode` | 承認のためのプランを提示し、plan モードを終了します |
@@ -74,7 +75,7 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | `TaskUpdate` | タスクステータス、依存関係、詳細を更新するか、タスクを削除します。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます |
 | `TodoWrite` | セッションタスクチェックリストを管理します。`TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` を優先して、デフォルトで無効になっています。[タスク追跡ツールを持つセッション](#task-tool-availability)で再度有効にするには、`CLAUDE_CODE_ENABLE_TASKS=0` を設定します |
 | `ToolSearch` | [ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)が有効な場合、遅延ツールを検索してロードします |
-| `WaitForMcpServers` | バックグラウンドでまだ接続中の 1 つ以上の[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)を待機して、セッションを再開しなくてもリクエストがそのツールを使用できるようにします。[ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)が無効な場合にのみ表示されます。有効な場合は `ToolSearch` が待機を処理します |
+| `WaitForMcpServers` | バックグラウンドでまだ接続中の 1 つ以上の[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)を待機して、セッションを再起動しなくてもリクエストがそのツールを使用できるようにします。[ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)が無効な場合にのみ表示されます。有効な場合は `ToolSearch` が待機を処理します |
 | `WebFetch` | 指定された URL からコンテンツを取得します。[WebFetch ツールの動作](#webfetch-tool-behavior)を参照してください |
 | `WebSearch` | ウェブ検索を実行します。[WebSearch ツールの動作](#websearch-tool-behavior)を参照してください |
 | `Workflow` | [動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)を実行します。バックグラウンドで多くのサブエージェントをオーケストレーションし、1 つの統合結果を返すスクリプト |
@@ -184,11 +185,11 @@ Claude Code はコマンドの出力をコマンド実行中に作業ファイ�
 | 結果 | Claude が取得するもの |
 | :- | :- |
 | 有効 | デフォルトでは約 30,000 文字までインライン。それ以上の場合、セッションディレクトリに保存され 64 MiB を超える部分が切り詰められたファイルのパスと、最大 2,000 文字のプレビュー。プレビューには出力の先頭が表示されます。一部の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では先頭と末尾が表示されます。残りが必要なときは、Claude がファイルを読み取るか検索します。 |
-| 失敗 | 約 10,000 文字までインライン。それ以上の場合、読み戻しウィンドウから切り出された同じサイズの先頭と末尾の抜粋。ファイルパスはありません。 |
+| 失敗 | 約 10,000 文字までインライン。それ以上の場合、そのサイズの先頭と末尾の抜粋。ファイルパスはありません。 |
 
 終了コード 1 で終了するコマンドは、Claude Code がそのコマンドに対して終了コード 1 を良好な結果として認識する場合にのみ、Bash ツールの有効な結果としてカウントされます。`grep`、`rg`、`egrep`、`fgrep`、`find`、`diff`、`test`、`[`、および `git diff` と `git grep` です。終了コード 1 で終了する他のすべてのコマンドは失敗としてカウントされます。終了コード 1 が良好な情報結果である場合でも同様です。`pgrep` と `jq -e` の一致なし、`cmp` の異なるファイルなど。
 
-[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/ja/env-vars) は、Claude Code が作業ファイルからコマンド結果に読み戻す出力の文字数を設定します。デフォルトは 30,000 文字で、ハード上限は 150,000 文字です。コマンドが定期的にそのウィンドウをオーバーフローする場合、例えば詳細なビルドまたは完全なテストスイートログの場合は、これを上げてください。これを上げると読み戻しウィンドウが拡大され、これは失敗したコマンドの抜粋が切り出されるウィンドウでもあります。インラインの上限は上げません。インラインの上限を超える有効な結果は、この変数に関係なくファイルパスとプレビューとして到達します。
+[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/ja/env-vars) 変数は、Claude Code が作業ファイルの先頭から読み戻す文字数を設定します。デフォルトは 30,000 文字で、最大 150,000 文字です。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)以外では、Claude Code は失敗したコマンドの抜粋をこの読み戻しウィンドウから切り出します。詳細なビルドや完全なテストスイートのログで、この抜粋がより先まで届くようにするには、この変数の値を上げてください。
 
 有効な結果の Claude が受け取るインラインの量を変更するには、代わりに [`bashOutputMaxChars`](https://code.claude.com/docs/ja/settings-reference#bashoutputmaxchars) 設定を設定してください。最大 128,000 文字まで設定できます。これはインラインの上限と読み戻しウィンドウのサイズを一緒に設定し、Claude Code は `BASH_MAX_OUTPUT_LENGTH` を無視します。Claude Code v2.1.261 以降が必要です。
 
@@ -215,7 +216,7 @@ Claude Code はコマンドの出力をコマンド実行中に作業ファイ�
 
 プロンプトを `--input-format stream-json` ではなくテキストとして渡す `-p` フラグ付きの実行では、両方のデフォルトが 30 分ではなく 10 分になります。
 
-バックグラウンドコマンドが時間制限に達すると、Claude Code はそれを停止し、Claude に理由を伝えます。Claude は、作業がまだ必要な場合、より長い `timeout` でコマンドを再度開始できます。停止通知は `Background command "<description>" was stopped after reaching its background time limit` と読みます。
+バックグラウンドコマンドが時間制限に達すると、Claude Code はそれを停止し、Claude に理由を伝えます。Claude は、作業がまだ必要な場合、より長い `timeout` でコマンドを再度開始できます。停止通知は `Background command "<description>" was stopped after reaching its background time limit` と表示されます。
 
 #### バックグラウンドコマンドの時間制限を上げる
 
@@ -226,7 +227,7 @@ Claude Code はコマンドの出力をコマンド実行中に作業ファイ�
 
 #### フォアグラウンドコマンドがバックグラウンドに移動する
 
-フォアグラウンドコマンドが完了せずにタイムアウトに達すると、Claude Code はそれを停止する代わりにバックグラウンドに移動します。ただし、コマンドが `sleep` で始まる場合は除きます。
+フォアグラウンドコマンドがタイムアウトに達すると、Claude Code はそれをバックグラウンドに移動できます。
 
 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`](https://code.claude.com/docs/ja/env-vars#variables) を設定するか、[bare モード](https://code.claude.com/docs/ja/headless.md#start-faster-with-bare-mode)で実行すると、自動バックグラウンド化が無効になるため、タイムアウトに達したコマンドは代わりに停止します。
 
@@ -244,7 +245,7 @@ Linux と WSL では、[`CLAUDE_CODE_TOOL_MEMORY_LIMIT`](https://code.claude.com
 * Claude Code は、各コマンドごとではなく、1 つの上限に対してセッションのすべての Bash、PowerShell、および Monitor コマンドをカウントします。
 * Claude Code はメモリ cgroup で上限を適用します。cgroup をセットアップできない場合、コマンドは上限なしで実行され、`claude --debug` からのデバッグログは理由を示します。
 * Claude Code が開始した最初のプロセスが上限をオンにした後、またはオフ値または cgroup セットアップの失敗のためにオフにした後、Claude Code は再起動するまでその結果を保持します。変更または削除された値、または修正されたセットアップを適用するには、`claude` を再度起動します。
-* コマンドが上限の下に留まることができない場合、カーネルはコマンドを強制終了し、その結果に上限を名前で示すものはありません。
+* コマンドが上限の下に留まることができない場合、カーネルはコマンドを強制終了します。
 
 Claude Code は、開始する他の種類のプロセスも同じ制限に対してカウントできます。[`CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE`](https://code.claude.com/docs/ja/env-vars#variables) を上限から除外する種類のカンマ区切りリストに設定します。Claude Code はリストにない種類に上限を適用します。`none` に設定してすべての種類に上限を設定するか、`all-new` に設定して Bash、PowerShell、および Monitor ツールコマンドのみに上限を設定します。Claude Code v2.1.246 以降が必要です。名前を付けることができる種類は次のとおりです。
 
@@ -364,7 +365,7 @@ Grep は [ripgrep](https://github.com/BurntSushi/ripgrep) に基づいており�
 
 * `files_with_matches`: ファイルパスのみで、行の内容はありません。これがデフォルトです。
 * `content`: ファイルと行番号を含む一致する行。ツールの `offset` パラメータが一致を持つパターンの最後の一致を超えて指す場合、Grep は `No entries at this offset` を返すため、Claude はパターンが一致しないと結論付けるのではなく、offset を拡大またはリセットします。
-* `count`: ファイルごとの一致数、その後すべての一致するファイル全体の合計。合計はツールの `head_limit` または `offset` パラメータがリストされたファイルごとのエントリを切り詰める場合でも、すべての一致をカバーします。
+* `count`: ファイルごとの一致する行数、その後すべての一致するファイル全体の合計。改行に一致し得る `multiline` パターンの場合、Grep は一致の数をカウントします。
 
 Claude は `glob` パラメータ（例：`**/*.tsx`）でファイルごとに結果をスコープできます。または `type` パラメータ（例：`py` または `rust`）で言語ごとにスコープできます。デフォルトでは、パターンは単一行内で一致します。Claude は `multiline: true` を設定して、行の境界を越えて一致させることができます。
 
@@ -569,7 +570,9 @@ Read は、`.xlsx`、`.parquet`、`.heic`、`.zip` など、バイナリとし�
 
 ### 大きなファイル
 
-Claude は、1 回の Read 呼び出しで返される量より大きいテキストファイルを読み込むことができます。デフォルトでは、1 回の呼び出しで返されるのは最大 25,000 トークン、または [`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`](https://code.claude.com/docs/ja/env-vars) に設定した値までで、256 KB を超えるファイル全体の読み込みは拒否されるため、Claude はより大きなファイルを `offset` と `limit` を使用してページ単位で読み込みます。Claude Code v2.1.296 以降では、ユーザーがファイル全体を求めた場合など必要なときに、`allow_large: true` を設定して、ファイル全体または長い行範囲を 1 回の呼び出しで読み込むこともできます。その読み込みのサイズは、デフォルトの制限ではなく、セッションの[コンテキストウィンドウ](https://code.claude.com/docs/ja/context-window.md)の残り容量に基づいて判断されます。画像、PDF、ノートブックには引き続きそれぞれの制限が適用されます。
+1 回の Read 呼び出しで返されるのはトークン制限までです。制限を変更するには、[`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`](https://code.claude.com/docs/ja/env-vars) 変数を設定します。Claude はより大きなテキストファイルを `offset` と `limit` パラメータを使用してページ単位で読み込みます。
+
+Claude Code v2.1.296 以降では、Claude は代わりに `allow_large: true` を設定して、ファイル全体または長い行範囲を 1 回の呼び出しで読み込むことができます。これは、ユーザーがファイル全体を求めた場合など、必要なときに行われます。その読み込みのサイズは、デフォルトの制限ではなく、セッションの[コンテキストウィンドウ](https://code.claude.com/docs/ja/context-window.md)の残り容量に基づいて判断されます。画像、PDF、ノートブックには引き続きそれぞれの制限が適用されます。
 
 読み込みがデフォルトの制限を超えた場合に Claude が受け取る内容:
 

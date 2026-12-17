@@ -400,7 +400,7 @@ Claude にすぐに再試行させたくない場合は、アクションを後�
 行にコマンドまたは入力の全体を表示できない場合や、アクションに行がない場合は、タブからアクションを承認できません。
 
 * **行に `This row can't be approved here` と表示される**：そのアクションを意図していた場合は、次のメッセージで Claude に伝えると、Claude が再度試みることがあります
-* **行がなく、会話に `Not run` または分類器のエラーが表示される**：auto モードの分類器が判定を返しませんでした。アクションを実行する方法については、[auto モードがアクションの安全性を判定できない](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)を参照してください
+* **行がなく、会話に `Not run` または分類器のエラーが表示される**：auto モードの分類器が判定を返しませんでした。アクションを実行する方法については、[Auto mode cannot determine the safety of an action](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) を参照してください
 
 ### 許可ルール、環境エントリ、またはリトライで拒否を修正する
 
@@ -410,7 +410,7 @@ Claude にすぐに再試行させたくない場合は、アクションを後�
 * **フック**：拒否の正確な入力をプログラムで取得するには、[`PermissionDenied` フック](https://code.claude.com/docs/ja/hooks#permissiondenied)を追加します。これは `tool_input` として入力を受け取ります。フックが `reason` を読み取る場合、`Auto mode:` プレフィックスは付かず、`No reason provided` の代わりに `Blocked by classifier` のようなテキストが入ることに注意してください。
 * **会話**：ツール呼び出しを見つけます。呼び出しが短縮されているか、概要行に折りたたまれている場合は、`Ctrl+O` を押して[トランスクリプトビューア](https://code.claude.com/docs/ja/interactive-mode.md#transcript-viewer)を開きます。
 
-呼び出しの下のテキストは、修正すべきことがあるかどうかを示します。薄く表示された `Not run · auto mode's check had no usable answer` の行、または分類器自体の問題を報告するテキスト（`Auto mode could not evaluate this action` など）は、Claude Code が分類器からの判定なしに呼び出しをブロックしたことを意味します。`Not run` の行の場合は、`Ctrl+O` を押してメッセージ全文を読み、対処方法については[auto モードがアクションの安全性を判定できない](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)または[サーバーが安全性の判定を返さなかった](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict)を参照してください。
+呼び出しの下のテキストは、修正すべきことがあるかどうかを示します。薄く表示された `Not run · auto mode's check had no usable answer` の行、または分類器自体の問題を報告するテキスト（`Auto mode could not evaluate this action` など）は、Claude Code が分類器からの判定なしに呼び出しをブロックしたことを意味します。`Not run` の行の場合は、`Ctrl+O` を押してメッセージ全文を読み、対処方法については [Auto mode cannot determine the safety of an action](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) または [The server returned no safety verdict](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict) を参照してください。
 
 それ以外の場合、`Blocked by auto mode` の行は、分類器が呼び出しを安全でないと判定したことを意味します。呼び出しを通すには、環境エントリ、`allow` ルール、または再試行を試してください。
 

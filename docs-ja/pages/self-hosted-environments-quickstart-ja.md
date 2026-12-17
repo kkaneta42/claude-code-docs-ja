@@ -81,11 +81,9 @@ claude.ai で環境を作成し、ホスト上のターミナルからランナ�
 
 **1. 環境を作成する**
 
-管理設定の [**Cloud environments** ページ](https://claude.ai/admin-settings/cloud-environments) に移動します。**Self-hosted environments** の下で、**New** を選択し、環境に名前を付けて、**Create** を選択します。ウィザードの 2 番目のステップで、**Copy environment key** を選択して環境シークレットをコピーします。管理 UI はこれを環境キーとしてラベル付けしています。claude.ai はシークレットを 1 回だけ表示し、後で取得することはできません。シークレットは作成から 365 日後に期限切れになります。環境の `ccpool_...` ID は詳細ダイアログに表示されたままになります。これは、[トークン検証](https://code.claude.com/docs/ja/self-hosted-environments-identity.md)の `aud` チェックと、[CI からのテストセッションのディスパッチ](https://code.claude.com/docs/ja/self-hosted-environments-testing.md#run-the-test-loop)に必要です。
+管理設定の [**Cloud environments** ページ](https://claude.ai/admin-settings/cloud-environments) に移動します。**Self-hosted environments** の下で、**New** を選択し、環境に名前を付けて、**Create** を選択します。
 
-シークレットが漏洩した可能性がある場合は、以下のローテーションではなく、[侵害が疑われる場合のデプロイページの手順](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#after-a-suspected-compromise)に従ってください。
-
-シークレットを紛失した場合、またはローテーションを予定している場合は、環境の **Configuration** タブから新しいシークレットを作成します。新しいシークレットをランナーにロールアウトしてから、古いシークレットを取り消します。取り消されたシークレットを保持しているランナーは、次の認証済みポーリングに失敗して終了し、`poll auth failed` をログに記録します。オーケストレーターは新しいシークレットでランナーを再起動します。
+ウィザードの 2 番目のステップで、**Copy environment key** を選択して環境シークレットをコピーします。管理 UI はこれを環境キーとしてラベル付けしています。claude.ai はシークレットを 1 回だけ表示し、シークレットは作成から 365 日後に期限切れになります。紛失した場合は、[シークレットを置き換えて](#replace-the-environment-secret)ください。
 
 **2. ランナーを起動する**
 
@@ -135,6 +133,15 @@ claude.ai/code でセッションを開始し、環境ピッカーから環境�
   * **代わりに SSH でクローンする**：ランナーホストに既に SSH キーがある場合は、[プライベートネットワーク向けに git URL を書き換える](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#rewrite-git-urls-for-private-networks)を参照してください
   * **いずれかの修正の後**：ランナーを再度起動し、新しいセッションを開始するのではなく、失敗したセッションを監視してください。何度も失敗している場合は、ランナーが `Picked up session` をログに記録するまで数分待ってください。
   * **代わりに別のリポジトリを使用する場合**：失敗したセッションを[アーカイブ](https://code.claude.com/docs/ja/claude-code-on-the-web.md#archive-sessions)または[削除](https://code.claude.com/docs/ja/claude-code-on-the-web.md#delete-sessions)してから、ランナーを再度起動して新しいセッションを開始してください。そうしないと、ランナーが新しいセッションではなく失敗したセッションを取得することがあります。
+
+### 環境シークレットを置き換える
+
+漏洩が疑われる場合、シークレットを紛失した場合、またはローテーションする場合は、環境シークレットを置き換えます。
+
+* **シークレットが漏洩した可能性がある**：[侵害が疑われる場合のデプロイページの手順](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#after-a-suspected-compromise)に従ってください。
+* **シークレットを紛失した、またはローテーションを予定している**：[Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) に [**Cloud environments** ページ](https://claude.ai/admin-settings/cloud-environments)に移動してもらい、環境の **Configuration** タブを開いて **Issue new key** を選択してもらいます。新しいシークレットをランナーにロールアウトしてから、同じタブで Owner に古いシークレットを取り消してもらいます。
+
+古いシークレットが取り消されると、そのシークレットで起動したランナーは次の認証済みポーリングに失敗して終了し、`poll auth failed` をログに記録します。新しいシークレットでランナーを再度起動するか、オーケストレーターにランナーを再起動させてください。
 
 ### ランナーが終了した場合
 

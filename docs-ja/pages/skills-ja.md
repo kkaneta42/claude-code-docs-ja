@@ -204,7 +204,7 @@ Claude Code は、起動したディレクトリと、そこからリポジト�
 
 ### プロジェクト外のディレクトリからスキルを読み込む
 
-`--add-dir` または `/add-dir` でディレクトリを追加すると、Claude Code はそのディレクトリの `.claude/skills/` にあるスキルを、`.claude/commands/` および `.claude/agents/` とともに読み込みます。Agent SDK が TypeScript の [`additionalDirectories`](https://code.claude.com/docs/ja/agent-sdk/typescript#options) または Python の [`add_dirs`](https://code.claude.com/docs/ja/agent-sdk/python#claudeagentoptions) で追加したディレクトリも、SDK がそれらを `--add-dir` として渡すため、同じように読み込まれます。`settings.json` の `permissions.additionalDirectories` 設定はファイルアクセスを許可するだけで、これらはいずれも読み込みません。
+`--add-dir` または `/add-dir` でディレクトリを追加すると、Claude Code はそのディレクトリの `.claude/skills/` にあるスキルを、`.claude/commands/` および `.claude/agents/` とともに読み込みます。Agent SDK が TypeScript の [`additionalDirectories`](https://code.claude.com/docs/ja/agent-sdk/typescript#options) または Python の [`add_dirs`](https://code.claude.com/docs/ja/agent-sdk/python#claudeagentoptions) で追加したディレクトリも、SDK がそれらを `--add-dir` として渡すため、同じように読み込まれます。代わりに `permissions.additionalDirectories` にディレクトリを指定する場合は、[そのスキルを読み込む方法](https://code.claude.com/docs/ja/permissions.md#load-skills-from-a-listed-directory)を参照してください。
 
 [セッション中にスキルを編集する](#live-change-detection)で説明しているとおり、Claude Code は起動時に `--add-dir` で渡したディレクトリ内の `.claude/skills/` を監視します。追加したディレクトリの `.claude/commands/` や `.claude/agents/` は監視しないため、そこでファイルを変更した後はセッションを再起動してください。
 
@@ -227,7 +227,7 @@ Claude Code は、起動したディレクトリと、そこからリポジト�
 | :- | :- |
 | エンタープライズ、個人、プロジェクトのうち 2 つ | 個人よりエンタープライズ、プロジェクトより個人が優先されます。`~/.claude/skills/` とプロジェクトの `.claude/skills/` の両方に `deploy` がある場合、`/deploy` は個人のものを実行します |
 | これらのいずれかの場所と[バンドルスキル](#bundled-skills) | ユーザーのスキル。ただし、Claude Code がその名前を予約している場合を除きます。プロジェクトの `doctor` スキルは `/doctor` を置き換え、エイリアス `/checkup` は引き続きバンドルスキルを実行します。ローカルのターミナルセッションでユーザーのスキルが読み込まれたことを確認するには、バンドルスキルが表示されない `/skills` でそのスキルを探してください |
-| これらのいずれかの場所と[組み込みコマンド](https://code.claude.com/docs/ja/commands.md) | ローカルのターミナルセッションでは、ユーザーのスキルが組み込みコマンドを置き換えますが、そのエイリアスは置き換えません。プロジェクトの `usage` スキルは `/usage` を置き換え、組み込みのエイリアス `/cost` は引き続き組み込みコマンドを実行します |
+| これらのいずれかの場所と[組み込みコマンド](https://code.claude.com/docs/ja/commands.md) | ローカルのターミナルセッションでは、スキルで組み込みコマンドを置き換えることはできますが、そのエイリアスは置き換えられません。プロジェクトの `usage` スキルは `/usage` を置き換えますが、組み込みのエイリアス `/cost` では引き続き組み込みコマンドが実行されます |
 | スキルと `.claude/commands/` 内のファイル | スキル |
 | `ship`、`ship-local`、または `steward` という名前のユーザーのスキルまたはコマンド | `/ship` が利用できる場合は、バンドルされた `/ship` または `/steward`。Claude Code は[ユーザーのものを読み込みません](https://code.claude.com/docs/ja/ship-command-troubleshooting.md#a-custom-%2Fship-or-%2Fsteward-command-stopped-loading) |
 | プロジェクトルートのスキルとネストされたスキル | 両方とも読み込まれます。[モノレポとサブディレクトリ](#discovery-from-parent-and-nested-directories)を参照してください |
@@ -255,11 +255,12 @@ Claude Code は、セッションが実行されるマシン上でユーザー�
 
 #### 同期スキルの読み込み場所
 
-Cowork またはクラウドセッションでは、Claude Code は claude.ai アカウントで有効なスキルを読み込みます。これらのセッションがどのスキルを取得するかの選び方は、[Cowork とクラウドセッションでのスキル](#skills-in-cowork-and-cloud-sessions)で説明しています。
+claude.ai アカウントで有効にしたスキルをどのように取得するかは、セッションによって異なります。
 
-ターミナルでは、Claude Code は claude.ai アカウントでサインインしたセッションでこれらのスキルを同期します。セッション開始時に、Claude Code はアカウントのスキルをバックグラウンドでダウンロードします。ターミナルセッションでの同期には Claude Code v2.1.273 以降が必要です。
+* **Cowork とクラウドセッション**：Claude Code がスキルを読み込みます。これらのセッションがどのスキルを取得するかの選び方は、[Cowork とクラウドセッションでのスキル](#skills-in-cowork-and-cloud-sessions)で説明しています。
+* **ターミナルセッション**：Claude Code は、claude.ai アカウントでサインインしたセッションでスキルを同期します。セッション開始時に、Claude Code はアカウントのスキルをバックグラウンドでダウンロードします。ターミナルセッションでの同期には Claude Code v2.1.273 以降が必要です。
 
-短い[非対話型](https://code.claude.com/docs/ja/headless.md)の実行は、新しく追加されたスキルのダウンロード前に終了することがあり、その場合は後のセッションでダウンロードされます。非対話型の実行でスキルをダウンロードし、プロンプトに応答する前に一覧を待つようにするには、[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) を `1` に設定します。
+短い[非対話型](https://code.claude.com/docs/ja/headless.md)の実行は、新しく追加されたスキルのダウンロード前に終了することがあり、その場合は後のセッションでダウンロードされます。これまでスキルを同期したことのないマシンでは、[`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) を `1` に設定すると、実行がプロンプトに応答する前にスキルの一覧を待つようになります。
 
 [`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/ja/env-vars#variables) なしでスキルを同期するには、ターミナルセッションに次の両方が必要です。
 
@@ -285,7 +286,7 @@ Claude Code は同期スキルをダウンロードするだけで、アップ�
 
 マシンのターミナルセッションで claude.ai のスキルのダウンロードを停止するには、ユーザー設定で [`syncClaudeAiSkills`](https://code.claude.com/docs/ja/settings-reference#syncclaudeaiskills) を `false` に設定します。組織は、同じキーを[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で設定できます。
 
-全員の同期を停止するには、組織が claude.ai で **Plugins and skills** 設定をオフにできます。すると、ダウンロード済みのスキルは読み込まれなくなり、`~/.claude/skills/.trash/` に移動されます。Claude Code が[それらを削除する](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)までは、そこからファイルを復元できます。
+全員の同期を停止するには、組織が claude.ai で **Plugins and skills** 設定をオフにできます。すると、ダウンロード済みのスキルは読み込まれなくなり、[`.trash/` フォルダ](https://code.claude.com/docs/ja/claude-directory#cleaned-up-automatically)に移動されます。Claude Code がそれらを削除するまでは、そこからファイルを復元できます。
 
 #### 同期スキルの名前が別のコマンドと一致する場合
 
@@ -425,7 +426,7 @@ Claude Code がフロントマターを読み取るのは、開始の `---` が�
 | `disable-model-invocation` | いいえ | `true` に設定すると、Claude がこのスキルを自動的に読み込まなくなります。`/name` で手動でトリガーしたいワークフローに使用します。また、スキルが[サブエージェントにプリロード](https://code.claude.com/docs/ja/sub-agents.md#preload-skills-into-subagents)されることや、このスキルをプロンプトとする[セッションスコープのスケジュールタスク](https://code.claude.com/docs/ja/scheduled-tasks.md)が起動したときに実行されることも防ぎます。デフォルト：`false`。 |
 | `user-invocable` | いいえ | Claude だけがスキルを呼び出すべき場合は `false` に設定します。Claude Code は `/` メニューからスキルを非表示にし、`/name` と入力しても実行しません。ユーザーが直接呼び出すべきではない背景知識に使用します。デフォルト：`true`。 |
 | `allowed-tools` | いいえ | このスキルが呼び出された後、Claude が権限を求めずに一時的に使用できるツール。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。[スキルのツールを事前承認する](#pre-approve-tools-for-a-skill)を参照してください。 |
-| `disallowed-tools` | いいえ | このスキルがアクティブな間、Claude が使用可能なツールから除外されるツール（バックグラウンドループにおける `AskUserQuestion` ツールなど）。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。メインの会話では、この制限はユーザーまたは Claude がスキルを呼び出した[ターン](https://code.claude.com/docs/ja/glossary.md#turn)の間適用されます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) ツールを除外することはできません。 |
+| `disallowed-tools` | いいえ | このスキルがアクティブな間、Claude Code が呼び出しを拒否するツール（バックグラウンドループにおける `AskUserQuestion` ツールなど）。スペース区切りまたはカンマ区切りの文字列、あるいは YAML リストを受け付けます。`context: fork` がない場合、この制限は、ユーザーまたは Claude がスキルを呼び出した後、その[ターン](https://code.claude.com/docs/ja/glossary.md#turn)の残りの間に Claude が行う呼び出しに適用されます。拒否ルールと同様に、他のツールが残っている間はこのフィールドで [`EndConversation`](https://code.claude.com/docs/ja/tools-reference#endconversation-tool-behavior) ツールをブロックすることはできません。 |
 | `model` | いいえ | [`/name` でこのスキルを実行した](#where-you-write-the-skills-name)ときのターンのモデル。[`/model`](https://code.claude.com/docs/ja/model-config) の値、またはアクティブなモデルを使用する `inherit` を受け付けます。Claude がスキルを実行した場合、セッションは現在のモデルを維持します。plan モード、[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)、または[モデルの制限](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)の下でも同じことが起こる場合があります。`context: fork` の場合、この値はフォークされたサブエージェントの[呼び出しごとのモデル](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)になります。 |
 | `effort` | いいえ | 現在のターンの残りの間の [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。セッションの effort レベルを上書きしますが、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数は上書きしません。`context: fork` の場合、この値は代わりにフォークされたサブエージェントの effort レベルを設定します。別のモデルでのフォークについては、[サブエージェントとチームメイトの effort レベル](https://code.claude.com/docs/ja/model-config.md#effort-level-of-subagents-and-teammates)を参照してください。オプション：`low`、`medium`、`high`、`xhigh`、`max`。使用可能なレベルはモデルによって異なります。 |
 | `context` | いいえ | `fork` に設定すると、フォークされたサブエージェントコンテキストで実行されます。[サブエージェントでスキルを実行する](#run-skills-in-a-subagent)を参照してください。 |
@@ -510,7 +511,7 @@ Claude Code がどの名前を拒否したかを確認するには、シェル�
 | `${CLAUDE_SESSION_ID}` | 現在のセッション ID。ログへの記録、セッション固有のファイルの作成、スキルの出力とセッションの関連付けに便利です。 |
 | `${CLAUDE_EFFORT}` | 現在の effort レベル：`low`、`medium`、`high`、`xhigh`、または `max`。アクティブな effort 設定にスキルの指示を適応させるために使用します。 |
 | `${CLAUDE_SKILL_DIR}` | スキルの `SKILL.md` ファイルを含むディレクトリ。プラグインスキルの場合、これはプラグインルートではなく、プラグイン内のスキルのサブディレクトリです。現在の作業ディレクトリに関係なく、スキルにバンドルされたスクリプトやファイルを参照するために、bash インジェクションコマンドで使用します。 |
-| `${CLAUDE_PROJECT_DIR}` | プロジェクトのルートディレクトリ。これは、[フック](https://code.claude.com/docs/ja/hooks.md#reference-scripts-by-path)や MCP サーバーが `CLAUDE_PROJECT_DIR` として受け取るのと同じパスです。スキルのインストール場所に関係なく、`${CLAUDE_PROJECT_DIR}/.claude/hooks/helper.sh` のようなプロジェクトローカルのスクリプトやファイルを参照するために使用します。 |
+| `${CLAUDE_PROJECT_DIR}` | 通常はセッションを開始したディレクトリ。スキルのインストール場所に関係なく、`${CLAUDE_PROJECT_DIR}/.claude/hooks/helper.sh` のようなプロジェクトローカルのスクリプトやファイルを参照するために使用します。 |
 | `${CLAUDE_PLUGIN_ROOT}` | プラグインのインストールディレクトリ。プラグインスキルでのみ置換されます。プラグインのスキル間で共有されるリソースを含め、プラグイン内のどこにバンドルされたスクリプトやファイルでも参照するために使用します。[プラグインの環境変数](https://code.claude.com/docs/ja/plugins/manifest-reference.md#environment-variables)を参照してください。 |
 | `${CLAUDE_PLUGIN_DATA}` | プラグインの更新後も保持される、プラグインの[永続データディレクトリ](https://code.claude.com/docs/ja/plugins/components.md#path-variables-and-persistent-data)。プラグインスキルでのみ置換されます。インストール済みの依存関係、生成されたファイル、更新後も残す必要があるキャッシュを参照するために使用します。 |
 
@@ -656,7 +657,7 @@ allowed-tools: Bash(git add *) Bash(git commit *) Bash(git status *)
 ---
 ```
 
-スキルがアクティブな間、Claude が使用可能なツールからツールを除外するには、スキルの `disallowed-tools` フィールドにそれらをリストします。メインの会話では、この制限はユーザーまたは Claude がスキルを呼び出したターンの間適用されます。
+スキルがアクティブな間にツールをブロックするには、スキルの `disallowed-tools` フィールドにそれらをリストします。`context: fork` がない場合、この制限は、ユーザーまたは Claude がスキルを呼び出した後、そのターンの残りの間に Claude が行う呼び出しに適用されます。`context: fork` の場合は、フォークされたサブエージェントの呼び出しに適用されます。
 
 すべてのスキルとプロンプトにわたってツールをブロックするには、[権限設定](https://code.claude.com/docs/ja/permissions.md)に拒否ルールを追加してください。
 
@@ -818,7 +819,7 @@ PowerShell ツールも、実行するコマンドに同じタイムアウト、
 
 注入されたコマンドは、スキルのレンダリング中に権限を求めることはありません。Claude Code はまず各コマンドを[権限ルール](https://code.claude.com/docs/ja/permissions.md)と照合します。拒否ルールに一致するコマンドは、`Shell command permission check failed for pattern "..."` で呼び出しを中止します。
 
-[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)以外では、コマンドの権限チェックが許可以外の結果を返した場合、Claude Code は呼び出しを中止します。一致しないコマンドで中止されないようにするには、[`allowed-tools`](#pre-approve-tools-for-a-skill) で事前に承認してください。ただし、次の制限があります。
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)以外では、コマンドの権限チェックが allow 以外の結果を返すと、Claude Code はその呼び出しを中止します。一致しないコマンドで中止されないようにするには、[`allowed-tools`](#pre-approve-tools-for-a-skill) でそのコマンドを事前承認します。ただし、次のような制限があります。
 
 * **拒否ルールと確認ルール**: これらのいずれかに一致するコマンドは引き続き中止されます。該当するルールを見つけるには、[権限を管理する](https://code.claude.com/docs/ja/permissions.md#manage-permissions)を参照してください。
 * **管理設定のみのルール**: セッションで `/status` を実行したときに、そのスキルが `allowed-tools ignored this session` の下に一覧表示される場合は、[管理された権限ルールのみが適用される場合](#when-only-managed-permission-rules-apply)を参照してください。
@@ -980,11 +981,13 @@ Claude Code は、`allow` ルールをスキル自身の名前と Claude の呼�
 
 ユーザー設定、プロジェクト設定、ローカル設定では、Claude Code はエントリをスキル名とのみ照合します。そこで `review` のエントリを設定した場合、それは `review` という名前のスキルに適用され、`/review` エイリアスを介したバンドルの `/code-review` には適用されません。
 
-プラグインのスキルは `skillOverrides` の影響を受けません。それらは代わりに `/plugin` で管理してください。
+> [!NOTE]
+>
+> マーケットプレイスからインストールしたプラグインのスキルは `skillOverrides` の影響を受けません。それらは代わりに `/plugin` で管理してください。
 
 ### 使用されていないスキルを見つける
 
-[スキル一覧](#skill-descriptions-are-cut-short)に含まれるすべてのスキルは、Claude が実際に使用するかどうかにかかわらず、毎ターンのコンテキストを増やします。`/skill-doctor` を実行すると、各スキルのコストと使用頻度を確認でき、どのスキルをオフにするかを判断できます。対話セッションでは、レポートは `/plugin` マネージャーの **Stats** タブで開きます。`-p` を使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)では、Claude Code はレポートをテキストとして出力します。
+[スキル一覧](#skill-descriptions-are-cut-short)に含まれるすべてのスキルは、毎ターンのコンテキストを増やします。`/skill-doctor` を実行すると、各スキルのコストと使用頻度を確認でき、どのスキルをオフにするかを判断できます。対話セッションでは、レポートは `/plugin` マネージャーの **Stats** タブで開きます。`-p` を使用した[非対話モード](https://code.claude.com/docs/ja/headless.md)では、Claude Code はレポートをテキストとして出力します。
 
 レポートは、バンドルスキルとエンタープライズスキル以外の、セッション内のスキルを対象とします。一覧に含まれていながら一度も呼び出されていないスキルを指摘し、それらをオフにする場所を示します。オフにする場所が示されたスキルのうち、コンテキストコストが最も高いものから始めてください。レポートには、最近使用していないプラグインも一覧表示されます。
 
@@ -999,7 +1002,7 @@ Claude Code は、`allow` ルールをスキル自身の名前と Claude の呼�
 2 番目の実行でスキルをオフにする方法は、スキルの出所によって異なります。
 
 * **個人用またはプロジェクトスキル**：[`skillOverrides`](#override-skill-visibility-from-settings) で `"off"` に設定します。
-* **プラグインが提供するスキル**：`skillOverrides` はプラグインスキルには適用されません。代わりに [`claude plugin eval`](https://code.claude.com/docs/ja/plugin-evals#the-no-plugin-baseline) を使用します。これはプラグインが読み込まれていない状態で各実行を繰り返します。
+* **プラグインが提供するスキル**：[`claude plugin eval`](https://code.claude.com/docs/ja/plugin-evals#the-no-plugin-baseline) を使用します。これはプラグインが読み込まれていない状態で各実行を繰り返します。
 
 ベースライン比較を自動化する 2 つのツールがあります。[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md) で配布されるスキルの場合、[`claude plugin eval`](https://code.claude.com/docs/ja/plugin-evals) は各プロンプトを分離されたセッションでプラグインの有無で実行し、定義したグレーダーまたはそれが作成したグレーダーでスコアリングし、閾値以下の場合はゼロ以外で終了するため、CI でそれをゲートできます。Claude Code 会話内の単一スキルを反復する場合、以下のスキル作成者プラグインは独自の `evals/evals.json` 形式で同様のループを実行します。2 つの形式は相互交換可能ではありません。
 

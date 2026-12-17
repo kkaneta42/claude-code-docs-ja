@@ -14,7 +14,7 @@ agent:
 
 > `/ship` や `/steward` のメッセージや症状を調べます。コマンドが見つからない、何もコミットやプッシュされない、ウォッチが開始しない、ウォッチが停止した、といったケースを扱います。
 
-[`/ship`](https://code.claude.com/docs/ja/ship-command) は、変更の GitHub プルリクエストを作成し、Claude にレビューさせる Claude Code のコマンドです。その後、Claude はセッションからプルリクエストへの作業を続けます。この継続的な作業をウォッチと呼びます。`/steward` は、すでに作成済みのプルリクエストでウォッチを開始します。
+[`/ship`](https://code.claude.com/docs/ja/ship-command) は、GitHub、GitLab、Bitbucket、または Azure DevOps でプルリクエストまたはマージリクエストを作成する Claude Code のコマンドです。Claude は変更をレビューし、その後もセッションからプルリクエストに対する作業を続けます。この継続的な作業をウォッチと呼びます。`/steward` は、すでに作成済みのプルリクエストに対してウォッチを開始します。
 
 Claude Code が表示したメッセージを探すには、このページでその語句を検索してください。
 
@@ -25,6 +25,8 @@ Claude Code が表示したメッセージを探すには、このページで�
 | `/ship` が `/` メニューにない、または Claude Code が認識しない | [セッションで /ship を使用できない](#%2Fship-isn’t-available-in-your-session) |
 | コマンドを入力したところ、メッセージが表示されて開始しなかった | [/ship または /steward がメッセージを表示して開始しなかった](#%2Fship-or-%2Fsteward-printed-a-message-and-didn’t-start) |
 | 実行されたが、何もコミットやプッシュされなかった | [/ship が何もコミットまたはプッシュしなかった](#%2Fship-committed-or-pushed-nothing) |
+| 自社の GitLab または Bitbucket サーバーで、`/ship` が何も作成しなかった、または Claude がチェックやコメントを確認できない | [Claude Code がセルフホストサーバーの Web API を使用できない](#claude-code-can’t-use-a-self-hosted-server’s-web-api) |
+| リポジトリが GitLab、Bitbucket、または Azure DevOps 上にある | [GitLab、Bitbucket、Azure DevOps での /ship](#%2Fship-on-gitlab-bitbucket-or-azure-devops) |
 | プルリクエストは作成されたが、Claude がフォローアップしていない | [ウォッチが開始しなかった](#no-watch-started) |
 | Claude がフォローアップしていたが、停止した | [ウォッチが停止した](#a-watch-stopped) |
 | Claude のフォローアップ中にメッセージが表示された | [ウォッチ中のメッセージ](#messages-during-a-watch) |
@@ -41,10 +43,10 @@ Claude Code が表示したメッセージを探すには、このページで�
 
 自分のマシンでは、次の手順を実行してください。
 
-1. シェルで `claude update` を実行し、終了してから `claude` を再度起動します。
+1. シェルで `claude update` を実行してから、`claude` を終了して再度起動します。VS Code または Desktop アプリでは、代わりに拡張機能または[アプリ](https://code.claude.com/docs/ja/desktop.md#claude-code-version-in-the-code-tab)を更新してから、新しいセッションを開始します。
 2. それでも `/ship` が表示されない場合は、もう一度終了して `claude` を起動します。新機能は[表示されるまでに 2 回目の起動が必要な場合がある](https://code.claude.com/docs/ja/env-vars.md#first-session-after-an-install-or-upgrade)ためです。
-3. Claude Code のプロンプトで `/status` を実行します。その `Setting sources` 行には、読み込まれた設定が一覧表示されます。そのうち自分の[設定ファイル](https://code.claude.com/docs/ja/settings.md#find-or-create-your-settings-files)であるものそれぞれから、[`disableBundledSkills`](https://code.claude.com/docs/ja/settings-reference#disablebundledskills) と、[`skillOverrides`](https://code.claude.com/docs/ja/skills#override-skill-visibility-from-settings) の下にある `ship-local` エントリを削除します。管理設定を変更するには、管理者に依頼してください。
-4. セッションが[機能フラグの取得をスキップしている](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)かどうかを確認します。サードパーティプロバイダー上、または Claude apps ゲートウェイのセッションでは、`/ship` には Claude Code v2.1.331 以降が必要です。それ以外のセッションでは、`DISABLE_TELEMETRY` など、取得をオフにする変数の設定をすべて解除します。
+3. Desktop アプリ以外では、Claude Code のプロンプトで `/status` を実行します。その `Setting sources` 行に、読み込まれた設定が一覧表示されます。自分の各[設定ファイル](https://code.claude.com/docs/ja/settings.md#find-or-create-your-settings-files)から、[`disableBundledSkills`](https://code.claude.com/docs/ja/settings-reference#disablebundledskills) と、[`skillOverrides`](https://code.claude.com/docs/ja/skills#override-skill-visibility-from-settings) の下にある `ship-local` エントリをすべて削除します。管理設定を変更するには、管理者に依頼してください。
+4. セッションが[フィーチャーフラグの取得をスキップしている](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)かどうかを確認します。サードパーティプロバイダーまたは Claude apps ゲートウェイのセッションでは、`/ship` には Claude Code v2.1.331 以降が必要です。その他のセッションでは、`DISABLE_TELEMETRY` など、取得をオフにする変数をすべて未設定にします。サードパーティプロバイダーを使用する Desktop アプリでは `/ship` と `/steward` がオフになっている場合があるため、CLI から実行してください。
 5. シェル内、または設定ファイルの `env` の下で [`CLAUDE_CODE_DISABLE_SHIP`](https://code.claude.com/docs/ja/env-vars#variables) が設定されているかどうかを確認します。設定を解除してから、終了して `claude` を再度起動します。この変数には Claude Code v2.1.331 以降が必要です。
 
 ### skillOverrides エントリが /ship または /steward をオフにしている
@@ -60,11 +62,12 @@ Claude Code が表示したメッセージを探すには、このページで�
 | `This session was started by another session` | 自分で開始したセッションで実行します |
 | `Usage: /ship` または `Usage: /steward` | 入力した内容を[引数](https://code.claude.com/docs/ja/ship-command.md#arguments-for-%2Fship-and-%2Fsteward)と照らし合わせて確認します |
 | `Nothing started. /ship starts only from a line that you type`、または `/steward` について同じメッセージ | Claude Code のプロンプトでコマンドを自分で入力します。`claude -p` やプログラムからは開始されません |
-| `Nothing started. This line counts only if you type it yourself` | [プロンプトの提案](https://code.claude.com/docs/ja/interactive-mode.md#prompt-suggestions)を受け入れています。Claude Code のプロンプトでコマンドを自分で入力します |
+| `Nothing started. This line` | Claude Code のプロンプトでコマンドを自分で入力します |
 | `Nothing started. Claude Code's built-in /ship is turned off while`、または `/steward` について同じメッセージ | `CLAUDE_CODE_DISABLE_SHIP` など、メッセージに示されている変数の設定を解除してから、Claude Code を再度起動します |
 | `Nothing started. Claude Code's built-in /ship doesn't start in this kind of session`、または `/steward` について同じメッセージ | `claude -p` などの場所で入力しています。ターミナルで `claude` を実行し、そこでコマンドを入力します |
 | `Nothing started. /ship is a command built into Claude Code`、または `/steward` について同じメッセージ | プラグインのコマンドなど、別のコマンドが同じ名前を持っています。組み込みコマンドを実行するには、同じ行をもう一度入力します。もう一方を実行するには、メッセージに従ってください。メッセージにはその名前、または見つける場所が示されています |
-| `/ship didn't start:` または `/steward didn't start:` | メッセージの残りの部分に確認すべき内容が示されています。たとえば plan モードでは、`Shift+Tab` を押して plan モードを終了してから、コマンドを再度実行します |
+| `Bundled skills are disabled by your organization's policy` | Owner に [**Plugins and skills**](https://claude.ai/admin-settings/skills?tab=policy) をオンにするよう依頼します |
+| `/ship didn't start:` または `/steward didn't start:` | メッセージの残りの部分に確認すべき内容が示されています。たとえば plan モードの場合は、[plan モードを終了](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)してから、コマンドを再度実行します |
 | `/ship is turned off right now`、または `/steward` について同じメッセージ | メッセージに `/login` を実行するよう示されている場合は、Claude Code のプロンプトでそれを実行してから、コマンドを再度実行します。それ以外の場合、原因の 1 つとして、セッションの開始後に `CLAUDE_CODE_DISABLE_SHIP` が設定されたこと（たとえば設定ファイルの `env` の下で）が挙げられます。設定を解除し、終了して `claude` を再度起動してから、コマンドを実行します |
 | `/ship can't start from a queued message` または `/steward can't start from a queued message` | Claude の処理が終わるまで待ってから、再度実行します |
 
@@ -77,13 +80,13 @@ Claude Code が表示したメッセージを探すには、このページで�
 | `GitHub CLI (gh) isn't installed` または `GitHub CLI (gh) isn't signed in` | インストールし、シェルで `gh auth login` を実行してから、コマンドを再度実行します |
 | `Claude Code can't find GitHub CLI (gh)`（[ネイティブ Windows](https://code.claude.com/docs/ja/setup.md#install-on-native-windows) の場合） | まだインストールしていない場合は、GitHub CLI をインストールします。Claude Code と、それを実行しているターミナル、エディター、またはアプリを終了します。新しいターミナルで `gh auth login` を実行してから、Claude Code を起動してコマンドを再度実行します |
 | `gh couldn't tell me about a pull request here` | 括弧内の語句が失敗した内容を示しています。`gh` 自体のエラーを確認するには、シェルで `gh pr view` を実行します。原因の 1 つとして、チェックアウトのリモートがいずれも、`gh` がサインインしている GitHub ホスト上にないことが挙げられます。GitHub Enterprise の場合は、シェルで `gh auth login --hostname HOST` を実行します |
-| `I can't watch the branch with git alone` | チェックアウトのリモートがいずれも、`gh` がサインインしている GitHub ホスト上にありません。GitHub Enterprise の場合は、シェルで `gh auth login --hostname HOST` を実行してから、コマンドを再度実行します。別のホストでは、コロンの後の語句に、先にブランチをプッシュするなど、修正すべき内容が示されています。[別のホスト上のブランチを監視する](https://code.claude.com/docs/ja/ship-command.md#watch-a-branch-on-another-host)を参照してください |
+| `I can't watch the branch with git alone` または `I can't watch this branch:` | チェックアウトのリモートのいずれも、`gh` がサインインしている GitHub ホスト上にありません。GitHub Enterprise の場合は、シェルで `gh auth login --hostname HOST` を実行してから、コマンドを再度実行します。その他のホストでは、コロンの後の語句に、先にブランチをプッシュするなど、修正すべき内容が示されています。[プルリクエストを自分で開く](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)または[セルフホストサーバーの Web API](#claude-code-can’t-use-a-self-hosted-server’s-web-api) を参照してください |
 
 ## /ship が何もコミットまたはプッシュしなかった
 
-場合によっては、`/ship` はコミットやプッシュをユーザーに任せ、その理由を示します。メッセージは `Nothing committed or pushed`、`Nothing pushed`、`I didn't push anything`、`There is no pull request to watch`、`This branch has no open pull request` のいずれかで始まることがあります。GitHub 以外のホストでは、`/ship` は開始時にコミットもプッシュも行わないため、[別のホスト上のブランチをウォッチする](https://code.claude.com/docs/ja/ship-command.md#watch-a-branch-on-another-host)を参照してください。
+場合によっては、`/ship` はコミットやプッシュをユーザーに任せ、その理由を示します。そのメッセージは `Nothing committed or pushed`、`Nothing pushed`、`I didn't push anything`、`There is no pull request to watch`、または `This branch has no open pull request` で始まることがあります。[GitLab、Bitbucket、Azure DevOps での /ship](#%2Fship-on-gitlab-bitbucket-or-azure-devops) も参照してください。
 
-該当するケースを探し、その行の手順を実行してから、`/ship` を再度実行してください。
+VS Code と Desktop アプリでは、メッセージに `didn't commit or push anything` と表示されることがあります。これらの環境での原因には、[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)が有効になっていることや、[一部のフック](https://code.claude.com/docs/ja/ship-command.md#permission-rules-and-hooks-that-apply-to-%2Fship-and-%2Fsteward)も含まれます。これらの場合は、デフォルトブランチ以外のブランチでコミットし、プルリクエストを自分で開いてください。それ以外の場合は、該当するケースを見つけて、その行の手順を実行してください。いずれの場合も、同じ引数で `/ship` を再度実行してください。
 
 ### パブリックリポジトリと /ship がコミットしないファイル
 
@@ -91,7 +94,7 @@ Claude Code が表示したメッセージを探すには、このページで�
 
 | ケース | 対処方法 |
 | :- | :- |
-| `For a public repository /ship doesn't commit anything for you` | デフォルトブランチ以外のブランチで、自分で作業をコミットします |
+| `For a public repository /ship doesn't commit anything for you` または `from this window /ship doesn't push to a public one` | デフォルトブランチ以外のブランチで、作業を自分でコミットしてください。VS Code または Desktop アプリを使用している場合は、ターミナルセッションに切り替えてください |
 | `.env` や `password.txt` などの変更されたファイルについて、`By its name, this file may hold secrets` または `By their names, these files may hold secrets` | シークレットが含まれていない場合は、デフォルトブランチ以外のブランチで、自分で作業をコミットします。含まれている場合は、たとえばシェルで `git stash push -u -- <file>` を実行して退避させます |
 | `.bashrc` や `.gitconfig` など、自分で作成していない空のファイルがメッセージに示されている | Linux と WSL2 では、サンドボックス化されたコマンドの実行中、[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がチェックアウト内に空のファイルを保持します。サンドボックスはコマンドが終了するまでそれらを必要とするため、それまではスタッシュ、コミット、削除をしないでください。たとえば [`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) からコマンドを停止するか、終了するまで待つと、サンドボックスがそれらを削除します。サンドボックス化されたすべてのコマンドが終了した後もファイルが残っている場合は、[残ったファイルを削除します](https://code.claude.com/docs/ja/errors.md#stale-sandbox-mask-files-left-by-a-killed-session) |
 | `.gitignore` など、git、CI、またはコーディングエージェントを設定するファイルについて、`Your work changes files that can run code or set rules elsewhere` | デフォルトブランチ以外のブランチで、自分で作業をコミットします |
@@ -119,19 +122,89 @@ Claude Code が表示したメッセージを探すには、このページで�
 | メッセージ | 意味 | 対処方法 |
 | :- | :- | :- |
 | `/ship didn't commit your uncommitted work` | 原因には、パブリックリポジトリ、自動マージが有効になっていること、マージまたはチェリーピックの途中であることなどがあります。[ウォッチを開始できない](#no-watch-started)場合、レビューはコミットされていない作業を対象にします。それ以外の場合、レビューはその作業を対象にせず、プッシュされていないコミットは [Claude の次回のプッシュで一緒にプッシュされることがあります](https://code.claude.com/docs/ja/ship-command.md#keep-working-while-a-watch-runs) | メッセージに `git push` の行が示されている場合は、自分で作業をコミットしてから、その行を実行します。示されていない場合は、メッセージで指示されたときに `/ship` を再度実行します |
-| プッシュされていないコミットについての文を伴う `Nothing pushed` または `Nothing committed or pushed` | `/ship` がそれらのコミットを保留しました。レビューもウォッチも開始せず、そのプルリクエストで実行中のウォッチは終了します。原因の 1 つは、それらのコミットに `password.txt` のような名前のファイルが含まれていることです | コミットをプッシュすべき場合は、メッセージに示された `git push` の行を実行します。そうでない場合は、プッシュされていないすべてのコミットからそのファイルを取り除きます。その後、`/ship` を再度実行します |
-
-v2.1.331 より前では、`/ship` はどちらのメッセージも表示しません。プルリクエストが作成された後は、コミットされていない作業をコミットしないため、自分でコミットしてから、シェルで `git push origin <branch>` のようにしてプッシュしてください。プッシュされていないコミットを保留することはなく、それらは [Claude の次回のプッシュで一緒にプッシュされることがあります](https://code.claude.com/docs/ja/ship-command.md#keep-working-while-a-watch-runs)。
+| ターミナルで、プッシュされていないコミットに関する文とともに表示される `Nothing pushed` または `Nothing committed or pushed` | `/ship` はそれらのコミットをプッシュしませんでした。たとえば、その中のファイルに `password.txt` のような名前が付いている場合です。ウォッチは開始されず、このセッションでそのプルリクエストに対して実行中のウォッチは終了します | コミットをアップロードすべき場合は、メッセージ内の `git push` の行を実行してください。そうでない場合は、プッシュされていないすべてのコミットからそのファイルを取り除いてください。その後、`/ship` を再度実行してください |
 
 ### GitHub Enterprise とフォーク
 
-`/ship` は、GitHub Enterprise 上やフォークからはプルリクエストを作成しません。ブランチをプッシュしてプルリクエストを自分で作成してから、`/ship` を実行してください。フォークからの場合、チェックアウトにはプルリクエストの送り先となるリポジトリのリモートも必要です。ない場合、ウォッチは開始しません。
+次の表は、`/ship` がプルリクエストを開かない場合の対処方法を示しています:
+
+| メッセージ | 対処方法 |
+| :- | :- |
+| `doesn't show a sign-in there` | GitHub Enterprise の場合は、シェルで `gh auth login --hostname HOST` を実行してください |
+| `can't tell that the remote` | ブランチをプッシュし、プルリクエストを自分で開いてください |
+
+フォークからの場合は、ブランチをプッシュしてプルリクエストを自分で開いてから、`/ship` を実行してください。ウォッチを開始するには、チェックアウトに、プルリクエストの送信先リポジトリのリモートも設定されていることを確認してください。
+
+## GitLab、Bitbucket、Azure DevOps での /ship
+
+[GitLab、Bitbucket、Azure DevOps](https://code.claude.com/docs/ja/ship-command.md#set-up-%2Fship-and-%2Fsteward) で、`git gave Claude Code no sign-in for` のような git のサインインに関するメッセージが表示された場合は、そこに記載されている手順に従ってください。
+
+メッセージに `gh` または GitHub が含まれている場合は、シェルで `git remote -v` を実行します。出力に github.com 上のリモートが含まれている場合、`/ship` と `/steward` はそのチェックアウトを GitHub のものとして扱います。そのリモートが不要であれば、`git remote remove upstream` のように削除してください。
+
+### Claude Code がセルフホストサーバーの Web API を使用できない
+
+次のような兆候は、Claude Code が GitLab または Bitbucket サーバーの Web API をまだ使用できないことを示している可能性があります。
+
+| メッセージ | 対処方法 |
+| :- | :- |
+| `gh can't read a pull request from this checkout` または `Claude can't see checks or comments on` | ターミナルから[サーバーを設定](https://code.claude.com/docs/ja/ship-command.md#connect-a-self-hosted-server)します |
+| `because it doesn't trust the server's certificate` | たとえば、社内独自の認証局（CA）がサーバーの証明書に署名している場合です。[`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/ja/network-config#custom-ca-certificates) にその CA ファイルを設定してから、Claude Code を再起動します |
+
+### /ship didn't commit or push by itself
+
+メッセージが `/ship didn't commit or push by itself` で始まる場合、その後に続く文言が原因を示しています。VS Code とデスクトップアプリでは、メッセージは `/ship didn't commit or push anything` で始まります。次に `/ship` または `/steward` を入力する際は、`/ship origin/develop` のように、指定したベースブランチがあればそれも含めてください。
+
+| メッセージ | 意味 | 対処方法 |
+| :- | :- | :- |
+| `A permission rule or a hook in this session applies` | [権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)が `git push` などのコマンドについて確認を求めるか、シェルコマンドに対する[フック](https://code.claude.com/docs/ja/hooks.md)が管理設定、エージェント、スキルなどのソースから来ています | レビュー後に Claude がプッシュを提案した場合は、承諾してマージリクエストまたはプルリクエストを開き、`/steward` と入力します。それ以外の場合は、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)します。一部のフックは[ウォッチもブロック](#a-tool-rule-or-hook-blocks-a-watch)します |
+| `Claude Code's network settings, your organization's policy` | 設定またはポリシーが Web API の呼び出しを止めています。たとえば、[`sandbox.network.deniedDomains` に含まれるホスト](https://code.claude.com/docs/ja/ship-command#where-your-gitlab-bitbucket-or-azure-devops-token-goes)や、`api.bitbucket.org` を含まない[管理ドメイン許可リスト](https://code.claude.com/docs/ja/settings-reference.md#sandbox-network-allowmanageddomainsonly)です | ネットワーク設定の場合は、それを設定した人が同意すれば変更します。それ以外の場合は、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)します |
+| `Claude Code's sandbox would stop the watch` | たとえば、[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がオンで、セッションが auto モードではない場合です | auto モードでない場合は、[auto モードに切り替えて](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)から、もう一度 `/ship` を実行します。それ以外の場合は、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)し、ホスト上でそのチェックとコメントを追跡します |
+| `may land merge request` または `may land pull request` | マージリクエストまたはプルリクエストがすでに開かれており、自動マージがオンになっている場合などに、ホストがそれを自動的にマージする可能性があります | 新しい作業が含まれないままマージされるのを防ぐには、GitLab では自動マージをオフにし、Azure DevOps では自動完了をキャンセルします。bitbucket.org では、プルリクエストをマージキューから削除します。その後、その作業をコミットし、シェルで `git push <remote> <branch>` を実行します |
+| `didn't answer, or it has no branches yet` | たとえば、ホストがリモートのアドレスをリダイレクトしている場合です | シェルで `git ls-remote <remote>` を実行します。`warning: redirecting to` とアドレスが出力された場合は、そのアドレスを指定して `git remote set-url <remote>` を実行し、もう一度 `/ship` を実行します。それ以外の場合は、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)します |
+
+`/ship` が `/ship didn't commit or push` メッセージを表示せずにレビューに進み、何もコミットしなかった場合は、[ブランチをプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)してください。原因には次のものがあります。
+
+* v2.1.348 より前の Claude Code バージョン
+* [Claude Code が Web API を使用できない](#claude-code-can’t-use-a-self-hosted-server’s-web-api)セルフホストサーバー、または[サーバーに関する質問](https://code.claude.com/docs/ja/ship-command.md#connect-a-self-hosted-server)に **No** または **Not now** と回答したセルフホストサーバー
+* アドレスに SSH ホストエイリアスを使用している gitlab.com、bitbucket.org、または Azure DevOps のリモート。まず、リモートをその `https` アドレスに切り替えてください。GitLab では末尾を `.git` にします。
+* クローンに複数のリモートがある場合、または[ネットワーク設定](https://code.claude.com/docs/ja/ship-command.md#where-your-gitlab-bitbucket-or-azure-devops-token-goes)がホストをブロックしている場合の新しいブランチ
+* VS Code またはデスクトップアプリで、ブランチがすでにリモートにある場合の、プロジェクトの[シェルコマンドに対するフック](#a-tool-rule-or-hook-blocks-a-watch)。このフックは、変更するまで `/steward` もブロックします。
+* Claude API キーや Amazon Bedrock を使用するセッションなど、[ウォッチが制限された](#your-session-has-a-limited-watch)セッション
+
+### ウォッチがチェックやコメントを見逃す
+
+次のメッセージは、[ウォッチ](https://code.claude.com/docs/ja/ship-command.md#what-claude-does-during-a-watch)中に Claude がチェックやコメントを確認できていないことを意味します。もう一度 `/steward` を入力する際は、使用した[引数](https://code.claude.com/docs/ja/ship-command.md#arguments-for-%2Fship-and-%2Fsteward)も含めてください。
+
+| メッセージ | 対処方法 |
+| :- | :- |
+| `refused git's saved` または `refused your saved sign-in` | そのメッセージの下に表示される手順に従って[保存済みトークン](https://code.claude.com/docs/ja/ship-command.md#sign-in-to-your-code-host)を置き換えるか、`/steward` と入力して手順を表示します。その後、もう一度 `/steward` と入力します |
+| `Watch its comments yourself` | ターミナルでもう一度 `/steward` と入力します。bitbucket.org では、トークンにスコープが不足していることが原因の 1 つであるため、トークンを求められた場合は[新しいトークンを貼り付けて](https://code.claude.com/docs/ja/ship-command.md#sign-in-to-your-code-host)ください |
+| `Claude can't see checks or comments on` | ウォッチの開始時に、Claude Code がホストの Web API を使用できませんでした。`/ship terms` と入力します。原因が示された場合はそれを修正してから、もう一度 `/steward` と入力します。セルフホストサーバーについては、[Claude Code がセルフホストサーバーの Web API を使用できない](#claude-code-can’t-use-a-self-hosted-server’s-web-api)を参照してください。Gitea などの[別の種類のホスト](https://code.claude.com/docs/ja/ship-command.md#connect-a-self-hosted-server)では、チェックとコメントを自分で追跡してください |
+| `Claude Code found no open` | ブランチには、[保存済みトークン](https://code.claude.com/docs/ja/ship-command.md#sign-in-to-your-code-host)のアカウントによって開かれ、フォークからのものではない、オープンなマージリクエストまたはプルリクエストがちょうど 1 つ必要です。それが別のブランチに向けられている場合は、`/ship stop` と入力してから `/steward origin/<branch>` と入力します。それ以外の場合は、メッセージで示されたブランチに向けて 1 つ開くか、余分なものを閉じてください |
+
+bitbucket.org または Azure DevOps のプライベートリポジトリで Claude がレビュアーのコメントをスキップする場合は、[そのレビュアーを許可](https://code.claude.com/docs/ja/ship-command.md#add-a-reviewer-or-a-review-bot)してください。
+
+### Claude がレビューボットのコメントをスキップする
+
+ボットを追加するには、`/steward +` とその名前を入力します。名前はホストによって異なります。
+
+* **GitHub**: `[bot]` を除いたユーザー名
+* **GitLab**: プロジェクトメンバーまたは GitLab Duo のユーザー名
+* **bitbucket.org**: スペースと句読点を除いた表示名。パブリックリポジトリでは、ボットがデフォルトのレビュアーである必要があります
+* **Bitbucket Data Center**: プロフィールの Web アドレスの末尾にある名前
+* **Azure DevOps**: サインイン用のメールアドレスまたはアカウント ID
+
+### セッションのウォッチが制限されている
+
+セッションで [`/ship` によるコミットとプッシュが行われない](https://code.claude.com/docs/ja/ship-command#what-differs-by-code-host)場合は、[プルリクエストを自分で開いて](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)から `/ship` と入力してください。その後のウォッチは、コンフリクトを解決し、修正をプッシュします。返信、スレッドの解決、再実行、CI ログ、Azure DevOps の任意のチェック、レビュアーやボットの追加には対応していません。
+
+gitlab.com、bitbucket.org、dev.azure.com では、[HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている場合や `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` が設定されている場合を除き、制限されたウォッチでもチェックと新しいコメントを読み取ることができます。そのためには、ホストでトークンを作成し、git に保存してください。また、ウォッチには、ターミナルセッション、HTTPS リモート、およびウォッチ開始時にオープンなプルリクエストも必要です。
 
 ## ウォッチが開始しなかった
 
 ウォッチとは、プルリクエストに対する Claude の継続的な作業のことで、`/ship` のレビュー後、または `/steward` を入力したときに開始します。場合によってはウォッチが開始せず、Claude がその理由を示します。メッセージには `/steward didn't start.`、`I can't watch`、`is running on pull request` のいずれかが含まれることがあります。
 
-原因を解消してから、`/steward` を入力して 2 回目のレビューなしでウォッチを開始します。GitHub 以外のホストでは、`/steward origin/main` のように、指定したベースがあればそれを追加します。GitHub 上のブランチにまだプルリクエストがない場合は、`/ship` を入力してください。
+原因を解消してから `/steward` を入力すると、2 回目のレビューなしで監視を開始できます。ベースブランチを指定していた場合は、それも追加してください。GitHub 上のブランチにまだプルリクエストがない場合は、`/ship` を入力してください。
 
 ### プルリクエストまたはブランチがウォッチの準備ができていない
 
@@ -149,11 +222,9 @@ v2.1.331 より前では、`/ship` はどちらのメッセージも表示しま
 
 | 原因 | 対処方法 |
 | :- | :- |
-| セッションが `bypassPermissions` モードになっている | `Shift+Tab` を押して、plan モード以外の権限モードに切り替えます |
-| v2.1.333 より前のバージョンで、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) がオンになっている | `/rc` を実行し、**Disconnect this session** オプションを選択します |
+| セッションが `bypassPermissions` モードになっている | plan モード以外の[権限モードに切り替えて](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)ください |
 | `this session runs in the background` | ブランチを含むチェックアウトで新しいターミナルを開き、`claude` を実行して、そこで `/steward` を入力します |
 | `entry 2 of 9 on your PATH is empty (a stray colon)` など、`on your PATH` のエントリに関するメッセージ | そのエントリを `PATH` から取り除くか、フルパスで記述します。シェルのプロファイルまたは Windows の環境変数と、`PATH` を設定している Claude Code の設定の `env` ブロックで `PATH` を編集します。ネイティブ Windows では、[フック](https://code.claude.com/docs/ja/hooks.md#persist-environment-variables)、`~/.bashrc`、`~/.bash_profile` から、`./node_modules/.bin` などそのエントリを追加している行も削除します。Claude Code を終了し、新しいターミナルから再度起動してから、`/steward` を入力します |
-| `your PATH has a relative or empty entry` | v2.1.331 より前では、プルリクエスト番号を指定しない `/ship` は変更をレビューしますが、コミット、プッシュ、プルリクエストの検索は行いません。末尾の `:`（Windows では `;`）など、空または相対のエントリを `PATH` から取り除きます。`claude` を再度起動してから、`/ship` を実行します |
 | `PATH` にチェックアウト内のフォルダが含まれている。これは、たとえばチェックアウト内にある Python 仮想環境を有効化した場合や、`npx` やパッケージスクリプト経由で `claude` を起動した場合に発生します | そのフォルダなしでセッションを開始するには、仮想環境を使用している場合はシェルで `deactivate` を実行し、その後 `claude` を直接起動します |
 
 ### ツール、ルール、またはフックがウォッチをブロックしている
@@ -179,7 +250,7 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 
 ウォッチとは、プルリクエストに対する Claude の継続的な作業のことで、`/ship` のレビュー後、または `/steward` を入力したときに開始します。ウォッチが終了したら、`Stopped watching` で始まる行を探してください。そこに理由が示されています。
 
-ウォッチを再度開始するには、その行にコマンドが示されていれば、そのコマンドを入力します。ウォッチがまだ実行中かどうかを確認するには、Claude がアイドル状態のときに Claude Code のプロンプトで [`/tasks`](https://code.claude.com/docs/ja/ship-command#check-whether-a-watch-is-running) を入力します。
+watch を再開するには、その行にコマンドが示されている場合はそのコマンドを入力します。watch がまだ実行中かどうかを確認するには、Claude がアイドル状態のときにターミナルセッションで [`/tasks`](https://code.claude.com/docs/ja/ship-command#check-whether-a-watch-is-running) と入力します。
 
 この表の各理由は、`Stopped watching` の行で「because」の後に続くことがあります。
 
@@ -191,14 +262,14 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 | `you moved to another session` | `/clear`、`/resume`、`/branch` によってこうなることがあります |
 | `another loop took its place`、または `its check-ins were replaced` | `/loop` を開始しました |
 | `your new command took over this session` | `/ship` または `/steward` を再度実行しました |
-| `a deny rule now blocks a command that the watch runs`、または `a deny rule now forbids a command that the watch runs` | Claude Code のプロンプトで `/permissions` を入力してルールを確認します。[ツール、ルール、またはフックがウォッチをブロックしている](#a-tool-rule-or-hook-blocks-a-watch)を参照してください |
+| `a deny rule now blocks a command that the watch runs` または `a deny rule now forbids a command that the watch runs` | ルールを確認するには、ターミナルセッションで `/permissions` と入力するか、[設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-files-and-who-they-affect)を確認してください。[ツール、ルール、またはフックが watch をブロックする](#a-tool-rule-or-hook-blocks-a-watch)を参照してください |
 | `the watch reached its time limit` | 約 7 日が経過しました |
 | `Claude's last turn`、または `the watch had no next check-in set` | Claude が最後のターンで次のチェックインを設定しませんでした。たとえば、ターンがエラーで終了した場合や、権限プロンプトを拒否した場合です。その行に `Fix that first` とある場合は、その上に示されたエラーを修正します。ウォッチを再度開始するには、その行に示されたコマンドを入力します。v2.1.339 より前では、その行には `the watch stalled` と表示され、v2.1.331 より前では `no next check-in was set` と表示されます |
-| `this session is in plan mode` | `Shift+Tab` を押して plan モードを終了してから、その行に示されたコマンドを入力します |
+| `this session is in plan mode` | [plan モードを終了](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)してから、その行に示されているコマンドを入力してください |
 | `this session runs in the background` | ブランチを含むチェックアウトで新しいターミナルを開き、`claude` を実行して、その行に示されたコマンドを入力します |
 | `you asked` | `/ship stop` または `/steward stop` を入力しました |
 | `a file that gh, git, or /steward relies on changed` | [ウォッチが依存するファイルが変更された](#a-file-that-the-watch-relies-on-changed)を参照してください |
-| `a file that git or /steward relies on changed` | [別のホスト上のウォッチ](https://code.claude.com/docs/ja/ship-command.md#watch-a-branch-on-another-host)での同じメッセージです。[ウォッチが依存するファイルが変更された](#a-file-that-the-watch-relies-on-changed)を参照してください |
+| `a file that git or /steward relies on changed` | [watch が依存するファイルが変更された](#a-file-that-the-watch-relies-on-changed)を参照してください |
 
 2 つの文言が示されている行では、その行で別のバージョンが示されている場合を除き、2 つ目が v2.1.331 より前の文言です。
 
@@ -213,8 +284,6 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 
 変更を確認してから、`Stopped watching` の行に示されたコマンドを入力してウォッチを再度開始してください。
 
-何も変更していない場合、Linux と WSL2 での原因の 1 つとして、ウォッチ中に[サンドボックス化された](https://code.claude.com/docs/ja/sandboxing.md)コマンドが開始または終了したことが挙げられます。コマンドを停止するか、終了するまで待ってください。
-
 ## ウォッチ中のメッセージ
 
 ウォッチ中、セッションには次のメッセージが表示されます。
@@ -222,10 +291,10 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 | メッセージ、または表示される内容 | 対処方法 |
 | :- | :- |
 | `Claude Code did not run this`、または `Not run · permission denied` | Claude がある手順を試みましたが、[ウォッチの制限](https://code.claude.com/docs/ja/ship-command.md#what-claude-code-blocks-during-a-watch)、または自分のルールやフックのいずれかがそれを拒否しました。このメッセージは、ウォッチがすでに終了していた場合にも表示されます。Claude のメッセージでは、これらの制限を「the fence」と呼びます |
-| `In this session there's a way around` の後に `the watch's limits`、`these limits`、または `my limits` が続くもの | ルール、フック、プラグイン、サンドボックスなど、セッション内の設定により、一部のコマンドが[ウォッチの制限](https://code.claude.com/docs/ja/ship-command.md#what-claude-code-blocks-during-a-watch)を通過できる状態です。メッセージの後に続くテキストでその設定が示されます。ルールを確認するには、Claude Code のプロンプトで `/permissions` を入力します。判断する間ウォッチを終了するには、`/steward stop` を入力します |
-| `1 comment not read (no write access, or a bot that you haven't named)` などの行 | Claude が[コメントをスキップしました](https://code.claude.com/docs/ja/ship-command.md#what-claude-does-during-a-watch)。メッセージ内のリンクを開いて読んでください。Claude に読ませたい GitHub 上のボットの場合は、`/steward +botname` を入力します。同意できる人のコメントの場合は、変更すべき内容を Claude に伝えます |
+| `In this session there's a way around` の後に `the watch's limits`、`these limits`、または `my limits` が続くもの | ルール、フック、プラグイン、サンドボックスなど、セッション内の設定によって、一部のコマンドが[ウォッチの制限](https://code.claude.com/docs/ja/ship-command.md#what-claude-code-blocks-during-a-watch)を通過できるようになっています。メッセージの後に続くテキストでその設定が示されます。ルールを確認するには、ターミナルセッションで `/permissions` と入力するか、[設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-files-and-who-they-affect)を確認してください。対応を決めるまでウォッチを終了しておくには、`/steward stop` と入力してください |
+| `1 comment not read (no write access, or a bot that you haven't named)` のような行 | Claude が[コメントをスキップしました](https://code.claude.com/docs/ja/ship-command.md#add-a-reviewer-or-a-review-bot)。内容を読むには、メッセージ内のリンクを開いてください。Claude に読ませたいボットの場合は、`/steward +` と[その名前](#claude-skips-a-review-bot’s-comments)を入力します。同意できる人のコメントの場合は、何を変更するかを Claude に伝えるか、bitbucket.org または Azure DevOps のプライベートリポジトリであれば[そのレビュアーを許可](https://code.claude.com/docs/ja/ship-command.md#add-a-reviewer-or-a-review-bot)してください |
 | `gh couldn't say where the pull request's head and base stand` | Claude Code が Claude のプッシュの 1 つを拒否しました。`gh` 自体のエラーを確認するには、シェルで `gh pr view` を実行します。v2.1.331 より前では、原因の 1 つとして、GitHub CLI のバージョンが 2.63 より古いことが挙げられます。シェルで `gh --version` を実行して確認してください。更新してから、`/steward` を入力してウォッチを再度開始します |
-| `←` を押すか `/background` を入力した後に表示される `A watch is on`、`The watch's limits still hold`、または `/ship is still starting`（`/steward` の場合も同様） | ウォッチ中、Claude Code はセッションをバックグラウンドに移動しません。移動するには、まずメッセージで示された手順を実行します。たとえば `/steward stop` を入力すると、ウォッチが終了します。v2.1.331 より前では、セッションは移動し、[ウォッチは終了します](https://code.claude.com/docs/ja/ship-command.md#when-a-watch-can-lead-to-a-merge) |
+| `←` を押すか `/background` と入力した後に表示される `A watch is on`、`The watch's limits still hold`、または `/ship is still starting`（`/steward` の場合も同様） | ウォッチ中、Claude Code はセッションをバックグラウンドに移動しません。移動するには、まずメッセージに示された手順を実行してください。たとえば `/steward stop` と入力すると、ウォッチが終了します |
 | セッション内の `Claude resuming /loop wakeup` または `/steward --tend` | ウォッチ中に Claude がプルリクエストを確認するときに、Claude Code がこれらを入力します。そのまま作業を続けて問題ありません |
 | `has stalled` | Claude が確認を停止しました。セッションがアイドル状態のままの場合、ウォッチは 1 時間以内に終了します。メッセージに `Fix that first` が含まれている場合は、その上に表示されているエラーを修正してください。ウォッチを再開するには、`/steward 41` など、メッセージ内のコマンドを入力します |
 | `is waiting. Claude's last turn` または `is still waiting on an error` | サインインまたはアクセスに失敗したとメッセージに示されている場合は、[その上に表示されているエラーを調べ](https://code.claude.com/docs/ja/errors.md)、まずそれを修正してください。今すぐ再試行するには、Claude にメッセージを送信します。これにより、[そのターンではウォッチの制限が解除される場合があります](https://code.claude.com/docs/ja/ship-command.md#when-a-watch-can-lead-to-a-merge)。`/steward` を入力して[ウォッチを再開する](https://code.claude.com/docs/ja/ship-command.md#stop-or-restart-a-watch)こともできます。エラーが修正される前に `/steward` を入力すると、`has stalled` メッセージが表示されることがあります |
@@ -239,15 +308,15 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
 * **その他のホストでの `terminal prompts disabled`**：`git config credential.helper` を実行して、認証情報ヘルパーがあるかを確認します。何も出力されないか `cache` が出力された場合は、`git help credentials` を実行してサインインを保持するヘルパーを選び、`git config --global credential.helper <helper>` を実行します。Git の `store` ヘルパーは、サインインを暗号化せずにディスクに保存します。その後、ヘルパーがすでに設定されていた場合でも、`git push --dry-run --no-verify origin HEAD` を実行し、git に求められたらサインインします
 * **`Cannot prompt because user interactivity has been disabled`**：git にはすでに認証情報ヘルパーがあるため、`git push --dry-run --no-verify origin HEAD` を実行し、git に求められたらサインインします
 
-ヘルパーを設定すると、[ウォッチは終了します](#a-file-that-the-watch-relies-on-changed)。`gh auth setup-git` を実行した場合、ヘルパーを設定した場合、またはウォッチがすでに停止している場合は、Claude Code のプロンプトで `/steward` を入力してウォッチを再度開始します。指定していた `+botname` があれば、もう一度指定します。GitHub 以外のホストでは、`/steward origin/main` のように、指定していたベースを追加します。
+ヘルパーを設定すると、[ウォッチは終了します](#a-file-that-the-watch-relies-on-changed)。`gh auth setup-git` を実行した場合、ヘルパーを設定した場合、またはウォッチがすでに停止している場合は、Claude Code のプロンプトで `/steward` と入力してウォッチを再開してください。指定していた `+botname` やベースブランチがあれば、もう一度指定してください。
 
 ## 予期しないプルリクエストの結果
 
-`/ship` が実行され、GitHub 上またはリポジトリ内で予想外のことが起きた場合は、ここから始めてください。
+`/ship` の実行後、コードホストやリポジトリで予想外のことが起きた場合は、ここから確認してください。
 
 | 表示される内容 | 理由と対処方法 |
 | :- | :- |
-| プルリクエストのタイトル、またはコミットメッセージが `Update greet.py and 1 more` のような行になっている | Claude がセッションの会話からそれを作成できない場合、たとえば変更について話し合っていないセッションでは、`/ship` はこの行にフォールバックします。GitHub でタイトルと説明を編集してください。次回は、変更を行ったセッションで `/ship` を実行するか、先にデフォルトブランチ以外のブランチで自分で作業をコミットしてください |
+| プルリクエストのタイトルまたはコミットメッセージが、`Update greet.py and 1 more` のような行になっている | Claude がセッションの会話からタイトルやメッセージを作成できない場合（変更について話し合っていないセッションなど）、`/ship` はその行で代用します。コードホスト上でタイトルと説明を編集してください。次回からは、変更を行ったセッションで `/ship` を実行するか、先に自分で作業をデフォルトブランチ以外のブランチにコミットしてください |
 | 確認する前に、Claude がコミットをプッシュしたり、レビュアーに返信したりした | auto モードの場合や、ルールまたはサンドボックスがコマンドを許可している場合、ウォッチはそのように動作します。[先に Claude に確認させる](https://code.claude.com/docs/ja/ship-command.md#ask-claude-to-check-with-you-first)を参照してください |
 | 新しいコミットされていない変更が、作成済みのプルリクエストに反映されなかった | [プルリクエストがすでに作成されている場合](#your-pull-request-is-already-open)を参照してください |
 | `Not in the commit:` の後に `CLAUDE.md` や GitHub Actions のワークフローなどのファイルが表示される | このファイルをプルリクエストに追加するには、プルリクエストが作成された後に、プルリクエストのブランチでファイルをコミットしてください。その後、シェルで [`git push origin <branch>` を実行します](https://code.claude.com/docs/ja/ship-command#keep-working-while-a-watch-runs) |
@@ -277,6 +346,8 @@ GitHub のプルリクエストに対するウォッチには `gh`、`git commit
   }
 }
 ```
+
+組み込みの `/ship` だけをオフにして `/steward` を維持するには、代わりに設定ファイルの `skillOverrides` に `"ship-local": "off"` を設定してから、Claude Code を再起動します。Claude Code v2.1.333 以降が必要です。
 
 コマンドが読み込まれたことを確認するには、Claude Code のプロンプトで `/` を入力し、その説明または最初の行を探してください。
 

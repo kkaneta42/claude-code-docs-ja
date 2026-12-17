@@ -190,7 +190,7 @@ Claude が作業を終えて入力を必要とするたびにデスクトップ�
 | Matcher | 発火するタイミング |
 | :- | :- |
 | `permission_prompt` | Claude がツールの使用、またはサンドボックス化されたコマンドの[ネットワークリクエスト](https://code.claude.com/docs/ja/sandbox-setup.md#network-isolation)の承認を必要とし、プロンプトが約 6 秒間待機したとき |
-| `idle_prompt` | Claude が約 60 秒前に応答を終え、それ以降ユーザーが入力していないとき |
+| `idle_prompt` | ターミナルまたは[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)で、Claude が約 60 秒前に応答を終え、それ以降ユーザーが入力していないとき |
 | `auth_success` | 認証が完了したとき |
 | `auth_storage_failure` | サインインは完了したものの、Claude Code が新しい認証情報を[認証情報ストレージ](https://code.claude.com/docs/ja/authentication.md#credential-management)に保存できなかったとき。`auth_success` の代わりに発火します |
 | `elicitation_dialog` | MCP サーバーが elicitation フォームを開き、ユーザーが約 6 秒間入力していないとき |
@@ -386,6 +386,7 @@ matcher は設定の種類でフィルタリングします。`user_settings`、
   "hooks": {
     "SessionStart": [
       {
+        "matcher": "startup|resume|clear|fork",
         "hooks": [
           {
             "type": "command",

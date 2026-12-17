@@ -128,7 +128,7 @@ Claude Code を起動し、ルーティングを確認します。
 claude
 ```
 
-起動バナーはプロバイダーがアクティブな場合に `Claude Platform on AWS` を表示します。`/status` を実行して詳細を確認します。`API provider` 行は `Claude Platform on AWS` を読み取り、出力には `Workspace ID`、`AWS region`、およびオーバーライドを設定した場合は `Claude Platform on AWS base URL` が含まれます。
+起動バナーはプロバイダーがアクティブな場合に `Claude Platform on AWS` を表示します。`/status` を実行して詳細を確認します。`API provider` 行は `Claude Platform on AWS` と表示され、出力には `Workspace ID`、`AWS region`、およびオーバーライドを設定した場合は `Claude Platform on AWS base URL` が含まれます。
 
 ## Agent SDK を使用する
 
@@ -173,9 +173,9 @@ export ANTHROPIC_AWS_BASE_URL=https://anthropic-proxy.example.com
 
 ### すべてのリクエストで `403 Forbidden` または `AccessDenied`
 
-Claude Code が解決した IAM プリンシパルは、ワークスペースで Anthropic サービスを呼び出す権限がない可能性があります。AWS プロファイルに接続されたロール、または Claude Code を開始したランナーを確認し、[IAM アクション参照](https://platform.claude.com/docs/ja/api/claude-platform-on-aws-iam-actions)に記載されている `aws-external-anthropic` アクションがあることを確認します。
+Claude Code が解決した IAM プリンシパルは、ワークスペースで Anthropic サービスを呼び出す権限がない可能性があります。AWS プロファイルに接続されたロール、または Claude Code を開始したランナーを確認してください。[IAM アクション参照](https://platform.claude.com/docs/ja/api/claude-platform-on-aws-iam-actions)に記載されている `aws-external-anthropic` アクションと、API 呼び出しでも必要となる [AWS STS アクション](https://platform.claude.com/docs/ja/build-with-claude/claude-platform-on-aws#iam-policies)があることを確認します。
 
-`ANTHROPIC_AWS_API_KEY` を設定した場合、キーは SigV4 よりも優先され、古いキーは同じエラーを生成します。AWS Console の **Claude Platform on AWS → API keys** でキーを再生成するか、変数をアンセットして AWS 認証情報にフォールバックします。
+`ANTHROPIC_AWS_API_KEY` を設定した場合、キーは SigV4 よりも優先され、そのキーを使用するプリンシパルには [`aws-external-anthropic:CallWithBearerToken` アクション](https://platform.claude.com/docs/ja/build-with-claude/claude-platform-on-aws#api-key-authentication)も必要です。キーが古い場合は、AWS Console の **Claude Platform on AWS → API keys** でキーを再生成します。AWS 認証情報にフォールバックするには、変数をアンセットします。
 
 ### リクエストがワークスペース不足エラーで失敗する
 

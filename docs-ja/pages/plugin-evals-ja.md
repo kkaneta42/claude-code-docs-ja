@@ -342,6 +342,7 @@ Created issue #4821: {{input.title}}
 | 単一の `prompt.md` または `case.yaml` ファイル | そのケース（その囲むプラグインをロード） |
 | インストール済みプラグイン（名前、`name` または `name@marketplace`） | プラグインとその eval ディレクトリ内のケース。[元の場所から、またはインストール済みコピーから](https://code.claude.com/docs/ja/plugins/loading.md#in-place-and-copied-plugins)読み取られます。結果は現在のディレクトリの `./evals/results/` または `--eval-dir` で `./<dir>/results/` に書き込まれます。 |
 | `name@skills-dir` | [skills-directory プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#plugins-shared-through-a-repository) の場合も同じ |
+| `name@inline` | [`--plugin-dir`](https://code.claude.com/docs/ja/cli-reference#cli-flags) でロードするプラグインフォルダのすべてのケース。`claude --plugin-dir ./src plugin eval my-plugin@inline` のように、プラグインの `plugin.json` にある名前を使用します。Claude Code v2.1.349 以降が必要です |
 | 省略 | 現在のディレクトリをパスとして |
 
 `--case <glob>` を追加してケース名でフィルタリングし、`--tag <tag>` を使用して指定されたタグのいずれかを持つケースを保持します。
@@ -445,7 +446,7 @@ claude plugin eval . \
 | 終了コード | 意味 |
 | :- | :- |
 | 0 | スイートが合格しました。すべてのケースが `--threshold` 以上のスコアとなり、その他に実行を失敗させる要因もありませんでした。 |
-| 1 | ケースが閾値を下回るスコアとなった、ケースファイルのロードに失敗した、ケースが見つからなかった、実行を開始できなかった、または実行が [API エラーで終了した](#runs-ended-on-an-api-error)。プラグインディレクトリが信頼されておらず `--trust-plugin` が渡されなかった場合、オプションが無効だった場合、または `--json` の結果を書き込めなかった場合にも返されます。 |
+| 1 | スイートが失敗しました。たとえば、ケースが閾値を下回るスコアとなった、ケースファイルのロードに失敗した、または実行を開始できなかったか [API エラーで終了した](#runs-ended-on-an-api-error) 場合です。その他の原因として、ケースが見つからない、プラグインディレクトリを信頼するかどうかを確認する手段がない、オプションが無効である、`--json` の書き込みに失敗した、などがあります。 |
 | 2 | 部分的な実行。`--max-cost-usd` 上限に達した、または認証情報が最初の実行の前または時点で拒否されました。それでも `results.json` は `partial: true` と理由とともに書き込まれます。 |
 | 130 | 中断。部分的な結果が書き込まれます。 |
 | 143 | 終了（CI タイムアウトなど）。 |

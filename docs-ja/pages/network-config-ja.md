@@ -20,7 +20,7 @@ Claude Code を起動する前に、これらの環境変数を設定してく�
 
 > [!NOTE]
 >
-> このページに表示されているすべての環境変数は、[`settings.json`](https://code.claude.com/docs/ja/settings) でも設定できます。
+> これらの変数は [`settings.json`](https://code.claude.com/docs/ja/settings) でも設定できますが、[クラウドセッションと Desktop セッションには制限](#network-variables-in-cloud-and-claude-desktop-sessions)があります。
 
 [リモート MCP サーバーにサインイン](https://code.claude.com/docs/ja/mcp.md#authenticate-with-remote-mcp-servers)すると、Claude Code は送信するサインインリクエストに、[プロキシ](#proxy-configuration)、[CA](#custom-ca-certificates)、および[クライアント証明書](#mtls-authentication)の変数を適用します。[`claude mcp login`](https://code.claude.com/docs/ja/mcp#authenticate-from-the-command-line) の場合は、プロジェクト設定やローカル設定ではなく、シェル、`~/.claude/settings.json`、または[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#deploy-a-managed-settings-file)で変数を設定してください。
 
@@ -28,7 +28,7 @@ Claude Code を起動する前に、これらの環境変数を設定してく�
 
 ### 環境変数
 
-Claude Code は標準的なプロキシ環境変数に対応しています。アプリがプロバイダー接続を管理する Claude Desktop セッションでは、Claude Code はこれらを管理設定と `~/.claude/settings.json` からのみ読み取ります。スコープのルールについては [mTLS 認証](#mtls-authentication)を参照してください。
+Claude Code は標準的なプロキシ環境変数に対応しています。
 
 ```bash theme={null}
 # HTTPS プロキシ（推奨）
@@ -81,15 +81,17 @@ export HTTPS_PROXY=http://username:password@proxy.example.com:8080
 export CLAUDE_CODE_CERT_STORE=bundled
 ```
 
-OS 証明書ストアのみを信頼するには：
+バンドルされたセットの代わりに OS 証明書ストアを信頼するには：
 
 ```bash theme={null}
 export CLAUDE_CODE_CERT_STORE=system
 ```
 
+OS ストアに使用可能な証明書がまったくない場合、Claude Code はバンドルされたセットを使用します。
+
 > [!NOTE]
 >
-> `CLAUDE_CODE_CERT_STORE` には専用の `settings.json` スキーマキーがありません。`~/.claude/settings.json` の `env` ブロックで設定するか、プロセス環境で直接設定してください。
+> ターミナルセッションでは、`~/.claude/settings.json` の `env` ブロックで `CLAUDE_CODE_CERT_STORE` を設定することもできます。
 
 ## カスタム CA 証明書
 
@@ -137,7 +139,9 @@ Claude Code がローテーションを取り込んだことを確認するに�
 
 次回の起動時に Claude Code が期限切れのペアを読み込まないよう、現在のペアの有効期限が切れる前にファイルを置き換えてください。
 
-[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、ホスティング環境が API への接続を管理するため、Claude Code は以下の変数が設定ファイルの `env` ブロックから渡された場合、それらを無視します。
+## クラウドセッションと Claude Desktop セッションにおけるネットワーク変数
+
+Anthropic がホストする[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)をどこから開始した場合でも、Claude Code は設定ファイルの `env` ブロックから渡された[プロキシ変数](#environment-variables)と以下の変数を無視します。
 
 * `CLAUDE_CODE_CLIENT_CERT`
 * `CLAUDE_CODE_CLIENT_KEY`
@@ -148,11 +152,20 @@ Claude Code がローテーションを取り込んだことを確認するに�
 
 Claude Code は、無視された各キーをセッションのデバッグログに記録します。
 
-アプリがプロバイダー接続を管理する [Claude Desktop](https://code.claude.com/docs/ja/desktop.md) セッション（[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)の Code タブや Cowork セッションなど）では、Claude Code は `CLAUDE_CODE_OAUTH_SCOPES` を除くこれらの変数と、プロキシ変数 `HTTP_PROXY`、`HTTPS_PROXY`、および `NO_PROXY` を、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)と `~/.claude/settings.json` からのみ読み込みます。リポジトリ独自の設定ファイルではこれらを無視するため、チェックアウトされたリポジトリはアプリから認証情報が来るセッションの TLS またはプロキシパスをリダイレクトできません。v2.1.217 より前では、アプリが接続を管理していた場合、Claude Code はすべての設定ファイルでこれらの変数を無視していました。
+[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) アプリがプロバイダーへの接続を管理している場合は、[プロキシ変数](#environment-variables)と、上記の `CLAUDE_CODE_CLIENT_*` および `NODE_*` の TLS 変数を、セッションの種類に応じた設定で指定します。
 
-claude.ai を通じてサインインしたローカル、SSH、または WSL Code タブセッションでは、`CLAUDE_CODE_OAUTH_SCOPES` を除き、これらの変数とプロキシ変数を任意の設定ファイルで設定できます。Desktop は Code タブと Cowork セッションで `CLAUDE_CODE_OAUTH_SCOPES` を自ら設定するため、これを設定することはできません。
+* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する Code タブ**：[管理設定](https://code.claude.com/docs/ja/managed-settings.md)または `~/.claude/settings.json`
+* **ローカルマシン上の Cowork**：[管理設定](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)
 
-セッションの起動環境で既に変数が設定されている場合、Claude Code は[設定ファイルの値を無視](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)し、[デバッグログ](https://code.claude.com/docs/ja/debug-your-config.md)にその変数名を記録します。ローカルセッションで独自のプロキシまたは証明書の値を使用するには、[保存済みのローカル環境に追加](https://code.claude.com/docs/ja/desktop.md#set-environment-variables-for-local-sessions)してください。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)はどこから開始しても上記のクラウドセッションルールに従います。
+管理設定または `~/.claude/settings.json` でこれらの変数を指定するには、Claude Code v2.1.217 以降が必要です。アプリが接続を管理している場合、Claude Code はリポジトリ設定内のプロキシ変数と TLS 変数を無視します。
+
+> [!NOTE]
+>
+> 管理設定をデプロイする前に、[Claude Desktop がセッションに渡す制限を維持する方法](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)を確認してください。
+
+claude.ai でサインインしたローカル、SSH、または WSL の Code タブセッションでは、同じプロキシ変数と TLS 変数を任意の設定ファイルで指定できます。Code タブと Cowork のセッションでは Desktop が `CLAUDE_CODE_OAUTH_SCOPES` を自ら設定するため、この変数は指定できません。
+
+Desktop セッションの起動環境ですでにプロキシ変数または TLS 変数が設定されている場合、Claude Code は[どの設定ファイルにあるその変数の値も無視することがあります](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)。ローカルセッションで独自のプロキシや証明書の値を使用するには、[保存済みのローカル環境に追加してください](https://code.claude.com/docs/ja/desktop.md#set-environment-variables-for-local-sessions)。
 
 ## 設定を確認する
 

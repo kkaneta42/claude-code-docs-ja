@@ -76,13 +76,13 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 
 **1. 作成ダイアログを開く**
 
-[claude.ai/code/routines](https://claude.ai/code/routines) にアクセスし、**New task** または **New** をクリックして **New scheduled task** ダイアログを開きます。先に進む前に、次の画面が表示されていないか確認してください。
+[claude.ai/code/routines](https://claude.ai/code/routines) にアクセスするか、Desktop アプリの **Code** タブのサイドバーまたはサイドバーの **More** メニューにある **Scheduled** をクリックします。
 
-* Desktop アプリで **Local** と **Cloud** のメニューが開いた場合は、[全画面フォーム](#full-page-form)に進みます。
+**New task** または **New** をクリックして **New scheduled task** ダイアログを開きます。先に進む前に、次の画面が表示されていないか確認してください。
+
+* Desktop アプリで **Local** と **Cloud** のメニューが開いた場合は、**Cloud** を選択します。
 * **Set up manually** のメニューが開いた場合は、**Set up manually** を選択してダイアログを開きます。
 * ダイアログの代わりに全画面のページが開いた場合は、[全画面フォーム](#full-page-form)に進みます。
-
-ダイアログを開いた時点で **Repositories** と **Environment** がすでに表示されている場合は、[そのダイアログの違い](#dialog-with-repositories-and-environment-in-the-main-view)を参照してください。
 
 **2. タスクに名前を付けてプロンプトを書く**
 
@@ -142,15 +142,9 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 
 実行内容を確認するには、詳細ページの **History** リストでその実行をクリックします。実行は[完全なセッションとして開き](#view-and-interact-with-runs)（実行ごとに新しいセッションが作成されます）、そこで Claude が行ったことの確認、変更のレビュー、プルリクエストの作成ができます。
 
-#### メインビューに Repositories と Environment があるダイアログ
-
-[Web から作成する手順](#create-from-the-web)に従い、各フィールドは **Advanced settings** ではなくダイアログのメインビューで入力します。このダイアログでは Claude Code タスクのみが作成されます。
-
-GitHub イベントトリガーを追加する前にリポジトリを選択してください。リポジトリを選択するまで、そのトリガーは使用できません。
-
 #### 全画面フォーム
 
-Desktop アプリで **Local** と **Cloud** のメニューが開いた場合は、**Cloud** を選択します。**New scheduled task** というタイトルのページが開きます。各フィールドに入力します。
+ダイアログの代わりに **New scheduled task** というタイトルのページが開いた場合は、各フィールドに入力します。
 
 * **Name**: 名前を入力します。
 * **Instructions**: プロンプトを入力します。同じボックスで、モデル、effort レベル（モデルが提供している場合）、リポジトリ、環境を選択します。それぞれが制御する内容については、[Web から作成する](#create-from-the-web)の手順を参照してください。

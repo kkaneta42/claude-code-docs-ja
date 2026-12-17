@@ -71,7 +71,7 @@ Claude はアプリやサービスと対話するいくつかの方法があり�
 
 Claude がコンピューターを使用しようとする最初の時点で、2 つの macOS 権限を付与するプロンプトが表示されます。
 
-* **Accessibility**: Claude がクリック、入力、スクロールできるようにします
+* **Accessibility**: Claude がクリック、入力、スクロールできるようにします。macOS 27.0 から 27.2 では、代わりにシステム設定で **Device Control and Data Access** を探してください
 * **Screen Recording**: Claude がスクリーンに表示されているものを見ることができるようにします
 
 プロンプトには、関連するシステム設定ペインを開くためのリンクが含まれています。両方を付与し、プロンプトで **Try again** を選択します。macOS は Screen Recording を付与した後、Claude Code を再起動する必要がある場合があります。

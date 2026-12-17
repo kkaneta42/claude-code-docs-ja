@@ -270,19 +270,20 @@ Mac または Linux コンピューターをクラウドセッションに接続
 
 > [!NOTE]
 >
-> コンピューターの接続は、Pro、Max、Ultra プランで、[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)外で自分で開始したセッションにおいて利用できます。[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) v5.11492.5 以降が必要です。
+> セッション自体をコンピューター上で実行し、他のデバイスからアクセスするには、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) を参照してください。
 >
-> コンピューター上でセッションを実行し、他のデバイスからアクセスするには、代わりに [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を使用してください。
+> コンピューターの接続は、Pro、Max、Ultra、Team プランで、[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)外で自分で開始したセッションにおいて利用できます。要件はプランによって異なります：
+>
+> * **Pro、Max、Ultra**：[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) v5.11492.5 以降
+> * **Team**：Claude Desktop v19.28495.0 以降。さらに、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) で **Remote Control** トグルと **Remote tool calling** トグルの両方をオンにする必要があります。
 
 #### Claude Desktop をセットアップする
 
 クラウドセッションがコンピューターに接続できるようにするには、Claude Desktop で **Settings > Code** または **Settings > Claude Code** を開き、**Remote Control** グループまでスクロールして、次の変更を行います：
 
-* **Let your phone and claude.ai start sessions here** トグルをオンにします。
-* **Let cloud sessions run commands here in auto mode** トグルをオンにしてから、**Allow** ボタンを選択します。このトグルは auto モード以外でも必要です。
+* **Use Remote Control from your phone and other devices** ドロップダウンを **Continue and start new sessions** または **Only start new sessions** に設定します。
+* **Cloud sessions on this computer** の下で **Let cloud sessions use this computer** トグルをオンにしてから、**Allow** ボタンを選択します。
 * Claude に作業させたいフォルダ（Xcode プロジェクトなど）が **Folders** リストにない場合は、**Add folder** ボタンを選択します。
-
-![サイドバーで Code が選択され、Remote Control グループまでスクロールされた Claude Desktop の Settings ウィンドウ。Let your phone and claude.ai start sessions here トグルと Let cloud sessions run commands here in auto mode トグルがオンになっています。その下の Folders リストには MyApp という 1 つのフォルダと Add folder ボタンが表示されています。](https://mintcdn.com/claude-code/bsjxVT29fUQSmPTt/images/cloud-session-computer-settings-light.png?fit=max\&auto=format\&n=bsjxVT29fUQSmPTt\&q=85\&s=0f7d4e540c1e3aafbc9b9e0eebfd9bee)
 
 #### セッションをコンピューターに接続する
 
@@ -298,7 +299,8 @@ claude.ai または Desktop でコンピューターの接続を解除するに�
 
 Claude がブランチに変更をプッシュすると、チャットの横のパネルにある **Changes** カードに、`+42 -18` のように追加および削除された行数が表示されます。**Changes** カードの行数をクリックすると差分ビューが開きます。
 
-* パネルが非表示のときに表示するには、セッションのタイトルバーにある **Activity panel** または **Show session rail** をクリックします。どちらのボタンも表示されない場合は、バーの **⋯** メニューの **View options** にある **Show session rail** を選択します。
+* パネルが非表示のときに表示するには、セッションのタイトルバーにある **Activity panel** または **Show session rail** をクリックします。
+  * どちらのボタンも表示されない場合は、タイトルバーの **⋯** メニューを開きます。**View options** または **More > View options** を選択してから、**Show session rail** を選択します。
 * [**Changes** をペインとして開く](https://code.claude.com/docs/ja/desktop.md#arrange-your-workspace)こともできます。
 
 差分ビューでは、行にコメントしたり、別のブランチと比較したりできます：
@@ -391,7 +393,7 @@ Claude がすでにメッセージを読んでいる場合、それは会話に�
 
 ### セッションを削除
 
-セッションを削除すると、セッションとそのデータが永続的に削除されます。このアクションは取り消せません。セッションは、サイドバー、セッションメニュー、またはすでにアーカイブしている場合は **Archived** タブから削除できます：
+セッションを削除すると、セッションとそのデータが永続的に削除されます。このアクションは取り消せません。セッションは、サイドバー、セッションメニュー、またはアーカイブ済みセッションのリストから削除できます：
 
 * **サイドバーから**：セッションにマウスを合わせ、**⋯** メニューを開いて **Delete** を選択します
 * **セッションメニューから**：セッションを開き、セッションタイトルの横にある **⋯** メニューを開いて、**Delete** を選択します
@@ -497,7 +499,7 @@ Claude は GitHub のレビューコメントスレッドを解決する一環�
 | メッセージ | 意味 |
 | - | - |
 | `Cloud sessions aren't available with <provider>. They run on Anthropic's infrastructure and require an Anthropic account.` | Claude Code がサードパーティプロバイダー向けに設定されています。メッセージには、`Amazon Bedrock` や `Google Vertex AI` など、設定で使用されているラベルでプロバイダー名が示されます。たとえば `CLAUDE_CODE_USE_BEDROCK` の設定を解除するなどしてそのプロバイダーの設定を削除し、Anthropic アカウントでサインインしてください（`claude auth login`）。 |
-| `Cloud sessions are disabled by your organization's policy. Contact your organization admin to enable them.` | `allow_remote_sessions` 組織ポリシーがオフになっています。[Cloud sessions are disabled by your organization's policy](https://code.claude.com/docs/ja/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy) を参照してください。メッセージに、このセッションが使用している認証情報の名前が示されている場合は、[クラウドセッションは claude.ai のログインを使用する](https://code.claude.com/docs/ja/errors.md#cloud-sessions-use-your-claude-ai-login)を参照してください。 |
+| `Cloud sessions are disabled by your organization's policy. Contact your organization admin to enable them.` | `allow_remote_sessions` 組織ポリシーがオフになっています。[Cloud sessions are disabled by your organization's policy](https://code.claude.com/docs/ja/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy) を参照してください。メッセージに、このセッションが使用している認証情報の名前が示されている場合は、[Cloud sessions use your claude.ai login](https://code.claude.com/docs/ja/errors.md#cloud-sessions-use-your-claude-ai-login) を参照してください。 |
 | `Couldn't verify your organization's policy for cloud sessions. Check your network connection and try again.` | Claude Code が組織のポリシーの読み込みを完了していないため、クラウドセッションが許可されていると仮定せずに送信を拒否しています。ネットワーク接続を確認して再試行してください。 |
 | `Cloud sessions aren't available:` の後に原因が続くもの | 組織のポリシーの読み込みに失敗しました。メッセージの残りの部分に失敗の内容が示されています。示された原因に対処してください。[Couldn't verify your organization's policy for cloud sessions](https://code.claude.com/docs/ja/errors.md#couldnt-verify-your-organizations-policy-for-cloud-sessions) を参照してください。 |
 | `Attaching to an existing cloud session is not enabled for your account.` | `-p` なしで `--cloud <session-id>` を実行しました。`claude -p "your message" --cloud <session-id>` でメッセージを送信してください。 |

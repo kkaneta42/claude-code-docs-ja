@@ -38,7 +38,7 @@ claude -p "Find and fix the bug in auth.py" --allowedTools "Read,Edit,Bash"
 claude -p "What does the auth module do?"
 ```
 
-Claude Code は成功時にコード 0 で終了し、実行が失敗した場合は 0 以外のコードで終了するため、スクリプトは終了ステータスで分岐できます。無効なフラグを渡すと、Claude Code は実行開始前にエラーを stderr に報告します。実行内で認証の欠落など障害が発生した場合、Claude Code は障害を stdout の結果として出力します。
+Claude Code は成功時にコード 0 で終了し、実行が失敗した場合は 0 以外のコードで終了します。無効なフラグを渡すと、Claude Code は実行開始前にエラーを stderr に報告します。認証の欠落など、実行内で発生する一部の障害は、stdout に結果として出力されます。
 
 ### bare モードで高速に開始する
 
@@ -307,7 +307,7 @@ API リクエストが再試行可能なエラーで失敗すると、Claude Cod
 
 `--plugin-dir` のディレクトリまたはアーカイブ自体の読み込みに失敗した場合、その `plugin_errors` エントリには解決された絶対パスが `path` として含まれます。複数の `--plugin-dir` 値のうちどれが失敗したかを判断するために使用します。`path` フィールドには Claude Code v2.1.283 以降が必要です。
 
-MCP サーバーのフィールドも同じ方法で使用します。`-p` で [`--mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を渡すと、Claude Code は最初のターンを実行する前に、まだ保留中のサーバーを [`MCP_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) の起動タイムアウト（デフォルトは 30 秒）まで待機します。[キャッシュされたツールリスト](https://code.claude.com/docs/ja/agent-sdk/mcp.md#connection-timing)を持つリモートサーバーは待機をスキップし、`system/init` に `pending` と表示され、最初のツール呼び出し時に接続します。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#connection-timing)では、代わりにより短い待機が適用されます。この待機には Claude Code v2.1.221 以降が必要です。
+MCP サーバーのフィールドも同じ方法で使用します。`-p` で [`--mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を渡すと、Claude Code は最初のターンを実行する前に、まだ保留中のサーバーを [`MCP_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) の起動タイムアウト（デフォルトは 30 秒）まで待機します。[キャッシュされたツールリスト](https://code.claude.com/docs/ja/agent-sdk/mcp.md#connection-timing)を持つリモートサーバーは待機をスキップし、`system/init` に `pending` と表示されます。[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#connection-timing)では、代わりにより短い待機が適用されます。この待機には Claude Code v2.1.221 以降が必要です。
 
 Claude Code は起動時に各 `--mcp-config` エントリを検証し、検証に失敗したエントリ（例えば、`type` のない `url` エントリ）をスキップします。実行は続行されて正常に終了するため、これらのフィールドを確認して、読み込まれなかったサーバーを検出します。
 

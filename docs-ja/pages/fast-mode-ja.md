@@ -168,7 +168,7 @@ fast mode の支出がどこに表示されるかは、サインイン方法に�
 
 組織で高速モードを有効にする場所は、組織が使用する製品によって異なります：
 
-* **Console**（API 顧客）：管理者が [Claude Code preferences](https://platform.claude.com/claude-code/preferences) で有効にします
+* **Console**（API 顧客）：管理者が [**Capabilities > Claude Code**](https://platform.claude.com/settings/claude-code) で有効にします
 * **Claude AI**（Team および Enterprise）：Owner が [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) で有効にします
 
 Claude Opus 5 を使用する Console 組織は、[Claude API の fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) で説明されているように、プロビジョニングされたアクセスも必要です。組織がそのアクセスを得るまで、Opus 5 での fast mode リクエストは [fast mode レート制限](#handle-rate-limits)に達し、標準速度にフォールバックします。

@@ -162,6 +162,18 @@ Remote Control が接続されている間、インタラクティブなター�
 
 `/remote-control` を実行して `Remote Control isn't connected.` と表示されるダイアログが開いた場合は、`/login` を実行する、または **Continue** を選択して再試行するなど、ダイアログに示された手順に従ってください。
 
+### スマートフォンやブラウザから新しいセッションを開始する
+
+スマートフォンやブラウザからコンピューター上でセッションを開始するには、まずそのコンピューター上のフォルダーを利用可能にします。
+
+* **Desktop アプリ**：[Remote Control ドロップダウン](https://code.claude.com/docs/ja/desktop.md#choose-what-remote-control-does)を **Continue and start new sessions** または **Only start new sessions** に設定します。ドロップダウンが表示されない場合は、ターミナルを使用してください。フォルダーが Desktop の設定の **Folders** リストになく、そのフォルダーを[信頼している](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)場合は、フォルダーをリストに追加します。フォルダーを追加すると、そのフォルダーは信頼済みとしてマークされます。アプリは開いたままにしておきます。
+* **ターミナル**：フォルダーで `claude remote-control` を実行し、実行したままにしておきます。
+
+コンピューターがスリープしていない状態で、別のデバイスでフォルダーを選択し、最初のメッセージを送信します。
+
+* **[claude.ai/code](https://claude.ai/code) の場合**：[環境セレクター](https://code.claude.com/docs/ja/cloud-environments.md#configure-your-environment)を開き、**Remote Control** の下でコンピューターまたはフォルダーを選択するか、**Other machines** の下でコンピューターを選択します。コンピューターを選択した場合は、セレクターの横に表示されるフォルダーをクリックすると別のフォルダーを選択できます。
+* **Claude アプリの場合**：**Code** タブを開き、**Devices** リストでコンピューターをタップして、フォルダーを選択します。
+
 ### 別のデバイスから接続する
 
 Remote Control セッションがアクティブになったら、別のデバイスから接続する方法がいくつかあります。
@@ -210,16 +222,16 @@ Claude Code は次のような場合にフォークを拒否します。
 
 ### すべてのセッションで Remote Control を有効にする
 
-自動接続がオンになっていない限り、Remote Control は `claude remote-control`、`claude --remote-control`、または `/remote-control` を明示的に実行したときにのみ有効になります。すべてのインタラクティブセッションで自動接続をオンにするには、Claude Code 内で `/config` を実行し、**Enable Remote Control for all sessions** を設定します。このトグルは 3 つの値を取ります。
+すべてのインタラクティブセッションを Remote Control に自動接続するには、Claude Code 内で `/config` を実行し、**Enable Remote Control for all sessions** オプションを次の 3 つの値のいずれかに設定します。
 
 * **`on`**：インタラクティブセッションの開始時に自動的に接続します。
 * **`off`**：ユーザー設定で自動接続をオフにします。
 * **`default`**：選択をクリアし、組織の管理者によるデフォルトが設定されていればそれに従い、設定されていなければ Claude Code 自体のデフォルトに従います。適用されるデフォルトがオンの場合、Claude Code は自動接続をオンにする前にターミナルセッションで確認します。`DISABLE_TELEMETRY` または `DO_NOT_TRACK` を設定している場合は、[`DISABLE_TELEMETRY` または `DO_NOT_TRACK` を設定した状態での自動接続](#auto-connect-with-disable-telemetry-or-do-not-track)を参照してください。
 
-VS Code 拡張機能と Desktop アプリにも自動接続のトグルがあります。
+VS Code 拡張機能と Desktop アプリにも自動接続の設定があります。
 
 * **VS Code 拡張機能**：[コマンドメニュー](https://code.claude.com/docs/ja/vs-code-settings.md#command-menu)の Settings セクションにある **Enable Remote Control for all sessions**。
-* **Desktop アプリ**：**Settings > Code** または **Settings > Claude Code** にある **Connect new sessions to Remote Control**。[他のデバイスに表示するセッションを制御する](https://code.claude.com/docs/ja/desktop.md#control-which-sessions-appear-on-your-other-devices)を参照してください。
+* **Desktop アプリ**：[他のデバイスに表示するセッションを制御する](https://code.claude.com/docs/ja/desktop.md#control-which-sessions-appear-on-your-other-devices)を参照してください。
 
 代わりに設定から自動接続をオンにするには、[`remoteControlAtStartup`](https://code.claude.com/docs/ja/settings-reference#remotecontrolatstartup) を `true` に設定します。ターミナルセッションでは、結果はこのキーを設定する場所によって異なります。
 
@@ -281,7 +293,7 @@ Remote Control が接続されている間、セッショントランスクリ�
 
 > [!NOTE]
 >
-> 信頼できるデバイスは Pro、Max、Ultra、Team、および Enterprise プランで利用可能であり、デフォルトではオフになっています。Team および Enterprise プランでは、Owner が組織に対してこれをオンにします。Pro、Max、および Ultra プランでは、設定の Cowork またはアカウントページで、自分で **信頼できるデバイスを要求** をオンにします。
+> 信頼できるデバイスは Pro、Max、Ultra、Team、および Enterprise プランで利用可能であり、デフォルトではオフになっています。Team および Enterprise プランでは、Owner が組織に対してこれをオンにします。Pro、Max、および Ultra プランでは、設定の Cowork または Account ページで、自分で **Require trusted devices** をオンにします。
 
 信頼できるデバイスでは、claude.ai、Claude モバイルアプリ、または Claude Desktop から Remote Control セッションを表示または操作する前に、確認済みのデバイスが必要になります。この要件は組織の各メンバーに適用されます。Pro、Max、または Ultra プランの場合は、ユーザー自身にのみ適用されます。
 
@@ -302,7 +314,7 @@ Owner は claude.ai 組織設定から設定を有効にします。
 
 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) に移動します。
 
-**2. 信頼できるデバイスを要求をオンにする**
+**2. Require trusted devices をオンにする**
 
 この設定は組織のすべてのメンバーと、トグルを有効にした後に開始された Remote Control セッションに適用されます。トグルがオンになる前に既に実行されていたセッションは遡及的に保護されません。チームごとまたはプロジェクトごとのスコープは利用できません。
 
@@ -351,7 +363,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 
 | | トリガー | Claude が実行される場所 | セットアップ | 最適な用途 |
 | :- | :- | :- | :- | :- |
-| [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | [claude.ai/code](https://claude.ai/code) または Claude モバイルアプリから実行中のセッションを操作 | あなたのマシン（CLI、Desktop、または VS Code） | [`claude remote-control` または `/remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) を実行 | 別のデバイスから進行中の作業を操舵 |
+| [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | [claude.ai/code](https://claude.ai/code) または Claude モバイルアプリからセッションを開始または操作 | 自分のマシン（CLI、Desktop、または VS Code） | [`claude remote-control` または `/remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) を実行 | 別のデバイスから進行中の作業を操舵 |
 | [Channels](https://code.claude.com/docs/ja/channels.md) | Telegram や Discord などのチャットアプリ、またはあなた自身のサーバーからイベントをプッシュ | あなたのマシン（CLI） | [チャネルプラグインをインストール](https://code.claude.com/docs/ja/channels.md#quickstart)するか、[独自に構築](https://code.claude.com/docs/ja/channels-reference.md) | CI 失敗やチャットメッセージなどの外部イベントに対応 |
 | [Self-hosted environments](https://code.claude.com/docs/ja/self-hosted-environments) | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を開始し、組織の環境を選択 | あなたの組織のインフラストラクチャ | [ランナーをデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md)、Team および Enterprise プラン | ネットワーク内で実行する必要があるクラウドセッション |
 | [Scheduled tasks](https://code.claude.com/docs/ja/scheduled-tasks.md) | スケジュールを設定 | [CLI](https://code.claude.com/docs/ja/scheduled-tasks.md)、[Desktop](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)、または[クラウド](https://code.claude.com/docs/ja/routines.md) | 頻度を選択 | 日次レビューなどの定期的な自動化 |

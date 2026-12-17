@@ -62,7 +62,10 @@ agent:
 | 番号で指定したプルリクエスト | `/code-review 1234` |
 | ファイルまたはディレクトリのパス | `/code-review src/auth` |
 
-対象を指定しない場合、`/code-review` は `origin` リモートのデフォルトブランチより先行しているブランチのコミットと、追跡対象ファイルへのコミットされていない変更をレビューします。Graphite または git-town でスタックされたブランチでは、Claude Code v2.1.347 以降は親ブランチと比較します。
+対象を指定しない場合、`/code-review` は `origin` リモートのデフォルトブランチより先行しているブランチのコミットと、追跡対象ファイルへのコミットされていない変更をレビューします。次のケースでは、レビュー対象となるコミットが変わります。
+
+* **Graphite または git-town でスタックされたブランチ**：Claude Code v2.1.347 以降は、スタックを検出すると親ブランチと比較します。
+* **その他のケースで、Claude Opus 5 を `medium` または `high` の [effort](#tune-effort-and-arguments) で使用している場合**：レビューはブランチのアップストリームと比較するため、すでにそこへプッシュしたコミットはスキップされます。ブランチ全体をレビューするには、`main...my-feature` などの対象を渡します。
 
 `ultra` を指定した場合、[effort レベルとフラグの後のテキスト](#text-after-the-effort-level-and-flags)で説明しているように、Claude Code は対象を異なる方法で解釈します。
 
@@ -95,7 +98,7 @@ agent:
 
 ### nit と既存のバグを表示する
 
-Claude Opus 5.5 および [Fable モデル](https://code.claude.com/docs/ja/model-config.md#work-with-fable)で [effort](#tune-effort-and-arguments) が `max` 未満の場合、`/code-review` はデフォルトで既存のバグと nit と呼ばれる軽微な問題を非表示にします。これらの指摘事項を含めるには、`/code-review --include-nits --include-pre-existing` を実行します。このデフォルトはターミナルで適用され、Claude Code v2.1.347 以降では [`claude -p`](https://code.claude.com/docs/ja/headless) と [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) でも適用されます。
+[Fable モデル](https://code.claude.com/docs/ja/model-config.md#work-with-fable)および Claude Opus 5.5 以降で [effort](#tune-effort-and-arguments) が `max` 未満の場合、`/code-review` はデフォルトで既存のバグと nit と呼ばれる軽微な問題を非表示にします。これらの指摘事項を含めるには、`/code-review --include-nits --include-pre-existing` を実行します。このデフォルトはターミナルで適用され、Claude Code v2.1.347 以降では [`claude -p`](https://code.claude.com/docs/ja/headless) と [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) でも適用されます。v2.1.348 以降では、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)でも適用されます。
 
 nit や既存のバグであっても、Claude がそれをセキュリティ上の問題または [`REVIEW.md`](https://code.claude.com/docs/ja/code-review-customize#use-review-md-for-review-only-rules) 違反としてマークした場合は表示されます。テキストまたは JSON 出力を使用する `claude -p` 実行では、Claude は応答テキスト内でこれらの指摘事項に `security` または `review-md` の `category` を付けてマークします。
 
@@ -133,7 +136,7 @@ effort レベルとフラグの後、Claude Code は行の残りをレビュー�
 
 レビューをフォアグラウンドで実行するには、次のいずれかを行います。
 
-* `-p` フラグまたは Agent SDK を使用して、非対話モードで実行します。Claude Code はレビューを待機し、指摘事項を応答に含めます。ただし `ultra` は例外で、[クラウドレビューを待機しません](https://code.claude.com/docs/ja/ultrareview.md#run-ultrareview-non-interactively)。
+* `-p` フラグまたは Agent SDK を使用して、非対話モードで実行します。Claude Code はローカルレビューを待機し、指摘事項を応答に含めます。クラウドレビューについては、[ultrareview を非対話的に実行する](https://code.claude.com/docs/ja/ultrareview.md#run-ultrareview-non-interactively)を参照してください。
 * [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/ja/env-vars) を `1` に設定します。これにより、他のバックグラウンドタスク機能もオフになります
 * 以前のレビューがまだ進行中の間に、`/code-review` を再度実行します
 
@@ -170,7 +173,9 @@ ultrareview は独自のスコープを使用します。
 
 > [!NOTE]
 >
-> ultrareview には claude.ai アカウントでの認証が必要です。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry では利用できず、Zero Data Retention が有効になっている組織や [HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている組織でも利用できません。これらの場合、`/code-review ultra` は代わりにセッション内でローカルレビューを実行します。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用する組織は ultrareview を実行できません。変更をローカルでレビューするには、`/code-review` を実行してください。
+> ultrareview には、[その他の要件](https://code.claude.com/docs/ja/ultrareview.md#requirements)に加えて、claude.ai アカウントでの認証が必要です。組織で Zero Data Retention が有効になっている場合、Claude Code と Cowork に [HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている場合、または[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用している場合は、ultrareview を実行できません。変更をローカルでレビューするには、`/code-review` を実行してください。
+>
+> ultrareview は Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry では利用できません。これらのプロバイダーで `/code-review ultra` を実行すると、Claude Code は代わりにセッション内でローカルレビューを実行します。
 
 スクリプトや CI ジョブからクラウドレビューを実行するには、[`claude ultrareview` サブコマンド](https://code.claude.com/docs/ja/ultrareview#run-ultrareview-non-interactively)を使用します。このサブコマンドは指摘事項を待機し、stdout に出力します。
 
@@ -180,13 +185,11 @@ ultrareview は独自のスコープを使用します。
 
 ## レビューを変更する、またはレビューを基に構築する
 
-`/code-review` は[バンドルスキル](https://code.claude.com/docs/ja/skills.md#bundled-skills)です。その指示は Claude Code に組み込まれているため、開いたり編集したりできる `SKILL.md` ファイルはディスク上にありません。すべてのレビューに従わせたいプロジェクトのルールがある場合は、`CLAUDE.md` に追加してください。さらに踏み込むには、次のいずれかのページから始めてください。
+`/code-review` は[バンドルスキル](https://code.claude.com/docs/ja/skills.md#bundled-skills)です。その指示は Claude Code に組み込まれているため、開いたり編集したりできる `SKILL.md` ファイルはディスク上にありません。レビューに従わせたいプロジェクトのルールがある場合は、[`REVIEW.md` ファイル](#what-the-review-reads-and-edits)に追加してください。さらに踏み込むには、次のいずれかのページから始めてください。
 
 * **コマンドを置き換える**: `code-review` という名前のプロジェクトスキルまたは個人スキルを作成して、`/code-review` を置き換えます。[同じ名前を持つスキルを解決する](https://code.claude.com/docs/ja/skills.md#resolve-skills-that-share-a-name)を参照してください。
 * **独自のレビュアーを構築する**: レビュアーの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)またはレビュー用の[スキル](https://code.claude.com/docs/ja/skills.md)を作成します
 * **関連するコマンドを使用する**: [`/simplify`](https://code.claude.com/docs/ja/commands) はクリーンアップのみを目的にレビューして修正を適用し、[`/verify`](https://code.claude.com/docs/ja/commands) はアプリを実行して変更が機能することを確認します
-
-このコマンドは v2.1.147 より前は `/simplify` という名前で、デフォルトで修正を適用していました。バグを見つけるために `/simplify` をスクリプト化していた場合は、`/code-review --fix` に切り替えてください。
 
 ## 関連リソース
 

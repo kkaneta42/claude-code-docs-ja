@@ -344,7 +344,7 @@ Claude Code は、`/login` 時にゲートウェイに接続する前にこの�
 
 `managed-settings.json` とその `managed-settings.d/` ドロップインファイルのブロックは 1 つのリストに結合され、これらの制限は結合後のリストに適用されます。ブロックを絞り込むには、ドロップインで重複する 2 つ目のエントリを追加するのではなく、既存のエントリを置き換えてください。重複があると `/login` は拒否します。
 
-エントリがいずれかのルールに違反している場合、または値が文字列のリストでない場合、Claude Code はそのマシン上での新しいゲートウェイへのサインインを拒否します。デプロイする前に、1 台のマシンで値を試してください。また、Claude Code は型が誤っている値を、[報告する無効な管理設定](https://code.claude.com/docs/ja/managed-settings.md#keys-that-fail-closed)の一覧に含めます。
+エントリがいずれかのルールに違反している場合、または値が文字列のリストでない場合、Claude Code はそのマシン上でのゲートウェイへの新規サインインを拒否します。デプロイする前に、1 台のマシンで値を試してください。また、Claude Code は型が誤っている値を、[報告する無効な管理設定](https://code.claude.com/docs/ja/managed-settings.md#keys-that-fail-closed)の一覧に含めます。
 
 リストが有効な場合、`/login` はアドレスが列挙されたブロック内にあるゲートウェイに対して 3 つのチェックを行います。
 
@@ -582,11 +582,11 @@ Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェ
 | ユーザーごとおよびグループごとの支出上限 | 利用可能 | [支出上限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md)を参照してください |
 | サーバー側の Web 検索 | 利用不可 | CLI はゲートウェイがどのアップストリームプロバイダーにルーティングするかを把握できないため、Web 検索のサポートを確認できず、ゲートウェイセッションでは WebSearch を無効にします |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | 利用不可 | CLI は[ゲートウェイを示すエラー](https://code.claude.com/docs/ja/errors.md#remote-control-requires-the-anthropic-api)を表示します |
-| [`/design-sync`](https://code.claude.com/docs/ja/commands#all-commands) と `/design-login` | 利用不可 | どちらも claude.ai を必要としますが、CLI はゲートウェイセッションでは claude.ai に接続しないため、どちらのコマンドも表示されません |
+| [`/design-sync`](https://code.claude.com/docs/ja/commands#all-commands) | 利用不可 | claude.ai を必要としますが、CLI はゲートウェイセッションでは claude.ai に接続しません |
 | `/import` や `claude import` など、フィーチャーフラグの取得を必要とする機能 | 利用不可 | CLI はゲートウェイセッションではフラグの取得をスキップします。これによって無効になる機能は、[フィーチャーフラグの取得を必要とする機能](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)に記載されています |
 | 標準のプロンプトキャッシュ | 利用可能 | ゲートウェイは `cache_control` ブレークポイントをすべてのアップストリームに転送します。CLI がどのブロックにマークを付けるか（会話の途中で追加するシステムコンテキストを含む）については、[キャッシュの保存場所](https://code.claude.com/docs/ja/prompt-caching.md#where-the-cache-lives)で説明しています |
 | 1 時間のキャッシュ TTL | オプトインで利用可能 | CLI はゲートウェイセッションではデフォルトで 5 分の TTL を使用します。1 時間の TTL をリクエストするには、[ポリシーで](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#one-hour-prompt-cache)設定してください。アップストリームが TTL を拒否するとリクエストが失敗するため、ゲートウェイが提供するすべてのモデルについてアップストリームが 1 時間の TTL を提供している場合にのみ設定してください |
-| auto モード | 利用可能 | [サードパーティプロバイダーのルール](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)に従います。サードパーティプロバイダーで対象となるモデルのみが使用できます。v2.1.207 より前は、ゲートウェイセッションで auto モードを使用するには `CLAUDE_CODE_ENABLE_AUTO_MODE=1` の設定が必要でした。この設定は管理ポリシーの `env` ブロックで配信できます |
+| auto モード | 利用可能 | サポートされているモデルと、その一部で開発者のマシン上に必要な Claude Code のバージョンについては、[Bedrock、Agent Platform、Foundry での auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)を参照してください。v2.1.207 より前は、ゲートウェイセッションで auto モードを使用するには `CLAUDE_CODE_ENABLE_AUTO_MODE=1` の設定が必要でした。この設定は管理ポリシーの `env` ブロックで配信できます |
 | グローバルキャッシュスコープやトークン効率の高いツールなど、ファーストパーティ専用の最適化 | 利用不可 | CLI はゲートウェイセッションではこれらを有効にしません。上記のベータヘッダーに関する注記を参照してください |
 | OTLP/gRPC | サポート対象外 | OTLP over HTTP のみに対応しています |
 | SAML、LDAP、その他の OIDC 以外の認証 | サポート対象外 | OIDC のみに対応しています。必要に応じて OIDC ブリッジを前段に配置してください |

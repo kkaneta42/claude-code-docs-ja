@@ -32,7 +32,7 @@ agent:
 
 Claude は各サブエージェントの説明を使用して、タスクを委譲するかどうかを決定します。サブエージェントを作成するときは、Claude がいつそれを使用するかを知るように、明確な説明を書いてください。
 
-これらの説明はコンテキストを占有するため、短く保ってください。組み込みのサブエージェントを除いたサブエージェントの説明の合計が 15,000 トークンを超える場合、Claude Code は[スタートアップ時に総トークン数を含む警告を表示](https://code.claude.com/docs/ja/errors.md#agent-descriptions-are-over-the-15000-token-limit)します。サブエージェントの `description` フィールドをトリミングし、詳細を各サブエージェントのシステムプロンプトに移動します。システムプロンプトは、そのサブエージェントが実行される場合にのみロードされます。
+これらの説明はコンテキストを占有するため、短く保ってください。組み込みのサブエージェントを除いたサブエージェントの説明の合計が 15,000 トークンを超える場合、Claude Code は[警告](https://code.claude.com/docs/ja/errors.md#agent-descriptions-are-over-the-15000-token-limit)を表示します。サブエージェントの `description` フィールドをトリミングし、詳細を各サブエージェントのシステムプロンプトに移動します。システムプロンプトは、そのサブエージェントが実行される場合にのみロードされます。
 
 ## 組み込みサブエージェント
 
@@ -50,7 +50,7 @@ Explore と Plan は、調査を高速かつ低コストに保つために、CLA
 > * **ツール**: Bash と MCP ツールを含みます。Edit、Write、NotebookEdit は含みません
 > * **目的**: ファイル検出、コード検索、コードベース探索
 >
-> `Explore` という名前の[ユーザーまたはプロジェクトサブエージェント](#choose-the-subagent-scope)は組み込みを上書きし、独自の `model` フィールドを保持します。そのため、`model: haiku` で定義すると、探索をより低コストのモデルで実行できます。Explore を含むすべてのサブエージェントに 1 つのモデルを強制するには、[すべてのサブエージェントを 1 つのモデルで実行](#run-every-subagent-on-one-model)を参照してください。
+> `Explore` という名前の[ユーザーまたはプロジェクトサブエージェント](#choose-the-subagent-scope)は組み込みを上書きし、独自の `model` フィールドを保持します。そのため、`model: haiku` で定義すると、探索をより低コストのモデルで実行できます。[`--trust-workspace false`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を指定したセルフホストランナーでは、Claude Code v2.1.349 以降は組み込みと同じ名前を持つプロジェクトサブエージェントを無視します。Explore を含むすべてのサブエージェントに 1 つのモデルを強制するには、[すべてのサブエージェントを 1 つのモデルで実行](#run-every-subagent-on-one-model)を参照してください。
 >
 > Claude は、変更を加えずにコードベースを検索または理解する必要がある場合、Explore に委譲します。これにより、探索結果がメイン会話コンテキストから除外されます。
 >
@@ -340,7 +340,7 @@ experimental:
 
 デバッグログを確認するには、`--debug` を付けて Claude Code を実行します。
 
-フロントマターに `name` がないか解析できない[プラグインサブエージェント](https://code.claude.com/docs/ja/plugins/components.md#agents)は、ファイル名で引き続き読み込まれます。
+フロントマターに `name` がない、またはフロントマターを解析できない[プラグインサブエージェント](https://code.claude.com/docs/ja/plugins/components.md#agents)も、ファイル名を名前として読み込まれます。
 
 ##### セッション前に `agents` ディレクトリをチェックする
 
@@ -452,6 +452,7 @@ macOS、Linux、WSL では、[Glob ツールの動作](https://code.claude.com/d
 
 * `Agent`（サブエージェントが[深さの上限](#let-subagents-spawn-their-own-subagents)に達している場合）。[フォーク](#fork-the-current-conversation)ではツールは一覧に残りますが、生成する代わりにエラーを返します
 * `AskUserQuestion`
+* `CodeHost`
 * `EndConversation`（メインの会話のみを終了できます。[EndConversation ツールの動作](https://code.claude.com/docs/ja/tools-reference.md#endconversation-tool-behavior)を参照してください）
 * `EnterPlanMode`
 * `ExitPlanMode`（ただし、サブエージェントの [`permissionMode`](#permission-modes) が `plan` の場合は削除されません）
@@ -568,7 +569,7 @@ tools: Agent, Read, Bash
 > * Agent ツールまたは @ メンションによって生成されるサブエージェントとして
 > * [`--agent`](#invoke-subagents-explicitly) または `agent` 設定で起動されるメインセッションとして
 >
-> エージェントがメインセッションである場合、インラインサーバー定義は、同じ[エージェントファイルのフォルダに対する信頼ルール](#inline-server-trust)の下で、[`.mcp.json`](https://code.claude.com/docs/ja/mcp) や設定ファイルのサーバーとともに起動時に接続されます。`/mcp` では、以前に使用したリモート（HTTP または SSE）サーバーが代わりに [`cached` ステータス](https://code.claude.com/docs/ja/mcp#managing-your-servers)を表示することがあります。Claude Code は、Claude がそのツールのいずれかを初めて呼び出したときに接続します。
+> エージェントがメインセッションである場合、インラインサーバー定義は、同じ[エージェントファイルのフォルダに対する信頼ルール](#inline-server-trust)の下で、[`.mcp.json`](https://code.claude.com/docs/ja/mcp) や設定ファイルのサーバーとともに起動時に接続されます。`/mcp` では、以前に使用したリモート（HTTP または SSE）サーバーが代わりに [`cached` ステータス](https://code.claude.com/docs/ja/mcp#managing-your-servers)を表示することがあります。
 
 リストの各エントリは、インラインサーバー定義か、セッションですでに設定されている MCP サーバーを参照する文字列のいずれかです。
 
@@ -1142,7 +1143,7 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 
 フォークではないサブエージェントの初期コンテキストには、次のものが含まれます。
 
-* **システムプロンプト**: Claude Code のシステムプロンプトではなく、エージェント自身のプロンプトに Claude Code が追加する環境の詳細を加えたものです。カスタムサブエージェントは、[markdown 本文](#write-subagent-files)または `prompt` フィールドでこれを定義します。
+* **システムプロンプト**: エージェント自身のプロンプトに、Claude Code が追加する環境の詳細を加えたものです。カスタムサブエージェントは、[markdown 本文](#write-subagent-files)または `prompt` フィールドでこれを定義します。
 * **タスクメッセージ**: 作業を引き渡すときに Claude が作成する委任プロンプトです。
 * **CLAUDE.md ファイル**: `~/.claude/CLAUDE.md`、プロジェクトのルール、`CLAUDE.local.md`、管理ポリシーファイル、プロジェクトの指示として読み込まれる [`AGENTS.md` ファイル](https://code.claude.com/docs/ja/memory#agents-md)など、メインの会話が読み込む [CLAUDE.md の階層](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load)のすべてのレベルです。組み込みの Explore、Plan、[`web-fetch`](https://code.claude.com/docs/ja/tools-reference#web-fetch-subagent) エージェントはこれをスキップします。定義で [`omitClaudeMd`](#supported-frontmatter-fields) が設定されているサブエージェントは、管理ポリシーファイルのみを読み込みます。定義が[管理設定](#choose-the-subagent-scope)から来ている場合は、何も読み込みません。
 * **Git ステータス**: サブエージェントの開始時に Claude Code がリポジトリから読み取るスナップショットです。そのリポジトリの[独自の worktree](https://code.claude.com/docs/ja/worktrees.md#isolate-subagents-with-worktrees) 内のサブエージェントの場合、スナップショットには worktree のブランチ、ステータス、最近のコミットが表示されます。Git リポジトリの外にいる場合や、スナップショットがオフになっている場合は含まれません。[`includeGitInstructions`](https://code.claude.com/docs/ja/settings-reference#includegitinstructions) を参照してください。Explore と Plan は、いずれにしてもこれをスキップします。
@@ -1170,14 +1171,14 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 
 Claude は、エージェントの ID または名前を `to` フィールドに指定して `SendMessage` ツールを使い、サブエージェントを再開します。`SendMessage` を使うのに[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)を有効にする必要はありません。有効化が必要なのは、`shutdown_request` や `plan_approval_response` などの構造化されたチームプロトコルメッセージだけです。
 
-サブエージェントを再開するには、以前の作業を続けるよう Claude に依頼します。
+完了したサブエージェントの作業を続けるには、それを再開するよう Claude に依頼します。
 
 ```text wrap theme={null}
-Use the code-reviewer subagent to review the authentication module
-[Agent completes]
+code-reviewer サブエージェントを使って認証モジュールをレビューして
+[エージェントが完了]
 
-Continue that code review and now analyze the authorization logic
-[Claude resumes the subagent with full context from previous conversation]
+そのサブエージェントを再開して、認可ロジックを分析させて
+[Claude が前の会話の完全なコンテキストを保持したままサブエージェントを再開]
 ```
 
 Claude が `SendMessage` ツールで完了済みのサブエージェントにメッセージを送信すると、そのサブエージェントは新たな `Agent` 呼び出しなしにバックグラウンドで再開できます。Claude が `TaskStop` ツールで停止したサブエージェントについても、停止された実行が終了した後であれば同様です。再開された実行は、[サブエージェントが最初に実行されたときのツールセット](#run-subagents-in-foreground-or-background)を保持し、[元の実行がウォームアップしたプロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md#subagents-and-the-cache)を引き続き読み取ることができます。

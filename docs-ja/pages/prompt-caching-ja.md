@@ -153,7 +153,7 @@ Claude Code は、プラグインのスキル、コマンド、エージェン�
 
 * `command` ソースを持つプラグインの場合、Claude Code は [プラグイン自体を再読み込みできます](https://code.claude.com/docs/ja/plugins/loading.md#when-a-command-source-re-runs)。
 * [`/plugin` インターフェースからプラグインをインストール](https://code.claude.com/docs/ja/plugins/install#install-a-plugin) する場合、Claude Code はインストール中にそれを有効化できます。インストール概要は、それが行われたかどうかを示します。
-* v2.1.246 以降で [`/cd` でセッションを移動](https://code.claude.com/docs/ja/permissions#move-the-session-to-another-directory) する場合、Claude Code は新しいディレクトリの設定が有効にするプラグインを移動の一部として適用します。`/reload-plugins` を保留させる完全な再読み込みの警告は表示されません。
+* v2.1.246 以降で [`/cd` でセッションを移動](https://code.claude.com/docs/ja/permissions#move-the-session-to-another-directory) する場合、Claude Code は [インストールが必要なもの](https://code.claude.com/docs/ja/plugins/loading.md#enabled-in-project-settings-but-not-installed) を除き、新しいディレクトリの設定が有効にするプラグインを適用します。この変更は移動の一部として行われ、`/reload-plugins` を保留させる完全な再読み込みの警告は表示されません。
 * 対話セッションでは、`--plugin-dir` で渡した [プラグインのフォルダ](https://code.claude.com/docs/ja/plugins/create.md#load-a-directory-or-archive-for-one-session) 内のプラグインを追加または削除する場合、変更は直ちに適用されます。それを適用すると完全な再読み込みがトリガーされる場合、Claude Code は代わりに変更を保留し、`/reload-plugins` を実行するよう通知を表示します。Claude Code v2.1.265 以降が必要です。
 
 `/reload-plugins` が実行され、再読み込みが完全な再読み込みをトリガーする場合、Claude Code は警告を表示し、再読み込みを適用しません。それでも適用するには `/reload-plugins --force` を実行します。

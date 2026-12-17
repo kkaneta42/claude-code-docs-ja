@@ -83,12 +83,12 @@ agent:
 
 ## プロジェクトを作成する
 
-プロジェクトは [claude.ai/code](https://claude.ai/code)、デスクトップアプリの Code タブ、または [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) と [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) 向けの Claude モバイルアプリで作成および使用します。ブラウザとデスクトップアプリでは、プロジェクトを開始する 2 つの方法があります。
+プロジェクトは [claude.ai/code](https://claude.ai/code)、デスクトップアプリの Code タブ、または [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) と [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) 向けの Claude モバイルアプリで作成および使用します。ブラウザとデスクトップアプリでは、次の方法でプロジェクトを開始できます。
 
 * **ゼロから開始**：Claude に実行させたい作業の流れが決まっている場合は、**New project** ダイアログを開いて名前を付けます。[ゼロからプロジェクトを開始する](#start-a-new-project-from-scratch)でダイアログの手順を説明しています。
 * **すでに作業を行っているクラウドセッションから作成する**：Pro、Max、または Ultra プランの場合は、そのセッションのサイドバーメニューを開いて **Continue in project** を選択し、次に **Continue as new project** を選択します。Claude は、セッションで行われていた内容をもとにプロジェクトの設定を提案します。[既存のクラウドセッションから開始する](#start-from-an-existing-cloud-session)を参照してください。
 
-どちらの方法でも、まず [前提条件を確認](#check-the-prerequisites)してください。
+まず[前提条件を確認](#check-the-prerequisites)してください。
 
 ### 前提条件
 
@@ -282,9 +282,9 @@ Claude はこのような設定を[プロジェクトメモリ](#give-a-project-
 
 ### 承認を待機しているスレッドのブロックを解除する
 
-スレッドがユーザーの承認を必要とする場合、プロンプトはそのスレッド内にあり、スレッドはそこでユーザーが応答するまで待機します。プロジェクトの会話で Claude に続行するよう伝えても、スレッドは待機したままです。
+スレッドで承認が必要になると、そのプロンプトはスレッド内に表示され、スレッドは回答されるまで待機します。プロジェクトの会話で Claude に続行するよう指示しても、スレッドは待機したままです。
 
-スレッドは、auto モードが利用可能な場合は [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で実行されるため、ほとんどのツール呼び出しはユーザーに確認せずに実行されます。クラウドスレッドはリポジトリの `.claude/settings.json` から[権限ルール](https://code.claude.com/docs/ja/permissions.md)を読み込まないため、auto モードと、各スレッド内でユーザーが行う承認に頼ることになります。
+スレッドは、auto モードが利用可能な場合は [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で実行されるため、ほとんどのツール呼び出しはユーザーに確認せずに実行されます。クラウドスレッドはリポジトリの `.claude/settings.json` から[権限ルール](https://code.claude.com/docs/ja/permissions.md)を読み込まないため、auto モードと、ユーザーが行う承認に頼ることになります。
 
 ### コンピューターでスレッドを実行する
 
@@ -302,7 +302,7 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 
 タスクに必要なフォルダーがあるコンピューターで、次の 2 つの方法のいずれかでそのフォルダーを Remote Control で利用できるようにします。どちらの方法でも、そのコンピューターに Claude Code v2.1.302 以降が必要です。
 
-* **Claude デスクトップアプリの場合**: **Settings > Code** または **Settings > Claude Code** を開き、**Let your phone and claude.ai start sessions here** をオンにします。そのスイッチの下にあるリストにフォルダーを追加します。アプリが開いている間、このコンピューターでスレッドを実行できます。
+* **Claude デスクトップアプリの場合**: [Remote Control ドロップダウン](https://code.claude.com/docs/ja/desktop.md#choose-what-remote-control-does)を **Continue and start new sessions** または **Only start new sessions** に設定します。アプリの設定にある **Folders** リストにフォルダーを追加します。アプリが開いている間、このコンピューターでスレッドを実行できます。
 * **ターミナルの場合**: フォルダーで `claude remote-control` を実行し、実行したままにします。Git リポジトリでは、`--spawn worktree` を追加すると、フォルダー自体ではなく、そこで実行される各スレッドに専用の [worktree](https://code.claude.com/docs/ja/worktrees.md) が割り当てられます。
 
 **2. タスクを依頼する**
@@ -322,7 +322,7 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 スレッドが実行されている間、ヘッダーのラップトップアイコンはコンピューターが接続されているかどうかを示します。クリックしてスレッドが使用しているフォルダーを確認するか、接続をオフにします。そのコンピューターがスリープ状態の間、スレッドは一時停止し、デスクトップアプリまたは `claude remote-control` が終了すると停止します。
 
 * **スレッドを再開するには**：[Lost contact with your folder](#lost-contact-with-your-folder) を参照してください
-* **コンピューターが自動的にスリープ状態になるのを防ぐには**：デスクトップアプリで、**Settings > Code** または **Settings > Claude Code** の **Keep this computer awake for Remote Control** をオンにします
+* **コンピューターが自動的にスリープ状態になるのを防ぐには**：デスクトップアプリで、**Settings > Code** または **Settings > Claude Code** の **Keep computer awake for Claude Code** ドロップダウンを **While Remote Control is on** に設定します
 
 ## プロジェクトに常時コンテキストを付与する
 
@@ -620,7 +620,7 @@ GitHub アクセスを修正するには、メッセージに表示される **I
 
 コンピュータで実行されているスレッドは、Claude Code セッションがそこで応答しなくなったときにこれを表示します。通常、コンピュータがスリープ状態になったか、デスクトップ アプリまたは `claude remote-control` が終了したためです。コンピュータをウェイクアップしてください。デスクトップ アプリまたは `claude remote-control` がそこで実行されなくなった場合は、再度開始してください。
 
-* **デスクトップ アプリ**: アプリを再度開き、**Settings > Code** または **Settings > Claude Code** の下で **Let your phone and claude.ai start sessions here** がまだオンになっていることを確認します
+* **デスクトップ アプリ**: アプリを再度開き、[Remote Control ドロップダウン](https://code.claude.com/docs/ja/desktop.md#choose-what-remote-control-does)がまだ **Continue and start new sessions** または **Only start new sessions** に設定されていることを確認します
 * **ターミナル**: 同じフォルダで `claude remote-control` を再度実行します
 
 ### その他のメッセージ

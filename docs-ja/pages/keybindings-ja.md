@@ -100,6 +100,7 @@ v2.1.205 より前では、`Doctor` コンテキストと `/doctor` 診断スク
 | `app:redraw` | （未割り当て） | ターミナルを強制的に再描画します |
 | `app:toggleTodos` | Ctrl+T | Claude の To-Do チェックリストの表示を切り替えます。これは [`/tasks`](https://code.claude.com/docs/ja/commands) のバックグラウンドタスクビューではありません |
 | `app:toggleTranscript` | Ctrl+O | 詳細なトランスクリプトの表示を切り替えます |
+| `app:openArtifact` | Ctrl+] | セッションの最新の[アーティファクト](https://code.claude.com/docs/ja/artifacts.md#create-an-artifact)を再び開きます |
 
 ### 履歴アクション
 
@@ -125,6 +126,7 @@ v2.1.205 より前では、`Doctor` コンテキストと `/doctor` 診断スク
 | `chat:modelPicker` | Meta+P | モデルピッカーを開きます |
 | `chat:fastMode` | Meta+O | fast mode を切り替えます |
 | `chat:thinkingToggle` | Meta+T | 拡張思考を切り替えます |
+| `chat:workflowKeywordToggle` | Meta+W | 現在のプロンプト内の [`ultracode` キーワード](https://code.claude.com/docs/ja/workflows#dismiss-or-turn-off-the-keyword)を解除するか、元に戻します |
 | `chat:submit` | Enter | メッセージを送信します |
 | `chat:queueSubmit` | Ctrl+X Enter | メッセージを、順番を待つよう印を付けて送信します。Claude が作業中の場合、Claude Code はそのメッセージを[キューに入れ](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)、ターンを中断することはありません。`chat:submit` とは異なり、オートコンプリートの候補がハイライトされている間もドラフトを送信します。v2.1.247 以降が必要です |
 | `chat:sendNow` | Ctrl+Enter, Ctrl+X Ctrl+S | [キューに入れたメッセージ](https://code.claude.com/docs/ja/interactive-mode.md#queue-messages-while-claude-works)を、ドラフトと一緒にすぐに送信します。Claude が作業中のターンがどうなるかについては、[キューに入れたものを Claude Code が送信するタイミング](https://code.claude.com/docs/ja/interactive-mode.md#when-claude-code-sends-what-you-queued)で説明しています。何も実行されていない場合、このキーはドラフトを送信します。[シェルモード](https://code.claude.com/docs/ja/interactive-mode.md#shell-mode-with-prefix)では、コマンドをキューに入れるだけです。拡張キーを報告しないターミナルでは `Ctrl+Enter` が通常の `Enter` として送られるため、どのターミナルでも機能するバインディングは `Ctrl+X Ctrl+S` です。v2.1.275 以降が必要です |
@@ -242,6 +244,7 @@ v2.1.280 より前は、デフォルトで `y` も `confirm:yes` に、`n` も `
 | アクション | デフォルト | 説明 |
 | :- | :- | :- |
 | `theme:toggleSyntaxHighlighting` | Ctrl+T | シンタックスハイライトを切り替えます |
+| `theme:editCustom` | Ctrl+E | ハイライトされた[カスタムテーマ](https://code.claude.com/docs/ja/terminal-config.md#create-a-custom-theme)を編集します |
 
 ### ヘルプアクション
 
@@ -396,7 +399,7 @@ v2.1.283 より前は、ファイル一覧は `Select` のバインディング�
 | `select:accept` | Enter | 選択を確定します |
 | `select:cancel` | Escape | 選択をキャンセルします |
 
-`/skills`、`/mcp`、`/tasks` などのリストパネルでは、Claude Code は `select:pageUp`、`select:pageDown`、`select:first`、`select:last` のバインディングを適用します。`/model` ピッカーなど、その他のほとんどのリストでは、`select:first` と `select:last` のバインディングが適用されます。これらのリストでは、バインディングに関係なく PageUp と PageDown でオプションをページ送りします。
+`/skills`、`/mcp`、`/tasks` などのリストパネルでは、Claude Code は `select:pageUp`、`select:pageDown`、`select:first`、`select:last` のバインディングを適用します。その他のほとんどのリストでは、`select:first` と `select:last` のバインディングが適用され、PageUp キーと PageDown キーでオプションをページ送りします。
 
 v2.1.280 より前は、これらのその他のリストは Home、End、および `select:first` と `select:last` のバインディングを無視していました。
 
@@ -458,6 +461,9 @@ v2.1.283 より前は、`/mcp` のツールリストは、バインディング�
 | アクション | デフォルト | 説明 |
 | :- | :- | :- |
 | `settings:search` | / | 検索モードに入ります |
+| `settings:periodDay` | D | [`/usage` のプラン内訳](https://code.claude.com/docs/ja/costs#plan-usage-breakdown)に過去 24 時間を表示します |
+| `settings:periodWeek` | W | `/usage` のプラン内訳に過去 7 日間を表示します |
+| `settings:sortByTokens` | T | `/skills` リストをトークン数で並べ替えるかどうかを切り替えます |
 | `settings:retry` | R | エラー時に使用状況データの読み込みを再試行します |
 | `settings:fixUsage` | F | `/usage` のフッターに修正が表示されている場合に、Claude Code が適用できる [`/usage` の推奨事項](https://code.claude.com/docs/ja/costs#apply-recommendations-with-the-fix-shortcut)をセッションに送信します。v2.1.305 以降が必要です |
 | `select:accept` | Enter, Space | 選択した設定項目を変更するか、そのサブメニューを開きます |

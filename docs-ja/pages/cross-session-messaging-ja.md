@@ -211,9 +211,7 @@ The new column is tenant_id, and rebasing on main is safe now.
 
 設定ファイルを編集する以外に、`/config` 行の **Messages from your other sessions** で値を選択できます。Claude Code は選択した値をユーザー設定に書き込みます。この行には Claude Code v2.1.232 以降が必要で、管理設定または `--settings` フラグがキーを設定している場合は表示されません。ユーザー設定値は適用されないためです。Claude Code はこのキーに対して `/config crossSessionInbound=value` ショートハンドを拒否します。
 
-どの値が適用されるかを確認するには、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md#crosssessioninbound)の `crossSessionInbound` 優先順位ルールに従います。
-
-値が適用されない場合、Claude Code は 2 つのセッションの権限モードに基づいてメッセージごとに決定します。[権限プロンプトをバイパス](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)するセッションを 1 つのクラスにグループ化し、他のすべてのセッションを別のクラスにグループ化します。plan モードは、バイパス権限が利用可能なインタラクティブなターミナルセッションではバイパスとしてカウントされ、[auto](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)、`acceptEdits`、`dontAsk` はプロンプトとしてカウントされます。
+[優先順位ルール](https://code.claude.com/docs/ja/settings-reference.md#crosssessioninbound)に従って適用される値がない場合、Claude Code は 2 つのセッションの権限モードに基づいてメッセージごとに決定します。ただし、[一部の Agent SDK アプリで拒否される](#non-interactive-sessions)メッセージなどの例外があります。[権限プロンプトをバイパス](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)するセッションを 1 つのクラスにグループ化し、他のすべてのセッションを別のクラスにグループ化します。plan モードは、バイパス権限が利用可能なインタラクティブなターミナルセッションではバイパスとしてカウントされ、[auto](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)、`acceptEdits`、`dontAsk` はプロンプトとしてカウントされます。
 
 * **受信側セッションが権限をプロンプト**: Claude Code は各メッセージを配信します。送信側セッションが権限プロンプトをバイパスしていることを識別する場合のみ、承認のために 1 つを保留します。
 * **受信側セッションが権限をバイパス**: Claude Code は各メッセージを承認のために保留します。送信側セッションも同様にバイパスしていることを識別する場合のみ、1 つを配信します。
@@ -242,6 +240,10 @@ Claude Code は [`claude -p`](https://code.claude.com/docs/ja/headless) セッ�
 `dialogExpiry` を `"never"` に設定して、デフォルト保留メッセージをセッション終了まで保持します。明示的な `hold` 設定で保留されたメッセージは期限切れになりません。Claude Code は、後で `accept` が適用されたときにそれを配信します。
 
 `-p` ワーカーが無人でメッセージを受け取れるようにするには、その `--settings` 値で `crossSessionInbound` を `accept` に設定して開始します。ユーザー設定の `accept` も機能しますが、実行するすべてのセッションに適用されます。
+
+> [!NOTE]
+>
+> macOS または Linux 上の [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) アプリが、アプリとは異なる設定ディレクトリを持つセッションからメッセージを受信できるようにするには、SDK の [`settings` オプション](https://code.claude.com/docs/ja/agent-sdk/typescript#options)で `crossSessionInbound` を `accept` に設定します。Claude Code v2.1.349 以降では、アプリが [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) を設定し、`user` [設定ソース](https://code.claude.com/docs/ja/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources)を除外している場合、それらのメッセージを拒否することがあります。`accept` は、アプリにメッセージを送信できるセッションを信頼している場合にのみ使用してください。
 
 ### セッションのインボックスソケット
 

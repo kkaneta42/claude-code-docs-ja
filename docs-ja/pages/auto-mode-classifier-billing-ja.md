@@ -14,7 +14,7 @@ agent:
 
 > Claude Code の auto モードで表示される、このセッションは対象外であるという通知を解決します：その意味、表示される理由、対処方法。
 
-[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、シェルコマンドやネットワークリクエストなどのアクションが実行される前に、分類器がそれらをチェックします。[サーバー側のチェックが有効](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)な環境では、サーバーがセッション自体のモデルリクエストの一部としてこれらのチェックを実行します。
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、シェルコマンドやネットワークリクエストなどのアクションが実行される前に、分類器がそれらをチェックします。[サーバー側のチェックが有効](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)な環境では、サーバーがセッション自体のモデルリクエストの一部としてこれらのチェックの大部分を実行します。
 
 この通知は、サーバーのチェックがセッションに届いていないため、Claude Code が代わりに独自の分類器リクエストを行っていることを意味します：
 
@@ -32,16 +32,23 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 
 * **Enter** で続行します。保留中のアクションとセッションの残りの部分では Claude Code 独自の分類器リクエストが使用され、これまでどおりトークン使用量として課金されます。ただし、[API がそれらの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合を除きます。そのセッションでは通知は再び表示されません。通知にゲートウェイが示されていた場合、確認するとこのマシンでは 24 時間その通知が再表示されなくなります。示されていなかった場合は、次にセッションがフォールバックしたときに通知が再び表示されます。
 * **Esc** または **Ctrl+C** でキャンセル：保留されたアクションは実行されず、現在のターンが停止し、セッションは自動モードのままになります。何も記憶されないため、次のチェック済みアクションの前にダイアログが再度表示されます。
+* 代わりに auto モードの使用を停止するには、応答した後に `Shift+Tab` で権限モードを切り替えてください。
 
-代わりに自動モードの使用を停止するには、答えた後に `Shift+Tab` で権限モードを切り替えてください。
+[非対話モード](https://code.claude.com/docs/ja/headless.md)のように通知が応答を待てない場合、セッションは auto モードで続行されます。v2.1.337 以降では、[API が Claude Code 独自の分類器リクエストの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合、Claude Code は auto モードがチェックするアクションを拒否することがあります。
 
-[非対話モード](https://code.claude.com/docs/ja/headless.md)のように通知が応答を待てない場合、セッションは auto モードで続行されます。`-p` を使用する場合は、stderr で通知のテキストを確認してください。`stream-json` 出力では、代わりに `system` 警告メッセージを確認してください。これは Agent SDK アプリケーションがメッセージストリームから読み取ることができます。ゲートウェイを示す通知を確認した後は、Claude Code はこのマシンで 24 時間、通知のテキストを省略することがあります。
+`-p` を使用する場合は、stderr で通知のテキストを確認してください。`stream-json` 出力では、通知は `system` 警告メッセージであり、Agent SDK アプリケーションはメッセージストリームからこれを読み取ることができます。ゲートウェイを示す通知を確認した後は、Claude Code はこのマシンで 24 時間、通知のテキストを省略することがあります。
 
 ## ゲートウェイ経由での承認プロンプトを止める
 
-auto モードのサーバー側チェックが対話型のターミナルセッションに届いておらず、かつ API が Claude Code のフォールバック分類器リクエストを受け付けなくなっている場合、auto モードがチェックするはずの各アクションをユーザーが承認することになります。プロンプトには `Auto mode can't check actions in this session, so this one needs your approval` と表示されます。
+サーバー側チェックがセッションに届いておらず、かつ API が Claude Code のフォールバック分類器リクエストを受け付けなくなっている場合、auto モードがチェックするはずのほとんどのアクションをユーザーが承認することになり、承認しない場合は拒否されます。ターミナルでは `Auto mode can't check actions in this session, so this one needs your approval` と表示されます。v2.1.337 以降では、VS Code パネルと Desktop の Code タブでも承認が求められます。
 
-プロンプトを止めるには、[セッションを対象にする](#make-the-session-eligible)で説明しているとおりにゲートウェイがサーバーのチェックをそのまま転送するよう設定し、Claude Code を再起動します。`/clear` だけでは不十分です。
+v2.1.337 以降では、`-p` での実行、バックグラウンドセッション、[エージェントチームのチームメイトの分割ペイン](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)、Desktop のルーティン、およびデフォルトでは Agent SDK において、Claude Code は承認を求める代わりにアクションを拒否します。また、`autoMode.soft_deny` または `autoMode.hard_deny` のルールが管理設定または `--settings` フラグから指定されている場合も、承認を求める代わりに拒否します。
+
+v2.1.337 以降では、次の手順でプロンプトや拒否を止めます。
+
+1. [セッションを対象にする](#make-the-session-eligible)で説明しているとおりに、ゲートウェイがサーバーのチェックをそのまま転送するよう設定します。
+2. `CLAUDE_CODE_AUTO_MODE_SERVER=0` を設定している場合は削除し、ゲートウェイで必要でなければ `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` も削除します。どちらの変数もサーバーのチェックをオフにする可能性があり、`0` を設定してもプロンプトや拒否は止まりません。
+3. Claude Code を再起動します。`/clear` だけでは不十分です。
 
 分類器の課金に関する通知で **Enter** を押しても、これらのプロンプトは止まりません。Claude Code が accept edits モードへの切り替えを提案した場合、そのモードには安全チェックがないことに注意してください。
 
@@ -72,5 +79,5 @@ auto mode のセッションをチェックするには、Claude Code プロン�
 * [Auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)：Auto モードとは何か、およびデフォルトでブロックされるもの
 * [サーバー側分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)：どのセッションがサーバーにアクションをチェックするよう要求するか、および各セッションに必要な Claude Code バージョン
 * [ゲートウェイ互換性ガイド](https://code.claude.com/docs/ja/llm-gateway-protocol.md#feature-pass-through)：ゲートウェイがヘッダーまたはボディフィールドを削除した場合に何が破損するか
-* [サーバーが安全性判定を返さなかった](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict)：サーバーがアクションに対して判定を与えない場合に表示される拒否
+* [The server returned no safety verdict](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict)：サーバーがアクションに対して判定を与えない場合に表示される拒否
 * [コストを効果的に管理する](https://code.claude.com/docs/ja/costs.md)：トークン使用量を追跡し、Claude Code コストを削減する

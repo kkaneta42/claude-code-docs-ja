@@ -48,17 +48,27 @@ Code タブでは、各会話は独自のチャット履歴を持つ **セッシ
 
 ## セッションを開始する
 
-最初のメッセージを送信する前に、プロンプトボックスの下の行で環境、プロジェクトフォルダ、権限モード、モデルを選択してください：
+最初のメッセージを送信する前に、プロンプトボックスの下の行で環境、プロジェクトフォルダ、モデルを選択し、権限モードを選択してください：
 
-* **環境**：行の最初のコントロールである環境セレクタを使用して、Claude が実行される場所を選択します。[環境設定](#environment-configuration)を参照してください。
-  * 新しいセッションでプロンプトボックスの下に環境が表示されない場合は、[以前のレイアウトの手順](#check-which-layout-you-have)に従ってください。
+* **環境**：環境セレクタを使用して、Claude が実行される場所を選択します。[環境設定](#environment-configuration)を参照してください。
+  * 新しいセッションで環境がプロンプトボックスの下ではなく上に表示される場合は、[以前のレイアウトの手順](#check-which-layout-you-have)に従ってください。
+  * プロンプトボックスがウィンドウの中央にある場合は、[中央のプロンプトボックスの手順](#start-a-session-from-a-centered-prompt-box)に従ってください。
 * **プロジェクトフォルダ**：環境セレクタの隣にあるプロジェクトフォルダコントロールをクリックして、Claude が作業するフォルダを選択します。
   * **クラウドセッション**：フォルダの代わりに[リポジトリ](#run-long-running-tasks-in-the-cloud)を選択します
-  * **[保存済みのローカルまたは SSH 環境](#create-a-saved-environment)**：環境がすでにフォルダを保持しているため、行にはプロジェクトフォルダコントロールが表示されません。フォルダを変更するには、[環境を編集](#use-edit-or-remove-a-saved-environment)します。
-* **権限モード**：[モードセレクタ](#choose-a-permission-mode)を使用して、Claude がどの程度の自律性を持つかを選択します。セッション中に権限モードを変更できます。
+  * **[保存済みのローカルまたは SSH 環境](#create-a-saved-environment)**：環境にはすでにフォルダが設定されています。フォルダを変更するには、[環境を編集](#use-edit-or-remove-a-saved-environment)します。
+* **権限モード**：行にある[モードセレクタ](#choose-a-permission-mode)、またはプロンプトボックスの **+** メニューにある **権限モード** オプションを使用して、Claude がどの程度の自律性を持つかを選択します。セッション中に権限モードを変更できます。
 * **モデル**：行の右端寄りにあるモデルピッカーから[モデル](https://code.claude.com/docs/ja/model-config.md#available-models)を選択します。セッション中にモデルを変更できます。
 
 タスクを入力して**Enter**キーを押して開始します。
+
+### 中央のプロンプトボックスからセッションを開始する
+
+新しいセッションでプロンプトボックスがウィンドウの中央に表示される場合は、プロンプトボックスの下にある 2 つのメニューでフォルダと Claude の実行場所を選択します：
+
+* **プロジェクトフォルダ**：最初のコントロールであるフォルダメニューを開き、最近使用したフォルダまたは **フォルダを開く** オプションを選択します。クラウドセッション用のリポジトリは **リポジトリ** サブメニューに、保存済みの環境は **環境** サブメニューにあります。
+* **Claude の実行場所**：2 番目のコントロールである **実行場所** メニューを開き、**ローカル** または **クラウド** を選択します。
+  * SSH 接続と WSL ディストリビューションは **その他のマシン** サブメニューにあります。
+  * フォルダを 1 つ選択し、それがローカルの Git リポジトリである場合は、**実行場所** メニューの下部に **ブランチ** オプションと **Worktree** スイッチがあります。
 
 ## コードの操作
 
@@ -72,7 +82,7 @@ Claude に実行させたいことを入力して**Enter**キーを押して送�
 
 ### 音声通話で Claude と話す
 
-音声通話を開始するには、プロンプトボックスに **Talk to Claude** ボタンが表示されている場合はそれをクリックします。Claude は音声で応答し、リクエストをセッションに渡します。権限プロンプト、プランの承認、多肢選択式の質問には画面上で回答します。通話を終了するには、**End call** をクリックします。
+音声通話を開始するには、プロンプトボックスに **Talk to Claude** ボタンが表示されている場合はそれをクリックします。Claude は音声で応答し、リクエストをセッションに渡します。権限プロンプトとプランの承認には画面上で回答します。通話を終了するには、**End call** をクリックします。
 
 **Talk to Claude** ボタンには次のアイコンが表示されています：
 
@@ -100,21 +110,28 @@ Claude にファイルを渡すには、プロンプトボックスでファイ�
 
 ### 権限モードを選択する
 
-権限モードは、ファイルの編集、コマンドの実行、またはその両方の前に Claude が確認するかどうかを制御します。プロンプトボックスの下の行にあるモードセレクタから権限モードを切り替えます。各変更を自分で承認するには、Manual に切り替えます。
+権限モードは、ファイルの編集、コマンドの実行、またはその両方の前に Claude が確認するかどうかを制御します。変更を自分で承認するには、Manual に切り替えます。
 
-新しいローカルセッションのデフォルトの権限モードを設定するには、[設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)に `permissions.defaultMode` を追加します。ローカルセッションで選択したモードはフォルダごとに記憶され、プロジェクトの `.claude/` 設定にある `defaultMode` より優先されます。ただし、新しいローカルセッションが `~/.claude/settings.json` または管理設定の `defaultMode` で開始される場合もあるため、最初のメッセージを送信する前にセレクタを確認してください。Plan を選択した場合は、このセッションにのみ適用されます。
+権限モードは、次のうち表示されているコントロールから切り替えることができます：
+
+* プロンプトボックスの下の行にあるモードセレクタ
+* プロンプトボックスの **+** メニューにある **Permission mode** オプション
+
+新しいローカルセッションのデフォルトの権限モードを設定するには、[設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)に `permissions.defaultMode` を追加します。
+
+ローカルセッションで選択したモードはフォルダごとに記憶され、プロジェクトの `.claude/` 設定にある `defaultMode` より優先されます。ただし、新しいローカルセッションが `~/.claude/settings.json` または管理設定の `defaultMode` で開始される場合もあるため、最初のメッセージを送信する前に権限モードを確認してください。Plan を選択した場合は、このセッションにのみ適用されます。
 
 | モード | 設定キー | 動作 |
 | - | - | - |
 | **Manual** | `default` | Claude はファイルの編集またはコマンドの実行の前に確認を求めます。差分を確認し、各変更を受け入れるか拒否できます。 |
 | **Accept edits** | `acceptEdits` | Claude はファイル編集と`mkdir`、`touch`、`mv`などの一般的なファイルシステムコマンドを自動的に受け入れますが、クラウドセッション以外では、読み取り専用ではないその他のターミナルコマンドの実行前には引き続き確認を求めます。ファイル変更を信頼し、より高速な反復を望む場合に使用します。 |
 | **Plan** | `plan` | Claude はファイルを読み取り、コマンドを実行して探索してから、作業を開始する前にプランを提案します。アプローチを最初に確認したい複雑なタスクに適しています。 |
-| **Auto** | `auto` | Claude は日常的なプロンプトなしで実行されます。シェルコマンドやネットワークリクエストなどのアクションが実行される前に、バックグラウンド分類器がリクエストとの整合性を確認します。[auto モードが利用可能](#auto-mode-availability)な場合に表示されます。設定用の個別トグルはありません。 |
+| **Auto** | `auto` | Claude は日常的なプロンプトなしで実行されます。ほとんどのシェルコマンドやネットワークリクエストなどのアクションが実行される前に、バックグラウンド分類器がリクエストとの整合性を確認します。モードセレクタで **Auto** オプションがグレー表示されている場合や表示されない場合は、[auto モードの利用可否](#auto-mode-availability)を参照してください。 |
 | **Bypass permissions** | `bypassPermissions` | Claude は権限プロンプトなしで実行されます。ただし、[どのモードも自動承認しないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)、Claude が[外部サイトで機能する](#browse-external-sites)場合の安全分類器、またはセッションの削除などのデスクトップアクション（[セッションのアーカイブ](#work-across-sessions)は含みません）は除きます。CLI の`--dangerously-skip-permissions`と同等です。Pro、Max、および Ultra プランでは、**Settings > Code** または **Settings > Claude Code** の「Allow bypass permissions mode」で有効にします。Team および Enterprise プランでは設定トグルはなく、組織ポリシーで制御されます。サンドボックス化されたコンテナまたは VM でのみ使用してください。 |
 
 Code タブの以前のバージョンでは、これらのモードを Ask permissions、Auto accept edits、および Plan mode というラベルが付けられていました。
 
-`dontAsk`権限モードは[CLI](https://code.claude.com/docs/ja/permission-modes.md#allow-only-pre-approved-tools-with-dontask-mode)でのみ利用可能です。
+Code タブでは、[`dontAsk` モード](https://code.claude.com/docs/ja/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)は、新しいローカルセッションと SSH セッションの `permissions.defaultMode` の値としてのみ使用できます。SSH セッションの場合は、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)または[コンピューターの管理設定](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)でのみ設定してください。ローカルセッションの場合は、`~/.claude/settings.json` で設定することもできます。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する場合、`dontAsk` には Claude Desktop v5.11492.0 以降が必要です。
 
 > [!TIP]
 >
@@ -128,13 +145,13 @@ Code タブの以前のバージョンでは、これらのモードを Ask perm
 
 auto モードは Anthropic API のすべてのユーザーが利用でき、Claude Opus 4.6 以降、Sonnet 4.6 以降、Haiku 5.5、または[Fable モデル](https://code.claude.com/docs/ja/model-config.md#work-with-fable)が必要です。組織管理者は[管理設定](#managed-settings)の`disableAutoMode`キーで auto モードをオフにできます。
 
-Desktop を Google Cloud の Agent Platform にルーティングする Enterprise デプロイでも、auto モードはデフォルトで利用可能です。サポートされているモデルについては、[Bedrock、Agent Platform、または Foundry での auto モードの有効化](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)を参照してください。
+Amazon Bedrock、Microsoft Foundry、または Google Cloud の Agent Platform（旧 Vertex AI）などの[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)でも、同じモデルで auto モードを利用できます。これらのプロバイダーでは、Opus 4.6 と Sonnet 4.6 には Claude Desktop v6.28899.2 以降も必要です。Opus 4.6 または Sonnet 4.6 を選択しているときに **Auto** オプションが `Not available for the selected model` と表示されてグレー表示になっている場合は、[バージョンを確認](#check-your-version)して Desktop を更新してください。
 
 ### アプリをプレビューする
 
 Claude は dev サーバーを起動し、Browser ペインで開いて変更を確認できます。これはフロントエンド Web アプリとバックエンドサーバーの両方で機能します：Claude は API エンドポイントをテストし、サーバーログを表示し、見つけた問題を反復処理できます。いつでも Claude にプレビューを要求できます。
 
-ローカルセッションでは、チャットで HTML、PDF、またはビデオのパスをクリックすると、Browser ペインで開きます。SSH または WSL セッションでは、[HTML ファイルをプレビュー](#preview-html-files-in-ssh-and-wsl-sessions)できます。
+ローカルセッションでは、Claude の返信内にある HTML、PDF、またはビデオファイルへのリンクをクリックすると、Browser ペインで開きます。SSH または WSL セッションでは、[HTML ファイルをプレビュー](#preview-html-files-in-ssh-and-wsl-sessions)できます。
 
 > [!NOTE]
 >
@@ -151,11 +168,11 @@ Browser ペインから、以下を実行できます：
 
 Claude はプロジェクトに基づいて初期サーバー設定を作成します。アプリがカスタム dev コマンドを使用する場合、`.claude/launch.json`を編集してセットアップに合わせます。完全なリファレンスについては、[プレビューサーバーを設定する](#configure-preview-servers)を参照してください。
 
-Browser の保存データをクリアするには、Browser ペインの **⋯** メニューで **Clear browsing data** を選択します。**Browser tools** をオンまたはオフにするには、**Settings > Code** に移動します。
+Browser の保存データをクリアするには、Browser ペインの **⋯** メニューで **Clear browsing data** を選択します。**Let Claude use the built-in browser** をオンまたはオフにするには、**Settings > Code** または **Settings > Claude Code** に移動します。
 
 #### SSH および WSL セッションで HTML ファイルをプレビューする
 
-[SSH](#ssh-sessions) または [WSL](https://code.claude.com/docs/ja/desktop-wsl.md) セッションでは、チャットで HTML ファイルのパスをクリックすると、Browser ペインでそのファイルをプレビューできます。プレビュー内のグラフや表が空のままの場合は、その上に表示される通知で理由を確認できます：
+[SSH](#ssh-sessions) または [WSL](https://code.claude.com/docs/ja/desktop-wsl.md) セッションでは、Claude の返信内にある HTML ファイルへのリンクをクリックすると、Browser ペインでそのファイルをプレビューできます。プレビュー内のグラフや表が空のままの場合は、その上に表示される通知で理由を確認できます：
 
 * **通知にスクリプトが実行されないと書かれている場合**：Claude Desktop v4.23118.0 より前のバージョンでは、これらのプレビューでスクリプトが実行されなかったため、Desktop を更新してファイルを再度開きます。Desktop が最新であっても通知が表示されたままの場合は、Desktop を再起動します。それでも表示される場合は、[組織でスクリプトがオフになっている](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)可能性があるため、管理者に問い合わせてください。
 * **通知にスクリプトについて何も書かれていない場合**：たとえば `Parts may be missing here` です。ファイルに記述されたスクリプトは実行されますが、ライブラリを Web から読み込むグラフは空のままです。通知に **Export** ボタンがある場合は、それを選択し、保存したファイルをブラウザで開きます。ブラウザでは Web からのコンテンツが読み込まれます。
@@ -282,19 +299,19 @@ Code タブはペインを任意のレイアウトで配置できるように構
 別のペインを開くには、セッション上部のアイコンにホバーして、**Terminal**や**Show side panel**など、各ボタンの名前を確認します。次に、表示されているボタンに応じて以下の手順に従います：
 
 * **Show side panel**または**Hide side panel**：パネルが非表示の場合は表示し、パネルの一覧または**+**メニューからペインを選択します。
-* **Terminal**、diff ビューの**Changes**、**Browser**、**Files**：ペインのボタンをクリックします。ペインにボタンがない場合は、セッションタイトルの後にある**⋯**メニューの**View options**から選択します。
+* **Terminal**、diff ビューの**Changes**、**Browser**、**Files**：ペインのボタンをクリックします。ボタンが表示されない場合は、セッションタイトルの後にある**⋯**メニューの**View options**または**More > View options**からペインを選択します。
 
-**Background tasks**または**Plan**を開くには、それらに表示する内容がセッションに生じた後、サイドパネルまたは**View options**から選択します。
+**Background tasks**または**Plan**を開くには、それらに表示する内容がセッションに生じた後、サイドパネル、または**View options**もしくは**More > View options**から選択します。
 
 複数の画面で作業するには、diff やターミナルなどのペインをポップアウトして独立したウィンドウにし、完了したらドックバックします。Claude はメインウィンドウで作業を続けます。
 
 > [!NOTE]
 >
-> このセクションのペインレイアウト、ターミナル、ファイルエディタ、およびビューモードには Claude Desktop v1.2581.0 以降が必要です。macOS では\*\*Claude > Check for Updates…**を、Windows では**Help > Check for Updates…\*\*を開いて更新してください。
+> このセクションのペインレイアウト、ターミナル、ファイルエディタ、およびビューモードには Claude Desktop v1.2581.0 以降が必要です。macOS では\*\*Claude > Check for Updates…**を、Windows では**Help > Check for Updates…\*\*を開いて更新してください。Microsoft Store からインストールした場合は、Store で更新してください。
 
 ### セッションの詳細を確認する
 
-セッション詳細パネルは、チャットの横に表示されるカードのセットで、セッションの実行場所、変更内容、実行中の内容、およびコンテキストの使用状況を表示します。このパネルはセッションを開始した後、チャットの幅が十分にある場合に表示されます。
+セッション詳細パネルは、チャットの横に表示されるカードのセットで、セッションの実行場所、変更内容、および実行中の内容を表示します。このパネルはセッションを開始した後、チャットの幅が十分にある場合に表示されます。
 
 ローカルセッションで、パネルの**Environment**カードに**Instructions**と**Memory**が表示されている場合は、フォルダの [`CLAUDE.md`](https://code.claude.com/docs/ja/memory#claude-md-files) と[自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory)を表示および編集できます。Pro、Max、Ultra、Team、または Enterprise プランと、Claude Desktop [v18.19841.0 以降](#check-your-version)が必要です。**Instructions**または**Memory**をクリックするか、保存済みのローカル環境の場合は[**Edit environment**](#use-edit-or-remove-a-saved-environment)を開きます。**Instructions**が空の場合は、**Draft for me**をクリックすると、Claude がフォルダ内のファイルから指示を提案します。
 
@@ -308,7 +325,7 @@ mod の[バックドロップ](https://code.claude.com/docs/ja/plugins/mods/inte
 
 Terminal、Browser、[iOS Simulator](https://code.claude.com/docs/ja/desktop-ios-simulator.md)、または[サイドチャット](#ask-a-side-question-without-derailing-the-session)を小さいサイズで表示したままにするには、ペインのヘッダーにある**Minimize**をクリックします。このボタンを使用するには Claude Desktop v4.0.0 以降が必要です。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する場合は v5.11492.0 以降が必要なため、[バージョンを確認してください](#check-your-version)。Browser ペインでは、ローカルセッションでのみこのボタンが表示されます。
 
-最小化されたペインは、[セッション詳細パネル](#see-session-details)が画面に表示されている間はそのパネル内に配置され、それ以外の場合はチャットの隅にフローティング表示されます：
+最小化されたペインは、[セッション詳細パネル](#see-session-details)内に配置されるか、チャットの隅にフローティング表示されます：
 
 * **パネル内**：最小化されたペインはパネルのカードの下に配置され、移動やサイズ変更はできません。代わりにチャットの上にフローティング表示するには、[パネルを非表示にします](#hide-or-show-the-session-details-panel)。
 * **チャットの隅**：最小化されたペインにホバーするとヘッダーが表示されます。ヘッダーをドラッグすると別の隅に移動できます。サイズを変更するには、最小化されたペインのうちチャットの中央に最も近い角をドラッグします。
@@ -404,12 +421,12 @@ macOS で**Cmd+/**を、Windows で**Ctrl+/**を押して、Code タブで利用
 
 このセッションのコンテキストウィンドウがどの程度埋まっているかは、どちらの Code タブのレイアウトでも確認できます：
 
-* **現在のレイアウト**：[セッション詳細パネル](#see-session-details)の**Context**カードのヘッダーにパーセンテージで表示されます。カードを開くと、ウィンドウを使用している内容をカテゴリ別に確認できます。
+* **現在のレイアウト**：[セッション詳細パネル](#see-session-details)の**Context**カードのヘッダーにパーセンテージで表示されます。カードを開くと、ウィンドウを使用している内容をカテゴリ別に確認できます。プロンプトボックスの下にコンテキストメーターが表示されている場合は、代わりにそのメーターをクリックします。
 * **[以前のレイアウト](#check-which-layout-you-have)**：モデルピッカーの横の使用状況リングをクリックします。そのポップオーバーにコンテキストウィンドウの使用状況が表示されます。
 
 どちらのレイアウトでも、プロンプトボックスに`/context`と入力すると、このセッションのコンテキストウィンドウのカテゴリ別の内訳がチャットに出力されます。
 
-どちらのレイアウトでも、使用状況リングはプロンプトボックスの下の行にあります。これをクリックするとプランの使用状況が表示されます。プランの使用状況はすべての Claude Code サーフェス全体で共有されます。
+使用状況リングをクリックするとプランの使用状況が表示されます。プランの使用状況はすべての Claude Code サーフェス全体で共有されます。このリングは、プロンプトボックスの下、またはサイドバー下部の自分の名前の横にあります。
 
 ## Claude にコンピューターを使わせる
 
@@ -449,14 +466,12 @@ Claude Desktop が最新バージョンであることを確認してくださ�
 
 Team または Enterprise で、[使用中のバージョン](#check-your-version)がまだ v18.33141.0 未満の場合は、後でもう一度アップデートを確認してください。[デバイスポリシー](#device-management-policies)によって自動更新がオフになっている場合は、管理者に v18.33141.0 以降を依頼してください。
 
-**2. トグルをオンにする**
+**2. コンピューター操作をオンにする**
 
-デスクトップアプリで **Settings > Capabilities** を開きます。**Computer use** の下にある **Enable computer use** をオンにします。
+デスクトップアプリで **Settings > Capabilities** を開きます。**Computer use** の下にある **Enable computer use** トグルがオフになっている場合は、オンにします。
 
-* **Windows**: トグルがすぐに有効になり、セットアップは完了です
+* **Windows**: セットアップは完了です
 * **macOS**: 次のステップに進みます
-
-トグルが表示されない、またはグレーアウトしている場合は、[プランとプラットフォームの要件](#let-claude-use-your-computer)を満たしていることを確認してから、アプリを更新して再起動してください。Enterprise でカスタムロールが割り当てられている場合は、そのロールにコンピューター操作へのアクセスを付与するよう Owner に依頼してください。
 
 **3. macOS の権限を付与する**
 
@@ -466,6 +481,8 @@ macOS では、トグルが有効になる前に 2 つのシステム権限を�
 * **画面収録**: Claude が画面の内容を見られるようにします
 
 まだ付与していない各権限の横にある **Open System Settings** ボタンをクリックし、その権限を許可します。
+
+**Enable computer use** トグルが表示されない、またはグレーアウトしている場合は、[プランとプラットフォームの要件](#let-claude-use-your-computer)を満たしていることを確認してから、アプリを更新して再起動してください。Enterprise でカスタムロールが割り当てられている場合は、そのロールにコンピューター操作へのアクセスを付与するよう Owner に依頼してください。
 
 ### アプリの権限
 
@@ -556,7 +573,7 @@ gitignored ファイル（`.env`など）を新しい worktrees に含めるに�
 
 worktree があるセッションをアーカイブする前に、[セッションのアーカイブ時にコミットされていない変更を保持する](#keep-uncommitted-changes-when-a-session-is-archived)を参照してください。セッションをアーカイブするには、サイドバーでセッションにマウスを合わせてメニューを開き、**Archive** を選択します。セッションは[アーカイブ済みセッション](#organize-and-find-sessions)に移動します。
 
-プルリクエストがマージまたはクローズされたときにセッションを自動的にアーカイブするには、**Settings > Code** または **Settings > Claude Code** で **Auto-archive after PR merge or close** をオンにします。クラウドセッションとまだ実行中のセッションは自動的にアーカイブされません。
+プルリクエストがマージまたはクローズされたときにセッションを自動的にアーカイブするには、**Settings > Code** または **Settings > Claude Code** で **Auto-archive sessions after PR merge or close** をオンにします。クラウドセッションとまだ実行中のセッションは自動的にアーカイブされません。
 
 #### セッションのアーカイブ時にコミットされていない変更を保持する
 
@@ -655,17 +672,35 @@ Claude Code はセッション間で 3 つの安全動作を適用します：
 ローカルセッションは、そのセッションで Remote Control をオンにしたとき、または開始時に自動的に接続されるときに接続されます：
 
 * **そのセッションでオンにする**：セッションの **Remote Control** スイッチを使用するか、プロンプトボックスに `/remote-control` と入力します。
-* **開始時に接続される**：**Settings > Code** または **Settings > Claude Code** で **Connect new sessions to Remote Control** がオンの間、新しいセッションは自動的に接続されます。ただし、管理設定で [`remoteControlAtStartup`](https://code.claude.com/docs/ja/settings-reference#remotecontrolatstartup) が `false` の場合を除きます。**Connect new sessions to Remote Control** を一度も変更していない場合、Desktop はユーザー設定または管理設定の `remoteControlAtStartup` を使用します。どちらでも設定されていない場合、Desktop は組織のデフォルトを使用し、組織のデフォルトがない場合は Desktop 自体のデフォルトを使用します。
+* **開始時に接続される**：新しいセッションは [Remote Control ドロップダウン](#choose-what-remote-control-does)に基づいて自動的に接続されます。ただし、管理設定で [`remoteControlAtStartup`](https://code.claude.com/docs/ja/settings-reference#remotecontrolatstartup) が `false` の場合を除きます。選択を保存するまで、Desktop はユーザー設定または管理設定の `remoteControlAtStartup` を使用します。
 
 セッションが接続されているかどうかを確認するには、[セッション詳細パネル](#see-session-details)の **Environment** カードにある **Remote Control** スイッチを確認します。
+
+#### Remote Control の動作を選択する
+
+どのセッションを接続するか、および他のデバイスからセッションを開始できるかどうかを設定するには、**Settings > Code** または **Settings > Claude Code** を開きます。
+
+**Use Remote Control from your phone and other devices** ドロップダウンで選択肢を選びます：
+
+| 選択肢 | 新しい Desktop セッションが接続される | Desktop が[新しいセッション](https://code.claude.com/docs/ja/remote-control.md#start-a-new-session-from-your-phone-or-browser)用にフォルダを他のデバイスに提供する |
+| :- | :- | :- |
+| **Off** | いいえ | いいえ |
+| **Only continue existing sessions** | はい | いいえ |
+| **Only start new sessions** | いいえ | はい |
+| **Continue and start new sessions** | はい | はい |
+
+代わりに **Connect new sessions to Remote Control** スイッチが表示される場合は、それをオンまたはオフにして、新しいセッションを接続するかどうかを設定します。
 
 #### セッションを他のデバイスに表示しないようにする
 
 1 つのセッション、このコンピュータ上のセッション、または管理するコンピュータに対して Remote Control をオフにします：
 
 * **1 つのセッション**：そのセッションの **Remote Control** スイッチをオフにします。開始時に接続されたセッションで `/remote-control` と入力すると、Remote Control はオンのままとなり、`Remote Control is already on. This session connected automatically when it started.` と表示されます。切断するには、その行の **Turn off** をクリックします。
-* **このコンピュータ上の新しい Desktop セッション**：**Settings > Code** または **Settings > Claude Code** で **Connect new sessions to Remote Control** をオフにします。すでにオフと表示されている場合は、一度オンにしてからオフにすると、Desktop が選択を保存します。保存されると、`remoteControlAtStartup` やデフォルトが接続を指定していても、新しいセッションは自動的に接続されなくなります。
-* **CLI を含む、このコンピュータ上のすべてのセッション**：`~/.claude/settings.json` で [`disableRemoteControl`](https://code.claude.com/docs/ja/settings-reference#disableremotecontrol) を `true` に設定すると、セッションが接続されなくなります。ファイルを保存した時点ですでに接続されていたセッションは、そのセッションで Remote Control をオフにするまで接続されたままです。
+* **このコンピュータ上の新しい Desktop セッション**：[Remote Control ドロップダウン](#choose-what-remote-control-does)を **Off** または **Only start new sessions** に変更するか、**Connect new sessions to Remote Control** スイッチをオフにします。Desktop が新しいセッションを接続するかどうかを尋ねてきた場合は、**Keep off** を選択します。そうすると、`remoteControlAtStartup` 設定が接続を指定していても、Desktop で開始したセッションは自動的に接続されなくなります。
+
+  ドロップダウンまたはスイッチがすでに **Off** または **Only start new sessions** を表示していて、どちらのコントロールも一度も変更していない場合、Desktop には保存済みの選択がありません。新しいセッションが接続されないようにするには、`~/.claude/settings.json` で `remoteControlAtStartup` を `false` に設定します。これにより、ターミナルセッションも自動的に接続されなくなります。管理設定でこのキーが `true` に設定されている場合は、**このコンピュータ上のすべてのセッション**の手順に従ってください。
+* **Desktop が他のデバイスに提供するフォルダ**：[Remote Control ドロップダウン](#choose-what-remote-control-does)で **Off** または **Only continue existing sessions** を選択します。
+* **CLI を含む、このコンピュータ上のすべてのセッション**：`~/.claude/settings.json` で [`disableRemoteControl`](https://code.claude.com/docs/ja/settings-reference#disableremotecontrol) を `true` に設定すると、セッションが接続されなくなります。ファイルを保存した時点ですでに接続されていたセッションは、そのセッションで Remote Control をオフにするまで接続されたままになる場合があります。
 * **管理するコンピュータ上の Desktop セッション**：コンピュータの[最も優先度の高い MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)で `remoteControlAtStartup` を `false` に設定すると、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)でこのキーが `true` であっても、そのコンピュータ上のセッションは自動的に接続されなくなります。この目的にはユーザーレベルの `HKCU` レジストリ値を使用しないでください。ユーザーは引き続き自分でセッションの Remote Control をオンにできます。これを防ぐには、[管理コンソール](#admin-console-controls)を使用してください。Claude Desktop v4.4212.0 以降が必要です。
 
 他のデバイスにすでに表示されているセッションを非表示にするには、Desktop でそのセッションをアーカイブします。Desktop はセッションの Remote Control 側のコピーもアーカイブするため、それらのデバイスのデフォルトのセッションリストから消えます。そこで表示または削除するには、[セッションをアーカイブする](https://code.claude.com/docs/ja/claude-code-on-the-web.md#archive-sessions)を参照してください。
@@ -935,9 +970,18 @@ localhost アドレスは、デフォルトのポートアドレスとまった�
 
 保存済み環境とは、Claude が実行される場所を記録した[環境セレクター](#start-a-session)内のエントリで、以降のセッションをそこで開始できます。ローカル環境や SSH 環境には、Claude が作業するフォルダーも保持されます。保存済みのローカル環境と SSH 環境は[現在のレイアウト](#check-which-layout-you-have)の一部であるため、表示されない場合は、使用しているレイアウトと現在のレイアウトを入手する方法を確認してください。
 
+プロンプトボックスがウィンドウの中央にあり、まだセッションを開始していない場合は、**Environments** サブメニューが表示されるように、まず任意のフォルダーでセッションを開始してください。
+
 **1. New environment ダイアログを開く**
 
-プロンプトボックスの下にある環境セレクターを開き、メニューの一番下にある **New environment** を選択します。
+ダイアログを開く方法は、画面上のプロンプトボックスの位置によって異なります。
+
+* **ウィンドウの中央にある場合**は、ボックスの下にあるコントロールを使用します。
+  1. 2 番目のコントロールである **Runs on** メニューを開きます。
+  2. **Runs on** リストで **Cloud** オプションが選択されている場合は、ダイアログがタブ付きで開くように **Local** オプションを選択します。
+  3. 1 番目のコントロールであるフォルダーメニューを開きます。
+  4. **Environments** サブメニューで **New environment** オプションを選択します。
+* **それ以外の場所にある場合**: 環境セレクターを開き、メニューの一番下にある **New environment** を選択します
 
 **2. Claude の実行場所を選択する**
 
@@ -953,7 +997,9 @@ localhost アドレスは、デフォルトのポートアドレスとまった�
 
 #### 保存済み環境を使用、編集、または削除する
 
-[環境セレクター](#start-a-session)で環境のエントリを探します。
+保存済み環境は[環境セレクター](#start-a-session)に一覧表示されます。プロンプトボックスがウィンドウの中央にある場合は、ボックスの下にある最初のコントロールであるフォルダーメニューを開き、次に **Environments** サブメニューを開きます。
+
+環境のエントリを探し、使用、編集、または削除します。
 
 * **セッションを開始する**: エントリを選択します。
 * **編集または削除する**: エントリにカーソルを合わせ、歯車アイコンをクリックします。ローカル環境または SSH 環境を削除するには、**Edit environment** で **Delete environment** をクリックします。
@@ -980,12 +1026,12 @@ macOS または Linux で、`export` で設定した変数が Claude の実行�
 
 > [!NOTE]
 >
-> 新しいセッションでプロンプトボックスの下に環境が表示されない場合は、保存済みのローカル環境がない[以前のレイアウト](#check-which-layout-you-have)を使用しています。代わりに[ローカル環境エディター](#use-the-local-environment-editor)を使用してください。
+> 新しいセッションでプロンプトボックスの下ではなく上に環境が表示される場合は、保存済みのローカル環境がない[以前のレイアウト](#check-which-layout-you-have)を使用しています。代わりに[ローカル環境エディター](#use-the-local-environment-editor)を使用してください。
 
 **1. ローカル環境のフォームを開く**
 
-* **保存済みのローカル環境を作成するには**: 環境セレクターのメニューの一番下にある [**New environment**](#create-a-saved-environment) を選択し、**Local** タブを選択します
-* **既存の環境を変更するには**: 環境セレクターで **Local** の下にある保存済み環境にカーソルを合わせ、歯車アイコンをクリックして [**Edit environment**](#use-edit-or-remove-a-saved-environment) を開きます
+* **保存済みのローカル環境を作成するには**: [**New environment**](#create-a-saved-environment) を選択し、次に **Local** タブを選択します
+* **既存の環境を変更するには**: [環境セレクター](#start-a-session)で探します。プロンプトボックスがウィンドウの中央にある場合は、ボックスの下にある最初のコントロールであるフォルダーメニューを開き、次に **Environments** サブメニューを開きます。環境にカーソルを合わせ、歯車アイコンをクリックして [**Edit environment**](#use-edit-or-remove-a-saved-environment) を開きます
 
 **2. 変数を入力する**
 
@@ -1067,9 +1113,9 @@ SSH 接続が構成されている場合、新しいセッションはデフォ�
 
 クラウドセッションはアプリを閉じても、バックグラウンドで続行されます。使用状況は[サブスクリプションプランの制限](https://code.claude.com/docs/ja/costs.md)にカウントされ、別の計算料金はありません。
 
-クラウド環境を追加、編集、または[アーカイブ](https://code.claude.com/docs/ja/cloud-environments.md#archive-an-environment)するには、[環境セレクター](#start-a-session)を開きます。
+クラウド環境を追加、編集、または[アーカイブ](https://code.claude.com/docs/ja/cloud-environments.md#archive-an-environment)するには、[環境セレクター](#use-edit-or-remove-a-saved-environment)を開きます。
 
-* **環境を追加する**: セレクターのメニューの一番下にある **New environment** を選択し、[**New environment** ダイアログ](#create-a-saved-environment)の **Cloud** タブを選択します
+* **環境を追加する**: [**New environment** ダイアログ](#create-a-saved-environment)を開き、ダイアログにタブがある場合は **Cloud** タブを選択します
 * **自分の環境の 1 つを編集またはアーカイブする**：それにマウスを合わせて、ギアアイコンをクリックします
 
 ネットワークアクセスと環境変数の設定の詳細については、[クラウド環境を設定する](https://code.claude.com/docs/ja/cloud-environments.md)を参照してください。
@@ -1115,7 +1161,7 @@ HIPAA が有効になっている Enterprise 組織では、**Cloud sessions** �
 | キー | 説明 |
 | - | - |
 | `permissions.disableBypassPermissionsMode` | ユーザーが Bypass permissions モードを有効にするのを防ぐには`"disable"`に設定します。 |
-| `disableAutoMode` | [Auto](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)モードをモードセレクタから削除するには`"disable"`に設定します。`permissions`の下でも受け入れられます。 |
+| `disableAutoMode` | モードセレクタで[Auto](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)モードを利用できないようにするには`"disable"`に設定します。`permissions`の下でも受け入れられます。 |
 | `autoMode` | 組織全体で auto モード分類器が信頼およびブロックするものをカスタマイズします。[auto モードを設定する](https://code.claude.com/docs/ja/auto-mode-config.md)を参照してください。 |
 | `model` | [新しいローカルセッションの開始モデル ID](#set-the-model-that-new-sessions-start-on)を設定します |
 | `browserExternalPageTools` | Claude が[Browser ペイン](#browse-external-sites)の外部ページを読み取るまたは操作するためのツールを使用するのを防ぐには`"disabled"`に設定します。ユーザーは引き続き自分で外部サイトにアクセスでき、Code タブのローカル開発サーバープレビューは影響を受けません。[Cowork とチャット](#external-browsing-settings-also-apply-to-cowork-and-chat)では、Claude は組み込みブラウザ内のページ（localhost ページを含む）でツールを使用できません。 |
@@ -1137,10 +1183,12 @@ HIPAA が有効になっている Enterprise 組織では、**Cloud sessions** �
 
 [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)でそのキーが未設定の場合や、その機能が許可されている場合でも、オフのままです。この目的でユーザーレベルの`HKCU`レジストリ値を使用しないでください。機能をオンに戻すには、値を設定した場所からその値を削除してください。
 
+Desktop のローカル、SSH、WSL、および Cowork セッションでは、管理設定の`env`を使用してプロバイダーやセッションのモデルを選択したり、`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`を設定したりすることはできません。
+
 Desktop セッションがどこで実行されるかに応じて、どの管理設定がそのセッションに到達するかが異なります。[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection)などのモデル制限は、Desktop の Claude Code セッションでターミナル CLI と同じ方法で適用されます。[サーフェスごとの適用範囲](https://code.claude.com/docs/ja/model-config.md#surface-coverage)を参照してください。
 
-* **このマシン上のローカルセッション**：ディスクにデプロイされた管理設定ファイルが適用されます。管理コンソールを通じてリモートでプッシュされた管理設定は、セッションが[適格なログイン](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)で認証する場合、Anthropic の API でこれらのセッションに到達します。ターミナル CLI と同じ[設定の優先順位](https://code.claude.com/docs/ja/settings.md#settings-precedence)に従います。
-* **[クラウドセッション](#cloud-sessions)**：[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を受け取ります。デバイスにデプロイされたファイルはこれらのセッションに到達しません。Anthropic が管理する VM で実行されるためです。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングされたセッションは、ランナーイメージ内の管理設定ファイルも読み取ります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)は、そのファイルが適用される場合を示しています。
+* **このマシン上のローカルセッション**：ディスクにデプロイされた管理設定ファイルが適用されます。管理コンソールを通じてリモートでプッシュされた管理設定も、セッションが[適格なログイン](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)で認証する場合、Anthropic の API でこれらのセッションに到達します。その場合、Claude Code はデフォルトで[ディスク上のファイルの大部分を無視します](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)。
+* **[クラウドセッション](#cloud-sessions)**：[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を受け取ります。デバイスにデプロイされたファイルはこれらのセッションに到達しません。Anthropic が管理する VM で実行されるためです。[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングされたセッションは、ランナーイメージ内の管理設定ファイルも読み取ります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)は、そのファイルが適用される場合を示しています。[Amazon Bedrock または Google Cloud の Agent Platform](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#what-differs-from-sessions-on-the-anthropic-api) 上の自己ホストセッションは、サーバー管理設定を受け取りません。
 * **[SSH セッション](#ssh-sessions)**：セッションはリモートホストから管理設定ファイルを読み取ります。ただし、[より上位のソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)が優先される場合を除きます。Desktop 自体は、ローカルマシン上で`sshConfigs`、`sshHostAllowlist`、`disableSshSavedPasswords`、および`disableDesktopLocalSessions`を読み取ります。複数の管理ソースを配信する場合、そのキーについては[`sshConfigs`](https://code.claude.com/docs/ja/settings-reference#sshconfigs)を、他の 3 つについては[サーバー管理設定とコンピューター上の管理設定から適用されるキー](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)を参照してください。
 * **[Cowork](https://claude.com/docs/cowork/overview)セッション**：このマシン上の Cowork セッションでは、ユーザーが Team または Enterprise アカウントでサインインしている場合でも、Claude Code は管理コンソール設定をフェッチしません。マシンにデプロイされたポリシーを読み取ります。ただし、Claude Desktop 設定が`requireCoworkFullVmSandbox`を設定している場合を除きます。リモート Cowork セッションはどちらも受け取りません。[ポリシーが適用される場所と時期](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)を参照して、どのデバイスファイルが Cowork に到達するかを確認してください。[MCP 権限ルール](https://code.claude.com/docs/ja/permissions.md#mcp)を参照して、`Bash`および`WebFetch`ルールが Cowork のツールにどのように適用されるかを確認してください。
 
@@ -1170,7 +1218,7 @@ Claude アカウントでサインインしない[サードパーティプロバ
 
 ##### 適用される SSH ホスト許可リスト
 
-サーバー管理設定と各コンピューターで同じリストを設定してください。次のような場合には、ユーザーに両方のリストが適用されないためです：
+サーバー管理設定と各コンピューターで同じリストを設定してください。次のような場合には、ユーザーに両方のリストが適用されるとは限らないためです：
 
 * **各起動後、Desktop がサーバー管理設定をフェッチするまでの間**：コンピューター上にリストを置いてください。リストがないと、Desktop はどのホストでも許可する可能性があるためです。Claude Desktop v4.16336.0 以降は、以前のフェッチで取得したサーバー管理リストのコピーがあり、それが 30 日未満のものであれば、そのコピーに対してもホストをチェックします。ユーザーがこのコピーを削除または編集できるため、このコピーに依存しないでください。
 * **ユーザーが別の組織または個人アカウントにサインインした場合**：コンピューター上にリストを置いてください。その場合、Desktop はサーバー管理リストを取得しないためです。
@@ -1216,7 +1264,7 @@ Claude アカウントでサインインしない[サードパーティプロバ
 | - | - |
 | `askUserQuestionTimeout` | タイムアウトは適用されないため、Claude からの質問はユーザーが回答するまで開いたままになります |
 | `awaySummaryEnabled` | このキーは効果がありません |
-| `companyAnnouncements` | Code タブにはアナウンスは表示されません |
+| `companyAnnouncements` | Claude Desktop v5.1231.0 以降では、アプリの起動ごとにユーザーが初めて Code タブを開いたときに、ランダムに選ばれたアナウンスが 1 つ表示されます。アナウンスは[ユーザーのコンピューターで適用される管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)から取得されます |
 | `defaultShell` | ユーザーが`!`の後に入力したコマンドは、アプリが選択するシェルで実行されます。macOS と Linux ではユーザーのログインシェル、Windows では PowerShell です |
 | `fileSuggestion` | `@`ファイルピッカーは独自のファイルリストを作成し、設定したコマンドは実行しません |
 | `modelPicker` | モデルピッカーには、各ユーザーのアカウントで利用可能なモデルが表示されます。これを制限するには、[`availableModels`](https://code.claude.com/docs/ja/model-config#restrict-model-selection)を設定します。 |
@@ -1228,6 +1276,30 @@ Claude アカウントでサインインしない[サードパーティプロバ
 | `skipDangerousModePermissionPrompt` | Code タブには[Bypass permissions モード](#choose-a-permission-mode)用の独自の確認があり、このキーではその確認をスキップできません |
 | `verbose`、`viewMode` | 各ユーザーが[セッションメニューの **Transcript view**](#switch-view-modes)でビューを選択します |
 | `worktree.baseRef`、`worktree.sparsePaths`、`worktree.symlinkDirectories` | Code タブがセッション用に作成する worktree には使用されません |
+
+#### Desktop 独自のツールを Claude が使用しないようにする
+
+Claude Desktop が Code セッションに追加するツールを Claude が使用しないようにするには、それらの MCP サーバーに対する[拒否ルール](https://code.claude.com/docs/ja/permissions.md#mcp)を、[セッションに到達する管理設定](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)に追加します。SSH セッションの場合は、リモートマシンで適用される管理設定にルールを追加します。WSL セッションの場合は、[管理設定を WSL に拡張します](https://code.claude.com/docs/ja/admin-setup.md#wsl-sessions-in-claude-code-desktop)。
+
+[`allowedMcpServers`または`deniedMcpServers`](https://code.claude.com/docs/ja/managed-mcp#how-a-server-is-evaluated)では、Desktop 独自のツールをブロックできません。
+
+次の例では、Claude Desktop がサーバーに付ける名前でサーバーを拒否します：
+
+```json theme={null}
+{
+  "permissions": {
+    "deny": [
+      "mcp__ccd_*", "mcp__terminal", "mcp__scheduled-tasks",
+      "mcp__Claude_Browser", "mcp__computer-use", "mcp__claude-in-chrome",
+      "mcp__Claude_Code_iOS_Simulator", "mcp__mcp-registry", "mcp__visualize"
+    ]
+  }
+}
+```
+
+マシンにまだ管理設定がない場合は、[`parentSettingsBehavior`](https://code.claude.com/docs/ja/settings-reference#parentsettingsbehavior)も`"merge"`に設定して、Claude Code が[Desktop から渡されるポリシー](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)を引き続き適用するようにしてください。これらのルールがあると、ターミナル CLI が同じ設定を読み取る場合、Claude は CLI の組み込みの[`computer-use`](https://code.claude.com/docs/ja/computer-use)サーバーと[`claude-in-chrome`](https://code.claude.com/docs/ja/chrome)サーバーも使用できなくなります。
+
+Desktop は後からサーバーを追加することがあります。それらの名前を確認するには、[`tool_decision`イベント](https://code.claude.com/docs/ja/monitoring-usage#tool-decision-event)で`mcp_server_name`を探し、それらに対するルールを追加してください。
 
 ### デバイス管理ポリシー
 
@@ -1345,7 +1417,7 @@ Claude Code はローカルセッションではコードをローカルで処�
 
 Desktop はエンタープライズデプロイツールを通じて配布できます：
 
-* **macOS**：Jamf または Kandji などの MDM を使用して`.dmg`インストーラーを通じて配布します
+* **macOS**：[Deploy Claude Desktop for macOS](https://support.claude.com/en/articles/12611117-deploy-claude-desktop-for-macos)で説明されているように、モバイルデバイス管理（MDM）ツールを通じて`.pkg`インストーラーをデプロイします
 * **Windows**：MSIX パッケージを通じてデプロイします。サイレントインストールを含むエンタープライズデプロイのオプションについては、[Deploy Claude Desktop for Windows](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows)を参照してください。
 
 ファイアウォールで許可リストに登録するドメインについては、上記の[ネットワークアクセス要件](#network-access-requirements)を参照してください。プロキシ設定、カスタム認証局、および LLM ゲートウェイについては、[ネットワーク設定](https://code.claude.com/docs/ja/network-config.md)を参照してください。
@@ -1415,7 +1487,7 @@ Desktop は同じセッションを続行するため、コピーではなく、
 | - | - |
 | `--model sonnet` | プロンプトボックスの下の行にあるモデルピッカー |
 | `--resume`、`--continue` | サイドバーのセッションをクリックするか、プロンプトボックスで `/resume` と入力して CLI から開始したセッションを選択します |
-| `--permission-mode` | プロンプトボックスの下の行にあるモードセレクタ |
+| `--permission-mode` | [モードセレクタ](#choose-a-permission-mode) |
 | `--dangerously-skip-permissions` | Bypass permissions モード。Pro、Max、および Ultra プランでは、**Settings > Code** または **Settings > Claude Code** で「Allow bypass permissions mode」を有効にします。Team および Enterprise プランでは、組織ポリシーで制御されます |
 | `--add-dir` | ローカルセッションと SSH セッションでは[セッションにフォルダを追加](#add-folders-to-a-session)し、クラウドセッションでは[複数のリポジトリ](#run-long-running-tasks-in-the-cloud)を選択します |
 | `--agent` | 新しいローカルセッションで `@` と入力し、[ユーザーレベルのサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#choose-the-subagent-scope)を選択すると、そのサブエージェントのシステムプロンプトとツール制限でセッション全体を実行します。セッションはモデルピッカーで選択されたモデルで実行されます。 |
@@ -1451,7 +1523,7 @@ Desktop アプリは、`claude_desktop_config.json` から MCP サーバーを�
 
 | 機能 | CLI | Desktop |
 | - | - | - |
-| 権限モード | `dontAsk` を含むすべてのモード | Manual、Accept edits、Plan、および Auto。Team および Enterprise プランでは、Bypass permissions も表示される場合があります。これらのプランでオフのままにするには、[管理設定](#managed-settings)で `permissions.disableBypassPermissionsMode` を `"disable"` に設定します。Pro、Max、および Ultra プランでは、設定トグルで有効にします |
+| 権限モード | `dontAsk` を含むすべてのモード | Manual、Accept edits、Plan、および Auto。`dontAsk` は[新しいローカルセッションと SSH セッションのデフォルト](#choose-a-permission-mode)としてのみ使用できます。Team および Enterprise プランでは、Bypass permissions も表示される場合があります。これらのプランでオフのままにするには、[管理設定](#managed-settings)で `permissions.disableBypassPermissionsMode` を `"disable"` に設定します。Pro、Max、および Ultra プランでは、設定トグルで有効にします |
 | [サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md) | Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry | デフォルトで Anthropic の API。ゲートウェイルーティングについては、[Desktop アプリをゲートウェイに接続](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)を参照してください。Code タブを Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、または自己ホスト型 LLM ゲートウェイで実行するには、[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)を参照してください。 |
 | [MCP サーバー](https://code.claude.com/docs/ja/mcp.md) | `claude mcp add` コマンドまたは `.mcp.json` ファイル | ローカルおよび SSH セッションのコネクタ UI、または[共有設定ファイル](#shared-configuration) |
 | [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md) | `/plugin` コマンド | プラグインマネージャー UI |
@@ -1474,8 +1546,8 @@ Desktop アプリは、`claude_desktop_config.json` から MCP サーバーを�
 * **エージェントチーム**：Claude がチームリーダーとして共有タスクリストからチームメイトにタスクを割り当てる調整されたチームは、[CLI](https://code.claude.com/docs/ja/agent-teams.md)で利用可能で、Desktop では利用できません。1 つのセッション内でマルチエージェント作業を行う場合は、Desktop で実行される[動的ワークフロー](https://code.claude.com/docs/ja/workflows.md)を使用します。Claude は[他のセッションに直接メッセージを送信して管理](#work-across-sessions)することもできます。
 * **Code Mode**：Desktop セッションは、設定でオンにしていても、実験的な [Code Mode](https://code.claude.com/docs/ja/code-mode.md) なしで開始されます。使用するには、ターミナルで CLI を実行してください。
 * **ターミナルダイアログコマンド**：ターミナルで対話的パネルを開く組み込みコマンドは、コードタブで異なる動作をします。[設定ファイル](https://code.claude.com/docs/ja/settings.md)を直接編集して権限ルールと設定を管理するか、スタンドアロン CLI からコマンドを実行します。
-  * `/permissions` などの引数形式がないコマンドは、`isn't available in this environment` で応答します。
   * `/config` は **Settings > Code** または **Settings > Claude Code** を開きます。
+  * `/ide` など、その他の一部のコマンドは `isn't available in this environment` と応答します。
 
 ## トラブルシューティング
 
@@ -1492,29 +1564,30 @@ SSH 接続またはセッションが失敗する場合は、[SSH セッショ�
 
 バージョン番号をクリックしてクリップボードにコピーします。
 
+更新するには、macOS では **Claude > Check for Updates…**、Windows では **Help > Check for Updates…** を選択します。Microsoft Store からインストールした場合は、Store で更新してください。組織が[自動更新をオフにしている](#device-management-policies)場合、**Check for Updates…** は非表示になるため、管理者に更新を依頼してください。
+
 Claude Desktop v4.29.0 以降で新しいバージョンをより早く入手するには、**Release channel** を **Latest** に設定します。**Settings > This computer > System** に移動するか、メニューに **This computer** が表示されない場合は **Settings > Desktop app** に移動します。この設定を利用できる場所と、**Stable** に戻したときに想定される動作については、[リリースチャネルを選択する](https://support.claude.com/en/articles/10065433-install-claude-desktop#h_ac219b3bde)を参照してください。
 
 #### Code タブの Claude Code バージョン
 
 セッションで実行されている Claude Code のバージョンを確認するには、**Code** タブのローカルセッションで `/status` と入力し、**Claude Code** 行を確認します。この行には `2.1.286` のようなバージョンが表示されます。
 
-ローカルセッション用に新しいバージョンを取得するには、macOS では **Claude > Check for Updates…**、Windows では **Help > Check for Updates…** を開き、新しいセッションを開始します。
+ローカルセッション用に新しいバージョンを取得するには、[Desktop を更新](#check-your-version)してから、新しいセッションを開始します。
 
 ローカルセッションでは、**Code** タブは独自の Claude Code のコピーを実行し、そのコピーには独自のバージョン番号があります。デスクトップアプリがそのコピーをダウンロードして更新するため、ターミナルの `claude` コマンドとはバージョンが異なる場合があり、一方を更新してももう一方は更新されません。
 
 ### 使用しているレイアウトを確認する
 
-新しいセッションで[環境](#start-a-session)がプロンプトボックスの下ではなく上に表示される場合は、以前のレイアウトを使用しています：
+新しいセッションで[環境](#start-a-session)がプロンプトボックスの下ではなく上に表示される場合は、以前のレイアウトを使用しています。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)で環境をプロンプトボックスの下に移動するには、セッションの実行場所に応じたバージョンに [Desktop を更新](#check-your-version)してください：
 
-* **[v2.37337.0 より前の Desktop](#check-your-version)**：更新すると現在のレイアウトになります。macOS では **Claude > Check for Updates…**、Windows では **Help > Check for Updates…** を選択します。
-* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)でセッションをコンピューター上で実行している場合**：現在のレイアウトには Claude Desktop v3.1623.0 以降が必要なため、[バージョンを確認](#check-your-version)してください。更新するには、macOS では **Claude > Check for Updates…**、Windows では **Help > Check for Updates…** を選択します。組織が[自動更新をオフにしている](#device-management-policies)場合、**Check for Updates…** は非表示になるため、管理者に v3.1623.0 以降を依頼してください。
-* **サードパーティプロバイダーでセッションを組織のインフラストラクチャ上で実行している場合**：現在のレイアウトには Claude Desktop v4.29.0 以降が必要なため、[バージョンを確認](#check-your-version)してください。それより古いバージョンを使用している場合は、管理者に v4.29.0 以降を依頼してください。セッションがどこで実行されているかわからない場合は、管理者に確認してください。
+* **コンピューター上**：v3.1623.0 以降
+* **組織のインフラストラクチャ上**：管理者から入手する v4.29.0 以降。セッションがどこで実行されているかわからない場合は、管理者に確認してください。
 
 以前のレイアウトでは、プロンプトボックスの上で環境と、必要に応じてプロジェクトフォルダまたはリポジトリを選択し、その下の行で権限モードとモデルを選択します。以前のレイアウトには[セッション詳細パネル](#see-session-details)と[保存済みのローカル環境および SSH 環境](#create-a-saved-environment)がありません。
 
-### Code タブの 403 またはエラー認証エラー
+### Code タブの 403 または認証エラー
 
-`For security, Claude Code needs a recent sign-in.` と表示されるカードについては、[Claude Code needs a recent sign-in](https://code.claude.com/docs/ja/errors.md#claude-code-needs-a-recent-sign-in) を参照してください。
+`Sign in again to continue` というタイトルのカードについては、[再度サインインを求められた場合の対処方法](https://code.claude.com/docs/ja/errors.md#claude-code-needs-a-recent-sign-in)を参照してください。
 
 Code タブを使用するときに`Error 403: Forbidden`またはその他の認証エラーが表示される場合：
 
@@ -1530,7 +1603,7 @@ Code タブを使用するときに`Error 403: Forbidden`またはその他の�
 1. アプリを再起動します。
 2. 更新を確認し、更新の準備ができたら再起動します：
    * **macOS**：メニューバーで **Claude > Check for Updates…** を選択します
-   * **Windows**：**Alt** キーを押し、メニューで **Help > Check for Updates…** を選択します
+   * **Windows**：**Alt** キーを押し、メニューで **Help > Check for Updates…** を選択します。Microsoft Store からアプリをインストールした場合は、Microsoft Store から更新します
    * **Linux**：[apt で更新](https://code.claude.com/docs/ja/desktop-linux.md#update)します
 3. マネージドネットワーク上では、ファイアウォールが[ネットワークアクセス要件](#network-access-requirements)の CDN ホストを許可していることを確認します。
 4. Windows では、**Windows Logs → Application**の Event Viewer でクラッシュログを確認します。

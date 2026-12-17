@@ -269,7 +269,7 @@ Add a button that downloads this table as a CSV file.
 
 Claude はダウンロード機能を公開の一部として宣言します。
 
-Team または Enterprise の組織内のユーザーがファイルを保存できるようにするには、[共有ダイアログ](#share-an-artifact)で **Viewer** より上のロール（**Commenter** など）を付与してください。公開リンクによるアクセスしか持たない組織外のユーザーは、ファイルを保存できません。
+Team または Enterprise の組織内のユーザーは、**Viewer** ロールであっても、共有されたほとんどのアーティファクトからファイルを保存できます。このロールのユーザーがファイルを保存できない場合は、[共有ダイアログ](#share-an-artifact)で **Commenter** などのより上位のロールを付与してみてください。公開リンクによるアクセスしか持たない組織外のユーザーは、ページのダウンロードコントロールを使用できません。
 
 ## 構築できるもの
 
@@ -387,7 +387,7 @@ README などのコードベースに属するドキュメントはファイル�
 
 **1. アーティファクトのリンクを見つける**
 
-claude.ai で [**Settings > Design systems**](https://claude.ai/settings/design-systems) を開き、デザインシステムを選択して、アーティファクトのリンクをコピーします。デザインシステムが見つからない場合、または **Standalone** のタグが付いている場合、次の手順はオーナーによって異なります：
+claude.ai で [**Design systems** 設定](https://claude.ai/settings/design-systems)を開き、デザインシステムを選択して、アーティファクトのリンクをコピーします。デザインシステムが見つからない場合、または **Standalone** のタグが付いている場合、次の手順はオーナーによって異なります：
 
 * **ユーザー本人がオーナーの場合**：[移行できるかどうかとその方法](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)を確認してから、この手順を繰り返します。
 * **他のユーザーがオーナーの場合**：リンクを依頼します。まだ移行されていない場合は、そのユーザーに[移行ガイド](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)を送信します。
@@ -398,11 +398,11 @@ claude.ai で [**Settings > Design systems**](https://claude.ai/settings/design-
 
 **3. 同期を開始する**
 
-`/design-sync` を実行します。Claude は最初に古いデザインシステムを検索するため、`/design-login` の入力など、求められたサインインや同意の手順を完了してください。
+`/design-sync` を実行します。
 
 **4. アーティファクトのリンクを Claude に渡す**
 
-Claude がスタンドアロンのプロジェクトにアクセスできないと報告し、同期先を尋ねてきたら、アーティファクトのリンクで回答します。質問されずに同期が停止した場合は、[`/design-sync` の要件](#design-sync-requirements)を確認してください。
+Claude が同期先を尋ねてきたら、アーティファクトのリンクで回答します。質問されずに同期が停止した場合は、[`/design-sync` の要件](#design-sync-requirements)を確認してください。
 
 **5. ファイルを確認して承認する**
 
@@ -436,8 +436,8 @@ Claude がスタンドアロンのプロジェクトにアクセスできない�
 | その他の外部リクエスト | CSP はその他すべてのサードパーティスクリプトをブロックします。自分のサーバーからの画像や、自分の API への `fetch`、XHR、WebSocket 呼び出しは失敗します。そのため Claude は、ページが必要とするライブラリを許可された CDN のいずれかから読み込み、その他すべての CSS と JavaScript をインライン化し、画像をデータ URI として埋め込みます。[コネクタ呼び出し](#pull-live-data-with-mcp-connectors)は claude.ai を経由し、claude.ai がネットワーク呼び出しを自身で実行します。 |
 | バックエンドなし | アーティファクトは静的ページです。ビューアを自身で認証することはできません。 |
 | ダウンロード | ページが生成するファイルを閲覧者が保存できるようにするために、Claude はダウンロード機能を宣言します。[ファイルダウンロードを提供する](#offer-a-file-download)を参照してください。 |
-| ソースファイルタイプ | 公開されるファイルは `.html`、`.htm`、または `.md` である必要があり、UTF-8 として、またはバイトオーダーマークによってリトルエンディアン UTF-16 としてデコードできる必要があります。Markdown ファイルはスタイル付きドキュメントページとしてレンダリングされ、構文強調表示されたコードが含まれます。デコードできないファイル、または置換文字 `U+FFFD` を含むファイルは、[修正する行と列とともに拒否されます](https://code.claude.com/docs/ja/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
-| ソースの場所 | ネットワークホストを指すパスにあるファイルは、読み込まれることなく拒否されます。拒否されるパスと、Windows でのマップされたドライブの例外については、[公開されませんでした：そのファイルはネットワーク共有上にあります](https://code.claude.com/docs/ja/errors.md#not-published-that-file-is-on-a-network-share)を参照してください。 |
+| ソースファイルタイプ | Claude は、UTF-8 で保存された HTML ファイルからページを公開します。デコードできないファイル、または置換文字 `U+FFFD` を含むファイルは[拒否されます](https://code.claude.com/docs/ja/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
+| ソースの場所 | ネットワークホストを指すパスにあるファイルは、読み込まれることなく拒否されます。拒否されるパスと、Windows でのマップされたドライブの例外については、[Not published: that file is on a network share](https://code.claude.com/docs/ja/errors.md#not-published-that-file-is-on-a-network-share) を参照してください。 |
 | レンダリングサイズ | レンダリングされたページは 23 MiB 以下である必要があります。16 MiB を超えるページには Claude Code v2.1.348 以降が必要です。大きな埋め込み画像は、サイズ超過で公開が失敗する場合の通常の原因です。 |
 
 アーティファクトを生成することは、他のレスポンスと同様に出力トークンを使用し、スタイル付きページはターミナルテキストと同じコンテンツよりもトークン集約的です。インライン CSS、インタラクティブコントロール用の JavaScript、特にデータ URI として埋め込まれた画像が主な要因です。アーティファクトのトークンコストを削減するには：
@@ -456,7 +456,13 @@ Artifacts には以下のすべての条件が必要です。いずれかが満�
 | 認証 | セッションが claude.ai アカウントでサポートされています。CLI またはデスクトップアプリで `/login` でサインインします。Claude Tag セッションではサインイン手順は不要です。API キー、[ゲートウェイトークン](https://code.claude.com/docs/ja/llm-gateway)、またはクラウドプロバイダー認証情報を使用するセッションは公開できません。 |
 | モデルプロバイダー | Anthropic API。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md)では利用できません。 |
 | 組織ポリシー | カスタマー管理暗号化キー（CMEK）、HIPAA、および[Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md)は組織に対して有効になっていません。 |
-| サーフェス | Claude Code CLI、または Claude デスクトップアプリバージョン 1.13576.0 以降。[Claude Tag](https://claude.com/docs/claude-tag/overview) セッションは、Claude Tag とアーティファクトの両方が組織に対して有効な場合にもアーティファクトを公開できます。[`claude remote-control`](https://code.claude.com/docs/ja/remote-control) によって提供されるセッションは、自分でセッションを開始した場合にアーティファクトを公開できます。Claude Code v2.1.281 以降が必要です。[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md)、GitHub Action、および MCP サーバーコンテキストではデフォルトで無効です。また、自分のターミナルやスクリプトから [`-p`](https://code.claude.com/docs/ja/headless) を付けて Claude Code を実行する場合、および [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/ja/env-vars) が設定されている場合も無効です。 |
+| サーフェス | Claude Code CLI、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)、Claude デスクトップアプリバージョン 1.13576.0 以降、または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)。[Claude Tag](https://claude.com/docs/claude-tag/overview) セッションは、Claude Tag とアーティファクトの両方が組織に対して有効な場合にもアーティファクトを公開できます。[`claude remote-control`](https://code.claude.com/docs/ja/remote-control) によって提供されるセッションは、自分でセッションを開始した場合にアーティファクトを公開できます。Claude Code v2.1.281 以降が必要です。 |
+
+Artifacts は次の場合にデフォルトで無効です。
+
+* [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md)、GitHub Action、および MCP サーバーコンテキスト
+* 自分のターミナルやスクリプトから [`-p` フラグ](https://code.claude.com/docs/ja/headless) を付けて Claude Code を実行する場合
+* [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/ja/env-vars) 変数が設定されている場合
 
 Artifacts が組織に対して許可されているかどうかは、Claude Code が `api.anthropic.com` から読み込む組織のポリシーから決まります。Claude Code がポリシーを読み込めない場合、Artifacts は利用できません。リクエストすると、Claude がその理由を説明します。
 

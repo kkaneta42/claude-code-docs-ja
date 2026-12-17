@@ -374,6 +374,8 @@ Windows では、`${HOME}` の代わりに `${USERPROFILE}` など、Windows で
 * [Claude Tag](https://code.claude.com/docs/ja/claude-tag.md) セッションの Slack ツール：スレッドを読み取り返信を投稿するために使用するサーバーは、許可リストのエントリなしで読み込まれます。
 * セルフホストランナー上の `claude-code-remote` サーバー：一致するエントリがない場合は、[リポジトリツールのみ](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)を有効にした状態で読み込まれます。
 
+v2.1.337 以降では、Claude が[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)の公開に使用する `claude-artifacts` サーバーも、許可リストのエントリなしで読み込まれます。このサーバーを拒否リストに追加しても、Claude は組み込みの [`Artifact` ツール](https://code.claude.com/docs/ja/tools-reference)で公開する場合があります。Claude がアーティファクトを公開しないようにするには、[組織でアーティファクトをオフにしてください](https://code.claude.com/docs/ja/artifacts.md#enable-or-disable-artifacts)。
+
 チェック対象となる `managed-mcp.json` サーバーが変更されたバージョンや、サーバーの読み込みを防ぐ方法については、[許可リストと拒否リストが管理セットにどのように適用されるか](#how-allowlists-and-denylists-apply-to-the-managed-set)を参照してください。
 
 ### 設定例

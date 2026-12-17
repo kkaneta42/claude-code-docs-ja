@@ -24,7 +24,7 @@ agent:
 
 ## Claude Desktop がセッションを実行する場所を制限する
 
-Claude Desktop が Claude Code セッションを実行する場所を制御するには、次の[管理設定](#where-the-settings-go)キーのいずれかを各ユーザーのコンピューターにデプロイします。
+Claude Desktop が Claude Code セッションを実行する場所を制御するには、次の[管理設定](#where-the-settings-go)キーのいずれか一方または両方を各ユーザーのコンピューターにデプロイします:
 
 * **SSH セッションを承認済みのホストに制限する**: [`sshHostAllowlist`](https://code.claude.com/docs/ja/settings-reference#sshhostallowlist) キー
 * **ローカルセッションをオフにする**: [`disableDesktopLocalSessions`](https://code.claude.com/docs/ja/settings-reference#disabledesktoplocalsessions) キー
@@ -216,7 +216,7 @@ Claude Code がバックグラウンドに残したプログラムは、`pgrep` 
 
 Claude アカウントを使用する場合、Claude Desktop はリモートマシン上の Claude Code に最大 30 日間、または[組織のセッション期間](#shorten-the-session-length)がそれより短い場合はその期間、サインインさせることができます。SSH セッションは、Desktop の Code タブの別個のサインインで実行することもでき、そのサインインは組織のセッション期間にかかわらず最大 30 日間続きます。
 
-すべてのプランと組織がリモートマシン用のサインインを利用できるわけではなく、どのメンバーが利用しているかを一覧表示することもできないため、各サインインが最大 30 日間続くことを前提に計画してください。リモートマシン用の Claude Code サインインだけをオフにする設定はありません。各メンバーは claude.ai の **Settings > Account** で自分の Claude Code サインインを確認でき、そのいずれからもログアウトできます。
+すべてのプランと組織がリモートマシン用のサインインを利用できるわけではなく、どのメンバーが利用しているかを一覧表示することもできないため、各サインインが最大 30 日間続くことを前提に計画してください。リモートマシン用の Claude Code サインインだけをオフにする設定はありません。各メンバーは claude.ai の **Settings > Account** で自分のサインインからログアウトできます。そこでは、Desktop のサインインは **Claude desktop app** という名前で表示されます。
 
 > [!WARNING]
 >
@@ -269,7 +269,7 @@ Desktop はまた、[`claude_desktop_config.json`](https://code.claude.com/docs/
 
 ユーザーのキーを拒否するマシン上でタスクがまだ実行中の場合、Desktop はログインを試行し続けます。各試行は、サーバーのログにログイン失敗として記録されます。
 
-SSH サーバーのログに、ログイン前に閉じられる接続が記録されている場合、それは Desktop による SSH ポートのテストである可能性があります。Desktop はポートへの接続を開き、何も送信せずにすぐに閉じます。
+SSH サーバーのログに、ログイン前に閉じられる接続が記録されている場合、それは Desktop による SSH ポートのテストである可能性があります。Desktop はポートへの接続を開き、何も送信せずにその接続を閉じます。
 
 ### Windows のリモートマシン
 
@@ -337,7 +337,7 @@ Claude Desktop はプラグインをリモートマシンにコピーする際�
 
 **3. スクリプトとコピーしたフックにシークレットを含めない**
 
-トークンなどのシークレットは、マシンの他のユーザーが読み取れるスクリプトやフックのコマンドに含めないでください。フックの適用対象となる人だけが読み取れるファイルから、スクリプトにシークレットを読み取らせます。Claude はそれらの人として実行されるため、Claude もそのファイルを読み取れます。その人たちと Claude に渡してもよいシークレットを使用してください。
+トークンなどのシークレットは、スクリプトやフックのコマンドに含めないでください。これらはマシンの他のユーザーも読み取れます。フックの適用対象となる人だけが読み取れるファイルから、スクリプトにシークレットを読み取らせます。Claude はそれらの人として実行されるため、Claude もそのファイルを読み取れます。その人たちと Claude に渡してもよいシークレットを使用してください。
 
 **4. コピーしたフック内のプラグインの変数を置き換える**
 
@@ -463,7 +463,7 @@ Claude Desktop はプラグインをリモートマシンにコピーする際�
 
 #### Claude Desktop が `sshHostCommands` コマンドから読み取る出力
 
-`sshHostCommands` エントリのコマンドは、接続先のホストを次のいずれかの形式で標準出力に出力し、それ以外は何も出力せず、終了コード 0 で終了する必要があります。
+`sshHostCommands` エントリのコマンドは、接続先のホストを次のいずれかの形式で標準出力に出力し、標準出力にはそれ以外は何も出力せず、終了コード 0 で終了する必要があります。
 
 * **1 行**: `host` または `user@host`。[SSH リンク](#share-links-that-open-an-ssh-session)の `ssh_host` パラメーターと同じように記述します
 * **1 つの JSON オブジェクト**: 必須の `sshHost` と省略可能な数値の `sshPort`。たとえば `{"sshHost": "dev@devbox-1234.example.com", "sshPort": 2222}` です。`sshHostCommands` エントリの `startDirectory` を置き換えるには、`startDirectory` を追加します。

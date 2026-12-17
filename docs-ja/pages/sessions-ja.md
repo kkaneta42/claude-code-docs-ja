@@ -126,6 +126,10 @@ Pro、Max、および Ultra プランでは、長い会話を [長い休憩の�
 * **Resume**：保存された会話で作業を続けます。
 * **Start a new conversation**：保存された会話を必要としない作業に切り替えます。後で再び開くには、プロンプトで [`/resume`](#use-the-session-picker) を実行します。この見積もりは、新しい会話での最初のメッセージには適用されません。Claude がこの会話を参照できるとオプションに表示されている場合は、新しい会話でも以前の作業に言及できます。
 
+> [!NOTE]
+>
+> **Resume from summary** オプションのある別のダイアログが表示された場合は、そのオプションを選択すると、保存された [バックグラウンド要約](https://code.claude.com/docs/ja/settings-reference.md#precomputecompactionenabled)から続行することで、使用制限の消費を抑えられます。そのダイアログで **Don't ask again** を選択すると、「Resume this conversation?」ダイアログもオフになります。
+
 ### セッションピッカーが検索する場所
 
 Claude Code はセッションをプロジェクトディレクトリごとに保存します。デフォルトでは、セッションピッカーは以下を表示します。

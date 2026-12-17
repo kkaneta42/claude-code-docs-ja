@@ -64,7 +64,6 @@ Claude Code は、定期的または 1 回限りの作業をスケジュール�
 **New task** または **New** をクリックして **New scheduled task** ダイアログを開きます。先に進む前に、次の画面が表示されていないか確認してください。
 
 * **Set up manually** を含むメニューが開いた場合は、**Set up manually** を選択してダイアログを開きます。
-* ダイアログの上部に **Only on this computer** がある場合は、何かを入力する前に[上部に Only on this computer があるダイアログ](#dialog-with-only-on-this-computer-at-the-top)に進んでください。
 * **Local** と **Cloud** を含むメニューが開いた場合、またはダイアログの代わりにフルページが開いた場合は、[フルページフォーム](#full-page-form)に進んでください。
 
 **3. タスクに名前を付ける**
@@ -108,20 +107,6 @@ Claude Code は、定期的または 1 回限りの作業をスケジュール�
 
 任意の[ローカルの Desktop セッション](https://code.claude.com/docs/ja/desktop.md#environment-configuration)で実行したい内容を説明することで、タスクを作成することもできます。たとえば、「毎朝 9 時に実行される毎日のコードレビューを設定する」と言うと、定期的なタスクが作成されます。「明日午後 3 時にデプロイをチェックするよう通知する」のようなリクエストでは、実行後に自分自身を無効にする 1 回限りのタスクが作成されます。
 
-### 上部に Only on this computer があるダイアログ
-
-**New scheduled task** ダイアログを開いたときに上部に **Only on this computer** がある場合は、何かを入力する前にそれをオンにしてください。オンにすると、フォームがローカルタスク用の別の空白フォームに置き換わります。
-
-次に、ローカルフォームの各フィールドに入力します。
-
-* **Name**：[スケジュールタスクを作成する手順](#create-a-scheduled-task)と同様に、名前を入力します。
-* **Description**：説明を入力します。入力するまで **Create** は使用できません。
-* **指示ボックス**：タスクの実行時に Claude が行う内容を入力します。ボックス内のメニューから権限モードとモデルを選択します。
-* **Working folder**：タスクを実行するフォルダを選択します。選択するまで **Create** は使用できません。
-* **Trigger**：スケジュールを選択します。プリセットについては、[スケジュールオプション](#schedule-options)を参照してください。
-
-**Create** をクリックします。タスクの詳細ページが開きます。
-
 ### フルページフォーム
 
 **Local** と **Cloud** を含むメニューが開いた場合は、**Local** を選択します。**New local routine** または **New local scheduled task** というタイトルのページが開きます。各フィールドに入力します。
@@ -135,7 +120,9 @@ Claude Code は、定期的または 1 回限りの作業をスケジュール�
 
 ## スケジュール設定オプション
 
-**Advanced settings** で **Only on this computer** をオンにすると、**Trigger** カードには Hourly、Daily、Weekdays、Weekly が表示されます。このようなタスクで **Manual** または **Custom** を使用するには、作成後にタスクの [**Edit** フォーム](#manage-scheduled-tasks)を開きます。このフォーム、[**Only on this computer** が上部にあるダイアログ](#dialog-with-only-on-this-computer-at-the-top)、および[全ページフォーム](#full-page-form)では、次の 6 つのオプションを選択できます。
+**Advanced settings** で **Only on this computer** をオンにすると、**Trigger** カードには Hourly、Daily、Weekdays、Weekly が表示されます。
+
+このようなタスクで **Manual** または **Custom** を使用するには、作成後にタスクの [**Edit** フォーム](#manage-scheduled-tasks)を開きます。このフォームと[全ページフォーム](#full-page-form)では、次の 6 つのオプションを選択できます。
 
 * **Hourly**: 1 時間ごとに実行されます
 * **Daily**: 毎日、選択した現地時間に実行されます

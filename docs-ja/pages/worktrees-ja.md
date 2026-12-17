@@ -348,7 +348,7 @@ worktree の分離はデフォルトで git を使用します。SVN、Perforce�
 }
 ```
 
-セッションが終了するときにクリーンアップするために `WorktreeRemove` フックとペアにします。入力スキーマと削除例については、[フックリファレンス](https://code.claude.com/docs/ja/hooks.md#worktreecreate) を参照してください。
+セッションが終了するときにクリーンアップするために `WorktreeRemove` フックとペアにします。入力スキーマについては、[フックリファレンス](https://code.claude.com/docs/ja/hooks.md#worktreeremove) を参照してください。
 
 `WorktreeCreate` フックを使用すると、git リポジトリの外で [`/batch`](https://code.claude.com/docs/ja/commands#all-commands) を実行することもできます。その場合、各 `/batch` サブエージェントはプロジェクトのバージョン管理コマンドで変更を公開し、プルリクエストを開けない場合は、代わりに公開した内容を報告します。git リポジトリの外で `/batch` を実行するには、Claude Code v2.1.281 以降が必要です。
 

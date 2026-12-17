@@ -139,7 +139,7 @@ v2.1.217 より前では、すべての変数は独立してキーごとの設�
 | `OTEL_LOGS_EXPORT_INTERVAL` | ログのエクスポート間隔（ミリ秒、デフォルト: 5000） | `1000`, `10000` |
 | `OTEL_LOG_USER_PROMPTS` | ユーザープロンプトの内容のログ記録を有効にします（デフォルト: 無効） | 有効にするには `1` |
 | `OTEL_LOG_ASSISTANT_RESPONSES` | `assistant_response` イベントでのアシスタント応答テキストのログ記録を有効にします（デフォルト: 無効）。未設定の場合は `OTEL_LOG_USER_PROMPTS` の値にフォールバックします | 有効にするには `1`、秘匿化したままにするには `0` |
-| `OTEL_LOG_TOOL_DETAILS` | ツールイベントとトレーススパン属性におけるツールパラメーターと入力引数のログ記録を有効にします。対象は Bash コマンド、MCP サーバー名とツール名、スキル名、ユーザーが作成したワークフロー名、ツール入力です。また、`user_prompt` イベントでのカスタムコマンド、プラグインコマンド、MCP コマンドの名前と、[コストおよびトークンのカウンター](#cost-counter)での実際のエージェント名、スキル名、プラグイン名、MCP サーバー名とツール名も有効にします（デフォルト: 無効）。Claude Desktop の組み込みサーバーについては、Claude Desktop が所有するセッションでは、このフラグがオフでも `tool_decision`/`tool_result` で `mcp_server_name`/`mcp_tool_name` が出力されます。この例外には Claude Code v2.1.214 以降が必要です | 有効にするには `1` |
+| `OTEL_LOG_TOOL_DETAILS` | ツールイベントとスパン属性におけるツールパラメーターのログ記録を有効にします。対象は Bash コマンド、[MCP サーバー名とツール名](#audit-mcp-activity)、スキル名、ユーザーが作成したワークフロー名、ツール入力です（デフォルト: 無効）。`tool_name` など一部のスパン属性は、設定にかかわらず MCP サーバー名とツール名を保持します。[Claude Desktop が所有するセッション](#tool-decision-event)では、`tool_decision`/`tool_result` イベントに、Claude Desktop のプロセス内サーバーについての `mcp_server_name`/`mcp_tool_name` が引き続き含まれます。[この変数が追加するその他の詳細](#security-and-privacy)を参照してください | 有効にするには `1`、未設定時に [`plugin.name` と `skill.name`](#cost-counter) に表示される可能性のあるサードパーティのプラグイン名とスキル名を非表示にするには `0` |
 | `OTEL_LOG_TOOL_CONTENT` | [`tool.output` スパンイベント](#tool-output-span-event)でのツールコンテンツのログ記録を有効にします（デフォルト: 無効）。スパン属性は[独自のゲート](#new-context-gates)のもとでツールコンテンツを保持します。[トレース](#traces-beta)が必要です。コンテンツはコンテンツ上限（デフォルトで 60 KB）で切り詰められます | 有効にするには `1` |
 | `OTEL_LOG_MANAGED_SETTINGS` | 秘匿化された管理設定と、秘匿化前の設定の SHA-256 ダイジェストを[管理設定の解決](#managed-settings-resolved-event)イベントに追加します（デフォルト: 無効）。プロジェクト設定またはローカル設定の値ではオンになりません。Claude Code v2.1.274 以降が必要です | 有効にするには `1` |
 | `OTEL_LOG_RAW_API_BODIES` | Anthropic Messages API のリクエストとレスポンスの完全な JSON を `api_request_body` / `api_response_body` ログイベントとして出力します（デフォルト: 無効）。ボディには会話履歴全体が含まれる場合があります。これを有効にすることは、`OTEL_LOG_USER_PROMPTS`、`OTEL_LOG_TOOL_DETAILS`、`OTEL_LOG_TOOL_CONTENT` によって公開されるすべての内容への同意を意味します。[Code Mode](https://code.claude.com/docs/ja/code-mode.md#trace-calls-from-code) では、ボディには含まれない出力を、後者 2 つの変数を通じてバックエンドが受け取ることがあります | コンテンツ上限（デフォルトで 60 KB）で切り詰められたインラインのボディには `1`、切り詰められていないボディをディスクに保存し、イベントに `body_ref` ポインターを含めるには `file:<dir>` |
@@ -308,11 +308,11 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `duration_ms` | 再試行を含む実時間 | |
 | `ttft_ms` | リクエスト開始から API のレスポンスストリームの最初のイベントが届くまでの時間（ミリ秒）。このストリームイベントは最初のトークンより前に届きます | |
 | `first_content_ms` | リクエスト開始から、成功した試行の最初のコンテンツブロックまでの時間（ミリ秒）。非ストリーミングパスにフォールバックしたリクエストでは付与されません。Claude Code v2.1.268 以降が必要です | |
-| `input_tokens` | API の使用量ブロックから取得した入力トークン数。プロンプトキャッシュから読み取られたトークンや書き込まれたトークンは含まれず、それらは `cache_read_tokens` と `cache_creation_tokens` で報告されます | |
+| `input_tokens` | 入力トークン数。プロンプトキャッシュから読み取られたトークンや書き込まれたトークンは含まれず、それらは `cache_read_tokens` と `cache_creation_tokens` で報告されます | |
 | `output_tokens` | 出力トークン数 | |
 | `cache_read_tokens` | プロンプトキャッシュから読み取られたトークン | |
 | `cache_creation_tokens` | プロンプトキャッシュに書き込まれたトークン | |
-| `request_id` | API リクエスト ID。`request_id` [イベント相関属性](#event-correlation-attributes)と同じ値です | |
+| `request_id` | 最終試行の API リクエスト ID。その試行の `request_id` [イベント相関属性](#event-correlation-attributes)と同じ値です | |
 | `gen_ai.response.id` | `request_id` と同じ値。OpenTelemetry GenAI セマンティック規約 | |
 | `client_request_id` | 最終試行のクライアント生成 `x-client-request-id` | |
 | `attempt` | このリクエストで行われた試行の合計回数 | |
@@ -324,7 +324,7 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `stop_reason` | API レスポンスの `stop_reason`（`end_turn`、`tool_use`、`max_tokens`、`stop_sequence`、`pause_turn`、`refusal` など） | |
 | `gen_ai.response.finish_reasons` | `stop_reason` と同じ値を文字列配列でラップしたもの。OpenTelemetry GenAI セマンティック規約 | |
 
-各再試行は、`attempt` 属性と `client_request_id` 属性を持つ `gen_ai.request.attempt` スパンイベントとしても記録されます。
+各再試行は、`attempt` 属性と `client_request_id` 属性を持つ `gen_ai.request.attempt` スパンイベントとしても記録されます。v2.1.349 以降では、リクエストの試行が複数の [`api_request` イベント](#api-request-event)を記録した場合、`claude_code.llm_request` スパンの各トークン数はそれらのイベント全体の合計になります。
 
 **`claude_code.tool`**
 
@@ -542,7 +542,7 @@ Claude Code は、これらの値を OTLP リソースブロックで送信す�
 * **Desktop を実行しているコンピューターで設定した**: Desktop は、そこで設定した値を SSH セッションに渡しません
 * **`/etc/profile` など、ログインシェルのみが読み取るファイルでエクスポートした**: ログインシェルから `claude` を実行した場合は名前が届きますが、Desktop SSH セッションでは届きません。Desktop はログインシェル経由で Claude Code を起動しません。代わりに、リモートマシン上の[管理設定ファイル](https://code.claude.com/docs/ja/desktop.md#managed-settings)の `env` で変数を設定してください。
 * **値の中にスペースが含まれている**: この場合、Claude Code は `host.name` をイベントやデータポイントに含めないことがあります。どの値にスペースが含まれているかを確認するには、リモートマシン上のセッションで `/status` を実行してください。[値からスペースを取り除いてください](#multi-team-organization-support)。
-* **他の何かがすでにこの変数を設定している**: デスクトップアプリが開始するセッションでは、起動環境ですでに設定されている変数が[設定ファイルより優先されます](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)。[デバッグログ](https://code.claude.com/docs/ja/debug-your-config.md)で、無視された変数の名前を確認できる場合があります。サードパーティの Desktop デプロイが、提供する環境で [OTLP エンドポイントを指定している](#how-managed-settings-lock-the-otlp-destination)場合、その環境には Desktop 独自の `OTEL_RESOURCE_ATTRIBUTES` が含まれます。
+* **別の何かがすでに変数を設定している**：デスクトップアプリが開始するセッションでは、起動環境ですでに設定されている変数が[設定ファイルよりも優先される場合があります](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)。[デバッグログ](https://code.claude.com/docs/ja/debug-your-config.md)で、無視された変数の名前を確認できる場合があります。サードパーティの Desktop デプロイが、提供する環境で [OTLP エンドポイントを指定している](#how-managed-settings-lock-the-otlp-destination)場合、その環境には Desktop 独自の `OTEL_RESOURCE_ATTRIBUTES` が含まれます。
 
 ### 設定例
 
@@ -777,8 +777,9 @@ Claude Code を介して git コミットを作成したときにインクリメ
 * `speed`：リクエストが fast mode を使用した場合は `"fast"`。それ以外の場合は含まれません
 * `effort`：リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)：`"low"`、`"medium"`、`"high"`、`"xhigh"`、`"max"`。effort をサポートしないモデルの場合など、Claude Code が effort レベルを送信しない場合は含まれません。
 * `agent.name`：リクエストを発行したサブエージェントの種類。組み込みエージェントの名前と公式マーケットプレイスのプラグインのエージェントはそのまま表示されます。その他のユーザー定義エージェントの名前は `"custom"` に置き換えられます。名前付きのサブエージェントの種類によって発行されたリクエストでない場合は含まれません。
-* `skill.name`：リクエストに対してアクティブなスキル。Skill ツールまたは `/` コマンドによって設定されるか、生成されたサブエージェントに継承されます。組み込み、バンドル、ユーザー定義、公式マーケットプレイスのプラグインのスキル名はそのまま表示されます。サードパーティのプラグインのスキル名は `"third-party"` に置き換えられます。アクティブなスキルがない場合は含まれません。
-* `plugin.name`：アクティブなスキルまたはサブエージェントがプラグインによって提供されている場合はその所有プラグイン、またはリクエストを行った `$.model` 呼び出しを持つプラグイン。公式マーケットプレイスのプラグイン名はそのまま表示されます。サードパーティのプラグイン名は `"third-party"` に置き換えられます。その他のリクエストには含まれません。
+* `skill.name`：リクエストに対してアクティブなスキル。Skill ツールまたは `/` コマンドによって設定されるか、生成されたサブエージェントに継承されます。組み込み、バンドル、ユーザー定義、公式マーケットプレイスのプラグインのスキル名はそのまま表示されます。サードパーティのプラグインのスキル名は、`plugin.name` で説明しているように `"third-party"` に置き換えられる場合があります。アクティブなスキルがない場合は含まれません。
+* `plugin.name`：アクティブなスキルまたはサブエージェントがプラグインによって提供されている場合はその所有プラグイン、またはリクエストを行った `$.model` 呼び出しを持つプラグイン。公式マーケットプレイスのプラグイン名はそのまま表示されます。サードパーティのプラグイン名は `"third-party"` に置き換えられる場合があります。その他のリクエストには含まれません。
+  * v2.1.348 以降、`OTEL_LOG_TOOL_DETAILS` が未設定の場合、サードパーティのプラグインとそのスキルの名前が `plugin.name` と `skill.name` にそのまま表示されることがあります。両方の属性でサードパーティの名前を非表示にするには、`OTEL_LOG_TOOL_DETAILS=0` を設定してください。
 * `marketplace.name`：所有プラグインのインストール元のマーケットプレイス。`OTEL_LOG_TOOL_DETAILS=1` が設定されていても、公式マーケットプレイスのプラグインに対してのみ発行されます。それ以外の場合は含まれません。
 * `mcp_server.name`：このリクエストが使用したツール結果を持つ MCP サーバー。組み込み、claude.ai プロキシ経由、公式レジストリのサーバー名はそのまま表示されます。ユーザーが設定したサーバー名は `"custom"` に置き換えられます。リクエストが MCP ツール結果を使用しなかった場合は含まれません。v2.1.222 より前は、Claude Code はツール結果を使用したリクエストだけでなく、MCP ツール呼び出し後のすべてのリクエストにこの属性を設定していたため、これを集計するダッシュボードではアップグレード後に値が減少します。
   * v2.1.312 以降、Anthropic の公式マーケットプレイスのプラグインが宣言する固定 URL のリモートサーバーの名前も、`plugin_<plugin>_<server>` としてそのまま表示されます。プラグインのマーケットプレイスのコピーが Anthropic の登録済みソースから取得されたものでない場合（クラウドセッションでシードディレクトリからマウントされたものなど）、この名前は `"custom"` に置き換えられます。
@@ -800,13 +801,13 @@ Claude Code を介して git コミットを作成したときにインクリメ
 
 #### コード編集ツール決定カウンター
 
-ユーザーが Edit、Write、NotebookEdit ツールの使用を承認または拒否したときにインクリメントされます。
+Edit、Write、NotebookEdit の権限決定（権限モード、ルール、フックによる決定を含む）が行われたときにインクリメントされます。`Read` または `Edit` の拒否ルールによって拒否された Edit および Write の呼び出しのほとんどは、このカウンターをインクリメントしません。
 
 **属性**：
 
 * すべての[標準属性](#standard-attributes)
 * `tool_name`：ツール名（`"Edit"`、`"Write"`、`"NotebookEdit"`）
-* `decision`：ユーザーの決定（`"accept"`、`"reject"`）
+* `decision`：`"accept"` または `"reject"`
 * `source`：決定の出所。`"config"`、`"hook"`、`"user_permanent"`、`"user_temporary"`、`"user_abort"`、`"user_reject"` のいずれか。各値の意味については[ツール決定イベント](#tool-decision-event)を参照してください。
 * `language`：編集されたファイルのプログラミング言語。`"TypeScript"`、`"Python"`、`"JavaScript"`、`"Markdown"` など。認識されないファイル拡張子の場合は `"unknown"` を返します。
 
@@ -832,8 +833,8 @@ Claude Code は、OpenTelemetry のログ/イベントを介して以下のイ�
 | `prompt.id` | ユーザープロンプトの処理中に生成されたすべてのイベントを関連付ける UUID v4 識別子 |
 | `event.sequence` | イベントの順序付けに使用する 0 始まりのカウンター。セッションごとではなく Claude Code プロセスごとにカウントされます |
 | `message.uuid` | セッショントランスクリプト（`~/.claude/projects/*/*.jsonl` ファイル）に保存されたメッセージの UUID。`assistant_response`、`api_response_body`、および [`user_prompt`](#user-prompt-event) に存在します。ただし、0 個または複数のメッセージを生成する可能性があるコマンドディスパッチは除きます。`api_response_body` と、[`tool_use_id` のない](#assistant-response-event) `assistant_response` イベントでは、これはレスポンスの最終トランスクリプトエントリであり、次のターンの `parentUuid` はここから連結されます。`api_response_body` では Claude Code v2.1.274 以降が必要です |
-| `request_id` | `request-id` レスポンスヘッダーから読み取られる、サーバーが割り当てた API リクエストの ID。例：`req_011...`。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) のように `request-id` ヘッダーのないレスポンスでは、代わりに `x-amzn-requestid` ヘッダーから値が取得されます。レスポンスがいずれかのヘッダーを持つ場合、`api_request`、`api_error`、`api_refusal`、`assistant_response`、`api_response_body`、[`tool_result`](#tool-result-event)、[`tool_decision`](#tool-decision-event) に含まれます。`llm_request` トレーススパンの同じ属性と一致します。`x-amzn-requestid` ソースには Claude Code v2.1.282 以降が必要です |
-| `client_request_id` | `x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。ファーストパーティの API 接続では `api_request` と `api_error` に含まれます。サードパーティのプロバイダーバックエンドの場合、およびリクエストが非ストリーミングのフォールバックを通じて再試行された場合は含まれません。リクエストとそのレスポンスを対応付け、サーバーの `request_id` が生成されなかったタイムアウトなどの失敗でも利用できます。`llm_request` トレーススパンの同じ属性と一致します |
+| `request_id` | `request-id` レスポンスヘッダーから読み取られる、サーバーが割り当てた API リクエストの ID。例：`req_011...`。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) のように `request-id` ヘッダーのないレスポンスでは、代わりに `x-amzn-requestid` ヘッダーから値が取得されます。レスポンスがいずれかのヘッダーを持つ場合、`api_request`、`api_error`、`api_refusal`、`assistant_response`、`api_response_body`、[`tool_result`](#tool-result-event)、[`tool_decision`](#tool-decision-event) に含まれます。`x-amzn-requestid` ソースには Claude Code v2.1.282 以降が必要です |
+| `client_request_id` | `x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。ファーストパーティの API 接続では `api_request` と `api_error` に含まれます。サードパーティのプロバイダーバックエンド、一部のバックグラウンドリクエスト、および非ストリーミングのフォールバックを通じた再試行では含まれません。リクエストとそのレスポンスを対応付け、サーバーの `request_id` が生成されなかったタイムアウトなどの失敗でも利用できます。リクエストがキャンセルされた場合を除き、`llm_request` トレーススパンには最後の試行の値が含まれます |
 
 プロンプトによってトリガーされたすべてのアクティビティをトレースするには、特定の `prompt.id` の値でイベントをフィルタリングします。これにより、そのプロンプトの処理中に発生した user\_prompt イベント、api\_request イベント、tool\_result イベントが返されます。
 
@@ -927,7 +928,7 @@ Claude Code は、OpenTelemetry のログ/イベントを介して以下のイ�
 
 #### API リクエストイベント
 
-Claude への各 API リクエストに対してログに記録されます。
+API レスポンスに対してログに記録されます。
 
 **イベント名**：`claude_code.api_request`
 
@@ -949,6 +950,7 @@ Claude への各 API リクエストに対してログに記録されます。
 * `cache_creation_5m_tokens`、`cache_creation_1h_tokens`：API レスポンスが 5 分の[キャッシュ有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime)でキャッシュに書き込まれたと報告したトークン数と、1 時間の有効期間で書き込まれたトークン数。API レスポンスがこれらを報告しない場合は、`cache_creation_tokens` がゼロより大きくても両方とも `0` になります。Claude Code v2.1.300 以降が必要です
 * `request_id`：API リクエスト ID。例：`"req_011..."`。[イベント相関属性](#event-correlation-attributes)で説明しています。
 * `client_request_id`：`x-client-request-id` リクエストヘッダーとして送信される、クライアントが生成した UUID。含まれる条件については[イベント相関属性](#event-correlation-attributes)の表を参照してください
+* `request_status`：Claude Code がレスポンスの読み取りを停止した場合は `"cancelled"`、レスポンスストリームが途切れた場合は `"failed"`、それ以外の場合は含まれません。いずれの値の場合も、`output_tokens` は推定値である可能性があります。Claude Code v2.1.349 以降が必要です
 * `speed`：fast mode がアクティブだったかどうかを示す `"fast"` または `"normal"`
 * `query_source`：リクエストを発行したサブシステム。`"repl_main_thread"`、`"compact"`、またはサブエージェント名など
 * `effort`：リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)：`"low"`、`"medium"`、`"high"`、`"xhigh"`、`"max"`。effort をサポートしないモデルの場合など、Claude Code が effort レベルを送信しない場合は含まれません。
@@ -1049,7 +1051,7 @@ API リクエストが `stop_reason: "refusal"` を返したときにログに�
 
 #### ツール決定イベント
 
-ツールの権限決定（承認/拒否）が行われたときにログに記録されます。
+ツールの権限決定（承認/拒否）が行われたときにログに記録されます。`Read` または `Edit` の拒否ルールによって拒否された Read、Write、Edit の呼び出しのほとんどは、拒否はされますが、このイベントを送信しません。
 
 **イベント名**：`claude_code.tool_decision`
 
@@ -1134,7 +1136,7 @@ Claude Code は `claude_code.safety_event` の送信を停止しました：
 * **v2.1.312 以降**：これらのバージョンはこのイベントを送信せず、オンにする設定もありません
 * **v2.1.307 から v2.1.311**：セッションは次回の機能フラグの更新時にこのイベントの送信を停止します。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry など、[機能フラグを取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)しないセッションでは、送信が続くことがあります。
 
-拒否されたツール呼び出しを確認するには、[`tool_decision`](#tool-decision-event) イベントをクエリしてください。このイベントは呼び出しが拒否されたことを示しますが、どのチェックが拒否したかを常に示すわけではありません。
+拒否されたツール呼び出しについては、[ツール決定イベント](#tool-decision-event)を使用してください。
 
 ここで説明するイベントの詳細は v2.1.307 から v2.1.311 のイベントに関するもので、これらのバージョンでは安全性イベントは次のような[ケース](#safety-event-categories)を記録します：
 
@@ -1280,7 +1282,7 @@ MCP サーバーが接続、切断、または接続に失敗したときにロ�
 * `error_code`: 接続に失敗した場合のエラーコード
 * `is_plugin`: サーバーがプラグインによって提供されている場合は `true`、それ以外の場合は `false`
 * `plugin_id_hash`（`is_plugin` が `true` の場合）: プラグイン名とマーケットプレイスの安定したハッシュ。名前を公開せずにプラグインごとにイベントをグループ化するために使用します。Claude Code は[プラグイン読み込みイベント](#plugin-loaded-event)で説明している方法でこれを計算します
-* `plugin.name`（`is_plugin` が `true` の場合）: サーバーを提供するプラグインの名前。サードパーティプラグインの場合、`OTEL_LOG_TOOL_DETAILS=1` でない限り、これはリテラル文字列 `"third-party"` になります。これにより、デフォルトではサードパーティプラグインの名前がログに表示されないよう保護されます。Anthropic の公式ソースからのプラグインは常に名前で識別されます。`plugin_id_hash` 属性と `plugin.name` 属性はユーザー自身の監視バックエンドに送られ、Anthropic には送信されません
+* `plugin.name`（`is_plugin` が `true` の場合）: サーバーを提供するプラグインの名前。サードパーティプラグインの場合、`OTEL_LOG_TOOL_DETAILS=1` でない限り、これはリテラル文字列 `"third-party"` になります。Anthropic の公式マーケットプレイスおよび組み込みバンドルからのプラグインは名前で識別されます。`plugin_id_hash` 属性と `plugin.name` 属性はユーザー自身の監視バックエンドに送られ、Anthropic には送信されません
 * `server_name`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: 設定されたサーバー名
 * `error`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: 接続に失敗した場合の完全なエラーメッセージ
 
@@ -1683,7 +1685,7 @@ Claude Code は、`ANTHROPIC_BASE_URL` の背後にあるゲートウェイま�
 
 ### 再試行枯渇の検出
 
-Claude Code は失敗した API リクエストを内部的に再試行し、あきらめた後にのみ単一の `claude_code.api_error` イベントを出力するため、イベント自体がそのリクエストの終端信号です。中間再試行試行は個別のイベントとしてログされません。
+Claude Code は失敗した API リクエストを内部的に再試行し、あきらめた後にのみ単一の `claude_code.api_error` イベントを出力するため、イベント自体がそのリクエストの終端信号です。
 
 イベントの `attempt` 属性は、試行回数を記録します。`CLAUDE_CODE_MAX_RETRIES` はデフォルトで 10 で、15 で上限です。[`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/ja/env-vars) を設定すると、デフォルトはより高くなり、上限はなくなります。
 
@@ -1691,7 +1693,16 @@ Claude Code は失敗した API リクエストを内部的に再試行し、あ
 
 より低い値でも再試行が尽きたことを意味する場合があります: Claude Code がストリーミングの失敗後にリクエストを再発行するたびに、`attempt` は `1` から再び開始されるためです。
 
-セッションが回復したものと停止したものを区別するには、イベントを `session.id` でグループ化し、エラーの後に後続の `api_request` イベントが存在するかどうかを確認します。
+セッションが回復したものと停止したものを区別するには、`api_error` イベントの後に完了したリクエストがあるかどうかを確認します:
+
+1. イベントを `session.id` でグループ化します
+2. メイン会話に `request_status` のない後続の [`api_request` イベント](#api-request-event) がある場合、そのセッションを回復したものとしてカウントします。メイン会話の `query_source` は、対話型ターミナルセッションでは `repl_main_thread` で始まり、`claude -p` または Agent SDK セッションでは `sdk` です。
+
+### Claude Code のアップグレード後に増加したリクエスト数とトークン数を解釈する
+
+v2.1.349 以降、Claude Code は以前のバージョンがログに記録せずに送信していたリクエストをログに記録するため、アップグレード後にダッシュボードのリクエスト数、トークン合計、コストが増加して表示される場合があります。追加された [`api_request` イベント](#api-request-event) は、`request_status` でマークされるキャンセルまたは失敗した応答と、モデルの検証、クォータ、API キーのチェックなどのバックグラウンドリクエストを対象とします。
+
+リクエスト数やアクティブユーザー数からこれらのチェックを除外するには、`query_source` が `"model_validation"`、`"quota_check"`、または `"verify_api_key"` であるイベントを除外します。
 
 ### イベント分析
 
@@ -1785,7 +1796,7 @@ Claude Code が直接 API キーで認証する場合、または Amazon Bedrock
 | ログイン、ログアウト、認証失敗 | `auth` | `action`、`success`、`error_category` |
 | MCP サーバー接続または失敗 | `mcp_server_connection` | `status`、`server_name`、`is_plugin`、`error_code` |
 | プラグインがインストールされ、そのソース | `plugin_installed` | `plugin.name`、`marketplace.name`、`marketplace.is_official` |
-| 実行されたコマンドとタッチされたファイル | `tool_result`（実行）または `tool_decision`（拒否）（`OTEL_LOG_TOOL_DETAILS=1` の場合） | `tool_parameters`；`tool_input`（`tool_result` のみ） |
+| 実行されたコマンドとタッチされたファイル | `tool_result`（実行）または [`tool_decision`](#tool-decision-event)（拒否された Bash コマンド）（`OTEL_LOG_TOOL_DETAILS=1` の場合） | `tool_parameters`；`tool_input`（`tool_result` のみ） |
 | マシンが実行する管理設定ソース、そのポリシーヘルパーが正常かどうか、およびマシンが起動を拒否した理由 | `managed_settings_resolved` | `managed_settings.trigger`、`managed_settings.sources`、`managed_settings.source_behavior`、`managed_settings.helper.state`、`error.type`；`managed_settings.settings` および `managed_settings.resolved_sha256`（`OTEL_LOG_MANAGED_SETTINGS=1` の場合） |
 
 Claude Code は生のイベントストリームのみを出力します。異常検出、ベースライン化、セッション間の相関、アラートは SIEM または可観測性バックエンドの責任です。
@@ -1926,7 +1937,7 @@ Claude Code は生のイベントストリームのみを出力します。異�
   * `tool_result` および `tool_decision` イベントには、Bash コマンド、MCP サーバー名とツール名、スキル名を含む `tool_parameters` 属性が含まれます。`full_command` などのフィールドは切り詰められずに出力されます
   * `tool_result` イベントには、さらにファイルパス、URL、検索パターン、その他の引数を含む `tool_input` 属性が含まれます。512 文字を超える個々の値は切り詰められ、合計は約 4 K 文字に制限されます
   * `user_prompt` イベントには、カスタムコマンド、プラグインコマンド、MCP コマンドの `command_name` がそのまま含まれます
-  * [コストとトークンのカウンター](#cost-counter)、および `api_request`、`api_error`、`api_refusal` イベントは、その帰属属性に実際のエージェント名、スキル名、プラグイン名、MCP サーバー名とツール名を保持します
+  * [コストとトークンのカウンター](#cost-counter)、および `api_request`、`api_error`、`api_refusal` イベントは、通常は隠されているエージェント名、スキル名、プラグイン名、MCP サーバー名とツール名を保持します
   * `claude_code.tool` スパンは、`file_path` などの入力から派生した属性を保持します。詳細なベータトレースでは、[`tool_input`](#new-context-gates) 属性も保持します
 * ツールのコンテンツは、デフォルトではトレーススパンに記録されません。これを含めるには、`OTEL_LOG_TOOL_CONTENT=1` を設定します。すると、`claude_code.tool` スパンは、生のファイル内容、Bash コマンドの出力、および MCP ツール、WebFetch、WebSearch が返す内容を含む [`tool.output` スパンイベント](#tool-output-span-event)を保持します。これらは属性ごとにコンテンツ制限（デフォルトは 60 KB）で切り詰められます。MCP ツール、WebFetch、WebSearch の結果には Claude Code v2.1.283 以降が必要です。ツールのコンテンツは、[スパンごとにゲートが異なる `new_context`](#new-context-gates) を通じてもスパンに含まれます。必要に応じてテレメトリバックエンドでこれらの属性をフィルタリングまたは秘匿化するよう設定してください
 * 生の Anthropic Messages API のリクエストボディとレスポンスボディは、デフォルトではログに記録されません。これらを含めるには、シェル、ユーザー設定、または管理設定で `OTEL_LOG_RAW_API_BODIES` を設定します。[プロジェクト設定とローカル設定](https://code.claude.com/docs/ja/settings-reference.md#variables-claude-code-ignores-in-env)では無視されます。

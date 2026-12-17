@@ -14,7 +14,7 @@ agent:
 
 > Claude Desktop から SSH 経由でリモートマシン上の Claude Code を実行し、そこでタスクを実行したままにします。
 
-SSH セッションでは、手元のコンピューター上の Claude Desktop で作業しながら、開発用マシンやクラウド VM などのリモートマシン上で Claude Code を実行します。
+SSH セッションでは、手元のコンピューター上の Claude Desktop で作業しながら、開発用マシンやクラウド VM などのリモートマシン上で Claude Code を実行します。そのマシン上のコードを扱う場合や、ノートパソコンを閉じた後もタスクを実行し続けたい場合に使用します。
 
 > [!NOTE]
 >
@@ -40,25 +40,23 @@ SSH セッションを開始するには、手元のコンピューターのタ�
 
 > [!WARNING]
 >
-> 信頼できるマシンにのみ接続してください。Desktop が接続している間、リモートマシンを乗っ取った人物はその接続を使って Claude 内でユーザーになりすますことができます。セッションが Auto または Bypass permissions モードで実行されている場合、その人物は手元のコンピューター上で Claude の一部のツールを使用することもできます。
+> 信頼できるマシンにのみ接続してください。リモートマシンを乗っ取った人物は、接続を切断した後でも、Claude 内でユーザーになりすますことができます。接続している間は、その人物が手元のコンピューター上で Claude の一部のツールを使用することもできます。
 
 接続してセッションを開始するには、次の手順に従います。
 
 **1. Add SSH connection ダイアログを開く**
 
-Desktop の **Code** タブで、ツールチップに **Runs on** または **Environment** と表示される[環境セレクター](https://code.claude.com/docs/ja/desktop.md#start-a-session)を開きます。**Other machines** を選択し、次に **Add SSH connection** を選択します。**Other machines** サブメニューが表示されない場合は、**Add SSH connection…** を選択します。
+Desktop の **Code** タブで、ツールチップに **Runs on** または **Environment** と表示される[環境セレクター](https://code.claude.com/docs/ja/desktop.md#start-a-session)を開きます。
+
+**Add SSH connection** を選択します。表示されない場合は、先に **Other machines** サブメニューを開きます。
 
 **2. ホストを入力する**
 
-**SSH host** フィールドに、ターミナルで `ssh` の後に入力するものを入力します。`devbox` のような `~/.ssh/config` の名前、または `dev@build.example.com` のような `user@hostname` のいずれかです。
+**SSH host** フィールドに、`devbox` のような `~/.ssh/config` の名前、または `dev@build.example.com` のような `user@hostname` を入力します。
 
-ターミナルで `ssh` にポートやキーファイルを渡している場合は、**SSH port** または **SSH key (optional)** フィールドに入力します。
+`ssh` コマンドでポート、ユーザー、キーファイルのみを指定している場合は、`ssh -p 2222 -i ~/.ssh/id_ed25519 dev@build.example.com` のようにコマンド全体を貼り付けることができます。`-J` などそれ以外のオプションがある場合は、すべての設定を [`~/.ssh/config`](#use-your-ssh-configuration) の `Host` エントリにまとめ、そのエントリの名前を入力します。
 
-**3. 必要に応じて worktree フォルダーを設定する**
-
-新しいセッションが [worktree](https://code.claude.com/docs/ja/desktop.md#run-a-session-in-its-own-worktree) を使用するときに Desktop がそれを作成する場所を選ぶには、オプションの **Worktree folder** フィールドに `~/worktrees` などのリモートマシン上のフォルダーを入力します。Windows のリモートマシンでは、Desktop はこのフィールドを無視し、プロジェクトフォルダー内に worktree を作成します。
-
-**4. 接続をテストして保存する**
+**3. 接続をテストする**
 
 **Test connection** を選択します。
 
@@ -68,11 +66,19 @@ Desktop の接続中に、次のダイアログが表示されることがあり
 * `Connect to <host> for the first time?`: **Trust and connect** を選択する前に[ホストキーを確認](#check-a-remote-machines-host-key)します
 * `ssh` が必要とする場合はログインプロンプト: パスワード、キーのパスフレーズ、またはワンタイムコードを入力します
 
-`Connection failed` が表示された場合は、[SSH セッションのトラブルシューティング](https://code.claude.com/docs/ja/desktop-ssh-troubleshooting.md)を参照してください。それ以外の場合は、**Add SSH connection** を選択して接続を保存します。
+`Connection failed` が表示された場合は、[SSH セッションのトラブルシューティング](https://code.claude.com/docs/ja/desktop-ssh-troubleshooting.md)を参照してください。
+
+**4. 接続を保存する**
+
+新しいセッションが [worktree](https://code.claude.com/docs/ja/desktop.md#run-a-session-in-its-own-worktree) を使用するときに Desktop がそれを作成する場所を選ぶには、オプションの **Worktree folder** フィールドに `~/worktrees` などのリモートマシン上のフォルダーを入力します。Windows のリモートマシンでは、Desktop はこのフィールドを無視し、プロジェクトフォルダー内に worktree を作成します。
+
+**Add SSH connection** を選択して接続を保存します。
 
 **5. プロジェクトフォルダーを選択する**
 
-保存後に何も自動で開かない場合は、環境セレクターの横にある **Choose folder** を選択します。メニューに **Folders** が表示されていればそれを選択し、次に接続名が付いた **Open a folder on** 項目を選択します。**Select remote folder** ダイアログで、コードを含むフォルダーを開き、**Select folder** を選択します。
+保存後に **Select remote folder** ダイアログが自動で開かない場合は、環境セレクターの横にある **Choose folder** を選択します。メニューが開いた場合は、**Folders** が表示されていればそれを選択し、次に接続名が付いた **Open a folder on** 項目を選択します。
+
+**Select remote folder** ダイアログで、コードを含むフォルダーを開き、**Select folder** を選択します。
 
 **6. ワークスペースの信頼ダイアログに応答する**
 
@@ -179,13 +185,13 @@ Desktop を通じてサインインするのは SSH セッション自体だけ�
 
 ### タスクを一晩実行したままにする
 
-タスクを一晩実行したままにするには、リモートマシン上で Claude Code のサインインを維持してください。そのサインインの有効期限が切れるとタスクが停止するためです。組織が[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)上で Desktop を運用している場合を除き、手元のコンピューター上の Claude Desktop が Claude Code を代わりにサインインさせます。サードパーティプロバイダーの場合は、[サードパーティ向け SSH ガイド](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions)を参照してください。
+タスクを夜間に実行し続けるには、リモートマシン上で Claude Code のサインイン状態を維持してください。サインインの有効期限が切れている間はタスクを続行できないためです。コンピューター上の Claude Desktop が Claude Code へのサインインを代わりに行います。ただし、組織が Desktop を[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)上で実行している場合は除きます。その場合は、[サードパーティ SSH ガイド](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions)を参照してください。
 
-Desktop は、最大 30 日間有効なサインインを Claude Code に付与できるため、コンピューターがスリープ中または電源オフでもタスクを実行し続けられます。このサインインはすべてのプランや組織で利用できるわけではありません。利用できる場合は、SSH 接続を保存した状態で次回 Desktop にサインインしたときに付与されます。早く取得したい場合は、Desktop からサインアウトして再度サインインしてください。
+Desktop は、最大 30 日間有効なサインインを Claude Code に付与できるため、コンピューターがスリープ中または電源オフでもタスクを実行し続けられます。このサインインはすべてのプランや組織で利用できるわけではありません。利用できる場合は、SSH 接続を保存した状態で次回 Desktop にサインインしたときに付与されます。早く取得したい場合は、タスクを実行している SSH セッションがない間に、Desktop からサインアウトして再度サインインしてください。
 
 Desktop は長期間のサインインがあるかどうかを表示しないため、離席する前に次のいずれかも行ってください。
 
-* **タスクに必要な時間が 6 時間以内の場合**: ノートパソコンを閉じるか Desktop を終了する前に、最後のメッセージを送信し、Claude が応答を開始するまで待ちます。サインインの残り時間が 6 時間未満の場合、そのメッセージの送信時に Desktop がサインインを更新できます。更新後、タスクには少なくとも 6 時間の猶予があります。更新されなかった場合、残り時間はまちまちで、わずか数分のこともあります。
+* **タスクに必要な時間が 6 時間以内の場合**: ノートパソコンを閉じるか Desktop を終了する前に、最後のメッセージを送信し、Claude が応答を開始してから 2 分間待ちます。これにより、Desktop がサインインを更新できます。
 * **タスクに必要な時間が 6 時間を超える場合**: Desktop がサインインを更新できるのは、Desktop が実行中でサインインしており、マシンに接続している間だけなので、Desktop を接続したままにします。コンピューターはスリープさせず、オンラインのまま、蓋を開けた状態にしておきます。リモートマシンおよび[ジャンプホスト](#use-your-ssh-configuration)には、プロンプトなしで機能するログインを使用して、ネットワークが切断された後に Desktop が自動で再接続できるようにします。
 
 Desktop はサインインの残り時間を表示しないため、停止させてはならないタスクには[クラウドセッション](https://code.claude.com/docs/ja/desktop.md#run-long-running-tasks-in-the-cloud)を開始してください。

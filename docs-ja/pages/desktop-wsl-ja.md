@@ -28,7 +28,10 @@ Windows では、Code タブは Windows 自体ではなく WSL 2 ディストリ
 
 **1. ディストリビューションを選択する**
 
-Code タブで新しいセッションを開始し、プロンプトボックスの下（[以前のレイアウト](https://code.claude.com/docs/ja/desktop.md#check-which-layout-you-have)ではその上）にある[環境セレクター](https://code.claude.com/docs/ja/desktop.md#start-a-session)を開きます。インストール済みの WSL 2 ディストリビューションが **WSL** の下に表示されます。1 つを選択してください。
+Code タブで新しいセッションを開始し、インストール済みの WSL 2 ディストリビューションを 1 つ選択します。表示される場所は、画面上のプロンプトボックスの位置によって異なります。
+
+* **ウィンドウの中央にある場合**：ボックスの下にある 2 番目のコントロールである **Runs on** メニューを開き、**Other machines** サブメニューを開きます
+* **それ以外の場所にある場合**：プロンプトボックスの下（[以前のレイアウト](https://code.claude.com/docs/ja/desktop.md#check-which-layout-you-have)ではその上）にある[環境セレクター](https://code.claude.com/docs/ja/desktop.md#start-a-session)を開き、**WSL** の下を確認します
 
 **2. フォルダを選択する**
 
@@ -55,8 +58,8 @@ Desktop の機能が WSL セッションで利用できない、または制限�
 
 WSL セッションの統合ターミナルやコネクタを設定でオンにすることはできません。
 
-* **Claude アカウント**: この 2 つの機能は個別に展開されています。**Help > Check for Updates…** を選択し、更新後も機能が表示されない場合は、特に対応する必要はありません。
-* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)**: Claude Desktop v7.37095.0 より前では、WSL セッションの **+** メニューにある **Connectors** 項目はグレーアウトされており、このバージョン以降では使用できます。[使用しているバージョン](https://code.claude.com/docs/ja/desktop.md#check-your-version)がそれより前の場合は、**Help > Check for Updates…** を選択してください。その項目が表示されない場合は、管理者に Desktop の更新を依頼してください。更新後もターミナルは利用できません。
+* **Claude アカウント**: [Desktop を更新](https://code.claude.com/docs/ja/desktop.md#check-your-version)してください。ターミナルは現在も段階的に展開中のため、更新後も表示されない場合があります。
+* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)**: Claude Desktop v7.37095.0 より前では、WSL セッションの **+** メニューにある **Connectors** 項目はグレーアウトされており、このバージョン以降では使用できます。[使用しているバージョン](https://code.claude.com/docs/ja/desktop.md#check-your-version)がそれより前の場合は、**Help > Check for Updates…** を選択してください。その項目が表示されない場合は、管理者に Desktop の更新を依頼してください。Microsoft Store からインストールした場合は、Store で更新してください。
 
 ## 管理対象デバイス
 

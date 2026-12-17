@@ -117,11 +117,11 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
       <td>[auto モード](https://code.claude.com/docs/ja/auto-mode-config.md)</td>
       <td>✓</td>
       <td>✓</td>
-      <td>注を参照 <sup>[2](#fn2)</sup></td>
+      <td>✓ <sup>[2](#fn2)</sup></td>
       <td>✓</td>
       <td>✓</td>
-      <td>注を参照 <sup>[2](#fn2)</sup></td>
-      <td>注を参照 <sup>[2](#fn2)</sup></td>
+      <td>✓ <sup>[2](#fn2)</sup></td>
+      <td>✓ <sup>[2](#fn2)</sup></td>
     </tr>
 
     <tr>
@@ -187,7 +187,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
       <td>✓</td>
       <td>✓</td>
       <td>✓</td>
-      <td>✗</td>
+      <td>✓</td>
     </tr>
   </tbody>
 </table>
@@ -248,7 +248,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 
 <sup>1</sup> Google Cloud（Google 管理）では、Web 検索は Opus 4、Sonnet 4、Haiku 4.5 以降のモデルで利用できます。\
 
-<sup>2</sup> これらのプロバイダーでは、auto モードは Claude Sonnet 5 以降、Opus 4.7 以降、Haiku 5.5、および Fable モデルのみをサポートします。[auto モードの設定](https://code.claude.com/docs/ja/auto-mode-config.md)を参照してください。これらのプロバイダーでセッションがどの権限モードで開始されるかについては、[セッションが開始されるモード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in)を参照してください。\
+<sup>2</sup> Amazon Bedrock、Google Cloud（Google 管理）、Microsoft Foundry で Opus 4.6 または Sonnet 4.6 を使用して auto モードを利用するには、Claude Code v2.1.328 以降が必要です。Haiku 5.5 の場合は v2.1.293 以降が必要です。サポートされているモデルについては、[Bedrock、Agent Platform、Foundry での auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)を参照してください。\
 
 <sup>3</sup> クラウドプロバイダーとの契約に従います。\
 
@@ -273,7 +273,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 > **部分的なサポート：**
 >
 > * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 経由のみ
-> * [auto モード](https://code.claude.com/docs/ja/auto-mode-config.md)：Sonnet 5 以降、Opus 4.7 以降、Haiku 5.5、および Fable モデルのみ
+> * [auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)：Opus 4.6 と Sonnet 4.6 には Claude Code v2.1.328 以降、Haiku 5.5 には v2.1.293 以降が必要
 > * [セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)：このマシン上の自分のセッション間のみ <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md)：AWS との契約に従います
 >
@@ -315,7 +315,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 > * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 経由
 > * [Web 検索](https://code.claude.com/docs/ja/tools-reference.md#websearch-tool-behavior)：Opus 4、Sonnet 4、Haiku 4.5 以降のモデル
 > * [fast mode](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform)：`global`、`us`、`eu` リージョンの Fable 5.2。Agent Platform が fast mode を拒否した場合は標準速度
-> * [auto モード](https://code.claude.com/docs/ja/auto-mode-config.md)：Sonnet 5 以降、Opus 4.7 以降、Haiku 5.5、および Fable モデルのみ
+> * [auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)：Opus 4.6 と Sonnet 4.6 には Claude Code v2.1.328 以降、Haiku 5.5 には v2.1.293 以降が必要
 > * [セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)：このマシン上の自分のセッション間のみ <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md)：Google Cloud との契約に従います
 >
@@ -323,16 +323,16 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 
 > [tab] Microsoft Foundry
 >
-> \*\*利用不可：\*\*すべての [Claude サブスクリプションが必要な機能](#features-that-require-a-claude-subscription)に加え、[fast mode](https://code.claude.com/docs/ja/fast-mode.md)、[Advisor](https://code.claude.com/docs/ja/advisor.md)、[チャネル](https://code.claude.com/docs/ja/channels.md)、[GitLab CI/CD](https://code.claude.com/docs/ja/gitlab-ci-cd.md)、[分析ダッシュボード](https://code.claude.com/docs/ja/analytics.md)、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)、[`/design-sync` および `/import` コマンド](https://code.claude.com/docs/ja/commands#all-commands)。
+> \*\*利用不可：\*\*すべての [Claude サブスクリプションが必要な機能](#features-that-require-a-claude-subscription)に加え、[fast mode](https://code.claude.com/docs/ja/fast-mode.md)、[Advisor](https://code.claude.com/docs/ja/advisor.md)、[チャネル](https://code.claude.com/docs/ja/channels.md)、[分析ダッシュボード](https://code.claude.com/docs/ja/analytics.md)、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)、[`/design-sync` および `/import` コマンド](https://code.claude.com/docs/ja/commands#all-commands)。
 >
 > **部分的なサポート：**
 >
 > * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 経由のみ
-> * [auto モード](https://code.claude.com/docs/ja/auto-mode-config.md)：Sonnet 5 以降、Opus 4.7 以降、Haiku 5.5、および Fable モデルのみ
+> * [auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)：Opus 4.6 と Sonnet 4.6 には Claude Code v2.1.328 以降、Haiku 5.5 には v2.1.293 以降が必要
 > * [セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)：このマシン上の自分のセッション間のみ <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md)：Azure との契約に従います
 >
-> \*\*代替手段：\*\*スケジュール設定には、`/schedule` の代わりに [`/loop`](https://code.claude.com/docs/ja/scheduled-tasks) を使用します。クラウドセッションの代わりには、[GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) を使用します。
+> \*\*代替手段：\*\*スケジュール設定には、`/schedule` の代わりに [`/loop`](https://code.claude.com/docs/ja/scheduled-tasks) を使用します。クラウドセッションの代わりには、[GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) または [GitLab CI/CD](https://code.claude.com/docs/ja/gitlab-ci-cd.md) を使用します。
 
 > [tab] Anthropic Console
 >

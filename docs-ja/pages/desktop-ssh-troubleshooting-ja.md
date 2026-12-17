@@ -153,7 +153,7 @@ Desktop を終了して再度開きます。
 | 接続を続けるかどうかを尋ねる | `ssh` が表示するフィンガープリントをそのマシン自体のものと[比較](https://code.claude.com/docs/ja/desktop-ssh.md#check-a-remote-machines-host-key)します。一致する場合にのみ `yes` と答えてください。異なる場合、または確認できない場合は、接続しないでください。 |
 | ホストキーが変更されたと警告する | 警告のフィンガープリントをそのマシン自体のものと[比較](https://code.claude.com/docs/ja/desktop-ssh.md#check-a-remote-machines-host-key)します。異なる場合、または確認できない場合は、接続しないでください。一致する場合にのみ、警告内の `Offending <type> key in <file>:<line>` を見つけ、そのファイルをテキストエディタで開いて、その行を削除します。その後、`ssh` を再度実行します。 |
 | 尋ねることなく不明なホストキーを拒否する | そのマシンの `known_hosts` 行を、確認対象の接続経由ではなく、そのマシンの管理者から入手します。`ssh` のメッセージにある名前を行のホスト名として、その行を `known_hosts` ファイルに追加し、`ssh` を再度実行します。 |
-| キーに関する質問なしにログインする、またはパスワードを要求する | パスワードを入力しないでください。[`ssh` がすでに信頼しているキーを確認してください](#check-the-keys-that-ssh-already-trusts)。 |
+| キーについて尋ねずに、ログインするかパスワードを要求する | パスワードを入力しないでください。[`ssh` がすでに信頼しているキーを確認してください](#check-the-keys-that-ssh-already-trusts)。 |
 
 確認したキーを `ssh` が受け入れたら、Claude Desktop で再試行します。Desktop がキーを再度拒否する場合は、[Desktop のログを取得してください](#get-claude-desktops-logs)。
 
@@ -192,7 +192,7 @@ SSH セッション内の一部のエラーカードは、停止したセッシ�
 | カードのタイトル | 意味 | 対処方法 |
 | - | - | - |
 | `Session was interrupted` | たとえばリモートマシン上の Claude Code プロセスが終了したため、セッションが停止しました | カードがメッセージを再送信するよう指示している場合を除き、**Try again** を選択するか `continue` を送信します |
-| `<host> doesn’t have this conversation` | Claude Code が会話の[保存された履歴](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)を見つけられませんでした。履歴はデフォルトでリモートマシンの `~/.claude/projects/` にあります | SSH ユーザーの `~/.claude/projects/` が見つからない場合は、ホームディレクトリをマウントするなどして復元し、**Try again** を選択します。**Start fresh** を選択すると、セッションは以前の会話に戻れなくなります。 |
+| `<host> doesn’t have this conversation` | Claude Code が会話の[保存された履歴](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)を見つけられませんでした。履歴はデフォルトでリモートマシンの `~/.claude/projects/` にあります | SSH ユーザーの `~/.claude/projects/` が見つからない場合は、ホームディレクトリをマウントするなどして復元します。見つかった場合も復元した場合も、**Try again** を選択します。**Start fresh** を選択すると、セッションは以前の会話に戻れなくなります。 |
 | `Lost connection to Claude Code on <host>` | Claude Desktop は、リモートマシン上の Claude Code の作業がまだ進行中かどうかを判断できません | 作業を 2 回実行してはならない場合は、まずリモートマシン上で作業が完了しているかどうかを確認します。**Continue here anyway** を選択すると、Claude Code がその作業を繰り返す可能性があります。会話の Claude Code プロセスがまだ実行中の可能性があるため、リモートマシン上でその会話に対して `claude --resume` を実行しないでください。 |
 | macOS リモートマシンでの `Couldn’t access this folder`、またはフォルダーを参照するときの `Couldn’t open this path` | macOS は、`~/Desktop`、`~/Documents`、`~/Downloads` 以下のフォルダーに SSH ログインからアクセスできないようにすることがあります | プロジェクトを `~/Desktop`、`~/Documents`、または `~/Downloads` から、ホームディレクトリ内の別のフォルダーに移動します。または、その Mac の管理者が **System Settings > General > Sharing > Remote Login** で [**Allow full disk access for remote users**](https://support.apple.com/guide/mac-help/mchlp1066/mac) をオンにすることもできます。この設定により、すべてのリモートユーザーがその Mac のディスクにフルアクセスできるようになります。 |
 
@@ -202,7 +202,7 @@ SSH セッション内の一部のエラーカードは、停止したセッシ�
 
 Claude Desktop が切断されている間、たとえば次のような理由でタスクが停止したり待機したりすることがあります。
 
-* **リモートマシン上の Claude Code のサインインの有効期限が切れた**: `Claude Code on <host> stopped when its sign-in ended` と表示されます。次回これを避けるには、[タスクを夜間に実行し続ける](https://code.claude.com/docs/ja/desktop-ssh.md#keep-a-task-running-overnight)に従ってください。
+* **リモートマシン上の Claude Code のサインインの有効期限が切れた**: タスクは Desktop が再接続するまで待機するか、`Claude Code on <host> stopped when its sign-in ended` と表示されて停止します。次回これを避けるには、[タスクを夜間に実行し続ける](https://code.claude.com/docs/ja/desktop-ssh.md#keep-a-task-running-overnight)に従ってください。
 * **Claude がユーザーからの承認または回答を必要としている**: Claude が尋ねる頻度を減らすには、[切断する前にタスクを準備する](https://code.claude.com/docs/ja/desktop-ssh.md#prepare-a-task-before-you-disconnect)を参照してください
 
 不在中に停止したタスクを続行するには、そのセッションを開き、**Try again** を選択するか、タスクの会話でメッセージを送信します。
@@ -223,6 +223,7 @@ Claude Desktop が切断されている間、たとえば次のような理由�
 * [macOS または Linux で、シェル変数または AWS 認証情報を必要とする `ProxyCommand`](#shell-variables-and-aws-credentials-in-a-proxycommand)
 * [コンテナに入る `RemoteCommand`](#sessions-in-a-container)
 * [ポートフォワーディング](#reach-a-port-on-the-remote-machine)
+* [ローカルネットワーク上の他のデバイスに接続する macOS のリモートマシン](#no-route-to-host-on-a-macs-local-network)
 
 これらの構成をいずれも使用していない場合は、[Desktop のログを取得して](#get-claude-desktops-logs)接続をトラブルシューティングしてください。
 
@@ -297,6 +298,12 @@ ssh -N -L 3000:localhost:3000 devbox
 ```
 
 接続されると、コマンドは何も出力しません。実行したままにして、`http://localhost:3000` を開きます。リモートマシンへの接続に SSH ポートまたはキーを指定する必要がある場合は、ポートを `-p` で、キーを `-i` で渡します。`ssh` が `open failed: administratively prohibited` を出力した場合は、マシンの管理者に `sshd_config` で `AllowTcpForwarding` を有効にするよう依頼してください。
+
+### Mac のローカルネットワークでの `No route to host`
+
+macOS のリモートマシンでは、macOS がセッションから Mac のローカルネットワークへのアクセスをブロックすることがあります。その場合、そのネットワーク上の別のデバイスに接続するコマンドは、ターミナルの `ssh` 経由では動作するにもかかわらず、`No route to host` で失敗します。
+
+セッションがネットワークにアクセスできるようにするには、その Mac の管理者に[ネットワークを Mac の許可されたローカルネットワークに追加する](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)よう依頼し、Mac を再起動します。これにより、Mac 上のすべてのプログラムがそのネットワークにアクセスできるようになります。この設定には macOS 15.5 以降が必要です。
 
 ## API、プロキシ、証明書のエラー
 

@@ -20,7 +20,7 @@ agent:
 
 GitHub Enterprise Server（GHES）サポートにより、組織は github.com ではなく自社管理の GitHub インスタンスでホストされているリポジトリで Claude Code を使用できます。Owner が GHES インスタンスを接続すると、開発者はリポジトリごとの設定なしでクラウドセッションを実行し、自動コードレビューを取得できます。インスタンスでホストされているプラグインマーケットプレイスもサポートされており、認証情報の要件は [GHES 上のプラグインマーケットプレイス](#plugin-marketplaces-on-ghes) で説明されているように、サーフェスによって異なります。
 
-github.com 上のリポジトリについては、[クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md) および [コードレビュー](https://code.claude.com/docs/ja/code-review.md) を参照してください。Claude を独自の CI インフラストラクチャで実行するには、[GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) を参照してください。
+github.com 上のリポジトリについては、[クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md) および [Code Review](https://code.claude.com/docs/ja/code-review.md) を参照してください。Claude を独自の CI インフラストラクチャで実行するには、[GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) を参照してください。データレジデンシーを備えた GitHub Enterprise Cloud でクラウドセッションを実行するには、Owner に [管理者セットアップ](#admin-setup) の手順に従ってもらい、`acme.ghe.com` などのエンタープライズのホスト名を入力してもらいます。
 
 ## GitHub Enterprise Server で動作する機能
 

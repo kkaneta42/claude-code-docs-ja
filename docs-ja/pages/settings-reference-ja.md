@@ -233,6 +233,7 @@ agent:
 | [`sandbox.ripgrep`](#sandbox-ripgrep) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)内で独自の ripgrep バイナリを使用します | サンドボックス設定 | User or managed |
 | [`sandbox.socatPath`](#sandbox-socatpath) | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)のプロキシが `PATH` 外の `socat` バイナリを使用するよう指定します | サンドボックス設定 | Managed |
 | [`showClearContextOnPlanAccept`](#showclearcontextonplanaccept) | [プランの承認画面](https://code.claude.com/docs/ja/permission-modes.md#review-and-approve-a-plan)に「clear context」オプションを表示します | インターフェースとターミナル | Any file |
+| [`showNotificationPreviews`](#shownotificationpreviews) | [デスクトップ通知](https://code.claude.com/docs/ja/terminal-config.md#get-a-terminal-bell-or-notification)で会話のプレビューを表示するかどうかを選択します | グローバル設定 | Global config |
 | [`showThinkingSummaries`](#showthinkingsummaries) | 折りたたまれた表示ではなく、Claude の[思考](https://code.claude.com/docs/ja/model-config.md#extended-thinking)の要約を表示します | モデルと応答 | Any file |
 | [`showTurnDuration`](#showturnduration) | 各応答の後に表示される「Cooked for」の所要時間を非表示にします | インターフェースとターミナル | Any file |
 | [`skillListingBudgetFraction`](#skilllistingbudgetfraction) | [スキル一覧](https://code.claude.com/docs/ja/skills.md#skill-descriptions-are-cut-short)のために確保するコンテキストを増減します | メモリとコンテキスト | Any file |
@@ -1075,7 +1076,9 @@ Claude Code はシェルコマンドを同じ方法では拒否しません。
 * [どのモードでも自動承認されないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)では、そのようなパスを読み取るシェルコマンドがいつプロンプトを表示するかを説明しています
 * [ブロック下のサンドボックス化されたコマンド](#sandboxed-commands-under-the-block)では、サンドボックス化されたコマンドが何を読み取れるかを説明しています
 
-シェルパーサーが追跡できない Bash コマンド（複数回ディレクトリを変更するものやサブシェルを実行するものなど）は、auto モードおよび `bypassPermissions` モードでもプロンプトを表示します。プロンプトは、コマンドが作業ディレクトリ外のパスを指定していない場合でも表示されます。このプロンプトは、コマンドが[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)で実行され、サンドボックスがブロックを強制する場合には適用されません。
+シェルパーサーが追跡できない Bash コマンド（複数回ディレクトリを変更するものやサブシェルを実行するものなど）は、`bypassPermissions` モードでもプロンプトを表示します。プロンプトは、コマンドがどのパスを指定しているかに関わらず表示されます。このプロンプトは、コマンドが[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)で実行され、サンドボックスがブロックを強制する場合には適用されません。
+
+Anthropic API への直接接続で auto モードまたは plan モードを使用している場合、[auto モードの分類器](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)は、[本来であればプロンプトが表示されるシェルコマンド](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)を確認できます。
 
 * **スコープ**: [`Any file`](#scopes)。いずれかのファイルの `true` が適用されるため、リポジトリは自身に対してブロックをオンにできますが、ユーザーが設定したブロックを解除することはできません。
 * **タイプ**: ブール値
@@ -1396,7 +1399,7 @@ Linux と WSL2 では、サンドボックスに `bubblewrap` と `socat` が必
 }
 ```
 
-Claude Code v2.1.345 以降では、この設定は [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)ではコマンドを承認しませんが、そこでの[ブロックされた読み取りを誰がレビューするか](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)を変更します。
+Claude Code v2.1.345 以降では、この設定は [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)ではコマンドを承認しません。[`permissions.blockReadsOutsideWorkingDirectories`](#permissions-blockreadsoutsideworkingdirectories) もオンの場合、`sandbox.autoAllowBashIfSandboxed` 設定によって、作業ディレクトリの外を読み取るコマンドを[ユーザーと auto モードの分類器のどちらがレビューするか](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)が変わることがあります。
 
 ### `sandbox.excludedCommands`
 
@@ -2123,6 +2126,7 @@ TLS 終了 HTTPS だけでなく、プレーン HTTP リクエストでも `mask
 各名前付き変数は [`sandbox.credentials.envVars`](#sandbox-credentials-envvars) の全体値 `mask` エントリである必要があり、`extract` または `decode` なしで、すべてのペアで 1 つのスロットのみを埋めることができます。以下のルールも適用されます：
 
 * プロキシは、アクセスキー ID エントリの `injectHosts` に列挙されたホストでリクエストを再署名できます
+* AWS STS と IAM では、その `injectHosts` リストにホストの正確な名前（`sts.us-east-1.amazonaws.com` など）が含まれていない限り、プロキシは `GetCallerIdentity` 呼び出しのみを再署名します。それ以外の呼び出しは、サンドボックスがマスクできない認証情報を返す可能性があります。リストを設定するとデフォルトが置き換えられるため、キーの他のホストもリストに含めてください
 * `sessionTokenVar` が設定されている場合、プロキシは再署名されたリクエストで実際のトークンを `x-amz-security-token` として送信します
 * ペアで従来の変数のいずれかを指定すると、自動ペアリングが置き換えられます
 
@@ -2446,7 +2450,7 @@ Claude Code が[自動的に圧縮する](https://code.claude.com/docs/ja/contex
 * **スコープ**: [`Any file`](#scopes)
 * **型**: トークン数、`100000` 以上。Claude Code はこの値をモデルのコンテキストウィンドウで上限設定します。各モデルのウィンドウは[モデルの概要](https://platform.claude.com/docs/en/about-claude/models/overview)に記載されています
 * **デフォルト**: 未設定。この場合、Claude Code は[モデルに合わせて調整されたウィンドウ](https://code.claude.com/docs/ja/model-config.md#default-auto-compact-thresholds)を選択します
-* **セッションごとの上書き**: [`--autocompact`](https://code.claude.com/docs/ja/cli-reference#cli-flags) は 1 つのセッションでこのキーより優先されます。また、Claude Code が[変数の値を無視する](https://code.claude.com/docs/ja/model-config.md#claude_code_auto_compact_window-values)場合を除き、[`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/ja/env-vars) は両方より優先されます
+* **セッションごとの上書き**: [`--autocompact`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に渡したサイズは、1 つのセッションでこのキーより優先されます。また、Claude Code が[変数の値を無視する](https://code.claude.com/docs/ja/model-config.md#claude_code_auto_compact_window-values)場合を除き、[`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/ja/env-vars) は両方より優先されます
 
 ```json settings.json theme={null}
 {
@@ -2572,8 +2576,9 @@ Claude Code が[メモリ](https://code.claude.com/docs/ja/memory.md#exclude-spe
 
 #### Claude Code が `env` の値を適用するタイミング
 
-* ユーザー設定、`--settings`、管理設定からの値: 起動時、および保存された変更によってマージ後の `env` が変わったときに実行中のセッションで再度適用されます。
-* プロジェクト設定とローカル設定からの値: ワークスペースを信頼した後、または信頼ダイアログを表示しない `-p` モードでは起動時に適用され、保存された変更によってマージ後の `env` が変わったときに再度適用されます。
+* ユーザー設定と管理設定からの値: 起動時、および保存された変更によってマージ後の `env` が変わったときに実行中のローカルセッションで再度適用されます。
+* `--settings` からの値: 起動時に適用されます。
+* プロジェクト設定とローカル設定からの値: ワークスペースを信頼した後、または信頼ダイアログを表示しない `-p` モードでは起動時に適用されます。実行中の[ローカルセッション](https://code.claude.com/docs/ja/glossary.md#cloud-session)は、保存された変更によってマージ後の `env` が変わったときに値を再適用します。
 * モデルの選択、タイムアウトと制限、機能の切り替えなど、Claude Code が安全と分類する変数: [プロジェクト設定とローカル設定で設定できない変数](#variables-claude-code-ignores-in-env)を除き、起動時にすべての設定ファイルから適用されます。
 * v2.1.246 以降で [`/cd` でセッションを移動した](https://code.claude.com/docs/ja/permissions#move-the-session-to-another-directory)後: 以前のディレクトリの値に加えて、新しいディレクトリのプロジェクトとローカルの `env` の値が適用されます。
 
@@ -2869,7 +2874,7 @@ Bash コマンドの実行中に Git リポジトリ内で変更されたファ�
 
 ### `companyAnnouncements`
 
-起動時に組織のお知らせをユーザーに表示します。複数を指定した場合、ユーザーには初回以降の起動ごとに、ランダムに選ばれた異なるエントリが表示されることがあります。
+起動時に組織のお知らせをユーザーに表示します。複数を指定した場合、ユーザーには 2 回目以降の起動ごとに、ランダムに選ばれた異なるエントリが表示されることがあります。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: 文字列の配列
@@ -3186,7 +3191,7 @@ Claude の応答に含まれる文章の幅に上限を設け、幅の広いタ�
 
 ### `spinnerTipsEnabled`
 
-Claude が作業している間、スピナーの行には「Use Plan Mode to prepare for a complex request before making changes. Press Shift+Tab twice to enable.」のような Claude Code の機能に関する短いヒントが順番に表示されます。非表示にするには、このキーを `false` に設定します。`/config` では **Show tips** として表示されます。
+Claude が作業している間、スピナーの行には「Use plan mode to prepare for a complex request before making changes.」のような Claude Code の機能に関する短いヒントが順番に表示されます。非表示にするには、このキーを `false` に設定します。`/config` では **Show tips** として表示されます。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: Boolean
@@ -3373,7 +3378,7 @@ Claude Code によるターミナルタイトルの更新を完全に停止す�
   * `"dark-ansi"`: ターミナルの ANSI カラーパレットのみを使用するダークテーマ
   * `"light-ansi"`: ターミナルの ANSI カラーパレットのみを使用するライトテーマ
   * `"custom:<slug>"` または `"custom:<plugin-name>:<slug>"`: `~/.claude/themes/` またはプラグインのカスタムテーマ
-* **デフォルト**: `"dark"`
+* **デフォルト**: 初回セットアップ（選択したテーマが保存されます）が完了するまでは `"auto"`、その後は値が設定されていない場合 `"dark"`
 
 ```json settings.json theme={null}
 {
@@ -3663,7 +3668,7 @@ Claude Code が git コミットに追加するアトリビューションテキ
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列
-* **デフォルト**: 未設定。Claude Code は `Co-Authored-By: <name> <noreply@anthropic.com>` を追加します。名前はコミットが作成されるときに使用されているモデル（`Claude Sonnet 5` など）です。[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)がコミットを作成する場合、トレーラーにはサブエージェントのモデル名が記載されます。
+* **デフォルト**: 未設定。Claude Code は `Co-Authored-By: <name> <noreply@anthropic.com>` を追加します。`<name>` はモデル名（`Claude Sonnet 5` など）です。[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)がコミットを作成する場合、トレーラーにはサブエージェントのモデル名が記載されます。
   * Claude Code がモデルを Claude モデルとして認識しているが、その正確なバージョンを確認できない場合、`Claude` のみを書き込みます。
   * モデル ID をカスタム [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/env-vars) を通じて提供されるサードパーティモデルなど、Claude モデルと一致させることができない場合、`Claude Code` を書き込みます。
 
@@ -3794,7 +3799,7 @@ Agent SDK の `managedSettings` オプションでは、リストにエントリ
 
 * **管理設定内**: Claude Code はすべての設定済みフック（管理フックを含む）を無効にし、[Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) がプロセス内で登録するフックは実行し続けます
 * **Agent SDK の `managedSettings` オプション内**: 管理者が管理設定をデプロイしているマシンでは、管理者が[埋め込みホストによるポリシーの追加を許可](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)していない限り、Claude Code はこのキーを無視します。キーが有効になる場合、ユーザー、プロジェクト、ローカル、プラグインのフックが停止し、SDK の `settings` オプション内のフックも停止します。管理者の管理フック、[強制有効](#enabledplugins)にされたプラグインのフック、および [SDK フックコールバック](https://code.claude.com/docs/ja/agent-sdk/hooks.md)は実行し続けます。Claude Code v2.1.309 以降が必要です。
-* **他の設定ファイル内**: Claude Code はユーザー、プロジェクト、ローカル、プラグインフックを無効にします。管理フック、Agent SDK フック、管理 [`enabledPlugins`](#enabledplugins) で強制有効にされたプラグインからのフックは実行し続けます
+* **他の設定ファイル内**: Claude Code はプロジェクトとローカルのフックを無効にし、ほとんどの場合はユーザーとプラグインのフックも無効にします。管理フック、Agent SDK フック、管理 [`enabledPlugins`](#enabledplugins) で強制有効にされたプラグインからのフックは実行し続けます。
 
 このキーは、コードがフックを登録するプラグインである [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) も停止します:
 
@@ -3999,7 +4004,7 @@ Claude Code に同梱されている[スキル](https://code.claude.com/docs/ja/
 }
 ```
 
-上書きはプラグインスキルには適用されません。プラグインスキルは `/plugin` で管理します。
+上書きは、マーケットプレイスからインストールしたプラグインのスキルには適用されません。これらは `/plugin` で管理します。
 
 管理設定と `--settings` で渡されたファイルでは、`/doctor` に対する `checkup` のようなバンドルスキルのエイリアスに設定したキーもそのスキルに適用されます。[エイリアスのキーとスキル自体の名前のキーがどのように組み合わされるか](https://code.claude.com/docs/ja/skills.md#override-skill-visibility-from-settings)を参照してください。
 
@@ -4009,7 +4014,7 @@ Claude Code に同梱されている[スキル](https://code.claude.com/docs/ja/
 
 * **スコープ**: [`User, local, or managed`](#scopes)、および `--settings` で渡されたファイル。
 * **型**: Boolean
-  * `false`: Claude Code は同期スキルのダウンロードを停止し、`~/.claude/skills/synced/` にすでにあるスキルの読み込みも停止します。ユーザー設定または管理設定では、それらを `~/.claude/skills/.trash/` に移動することもします
+  * `false`: Claude Code は同期スキルのダウンロードを停止し、すでにダウンロードされたスキルを [`.trash/` フォルダ](https://code.claude.com/docs/ja/claude-directory#cleaned-up-automatically)に移動することがあります
   * `true`: 未設定と同じです
 * **デフォルト**: 未設定。claude.ai アカウントでサインインしたセッションでスキルが同期されます
 
@@ -4201,7 +4206,7 @@ Claude Code v2.1.229 以降が必要です。
   * スキームのないその他の形式: ホストがないため、`strictKnownMarketplaces` の `hostPattern` エントリには一致しません。`blockedMarketplaces` の `hostPattern` では、Claude Code はより広い範囲の形式からホストを取得するため、ブロックリストのエントリはそのような形式にも一致する場合があります。v2.1.234 より前は、`strictKnownMarketplaces` の `hostPattern` は git が SSH アドレスとして扱わない一部の形式にも一致していました。
 
   `file` ソースと `directory` ソースにはホストがなく、`hostPattern` エントリに一致することはありません。
-* **`pathPattern`**: ネットワークソース用の `hostPattern` エントリと併せて、ファイルシステムのマーケットプレイスを許可するために使用します。`".*"` はすべてのローカルパスを許可します。`"^/opt/approved/"` のようなより狭いパターンは、特定のディレクトリに制限します。
+* **`pathPattern`**: ネットワークソース用の `hostPattern` エントリと併せて、ファイルシステムのマーケットプレイスを許可するために使用します。`"^/opt/approved/"` のようなパターンは、`/opt/approved/` で始まるパスに一致します。
 * **`skills-dir`**: 許可リストは、空であっても、Claude Code が `~/.claude/skills/` とプロジェクトの `.claude/skills/` の両方から [`@skills-dir` プラグイン](https://code.claude.com/docs/ja/plugins/loading#plugins-shared-through-a-repository)を読み込むことを停止させます。引き続き読み込むには、`{ "source": "skills-dir" }` エントリを追加し、[`strictPluginOnlyCustomization`](#strictpluginonlycustomization) を未設定のままにしてください。このエントリは、このキーと `blockedMarketplaces` 以外では意味を持ちません。
 
 #### Owner ワイルドカード
@@ -4839,14 +4844,14 @@ Claude Code は、承認ダイアログでサーバーを拒否すると、こ�
 
 ### `crossSessionInbound`
 
-このセッションが[他の Claude Code セッションから到着するメッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md#control-inbound-messages)に対して何を行うかを選択します。値が適用されない場合、Claude Code は 2 つのセッションの権限モードクラスからメッセージごとに決定します。
+このセッションが[他の Claude Code セッションから到着するメッセージ](https://code.claude.com/docs/ja/cross-session-messaging.md#control-inbound-messages)に対して何を行うかを選択します。
 
 * **スコープ**: [`Any file`](#scopes)。プロジェクトまたはローカル値は、管理設定、`--settings` フラグ、またはユーザー設定が提供する値より厳密な場合にのみ適用されます。
 * **タイプ**: 文字列、以下のいずれか：
   * `"accept"`: Claude Code はメッセージを Claude に配信します
   * `"hold"`: Claude Code はメッセージの通知を表示しますが、配信しません
   * `"refuse"`: Claude Code はメッセージを破棄します
-* **デフォルト**: 未設定。Claude Code はメッセージごとに決定します
+* **デフォルト**: 未設定。Claude Code は[メッセージごとに決定します](https://code.claude.com/docs/ja/cross-session-messaging.md#control-inbound-messages)
 
 ```json settings.json theme={null}
 {
@@ -4854,7 +4859,7 @@ Claude Code は、承認ダイアログでサーバーを拒否すると、こ�
 }
 ```
 
-Claude Code は管理設定を最初に読み込み、次に `--settings` フラグ、その後ユーザー設定を読み込み、最初に見つかった値を適用します。`refuse` は `hold` より厳密で、`hold` は `accept` より厳密です。信頼できるソースのいずれもが値を設定しない場合、プロジェクトまたはローカルの `hold` または `refuse` は依然として適用され、メッセージごとのデフォルトを置き換えます。クロスセッションメッセージングを使用するセッションでは、このキーは `/config` に **Messages from your other sessions** として表示され、ユーザー設定に書き込まれます。この行には Claude Code v2.1.232 以降が必要で、`--settings` フラグまたは管理設定がキーを設定している間、Claude Code はそれを非表示にします。
+信頼できるソースは、管理設定、`--settings` フラグ、ユーザー設定です。Claude Code はこれらをこの順序で読み込み、最初に見つかった値を適用します。`refuse` は `hold` より厳密で、`hold` は `accept` より厳密です。信頼できるソースのいずれもが値を設定しない場合、プロジェクトまたはローカルの `hold` または `refuse` は依然として適用され、メッセージごとのデフォルトを置き換えます。
 
 Claude Code は、認識しない値を設定すると[警告](https://code.claude.com/docs/ja/errors.md#crosssessioninbound-must-be-one-of-accept-hold-refuse)します。その値がユーザー、プロジェクト、ローカル、または `--settings` ファイルに存在する間、Claude Code は受信メッセージを保留します。優先されるソースが `accept` を設定している場合でも、です。別のソースが設定する `refuse` は依然として適用されます。値を修正または削除して保留をクリアします。
 
@@ -4920,7 +4925,7 @@ Claude Code が[エージェントチーム](https://code.claude.com/docs/ja/age
 * **タイプ**: 文字列、以下のいずれか：
   * `"in-process"`: チームメイトはメインターミナルペイン内で実行されます
   * `"auto"`: tmux 内で実行している場合、または `PATH` に `it2` があるか tmux がインストールされている状態で iTerm2 内で実行している場合は分割ペイン。それ以外の場合はインプロセス
-  * `"tmux"`: ターミナルから検出された tmux または iTerm2 を使用して分割ペイン
+  * `"tmux"`: macOS、Linux、または WSL で、ターミナルから検出された tmux または iTerm2 を使用して分割ペイン
   * `"iterm2"`: `it2` CLI を通じた iTerm2 ネイティブ分割ペイン
 * **デフォルト**: `"in-process"`
 * **セッションごとの上書き**: `--teammate-mode` はこのキーより優先され、1 つのセッションに適用されます
@@ -5587,7 +5592,7 @@ Anthropic の API での claude.ai ログイン、または [Enterprise Admin Co
 
 `/login` クラウドゲートウェイ画面が接続するゲートウェイ URL を設定して、ユーザーがアドレスを入力せずに [クラウドゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)に到達できるようにします。画面には URL フィールドがありません。このキーが設定されている場合、ゲートウェイ URL を表示し、ユーザーが Enter キーを押すと接続します。設定されていない場合、IT 管理者に連絡するよう指示します。
 
-管理設定では、このキーまたは `forceLoginMethod: "gateway"` のいずれかにより、`CLAUDE_CODE_USE_*` でクラウドプロバイダーを選択するセッションを除き、マシンはゲートウェイのみになります。その場合、`/login` はログイン方法ピッカーなしでクラウドゲートウェイ画面で開きます。残されたファーストパーティログインまたは API キーに何が起こるかについては、[管理者ポリシーがクラウドゲートウェイサインインを必要とします](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)を参照してください。画面がエラーを表示する代わりに接続するように、両方のキーを設定します。
+管理設定では、このキーまたは `forceLoginMethod: "gateway"` のいずれかにより、`CLAUDE_CODE_USE_*` でクラウドプロバイダーを選択するセッションを除き、マシンはゲートウェイのみになります。その場合、`/login` はログイン方法ピッカーなしでクラウドゲートウェイ画面で開きます。残されたファーストパーティログインまたは API キーに何が起こるかについては、[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) を参照してください。画面がエラーを表示する代わりに接続するように、両方のキーを設定します。
 
 * **スコープ**: [`User or managed`](#scopes)。マシン上の管理ソースから読み取ります。`managed-settings.json`、macOS plist または Windows HKLM レジストリ、またはポリシーヘルパー。これらのいずれもないマシンでは、Claude Code v2.1.295 以降は [ユーザー設定](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url-in-user-settings)からも読み取ります。Claude Code は HKCU およびサーバー管理設定では無視します。
 * **タイプ**: 文字列、スキームを含む完全な URL
@@ -6518,6 +6523,24 @@ v2.1.256 まで、Bash または PowerShell 権限プロンプトで `Ctrl+E` �
 ```json ~/.claude.json theme={null}
 {
   "prStatusFooterEnabled": false
+}
+```
+
+Claude Code は `settings.json` でこのキーを無視します。
+
+### `showNotificationPreviews`
+
+[ターミナルからのデスクトップ通知](https://code.claude.com/docs/ja/terminal-config.md#get-a-terminal-bell-or-notification)で会話をプレビューするかどうかを選択します。プレビューは段階的に展開中です。展開が届くと、`/config` に **Show previews in local notifications** 行が表示されます。Claude Code v2.1.348 以降が必要です。
+
+* **スコープ**: [`Global config`](#scopes)
+* **タイプ**: ブール値
+  * `true`: 通知にセッションの名前と、Claude の返信または質問の冒頭を表示できます
+  * `false`: 通知には `Claude is waiting for your input` などの汎用的なメッセージが表示されます
+* **デフォルト**: `true`
+
+```json ~/.claude.json theme={null}
+{
+  "showNotificationPreviews": false
 }
 ```
 

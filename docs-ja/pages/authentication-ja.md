@@ -140,6 +140,8 @@ API キーを作成しなくても Console アカウントにサインインで�
 * ターミナルからサインインし、`forceLoginMethod` 設定が `"console"` で、どの設定ファイルも `forceLoginOrgUUID` を設定していない場合（サインインに失敗した後にエラー画面から再試行するまで）
 * マシン上に管理設定ファイル、MDM プロファイル、キャッシュされたサーバー管理設定などの管理設定ソースが存在しますが、Claude Code が [それを読み取ることができず](https://code.claude.com/docs/ja/managed-settings.md#invalid-entries-in-managed-settings)、他の管理ソースがポリシーを提供していない
 
+組織が [API キーなしのサインインをオフにしている](#turn-off-sign-ins-without-an-api-key)場合は、`/login` プロンプトで **Create an API key** を選択してください。
+
 キーなしでサインインする前に `ANTHROPIC_API_KEY` を設定解除してください。
 
 キーなしでサインインした後、保存された API キーの代わりにプロファイルが得られます。
@@ -149,6 +151,20 @@ API キーを作成しなくても Console アカウントにサインインで�
 * **元に戻す方法**: `/logout` を実行します。これにより、このサインインが書き込んだ認証情報が削除および取り消されます
 
 プロファイルに関するその他すべてのことがこのサインインに適用されます。これには、他の認証情報に対するランク付け、`/status` で取得される `Profile` 行、および claude.ai ログインが必要な機能が含まれます。[Anthropic プロファイルとフェデレーション認証情報](#anthropic-profiles-and-federation-credentials)を参照してください。
+
+#### API キーなしのサインインをオフにする
+
+開発者が Console で Claude Code にサインインする際に、API キーの使用を必須にできます。Claude Console 組織の [Security](https://platform.claude.com/settings/security) ページで、**Allow signing in to apps without an API key** をオフにします。その組織で [Admin ロール](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions)が必要です。
+
+オフにする前に、影響を受ける開発者への準備を行ってください。
+
+* **Console で Claude Code にサインインする開発者**: Security ページで、**Allow creating new API keys** 設定がオンになっていることを確認します。各開発者に [API キーを作成できるロール](#claude-console-authentication)を付与します。Console 組織へのサインインを続けるには、開発者にこの両方が必要です。
+* **他のアプリを使用するユーザー**: API キーなしのサインインをオフにすると、[`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication) と、Console アカウントでの Claude Desktop へのサインインも停止します。[`ant` で API キーを使用](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key)し、[API キーで Claude Desktop を設定](https://claude.com/docs/third-party/claude-desktop/claude-api)してもらってください。
+
+オフにした後は、以下のようになります。
+
+* **新規サインイン**: 開発者は `/login` プロンプトで **Create an API key** を選択するか、VS Code で API キーを作成するオプションを選択します。代わりに **Sign in with your Console account** を選択すると、サインインは失敗します。`This organization doesn't allow signing in without an API key. Use an API key, or ask an admin.` と表示される場合があります。
+* **[API キーなし](#sign-in-without-an-api-key)の既存のサインイン**: ほとんどは 8 時間以内に終了しますが、それより長く続くものもあります。開発者をより早く API キーに移行するには、`/logout` で、または `ant auth login` でサインインを作成した場合は `ant auth logout` でログアウトしてもらいます。その後、`/login` を実行して **Create an API key** を選択してもらいます。
 
 #### 管理対象マシンでキーレスサインインの提供を停止する
 
@@ -256,7 +272,7 @@ Sign-in ends: between 2026-11-20 and 2026-11-23 (2026-11-23T17:04:11.000Z)
 
 ### 期限切れ間近のログインを更新する
 
-ログインの[2 つの終了日](#check-when-a-stored-login-ends)のうち早い方の日付から、Claude Code はスタートアップ時に警告を表示します。`Your login expires in 3 days · run /login to renew`。
+ログインの[2 つの終了日](#check-when-a-stored-login-ends)のうち早い方の日付から、Claude Code は `login expires in 3 days` などのテキストを含む警告を表示します。
 
 `/login` を実行して更新します。警告は claude.ai ログインがアクティブな認証情報である場合にのみ表示されます。
 

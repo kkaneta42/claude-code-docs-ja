@@ -306,7 +306,7 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 >
 > **ロード内容：** 以下を含む新しい独立したコンテキスト：
 >
-> * エージェント独自のシステムプロンプト（Claude Code システムプロンプトではない）
+> * エージェント独自のシステムプロンプト
 > * エージェントの `skills:` フィールドにリストされているスキルの完全なコンテンツ
 > * CLAUDE.md と git ステータス。組み込みの Explore および Plan エージェントは[どちらもなしで開始](https://code.claude.com/docs/ja/sub-agents.md#what-loads-at-startup) し、定義で [`omitClaudeMd`](https://code.claude.com/docs/ja/sub-agents#supported-frontmatter-fields) を設定したエージェントは、ユーザー、プロジェクト、ローカル CLAUDE.md ファイルなしで開始します。
 > * リードエージェントがプロンプトで渡すコンテキスト

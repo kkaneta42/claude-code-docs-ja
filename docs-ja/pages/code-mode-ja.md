@@ -59,7 +59,7 @@ Code Mode をオンにする前に、次の制限を受け入れられるか確�
 
 * **バージョン**: Claude Code v2.1.323 以降（どちらの[リリースチャネル](https://code.claude.com/docs/ja/setup.md#configure-release-channel)でも可）。古いバージョンでは、理由 `it isn't open to your account yet` の表示の有無にかかわらず、Code Mode なしで起動します
 * **アカウントまたはプロバイダー**: Claude のサブスクリプション、Console アカウント、または Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry などの[クラウドプロバイダー](https://code.claude.com/docs/ja/feature-availability.md#availability-by-model-provider)。クラウドプロバイダーを使用する場合は、v2.1.331 以降が必要です。[ゲートウェイ](https://code.claude.com/docs/ja/gateways.md)経由や Claude for Government で Code Mode を使うことはできません。[Enterprise Admin Console でのサインイン](https://code.claude.com/docs/ja/authentication.md#log-in-to-claude-code)を使ってクラウドプロバイダーに接続する場合は、Agent Platform、または [Mantle エンドポイント](https://code.claude.com/docs/ja/amazon-bedrock.md#use-the-mantle-endpoint)を使用しない Amazon Bedrock が必要です
-* **組織**: 組織が [HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md)や[ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md)を使用していないこと
+* **組織**: 組織が [HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md)を使用していないこと
 * **モデル**: Claude Opus 5.5、Sonnet 5.5、Haiku 5.5、または Fable 5.2。デプロイ名またはアプリケーション推論プロファイルでモデルを選択する場合は、その名前がこれらのモデルのいずれかを指しているかどうかを、その名前の管理者に確認してください
 * **サーフェス**: ターミナルでの対話型の `claude` セッション。Code Mode は VS Code パネル、Desktop アプリ、クラウドセッションでは動作しません
 * **エージェントチーム**: [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)をオンにした状態で Code Mode を使用するには、v2.1.326 以降が必要です。チームメイトは、デフォルトの[インプロセス表示モード](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)では Code Mode で実行され、分割ペインでは Code Mode なしで起動します

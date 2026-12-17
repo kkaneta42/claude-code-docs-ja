@@ -208,8 +208,6 @@ Claude Code v2.1.341 以降では、[一般的な認証情報の場所がデフ�
 }
 ```
 
-これにより、サンドボックスは拒否されたファイルやフォルダの内容を非表示にします。
-
 Claude の Read ツールもブロックするには、[`Read` の拒否ルール](https://code.claude.com/docs/ja/permissions#read-and-edit)を追加します。
 
 ## サンドボックスの外で実行されるものを制御する

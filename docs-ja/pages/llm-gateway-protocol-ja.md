@@ -92,6 +92,12 @@ Claude Code はストリーミングの推論応答を、到着したそばか�
 
 アップストリームが Amazon Bedrock または Google Cloud's Agent Platform である場合は、代わりにそのプロバイダーのフォーマットを公開することで、橋渡しを回避できます。そのフォーマットのクライアント設定については、[ゲートウェイ経由でクラウドプロバイダーにルーティングする](https://code.claude.com/docs/ja/llm-gateway-connect.md#route-to-a-cloud-provider-through-a-gateway)を参照してください。
 
+#### Amazon Bedrock に転送する場合に auto モードのサーバー側レビューを維持する
+
+ゲートウェイが Anthropic Messages フォーマットを受け付けて Amazon Bedrock に転送する場合に auto モードの[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)を維持するには、リクエストを Bedrock の [InvokeModel API](#api-formats) または [Mantle エンドポイント](https://code.claude.com/docs/ja/amazon-bedrock.md#use-the-mantle-endpoint)に送信してください。このレビューは Converse API 経由ではサポートされていません。
+
+InvokeModel でレビューを要求するには、Amazon Bedrock が受け付ける `anthropic-beta` ヘッダーの値を、[レビュー用の値](#beta-header-and-body-field-pairs)も含めて、配列として `anthropic_beta` ボディフィールドに移してください。`safeguards` フィールドはボディに残してください。
+
 ## 接続方法によるクライアントの動作の違い
 
 開発者がゲートウェイにどのように接続するかによって、Claude Code が送信するモデル ID、`anthropic-beta` の値、リクエストフィールド、および適用するデフォルトが決まります。ゲートウェイから見えるクライアントの動作は、次の 3 つのいずれかです。
@@ -229,9 +235,9 @@ Claude Code は `ANTHROPIC_BASE_URL` ゲートウェイを Anthropic フォー�
 | [コンテキスト管理](https://platform.claude.com/docs/en/build-with-claude/context-editing) | コンテキスト管理ベータヘッダーは `context_management` ボディフィールドと組み合わされます | `Extra inputs are not permitted` を含む `400`。ゲートウェイが Anthropic フォーマットリクエストを受け入れるが Amazon Bedrock に転送する場合に一般的です。v2.1.304 以降では、Claude Code は[このペアなしで自動的に再試行します](#automatic-retry-and-error-forwarding) | 両方を転送するか、[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) |
 | [拡張コンテキスト](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)および[インターリーブ思考](https://platform.claude.com/docs/en/build-with-claude/extended-thinking#interleaved-thinking) | ベータヘッダーのみ。ボディフィールドなし | ヘッダーが削除されると静かに利用不可。アップストリームは機能リクエストを見ません | `anthropic-beta` をそのまま転送してください |
 | ベータ[ツールフィールド](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) | ツール関連ベータヘッダーは `strict` および `defer_loading` などのツールスキーマフィールドと組み合わされます | ボディがヘッダーなしで渡される場合、認識されないツールスキーマフィールドを命名する `400`。`defer_loading` については、[ツール検索なしでの再試行](#retry-without-tool-search)を参照してください | 両方を転送するか、[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) |
-| [努力](https://platform.claude.com/docs/en/build-with-claude/effort)および[構造化出力](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | `output_config` ボディフィールドは努力、構造化出力フォーマット、およびタスク予算設定を含みます。各々は独自のベータヘッダーと組み合わされます | `output_config` を命名する `400`。多くの場合 `Extra inputs are not permitted`。Amazon Bedrock および Google Cloud の Agent Platform アップストリーム上 | フィールドとそのヘッダーを一緒に転送するか、開発者に [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) を設定してもらってください。この変数はフォーマットとタスク予算設定を削除しますが、努力は削除しません。フォーマットのみを削除するには、代わりに [`CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS=1`](https://code.claude.com/docs/ja/env-vars) を設定できます。これには v2.1.288 以降が必要です |
+| [effort](https://platform.claude.com/docs/en/build-with-claude/effort)および[構造化出力](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | `output_config` ボディフィールドは effort、構造化出力フォーマット、およびタスク予算設定を含みます。各々は独自のベータヘッダーと組み合わされます | `output_config` を命名する `400`。多くの場合 `Extra inputs are not permitted`。Amazon Bedrock および Google Cloud の Agent Platform アップストリーム上 | フィールドとそのヘッダーを一緒に転送するか、開発者に [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) を設定してもらってください。この変数はフォーマットとタスク予算設定を削除しますが、effort は削除しません。フォーマットのみを削除するには、代わりに [`CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS=1`](https://code.claude.com/docs/ja/env-vars) を設定できます。これには v2.1.288 以降が必要です |
 | 会話中のシステムメッセージ | ベータヘッダーなし。Claude Code は Claude Opus 4.8、それ以降にリリースされたモデル、および認識されないモデル ID に対して、一部のリマインダーや添付テキストを `messages` 内の `role: "system"` エントリとして送信します | `Unexpected role "system"` などの `400` | Claude Code は[システムメッセージなしで再試行します](#automatic-retry-and-error-forwarding)。Claude Opus 4.8 より前にリリースされたモデルのエイリアスでシステムメッセージを停止するには、配布する設定に [`modelOverrides` エントリ](#settings-for-unrecognized-model-ids)を追加してください |
-| [ターンごとに設定される努力](https://code.claude.com/docs/ja/prompt-caching.md#changing-effort-level) | Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2、Fable 5.1 では、ベータヘッダーが `role: "system"` エントリ（システムメッセージ、または空のコンテンツを持つエントリ）上の `output_config.effort` と組み合わされます | ゲートウェイが空のエントリからフィールドを削除すると、`messages.N: system content must contain at least one block` を含む `400` | 両方を転送するか、たとえば[管理設定](https://code.claude.com/docs/ja/managed-settings.md)の `env` ブロックで [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) を設定して、フィールドと空のエントリの送信を停止してください |
+| [ターンごとに設定される effort](https://code.claude.com/docs/ja/prompt-caching.md#changing-effort-level) | Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2、Fable 5.1 などのモデルでは、ベータヘッダーが `role: "system"` エントリ（システムメッセージ、または空のコンテンツを持つエントリ）上の `output_config.effort` と組み合わされます | ゲートウェイが空のエントリからフィールドを削除すると、`messages.N: system content must contain at least one block` を含む `400` | 両方を転送するか、たとえば[管理設定](https://code.claude.com/docs/ja/managed-settings.md)の `env` ブロックで [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) を設定して、フィールドと空のエントリの送信を停止してください |
 | auto モードでの[サーバー側分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review) | レビューを要求する `anthropic-beta` 値（現在は `dangerous-tool-use-2026-09-03`）は `safeguards` ボディフィールドと組み合わされます。レビュー結果はレスポンスの `safeguard_results` フィールドで返されます | ペアまたは結果が削除された場合、あるいはツール使用 ID が書き換えられた場合、Claude Code は独自の分類器リクエストにフォールバックすることがあります。値またはフィールドを挙げる `400` の場合も、Claude Code は同様にフォールバックします。その場合、開発者には[分類器リクエストの料金に関する通知](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md)が表示されることがあります。v2.1.319 以降では、変数によって[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)がオフになっている状態で `ANTHROPIC_BASE_URL` を通じて接続する開発者は、フォールバックできない場合があります。その場合、Claude Code はレビューが必要な各アクションについて確認を求めるか、拒否します。レスポンスが途中で切れた場合や結果を読み取れない場合、Claude Code は[判定のないアクションを拒否します](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict) | ヘッダーとフィールドを変更せずに転送してください。ゲートウェイが `anthropic-beta` 値を名前で許可する場合は、その値を許可し、フィールドも引き続き転送してください。`safeguard_results` とツール使用 ID を含め、レスポンスとストリーミングイベントを変更せずに返してください |
 | [プロンプトキャッシング](https://code.claude.com/docs/ja/prompt-caching.md) | ベータペアリングなし。Claude Code は `cache_control` マーカーを `system` ブロックおよび `messages` エントリ（会話の途中で追加される `role: "system"` エントリを含む）に付加します | エラーなし。会話は毎ターン、キャッシュされていない入力として課金されます。`usage` でキャッシュアクティビティがほとんどまたはまったくない高い `input_tokens` として表示されます | `cache_control` が表示される場所ならどこでも変更なしで転送し、ブロック形式の `system` またはメッセージコンテンツをプレーン文字列に変換しないでください |
 | [トークンカウント](https://platform.claude.com/docs/en/build-with-claude/token-counting) | ベータペアリングなし。`count_tokens` エンドポイントを使用します | エラーなし。Claude Code は文字ベースの推定にフォールバックするため、`/context` は概算カウントを表示します | 正確なトークンカウントのためにエンドポイントを公開してください |
@@ -249,7 +255,7 @@ Claude Code は `ANTHROPIC_BASE_URL` ゲートウェイを Anthropic フォー�
 * ゲートウェイまたはそのアップストリームが [advisor ツール](https://code.claude.com/docs/ja/advisor.md)エントリを `tools` で認識されないツールタイプとして拒否する場合、Claude Code はそのエントリとその `anthropic-beta` 値なしでリクエストを 1 回リトライします。[以降のリクエスト](#how-long-a-rejected-beta-value-stays-out)ではそれらが省略されます。Claude Code はこの拒否を `Input tag` の後にツールタイプを命名するメッセージを含む `400` または `422` レスポンスによって認識します。例えば `Input tag 'advisor_20260301'` です。v2.1.280 より前では、Claude Code はこの拒否をリトライしませんでした
 * アップストリームが `output_config.effort` またはその `anthropic-beta` 値を拒否する場合、ゲートウェイにはそれらを除いたリクエストがもう一度届きます。[以降のリクエスト](#how-long-a-rejected-beta-value-stays-out)ではそれらが省略されます。ゲートウェイがアップストリームの `400` を変更せずに転送し、メッセージが次のいずれかに該当する場合、ゲートウェイ側の変更は不要です：
   * `Extra inputs are not permitted` とともに `output_config.effort` を挙げている
-  * モデルが努力パラメーターをサポートしていないと述べている
+  * モデルが effort パラメーターをサポートしていないと述べている
   * `Unexpected value(s)` で始まり、`anthropic-beta` ヘッダーについて `effort-2025-11-24` を挙げている。v2.1.310 以降が必要です。[`ANTHROPIC_BETAS`](https://code.claude.com/docs/ja/env-vars) にこの値を含めている開発者は引き続きそれを送信して `400` を受け取るため、そのエントリを削除してもらってください
 * アップストリームが `context_management` フィールドまたはその `anthropic-beta` 値を拒否する場合、ゲートウェイにはそれらを除いたリクエストがもう一度届きます。[以降のリクエスト](#how-long-a-rejected-beta-value-stays-out)ではそれらが省略されます。Claude Code はこの拒否をメッセージによって認識します。たとえば `context_management: Extra inputs are not permitted` を含むメッセージです。v2.1.304 より前では、Claude Code はこの拒否を再試行しませんでした
 * `400` が別の `anthropic-beta` 値を名前で拒否した場合、[その値が再試行の対象であれば](#retry-without-a-rejected-beta-value)、ゲートウェイにはその値を除いたリクエストがもう一度届きます
@@ -310,9 +316,9 @@ v2.1.305 以降では、ツール検索を挙げる `400` または `422`、あ�
 
 ### `metadata.user_id` の `fallback_check`
 
-Claude Code は、[auto モードのサーバー側チェック](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)が対話型のターミナルセッションに届かない場合、自身の一部の分類器リクエストで、`metadata.user_id` 内の JSON 文字列に `"fallback_check":1` を追加します。ゲートウェイが `metadata.user_id` と API のレスポンスを変更せずに転送する場合、このキーのための変更は不要です。このキーを持つリクエストを拒否しないでください。一部の拒否の後、Claude Code はそのリクエストがチェックしていたアクションを拒否します。
+Claude Code は、[auto モードのサーバー側チェック](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)がセッションに届かない場合、自身の一部の分類器リクエストで、`metadata.user_id` 内の JSON 文字列に `"fallback_check":1` を追加します。このキーを持つリクエストを拒否しないでください。一部の拒否の後、Claude Code はそのリクエストがチェックしていたアクションを拒否します。
 
-[API が組織からのこれらのリクエストの受け付けを停止した](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#stop-approval-prompts-behind-a-gateway)場合、API は `error.details.error_code` が `auto_mode_gateway_check_retired` である `400` を返します。その後、Claude Code は開発者にアクションの承認を求めます。ゲートウェイがエラーを書き換える場合は、`400` ステータスを維持し、`error.details.error_code` またはエラーメッセージに `auto_mode_gateway_check_retired` を残してください。
+[API が組織からのこれらのリクエストの受け付けを停止した](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#stop-approval-prompts-behind-a-gateway)場合、API は `error.details.error_code` が `auto_mode_gateway_check_retired` である `400` を返します。ゲートウェイがエラーを書き換える場合は、`400` ステータスを維持し、`error.details.error_code` またはエラーメッセージに `auto_mode_gateway_check_retired` を残してください。
 
 ### `metadata.user_id` の `cc_entrypoint`
 
@@ -332,7 +338,7 @@ Claude Code が `CLAUDE_CODE_ATTRIBUTION_HEADER=0` で実行されている場�
 
 この変数はすべての `anthropic-beta` 値を削除するわけではありません。そのまま残るものには次のものがあります：
 
-* 拡張コンテキスト、インターリーブ思考、および努力の `anthropic-beta` 値（クラウドプロバイダーもこれらを受け入れます）
+* 拡張コンテキスト、インターリーブ思考、および effort の `anthropic-beta` 値（クラウドプロバイダーもこれらを受け入れます）
 * 最上位の `output_config.effort` フィールド。これを拒否するアップストリームについては、[自動リトライとエラー転送](#automatic-retry-and-error-forwarding)を参照してください
 * 適応的推論の `thinking` フィールド（ベータヘッダーはありません）
 * [会話中のシステムメッセージ](#feature-pass-through)を運ぶ `role: "system"` エントリ
@@ -361,6 +367,7 @@ Claude Code が送信する機能セットはリリース全体で増加しま�
 * **両方とも `Enabled` で、コマンドが実行された場合**: ゲートウェイは [`safeguard_results`](#beta-header-and-body-field-pairs) を返しています。tool use ID も確認するには、[ログに記録されたリクエストを比較](#compare-a-logged-auto-mode-request)してください。このテストはストリーミングレスポンスのみを対象とするため、非ストリーミングレスポンスについても、ゲートウェイが同じフィールドをどのように扱っているかを確認してください。
 * **両方とも `Enabled` だが、セッションに `auto mode's check had no usable answer` または [`gave no verdict`](https://code.claude.com/docs/ja/errors#the-server-returned-no-safety-verdict) と表示される場合**: レスポンスを途中で切り詰めるタイムアウトやバッファリングがないか確認してください。次に、レスポンスボディを書き換えるものがないか確認してください。フックなど、ゲートウェイ以外の原因については、リンク先の項目を参照してください。
 * **値に `not offered here` が含まれる場合**: このセッションではチェックを利用できないため、サポートに連絡してください。
+* **値に `not offered for this model` が含まれる場合**: セッションが古い Amazon Bedrock モデルで実行されているため、[auto モードがサポートする](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)モデルまたは推論プロファイルに切り替えてください。
 * **セッション開始直後から `Disabled` の場合**: Claude Code はチェックなしでリクエストを送信しています。テスト対象のセッションについて、設定ファイルとシェルから [`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/ja/env-vars) を削除してください。ゲートウェイがベータ機能を受け付ける場合は、[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) も削除してください。
 
   `ANTHROPIC_BASE_URL` のゲートウェイで `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` が必要な場合は、それを残したまま、シェルまたはユーザー設定で `CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定してください。管理設定で `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` が設定されている場合は、そこにも `CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定してください。
@@ -381,6 +388,10 @@ Claude Code が送信する機能セットはリリース全体で増加しま�
 アップストリームのレスポンスに `safeguard_results` フィールドがない場合は、ルートが[アップストリームが受け付ける形式](#format-mismatch-with-the-upstream)の Claude モデルで終わっていることを確認してください。また、チェックが[そのプラットフォームにまだ提供されていない](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#why-the-notice-appears)可能性もあります。
 
 開発者に `Request too large` などのサイズエラーが表示される場合は、リクエストサイズの上限を確認してください。`safeguards` を含むリクエストは最大で約 1 MB 大きくなることがあるためです。
+
+### カスタムモデル名に対応するために Claude Code を更新する
+
+ゲートウェイまたは Microsoft Foundry のモデル名に、実際に提供するモデルより古いモデルの ID が含まれている場合にチェックが機能し続けるようにするには、Claude Code v2.1.348 以降を使用してください。そのような名前の場合、v2.1.347 より前のバージョンでは、[フック](https://code.claude.com/docs/ja/hooks.md)が変更したツール呼び出しや、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)が返す作業に対するチェックが失敗することがあります。v2.1.347 は一部のゲートウェイの背後で失敗することがあるため、使用しないでください。
 
 ## モデル検出
 

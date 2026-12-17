@@ -303,7 +303,7 @@ claude --add-dir ../shared
 
 | 追加方法 | CLAUDE.md とルールを読み込む | スキルを読み込む |
 | :- | :- | :- |
-| `additionalDirectories` 設定 | しない | しない |
+| `additionalDirectories` 設定 | しない | [`.claude/settings.local.json` で設定した場合](https://code.claude.com/docs/ja/permissions#load-skills-from-a-listed-directory)（v2.1.349 以降） |
 | `--add-dir` フラグまたは `/add-dir` コマンド | 以下の環境変数を設定した場合のみ | はい |
 
 `--add-dir` または `/add-dir` で追加されたディレクトリから CLAUDE.md とルールファイルを読み込むには、`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` 環境変数を設定します。
@@ -372,8 +372,8 @@ Each route file has a corresponding `.test.ts` file.
 スコープ内のスキルは、Claude をどこから開始するかによって異なります。
 
 * **`packages/api/` などのサブディレクトリから**: そのディレクトリのスキル、リポジトリルートまでのすべての親、およびユーザーとエンタープライズレベル
-* **リポジトリルートから**: ルートスキル、およびセッション中に Claude が接触するすべてのサブディレクトリのスキル。これは数百に蓄積する可能性があります
-* **[`--add-dir`](#grant-access-across-packages-or-repositories)でシブリングを追加した後**: そのシブリングのスキルも読み込まれます。`additionalDirectories` 設定はファイルアクセスのみを付与し、スキルは読み込みません
+* **リポジトリルートから**: ルートスキル、およびセッション中に Claude が接触するサブディレクトリのスキル。これは数百に蓄積する可能性があります
+* **[`--add-dir`](#grant-access-across-packages-or-repositories) でシブリングを追加した後**: そのシブリングのスキルも読み込まれます
 
 名前は常に読み込まれますが、[スキルが多い場合、一部のスキルはその説明全体を失います](https://code.claude.com/docs/ja/skills.md#skill-descriptions-are-cut-short)。これにより、Claude がスキルを適用するかどうかを決定するために使用するキーワードが削除される可能性があります。説明を短く保ち、「`packages/api/` でテストを書いたり変更したりするとき」のようなリクエストに含まれる単語で始めます。
 

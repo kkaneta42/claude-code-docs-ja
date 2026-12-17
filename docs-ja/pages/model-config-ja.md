@@ -21,7 +21,7 @@ Claude Code の `model` 設定には、次のいずれかを設定できます�
 * **モデルエイリアス**
 * **モデル名**
   * Anthropic API: 完全な **[モデル名](https://platform.claude.com/docs/en/about-claude/models/overview)**
-  * Amazon Bedrock: 推論プロファイル ARN
+  * Amazon Bedrock: 推論プロファイル ID または ARN
   * Microsoft Foundry: デプロイ名
   * Google Cloud's Agent Platform: バージョン名
 
@@ -29,7 +29,7 @@ Claude Code の `model` 設定には、次のいずれかを設定できます�
 
 > [!NOTE]
 >
-> `ANTHROPIC_BASE_URL` はリクエストの送信先を変更するものであり、どのモデルが応答するかを変更するものではありません。LLM ゲートウェイ経由で Claude にルーティングするには、[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を参照してください。
+> `ANTHROPIC_BASE_URL` 変数はリクエストの送信先を変更します。LLM ゲートウェイ経由で Claude にルーティングするには、[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を参照してください。
 
 ### モデルエイリアス
 
@@ -498,9 +498,10 @@ Claude Enterprise プランの組織管理者は、claude.ai の管理コンソ�
 
 ターミナルでは、上書きが有効な場合でも、新しいセッションは `--model` フラグ、`ANTHROPIC_MODEL`、管理設定、または `--settings` で設定されたモデルで開始されます。メンバーが選択できるモデルを制限するには、[組織のモデル制限](#organization-model-restrictions)または [`availableModels`](#restrict-model-selection) を使用してください。
 
-Claude Code は起動時に一度だけ組織のデフォルトを読み込むため、セッション中に管理者がデフォルトを変更した場合は、次回の起動時に反映されます。
+Claude Code は、管理者による組織のデフォルトの変更を起動時に取り込みます。
 
-組織のデフォルトがユーザーの選択を上書きしない場合、管理者がデフォルトを変更した後の最初の対話型起動時に、ユーザー設定から `model` キーが一度だけ削除され、新しいデフォルトが適用されます。ファイル内のそれ以外の内容は変更されず、その起動後に `/model` で保存したモデルは保持されます。
+* **セッションを開いている場合**: Claude Code は起動時に一度だけ組織のデフォルトを読み込むため、セッション中に管理者が変更したデフォルトは次回の起動時に反映されます。
+* **モデルを保存している場合**: 組織のデフォルトがユーザーの選択を上書きしない場合、そのデフォルトが変更された後の最初の対話型起動時に、ユーザー設定から `model` キーが一度だけ削除されることがあり、それにより新しいデフォルトが適用されます。
 
 組織のデフォルトは、採用される前に次の制限チェックを通過します。
 
@@ -536,16 +537,17 @@ effort 上限は[組織のモデル制限](#organization-model-restrictions)と�
 * **Pro、Max、Ultra、Team、Enterprise、Anthropic API**：デフォルトは Opus 5.5
 * **Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed）、Amazon Bedrock、Google Cloud's Agent Platform**：デフォルトは Opus 5.5
 * **Microsoft Foundry**：デフォルトは Sonnet 5.5
+* **CI ランナーなど、保存済みのログインがないマシン上の [`claude setup-token`](https://code.claude.com/docs/ja/authentication#generate-a-long-lived-token) によるトークン**：デフォルトは Sonnet 5.5
 
 v2.1.280 より前は、`default` は Pro と Team Standard では Sonnet 5 に解決されていました。
 
 管理者が[組織のデフォルトモデル](#organization-default-model)を設定している場合、`default` は上記のアカウント種類ごとのデフォルトではなく、そのモデルに解決されます。Claude Code v2.1.196 以降が必要です。また、`default` は、該当セクションに記載された条件のもとで [`ANTHROPIC_DEFAULT_MODEL`](#set-a-default-model-for-new-sessions) で設定したモデルに解決されることや、[アカウントに記録されている](#setting-your-model)モデルに解決されることもあります。
 
-アカウントに何も記録されておらず、管理設定で[Default モデルに許可リストが強制](#enforce-the-allowlist-for-the-default-model)されていて、かつアカウント種類ごとのデフォルトが `availableModels` に含まれていない場合、`default` は上記のアカウント種類ごとのデフォルトではなく、強制された Default に解決されます。組織のデフォルトと強制の両方が適用される場合は、まず組織のデフォルトがアカウント種類ごとのデフォルトを置き換え、その後に強制が適用されます。許可リストに含まれる組織のデフォルトはそのまま維持され、リスト外のものは強制された Default に解決されます。
-
 > [!NOTE]
 >
 > Fable モデルは、どのプランやプロバイダーでもアカウント種類ごとのデフォルトにはなりません。`/model` で Fable モデルを選ぶと、ユーザー設定に選択中のモデルとして保存されるため、以降のセッションはそのモデルで開始されます。ただし、[保存済みの Fable 5.1 の選択に対する一度限りの変更](#work-with-fable)は例外です。
+
+管理設定で[許可リストが強制](#enforce-the-allowlist-for-the-default-model)されている場合、`default` は `availableModels` 内の別のモデルに解決されることがあります。組織のデフォルトも[制限のチェック](#organization-default-model)の対象になります。
 
 ### `opusplan` モデル設定
 
@@ -812,7 +814,7 @@ effort は次のいずれかの方法で変更できます。
 
 #### 設定した effort レベルを確認する
 
-サポートされているモデルが選択されている場合、effort スライダーは `/model` に表示されます。セッションヘッダーに表示されるレベル（たとえば「with low effort」）は effort 設定に基づくもので、Claude が[まだ以前のレベルで作業している](#when-a-new-effort-level-starts)場合でも同様です。起動時と変更時には、フッターにもセッションに設定されたレベルが短時間表示されます。
+サポートされているモデルが選択されている場合、effort スライダーは `/model` に表示されます。セッションヘッダーに表示されるレベル（たとえば「with low effort」）は、effort 設定またはモデルのデフォルトに基づくものです。レベルを変更すると、フッターにもそのレベルが短時間表示されますが、Claude が[まだ以前のレベルで作業している](#when-a-new-effort-level-starts)場合があります。
 
 #### 新しい effort レベルが適用されるタイミング
 
@@ -933,7 +935,7 @@ Haiku 5.5 のリクエストは、プロンプトが 100K トークンを超え�
 
 * **現在のモデルについて、現在のセッションとそれ以降のセッション**：`/autocompact 500k` のように、値を指定して `/autocompact` を実行します。Claude Code はこの値をユーザー設定の [`modelSettings`](https://code.claude.com/docs/ja/settings-reference#modelsettings) に現在のモデル用として保存し、現在のセッションに適用します。管理設定など、より優先順位の高い[設定スコープ](https://code.claude.com/docs/ja/settings.md#settings-precedence)がそのモデルまたはすべてのモデルに対して独自のウィンドウを設定している場合、コマンドは値を保存しますが、セッションではそのスコープのウィンドウが維持され、コマンドはその旨を表示します。使用中のモデル向けに調整されたウィンドウに戻すには、`/autocompact auto` を実行します。v2.1.288 より前は、このコマンドはすべてのモデルに共通の 1 つのウィンドウを、トップレベルの `autoCompactWindow` として保存していました。
 * **すべてのモデル**：設定ファイルで [`autoCompactWindow`](https://code.claude.com/docs/ja/settings-reference#autocompactwindow) を設定します（例：`~/.claude/settings.json` に `"autoCompactWindow": 200000` を記述）。`/autocompact` でモデルごとに保存したウィンドウは、そのモデルについては同じファイル内のこのキーよりも優先されます。
-* **1 回の起動のみ**：[`--autocompact`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグを付けて Claude Code を起動します（例：`claude --autocompact 500k`）。このフラグは、保存済みの設定を変更することなく、管理設定を含むあらゆる設定スコープで設定されたウィンドウを上書きします。
+* **1 回の起動のみ**：[`--autocompact`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグを付けて Claude Code を起動します（例：`claude --autocompact 500k`）。このフラグで指定したサイズは、保存済みの設定を変更することなく、管理設定を含むあらゆる設定スコープで設定されたウィンドウを上書きします。
 * **スクリプトおよびクラウド環境**：[`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/ja/env-vars) に `200000` などのトークン数を設定します。Claude Code が[値を無視する](#claude_code_auto_compact_window-values)場合を除き、この変数はコマンド、フラグ、`autoCompactWindow` 設定よりも優先されます。その場合、`/autocompact` は値を保存せずに上書きされていることを報告します。
 * **1 つのサブエージェントのみ**：[1 つのサブエージェントの自動圧縮ウィンドウを設定する](https://code.claude.com/docs/ja/sub-agents.md#subagent-auto-compact-window)を参照してください。
 
@@ -1138,13 +1140,13 @@ Amazon Bedrock と Google Cloud's Agent Platform では、ユーザーが `--mod
 >
 > 初期セットアップの一環として、モデルの環境変数を特定のバージョン ID に設定してください。固定することで、ユーザーが新しいモデルに移行するタイミングを制御できます。
 >
-> [Google Cloud's Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-4-5)、[Microsoft Foundry、Claude Platform on AWS、または Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations) を使用している場合は、Sonnet 4.5 から移行してください。これらのプラットフォームでのこのモデルの提供終了日は 2026 年 11 月 30 日であるため、設定を更新してください。
+> [Google Cloud's Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-4-5)、[Microsoft Foundry、Claude Platform on AWS、または Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations) を使用している場合は、Sonnet 4.5 から移行してください。これらのプラットフォームではこのモデルは提供終了となったため、設定を更新してください。
 >
 > * **すべての Claude Code バージョン**: `ANTHROPIC_DEFAULT_SONNET_MODEL` や `ANTHROPIC_MODEL` 環境変数、`--model` フラグ、`availableModels` 許可リストなど、設定で Sonnet 4.5 を指定している箇所をすべて置き換えてください。
 > * **Claude Code v2.1.332 より前で、Agent Platform または Microsoft Foundry を使用している場合**: `sonnet` エイリアスは Sonnet 4.5 に解決され、Microsoft Foundry のデフォルトモデルも同様です。`ANTHROPIC_DEFAULT_SONNET_MODEL` 環境変数を `claude-sonnet-5` などの新しいモデルに設定するか、Microsoft Foundry では新しいモデルのデプロイ名に設定してください。`ANTHROPIC_DEFAULT_OPUS_MODEL` 環境変数も設定してください。設定しないと、Agent Platform のデフォルトモデルが設定した Sonnet モデルになる場合があります。
 >   * 強制される `availableModels` リストに `sonnet` が含まれ、Opus が含まれていない場合は、`sonnet` の代わりに新しいモデルの ID をそこに記載してください。
 >
-> ご利用のプラットフォームで Sonnet 4.5 が提供終了になると、バックグラウンドタスクを含め、Sonnet 4.5 へのリクエストは機能しなくなります。
+> これらのプラットフォームでは、バックグラウンドタスクを含め、Sonnet 4.5 へのリクエストは失敗します。
 
 プロバイダーに応じたバージョン固有のモデル ID を指定して、次の環境変数を使用します。
 
@@ -1193,9 +1195,7 @@ export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-6[1m]'
 
 行にモデル名が表示される場合、そのデフォルトの説明には固定した ID が含まれます。
 
-Claude Code は、固定したモデルがどの機能をサポートしているかを認識できない場合もあります。固定した各モデルについて、表示名と説明を自分で設定し、付随する環境変数で機能を宣言できます。
-
-これらの変数は、Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry などのサードパーティプロバイダーで有効になります。`_NAME` と `_DESCRIPTION` 変数は、`ANTHROPIC_BASE_URL` が [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を指している場合にも有効になります。`api.anthropic.com` に直接接続する場合は効果がありません。
+固定した各モデルについて、表示名と説明を自分で設定し、付随する環境変数で機能を宣言できます。これらの変数は、Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry などのサードパーティプロバイダーで有効になります。`_NAME` と `_DESCRIPTION` 変数は、`ANTHROPIC_BASE_URL` が [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を指している場合にも有効になります。
 
 | 環境変数 | 説明 |
 | - | - |

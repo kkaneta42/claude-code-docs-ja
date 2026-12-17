@@ -20,7 +20,7 @@ Claude Code はターミナル設定なしで任意のターミナルで動作�
 * [macOS でオプションキーのショートカットが機能しない](#enable-option-key-shortcuts-on-macos)
 * [Claude の処理完了時に音またはアラートが出ない](#get-a-terminal-bell-or-notification)
 * [Claude Code を tmux 内で実行している](#configure-tmux)
-* [Windows でバックスペースが単語全体を削除する](#fix-backspace-deleting-a-whole-word-on-windows)
+* [Windows で Backspace が単語全体を削除する](#fix-backspace-deleting-a-whole-word-on-windows)
 * [表示がちらつくまたはスクロールバックがジャンプする](#switch-to-fullscreen-rendering)
 * [プロンプトで Vim キーを使いたい](#edit-prompts-with-vim-keybindings)
 
@@ -84,7 +84,7 @@ Claude がタスクを完了するか権限プロンプトで一時停止し、�
 デフォルトでは、Claude Code は一部のターミナルではデスクトップ通知を送信し、それ以外のターミナルではベル文字を送信するか、何も送信しません：
 
 * **Ghostty、Kitty、および iTerm2（Claude Code がこれらを検出した場合）**：デスクトップ通知を送信します。iTerm2 では、アラート設定をオンにした後にのみ表示されます。
-* **Apple Terminal**：音は鳴りません。Claude Code が最前面の Terminal ウィンドウのプロファイルで「Audible bell」がオフになっていることを検出した場合は無音のベル文字を送信し、それ以外の場合は何も送信しません。このベル文字は、そのプロファイルの「Visual bell」または Dock のバウンスオプションがオンになっている場合、ウィンドウのフラッシュとして、または Terminal がバックグラウンドにあるときは Dock アイコンのバウンスとして表示されます。
+* **Apple Terminal**：音は鳴りません。Claude Code が Terminal のプロファイルで「Audible bell」がオフになっていることを検出した場合はベル文字を送信し、それ以外の場合は何も送信しません。このベル文字は、そのプロファイルの「Visual bell」または Dock のバウンスオプションがオンになっている場合、ウィンドウのフラッシュとして、または Terminal がバックグラウンドにあるときは Dock のバウンスとして表示されます。
 * **その他のターミナル**：何も送信しません。
 
 ターミナルやプロファイルに関係なく Claude Code にベル文字を送信させるには、[`preferredNotifChannel`](https://code.claude.com/docs/ja/settings-reference#preferrednotifchannel) を `"terminal_bell"` に設定します。Apple Terminal では、音を聞くために **Settings > Profiles > Advanced** で **Audible bell** もオンにしてください。次の設定エントリでチャネルを設定します：

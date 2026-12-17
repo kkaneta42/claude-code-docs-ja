@@ -81,7 +81,7 @@ Claude Code は、軽量なコマンド単位のサンドボックスから完�
 
 コマンド単位のサンドボックスはセッションで実行されるすべてをカバーしていません。
 
-* Read、Edit、WebFetch などの他の [組み込みツール](https://code.claude.com/docs/ja/tools-reference.md)は Claude Code プロセス内で実行され、任意のコードを生成しません。[権限ルール](https://code.claude.com/docs/ja/permissions.md)がパスまたはドメインでそれらをゲートします。
+* Read、Edit、WebFetch などの他の [組み込みツール](https://code.claude.com/docs/ja/tools-reference.md)は Claude Code プロセス内で実行され、任意のコードを実行しません。[権限ルール](https://code.claude.com/docs/ja/permissions.md)がパスまたはドメインでそれらをゲートします。
 * [MCP](https://code.claude.com/docs/ja/mcp.md) サーバー、[コマンドフック](https://code.claude.com/docs/ja/hooks.md#command-hook-fields)、[プラグインモニター](https://code.claude.com/docs/ja/plugins/components.md#monitors)は、ホスト上で制約なく実行される別のプロセスです。このように実行されるその他のプロセスについては、[サンドボックスの外部で実行されるもの](https://code.claude.com/docs/ja/sandbox-reference.md#what-runs-outside-the-sandbox)を参照してください。
 
 組み込みツール、MCP サーバー、hooks をすべて 1 つの OS 境界の背後に配置するには、Claude Code プロセス全体を [サンドボックスランタイム](#sandbox-runtime)、[dev コンテナ](#dev-containers)、または [カスタムコンテナ](#custom-container)内で実行してください。

@@ -26,7 +26,17 @@ Ultrareview は [クラウドセッション](https://code.claude.com/docs/ja/cl
 * **より広いカバレッジ**: より大規模なレビュアーエージェントのフリートが並行して変更を探索するため、ローカルレビューでは見落とされる可能性のある問題が浮かび上がります
 * **ローカルリソースの使用なし**: レビューはクラウドサンドボックスで完全に実行されるため、実行中はターミナルが他の作業に使用可能なままです
 
-Ultrareview は Anthropic のインフラストラクチャ上でクラウドセッションとして実行されるため、claude.ai アカウントでの認証が必要です。API キーのみでサインインしている場合は、`/login` を実行して claude.ai で認証してください。Ultrareview は Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry で Claude Code を使用する場合は利用できず、Zero Data Retention を有効にしている組織や [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md) が適用されている組織でも利用できません。これらの場合、`/code-review ultra` は代わりにセッション内でローカルレビューを実行します。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用している組織は ultrareview を実行できません。変更をローカルでレビューするには、`/code-review` を実行してください。
+## 要件
+
+ultrareview は Anthropic のインフラストラクチャ上でクラウドセッションとして実行されるため、claude.ai アカウントでの認証が必要です。API キーから切り替えるには、`ANTHROPIC_API_KEY` や、その他の [`/login` によるサインインより優先される認証情報](https://code.claude.com/docs/ja/authentication#authentication-precedence)の設定を解除し、Claude Code を再起動してから、claude.ai アカウントで `/login` を実行してください。
+
+プラン、プロバイダー、組織によっても ultrareview を実行できるかどうかが変わります。
+
+* **Team プランと Enterprise プラン**：Claude Code v2.1.321 以降、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)へのアクセス、および組織で[使用クレジットが有効になっている](#pricing-and-free-runs)ことが必要です。それより前のバージョンでは、`/code-review ultra` は代わりにセッション内でローカルレビューを実行します。
+* **Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry**：ultrareview は利用できず、`/code-review ultra` は代わりにセッション内でローカルレビューを実行します
+* **コンプライアンス設定**：組織で Zero Data Retention が有効になっている場合、Claude Code と Cowork に [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている場合、または[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用している場合は、ultrareview を実行できません
+
+ultrareview を実行できない場合は、`/code-review` を実行して変更をローカルでレビューしてください。
 
 ## CLI から ultrareview を実行する
 
@@ -125,9 +135,10 @@ Ultrareview はプランに含まれる使用量ではなく、使用クレジ�
 | Pro | 3 回の無料実行 | [使用クレジット](https://support.claude.com/ja/articles/12429409-extra-usage-for-paid-claude-plans)として請求 |
 | Max | 3 回の無料実行 | [使用クレジット](https://support.claude.com/ja/articles/12429409-extra-usage-for-paid-claude-plans)として請求 |
 | Ultra | 3 回の無料実行 | [使用クレジット](https://support.claude.com/ja/articles/12429409-extra-usage-for-paid-claude-plans)として請求 |
+| Team および Enterprise | なし | 組織に請求 |
 
 * **無料実行回数**: Pro、Max、Ultra の 3 回の実行はアカウントごとの 1 回限りの割り当てであり、更新されません。
-* **レビューあたりのコスト**: 無料実行回数を使用した後、通常は変更のサイズに応じて \$5 から \$25 の使用クレジットがかかり、起動ダイアログに表示される見積もりと一致します。
+* **レビューあたりのコスト**: 無料実行回数がある場合はそれを使用した後、通常は変更のサイズに応じて \$5 から \$25 で、起動ダイアログに表示される見積もりと一致します。
 * **実行がカウントされるタイミング**: クラウドセッションが開始されたとき。早期に停止したレビューまたは完了に失敗したレビューでも無料実行を使用します。有料レビューの場合、使用クレジットは実行された部分に対してのみ請求されます。
 
 Ultrareview は常に無料実行回数外の使用クレジットとして請求されるため、有料レビューを起動する前に、アカウントまたは組織で使用クレジットを有効にする必要があります。使用クレジットが有効になっていない場合、Claude Code は起動をブロックします。アカウントの請求を管理できる場合、Claude Code は使用クレジットを有効にできる請求設定にリンクします。
@@ -166,7 +177,7 @@ claude ultrareview origin/main
 
 > [!NOTE]
 >
-> `claude -p '/code-review ultra'` では検出結果を取得できないため、スクリプトでは `claude ultrareview` を使用してください。`-p` の実行はクラウドレビューを起動し、その完了を待たずに終了します。レビューで使用クレジットが課金される場合、`-p` の実行はレビューを起動せずに停止します。
+> [ultrareview が利用可能な](#requirements)環境では、`claude -p '/code-review ultra'` では検出結果を取得できないため、スクリプトでは `claude ultrareview` を使用してください。`claude -p` では、Claude Code はクラウドレビューを起動し、その完了を待たずに終了します。レビューで使用クレジットが課金される場合、`-p` の実行はレビューを起動せずに停止することがあります。
 
 | フラグ | 説明 |
 | - | - |
@@ -217,7 +228,7 @@ claude ultrareview 1234 --trust-workspace
 | 実行場所 | セッション内でローカルに実行 | クラウドサンドボックスで実行 |
 | 深さ | effort 引数でスケール | 独立した検証を備えたマルチエージェントフリート |
 | 所要時間 | 数秒から数分 | 約 5 ～ 15 分 |
-| コスト | 通常の使用量にカウント | 無料実行、その後使用クレジットで約 \$5 ～ \$25 / レビュー |
+| コスト | 通常の使用量にカウント | 無料実行分がある場合はその後、レビュー 1 回あたり約 \$5 ～ \$25 |
 | 最適な用途 | 反復中の迅速なフィードバック | 大幅な変更のマージ前の確信度向上 |
 
 作業中の迅速なフィードバックには `/code-review` を使用するか、チームメイトのプルリクエストを承認する前にレビューするために PR 番号を渡してください。実質的な変更をマージする前に、ローカルレビューでは見落とす可能性のある問題をキャッチするためのより深い検査が必要な場合は、`/code-review ultra` を使用してください。
