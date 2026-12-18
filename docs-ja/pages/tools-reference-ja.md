@@ -59,7 +59,7 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | `ScheduleWakeup` | [自分のペースで進む `/loop`](https://code.claude.com/docs/ja/scheduled-tasks#let-claude-choose-the-interval) の次の反復をスケジュールし直します。Claude は各反復の終了時にこれを呼び出して、次の反復をいつ実行するかを 1 分後から 1 時間後の間で選択します。代わりにループを終了するには、Claude はこれを `stop: true` で呼び出します。これは保留中のウェイクアップをキャンセルします。保留中のウェイクアップは[Stop フックの入力](https://code.claude.com/docs/ja/hooks.md#stop-input)の `session_crons` に表示されます |
 | `SearchPlugins` | claude.ai のプラグインカタログを検索します。`ListPlugins` と同じセッションで利用できます |
 | `SearchSkills` | claude.ai のスキルを検索します。`ListPlugins` と同じセッションで利用できます |
-| `SendFeedback` | Claude Code に関するフィードバックレポートを作成します。製品の問題またはセッション内での Claude 自身の動作をカバーします。ユーザーがレビューできるよう、お使いのマシン上のキューに入れます。Claude Code は、ドラフトを送信することを選択するまで何も送信しません。[SendFeedback ツールの動作](#sendfeedback-tool-behavior)を参照してください。Claude Code v2.1.238 以降が必要です |
+| `SendFeedback` | 2026 年 12 月 7 日に削除されました。以前は、ユーザーがレビューして送信するためのフィードバックレポートを作成していました。[SendFeedback ツールの動作](#sendfeedback-tool-behavior)を参照してください |
 | `SendMessage` | [エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイト、エージェント ID または名前で [Claude が再開するサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#resume-subagents)、または他の Claude Code セッションのいずれかにメッセージを送信します。Claude が到達できるセッションについては、[クロスセッションメッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)を参照してください |
 | `SendUserFile` | 生成されたレポート、図、スクリーンショットなど、セッションからのファイルをオプションのキャプション付きで Claude アプリに配信します。[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)、[Remote Control](https://code.claude.com/docs/ja/remote-control.md)、または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)が必要です。Remote Control の使用時またはクラウドセッションでは、ファイルは Anthropic ホスト型インフラストラクチャを経由します。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)のほとんどのセッションではオフになっています |
 | `ShareOnboardingGuide` | `ONBOARDING.md` をアップロードし、チームメイトが Claude Code で開くことができる共有リンクを返します。ガイドが作成された後、`/team-onboarding` から呼び出されます。Team および Enterprise プランの claude.ai サブスクライバーが利用できます |
@@ -189,7 +189,7 @@ Claude Code はコマンドの出力をコマンド実行中に作業ファイ�
 
 終了コード 1 で終了するコマンドは、Claude Code がそのコマンドに対して終了コード 1 を良好な結果として認識する場合にのみ、Bash ツールの有効な結果としてカウントされます。`grep`、`rg`、`egrep`、`fgrep`、`find`、`diff`、`test`、`[`、および `git diff` と `git grep` です。終了コード 1 で終了する他のすべてのコマンドは失敗としてカウントされます。終了コード 1 が良好な情報結果である場合でも同様です。`pgrep` と `jq -e` の一致なし、`cmp` の異なるファイルなど。
 
-[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/ja/env-vars) 変数は、Claude Code が作業ファイルの先頭から読み戻す文字数を設定します。デフォルトは 30,000 文字で、最大 150,000 文字です。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)以外では、Claude Code は失敗したコマンドの抜粋をこの読み戻しウィンドウから切り出します。詳細なビルドや完全なテストスイートのログで、この抜粋がより先まで届くようにするには、この変数の値を上げてください。
+Claude Code が作業ファイルの先頭から読み戻す文字数を変更するには、[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/ja/env-vars) 変数を設定します。デフォルトは 30,000 文字で、最大 150,000 文字です。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)以外では、Claude Code は失敗したコマンドの抜粋をこの読み戻しウィンドウから切り出します。詳細なビルドや完全なテストスイートのログで、この抜粋がより先まで届くようにするには、この変数の値を上げてください。
 
 有効な結果の Claude が受け取るインラインの量を変更するには、代わりに [`bashOutputMaxChars`](https://code.claude.com/docs/ja/settings-reference#bashoutputmaxchars) 設定を設定してください。最大 128,000 文字まで設定できます。これはインラインの上限と読み戻しウィンドウのサイズを一緒に設定し、Claude Code は `BASH_MAX_OUTPUT_LENGTH` を無視します。Claude Code v2.1.261 以降が必要です。
 
@@ -322,7 +322,7 @@ Claude がインタラクティブセッションを終了した後、セッシ�
 EnterWorktree ツールは、分離された [git worktree](https://code.claude.com/docs/ja/worktrees.md) を作成し、その中に切り替えます。`path` を指定すると、新しい worktree を作成する代わりに既存の worktree に切り替えます。
 
 * **`path` で指定できる worktree**: 初回の切り替えでは、対象は現在のリポジトリの worktree にできます。他のリポジトリを含むリポジトリでは、その中にネストされたリポジトリの worktree も指定できます。
-* **承認を求められる場合**: `.claude/worktrees/` の外にある `path` は、セッションの作業ディレクトリと書き込みアクセスをその場所に移すため、切り替える前に承認を求めます。新しい worktree の作成と `.claude/worktrees/` 配下のパスでは承認を求められません。v2.1.206 より前は、Claude は `.claude/worktrees/` の外にあるパスに承認を求めずに切り替えていました。
+* **`.claude/worktrees/` の外にあるパス**: セッションの作業ディレクトリと書き込みアクセスがその場所に移るため、Claude がそこにある worktree に切り替える前に、Claude Code はユーザーに承認を求めます。
 * **worktree 内から**: worktree セッション内からは `path` 形式のみが使用でき、対象はセッションのリポジトリの `.claude/worktrees/` 配下にある必要があります。[`isolation: worktree`](https://code.claude.com/docs/ja/sub-agents#supported-frontmatter-fields) など、作業ディレクトリが固定されたサブエージェントにも同じことが当てはまります。
 * **ツールがない場合**: [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockwritesoutsideworkingdirectories) が有効になると、Claude Code は `EnterWorktree` と `ExitWorktree` を削除するか、それらの呼び出しを拒否します。worktree での作業を続けるには、[Claude に `EnterWorktree` ツールがない](https://code.claude.com/docs/ja/worktrees#claude-has-no-enterworktree-tool)を参照してください。
 
@@ -581,63 +581,9 @@ Claude Code v2.1.296 以降では、Claude は代わりに `allow_large: true` �
 
 ## SendFeedback ツールの動作
 
-Claude が作成したフィードバックは、Claude Code に関する Claude が作成するフィードバックレポートです。Claude Code v2.1.238 以降が必要です。Claude Code は各ドラフトをマシン上の `~/.claude/feedback/drafts/` に保存し、送信するまで何も Anthropic に到達しません。Claude は以下の場合に SendFeedback ツールでドラフトを作成します。
+Claude が作成したフィードバックは、SendFeedback ツール、ドラフトカード、`/feedback` キューとともに 2026 年 12 月 7 日に削除されました。フィードバックを送信するには、Claude Code のプロンプトで [`/feedback`](https://code.claude.com/docs/ja/commands#all-commands) を実行し、レポートを自分で作成してください。
 
-* ツールまたはコマンドが失敗し続ける
-* 要求されたことに対応できない
-* ユーザーが Claude の間違いを指摘する、または Claude 自身が間違いに気付く
-* フィードバックを提出するよう要求する
-
-### Claude がドラフトを作成するときに表示される内容
-
-Claude がドラフトをキューに入れた後、プロンプトの上にドラフトのタイトルが表示されたカードが表示されます。`1` を押してドラフトを確認し、`2` を 2 回押して記述されたとおりに送信するか、`0` を押して却下します。却下されたドラフトはキューに残ります。カードを却下した後、Claude Code は Claude が作成したフィードバックをオフにするかどうかを尋ねます。2 回拒否すると、質問が停止します。
-
-デフォルトでは、セッションで最大 3 つのカードが表示されます。Anthropic はリリースなしでサーバーからその制限を調整できます。制限後、および [`feedbackDrafts`](https://code.claude.com/docs/ja/settings-reference#feedbackdrafts) を `quiet` に設定するたびに、プロンプトフッターにキューに入れられたドラフトの数のみが表示されます。
-
-### ドラフトを確認して編集する
-
-引数なしで `/feedback` を実行してキューを開きます。これにより、カードを却下したセッションや表示されなかったセッションを含む、すべてのセッションからキューに入れられたすべてのドラフトが一覧表示されます。ドラフトを選択して確認用に開くと、以下を実行できます。
-
-* タイトル、領域、詳細を編集する
-* **Send feedback, report only** を選択すると、Claude がドラフトをキューに入れた会話を除外できます。**Send feedback with transcript** オプションが表示される場合は、それを選択して、Claude Code が添付できる範囲でその会話を Anthropic に送信できます。v2.1.332 より前のバージョンでは、会話を除外するには **Send transcript** を `yes` から `no` に変更します
-* ドラフトを破棄するか、後で使用するためにキューに残す
-
-代わりに自分でレポートを作成するには、`w` を押して標準フィードバックダイアログを開きます。その後のテキストを含む `/feedback` と `/bug` がそのダイアログを直接開きます。
-
-### ドラフトを送信する
-
-ドラフトを送信すると、Claude Code は `/feedback` レポートと同じ方法で送信し、同じ [保持期間](https://code.claude.com/docs/ja/data-usage.md#feedback-using-the-%2Ffeedback-command) を使用し、マシンからドラフトを削除します。カードから送信すると、`✓ Sent` が表示されます。キューから送信すると、受信 ID で閉じます。
-
-レポートには以下の内容が含まれます：
-
-* タイトル、領域、詳細
-* Claude Code バージョン、オペレーティングシステム、モデルなどの環境情報
-* ドラフトのセッション ID や最近の API リクエストの ID などのメタデータ
-* 確認画面で含めることを選択し、Claude Code が添付できる場合の会話トランスクリプト。カードから送信する場合、トランスクリプトは含まれません
-
-Claude Code はローカルドラフトに作業ディレクトリを保持してトランスクリプトを見つけることができ、ディレクトリは送信しません。
-
-[ゼロデータ保持を使用する組織](https://code.claude.com/docs/ja/zero-data-retention.md#features-disabled-under-zdr) および [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md) が適用された組織では、Claude Code はセッションから SendFeedback ツールを除外します。ゼロデータ保持を使用する組織のセッションがまだツールを提供している場合、ドラフトはマシンに残り、送信は `Feedback collection is not available for organizations with custom data retention policies.` で失敗します。
-
-### ドラフトを破棄または保持する
-
-ドラフトを破棄すると、Claude Code はマシンからそれを削除します。キューに残すドラフトは 30 日後、または [`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) がより短い場合はその後に期限切れになります。キューはすべてのセッション全体で 10 個のドラフトを保持し、Claude が 11 番目をキューに入れると、Claude Code は最も古いものを削除します。セッションからのドラフトがまだキューに入っている状態で `/exit` を実行すると、Claude Code は終了する前にそれらを確認するか破棄するかを尋ねます。
-
-### Claude が作成したフィードバックをオフにする
-
-`/config` で **Claude-drafted feedback** を `off` に設定する（これにより [`feedbackDrafts`](https://code.claude.com/docs/ja/settings-reference#feedbackdrafts) 設定が書き込まれます）か、1 つのセッションに対して [`CLAUDE_CODE_SEND_FEEDBACK=0`](https://code.claude.com/docs/ja/env-vars) を設定します。どちらでも、Claude はドラフトをキューに入れることができません。カードなしでドラフトを続行するには、代わりに `feedbackDrafts` を `quiet` に設定します。管理者は [管理設定](https://code.claude.com/docs/ja/managed-settings.md) で `feedbackDrafts` を設定でき、これは独自の設定よりも優先されます。
-
-### Claude が作成したフィードバックなしのセッション
-
-Claude Code には、クラウドプロバイダーではなく Claude API を使用する自分のマシン上のインタラクティブターミナルセッションにツールが含まれています。以下からツールを除外します。
-
-* キューを確認する画面がない非インタラクティブ `-p` 実行と [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) セッション
-* マシン上のキューに書き込むことができない[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
-* [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) 上のセッション
-* ゲートウェイ独自のキーまたはトークンを使用して [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway) 経由で Claude にアクセスするセッション
-* [`CLAUDE_CODE_SEND_FEEDBACK=0`](https://code.claude.com/docs/ja/env-vars) または [`DISABLE_FEEDBACK_COMMAND=1`](https://code.claude.com/docs/ja/env-vars) を設定したセッション、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` を空でない値に設定したセッション、または [機能フラグ取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching) をオフにしたセッション
-* 製品フィードバックをオフにした組織、[ゼロデータ保持を使用する組織](https://code.claude.com/docs/ja/zero-data-retention.md#features-disabled-under-zdr)、および [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md) が適用された組織
-* Claude Code が [レポートが拒否された後にフィードバックの提供を停止した](https://code.claude.com/docs/ja/errors.md#feedback-is-disabled-by-your-organizations-policy) セッション
+未送信のドラフトは、JSON ファイルとして `~/.claude/feedback/drafts/` に残ります。[自動クリーンアップ](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)は、ドラフトが最後に保存されてから 30 日が経過した時点で、または [`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) 設定がそれより短い場合はそれより早い時点で、そのドラフトを削除することがあります。
 
 ## Task ツールの利用可能性
 
@@ -837,7 +783,7 @@ WebSearch 権限ルールは指定子を取りません。`allow` または `den
 
 Write ツールは新しいファイルを作成するか、既存のファイルを提供された完全なコンテンツで上書きします。Write は、Shift-JIS テキストなど、一部の[非 UTF-8 ファイル](#non-utf-8-files)の上書きを拒否します。
 
-Claude が現在の会話で既存ファイルを上書きする前に読む必要があるかどうかは、モデルとファイルによって異なります。
+一部のモデルやファイルでは、Claude は既存のファイルを上書きする前に、現在の会話内でそのファイルを読み込む必要があります：
 
 * Claude Opus 4.6、Claude Haiku 4.5、およびそれ以前のモデルは常に読み込みが必要なため、読み込まれていない既存ファイルへの Write は エラーで失敗します。
 * より新しいモデルは、[read-before-edit](#edit-tool-behavior) と同じ条件下で、このセッション中に読み込んだことのないファイルを上書きできます。読み込みが権限プロンプトを必要とせず、Read ツールが利用可能な場合です。
@@ -845,7 +791,7 @@ Claude が現在の会話で既存ファイルを上書きする前に読む必�
 
 この制約は新しいファイルには適用されません。
 
-Bash でファイルを表示することも、[Edit ツールの動作](#edit-tool-behavior) で説明されている同じルールの下でこの要件を満たします。
+Bash でファイルを表示することも、[Edit ツールの動作](#edit-tool-behavior)で説明されている同じルールの下でこの要件を満たします。
 
 既存ファイルへの部分的な変更の場合、Claude は Write ではなく Edit を使用します。
 

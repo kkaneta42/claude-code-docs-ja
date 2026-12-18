@@ -54,7 +54,7 @@ Google Cloud's Agent Platform は Google Cloud の Claude エンドポイント�
 
 ### Foundry と Claude Platform on AWS
 
-Microsoft Foundry と [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) は Anthropic Messages フォーマットを実装しています。Claude Code はそれぞれ専用の変数 `ANTHROPIC_FOUNDRY_BASE_URL` と `ANTHROPIC_AWS_BASE_URL` を通じてこれらにルーティングしますが、いずれかの前段に置かれるゲートウェイは上記の Anthropic Messages の行を実装します。Claude Platform on AWS の前段に置かれるゲートウェイは、`anthropic-workspace-id` ヘッダーも転送する必要があります。このヘッダーは[同プラットフォームがすべてのリクエストで必須としている](https://code.claude.com/docs/ja/claude-platform-on-aws.md)ものです。
+Microsoft Foundry と [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) は Anthropic Messages フォーマットを実装しています。Claude Code はそれぞれ専用の変数 `ANTHROPIC_FOUNDRY_BASE_URL` と `ANTHROPIC_AWS_BASE_URL` を通じてこれらにルーティングしますが、いずれかの前段に置かれるゲートウェイは [API フォーマット](#api-formats)の Anthropic Messages の行を実装します。Claude Platform on AWS の前段に置かれるゲートウェイは、`anthropic-workspace-id` ヘッダーも転送する必要があります。このヘッダーは[同プラットフォームがすべてのリクエストで必須としている](https://code.claude.com/docs/ja/claude-platform-on-aws.md)ものです。
 
 ### 任意のエンドポイントと起動時のトラフィック
 
@@ -108,7 +108,7 @@ InvokeModel でレビューを要求するには、Amazon Bedrock が受け付�
 
 ### 接続方法ごとのリクエストとデフォルト
 
-次の表は、3 つの接続方法を 1 行につき 1 つの動作で比較したものです。Microsoft Foundry と Claude Platform on AWS は、Anthropic Messages 形式を使用するものの Claude Code が独自の変数を通じて接続するため、この表には含まれていません。これらについては、[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) と [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) のページを参照してください。
+次の表は、3 つの接続方法を比較したものです。Claude Code が独自の変数を通じて接続する [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) と [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) は、この表には含まれていません。
 
 | 動作 | Amazon Bedrock または Agent Platform 形式 | Anthropic Messages 形式 | Claude apps ゲートウェイへのサインイン |
 | :- | :- | :- | :- |
@@ -116,7 +116,7 @@ InvokeModel でレビューを要求するには、Amazon Bedrock が受け付�
 | 送信される `anthropic-beta` の値 | Amazon Bedrock と Agent Platform が受け付けるサブセット | [機能のパススルー](#feature-pass-through)で説明しているすべての値（開発者が [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](#disable-pre-release-capabilities) を設定している場合を除く） | Amazon Bedrock と Agent Platform が受け付けるサブセット |
 | Claude Code が認識しないモデル ID（ゲートウェイのエイリアスなど）に対するリクエストフィールド | アダプティブ推論ではなく固定予算での思考を使用し、effort やコンテキスト管理のフィールドは送信しません。[会話途中のシステムメッセージ](#feature-pass-through)は引き続き送信します | 現行の Claude モデルが Claude API で受け付けるすべてのフィールド（アダプティブ推論、effort、コンテキスト管理を含む）。Amazon Bedrock または Agent Platform のアップストリームではこれらが拒否される場合があります | Amazon Bedrock または Agent Platform 形式と同じ |
 | 開発者がオプトインした場合の 1 時間の[プロンプトキャッシュ TTL](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself) | `cache_control` の `ttl` フィールドでリクエストされ、ベータ値は使用しません | `ttl` フィールドに加えて `anthropic-beta` の `extended-cache-ttl` 値でリクエストされます。この値は転送する必要があります | `ttl` フィールドでリクエストされ、ベータ値は使用しません。[1 時間のプロンプトキャッシュ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#one-hour-prompt-cache)を参照してください |
-| [バックグラウンドタスク](https://code.claude.com/docs/ja/costs.md#background-token-usage)のモデル（`ANTHROPIC_DEFAULT_HAIKU_MODEL` でモデルを固定している場合を除く） | [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#4-pin-model-versions) と [Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#5-pin-model-versions) のページで説明しているとおり、デフォルトの Sonnet モデル、またはメインモデルが選択されている場合はそのメインモデル | メインモデル。ただし、`ANTHROPIC_API_KEY` または `apiKeyHelper` が Anthropic Console のキーを提供し、`ANTHROPIC_AUTH_TOKEN` が未設定の場合はデフォルトの Haiku モデル | メインモデル |
+| [バックグラウンドタスク](https://code.claude.com/docs/ja/costs.md#background-token-usage)のモデル（`ANTHROPIC_DEFAULT_HAIKU_MODEL` でモデルを固定している場合を除く） | [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#4-pin-model-versions) と [Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#5-pin-model-versions) のページで説明しているとおり、デフォルトの Sonnet モデル、またはメインモデルが選択されている場合はそのメインモデル | メインモデル。ただし、`ANTHROPIC_API_KEY` または `apiKeyHelper` が Anthropic Console のキーを提供し、`ANTHROPIC_AUTH_TOKEN` が未設定の場合はデフォルトの Haiku モデル | デフォルトの Haiku モデル。ただし、[`availableModels`](https://code.claude.com/docs/ja/settings-reference#availablemodels) リストにデフォルトの Haiku モデルが含まれていない場合、または [`deniedModels`](https://code.claude.com/docs/ja/settings-reference#deniedmodels) にデフォルトの Haiku モデルが含まれている場合はメインモデル。v2.1.295 より前はメインモデル |
 
 各接続方法でサポートされる機能と、デフォルトで Anthropic に送信されるテレメトリについては、[機能の利用可能性](https://code.claude.com/docs/ja/feature-availability.md#availability-by-model-provider)と [API プロバイダーごとのデフォルトの動作](https://code.claude.com/docs/ja/data-usage.md#default-behaviors-by-api-provider)を参照してください。
 
@@ -201,7 +201,7 @@ Claude Code は、クライアント名とバージョン、および会話か�
 
 この除去は位置に基づいて行われるため、ゲートウェイが `system` 配列を変更せずに転送する場合にのみ機能します。他のシステムコンテンツを失わずにこのブロックをプロンプトから除外するには、次の手順を実行します。
 
-* 受け取った `system` 配列を正確にそのまま転送し、ブロックを最初に保ちます。別のシステムブロックを前に付加したり、配列を並べ替えたりすると、削除が機能しなくなり、ブロックはモデルとプロンプトキャッシュキーに到達します。
+* ゲートウェイが属性ブロックより前に別のシステムブロックを追加または移動すると、モデルが属性ブロックを参照し、そのブロックがプロンプトキャッシュキーの一部になります。受け取った `system` 配列を正確にそのまま転送し、ブロックを最初に保ちます。
 * ブロックを独自の配列エントリに保ち、`system` を単一の文字列に変換しないでください。エンドポイントは属性ヘッダーで始まるマージされたブロックを属性全体として扱い、マージされたすべてのコンテンツ（システムプロンプトの残りを含む）を削除します。
 * ゲートウェイがシステムコンテンツを再形成する必要がある場合は、[`CLAUDE_CODE_ATTRIBUTION_HEADER=0`](https://code.claude.com/docs/ja/env-vars) を設定して Claude Code がブロックを省略するようにしてください。Anthropic とクラウドプロバイダーの Claude エンドポイントは属性用にブロックを読み取るため、ゲートウェイで削除または移動するのではなく、クライアント側で省略してください。
 

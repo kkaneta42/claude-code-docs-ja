@@ -21,7 +21,7 @@ agent:
 **コンシューマーユーザー（Free、Pro、Max、Ultra プラン）**：
 データを将来の Claude モデルの改善に使用することを許可するかどうかを選択できます。この設定がオンになっている場合、Free、Pro、Max、Ultra アカウントのデータ（これらのアカウントから Claude Code を使用する場合を含む）を使用して新しいモデルをトレーニングします。
 
-**商用ユーザー**：（Team および Enterprise プラン、API、サードパーティプラットフォーム、Claude Gov）には既存のポリシーが引き続き適用されます。顧客がモデル改善のためにデータを提供することを選択した場合（たとえば [Developer Partner Program](https://support.claude.com/en/articles/11174108-about-the-development-partner-program)）を除き、Anthropic は商用規約の下で Claude Code に送信されたコードやプロンプトを使用して生成モデルをトレーニングすることはありません。
+**商用ユーザー**：（Team および Enterprise プラン、API、サードパーティプラットフォーム、Claude Gov）には既存のポリシーが引き続き適用されます。顧客がモデル改善のためにデータを提供することを選択した場合（たとえば [Development Partner Program](https://support.claude.com/en/articles/11174108-about-the-development-partner-program)）を除き、Anthropic は商用規約の下で Claude Code に送信されたコードやプロンプトを使用して生成モデルをトレーニングすることはありません。
 
 ### Development Partner Program
 
@@ -30,8 +30,6 @@ agent:
 ### `/feedback` コマンドによるフィードバック
 
 `/feedback` コマンドを使用して Claude Code に関するフィードバックを送信することを選択した場合、そのフィードバックを製品やサービスの改善に使用することがあります。`/feedback`、または同じ経路で報告される `/bug` および `/share` を通じて共有されたトランスクリプトは 5 年間保持されます。
-
-[Claude が作成するフィードバック](https://code.claude.com/docs/ja/tools-reference.md#sendfeedback-tool-behavior)では、Claude がフィードバックレポートの下書きを作成し、ユーザーが確認できるようにマシン上のキューに入れることもできます。ユーザーが下書きの送信を選択するまで Claude Code は何も送信せず、送信された下書きは他の `/feedback` レポートと同じ送信経路と保持期間が適用されます。
 
 ### セッション品質アンケート
 
@@ -67,6 +65,8 @@ Anthropic は、アカウントの種類と設定に基づいて Claude Code の
 
 個々のクラウドセッションはいつでも削除できます。セッションを削除すると、そのセッションのイベントデータは完全に削除されます。セッションの削除方法については、[セッションの削除](https://code.claude.com/docs/ja/claude-code-on-the-web.md#delete-sessions)を参照してください。
 
+claude.ai アカウントを使用して自分のコンピューターで実行したセッションについて、Anthropic が保持するコピーの削除を依頼することもできます。claude.ai の **Settings** で **Delete sessions stored by Anthropic** を検索し、**Delete** を選択します。これにより [Remote Control](https://code.claude.com/docs/ja/remote-control.md) 用に保持されているコピーは削除されません。それらはクラウドセッションと同じ方法で削除します。
+
 データ保持の取り組みの詳細については、[Privacy Center](https://privacy.anthropic.com/) をご覧ください。
 
 詳細については、[商用利用規約](https://www.anthropic.com/legal/commercial-terms)（Team、Enterprise、API ユーザー向け）または[コンシューマー規約](https://www.anthropic.com/legal/consumer-terms)（Free、Pro、Max、Ultra ユーザー向け）、および[プライバシーポリシー](https://www.anthropic.com/legal/privacy)をご確認ください。
@@ -96,11 +96,11 @@ Claude Code は Anthropic の API 上に構築されています。API ロギン
 
 ### クラウド実行：データフローと依存関係
 
-[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は、デフォルトではローカルではなく Anthropic 管理の仮想マシンで実行されます。組織が[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングするセッションは、制御するインフラストラクチャ上で実行されます。マシン上に留まるもの、および Anthropic に送信されるものについては、[インフラストラクチャに留まるもの](https://code.claude.com/docs/ja/self-hosted-environments#what-stays-on-your-infrastructure)を参照してください。Anthropic ホスト型クラウドセッションでは：
+[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は、デフォルトでは Anthropic 管理の仮想マシンでシェルコマンドとファイル編集を実行します。組織が[自己ホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングするセッションは、ユーザーが制御するインフラストラクチャ上で実行されます。マシン上に留まるもの、および引き続き Anthropic に送信されるものについては、[インフラストラクチャに留まるもの](https://code.claude.com/docs/ja/self-hosted-environments#what-stays-on-your-infrastructure)を参照してください。Anthropic ホスト型クラウドセッションでは：
 
 * **コードとデータストレージ：** リポジトリは分離された VM にクローンされます。Anthropic はセッショントランスクリプトを保存して、後でセッションに戻ることができるようにします。コードとセッションデータは、アカウントタイプの[保持および使用ポリシー](#data-retention)の対象となります
 * **認証情報：** GitHub 認証情報は Anthropic のサーバーに暗号化されて保存され、VM に入ることはありません。VM からの GitHub トラフィックは、Anthropic プロキシを通じて送信され、サーバー側でそれらを接続します
-* **ネットワークトラフィック：** すべてのアウトバウンドトラフィックは、監査ログと不正使用防止のためのセキュリティプロキシを通じて送信されます
+* **ネットワークトラフィック：** セッションの VM からのアウトバウンドトラフィックは、ロギングと不正使用防止のために[セキュリティプロキシ](https://code.claude.com/docs/ja/cloud-environments.md#security-proxy)を経由します
 * **セッションデータ：** プロンプト、コード変更、および出力は、ローカル Claude Code 使用と同じデータポリシーに従います
 
 クラウド実行のセキュリティの詳細については、[セキュリティ](https://code.claude.com/docs/ja/security.md#cloud-execution-security)を参照してください。
@@ -120,7 +120,14 @@ Claude Code は 2 種類の運用テレメトリを送信します。使用メ�
 * Claude API に直接接続している
 * 組織がゼロデータ保持または HIPAA 契約を持っていない
 
-`/feedback` コマンドを実行すると、コードを含む会話履歴のコピーが Anthropic に送信されます。`/bug` および `/share` コマンドは同じパスを通じて送信されます。フィードバックダイアログからレポートを送信する前に、含める履歴の量を選択します。デフォルトは現在のセッションのみですが、同じプロジェクトの過去 24 時間または 7 日間の他のセッションも含めることができます。Claude Code は [Claude が作成したフィードバック](https://code.claude.com/docs/ja/tools-reference.md#sendfeedback-tool-behavior) を同じパスを通じて送信します。ドラフトのレビュー画面で含めることを選択した場合、トランスクリプトを含めます。データは TLS 経由で転送中に暗号化され、Google Cloud Storage に保存されます。Google Cloud Storage はデフォルトで保存時のデータを暗号化します。オプションで、公開リポジトリに GitHub イシューが作成されます。オプトアウトするには、`DISABLE_FEEDBACK_COMMAND` 環境変数を `1` に設定します。
+`/feedback` コマンドを実行すると、コードを含む会話履歴のコピーが Anthropic に送信されます。`/bug` および `/share` コマンドは同じパスを通じて送信されます。
+
+フィードバックダイアログからレポートを送信する前に、含める履歴の量を選択します。
+
+* 現在のセッションのみ（デフォルト）
+* 現在のセッションに加えて、同じプロジェクトの過去 24 時間または 7 日間の他のセッション
+
+データは TLS 経由で転送中に暗号化され、Google Cloud Storage に保存されます。Google Cloud Storage はデフォルトで保存時のデータを暗号化します。オプションで、公開リポジトリに GitHub イシューが作成されます。オプトアウトするには、`DISABLE_FEEDBACK_COMMAND` 環境変数を `1` に設定します。
 
 Amazon Bedrock や Google Cloud の Agent Platform などのサードパーティプロバイダーを使用している場合、または Anthropic 認証情報が設定されていない場合、`/feedback` はレポートを Anthropic に送信する代わりに、`~/.claude/feedback-bundles/` の下のローカルアーカイブに書き込みます。既知の API キーおよびトークンパターンは、アーカイブが書き込まれる前に削除されます。Anthropic アカウント担当者にファイルを送信するか、サポートリクエストに添付するまで、何もマシンから出ません。
 

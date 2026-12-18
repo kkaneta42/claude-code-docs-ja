@@ -225,7 +225,6 @@ agent:
 | `N sessions ended while this machine was offline — the environment was cleaned up on the server and can't be resumed.` | [ネットワーク](#sessions-ended-while-this-machine-was-offline) |
 | `Couldn't share the transcript.` | [ネットワーク](#couldnt-share-the-transcript) |
 | `Couldn't send feedback` | [ネットワーク](#couldnt-send-feedback) |
-| `Feedback payload too large. Try again without the transcript, or shorten the details.` | [ネットワーク](#feedback-payload-too-large) |
 | `MCP server "<name>" connection timed out. Your computer went to sleep or its clock changed while connecting.` | [ネットワーク](#mcp-server-connection-timed-out-during-a-sleep-or-clock-change) |
 | `Prompt is too long` / `Input is too long for requested model` | [リクエストエラー](#prompt-is-too-long) |
 | `Prompt is too long · automatic compaction failed:` | [リクエストエラー](#prompt-is-too-long) |
@@ -257,6 +256,7 @@ agent:
 | `tools.N.custom.name: String should have at most 128 characters` | [リクエストエラー](#mcp-tool-name-over-128-characters) |
 | `tool_use.name: String should have at most 200 characters` | [リクエストエラー](#tool-use-name-over-200-characters) |
 | `There's an issue with the selected model` | [リクエストエラー](#theres-an-issue-with-the-selected-model) |
+| `Switched to <fallback> because <model> is not available` | [アカウントでモデルが利用できない場合](https://code.claude.com/docs/ja/model-config.md#when-a-model-is-not-available-to-your-account) |
 | `Model ... is not a recognized model id` | [リクエストエラー](#model-is-not-a-recognized-model-id) |
 | `Model ... not found` | [リクエストエラー](#model-not-found) |
 | `Couldn't confirm model ... with the API` | [リクエストエラー](#couldnt-confirm-model-with-the-api) |
@@ -2636,7 +2636,7 @@ Couldn't share the transcript.
 
 ### Couldn't send feedback
 
-`Couldn't send feedback` で始まるメッセージは、[`/feedback`、`/bug`、または `/share` ダイアログ](https://code.claude.com/docs/ja/commands#all-commands)から送信したレポート、またはキューに入った[フィードバックの下書き](https://code.claude.com/docs/ja/tools-reference.md#sendfeedback-tool-behavior)の受信を、フィードバックサービスが確認しなかったことを意味します。受信されていないものとして扱ってください。コロンの後に組織に関する文が続く場合は、組織がフィードバックを拒否しています。
+`Couldn't send feedback` で始まるメッセージは、[`/feedback`、`/bug`、または `/share` ダイアログ](https://code.claude.com/docs/ja/commands#all-commands)から送信したレポートをフィードバックサービスが確認できなかったことを意味します。この場合、レポートは受信されていないものとして扱ってください。コロンの後に組織に関する文が続く場合は、組織がフィードバックを拒否しています。
 
 2 つ目の例は組織による拒否です。
 
@@ -2649,26 +2649,14 @@ Couldn't send feedback: Feedback has not been enabled for your organization. To 
 **対処方法:**
 
 * **サインインしていない**: メッセージは `: not signed in. Run /login, then retry.` と続きます。`/login` を実行してから、もう一度送信してください
-* **組織による拒否**: たとえば `: Feedback has not been enabled for your organization.` や `: Feedback collection is not available for organizations with custom data retention policies.` です。その後 7 日間、`/feedback` は[組織のポリシーにより無効化されている](#feedback-is-disabled-by-your-organizations-policy)と応答することがあります。キューに入った下書きはキューに残り、引き続き[予定どおりに期限切れになります](https://code.claude.com/docs/ja/tools-reference.md#discard-or-keep-a-draft)
+* **組織による拒否**: たとえば `: Feedback has not been enabled for your organization.` または `: Feedback collection is not available for organizations with custom data retention policies.` です。その後 7 日間、`/feedback` は[組織のポリシーにより無効になっている](#feedback-is-disabled-by-your-organizations-policy)と応答する場合があります
 * **認証情報が拒否された**: メッセージは `: the sign-in this session uses is not allowed to send feedback` または `: the server did not accept the credentials this session uses` と続きます。Claude Code のプロンプトで `/status` を実行して、このセッションがどのログイン、トークン、または API キーを送信しているかを確認してください
-* **`Couldn't send feedback` の直後に `(request timed out)` または `(couldn't reach the service)`**: レポートまたはキューに入った下書きをもう一度送信します。ダイアログは入力したテキストを保持しており、キューに入った下書きのメッセージには `The draft is still queued.` と表示されます。他のリクエストも失敗している場合は、ネットワーク接続を確認し、[Unable to connect to API](#unable-to-connect-to-api) を参照してください。失敗が続く場合は、[github.com/anthropics/claude-code/issues](https://github.com/anthropics/claude-code/issues) でレポートを提出してください
+* **`Couldn't send feedback` の直後に `(request timed out)` または `(couldn't reach the service)`**: レポートをもう一度送信してください。ダイアログには入力したテキストが保持されています。他のリクエストも失敗している場合は、ネットワーク接続を確認し、[Unable to connect to API](#unable-to-connect-to-api) を参照してください。失敗が続く場合は、[github.com/anthropics/claude-code/issues](https://github.com/anthropics/claude-code/issues) でレポートを提出してください
 * **`Couldn't send feedback` の直後に `(server returned <status>)`、または理由なし**: ステータスはサービスのレスポンスコードです。サービス自身のメッセージが送信された場合は、`(server returned 403: Access Forbidden)` のようにその後に続きます。失敗が続く場合は、[github.com/anthropics/claude-code/issues](https://github.com/anthropics/claude-code/issues) でレポートを提出してください
 
 github.com/anthropics/claude-code の Issue は公開されるため、Issue を作成する際は、コード、トランスクリプト、その他の機密情報を含めないでください。
 
 v2.1.281 より前は、ダイアログが開いている間に Remote Control の **Stop** またはセッション間の緊急メッセージが届くと、以降のすべての送信がこのメッセージで失敗していました。これらのバージョンでは、ダイアログを閉じて開き直してから、もう一度送信してください。
-
-### Feedback payload too large
-
-[フィードバックの下書き](https://code.claude.com/docs/ja/tools-reference.md#sendfeedback-tool-behavior)の[レビュー画面](https://code.claude.com/docs/ja/tools-reference.md#review-and-edit-a-draft)に表示されるこのメッセージは、サービスが下書きを受け付けたという確認を Claude Code が得ていないことを意味します。受信されていないものとして扱ってください。下書きは `/feedback` のキューに残るため、もう一度送信できます。
-
-```text wrap theme={null}
-Feedback payload too large. Try again without the transcript, or shorten the details.
-```
-
-**対処方法:**
-
-* レビュー画面で **Send transcript** を `no` に設定してから、下書きをもう一度送信します。詳細を短くしても削減できるのは最大 10 KB のテキストで、これは下書きの詳細に入れられる上限です。
 
 ### スリープまたは時刻変更中の MCP サーバー接続タイムアウト
 
@@ -4737,16 +4725,16 @@ Claude Code refuses the marketplace name "anthropic-plugins-v2"
 
 模倣する名前の場合、マーケットプレイス自体のエラーは代わりに `Claude Code refuses this marketplace's name: it looks like one of Anthropic's own` と表示されます。`claude plugin marketplace add` は、`Marketplace name impersonates an official Anthropic/Claude marketplace` で任意の偽装名を拒否します。
 
-v2.1.282 より前では、`claude plugin list` と `/plugin` は、マーケットプレイスの名前を原因として示さずに、模倣する名前のプラグインを読み込みに失敗したものとして報告していました。
+v2.1.282 より前では、`claude plugin list` と `/plugin` は、模倣する名前のプラグインを読み込みに失敗したと報告し、マーケットプレイスの名前が原因であることは示しませんでした。
 
 **対処方法：**
 
 * 設定ファイルが `"source": "settings"` でインライン宣言しているマーケットプレイスを保持するには、古い名前を削除する前に名前を変更してください。マーケットプレイスを削除すると、設定ファイルからもそのエントリが削除されるためです。Claude Code v2.1.292 以降では、メッセージに次の手順が表示されます：
   1. `extraKnownMarketplaces` にそのマーケットプレイスを記載している各設定ファイルで、エントリのキーとその `source.name` に、公式のものに見えない新しいプレーン ASCII の名前を 1 つ付けます。管理者が組織の管理設定を通じてマーケットプレイスを追加している場合は、この手順は管理者が行います
-  2. `claude plugin marketplace remove <old-name>` を実行するか、`/plugin` の **Marketplaces** タブで古い名前を削除します。これにより、そのプラグインもアンインストールされ、それらのデータ、オプション、シークレットが削除されます
+  2. `claude plugin marketplace remove <old-name>` を実行するか、`/plugin` の **Marketplaces** タブで古い名前を削除します。これにより、そのプラグインもアンインストールされ、[可能な場合は](https://code.claude.com/docs/ja/plugins/cli-reference.md#plugin-marketplace-remove)プラグインのデータ、オプション、シークレットも削除されます
   3. Claude Code を再起動します。ファイルがプロジェクトの設定ファイルである場合は、プロジェクトのフォルダで起動します。その後、名前を変更したマーケットプレイスからプラグインをインストールします
 * その他のマーケットプレイスを保持するには、メンテナーが名前を変更するまで待ってから、`claude plugin marketplace update <name>` を実行してください
-* マーケットプレイスを削除するには、`claude plugin marketplace remove <name>` を実行してください。これにより、マーケットプレイスからインストールされたプラグインもアンインストールされ、それらのデータ、オプション、シークレットが削除されます
+* マーケットプレイスを削除するには、`claude plugin marketplace remove <name>` を実行してください。これにより、そのプラグインもアンインストールされ、[可能な範囲で](https://code.claude.com/docs/ja/plugins/cli-reference.md#plugin-marketplace-remove)プラグインのデータ、オプション、シークレットも削除されます
 * マーケットプレイスを公開する場合は、`marketplace.json` で名前を変更してください。ユーザーはマーケットプレイスを削除する代わりに更新します
 
 ### Marketplace is already added from a different source
@@ -5142,14 +5130,16 @@ Claude Code が Write ツールを拒否する場合、メッセージは代わ�
 Claude がファイルを書き込もうとしてツール呼び出しがこのメッセージで失敗した場合、そのパスはセッションの [作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories) の外にあり、[`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockwritesoutsideworkingdirectories) がオンになっています。
 
 ```text wrap theme={null}
-<path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories. Ask the user to add the directory with /add-dir, or to remove that setting.
+<path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories. Ask the user to add the directory with /add-dir, or to remove that setting and restart Claude Code.
 ```
 
 Claude Code はどの権限モードでもその書き込みを拒否します。拒否メッセージは次のようになる場合もあります。
 
 ```text wrap theme={null}
-<path>: Writes outside the working directories are blocked (permissions.blockWritesOutsideWorkingDirectories). Add the directory with /add-dir, or remove that setting.
+<path>: Writes outside the working directories are blocked (permissions.blockWritesOutsideWorkingDirectories). Add the directory with /add-dir, or remove that setting and restart Claude Code.
 ```
+
+v2.1.347 より前は、どちらのメッセージも `remove that setting` で終わっていました。
 
 **What to do:**
 
@@ -6681,8 +6671,12 @@ root 専用ファイルなど、オペレーティングシステムによって
 
 **対処方法:**
 
-* マシンを管理している場合は、`Detail:` 行に示された問題を修正してデプロイされたソースを読み取れるようにするか、ソースを削除します
-* マシンを管理していない場合は、メッセージを管理者に送ってください。自分の設定ファイルの内容がこのエラーの原因になることはなく、それによってエラーを解消することもできません
+* メッセージに `Reading them timed out` または `The read did not finish` と表示されている場合は、再試行し、問題が続く場合は管理者に連絡してください。macOS では、有効な[管理対象の環境設定プロファイル](https://code.claude.com/docs/ja/managed-settings.md#choose-a-delivery-mechanism)であっても `plutil timed out after 5 seconds` のようなタイムアウトが表示されることがあります
+* それ以外の場合:
+  * マシンを管理している場合は、デプロイされたソースを読み取れるように `Detail:` 行に示された問題を修正するか、そのソースを削除してください
+  * 管理していない場合は、メッセージを管理者に送信してください
+
+v2.1.321 より前では、`Detail:` 行の `plutil did not finish converting it` は、Claude Code が有効なプロファイルの読み取り中にタイムアウトしたことを意味する場合があります。v2.1.321 以降に更新してください。このバージョンでは原因が示され、タイムアウト後にプロファイルがもう一度読み取られます。
 
 v2.1.285 より前では、claude.ai または Claude Console の認証情報でサインインしたセッションのみがこのメッセージで終了し、オペレーティングシステムによって読み取りが拒否された場合にもこのメッセージが表示されていました。
 
@@ -6913,7 +6907,7 @@ v2.1.305 より前では、対話セッションは起動時に警告を stderr 
 
 ### リクエストでの認識されないモデル ID
 
-Claude Code は、使用中の Claude Code のバージョンが認識しないモデル ID でリクエストを送信し、その ID を認識可能なモデルにマッピングする [`modelOverrides`](https://code.claude.com/docs/ja/model-config#override-model-ids-per-version) エントリも見つかりませんでした。Claude Code は設定されたとおりの ID でリクエストを送信し続け、終了したりモデルを切り替えたりはしません。
+Claude Code が、使用中の Claude Code のバージョンでは認識されないモデル ID に対するリクエストを送信し、その ID を認識可能なモデルにマッピングする [`modelOverrides`](https://code.claude.com/docs/ja/model-config#override-model-ids-per-version) エントリが見つかりませんでした。この場合でも、Claude Code は設定された ID のままリクエストを送信します。
 
 ```text theme={null}
 [claude-code:unrecognized_model] {"model":"my-proxy-model","query_source":"sdk"}

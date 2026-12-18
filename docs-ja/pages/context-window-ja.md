@@ -60,7 +60,7 @@ Claude Code のコンテキストウィンドウには、セッションにつ�
 >
 > `/compact` の前は、22,225 トークンが使用されています。サブエージェントは、独自のコンテキストウィンドウでさらに 9,890 トークンを使用します。
 >
-> `/compact` の後は、17,095 トークンが使用されています。内訳は、「入力する前」の行、1,725 トークンの会話サマリー、「Claude が作業するとき」で読み込まれた 4 つのファイル、そして `/commit-push` スキルの本文です。
+> `/compact` の後は、10,195 トークンが使用されています。内訳は、「入力する前」の行、1,725 トークンの会話サマリー、そして `/commit-push` スキルの本文です。
 
 ## コンテキスト圧縮後に残るもの
 
@@ -76,7 +76,7 @@ Claude Code のコンテキストウィンドウには、セッションにつ�
 | [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)で Claude が作成したプラン | ディスクから再度読み込まれます |
 | `paths:` フロントマターを持つルール | Claude Code が[必要に応じて](https://code.claude.com/docs/ja/memory.md#path-specific-rules)再度読み込みます |
 | サブディレクトリ内のネストされた CLAUDE.md | Claude Code が[必要に応じて](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load)再度読み込みます |
-| Claude が読み込んだまたは編集したファイル | Claude は最近変更されたファイルを最大 5 つまで取り戻します。ファイルのテキスト、またはファイルを再度読み込めるようにファイルのパスのいずれかを受け取ります |
+| Claude が読み込んだまたは編集したファイル | v2.1.345 以降では、Claude は最近変更されたファイルのうち最大 5 つのパスを受け取るため、それらを再度読み込むことができます |
 | 呼び出されたスキル本体 | スキルごとおよび合計の[トークン上限](https://code.claude.com/docs/ja/skills.md#skill-content-lifecycle)まで再度追加されます。最も古いものが最初にドロップされます |
 | [バックグラウンドコマンド](https://code.claude.com/docs/ja/interactive-mode.md#background-bash-commands)とバックグラウンド[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) | 実行を続けます。Claude Code は Claude に対して、どれがまだ実行中であるかを通知し、重複を開始しないようにします |
 | フックが以前に追加したコンテキスト | 会話の残りの部分と一緒にまとめられます |

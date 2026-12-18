@@ -24,38 +24,50 @@ agent:
 
 このページでは、[Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) の運用側について説明します。ID プロバイダー（IdP）で OAuth クライアントを登録し、ゲートウェイをコンテナとしてデプロイし、日々運用します。ゲートウェイが起動時に読み込む `gateway.yaml` ファイルのすべてのオプションについては、[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md) を参照してください。
 
-本番環境のデプロイメントは順序立てた 4 つのステップに従い、以下のセクションがそれに対応しています。最初の 2 つは選択を行う場所です。後の 2 つは、実行中に参照するリファレンス資料です。
-
-1. [ID プロバイダーをセットアップする](#identity-provider-setup)：OAuth クライアントを登録し、Okta、Entra、Google の IdP 固有の注記を確認します
-2. [ゲートウェイをデプロイする](#deployment)：ピン留めされたコンテナイメージをビルドし、Kubernetes、Cloud Run、または独自のプラットフォームで実行します。このセクションではコスト、バイパス、複数ゲートウェイ、サーバーレスの決定についても説明します
-3. [運用をセットアップする](#operations)：ログ、ヘルスプローブ、障害時の動作、シークレットローテーション、アップグレード。監視とランブックを配線するときに参照するリファレンス
-4. [セキュリティ体制を確認する](#security)：データがどこを流れるか、脅威モデル、コンプライアンスの回答。セキュリティレビュー用のリファレンス
-
-サインインまたはブート中に失敗が発生した場合は、[トラブルシューティング](#troubleshooting) に直接進んでください。これは表示されるエラーに基づいてキー付けされています。
-
 ## ID プロバイダーのセットアップ
 
 単一のリダイレクト URI `https://<gateway>/oauth/callback` を持つ機密 OAuth/OpenID Connect（OIDC）ウェブアプリケーションを ID プロバイダーに登録し、ゲートウェイアクセスを持つべきユーザーまたはグループに割り当てます。ゲートウェイは、登録のクライアントシークレットを使用して IdP に対して認証します。IdP が代わりに[証明書認証情報](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#certificate-client-authentication)を使用する場合は、登録にアップロードした証明書を使用して認証します。
 
 任意の OIDC 準拠 IdP が機能します：Okta、Microsoft Entra ID、Google Workspace、Keycloak、Dex、PingFederate など。IdP は 3 つの要件を満たす必要があります：
 
-* `/.well-known/openid-configuration` を提供します。本番環境では HTTPS 経由です。ゲートウェイは [`http://` issuer](https://code.claude.com/docs/ja/claude-apps-gateway-config#oidc) を受け入れ、ループバック issuer は追加で `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` が必要です
-* 認可コードフローをサポートします。PKCE（Proof Key for Code Exchange）はデフォルトで有効です。サポートしない IdP の場合は `oidc.use_pkce: false` で無効にします
+* `/.well-known/openid-configuration` を提供します。本番環境では HTTPS 経由です。ループバック [issuer](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#oidc) には `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` が必要です。
+* 認可コードフローをサポートします。IdP が PKCE（Proof Key for Code Exchange）を拒否する場合は、`oidc.use_pkce: false` を設定します。
 * id\_token で `email` と必要に応じて `groups` を返すか、`oidc.userinfo_fallback: true` で userinfo エンドポイントから提供します
 
 プライベート PKI の場合は、`oidc.ca_cert_pem` を設定します。
 
-いくつかのプロバイダーはメールとグループクレームを異なる方法で処理します：
+### Okta を設定する
 
-* **Okta**：`https://example.okta.com` の org 認可サーバーは、`email` と `groups` を省略した薄い id\_token を返すため、`issuer` として使用する場合は常に `oidc.userinfo_fallback: true` を設定します。`https://example.okta.com/oauth2/default` などのカスタム認可サーバーが id\_token に `email` と必要に応じて `groups` を含める場合は、それらを直接発行するため、フォールバックは不要です。Okta は `oidc.scopes` で `groups` スコープがリクエストされ、アプリのグループクレームフィルターが許可する場合にのみ `groups` を発行します。`userinfo_fallback` は IdP にリクエストされなかったクレームを埋めることはできません。
-* **Microsoft Entra ID**：`issuer` = `https://login.microsoftonline.com/<tenant-id>/v2.0`。Entra はグループ名ではなくグループオブジェクト ID を発行するため、`managed.policies.match.groups` で GUID を使用するか、人間が読める名前のためにアプリロールを使用します。テナントが `groups` の代わりに `roles` の下でロールを発行する場合は、`oidc.groups_claim: roles` を設定します。
-* **Google Workspace**：`issuer` = `https://accounts.google.com`。Google の id\_token はグループを含みません。Google を IdP として、グループベースの `allowed_groups` または `managed.policies` を使用するには、[`oidc.google_groups`](https://code.claude.com/docs/ja/claude-apps-gateway-config#oidc) を設定します。これは、ドメイン全体の委任を持つサービスアカウントを使用して Admin SDK Directory API を通じて各ユーザーのグループを検索します。これなしで、メンバーシップゲーティングに `oidc.allowed_email_domains` を使用し、ポリシー割り当てに `managed.policies.match.email_domain` を使用します。Google は標準の `offline_access` スコープも無視します。リフレッシュトークンの場合は、`oidc.scopes: [openid, profile, email]` と `oidc.extra_auth_params: { access_type: offline, prompt: consent }` を設定します。
+`oidc.issuer` が `https://example.okta.com` などの Okta の org 認可サーバーである場合は、メールとグループのクレームを取得するために次の変更を行います：
+
+* id\_token が `email` と `groups` を省略する場合があるため、`oidc.userinfo_fallback: true` を設定します
+* グループの場合は、`oidc.scopes: [openid, profile, email, offline_access, groups]` を設定し、アプリのグループクレームフィルターでグループを許可します
+
+`https://example.okta.com/oauth2/default` などのカスタム認可サーバーを使用する場合は、id\_token で `email` と必要に応じて `groups` を返すように設定します。
+
+### Microsoft Entra ID を設定する
+
+Microsoft Entra ID で開発者をサインインさせるには、`oidc.issuer` を `https://login.microsoftonline.com/<tenant-id>/v2.0` に設定します。グループで開発者を照合するには、Entra がグループまたはアプリロールを送信するようにします：
+
+* **グループ**：アプリ登録に[グループクレームを追加](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims#configure-groups-optional-claims)します。デフォルトのように Entra がグループのオブジェクト ID を発行する場合は、`managed.policies.match.groups` でそれらの ID を使用します。
+* **アプリロール**：人間が読める名前を使用するには、[アプリロールを定義して割り当て](https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-app-roles-in-apps)、`oidc.groups_claim: roles` を設定します
+
+### Google Workspace を設定する
+
+Google Workspace で開発者をサインインさせるには、`oidc.issuer` を `https://accounts.google.com` に設定します。Google からグループとリフレッシュトークンを取得するには、次のキーを設定します：
+
+* **グループ**：Google の id\_token はグループを含まないため、グループベースの `allowed_groups` または `managed.policies` を使用するには [`oidc.google_groups`](https://code.claude.com/docs/ja/claude-apps-gateway-config#oidc) を設定します。これを設定しない場合は、メンバーシップゲーティングに `oidc.allowed_email_domains` を使用し、ポリシー割り当てに `managed.policies.match.email_domain` を使用します。
+* **リフレッシュトークン**：Google は `offline_access` スコープを無視するため、`oidc.scopes: [openid, profile, email]` と `oidc.extra_auth_params: { access_type: offline, prompt: consent }` を設定します
+
+### リフレッシュトークンでセッションを更新する
+
+リフレッシュトークンにより、ゲートウェイは開発者のセッションをサイレントに更新できます。IdP がユーザーを無効にして次のリフレッシュを拒否すると、セッションは [`ttl_hours`](https://code.claude.com/docs/ja/claude-apps-gateway-config#session) 以内に終了します。
+
+ゲートウェイはデフォルトでリフレッシュトークンを取得するために `offline_access` をリクエストします。IdP がオフラインアクセスに明示的な同意を必要とする場合は、OAuth クライアントを設定してそれを許可します。
 
 > [!WARNING]
 >
-> リフレッシュトークンにより、ゲートウェイは開発者のセッションをサイレントに更新できます。IdP がユーザーを無効にして次のリフレッシュを拒否すると、セッションは [`ttl_hours`](https://code.claude.com/docs/ja/claude-apps-gateway-config#session) 以内に終了します。ゲートウェイはデフォルトでリフレッシュトークンを取得するために `offline_access` をリクエストします。IdP がオフラインアクセスに明示的な同意を必要とする場合は、OAuth クライアントを設定してそれを許可します。
->
-> IdP がリフレッシュトークンをまったく発行できない場合、ゲートウェイは引き続き機能しますが、サイレント更新がないため、開発者はセッションの有効期限が切れるとブラウザログインを再実行します。これが 1 時間ごとに発生するのを防ぐには、[`session.ttl_hours`](https://code.claude.com/docs/ja/claude-apps-gateway-config#session) を `8` または `12` に上げます。トレードオフはプロビジョニング解除の遅延です。リフレッシュトークンなしでは、無効にされたユーザーはより長い TTL が経過するまでアクセスを保持します。
+> IdP がリフレッシュトークンを発行できない場合、開発者はセッションの有効期限が切れるとブラウザログインを再実行します。これが 1 時間ごとに発生するのを防ぐには、[`session.ttl_hours`](https://code.claude.com/docs/ja/claude-apps-gateway-config#session) を `8` または `12` に上げます。その場合、無効にされたユーザーはより長い TTL が経過するまでアクセスを保持します。
 
 ## デプロイ
 
@@ -65,19 +77,18 @@ agent:
 
 * **コスト**：ゲートウェイの個別ライセンスまたはシートごとの料金はありません。ゲートウェイは `claude` バイナリの一部であるため、既存のコミットメントを通じて推論に対して支払い、ゲートウェイを実行するコンピュートに対しても支払います。
 * **バイパス**：ゲートウェイは、モデルへの唯一のルートがそれを通過することを強制しません。独自の認証情報を持つ開発者は引き続きプロバイダーを直接呼び出すことができるため、そのパスを閉じることはネットワークポリシーの決定です。例えば、`api.anthropic.com` へのエグレスをゲートウェイ以外からブロックします。そのエグレスをブロックすると、各開発者のマシンから `api.anthropic.com` を呼び出す [WebFetch ドメインセーフティチェック](https://code.claude.com/docs/ja/data-usage.md#webfetch-domain-safety-check) も破壊されます。管理ポリシーで `skipWebFetchPreflight: true` を設定して無効にします。
-* **複数ゲートウェイ**：各ゲートウェイは独自の設定を持つ個別のデプロイメントで、CLI はゲートウェイホスト名ごとに信頼と認証情報を保存するため、チームは競合なしに異なるゲートウェイを使用できます。複数の OIDC issuer を提供するには、個別のインスタンスを実行します。
+* **複数ゲートウェイ**：各ゲートウェイは独自の設定を持つ個別のデプロイです。Claude Code は `CLAUDE_CONFIG_DIR` ディレクトリごとに 1 つのゲートウェイサインインを保持するため、ゲートウェイを切り替える開発者は再度サインインします。複数の OIDC issuer を提供するには、個別のインスタンスを実行します。
 * **サーバーレス**：Cloud Run は、`min-instances: 1` を設定してコールド OIDC ディスカバリーを回避すれば機能します。Lambda と Cloud Functions は機能しません。ゲートウェイは長時間実行 HTTP サーバーであるためです。
 
-ここのすべての本番トポロジーは、L7 プロキシ（Ingress、Cloud Run のフロントエンド、ALB など）をプレーン HTTP レプリカの前に配置します。[`listen.trusted_proxies`](https://code.claude.com/docs/ja/claude-apps-gateway-config#listen) をプロキシのソース範囲に設定して、ゲートウェイが `X-Forwarded-For` からクライアント IP を読み込みます。ゲートウェイは TCP ピアが信頼されている場合にのみヘッダーを尊重します。[Google Cloud](https://code.claude.com/docs/ja/claude-apps-gateway-on-gcp.md) と [AWS](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md) の実装例には、トポロジーごとに具体的な値があります。信頼されたプロキシなしでは、すべてのリクエストはプロキシの IP から来ているように見え、IP ごとのレート制限を 1 つの共有バケットに折りたたみ、監査イベントにプロキシの IP を記録します。
+### ロードバランサーまたは ingress を設定する
 
-ゲートウェイのデバイス認可とトークンエンドポイントへのリクエストをリダイレクトしないでください。例えば、ingress での HTTP から HTTPS へのリダイレクトやホスト正規化の書き換えなどです。Claude Code はこれらのリクエストでリダイレクトに従わないため、ingress ルールがそれらをリダイレクトするとサインインとトークン更新が破壊されます。
+ゲートウェイの前にロードバランサーまたは ingress を配置する場合は、次の設定を確認してください：
 
-プロキシに、ゲートウェイのキープアライブ間隔より長いアイドルタイムアウトを与えます。これは上流に依存します：
+* **クライアントアドレス**：ロードバランサーが各クライアントのアドレスを `X-Forwarded-For` に追加する場合は、そのソース範囲を [`listen.trusted_proxies`](https://code.claude.com/docs/ja/claude-apps-gateway-config#listen) に記載します。記載するまでは、開発者は IP ごとの 1 つの[サインイン制限](#large-rollouts)を共有し、ゲートウェイは [`access_control`](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning) リストと監査イベントにロードバランサーの IP を使用します。[Google Cloud](https://code.claude.com/docs/ja/claude-apps-gateway-on-gcp.md) と [AWS](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md) の実装例に値が示されています。
+* **リダイレクト**：ゲートウェイのデバイス認可とトークンエンドポイントへのリクエストをリダイレクトしないでください。例えば、ingress での HTTP から HTTPS へのリダイレクトやホスト正規化の書き換えなどです。Claude Code はこれらのリクエストでリダイレクトに従わないため、ingress ルールがそれらをリダイレクトするとサインインとトークン更新が破壊されます。
+* **アイドルタイムアウト**：ロードバランサーのアイドルタイムアウトを、ゲートウェイのキープアライブ間隔より長く設定します。ALB の 60 秒などのデフォルトは、静かなストリームを開いたままにするのに十分です。
 
-* `provider: anthropic` 以外のすべての上流では、ゲートウェイはストリームが約 15 秒間サイレント状態になると、SSE `ping` を書き込みます。
-* `provider: anthropic` では、ゲートウェイは Anthropic API 独自の ping を含む応答をそのまま渡します。
-
-ALB の 60 秒などのデフォルトは、静かなストリームを開いたままにするのに十分です。[AWS の実装例](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md#troubleshooting) はとにかくそれを 1 時間に引き上げ、トラブルシューティング行は v2.1.229 より古いゲートウェイをカバーしており、現在 ping を取得する上流でサイレント期間中に何も送信しませんでした。
+`provider: anthropic` 以外のすべての上流では、ゲートウェイはストリームが約 15 秒間サイレント状態になると SSE `ping` を書き込みます。v2.1.229 より古いゲートウェイは、これらの上流でサイレント期間中に何も送信しないため、更新するか[タイムアウトを引き上げて](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md#troubleshooting)ください。`provider: anthropic` では、ゲートウェイは Anthropic API 独自の ping をそのまま渡します。
 
 ### ゲートウェイのアドレスを選択する
 
@@ -92,17 +103,17 @@ Claude Code は、次の 2 つの方法のいずれかでゲートウェイの�
 
 標準 Claude Code リリースのネイティブ `claude` バイナリの周りに独自のイメージをビルドします：
 
-1. ピン留めされたリリースからイメージアーキテクチャの Linux ビルドをダウンロードします。ダウンロード URL については、[特定のバージョンをインストールする](https://code.claude.com/docs/ja/setup.md#install-a-specific-version) を参照してください。
+1. ピン留めされたリリースからイメージアーキテクチャの Linux ビルドをダウンロードします：`https://downloads.claude.ai/claude-code-releases/<version>/<build>/claude`。`<version>` は[変更履歴](https://code.claude.com/docs/en/changelog.md)に記載されたリリース番号（`2.1.309` など）です。`<build>` は `linux-x64` または `linux-arm64` で、musl ベースのイメージの場合は `-musl` を付加します。
 2. [バイナリの整合性とコード署名](https://code.claude.com/docs/ja/setup.md#binary-integrity-and-code-signing) で説明されているように、リリースの GPG 署名付き `manifest.json` に対して検証します。
-3. ビルドコンテキストにコピーします。
+3. `chmod +x claude` を実行してから、ビルドコンテキストにコピーします。
 
 ビルドからリリースホストに到達できない場合は、リリースを内部レジストリにミラーリングしてください。また、フリートで実行するバージョンを固定してください。
 
 バイナリを超えて、イメージは以下が必要です：
 
-* **glibc ベースのイメージ**：glibc ビルドの唯一の動的依存関係は glibc ライブラリです。Musl ベースのイメージには `linux-x64-musl` または `linux-arm64-musl` ビルドが必要で、その唯一の動的依存関係は musl です。
+* **C ライブラリ**：glibc、または `-musl` ビルドの場合は musl。バイナリには他の動的依存関係はありません。
 * **書き込み可能な状態ディレクトリ**：ゲートウェイは任意のユーザーとして実行されますが、最小限のイメージには書き込み可能なホームがありません。`CLAUDE_CONFIG_DIR` を `/tmp/.claude` などの書き込み可能なパスに設定します。
-* **コンテナコマンド**：`claude gateway --config /etc/claude/gateway.yaml`。設定ファイルは読み取り専用でマウントされ、シークレットは環境変数として提供されます。ゲートウェイは `listen.port` でリッスンします。デフォルトは `8080` です。
+* **コンテナのコマンド**: `claude gateway --config /etc/claude/gateway.yaml`。設定ファイルは読み取り専用でマウントし、シークレットは環境変数として渡します。ゲートウェイは `listen.port`（デフォルトは `8080`）でリッスンします。
 
 ### Kubernetes
 
@@ -112,16 +123,16 @@ Claude Code は、次の 2 つの方法のいずれかでゲートウェイの�
 * Ingress で TLS を終了し、`listen.public_url` を Ingress ホスト名に設定します
 * readiness プローブを `GET /readyz` に、liveness プローブを `GET /healthz` に指定します
 
-AWS での完全な実装例（ECS Fargate または EKS、Amazon RDS、AWS Secrets Manager をカバー）については、[AWS にデプロイする](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md) を参照してください。
+ECS Fargate または EKS、Amazon RDS、AWS Secrets Manager を使用した AWS での具体例については、[AWS へのデプロイ](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md)を参照してください。
 
-静的キーよりもプラットフォームのワークロードアイデンティティを優先します。[`upstreams` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#upstreams) にはプラットフォームごとのセットアップ詳細があります。クロスクラウドペアリング（例えば GKE 上の Amazon Bedrock 上流）の場合は、上流の `auth` ブロックで明示的な認証情報を設定します。
+静的キーよりもプラットフォームのワークロードアイデンティティを優先します。[`upstreams` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#upstreams) にはプラットフォームごとのセットアップ詳細があります。
 
 ### Cloud Run
 
-サービスを以下のように設定します：
+Cloud Run でゲートウェイを実行するには、サービスを以下のように設定します：
 
 * `listen.port` をデフォルトの `8080` のままにします。これは Cloud Run のデフォルト `PORT` と一致するか、`port: ${PORT}` を設定します
-* `public_url` を外部到達可能なオリジンに設定します。本番環境では、これは通常、内部ロードバランサーのホスト名です。`/login` は [パブリックアドレスを拒否](https://code.claude.com/docs/ja/claude-apps-gateway#prerequisites) し、`*.run.app` URL はそれに解決するため、Cloud Run URL だけは `curl` またはブラウザスモークテストにのみ機能します。例外は、`*.run.app` が Private Service Connect と Cloud DNS プライベートゾーンを通じてプライベートに解決するネットワークです。そのトポロジーでは、Cloud Run URL は有効な `public_url` です。[Google Cloud の実装例](https://code.claude.com/docs/ja/claude-apps-gateway-on-gcp.md#deploy-the-gateway) は両方をカバーしています。
+* `/login` は[パブリックアドレスを拒否](https://code.claude.com/docs/ja/claude-apps-gateway#prerequisites)し、`*.run.app` URL はパブリックアドレスに解決されるため、`public_url` を内部ロードバランサーの `https://` オリジンに設定します。ネットワーク上で `*.run.app` が Private Service Connect と Cloud DNS プライベートゾーンを通じてプライベートに解決される場合は、Cloud Run URL を使用できます。
 * シークレットボリュームとして設定をマウントします
 * `min-instances: 1` を設定して、最初のリクエストでコールド OIDC ディスカバリーを回避します
 
@@ -160,11 +171,11 @@ IdP がリフレッシュトークンを発行する場合、Claude Code はセ�
 
 ## 運用
 
-ゲートウェイがトラフィックを処理するようになると、日々の運用はログの確認、ヘルスチェック、そして自社のスケジュールに沿ったシークレットのローテーションになります。以下の各サブセクションでは、それぞれの作業に加え、Postgres に保存される内容と、アップグレードおよびロールバック時の挙動について説明します。
+ゲートウェイがトラフィックを処理するようになると、日々の運用はログの確認、ヘルスチェック、そして自社のスケジュールに沿ったシークレットのローテーションになります。
 
 ### ログ
 
-ゲートウェイは 2 種類のストリームを stderr に書き出します。どちらも JSON で扱いやすい形式です。
+Claude apps ゲートウェイは 2 種類のストリームを stderr に書き出します。
 
 * **監査イベント**: セキュリティに関わるイベントごとに 1 行の JSON を出力します。stderr をログアグリゲーターにパイプしてください。
 
@@ -177,9 +188,19 @@ IdP がリフレッシュトークンを発行する場合、Claude Code はセ�
   * `access.public_client` には、`access_control.allow_cidrs` が空の状態でパブリックアドレスから届いた、プロセスごとの最初のリクエストのクライアント IP が含まれます。ゲートウェイはそのリクエストを通常どおり処理します。このイベントは、ゲートウェイがパブリックインターネットから到達可能である可能性を示します。何がパブリックとみなされるか、および推奨される許可リストについては、[`access_control` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning)を参照してください。
   * `inference` には、どのアップストリームがリクエストを処理したか、レスポンスのステータス、およびアップストリームのサポートに伝えるための `upstream_request_id` または `upstream_cloud_request_id`（存在する場合）が記録されます。`upstream_request_id` にはゲートウェイサーバーで Claude Code v2.1.295 以降が、`upstream_cloud_request_id` には v2.1.311 以降が必要です。
   * `desktop_bootstrap.denied` には、拒否された Claude Desktop のブートストラップ取得が、理由（`not_configured`、`policy_not_opted_in`、または `no_policy_matched`）およびユーザーの ID とともに記録されます
+  * `spend.metered` には、`admin.billing_group_tag` を使って[グループ別に利用額をログに記録する](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md#log-spend-by-group)場合に、リクエストのトークン数と推定コストが記録されます
   * `guardrail.trace` には、[どのフィルターが発動したか](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#log-which-guardrail-filter-fired)が記録されます。一致したテキストは記録されません
-  * `admin.denied` には、拒否された管理 API の認証試行が、クライアント IP、メソッド、パス、理由とともに記録されます。提示された鍵情報は記録されません。理由は、`x-api-key` が提示されたもののどの設定済みキーとも一致しなかった場合は `invalid_key`、`Authorization` ヘッダーのみが提示され、それが `admin.admin_groups` のゲートウェイセッションとして検証されなかった場合は `bearer_rejected`、どちらのヘッダーも提示されなかった場合は `no_credentials` です
-* **運用ログ**: 起動、警告、アップストリームのエラーについて、`[gateway]` というプレフィックスの付いた人間が読める形式の行を出力します。詳細度は `CLAUDE_GATEWAY_LOG_LEVEL` 環境変数で制御し、`debug`、`info`、`warn`、`error` のいずれかを指定できます。デフォルトは `info` です。`debug` では、サインインとリフレッシュのたびに id\_token に含まれるクレームの名前（値ではありません）もログに記録され、`userinfo_fallback` が何らかのクレームを提供した場合は userinfo クレームの名前も記録されます。これにより、PII をログに残さずに `email_claim` と `groups_claim` の設定を診断できます。この設定は監査イベントには影響せず、監査イベントは常に出力されます。
+  * `admin.denied` には、拒否された管理 API の認証試行が、クライアント IP、メソッド、パス、および次のいずれかの理由とともに記録されます。提示された鍵情報は記録されません。
+    * `invalid_key`: `x-api-key` ヘッダーがどの設定済みキーとも一致しませんでした
+    * `bearer_rejected`: リクエストに `Authorization` ヘッダーのみがあり、それが `admin.admin_groups` のゲートウェイセッションとして検証されませんでした
+    * `no_credentials`: どちらのヘッダーもありませんでした
+* **運用ログ**: 起動、警告、アップストリームのエラーについて、`[gateway]` というプレフィックスの付いた人間が読める形式の行を出力します
+
+#### 運用ログのレベルを設定する
+
+運用ログに記録する量を変更するには、`CLAUDE_GATEWAY_LOG_LEVEL` 環境変数を `debug`、`info`、`warn`、`error` のいずれかに設定します。デフォルトは `info` です。ゲートウェイはどのレベルでも監査イベントを出力します。
+
+`debug` では、サインインとリフレッシュのたびに id\_token に含まれるクレームの名前（値ではありません）もログに記録され、`userinfo_fallback` が何らかのクレームを提供した場合は userinfo クレームの名前も記録されます。これにより、PII をログに残さずに `email_claim` と `groups_claim` の設定を診断できます。
 
 #### 運用ログを JSON として書き出す
 
@@ -191,7 +212,7 @@ IdP がリフレッシュトークンを発行する場合、Claude Code はセ�
 {"severity":"INFO","time":"2026-11-04T17:03:21.512Z","message":"claude gateway listening on http://0.0.0.0:8080"}
 ```
 
-`severity` は大文字で表したログレベルで、`warn` は `WARNING` と書かれます。起動の失敗は `ERROR` の行になります。
+`severity` は大文字で表したログレベルで、`warn` は `WARNING` と書かれます。
 
 また、ゲートウェイは起動のたびに、ネットワーク構成にかかわらず、パブリックインターネットに公開しないよう注意を促す `WARNING` 行を 1 行書き出します。これを非表示にするには、ゲートウェイの環境で `CLAUDE_GATEWAY_LOG_LEVEL=error` を設定します。その場合、コレクターが受け取るのは運用ログの `ERROR` 行のみになります。
 
@@ -199,11 +220,9 @@ IdP がリフレッシュトークンを発行する場合、Claude Code はセ�
 
 ### ヘルスチェック
 
-ゲートウェイは、liveness プローブとして `GET /healthz` を、readiness プローブとして `GET /readyz` を提供します。`/readyz` はストアに到達可能かどうかを検証します。[`store.readiness_grace_seconds`](https://code.claude.com/docs/ja/claude-apps-gateway-config#store) を設定した場合、ストアが応答しなくなってからその秒数が経過するまで、`/readyz` は ready を報告し続けます。
+各レプリカを監視するには、liveness プローブとして `GET /healthz` を、readiness プローブとして `GET /readyz` を使用します。`/readyz` はストアに到達可能かどうかを検証します。[readiness の猶予期間](#readiness-grace-period)を設定した場合、ストアが応答しなくなってからその期間が経過するまで、`/readyz` は ready を報告し続けます。
 
 どちらのエンドポイントも `access_control.allow_cidrs` の対象外であるため、アクセスを制限したリスナーでもプローブは動作し続けます。
-
-`/.well-known/oauth-authorization-server` の OAuth ディスカバリードキュメントも、設定の読み込み、OIDC ディスカバリー、アップストリームクライアントの構築、Postgres のマイグレーションがすべて成功した後にのみ `200` を返すため、エンドツーエンドの起動チェックとしても使えます。
 
 ### アップストリームへの同時リクエスト
 
@@ -230,10 +249,12 @@ CPU に基づいてオートスケールしている場合、上限に達した�
 
 ### `API_TIMEOUT_MS` をゲートウェイの最初のバイトまでの時間より大きく保つ
 
-応答のないリクエストをより早く再試行するために [`API_TIMEOUT_MS`](https://code.claude.com/docs/ja/network-config#streaming-idle-watchdogs) を下げる場合は、ゲートウェイがストリーミングレスポンスの最初のバイトを送信するまでにかかる時間より大きい値を保ってください。それより長く待つリクエストはタイムアウトし、同じだけ待つ再試行もそれぞれタイムアウトして、[最初のバイトの期限](#retry-an-unanswered-request-sooner-with-the-first-byte-deadline)によって終了しない限り、最終的にターンが `Request timed out` で終了します。
+応答のないリクエストをより早く再試行するために [`API_TIMEOUT_MS`](https://code.claude.com/docs/ja/network-config#streaming-idle-watchdogs) を下げる場合は、ゲートウェイがストリーミングレスポンスの最初のバイトを送信するまでにかかる時間より大きい値を保ってください。それより長く待つリクエストはタイムアウトし、同じだけ待つ再試行もそれぞれタイムアウトするため、ターンが `Request timed out` で終了する可能性があります。
+
+使用するアップストリームに応じて値を設定します。
 
 * **`provider: anthropic`**: アップストリームが最初のイベントを送信するまでにかかる最長時間より大きい値を `API_TIMEOUT_MS` に設定します。
-* **その他すべてのアップストリーム**: アップストリームがレスポンスヘッダーを返すまでにかかる最長時間より 20 秒以上大きい値を設定します。ゲートウェイは、アップストリームの最初のイベントがそれより早く届かない限り、それらのヘッダーの約 15 秒後に最初の[キープアライブ `ping`](#deployment) を送信します。v2.1.229 より古いゲートウェイは ping を送信しないため、その場合は `provider: anthropic` のルールを使用してください。
+* **その他すべてのアップストリーム**: アップストリームがレスポンスヘッダーを返すまでにかかる最長時間より 20 秒以上大きい値を設定します。v2.1.229 より古いゲートウェイの場合は、`provider: anthropic` のルールを使用してください。
 
 その時間に加えて、[空きスロットの待機](#concurrent-upstream-requests)と、[フェイルオーバー](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#multiple-upstreams)前のダウンしたアップストリームでの待機を考慮してください。また、最も長い[非ストリーミングリクエスト](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs)よりも大きい値を保ってください。
 
@@ -247,7 +268,7 @@ Claude Code が応答のないストリーミングリクエストをより早�
 export CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS=60000
 ```
 
-デフォルトでは、応答のない再送信は、[ボディのアイドルタイムアウト](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs)によって終了し、Claude Code が[再試行の予算](https://code.claude.com/docs/ja/errors.md#tune-retry-behavior)内で再試行するまで待つことがあります。`API_TIMEOUT_MS` はボディのアイドルタイムアウトより十分に大きく保ってください。そうしないと、応答のない再送信 1 回でターンが [No response from API](https://code.claude.com/docs/ja/errors.md#no-response-from-api) で終了する可能性があります。
+`API_TIMEOUT_MS` は[ボディのアイドルタイムアウト](https://code.claude.com/docs/ja/network-config.md#streaming-idle-watchdogs)より十分に大きく保ってください。そうしないと、応答のない再送信 1 回でターンが [No response from API](https://code.claude.com/docs/ja/errors.md#no-response-from-api) で終了する可能性があります。
 
 期限が発動したことを確認するには、開発者に[デバッグログ](https://code.claude.com/docs/ja/network-config.md#verify-your-configuration)を有効にして Claude Code を起動してもらい、ログで `[first-byte] no response headers` を検索します。
 
@@ -278,7 +299,9 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 2. すべてのレプリカが再起動したら、新しいシークレットを配列の先頭に移動し、再度ロールします。新しいトークンは新しいシークレットで署名され、古いトークンも引き続き検証されます。
 3. すべてのレプリカが 2 回目の再起動を終えたら、`ttl_hours` の有効期間に余裕を加えた時間だけ待ちます。その後、古いシークレットを削除して再度ロールします。
 
-ローテーションは、有効期限前にセッションを強制的に終了させる唯一の方法でもあります。ベアラートークンは JWT シークレットに対してローカルに検証されるため、セッション単位での失効はありません。古いシークレットを配列に残さずにシークレットを完全に置き換えると、未失効のすべてのセッションが一度に無効になります。個々のユーザーのオフボーディングについては、IdP でそのユーザーのプロビジョニングを解除してください。そのユーザーのセッションは `ttl_hours` 以内に終了します。
+全員に一度に再サインインさせるには、IdP でリフレッシュトークンを失効させてから、`session.jwt_secret` の値全体を新しいシークレットに置き換え、デプロイをロールします。
+
+開発者 1 人をオフボーディングするには、IdP でそのユーザーを無効化し、リフレッシュトークンを失効させます。IdP が次のリフレッシュを拒否すれば、そのユーザーのセッションは `ttl_hours` の有効期間内に終了します。
 
 ### Postgres
 
@@ -286,20 +309,24 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 
 * **データベース**: PostgreSQL 本体（セルフホストまたはマネージド）で、[最小バージョン](https://code.claude.com/docs/ja/claude-apps-gateway#prerequisites)以降のもの。分散 SQL データベースなど、Postgres プロトコルを実装しているだけのデータベースはサポートされていません。
 * **アドレス**: `store.postgres_url` には 1 つのホストを指定します。データベースに複数のノードがある場合は、マネージドサービスのエンドポイント、ロードバランサー、仮想 IP など、それらの前段にあるアドレスを使用してください。フェイルオーバーにかかる時間より長い [readiness の猶予期間](#readiness-grace-period)を設定してください。
+* **TLS**: `store.postgres_url` の値で `sslmode=verify-full` を設定し、データベースの証明書に含まれるホスト名を使用します。[`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/ja/network-config#custom-ca-certificates) が指すファイルにデータベースの CA 証明書を追加してください。[Google Cloud ガイド](https://code.claude.com/docs/ja/claude-apps-gateway-on-gcp.md)では `sslmode=require` を使用しており、これは証明書を検証せずに接続を暗号化します。
+* **ロール**: ゲートウェイは起動時およびアップグレードのたびに独自のスキーママイグレーションを適用するため、そのデータベースロールにはテーブルを作成および変更する権限が必要です。その権限付与の範囲を狭く保つため、ゲートウェイ専用のデータベースまたはスキーマを指定してください。
 
-ゲートウェイは 5 つのデータテーブルと `_migrations` テーブルを保持し、いずれも起動時のマイグレーションによって作成されます。
+ゲートウェイは次のデータテーブルと `_migrations` テーブルを保持し、いずれも起動時のマイグレーションによって作成されます。
 
 | テーブル | 内容 | 保持期間 |
 | - | - | - |
 | `kv` | デバイスグラント（10 分の TTL）とレート制限カウンター | 行ごとの TTL |
 | `spend` | プリンシパルごとの期間累計の利用額カウンター（セント単位） | `admin.spend_retention_months`、デフォルトは 13 |
-| `spend_limits` | 設定された利用額上限 | API で削除されるまで |
+| `spend_limits` | 設定された利用額上限とプール予算 | API で削除されるまで |
 | `admin_audit` | 管理 API による変更の記録 | `admin.audit_retention_days`、デフォルトは 365 |
 | `principal_emails` | 各プリンシパルの最後に確認されたメールアドレス、表示名、IdP グループ。PII を含みます。 | 最後のアクティビティから `admin.identity_retention_days`、デフォルトは 90 |
+| `principal_groups` | ゲートウェイ v2.1.317 以降で、各プリンシパルのトークンに含まれる IdP グループ（UTC の日単位）。PII を含みます。 | 行の日付から `admin.identity_retention_days`、デフォルトは 90 |
+| `pooled_spend` | ゲートウェイ v2.1.316 以降で、各グループのプール予算に対する月ごとの利用額（セント単位）。 | `admin.spend_retention_months`、デフォルトは 13 |
 
-30 秒ごとのループが TTL を過ぎた `kv` の行を期限切れにし、1 時間ごとのスイープが利用額テーブルの保持期間を適用するため、無制限に増え続けるものはありません。[利用額上限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md)が設定されていない場合、書き込まれるのは `kv` のみです。ゲートウェイは起動時およびアップグレードのたびに独自のスキーママイグレーションを適用するため、そのデータベースロールにはテーブルを作成および変更する権限が必要です。その権限付与の範囲を狭く保つため、ゲートウェイ専用のデータベースまたはスキーマを指定してください。
+30 秒ごとのループが TTL を過ぎた `kv` の行を期限切れにし、1 時間ごとのスイープが利用額テーブルの保持期間を適用します。
 
-利用額上限を使用している場合、データベースを失うと開発者の再ログインだけでなく、利用額の追跡と上限も失われるため、定期的にバックアップを取ってください。保持期間を待たずに退職した開発者 1 人のデータを即座に消去するには、`DELETE FROM principal_emails WHERE principal = '<sub>'` を直接実行します。これにより、その開発者のメールアドレス、名前、グループを保持する唯一のテーブルから削除されます。`spend` と `admin_audit` の行は、仮名化された OIDC の `sub` のみを参照します。
+利用額上限を使用している場合、データベースを失うと利用額の追跡と上限も失われるため、定期的にデータベースをバックアップしてください。
 
 #### 接続プールのサイズを決める
 
@@ -341,6 +368,8 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 > [!WARNING]
 >
 > アップストリームから `groups` キーだけを削除すると、そのアップストリームはすべての開発者に開放された状態になります。[ロールバックする前に削除するもの](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#roll-back-a-gateway-that-uses-groups)を参照してください。
+>
+> `admin.billing_group_tag` キーを削除して再デプロイした後、v2.1.327 より前のバージョンにロールバックする前に、[`session.ttl_hours`](https://code.claude.com/docs/ja/claude-apps-gateway-config#session) が経過するまで待ってください。そうしないと、まだグループを送信しているリクエストが、開発者のサインインが更新されるか開発者が `/login` を実行するまで、`400` で失敗する可能性があります。
 
 ゲートウェイのバージョンは自社のイメージで固定するため、新しい Claude Code リリースの修正（セキュリティ修正を含む）がデプロイ環境に反映されるのは、固定バージョンを更新して再デプロイしたときだけです。本番環境の認証情報を保持する他のサービスと同じパッチ適用サイクルにゲートウェイを含めてください。
 
@@ -364,24 +393,35 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 
 * 開発者は生の上流キーの代わりに短命の JWT を保持します。CLI からゲートウェイへのレッグは RFC 8628 デバイスグラントを使用し、ゲートウェイの IdP との認可コード交換はデフォルト設定で PKCE を実行するため、インターセプトされた IdP 認可コードは無用です。
 * デバイス検証ページは同一オリジン POST と RFC 8628 §5.1 ごとの IP ごとのレート制限を実装します。[ユーザーコードブルートフォース耐性](#user-code-brute-force-resistance) を参照してください。
-* ゲートウェイの IdP、OTLP コレクター、および `provider: anthropic` 上流へのリクエストは、サーバー側リクエストフォージェリ（SSRF）ガードを通じて行われます。DNS を解決し、リンクローカルとクラウドメタデータアドレスをブロックし、デフォルトではループバックをブロックし、接続を解決された IP にピン留めするため、オペレーター影響 URL はクラウドメタデータエンドポイントにリダイレクトできません。RFC 1918 プライベート範囲は意図的に許可されます。IdP と OTLP コレクターは一般的にプライベート IP に存在するため。その他のプロバイダーの場合、ゲートウェイは設定をロードするときにそれらのアドレスまたはメタデータホスト名を指定する `base_url` を拒否し、プロバイダーの SDK は DNS チェックなしで接続します。
-
-  [プロキシのみのエグレス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#proxy-only-egress) をオンにすると、そのアドレスチェックはフォワードプロキシに移動します：ゲートウェイはホスト名を渡し、プロキシのアロウリストはそれらの宛先を拒否する必要があります。
-
-  ゲートウェイが正当に到達する必要があるもの（ローカル開発 IdP やサイドカー OTLP コレクター（`localhost` など））がループバック上に存在する場合にのみ、ゲートウェイの環境で `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` を設定します。変数はすべてのオペレーター設定 URL のループバックブロックを緩和し、ポッドがクラウドメタデータエンドポイントに到達できるかどうかをチェックするブート時警告もスキップするため、コレクターに独自の内部アドレスを与えることをお勧めします。
-
-独自のエグレス制御を追加する場合、ゲートウェイはワークロードアイデンティティなどのインスタンスメタデータ認証情報を使用するときはいつでもメタデータサーバーに到達する必要があります。
+* ゲートウェイの IdP、OTLP コレクター、および `provider: anthropic` 上流へのリクエストは、[サーバー側リクエストフォージェリ（SSRF）ガード](#ssrf-guard) を通じて行われます。
 
 2 つの脅威は、あなたが保護すべきインフラストラクチャに関するものであるため、スコープ外です：
 
-* **侵害されたゲートウェイホスト**：ホストは上流認証情報を保持し、[管理設定](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#managed) をすべての接続された開発者に配布するため、ゲートウェイの設定の制御は MDM の制御に匹敵します。CLI の [承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory) はシェル対応設定のサイレント変更を制限しますが、ホストセキュリティの代わりにはなりません。
-* **悪意のある OIDC プロバイダー**：プロバイダーはゲートウェイが信頼する id\_token に署名するため、任意のアイデンティティを主張できます。IdP の検証と保護はあなたの責任です。
+* **侵害されたゲートウェイホスト**：ホストはアップストリームの認証情報を保持し、接続しているすべての開発者に[管理設定](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#managed)を配布するため、ゲートウェイの設定を制御できることは MDM を制御できることに匹敵します。シェルを実行できる設定に対する CLI の[承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory)は、気付かれないまま変更が行われることを抑制しますが、ホストのセキュリティの代わりにはなりません。
+* **悪意のある OIDC プロバイダー**：プロバイダーはゲートウェイが信頼する id\_token に署名するため、任意のアイデンティティを主張できます。
+
+#### SSRF ガード
+
+SSRF ガードは、ゲートウェイの IdP、OTLP コレクター、および `provider: anthropic` 上流へのリクエストを対象とします。DNS を解決し、リンクローカルとクラウドメタデータアドレスに加えて、デフォルトではループバックと `0.0.0.0` もブロックし、接続を解決された IP にピン留めします。これにより、これらのリクエストはクラウドメタデータエンドポイントにリダイレクトされなくなります。
+
+IdP と OTLP コレクターは一般的にプライベート IP 上に存在するため、ガードは RFC 1918 プライベート範囲を許可します。
+
+次の構成では、チェックの動作が異なります：
+
+* **`provider: anthropic` 以外の上流**：設定をロードするとき、ゲートウェイはブロック対象のアドレスまたはメタデータホスト名を指定する `base_url` を拒否します。その後、プロバイダーの SDK は DNS チェックなしで接続します。
+* **[プロキシのみのエグレス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#proxy-only-egress)**：アドレスチェックはフォワードプロキシに移動します。ゲートウェイはホスト名をプロキシに送信し、プロキシの許可リストはブロック対象の宛先を拒否する必要があります。
+* **[ホスト名で IdP に接続する](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#connect-to-the-idp-by-hostname)**：フォワードプロキシが中継する IdP リクエストについて、アドレスチェックはフォワードプロキシに移動します。それらのリクエストについても、プロキシはブロック対象の宛先を拒否する必要があります。
+* **ゲートウェイの環境での `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1`**：ゲートウェイはすべてのオペレーター設定 URL でループバックのブロックを緩和します。また、ポッドがクラウドメタデータエンドポイントに到達できるかどうかをチェックするブート時の警告もスキップします。
+
+ループバックは、ローカル開発用 IdP や `localhost` 上のサイドカー OTLP コレクターなど、ゲートウェイがそこにあるものに到達する必要がある場合にのみ許可してください。コレクターには独自の内部アドレスを与えることをお勧めします。
+
+独自のエグレス制御を追加する場合は、ゲートウェイがワークロードアイデンティティなどのインスタンスメタデータ認証情報を使用するときは常に、メタデータサーバーに到達できるようにしてください。
 
 ### ユーザーコードブルートフォース耐性
 
 開発者が `/device` 検証ページに入力する `user_code` は、20 文字のアルファベットから引き出された 8 文字です。これは 20⁸ または約 2.56×10¹⁰ の組み合わせを生成し、10 分後に期限切れになります。
 
-ゲートウェイは [`rate_limits`](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning) を通じて設定可能なデバイスグラントエンドポイントに IP ごとのレート制限を適用します。多くの開発者が単一の共有企業 NAT アドレスからサインインする場合は、制限を上げます。[大規模ロールアウト](#large-rollouts) は、それらのサイズを決定する方法を示しています。制限はサインインフローにのみ適用され、推論には適用されません。
+ゲートウェイは [`rate_limits`](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning) を通じて設定可能なデバイスグラントエンドポイントに IP ごとのレート制限を適用します。[大規模ロールアウト](#large-rollouts) は、それらのサイズを決定する方法を示しています。制限はサインインフローにのみ適用され、推論には適用されません。
 
 ### コンプライアンス体制
 
@@ -393,7 +433,7 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 * **サーベイ評価**：ゲートウェイにサインインしている間、CLI は Anthropic 宛ての評価アップロードを分析ストリームと一緒に無効にするため、評価を Anthropic に送信しません。
 * **トランスクリプト共有**：サーベイのトランスクリプト共有プロンプトで「Yes」を選択すると、Anthropic にアップロードする代わりに `~/.claude/feedback-bundles/` の下にローカルファイルを書き込みます。
 * **クライアント更新**：更新チェックはゲートウェイトラフィックとは別です。独自の配布を通じてバージョンをピン留めし、ラップトップがリリースをフェッチしてはいけない場合は `DISABLE_UPDATES` を設定します。`DISABLE_AUTOUPDATER` はバックグラウンド更新のみを停止し、`claude update` は引き続き機能します。
-* **TLS**：本番環境で `public_url` を HTTPS 経由で提供します。ゲートウェイ自体のリスナー経由で `listen.tls` を使用して提供するか、プレーン HTTP レプリカの前の TLS 終了 ingress から提供し、どちらの場合でも `listen.public_url` を設定します。ゲートウェイはプレーン HTTP を拒否しません。IdP は本番環境で HTTPS を提供する必要があり、Postgres は `?sslmode=require` をサポートします。ingress で `Strict-Transport-Security` を設定します。
+* **TLS**：本番環境で `public_url` を HTTPS 経由で提供します。ゲートウェイ自体のリスナー経由で `listen.tls` を使用して提供するか、プレーン HTTP レプリカの前の TLS 終了 ingress から提供し、どちらの場合でも `listen.public_url` を設定します。ゲートウェイはプレーン HTTP を拒否しません。IdP は本番環境で HTTPS を提供する必要があります。データベース接続については、[Postgres](#postgres) を参照してください。ingress で `Strict-Transport-Security` を設定します。
 * **脆弱性開示**：[セキュリティ問題の報告](https://code.claude.com/docs/ja/security.md#reporting-security-issues) に従います
 
 ### プラグインマーケットプレイスのリクエスト
@@ -415,61 +455,99 @@ Claude Code は、プラグインマーケットプレイスをゲートウェ�
 
 * **Gateway の問題**: gateway の stderr（該当する時間帯の）、`gateway.yaml`（シークレットは削除）、gateway のバージョン（ランディングページの `/` と `/managed/settings` の `x-cc-gateway-version` レスポンスヘッダーに表示）、および最近の変更内容
 * **ログイン問題**: 開発者が `claude --debug-file ./claude-debug.txt` を実行して再現し、そのファイルと同じ時間帯の gateway の監査ログを送信
-* **推論の問題**: リクエストされたモデル、設定されたアップストリーム、およびリクエストの gateway 監査ログ（どのアップストリームがそれを処理したか、およびレスポンスステータスを記録）
+* **推論の問題**: リクエストされたモデル、設定されたアップストリーム、およびリクエストの gateway 監査ログ
 
 gateway の stderr には監査イベントストリームが含まれ、監査ログには開発者の ID が記録され、デバッグファイルには開発者のマシンからのフックと MCP サーバーの出力が記録されます。公開 issue に投稿する前に、これらを確認して秘匿化してください。
 
+### ログインと起動時のエラー
+
+開発者が Claude Code または Claude Desktop を起動・使用するとき、または `/login` を実行するときに、以下のエラーが表示されます。
+
 | 症状 | 原因 | 修正方法 |
 | - | - | - |
-| 開発者の `/login` が **Cloud gateway** 画面ではなく標準のアカウントピッカーを表示する | そのマシンの管理設定で `forceLoginMethod` または `forceLoginGatewayUrl` が設定されていない | [管理設定ファイル](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url)をデバイスにデプロイしてください。`/login` はそこから gateway URL を読み込みます |
+| 開発者の `/login` が **Cloud gateway** 画面ではなく標準のアカウントピッカーを表示する | そのマシンの管理設定で `forceLoginMethod` または `forceLoginGatewayUrl` が設定されていない | [管理設定ファイル](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url)をデバイスにデプロイしてください |
 | 開発者のリクエストが `Not signed in to the Cloud gateway — run /login.` で失敗する | マシンの管理設定で `forceLoginMethod: "gateway"` または `forceLoginGatewayUrl` が設定されており、セッションに gateway サインインがない。残っている claude.ai ログインは要件を満たしていません。 | 開発者に `/login` を実行して gateway サインインを完了させてください。[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) も参照してください。 |
-| Claude Desktop がブートストラップ設定を取得できないと報告する | `/user/bootstrap` が 404 を返した: ユーザーに一致するポリシーが `desktop` キーを持たないか、ポリシーが一致しなかった。gateway の監査ログは各拒否を `desktop_bootstrap.denied` として理由とともに記録します。 | ユーザーに一致するポリシー、または `match: {}` ベースレイヤーに `desktop` ブロックを追加してください。空の `desktop: {}` で十分です。[Claude Desktop オーバーレイ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-desktop-overlay) を参照してください。 |
-| 監査ログに、`/v1/logs` または `/v1/metrics` で `reason: invalid_token` を伴う `auth.denied` が記録される | マシンの管理設定で [`otelHeadersHelper`](https://code.claude.com/docs/ja/settings-reference#otelheadershelper) を設定している。そのマシン上の Claude Desktop セッションでは、Claude Code はセッショントークンの代わりにヘルパーからの `Authorization` ヘッダーを gateway のテレメトリリレーに送信します。Claude Desktop が v2.1.307 より前の Claude Code をバンドルしている場合、それらの設定で `OTEL_EXPORTER_OTLP_HEADERS` またはシグナルごとの形式に `Authorization` ヘッダーを設定すると、同じ拒否が発生します。 | それらの設定からヘルパーを削除してください。Claude Desktop が v2.1.307 より前の Claude Code をバンドルしている場合は、変数を削除してください。 |
+| Claude Desktop がブートストラップ設定を取得できないと報告する | `/user/bootstrap` が 404 を返した。ユーザーに一致するポリシーが `desktop` キーを持たないか、ポリシーが一致しなかった。 | ユーザーに一致するポリシー、または `match: {}` ベースレイヤーに `desktop` ブロックを追加してください。空の `desktop: {}` で十分です。[Claude Desktop オーバーレイ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-desktop-overlay) を参照してください。 |
 | スタートアップが `Gateway login is configured in managed settings, but this Claude Code build does not include Cloud gateway support.` を表示する | インストールされている Claude Code ビルドが gateway サポート前のバージョン | 開発者に Claude Code を Cloud gateway サポートを含むリリースに更新させてください |
 | スタートアップが `Administrator policy requires a Cloud gateway sign-in on this machine` で終了する | 開発者の環境が `ANTHROPIC_API_KEY` または `ANTHROPIC_AUTH_TOKEN` を設定しているか、設定が [`apiKeyHelper`](https://code.claude.com/docs/ja/settings-reference#apikeyhelper) を設定しているか、または以前の Claude Console ログインからの API キーがまだ保存されている | 適用される各項目をクリアするよう開発者に指示してください: 変数を設定解除するか、`apiKeyHelper` エントリを削除するか、`claude auth logout` を実行して保存されたキーを削除してください。`CLAUDE_CODE_USE_*` でクラウドプロバイダーを選択するセッションはサインインなしで開始されます。その他のすべてのセッションについては、開発者に `claude` を起動して `/login` でサインインさせてください。[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) も参照してください。 |
 | スタートアップまたは `/login` が管理設定ロード時の 403 の後に `Claude Code may not be enabled for your organization` を報告する | gateway、またはその前にあるもの、が `/managed/settings` リクエストに 403 で応答した。gateway 自体の設定ルートは 403 で応答することはありません。ステータスは [`access_control`](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning) IP チェック、または gateway の前にあるプロキシまたは WAF から来ています。監査ログは IP チェック拒否を `access.denied` として理由とともに記録します。開発者はサインイン状態を保ちます。 | 失敗時の監査ログで `access.denied` を確認し、`access_control` リストまたはフロントエンドを修正してから、開発者に `claude` を再度起動させてください |
 | CLI `/login`: `The gateway is limiting sign-in attempts right now`、または古いバージョンで `Request failed with status code 429`。`/device` ページは以前に試したことのない開発者に `Too many attempts` を表示する場合があります | IP ごとのサインインレート制限に達した。`listen.trusted_proxies` がロードバランサーをカバーしていないため、すべての開発者がそのアドレスを共有するか、多くの開発者が NAT または VPN 出口アドレスを共有しています。`result: rate_limited` の監査イベントは同じ 1 つまたは少数の `client_ip` 値を表示します。 | ロードバランサーが [`listen.trusted_proxies` に含めるべきもの](https://code.claude.com/docs/ja/claude-apps-gateway-config#listen)である場合は、まずそれを記載してください。その後も開発者がアドレスを共有している場合は、`rate_limits` を上げてください。[大規模なロールアウト](#large-rollouts)を参照してください。 |
 | CLI `/login`: `Gateway hosts must be on your organization's private network; <host> resolves to the public (or unrecognized) address <ip>` | gateway ホスト名が少なくとも 1 つのパブリック IP アドレスに解決される。Claude Code は各解決されたアドレスをチェックし、すべてがプライベートであることを要求します。一般的な原因は、1 つのファミリーがパブリックアドレスに解決されるデュアルスタック名です。AWS 内部デュアルスタックロードバランサーを含み、パブリック範囲の AAAA アドレスを返します。 | gateway 名が開発者マシン上でプライベートアドレスのみに解決されるようにしてください。デュアルスタック名の場合、パブリック範囲のレコードを削除するか、別の内部専用 DNS 名を提供してください。[プライベートネットワークの前提条件](https://code.claude.com/docs/ja/claude-apps-gateway#prerequisites)を参照してください。アドレスが組織で所有して内部的に使用するパブリックスペースである場合、代わりに[そのブロックを宣言](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)してください。 |
 | CLI `/login`: `Gateway login would go through proxy <proxy>, which is not on a private network` | `HTTPS_PROXY` または `HTTP_PROXY` が gateway ホストに適用され、プロキシのホスト名がパブリックアドレスに解決される。ホストがプライベートアドレスのみに解決されるプロキシは許可され、このエラーをトリガーしません | 開発者のマシンの `NO_PROXY` に gateway ホストを追加して接続を直接にするか、ホスト名がプライベートアドレスに解決されるプロキシを使用してください。メッセージには追加すべき正確な `NO_PROXY` エントリが示されます |
-| CLI `/login`: `Claude Code only signs in to <host> from inside its declared network <block> (managed settings), and this machine is connecting from <ip>, outside it` | gateway は [`gatewayInternalNetworks`](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own) で宣言されたブロック上にあり、開発者のマシンがそのブロック外のアドレスからそれに到達した: VPN アドレスプール、コンテナまたは WSL2 NAT セグメント、または自組織のものではないネットワーク | 開発者に自組織のネットワーク上のホスト OS から `/login` を実行させてください。表示されたアドレスも自組織のパブリックスペースである場合、gateway のエントリを両方をカバーするブロック（最大 `/8`）に置き換えてください。2 番目の重複するエントリは拒否されます。両方をカバーするブロックがない場合は、[gateway のアドレスを選択する](#choose-an-address-for-the-gateway)を参照してください |
+| CLI `/login`: `Claude Code only signs in to <host> from inside its declared network <block> (managed settings), and this machine is connecting from <ip>, outside it` | 開発者のマシンが、[`gatewayInternalNetworks`](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own) で宣言されたブロックの外から gateway に到達した: VPN アドレスプール、コンテナまたは WSL2 NAT セグメント、または自組織のものではないネットワーク | 開発者に自組織のネットワーク上のホスト OS から `/login` を実行させてください。表示されたアドレスも自組織のパブリックスペースである場合、gateway のエントリを両方をカバーするブロック（最大 `/8`）に置き換えてください。両方をカバーするブロックがない場合は、[gateway のアドレスを選択する](#choose-an-address-for-the-gateway)を参照してください |
 | CLI `/login`: `Every address for gateway host <host> must be inside its declared network <block>, and it also resolves to <ip>` | gateway の名前が [`gatewayInternalNetworks`](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own) で宣言されたブロック外のアドレスに解決される: 2 番目のサイト、またはデュアルスタック名上の IPv6 レコード。宣言されたブロックの下では、プライベートおよび IPv6 アドレスを含め、すべてのレコードがその 1 つの IPv4 ブロック内にある必要があります | 開発者マシン上の gateway 名に対してブロック内のレコードのみを公開するか、別の内部専用名を提供してください |
 | CLI `/login`: `<host> is on the declared network <block>, which Claude Code checks over a direct connection, not through an HTTP proxy` | `HTTPS_PROXY` または `HTTP_PROXY` が宣言されたブロック上の gateway に適用される | 開発者のマシンで、メッセージに示された `NO_PROXY` エントリを追加してください |
 | CLI `/login`: `gatewayInternalNetworks in managed settings` で始まるメッセージ | 値が[検証ルール](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)の 1 つに違反しており、メッセージにどのルールかが示されます。修正するまで、Claude Code はそのマシンで新しい gateway サインインを拒否します | デプロイする管理設定ソースで、メッセージに示されたエントリを修正してから、`/login` を再実行してください |
 | CLI `/login`: `Could not resolve the configured HTTP proxy` | `HTTPS_PROXY` または `HTTP_PROXY` のホスト名が開発者のマシンから解決されない。通常、企業ネットワークに接続されていないため | 開発者にネットワークまたは VPN に接続させて再試行するか、プロキシ URL を修正してください |
 | CLI `/login`: `Could not resolve gateway host <host>` | マシンが gateway の内部 DNS 名を解決できない。通常、企業ネットワーク上にないため | 開発者にネットワークまたは VPN に接続させてから、`/login` を再試行してください |
-| ブート時に `store.postgres_url` を示す設定検証エラーで終了する | Postgres が設定されていない。gateway は Postgres を必要とします | `store.postgres_url` を設定してください。ローカル開発の場合、使い捨てコンテナを使用してください: `docker run --rm -p 127.0.0.1:5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres`。 |
+
+開発者がゲートウェイサインイン後に `couldn't load your organization's managed settings` を目にした場合、Claude Code は理由を示し、その場で再起動して、会話を再開します。再起動できない場合（例えば、バックグラウンドセッション）、Claude Code はセッションを終了し、サインインを保持します。
+
+### ブートとデータベースのエラー
+
+以下のエラーは、gateway の起動時または Postgres への接続時に表示されます。
+
+| 症状 | 原因 | 修正方法 |
+| - | - | - |
+| ブート時に `store.postgres_url` を示す設定検証エラーで終了する | Postgres が設定されていない | `store.postgres_url` を設定してください。ローカル開発の場合、使い捨てコンテナを使用してください: `docker run --rm -p 127.0.0.1:5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres`。 |
 | ブート時に終了: `store.postgres_url in <path> is not a URL the gateway can read`、または v2.1.290 より前では単に `Invalid URL` または `URI error` | URL を解析できない。例えば、複数のホストが列挙されている、またはパスワードにエンコードされていない `/`、`?`、`#`、`%` が含まれている | [ホストを 1 つ](#postgres)指定し、パスワードを [`store.password`](https://code.claude.com/docs/ja/claude-apps-gateway-config#store) に移動してください |
 | ブート時に終了: `requires the native binary` | ネイティブバイナリではなく Node で実行されている | Claude Code を[スタンドアロンインストール方法](https://code.claude.com/docs/ja/setup.md)のいずれかでインストールしてください |
 | ブート時に `config.load` の後に OIDC ディスカバリーエラーで終了する | `oidc.issuer` に到達できない、または TLS チェーンが信頼されていない | 発行者がポッドから到達可能で、`/.well-known/openid-configuration` を提供していることを確認してください。プライベート PKI の場合は `ca_cert_pem` を設定してください。ポッドが IdP にフォワードプロキシ経由でのみ到達する場合、[`oidc.use_proxy: true`](https://code.claude.com/docs/ja/claude-apps-gateway-config#idp-requests-through-a-forward-proxy)を設定してください。v2.1.227 より前のバージョンでは、代わりに IdP の各エンドポイントへの直接ルートをポッドに提供してください。ポッドが IdP のホスト名を解決できない場合、またはプロキシが IP アドレスへの `CONNECT` を拒否する場合、[プロキシのみの出口](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#proxy-only-egress)を参照してください。これには v2.1.277 以降が必要です。 |
-| ブート時に Postgres 権限エラーで終了する | データベースロールがそのスキーマに対する DDL 権限を持たない | ロールに gateway のスキーマに対する `CREATE` を付与して、ブート時にテーブルを作成・変更できるようにしてください |
-| ログ: PostgreSQL からの `remaining connection slots are reserved` または `sorry, too many clients already`。実行中のレプリカの `postgres connection closed` 警告、または新しいレプリカのブートログに表示されます。ブートログでは、`remaining connection slots are reserved` が `attempt 1 of 3` の後に続くことがあり、それでもレプリカが起動する場合があります。 | レプリカが、データベースがゲートウェイ用に残している接続数よりも多くの接続を要求しており、PostgreSQL が余分な接続を拒否している | [接続プールのサイズを決める](#size-the-connection-pool)で説明しているように、合計が収まるようにしてください: レプリカ数を減らす、`store.max_connections` を下げる、またはデータベースの `max_connections` を上げる。ローリングアップデート中を除けば合計が収まる場合は、オーケストレーターがサポートしていれば、新しいレプリカを起動する前に古いレプリカを停止させる方法もあります。 |
-| ログ: `could not connect to Postgres at boot, attempt 1 of 3`（理由が `remaining connection slots are reserved` 以外のもの） | gateway が起動したときにデータベースがまだ到達可能ではなかった。例えば、ネットワークがまだ起動中のコールドインスタンス | その後 gateway がブートを完了する場合、アクションは不要です。データベースに到達できない場合、gateway は終了する前に 2 秒間隔で接続を 3 回試行します。`could not connect to Postgres` で終了する場合、`store.postgres_url`（ホストを 1 つだけ指定していることを含む）とデータベースへのネットワークパスを確認してください。試行が拒否されるのではなくタイムアウトする場合、[`store.connect_timeout_seconds`](https://code.claude.com/docs/ja/claude-apps-gateway-config#store)を上げて各試行に長い時間を与えてください。 |
+| ブート時に Postgres 権限エラーで終了する | データベースロールがそのスキーマに対する DDL 権限を持たない | ロールに gateway のスキーマに対する `CREATE` を付与してください。エラーが `must be owner of table` の場合は、ロールを [gateway のテーブル](#postgres)の所有者にもしてください。 |
+| ログ: PostgreSQL からの `remaining connection slots are reserved` または `sorry, too many clients already`。実行中のレプリカの `postgres connection closed` 警告、または新しいレプリカのブートログに表示されます。 | レプリカが、データベースがゲートウェイ用に残している接続数よりも多くの接続を要求しており、PostgreSQL が余分な接続を拒否している | [接続プールのサイズを決める](#size-the-connection-pool)で説明しているように、合計が収まるようにしてください |
+| ログ: `could not connect to Postgres at boot, attempt 1 of 3`（理由が `remaining connection slots are reserved` 以外のもの） | gateway が起動したときにデータベースがまだ到達可能ではなかった。例えば、ネットワークがまだ起動中のコールドインスタンス | その後 gateway がブートを完了する場合、アクションは不要です。`could not connect to Postgres` で終了する場合、`store.postgres_url`（ホストを 1 つだけ指定していることを含む）とデータベースへのネットワークパスを確認してください。試行が拒否されるのではなくタイムアウトする場合、[`store.connect_timeout_seconds`](https://code.claude.com/docs/ja/claude-apps-gateway-config#store)を上げて各試行に長い時間を与えてください。 |
 | ログ: `Postgres <version> is below the supported floor` | データベースが、使用しているゲートウェイのバージョンがサポートするよりも古い PostgreSQL バージョンで動作している。ゲートウェイは動作を続けます。 | データベースをアップグレードしてください。PostgreSQL 11、12、13 の場合は、代わりにゲートウェイをアップグレードして [PostgreSQL の要件](https://code.claude.com/docs/ja/claude-apps-gateway#prerequisites)を満たすこともできます。 |
+
+### サインインコールバックとセッションのエラー
+
+以下のエラーは、開発者が IdP でサインインした後に表示されます。
+
+| 症状 | 原因 | 修正方法 |
+| - | - | - |
+| `/oauth/callback` が「Sign-in could not be completed」を表示し、ターミナルに `Sign-in was denied in the browser.` が表示される | gateway がコールバック中にサインインを拒否した | gateway ログまたは `session.mint` 監査イベントで、`token exchange failed` の後に続く理由を確認してください。`user is not a member of an allowed group` の場合は、開発者を [`oidc.allowed_groups`](https://code.claude.com/docs/ja/claude-apps-gateway-config#oidc) のグループに追加してください。その他の理由については、以下の行を参照してください。 |
 | `/oauth/callback` が「Sign-in could not be completed」を表示する | メールドメインが拒否された、id\_token 検証が失敗した、または `email_verified` が明示的に `false` である。gateway は上書きの手段なしで常にこれを拒否します | `allowed_email_domains` を確認し、IdP が検証済みの `email` クレームを返していることを確認してください。`email_verified: false` の場合、IdP 側の検証を修正してください。IdP がメールを別のクレーム名で発行する場合、`oidc.email_claim` を設定してください。 |
 | ログ: `token exchange failed request_id=<id>: id_token missing email claim` | IdP がデフォルトで id\_token に `email` を含めていない。この拒否は `allowed_email_domains` が設定されている場合にのみ発火します。設定されていない場合、メールがないとメールなしのセッションが作成されます | IdP を設定して id\_token に `email` を発行させてください。Okta: カスタム認可サーバーの ID トークンクレームに `email` を追加してください。Entra: アプリ登録でオプションクレームとして `email` を追加してください。PingFederate: `email` を発行する OpenID Connect ポリシーを有効にしてください。IdP が userinfo エンドポイントから `email` を提供するが id\_token に含めない場合（Okta org 認可サーバーなど）、`oidc.userinfo_fallback: true` を設定してください。 |
 | ログ: `refresh failed request_id=<id>: invalid_token (…) (at userinfo_no_id_token, …)`、および開発者が `Cloud gateway session expired` を `session.ttl_hours` ごとに見る | IdP がリフレッシュトークンを受け入れたが、それで id\_token を返さなかったため、gateway は IdP の userinfo エンドポイントにユーザーのクレームを求めました。IdP はそこでリフレッシュされたアクセストークンを拒否しました。gateway は `temporarily_unavailable` で応答するため、Claude Code はリフレッシュトークンを保持しますがセッションを更新できません。v2.1.260 より前の gateway バージョンは `(at …)` の詳細なしで同じ行をログに記録します。 | [`oidc.scope_on_refresh: true`](https://code.claude.com/docs/ja/claude-apps-gateway-config#oidc)を設定してください。gateway v2.1.260 以降で利用可能です。リフレッシュリクエストが再び `openid` を要求するようにします。Okta などの一部の IdP は、要求された場合にのみリフレッシュ時に id\_token を返します。PingFederate では、代わりに **Applications > OAuth > OpenID Connect Policy Management** の下で **Return ID Token On Refresh Grant** を有効にしてください。キーは PingFederate の動作を変更しません。それでも省略する他の IdP の場合、userinfo エンドポイントがリフレッシュによって発行されたアクセストークンを受け入れるかどうかを確認してください。一時的な対応として、[`session.ttl_hours`](https://code.claude.com/docs/ja/claude-apps-gateway-config#session)を上げてください。[ID プロバイダーのセットアップ](#identity-provider-setup) でプロビジョニング解除のトレードオフを参照してください。 |
 | 開発者がサインインした後、そのセッションからのすべてのリクエストが `431` エラーで失敗する | すべてのリクエストの `Authorization` ヘッダーにあるセッショントークンには開発者の IdP グループが列挙されるため、多数のグループに所属する開発者では、ヘッダーの合計が gateway の受け入れ上限を超えることがある | どの制限が適用されるか、および何を変更すべきかについては、[サインイン後にリクエストヘッダーが大きすぎる](#request-headers-too-large-after-sign-in)を参照してください |
-| すべての Amazon Bedrock リクエストが 502 を返す。ログに `Could not load credentials from any providers` が表示される | EC2 では、IMDSv2 のデフォルトホップリミット 1 がコンテナ内からのインスタンスメタデータリクエストをブロックします。ブートと `/readyz` は AWS SDK がクライアント構築時ではなく最初のリクエストでインスタンス認証情報を解決するため、とにかく成功します | `aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 2` でホップリミットを上げるか、起動テンプレートで設定してください。変更はインスタンス上のすべてのコンテナに適用されます。利用可能な場合は ECS タスクロールを優先してください。これは ECS コンテナ認証情報エンドポイントから認証情報を読み込み、変更を完全に回避します。または、変更を専用 gateway インスタンスに適用して露出を制限してください。 |
+
+### スコープ、ブラウザ、リダイレクトのエラー
+
+以下のエラーは、OIDC スコープ、ブラウザ、または gateway へのリダイレクトに起因します。
+
+| 症状 | 原因 | 修正方法 |
+| - | - | - |
+| IdP エラー: unknown or unsupported scope | IdP が認識しないスコープを拒否する | `oidc.scopes` を IdP が受け入れるリストに正確に設定してください。`openid` を含める必要があります。デフォルトは `openid profile email offline_access` です。 |
+| `oidc.scopes` を設定した後、セッションが自動的に更新されない | `offline_access` が上書き設定から削除された | IdP がサポートしている場合は `offline_access` を戻してください |
+| ブラウザが「This request came from another site and was blocked」を表示する | クロスサイトフォーム POST。CSRF 保護としてブロックされました。埋め込みまたはプロキシされたページでは予想されます | 検証リンクを直接開いてください |
+| Chrome が「Refused to send form data … violates … Content Security Policy directive: form-action」で Approve ボタンをブロックするが、同じページが Safari または Firefox で機能する | Chrome はリダイレクトチェーン全体に対して `form-action` を適用します。IdP が許可リストに登録されていない 2 番目のホストにさらにリダイレクトします。 | リダイレクトチェーン内の各追加オリジンを `oidc.form_action_origins` に追加してください。Approve ページで Chrome DevTools → Console を開いて、どのオリジンがブロックされたかを確認してください。 |
+| サインインが IdP で完了するがコールバックが失敗する。Chrome で CSP エラーまたは Safari で「this sign-in link has expired」が表示される | IdP が `response_mode=form_post` 経由でコードを返しました。これは POST 経由で `/oauth/callback` にクロスオリジンで自動送信します | IdP が、gateway がリクエストする `response_mode=query` を尊重していることを確認してください |
+| ログインはローカルで機能するが ALB の背後では失敗する | `public_url` がまだローカルまたは内部の `http://` オリジンを指しているため、IdP は間違った `redirect_uri` を取得します | `listen.public_url` を外部の `https://` オリジンに設定し、`<public_url>/oauth/callback` を IdP に登録してください |
+
+### 推論とテレメトリのエラー
+
+以下のエラーは、サインイン済みの開発者からのリクエストに影響します。
+
+| 症状 | 原因 | 修正方法 |
+| - | - | - |
+| すべての Amazon Bedrock リクエストが 502 を返す。ログに `Could not load credentials from any providers` が表示される | EC2 では、IMDSv2 のデフォルトホップリミット 1 がコンテナ内からのインスタンスメタデータリクエストをブロックする | `aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 2` でホップリミットを上げるか、起動テンプレートで設定してください。変更はインスタンス上のすべてのコンテナに適用されるため、利用可能な場合は ECS タスクロールを優先するか、変更を専用 gateway インスタンスに適用してください。 |
 | ログ: Google 認証情報ファイルのタイプが `external_account` であるアップストリームで、`upstream <name>: Google issued an access token that expires in <N>s` を含む警告が表示される | リクエストはそのアクセストークンの有効期限が切れるまで成功し、その後は、`credential_source` が指すトークンが先に更新されていない限り失敗する。 | プロセスがそのトークンをファイルに書き込んでいる場合は、古いトークンの有効期限が切れる 5 分以上前に新しいトークンを書き込むようにしてください |
-| ピークロード時に、レスポンスの開始が遅い、またはハングしているように見える、または upstream が健全な場合に 502 `all upstreams failed` で失敗する | レプリカは upstream に一度に送信するよりも多くのリクエストを開いているため、余分なリクエストは gateway 内で待機します。`provider: anthropic` upstream では、`timeouts.upstream_ttfb_ms` より長く待つリクエストはその upstream をあきらめ、後の upstream がそれを処理しない場合は 502 を生成します。ログは `client requests are open` を含む警告を表示します。 | レプリカを追加するか、各レプリカの制限を上げてください。[同時 upstream リクエスト](#concurrent-upstream-requests)を参照してください。 |
-| `provider: anthropic` 以外のアップストリームで、長い思考の間を含むターンが失敗する。ゲートウェイの前にあるプロキシが、それぞれ約 12.5 分間開いたままのリクエストを 1 件または 2 件記録し、その後 `504` エラーを連続して記録する | Claude Code は、最初のレスポンスイベントを配信した後はキープアライブの ping のみを運んでいたストリームを終了しました。リクエストをストリーミングなしで再送信しましたが、各応答にはプロキシのタイムアウトより長い時間がかかります。 | 開発者向けに `CLAUDE_STREAM_IDLE_TIMEOUT_MS` を上げてください。[長い思考がプロキシのタイムアウトで終わる](#long-thinking-ends-in-proxy-timeouts)を参照してください。 |
+| ピークロード時に、レスポンスの開始が遅い、またはハングしているように見える、または upstream が健全な場合に 502 `all upstreams failed` で失敗する | レプリカは upstream に一度に送信するよりも多くのリクエストを開いているため、余分なリクエストは gateway 内で待機します。ログは `client requests are open` を含む警告を表示します。 | レプリカを追加するか、各レプリカの制限を上げてください。[同時 upstream リクエスト](#concurrent-upstream-requests)を参照してください。 |
+| `provider: anthropic` 以外のアップストリームで、長い思考の間を含むターンが失敗する。ゲートウェイの前にあるプロキシが、それぞれ約 12.5 分間開いたままのリクエストを 1 件または 2 件記録し、その後 `504` エラーを連続して記録する | Claude Code は、最初のレスポンスイベントを配信した後はキープアライブの ping のみを運んでいたストリームを終了した | 開発者向けに `CLAUDE_STREAM_IDLE_TIMEOUT_MS` を上げてください。[長い思考がプロキシのタイムアウトで終わる](#long-thinking-ends-in-proxy-timeouts)を参照してください。 |
 | `provider: anthropic` で、長い思考の間を含むターンが失敗する。プロキシが、それぞれ約 20 分間開いたままのリクエストを 1 件または 2 件記録し、その後 `502` または `504` エラーを記録する | Claude Code は、最初のレスポンスイベントを配信した後はキープアライブの ping のみを運んでいたストリームを終了しました。リクエストをストリーミングなしで再送信しました。各応答には、ゲートウェイの `timeouts.upstream_ttfb_ms` の待機時間、またはプロキシのタイムアウトより長い時間がかかります。 | 開発者向けに `CLAUDE_STREAM_IDLE_TIMEOUT_MS` を上げてください。[Anthropic API アップストリームでの長い思考](#long-thinking-on-an-anthropic-api-upstream)を参照してください。 |
 | 開発者のリクエストが `API Error: 400 you aren't in a group that can use this gateway. Ask your administrator to add you to one` で失敗する | すべてのアップストリームに [`groups` リスト](https://code.claude.com/docs/ja/claude-apps-gateway-config#what-happens-when-a-developer-is-in-no-listed-group)があり、開発者のセッションにはリストされたグループのいずれも含まれていない。 | IdP で開発者をリストされたグループに追加するか、`groups` のないアップストリームを最後に記載して、それ以外の全員に対応させてください。gateway は開発者の次回のトークンリフレッシュ時にグループを再度読み取ります。IdP がグループを省略しており、その userinfo エンドポイントがグループを返す場合は、[`oidc.userinfo_fallback: true`](https://code.claude.com/docs/ja/claude-apps-gateway-config#oidc) を設定してください。 |
 | `tools.0.model:` などのフィールドパスで始まり、`is not in your role's availableModels allowlist`、`is blocked by your role's deniedModels denylist`、`is not in the operator's model allowlist`、または `refused by this gateway:` を含む `400` | gateway がそのフィールドのモデルまたは値を拒否した | モデルを許可するには、開発者のリストを設定している [`managed`](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed) ポリシー内で、メッセージに示されたリストを編集してください。`deniedModels` の場合は、適用されるすべてのポリシーを編集してください。オペレーターの許可リストの場合は、[`models`](https://code.claude.com/docs/ja/claude-apps-gateway-config#models) を編集してください。`refused by this gateway:` の場合は、開発者にそのパスのリクエストフィールドを修正させてください。 |
-| IdP エラー: unknown or unsupported scope | IdP が認識しないスコープを拒否する | `oidc.scopes` を IdP が受け入れるリストに正確に設定してください。`openid` を含める必要があります。デフォルトは `openid profile email offline_access` です。 |
-| `oidc.scopes` を設定した後、セッションが自動的に更新されない | `offline_access` が上書き設定から削除された | IdP がサポートしている場合は `offline_access` を戻してください。リフレッシュトークンがない場合、開発者は `session.ttl_hours` ごとにブラウザログインを再実行します。 |
-| ブラウザが「This request came from another site and was blocked」を表示する | クロスサイトフォーム POST。CSRF 保護としてブロックされました。埋め込みまたはプロキシされたページでは予想されます | 検証リンクを直接開いてください |
-| Chrome が「Refused to send form data … violates … Content Security Policy directive: form-action」で Approve ボタンをブロックするが、同じページが Safari または Firefox で機能する | Chrome はリダイレクトチェーン全体に対して `form-action` を適用します。IdP が許可リストに登録されていない 2 番目のホストにさらにリダイレクトします。 | リダイレクトチェーン内の各追加オリジンを `oidc.form_action_origins` に追加してください。Approve ページで Chrome DevTools → Console を開いて、どのオリジンがブロックされたかを確認してください。 |
-| サインインが IdP で完了するがコールバックが失敗する。Chrome で CSP エラーまたは Safari で「this sign-in link has expired」が表示される | IdP が `response_mode=form_post` 経由でコードを返しました。これは POST 経由で `/oauth/callback` にクロスオリジンで自動送信します。Chrome はこれを厳密な CSP の下でブロックします。Safari は送信を許可しますがコールバックはクエリ文字列のみを読み込みます。 | IdP が `response_mode=query` を尊重していることを確認してください。gateway はコールバックがプレーンリダイレクトになるように明示的にこれをリクエストします |
-| ログインはローカルで機能するが ALB の背後では失敗する | `public_url` がまだローカルまたは内部の `http://` オリジンを指しているため、IdP は間違った `redirect_uri` を取得します | `listen.public_url` を外部の `https://` オリジンに設定し、`<public_url>/oauth/callback` を IdP に登録してください |
+| 監査ログに、`/v1/logs` または `/v1/metrics` で `reason: invalid_token` を伴う `auth.denied` が記録される | マシンの管理設定で [`otelHeadersHelper`](https://code.claude.com/docs/ja/settings-reference#otelheadershelper) を設定している。そのマシン上の Claude Desktop セッションでは、Claude Code はセッショントークンの代わりにヘルパーからの `Authorization` ヘッダーを gateway のテレメトリリレーに送信します。Claude Desktop が v2.1.307 より前の Claude Code をバンドルしている場合、それらの設定で `OTEL_EXPORTER_OTLP_HEADERS` またはシグナルごとの形式に `Authorization` ヘッダーを設定すると、同じ拒否が発生します。 | それらの設定からヘルパーを削除してください。Claude Desktop が v2.1.307 より前の Claude Code をバンドルしている場合は、変数を削除してください。 |
+
+### 証明書のエラー
+
+以下のエラーは、Claude Code が gateway に接続するときに受け取る TLS 証明書に関するものです。
+
+| 症状 | 原因 | 修正方法 |
+| - | - | - |
 | 開発者が信頼プロンプトを繰り返し見る | TLS 証明書がレプリカごと、またはリクエストごとにローテーションしている | イングレスで安定した証明書を使用するか、TLS を 1 回終了して、レプリカをプレーン HTTP で内部的に実行してください |
 | CLI `/login`: 「Could not verify the gateway's TLS certificate」または `SELF_SIGNED_CERT_IN_CHAIN` | Gateway の TLS チェーンが CLI ホストの信頼ストアにないプライベート CA によって署名されている | Claude Code はネイティブバイナリ上および Node 22.15 以降でデフォルトで OS 信頼ストアを読み込みます。[`CLAUDE_CODE_CERT_STORE`](https://code.claude.com/docs/ja/network-config#ca-certificate-store) がこの動作を制御します。CA が OS 信頼ストアにインストールされている場合、開発者が現在のランタイムを使用していることを確認してください。そうでない場合、起動前に `NODE_EXTRA_CA_CERTS` を CA 証明書 PEM に設定してください。最初の接続フィンガープリントプロンプトは引き続き適用されます。 |
 | CLI `/login` がブラウザサインインを完了してから、セッションが `Cloud gateway sign-in was not completed` と TLS 証明書の不一致で終了する | サインイン後の最初のリクエストで、gateway は Claude Code がピンしたフィンガープリントと一致しない証明書を提示したため、Claude Code は gateway 認証情報を保持しませんでした。通常の原因は、1 つのアドレスの背後にあるレプリカが異なる証明書を提供するか、ネットワークパス上の何かが TLS をインターセプトしています。 | ホスト名に対して 1 つの証明書を提供してください。例えば、イングレスで TLS を 1 回終了してから、開発者に `/login` を再度実行させてください。その証明書がピンされたものと異なる場合、Claude Code は証明書が変更されたという警告とともに[信頼プロンプト](https://code.claude.com/docs/ja/claude-apps-gateway#connect-developers)を再度表示します。 |
 | CLI `/login` が `The gateway's TLS certificate changed during sign-in: it no longer matches the one you trusted` で停止する | サインインリクエストが、開発者が `/login` を開始したときに受け入れた証明書と一致しない証明書を提供するサーバーに到達しました: 1 つのアドレスの背後にあるレプリカが異なる証明書を提供する、パス上の TLS インターセプション、またはサインイン中の証明書ローテーション。 | ホスト名に対して 1 つの証明書を提供してから、開発者にサインインを再度開始させ、[信頼プロンプト](https://code.claude.com/docs/ja/claude-apps-gateway#connect-developers)で新しい証明書を確認させてください。 |
-
-`Cloud gateway sign-in was not completed` メッセージには gateway ホスト名が示されます。Claude Code がピンされたフィンガープリントと提示されたフィンガープリントの両方を持つ場合、メッセージにはそれぞれの最初の 16 文字も表示されます。
-
-Claude Code がゲートウェイサインイン後に `couldn't load your organization's managed settings` を報告する場合、Claude Code は理由を示し、その場で再起動して、会話を再開します。Claude Code が再起動できない場合（例えば、バックグラウンドセッション）、Claude Code はセッションを終了し、サインインを保持します。
 
 ### サインイン後にリクエストヘッダーが大きすぎる
 
@@ -483,24 +561,27 @@ gateway は、リクエストのヘッダーの合計が 256 KiB（[`limits.max_
 * **`limits.max_request_header_bytes` が設定されている**: 値を上げるか、キーを削除してください
 * **いずれにも該当しない、またはその後も `431` が続く**: IdP が発行するグループを減らしてください。Okta、Microsoft Entra ID、Google Workspace がグループを提供する方法については、[ID プロバイダーのセットアップ](#identity-provider-setup) を参照してください
 
-groups クレームを削減する際は、以下の設定で指定したグループを残してください。これらの設定は、開発者のアクセス、ポリシー、アップストリーム、支出上限を決定します。
+groups クレームを削減する際は、以下の設定で指定したグループを残してください。
 
 * **[`oidc.allowed_groups`](https://code.claude.com/docs/ja/claude-apps-gateway-config#oidc)**: サインインできるユーザーを決定します
 * **[`admin.admin_groups`](https://code.claude.com/docs/ja/claude-apps-gateway-config#admin)**: gateway セッションで管理 API を呼び出せるユーザーを決定します
 * **[`managed.policies`](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed) 内の `match.groups`**: 開発者に適用されるポリシーを決定します
 * **[アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)の `groups`**: 開発者に対応するアップストリームを決定します
 * **`rbac_group` [支出上限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md)**: 開発者に適用されるグループ上限を決定します
+* **[Claude Code の設定](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md#log-spend-by-group)内の `attributionProject`**: 各開発者の支出が記録されるグループを指定します
 
 ### 長い思考がプロキシのタイムアウトで終わる
 
-アップストリームが `provider: anthropic` の場合は、代わりに [Anthropic API アップストリームでの長い思考](#long-thinking-on-an-anthropic-api-upstream)を参照してください。そちらでも `CLAUDE_STREAM_IDLE_TIMEOUT_MS` を上げますが、時間とエラーが異なります。
+アップストリームが `provider: anthropic` の場合は、代わりに [Anthropic API アップストリームでの長い思考](#long-thinking-on-an-anthropic-api-upstream)を参照してください。
 
 長い思考の後にターンが失敗し、プロキシが約 12.5 分間のリクエストを 1 件または 2 件記録し、その後 `504` エラーを連続して記録する場合は、ゲートウェイのポリシーで [`CLAUDE_STREAM_IDLE_TIMEOUT_MS`](https://code.claude.com/docs/ja/env-vars) を上げてください。
 
-* **各長いリクエスト**: 最初のレスポンスイベントである `message_start` を配信した後、Claude が思考している間は ping のみを運ぶストリームです。デフォルト設定では、Claude Code は約 12.5 分後にこのストリームを終了します。
-* **`504` エラー**: Claude Code はリクエストを[ストリーミングなしで](https://code.claude.com/docs/ja/errors.md#streaming-response-ended-before-any-complete-data-was-received)再送信し、その後再試行します。これらのリクエストには ping が届かないため、応答が遅いとプロキシのタイムアウトに達します。例えば、プロキシのアイドルタイムアウトが 240 秒の場合、それぞれが 240 秒で終了します。
+Claude Code は長いストリームを終了し、その後ストリーミングなしで再試行します。
 
-この修正のためにプロキシのタイムアウトを延ばす必要はありません。プロキシのタイムアウトだけを上げた場合、ストリーミングなしのリクエストは、応答が Claude Code 自身の待機時間（デフォルトでは 300 秒）より長くかかった時点で依然として失敗します。
+* **各長いリクエスト**: 最初のレスポンスイベントである `message_start` を配信した後、Claude が思考している間は ping のみを運ぶストリームです。デフォルト設定では、Claude Code は約 12.5 分後にこのストリームを終了します。
+* **`504` エラー**: Claude Code はリクエストを[ストリーミングなしで](https://code.claude.com/docs/ja/errors.md#streaming-response-ended-before-any-complete-data-was-received)再送信し、その後再試行します。これらのリクエストのいずれかへの応答が遅いと、プロキシのタイムアウトに達します。
+
+プロキシのタイムアウトだけを上げた場合、ストリーミングなしのリクエストは、応答が Claude Code 自身の待機時間（デフォルトでは 300 秒）より長くかかった時点で依然として失敗します。
 
 #### 原因を確認する
 
@@ -514,7 +595,9 @@ Error streaming, falling back to non-streaming mode: Stream idle timeout - no ch
 
 #### 値を選ぶ
 
-2 列目が最も長い思考の間をカバーする `CLAUDE_STREAM_IDLE_TIMEOUT_MS` の値を選んでください。それがわからない場合は `1800000` から始めてください。ストリームは、この値より約 7.5 分長く ping のみで維持できます。
+最も長い思考の間を通してストリームを開いたままにできる `CLAUDE_STREAM_IDLE_TIMEOUT_MS` の値を選んでください。それがわからない場合は `1800000` から始めてください。
+
+ストリームは、この値より約 7.5 分長く ping のみで維持できます。
 
 | `CLAUDE_STREAM_IDLE_TIMEOUT_MS` | ストリームが ping のみで維持できる時間 |
 | - | - |
@@ -526,7 +609,11 @@ Error streaming, falling back to non-streaming mode: Stream idle timeout - no ch
 
 #### ポリシーで値を配信する
 
-対象とする開発者にすでに Claude Code の設定を配信している `gateway.yaml` 内の各ポリシーに、`env` エントリを追加してください。そのポリシーにすでにある `code`、`cli`、または `settings` キーの下に配置します。まず値を試すには、1 つのグループに一致するポリシーから始めてください。ポリシーの一致と継承の仕組みについては、[`managed`](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed) を参照してください。この例では、`cli` をキーとする `match: {}` ポリシーにエントリを追加します。
+設定を配信する最初のポリシーを追加する前に、[Claude Code が管理ソースを組み合わせる仕組み](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)をお読みください。デフォルトでは、そのポリシーにより MDM と `managed-settings.json` の設定のほとんどがオフになります。
+
+対象とする開発者にすでに Claude Code の設定を配信している `gateway.yaml` 内の各ポリシーに、`env` エントリを追加してください。そのポリシーにすでにある `code`、`cli`、または `settings` キーの下に配置します。ポリシーの一致と継承の仕組みについては、[`managed`](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed) を参照してください。
+
+この例では、`cli` をキーとする `match: {}` ポリシーにエントリを追加します。
 
 ```yaml theme={null}
 managed:
@@ -543,14 +630,9 @@ managed:
 
 ### Anthropic API アップストリームでの長い思考
 
-`provider: anthropic` がモデルの唯一のアップストリームで、プロキシが約 20 分間のリクエストを 1 件または 2 件記録し、その後 `502` または `504` エラーを記録する場合は、ゲートウェイのポリシーで [`CLAUDE_STREAM_IDLE_TIMEOUT_MS`](https://code.claude.com/docs/ja/env-vars) を上げてください。
+`provider: anthropic` がモデルの唯一のアップストリームで、プロキシが約 20 分間のリクエストを 1 件または 2 件記録し、その後 `502` または `504` エラーを記録する場合は、ゲートウェイのポリシーで [`CLAUDE_STREAM_IDLE_TIMEOUT_MS`](https://code.claude.com/docs/ja/env-vars) を上げてください。この修正では、[`timeouts.upstream_ttfb_ms`](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning) はそのままにしておいてください。
 
-* **各長いリクエスト**: `message_start` を配信した後、Claude が思考している間は ping のみを運ぶストリームです。Claude Code はデフォルト設定では約 20 分後にこれを終了し、変数を上げるとそれより後に終了します。
-* **エラー**: その後 Claude Code が[ストリーミングなしで](https://code.claude.com/docs/ja/errors.md#streaming-response-ended-before-any-complete-data-was-received)送信するリクエストです。それぞれがゲートウェイからの `502` で失敗するか、プロキシのタイムアウトがゲートウェイの待機時間より短い場合はプロキシの `504` で失敗します。その待機時間は [`timeouts.upstream_ttfb_ms`](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning) ですが、この修正のために上げる必要はありません。
-
-原因を確認するには、[原因を確認する](#confirm-the-cause)を参照してください。
-
-最も長い思考の間をカバーする時間の値を選んでください: デフォルトでは約 20 分、`900000` では 30 分、`1800000` では 45 分です。その後、[ポリシーで値を配信する](#deliver-the-value-in-a-policy)の手順に従ってください。
+[原因を確認](#confirm-the-cause)してから、最も長い思考の間をカバーする時間の値を選んでください: デフォルトでは約 20 分、`900000` では 30 分、`1800000` では 45 分です。その後、[ポリシーで値を配信する](#deliver-the-value-in-a-policy)の手順に従ってください。
 
 ## 関連
 

@@ -44,6 +44,7 @@ agent:
 | `--exit-if-unused-min <n>` | `SELF_HOSTED_RUNNER_IDLE_SHUTDOWN_MS` | `0` | オートスケーラーのスケールダウン用に、作業が一度も割り当てられないまま N 分間ポーリングした後に終了します。`0` で無効になります。 |
 | `--git-host-rewrite <from>=<to>` | なし | 未設定 | スプリットホライズン DNS 用に、クローンの前にソース URL の `https://<from>/...` を `https://<to>/...` に書き換えます。繰り返し指定可能です。フラグのみで指定できます。 |
 | `--git-ssh-rewrite <host>` | なし | 未設定 | SSH のみに対応した git ホスト用に、クローンの前にソース URL の `https://<host>/...` を `git@<host>:...` に書き換えます。繰り返し指定可能です。フラグのみで指定できます。Bitbucket Cloud については、[プライベートネットワーク向けに git URL を書き換える](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#rewrite-git-urls-for-private-networks)を参照してください。 |
+| `--health-host 127.0.0.1` | なし | すべてのネットワークインターフェース | `/healthz` と `/metrics` を `127.0.0.1` でのみ提供します。Claude Code v2.1.341 以降が必要です。 |
 | `--health-port <port>` | `SELF_HOSTED_RUNNER_HEALTH_PORT` | `8080` | `/healthz` と `/metrics` のリスナーのポート。`0` に設定すると無効になります。 |
 | `--hold-idle-file <path>` | `SELF_HOSTED_RUNNER_HOLD_IDLE_FILE` | 未設定 | アイドル状態のセッションをランナー上に保持するために、ホストが変更し続けるファイル。[プロセスの実行中はアイドル状態のセッションを保持する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#keep-an-idle-session-while-its-processes-run)を参照してください。Claude Code v2.1.311 以降が必要です。 |
 | `--hooks-dir <path>` | `SELF_HOSTED_RUNNER_HOOKS_DIR` | 未設定 | ライフサイクルフックスクリプトのディレクトリ。[ライフサイクルフック](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#lifecycle-hooks)を参照してください。 |
@@ -148,7 +149,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 
 ## テレメトリ
 
-セッション子は、オフにしない限り、運用テレメトリを Anthropic に送信します。コードまたはリポジトリコンテンツは送信されません。ランナープロセスでテレメトリ変数を設定します。ランナーはサーバー提供の環境変数を適用した後、それらを再アサートするため、オペレーターの設定がサーバーの設定より優先されます。
+セッション子は、オフにしない限り、運用テレメトリを Anthropic に送信します。テレメトリに含まれる内容については、[テレメトリサービス](https://code.claude.com/docs/ja/data-usage.md#telemetry-services)を参照してください。ランナープロセスでテレメトリ変数を設定します。ランナーはサーバー提供の環境変数を適用した後、それらを再アサートするため、オペレーターの設定がサーバーの設定より優先されます。
 
 1 つのコントロールはセルフホスト環境に固有です。`CLAUDE_CODE_BYOC_ENABLE_DATADOG=1` は Datadog 運用メトリクスにオプトインします。これはセルフホスト環境ではデフォルトでオフです。一般的な Claude Code テレメトリコントロール `DISABLE_TELEMETRY`、`DO_NOT_TRACK`、`DISABLE_ERROR_REPORTING`、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` は [環境変数リファレンス](https://code.claude.com/docs/ja/env-vars.md) に記載されているようにセッション子に適用されます。[`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`](https://code.claude.com/docs/ja/env-vars#variables) は関連していますが異なります。`CLAUDE_CODE_DISABLE_FEATURE_FLAGS=1` を設定するとフィーチャーフラグフェッチが無効になり、`DISABLE_TELEMETRY` も設定されない限りテレメトリはオンのままです。`CLAUDE_CODE_DISABLE_FEATURE_FLAGS` には Claude Code v2.1.319 以降が必要です。
 
@@ -176,6 +177,10 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 
 オーケストレーター自身の `/healthz` は、そのヘルスポート上で常に `200` を返します。ボディには、最新のポーリングが成功したかどうかを報告する `connected` フィールドと、`queue_counts` 内の状態ごとのスポーンキュー数が含まれます。`connected` が `false` である理由を確認するには、トップレベルの `last_error` フィールドを参照してください。このフィールドはポーリングが成功するたびに `null` にリセットされます。ステータスコードではなく `connected` でレディネスとアラートをゲートします。
 
+> [!TIP]
+>
+> HTTP レディネスプローブには、オーケストレーターの `GET /readyz` エンドポイントを使用してください。このエンドポイントは、最新のポーリングが成功した場合は `200` を返し、それ以外の場合は `503` を返します。Claude Code v2.1.341 以降が必要です。
+
 [SCM コネクタ](#scm-connector-flags) が設定されている場合、オーケストレーターの `/healthz` ボディは `scm_connector_connected` と、`connected`、`last_connected_at`、`last_error`、`reconnects`、`requests_forwarded` を持つ `scm_connector` オブジェクトも持ちます。`--scm-connector-host` が設定されていない場合、両方のフィールドは `null` です。
 
 ## Prometheus メトリクス
@@ -192,6 +197,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `claude_code_self_hosted_runner_environment_secret_expiration_timestamp_seconds` | ランナーの環境シークレットが期限切れになる Unix 時刻。期限切れのシークレットではどのランナーも登録できないため、それまでに環境の **Configuration** タブで新しいシークレットを作成してください。[ワークオーダー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)で起動されたランナーには存在しません。v2.1.346 以降が必要です。 |
 | `claude_code_self_hosted_runner_last_poll_age_seconds` | 最後に成功したポーリングからの秒数。60 を超えた場合にアラートを出してください。 |
 | `claude_code_self_hosted_runner_poll_errors_total{error_kind}` | 種類別の PollWork 失敗の累計：`transport`、`timeout`、`5xx`、`429`、`4xx`。5 つの系列はすべてプロセス開始時から存在します。`rate(...[5m]) > 0` でアラートを出してください。 |
+| `claude_code_self_hosted_runner_turn_api_errors_total{error_kind}` | API エラーで終了したターン（種類別）。`claude_code_version_too_old`、`tls_untrusted_ca`、`429`、`5xx` などがあります。Claude Code v2.1.341 以降が必要です。 |
 | `claude_code_self_hosted_runner_sessions_started_total{client_platform}` | ランナーの稼働期間中に起動されたセッション子プロセス。セッションの起点ごとに 1 つの系列があり、`web_claude_ai`、`ios`、`android`、`desktop_app`、`claude_code_cli` などのほか、サーバーが起点を送信しなかった場合は `unknown` になります。Slack セッションは、作成した Slack インテグレーションに応じて `claude_in_slack` または `claude-in-slack` のいずれかを持つため、`{client_platform=~"claude[-_]in[-_]slack"}` のような正規表現セレクターで両方に一致させてください。フリート全体の合計には `sum()` を使用します。 |
 | `claude_code_self_hosted_runner_sessions_completed_total{client_platform}` | 正常に終了したセッション。ラベルは同様です。単純な正常終了よりも範囲が広いため、何がカウントされるかについては[セッションライフサイクルカウンターのセマンティクス](#session-lifecycle-counter-semantics)を参照してください。 |
 | `claude_code_self_hosted_runner_sessions_failed_total{client_platform}` | 失敗で終了したセッション。ラベルは同様です。同じ注意点があります。[セッションライフサイクルカウンターのセマンティクス](#session-lifecycle-counter-semantics)を参照してください。 |
@@ -208,6 +214,8 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `claude_code_self_hosted_runner_session_start_hook_errors_total` | エラー結果を報告した `SessionStart` フック。失敗したフックの実行ごとに 1 つ |
 | `claude_code_self_hosted_runner_hook_no_verdict_total{tier,reason,call_refused}` | ツール呼び出しを決定せずに失敗した `PreToolUse` フックの実行（`timed_out` などの `reason` ラベル別）。`tier` ラベルは[管理設定](https://code.claude.com/docs/ja/managed-settings.md)からのフックでは `managed` になり、`call_refused` ラベルは失敗によって呼び出しがブロックされた場合に `true` になります。ランナーと子プロセスの両方で v2.1.345 以降が必要です。 |
 | `claude_code_self_hosted_runner_session_idle_seconds{session_id,client_platform}` | セッションがアイドルになってからの秒数を示すセッションごとのゲージ。応答のない権限プロンプトで止まっているセッションを終了させる際に役立ちます。 |
+| `claude_code_self_hosted_runner_release_calls_total{outcome}` | [セッションを解放する](#runner-cli-flags)ためのランナーの呼び出し（結果別）：`released`、`declined`、`failed`。Claude Code v2.1.341 以降が必要です。 |
+| `claude_code_self_hosted_runner_session_release_refused_seconds{session_id,client_platform}` | 権限プロンプトで待機しているセッションについて、セッションを解放するランナーの呼び出しが最初に拒否または失敗してからの秒数。Claude Code v2.1.341 以降が必要です。 |
 
 オーケストレーターは、自身の `/healthz` と同じポートの `GET /metrics` で独自の系列を提供します。
 
@@ -225,6 +233,7 @@ SCM コネクタは利用できないため、このセクションのフラグ�
 | `claude_code_self_hosted_orchestrator_pool_pending_sessions` | この環境でランナーを待機しているセッションの合計。環境全体の集計値であり、すべてのオーケストレーターインスタンスで同一です。インスタンス間では `SUM` ではなく `MAX` を使用してください。 |
 | `claude_code_self_hosted_orchestrator_pool_active_sessions` | この環境で稼働中のランナーに現在割り当てられているセッション。環境全体の集計値であり、すべてのオーケストレーターインスタンスで同一です。インスタンス間では `SUM` ではなく `MAX` を使用してください。 |
 | `claude_code_self_hosted_orchestrator_spawn_hooks_total{result}` | `spawn-runner` フックの結果の累計：`ok`、`retryable`、`non_retryable`。ランナーが起動するセッション子プロセスではなく、オーケストレーターによるフック呼び出しをカウントします。1 を超える capacity、ウォームプール、同じセッションに対してランナーが再度起動されるケースのすべてで両者がずれるため、`sessions_started_total` とは比較できません。 |
+| `claude_code_self_hosted_orchestrator_spawn_hook_failures_total{cause}` | 原因別の `spawn-runner` フックの失敗：`exit_code`、`timeout`、`signal`、`exec_error`、`session_refused`、`setup_error`。Claude Code v2.1.341 以降が必要です。 |
 | `claude_code_self_hosted_orchestrator_spawn_hook_duration_seconds` | フック所要時間のヒストグラム |
 | `claude_code_self_hosted_orchestrator_spawn_hook_slots`、`claude_code_self_hosted_orchestrator_spawn_hook_slots_busy` | `spawn-runner` フックスロットの合計数とビジー数。合計は `--hook-concurrency` フラグで設定します。すべてのスロットがビジーの場合、オーケストレーターはセッションをポーリングする前に空きスロットを待機します。Claude Code v2.1.348 以降が必要です。 |
 | `claude_code_self_hosted_orchestrator_nack_errors_total{error_kind}` | オーケストレーターが Anthropic に報告できなかった起動失敗（報告が失敗した理由別）：`transport`、`timeout`、`5xx`、`429`、`4xx`。Claude Code v2.1.348 以降が必要です。 |

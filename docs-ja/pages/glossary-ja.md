@@ -68,7 +68,7 @@ Claude Code がセッションから claude.ai 上のプライベート URL に�
 
 ### Auto memory
 
-ユーザーの修正や好みに基づいて Claude が自分自身のために書くメモで、git リポジトリごとに `~/.claude/projects/` 配下に保存されます。同じリポジトリのすべての worktree は 1 つの自動メモリディレクトリを共有します。自動メモリがオンの間は、セッション開始時に `MEMORY.md` インデックスの最初の 200 行または 25 KB が読み込まれます。自動メモリは、ユーザーが書く [CLAUDE.md](#claude-md) に対して、Claude が書く対応物です。
+ユーザーの修正や好みに基づいて Claude が自分自身のために書くメモで、通常は git リポジトリごとに `~/.claude/projects/` 配下に保存され、worktree 間で共有されます。自動メモリは、ユーザーが書く [CLAUDE.md](#claude-md) に対して、Claude が書く対応物です。
 
 詳細情報: [自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory)
 

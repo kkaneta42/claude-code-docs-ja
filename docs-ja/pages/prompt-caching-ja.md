@@ -252,7 +252,7 @@ Claude がすでに読んだソースファイルを編集しても、キャッ�
 
 ## セッションの再開
 
-[セッションを再開](https://code.claude.com/docs/ja/sessions.md#resume-a-session)する場合、Claude Code は会話全体を再度送信し、リクエストはキャッシュから、そのプレフィックスの変更されていない部分で、かつ [キャッシュの有効期限](#cache-lifetime)内にある部分を読み込みます。このページの上部にあるレイヤーテーブルは、何が各レイヤーを変化させるかを示しています。
+[セッションを再開](https://code.claude.com/docs/ja/sessions.md#resume-a-session)すると、次のリクエストは、そのプレフィックスのうち変更されておらず、かつ [キャッシュの有効期限](#cache-lifetime)内にある部分をキャッシュから読み込みます。このページの上部にあるレイヤーテーブルは、何が各レイヤーを変化させるかを示しています。
 
 システムプロンプトは [Claude Code のアップグレード](#upgrading-claude-code)後、または再開時に異なる [`--append-system-prompt`](https://code.claude.com/docs/ja/cli-reference#system-prompt-flags) テキストがある場合に変更されます。デフォルトでは、再開された会話は開始時のシステムプロンプトを保持するため、その履歴は同じプロンプトの背後にあり、会話がコンパクト化されるか新しい会話で変更が有効になります。[再開されたセッションのシステムプロンプトフラグ](https://code.claude.com/docs/ja/cli-reference.md#system-prompt-flags-in-resumed-conversations)は Claude Code がすべてのリクエストでプロンプトを再構築する場合をカバーしています。
 

@@ -230,11 +230,13 @@ OTLP エクスポーターのクライアント証明書の設定方法は、そ
 
 スパンでは、ユーザープロンプトのテキスト、ツール入力の詳細、ツールコンテンツがデフォルトで秘匿化されます。これらを含めるには、`OTEL_LOG_USER_PROMPTS=1`、`OTEL_LOG_TOOL_DETAILS=1`、`OTEL_LOG_TOOL_CONTENT=1` を設定します。
 
-トレースが有効な場合、Bash と PowerShell のサブプロセスは、アクティブなツール実行スパンの W3C トレースコンテキストを含む `TRACEPARENT` 環境変数を自動的に継承します。これにより、`TRACEPARENT` を読み取るサブプロセスは自身のスパンを同じトレースの下に親付けでき、Claude が実行するスクリプトやコマンドを通じたエンドツーエンドの分散トレースが可能になります。
+トレースが有効な場合、Claude Code は呼び出すサービスやコマンドに W3C トレースコンテキストを渡すことができるため、それらは Claude Code のトレースに独自のスパンを追加できます。
 
-トレースが有効で、Claude Code が Anthropic API に直接接続されている場合、各モデルリクエストには `claude_code.llm_request` スパンのコンテキストに設定された W3C `traceparent` ヘッダーが付与され、API の `traceresponse` ヘッダーはスパンリンクとして記録されます。これらを組み合わせることで、準拠した中継サーバーを経由しても、Claude Code のクライアント側スパンがサーバー側のトレースに接続されます。送信される HTTP MCP リクエストにも同様に `traceparent` が付与されます。このヘッダーはサードパーティのプロバイダーには送信されません。
+* **モデルリクエスト**: Claude Code は、会話とサブエージェントからのリクエストのうち、Anthropic API に直接送信されるもの、または `ANTHROPIC_AWS_BASE_URL` が未設定の Claude Platform on AWS に送信されるものに `traceparent` ヘッダーを追加します。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、または `ANTHROPIC_AWS_BASE_URL` が設定された Claude Platform on AWS では、`CLAUDE_CODE_PROPAGATE_TRACEPARENT=1` を設定することでこのヘッダーを追加できます。このヘッダーには `claude_code.llm_request` スパンのコンテキストが含まれます。
+* **`http` または `sse` 経由の MCP リクエスト**: デフォルトでは、Claude Code は `ANTHROPIC_BASE_URL` が未設定であるか Anthropic API を指している場合にのみ、これらのリクエストに `traceparent` ヘッダーを追加します。
+* **ローカルコマンド**: デフォルトでは、Claude Code は `ANTHROPIC_BASE_URL` が未設定であるか Anthropic API を指している場合にのみ、`TRACEPARENT` 環境変数を設定します。これを受け取るコマンドには、Bash、PowerShell、フック、ステータスラインのコマンドが含まれます。Claude が実行する Bash または PowerShell コマンドの場合、この変数には `claude_code.tool.execution` スパンのコンテキストが含まれます。
 
-一部のプロキシは認識できないヘッダーを拒否するため、デフォルトでは、モデルリクエストと HTTP MCP リクエストの `traceparent` ヘッダーは、`ANTHROPIC_BASE_URL` が未設定であるか Anthropic API を指している場合にのみ送信されます。一貫性のため、サブプロセスの `TRACEPARENT` 変数も同じスイッチで制御されます。カスタムの `ANTHROPIC_BASE_URL` プロキシを介して Claude Code を実行していて、トレースコンテキストを伝播させたい場合は、`CLAUDE_CODE_PROPAGATE_TRACEPARENT=1` を設定してください。
+`ANTHROPIC_BASE_URL` が認識できないヘッダーを受け付けるプロキシを指している場合は、`CLAUDE_CODE_PROPAGATE_TRACEPARENT=1` を設定して、モデルリクエスト、`http` および `sse` の MCP リクエスト、ローカルコマンドにトレースコンテキストを渡してください。
 
 Agent SDK および `-p` で開始した非対話型セッションでは、Claude Code は各インタラクションスパンの開始時に、自身の環境から `TRACEPARENT` と `TRACESTATE` も読み取ります。これにより、埋め込み側のプロセスがアクティブな W3C トレースコンテキストをサブプロセスに渡し、Claude Code のスパンを呼び出し元の分散トレースの子として表示させることができます。対話型セッションでは、CI やコンテナ環境の周囲の値を誤って継承しないよう、受信した `TRACEPARENT` は無視されます。
 
@@ -323,8 +325,9 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `response.has_tool_call` | レスポンスにツール使用ブロックが含まれていた場合は `true` | |
 | `stop_reason` | API レスポンスの `stop_reason`（`end_turn`、`tool_use`、`max_tokens`、`stop_sequence`、`pause_turn`、`refusal` など） | |
 | `gen_ai.response.finish_reasons` | `stop_reason` と同じ値を文字列配列でラップしたもの。OpenTelemetry GenAI セマンティック規約 | |
+| `refusal_category` | 拒否されたリクエストの[カテゴリ](#api-refusal-event)（利用可能な場合）。Claude Code v2.1.341 以降が必要です | |
 
-各再試行は、`attempt` 属性と `client_request_id` 属性を持つ `gen_ai.request.attempt` スパンイベントとしても記録されます。v2.1.349 以降では、リクエストの試行が複数の [`api_request` イベント](#api-request-event)を記録した場合、`claude_code.llm_request` スパンの各トークン数はそれらのイベント全体の合計になります。
+各再試行も、`attempt` 属性と `client_request_id` 属性を持つ `gen_ai.request.attempt` スパンイベントとして記録されます。v2.1.349 以降では、1 つのリクエストの複数の試行について Claude Code が複数の [`api_request` イベント](#api-request-event)をログに記録した場合、`claude_code.llm_request` スパン上の各トークン数はそれらのイベント全体の合計になります。
 
 **`claude_code.tool`**
 
@@ -335,7 +338,6 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `bash_command_class` | Bash ツールの場合: 固定リストに基づくコマンドの最初のプログラムのカテゴリ（`vcs` や `package_manager` など）。リスト外のプログラムの場合は `other`、行を解析できない場合は `unparsed` です。Claude Code v2.1.268 以降が必要です | |
 | `bash_argv0` | Bash ツールの場合: コマンドの最初のプログラムが同じ固定リストに含まれている場合はそのプログラム（`git` や `npm` など）。リスト外のプログラムの場合は `other` です。Claude Code v2.1.268 以降が必要です | |
 | `duration_ms` | 権限の待機と実行を含む実時間 | |
-| `result_tokens` | ツール結果のおおよそのトークンサイズ | |
 | `agent_id` | ツールを実行したサブエージェントまたはチームメイトの識別子。メインセッションでは付与されません | |
 | `parent_agent_id` | このエージェントを起動したエージェントの識別子。メインセッションと、メインセッションから直接起動されたエージェントでは付与されません | |
 | `workflow.run_id` | このエージェントを起動した Workflow ツール実行の実行識別子（接頭辞 `wf_`）。ワークフローによって起動されていないエージェントでは付与されません | |
@@ -653,6 +655,8 @@ Claude Tag チャネルセッションでは、Claude はメンバーではな�
 | - | - | - |
 | `session.id` | Claude Code 独自のセッション ID。`/clear` によって置き換えられます | `OTEL_METRICS_INCLUDE_SESSION_ID`（デフォルト：true） |
 | `ccr.session.id` | [クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)で実行されるセッションにおけるクラウドセッション識別子で、`CLAUDE_CODE_REMOTE_SESSION_ID` の値 | `OTEL_METRICS_INCLUDE_SESSION_ID`（デフォルト：true） |
+| `ccr.environment.id` | [セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)で実行されるセッションにおける環境 ID。`ccpool_...` など。Claude Code v2.1.341 以降が必要です | 利用可能な場合に含まれる |
+| `ccr.runner.id` | セッションを実行する[セルフホストランナー](https://code.claude.com/docs/ja/self-hosted-environments#runner-lifecycle)の ID。Claude Code v2.1.341 以降が必要です | `OTEL_METRICS_INCLUDE_SESSION_ID`（デフォルト：true） |
 | `app.version` | 現在の Claude Code のバージョン | `OTEL_METRICS_INCLUDE_VERSION`（デフォルト：false） |
 | `app.entrypoint` | セッションの起動方法。`cli`、`sdk-cli`、`sdk-ts`、`sdk-py`、`claude-vscode`、クラウド外の Claude Desktop の Code タブセッションでは `claude-desktop`、[サードパーティデプロイ](https://claude.com/docs/third-party/claude-desktop/overview)上の同じセッションでは `claude-desktop-3p`、Claude Tag セッションでは `claude-in-slack` などです。クラウドセッションの値には `remote` のほか、Claude Desktop またはモバイルアプリから開始したセッションの `remote_desktop` と `remote_mobile` があります | `OTEL_METRICS_INCLUDE_ENTRYPOINT`（デフォルト：false） |
 | `organization.id` | 組織 UUID（認証済みの場合） | 利用可能な場合は常に含まれる |
@@ -765,9 +769,9 @@ Claude Code を介して git コミットを作成したときにインクリメ
 
 #### コストカウンター
 
-各 API リクエストの後にインクリメントされます。
+API リクエストの後にインクリメントされます。API キー、[クラウドアカウント](https://code.claude.com/docs/ja/third-party-integrations.md)、Enterprise の `/login` サインインなどの認証情報を使用している場合、v2.1.326 以降では、このカウンターに [Claude Code 自身の auto モード分類器のリクエスト](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#find-classifier-requests-in-your-usage-data)が含まれます。その場合、アップグレード後に合計値が増加することがあります。
 
-`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name`、`mcp_tool.name` の各属性は、デフォルトで一部の名前を `"custom"` または `"third-party"` のプレースホルダーに秘匿化します。`OTEL_LOG_TOOL_DETAILS=1` を設定すると、代わりに実際の名前が含まれます。v2.1.273 より前は、`OTEL_LOG_TOOL_DETAILS=1` を設定していても、コストカウンターとトークンカウンター、および `api_request`、`api_error`、`api_refusal` イベントには秘匿化された値が含まれていました。
+`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name`、`mcp_tool.name` の各属性は、名前を `"custom"` または `"third-party"` のプレースホルダーに置き換えることがあります。`OTEL_LOG_TOOL_DETAILS=1` を設定すると、代わりに実際の名前が含まれます。v2.1.273 より前は、`OTEL_LOG_TOOL_DETAILS=1` を設定していても、コストカウンターとトークンカウンター、および `api_request`、`api_error`、`api_refusal` イベントには秘匿化された値が含まれていました。
 
 **属性**：
 
@@ -781,13 +785,13 @@ Claude Code を介して git コミットを作成したときにインクリメ
 * `plugin.name`：アクティブなスキルまたはサブエージェントがプラグインによって提供されている場合はその所有プラグイン、またはリクエストを行った `$.model` 呼び出しを持つプラグイン。公式マーケットプレイスのプラグイン名はそのまま表示されます。サードパーティのプラグイン名は `"third-party"` に置き換えられる場合があります。その他のリクエストには含まれません。
   * v2.1.348 以降、`OTEL_LOG_TOOL_DETAILS` が未設定の場合、サードパーティのプラグインとそのスキルの名前が `plugin.name` と `skill.name` にそのまま表示されることがあります。両方の属性でサードパーティの名前を非表示にするには、`OTEL_LOG_TOOL_DETAILS=0` を設定してください。
 * `marketplace.name`：所有プラグインのインストール元のマーケットプレイス。`OTEL_LOG_TOOL_DETAILS=1` が設定されていても、公式マーケットプレイスのプラグインに対してのみ発行されます。それ以外の場合は含まれません。
-* `mcp_server.name`：このリクエストが使用したツール結果を持つ MCP サーバー。組み込み、claude.ai プロキシ経由、公式レジストリのサーバー名はそのまま表示されます。ユーザーが設定したサーバー名は `"custom"` に置き換えられます。リクエストが MCP ツール結果を使用しなかった場合は含まれません。v2.1.222 より前は、Claude Code はツール結果を使用したリクエストだけでなく、MCP ツール呼び出し後のすべてのリクエストにこの属性を設定していたため、これを集計するダッシュボードではアップグレード後に値が減少します。
+* `mcp_server.name`：このリクエストが使用したツール結果を持つ MCP サーバー。組み込み、claude.ai プロキシ経由、公式レジストリのサーバー名はそのまま表示されます。ユーザーが設定したサーバー名は `"custom"` に置き換えられる場合があります。リクエストが MCP ツール結果を使用しなかった場合は含まれません。
   * v2.1.312 以降、Anthropic の公式マーケットプレイスのプラグインが宣言する固定 URL のリモートサーバーの名前も、`plugin_<plugin>_<server>` としてそのまま表示されます。プラグインのマーケットプレイスのコピーが Anthropic の登録済みソースから取得されたものでない場合（クラウドセッションでシードディレクトリからマウントされたものなど）、この名前は `"custom"` に置き換えられます。
-* `mcp_tool.name`：このリクエストが使用した結果を持つ MCP ツール。秘匿化とバージョンの動作は `mcp_server.name` と同じですが、`mcp_server.name` に `plugin_<plugin>_<server>` の名前が表示される場合に `"custom"` になることがある点が異なります。リクエストが MCP ツール結果を使用しなかった場合は含まれません。
+* `mcp_tool.name`：このリクエストが使用した結果を持つ MCP ツール。秘匿化の動作は `mcp_server.name` と同じですが、`mcp_server.name` に `plugin_<plugin>_<server>` の名前が表示される場合に `"custom"` になることがある点が異なります。リクエストが MCP ツール結果を使用しなかった場合は含まれません。
 
 #### トークンカウンター
 
-各 API リクエストの後にインクリメントされます。
+[コストカウンター](#cost-counter)と同じリクエストに対してインクリメントされます。
 
 **属性**：
 
@@ -999,9 +1003,9 @@ API リクエストが `stop_reason: "refusal"` を返したときにログに�
 * `attempt`：再試行の試行番号。最初の試行は `1` です。
 * `effort`：リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)。effort をサポートしないモデルの場合など、Claude Code が effort レベルを送信しない場合は含まれません。
 * `server_fallback_hop`：API のサーバー側モデルフォールバックがこの拒否をすでに別のモデルで再試行し、ユーザーにはこの拒否が表示されなかった場合は `true`。リクエストが拒否で終了した場合は `false`。フォールバックモデルも拒否した場合、1 つのターンで `true` のホップイベントと、その後の `false` の最終イベントの両方が発行されることがあります。
-* `has_category`：API レスポンスに `"cyber"`、`"bio"`、`"frontier_llm"`、`"reasoning_extraction"` のいずれかの `stop_details.category` が含まれていた場合は `true`。レスポンスにカテゴリが含まれていなかった場合、またはその集合以外の値だった場合は `false`。ホップブロックは `stop_details` を持たないため、`server_fallback_hop` が `true` の場合は含まれません。
+* `has_category`：`category` 属性に記載されている値のいずれかを伴って拒否が返された場合は `true`、それ以外は `false`。v2.1.341 より前は、`server_fallback_hop` が `true` の場合は含まれません。
 * `has_explanation`：API レスポンスに `stop_details.explanation` が含まれていた場合は `true`、それ以外は `false`。`server_fallback_hop` が `true` の場合は含まれません。
-* `category`：API レスポンスの `stop_details.category` の値。`"cyber"`、`"bio"`、`"frontier_llm"`、`"reasoning_extraction"` のいずれか。`OTEL_LOG_TOOL_DETAILS=1` が設定され、かつ `has_category` が `true` の場合にのみ含まれます。
+* `category`：API レスポンスの拒否カテゴリ。`"cyber"`、`"bio"`、`"frontier_llm"`、`"reasoning_extraction"`、`"general_harms"` のいずれか。`has_category` が `true` の場合にのみ含まれます。一部のセッションでは、[`OTEL_LOG_TOOL_DETAILS=1`](https://code.claude.com/docs/ja/env-vars#variables) を設定した場合にのみ送信されます。v2.1.341 より前は、すべてのセッションでこの変数が必要です。`"general_harms"` の値には Claude Code v2.1.341 以降が必要です。
 * `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`：リクエストのスキル、プラグイン、エージェント、MCP の帰属情報。定義と秘匿化の動作については[コストカウンター](#cost-counter)を参照してください。
 
 #### API リクエストボディイベント
@@ -1668,8 +1672,6 @@ Claude Code v2.1.274 以降が必要です。
 > [!NOTE]
 >
 > コストメトリクスは概算です。公式な請求データについては、[組織のコストを管理する](https://code.claude.com/docs/ja/costs.md#manage-costs-for-your-organization) を参照してください。
-
-Claude Code は、`ANTHROPIC_BASE_URL` の背後にあるゲートウェイまたはプロキシが複数のフレーム全体で使用状況をプログレッシブにストリーミングする場合を含め、各ストリーミングレスポンスをコストおよびトークンメトリクスに対して正確に 1 回カウントします。
 
 ### アラートとセグメンテーション
 

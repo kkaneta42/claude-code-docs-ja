@@ -166,7 +166,7 @@ Remote Control が接続されている間、インタラクティブなター�
 
 スマートフォンやブラウザからコンピューター上でセッションを開始するには、まずそのコンピューター上のフォルダーを利用可能にします。
 
-* **Desktop アプリ**：[Remote Control ドロップダウン](https://code.claude.com/docs/ja/desktop.md#choose-what-remote-control-does)を **Continue and start new sessions** または **Only start new sessions** に設定します。ドロップダウンが表示されない場合は、ターミナルを使用してください。フォルダーが Desktop の設定の **Folders** リストになく、そのフォルダーを[信頼している](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)場合は、フォルダーをリストに追加します。フォルダーを追加すると、そのフォルダーは信頼済みとしてマークされます。アプリは開いたままにしておきます。
+* **デスクトップアプリ**：[Remote Control ドロップダウン](https://code.claude.com/docs/ja/desktop.md#choose-what-remote-control-does)を **Continue and start new sessions** または **Only start new sessions** に設定します。ドロップダウンが表示されない場合は、ターミナルを使用してください。フォルダが Desktop の設定の **Folders** リストになく、そのフォルダを[信頼している](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)場合は、フォルダをリストに追加します。フォルダを追加すると、Desktop はそのフォルダを信頼済みとしてマークします。アプリは開いたままにしておいてください。
 * **ターミナル**：フォルダーで `claude remote-control` を実行し、実行したままにしておきます。
 
 コンピューターがスリープしていない状態で、別のデバイスでフォルダーを選択し、最初のメッセージを送信します。

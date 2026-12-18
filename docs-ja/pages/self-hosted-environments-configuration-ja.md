@@ -64,7 +64,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 ラッパーは子プロセスの管理環境の残りの部分も継承します。これには、サーバーが提供する環境変数が含まれます。`exec` はすべてを自動的に伝播します。ラッパーが別の方法で子プロセスをスポーンする場合、完全な環境を転送します。
 
-`CLAUDE_CODE_REMOTE_SLACK_*` 変数は、ラッパーまたは [`command` フック](#command) で読み取ることができます。また、シェルコマンド、git フック、Claude Code フックなど、セッションが実行するものでも読み取れます。`checkout`、`post-session`、`spawn-runner` フックはこれらを受け取りません。
+`CLAUDE_CODE_REMOTE_SLACK_*` 変数は、ラッパーまたは [`command` フック](#command) で読み取ることができます。また、シェルコマンド、git フック、Claude Code フックなど、セッションが実行するものでも読み取れます。[`spawn-runner` フック](#the-spawn-runner-hook) はこれらを受け取りません。
 
 ### 設定されない可能性のある変数にデフォルト値を与える
 
@@ -555,7 +555,7 @@ claude self-hosted-runner orchestrator \
 
 ## モデルリクエストを Bedrock または Agent Platform に送信する
 
-組織でモデルリクエストを自社の AWS または Google Cloud アカウント経由にする必要がある場合は、ランナーを [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) または [Google Cloud の Agent Platform（旧 Vertex AI）](https://code.claude.com/docs/ja/google-vertex-ai.md) 向けに設定します。これにより、そのランナーが開始するすべてのセッションが、自社のクラウド認証情報を使用して自社のクラウドアカウント内のモデルを呼び出します。この設定を行わない場合、セッションはモデルリクエストを Anthropic API に送信します。
+組織でモデルリクエストを自社の AWS または Google Cloud アカウント経由にする必要がある場合は、ランナーを [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) または [Google Cloud の Agent Platform（旧 Vertex AI）](https://code.claude.com/docs/ja/google-vertex-ai.md) 向けに設定します。これにより、ランナーが開始するセッションは、自社のクラウド認証情報を使用して自社のクラウドアカウント内のモデルを呼び出します。
 
 ランナーは引き続き Anthropic にセッションをポーリングし、各セッションは引き続きイベントストリームを `api.anthropic.com` に送信します。イベントストリームにはプロンプト、応答、ツールの結果が含まれます。[利用条件と制限事項](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations)に記載されているプランの要件と Zero Data Retention の除外も引き続き適用されます。
 

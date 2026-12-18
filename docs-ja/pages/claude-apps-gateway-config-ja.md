@@ -12,19 +12,15 @@ agent:
 
 # Claude apps gateway 設定
 
-> gateway.yaml のすべてのオプションのリファレンス：リスナーと TLS、OIDC、セッション、Postgres ストア、Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry アップストリーム、モデルルーティング、マネージドポリシー、テレメトリー。
+> gateway.yaml のすべてのオプションのリファレンス：リスナーと TLS、OIDC、セッション、Postgres ストア、Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry アップストリーム、モデルルーティング、マネージドポリシー、テレメトリ。
 
-Claude apps gateway デプロイメントは、慣例的に `gateway.yaml` という 1 つの YAML ファイルで設定されます。このファイルは、ゲートウェイが行うすべてのことを定義します：どこでリッスンするか、開発者がどのようにサインインするか、推論がどこに行くか、どのポリシーとテレメトリーが適用されるかです。このページは、そのファイル内のすべてのオプションのリファレンスです。最初のファイルを作成するには、[クイックスタート](https://code.claude.com/docs/ja/claude-apps-gateway#quickstart)から始めてください。これは最小限の動作設定を構築して実行します。設定に満足したら、[デプロイメントガイド](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md)で、Kubernetes、Cloud Run、または独自のプラットフォームでのコンテナ化とホスティングについて説明しています。
+Claude apps gateway のデプロイは、1 つの YAML ファイル（慣例的に `gateway.yaml`）で設定されます。このファイルは、ゲートウェイが行うすべてのことを定義します。どこでリッスンするか、開発者がどのようにサインインするか、推論がどこに送られるか、どのポリシーとテレメトリが適用されるかです。このページは、そのファイル内のすべてのオプションのリファレンスです。
 
-ゲートウェイは、`claude gateway --config /path/to/gateway.yaml` でスタートアップ時にファイルを 1 回読み込みます。すべてのオプションはブート時にスキーマに対して検証されるため、形式が正しくない設定は、最初の使用時ではなく、フィールドレベルのエラーで開始時に失敗します。
-
-このページの最後にある[完全な例](#complete-example)は、すべてのセクションを実行します。
+最初の `gateway.yaml` ファイルを作成するには、[クイックスタート](https://code.claude.com/docs/ja/claude-apps-gateway#quickstart)から始めてください。Kubernetes、Cloud Run、または独自のプラットフォームでゲートウェイをホストするには、[デプロイガイド](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md)を参照してください。ゲートウェイは、`claude gateway --config /path/to/gateway.yaml` により、起動時にファイルを 1 回読み込みます。
 
 ## ファイル構造
 
-5 つのセクションが[必須](#required-sections)です。その他のセクションはすべて[オプション](#optional-sections)であり、省略されたセクションはデフォルト値を使用します。
-
-**必須セクション：**
+`gateway.yaml` ファイルには 5 つの[必須セクション](#required-sections)があります。
 
 * [`listen`](#listen)：バインドアドレス、パブリック URL、TLS ターミネーション
 * [`oidc`](#oidc)：ID プロバイダー（IdP）、発行者、クライアント、クレームマッピング、サインイン可能なユーザーを含む
@@ -32,7 +28,7 @@ Claude apps gateway デプロイメントは、慣例的に `gateway.yaml` と�
 * [`store`](#store)：デバイスグラント、レート制限カウンター用の PostgreSQL
 * [`upstreams`](#upstreams)：推論の送信先、Anthropic、Amazon Bedrock、Claude Platform on AWS、Google Cloud 上の Claude Models（Anthropic 管理）、Google Cloud の Agent Platform、Microsoft Foundry のいずれか
 
-**オプションセクション：**
+その他のセクションはすべて[オプション](#optional-sections)であり、省略されたセクションはデフォルト値を使用します。
 
 * [`login_notice`](#login_notice)：開発者がサインイン時に表示される通知
 * [`admin`](#admin)：Admin API 認証、支出制限の保持
@@ -46,7 +42,9 @@ Claude apps gateway デプロイメントは、慣例的に `gateway.yaml` と�
 
 ## シークレット展開
 
-`client_secret`、`jwt_secret`、`postgres_url` などのシークレットを `gateway.yaml` に直接書き込まないでください。以下のいずれかの形式で参照すると、ゲートウェイはブート時に環境変数またはファイルから値を解決します：
+`client_secret`、`jwt_secret`、`postgres_url` などのシークレットを `gateway.yaml` に直接書き込まないでください。
+
+以下のいずれかの形式を使用して環境変数またはファイルを参照してください。ゲートウェイはブート時にこれらを解決します：
 
 | 形式 | 解決先 | 用途 |
 | - | - | - |
@@ -54,6 +52,8 @@ Claude apps gateway デプロイメントは、慣例的に `gateway.yaml` と�
 | `${file:/path}` | その絶対パスにあるファイルの内容、トリミング済み。参照はフィールド全体の値である必要があります：`${VAR}` とは異なり、より長い文字列内で展開されないため、データベースパスワードの場合は `postgres_url` に埋め込むのではなく `store.password` を設定してください。 | Kubernetes Secret ボリュームマウント、Vault Agent、SOPS |
 
 ## 必須セクション
+
+すべての `gateway.yaml` ファイルには、次の 5 つのセクションが必要です。
 
 ### `listen`
 
@@ -63,28 +63,27 @@ Claude apps gateway デプロイメントは、慣例的に `gateway.yaml` と�
 | - | - | - |
 | `host` | いいえ | バインドアドレス。デフォルトは `0.0.0.0`。 |
 | `port` | いいえ | バインドポート。デフォルトは `8080`。 |
-| `public_url` | `host` がループバックでない場合 | 外部から見える `https://` オリジンで、IdP の `redirect_uri` とディスカバリメタデータの構築に使用されます。`host` がループバックアドレスでない場合は常に必須です。これは、TLS が ALB、Ingress、Cloud Run などのプロキシで終端される場合も、`tls` を通じてゲートウェイ自体で終端される場合も同様です。ゲートウェイは自身のオリジンを `X-Forwarded-*` ヘッダーから導出することがないためです。これらのヘッダーはクライアントが偽装できます。これがないと起動に失敗します。下記の `trusted_proxies` はクライアント IP の解決のみを制御します。また、ゲートウェイはクライアントにプッシュする OTLP エンドポイントをこの URL から構築するため、[テレメトリ](#telemetry)を有効にする場合にも必須です。 |
+| `public_url` | `host` がループバックでない場合 | 外部から見える `https://` オリジン。IdP の `redirect_uri` とディスカバリメタデータの構築に使用されます。ゲートウェイはクライアントが偽装できる `X-Forwarded-*` ヘッダーから自身のオリジンを導出しないため、`host` がループバックアドレスでない場合、この値がないと起動に失敗します。[テレメトリ](#telemetry)を有効にする場合にも必要です。 |
 | `tls.cert` / `tls.key` | いいえ | ゲートウェイ自体が TLS を終端する場合の PEM パス |
 | `trusted_proxies` | いいえ | 信頼するフロントエンドの CIDR または IP。設定すると、ゲートウェイはこれらのピアからの `X-Forwarded-For` のみを信頼し、IP ごとのレート制限と監査のために実際のクライアント IP を記録します。 |
 
 `trusted_proxies` にフロントエンドを記載するのは、そのフロントエンドが渡す最後の `X-Forwarded-For` エントリが、どの開発者も書き込んでいないものである場合に限ってください。開発者の接続元となるアドレスや範囲は記載しないでください。受信した各接続のアドレスを追記するフロントエンドは条件を満たします。開発者が送信したままの状態でヘッダーを渡すフロントエンドは条件を満たしません。
 
-一部のロードバランサーのように `ipv4:port` または `[ipv6]:port` の形式で書かれた `X-Forwarded-For` エントリは、ポートを除いて読み取られます。角括弧なしでポートが付加された IPv6 アドレスは、別のアドレスとして読み取られるか、まったく読み取られない可能性があります。その形式で書き込むプロキシでは、ポートのオプションをオフにしてください。
+プロキシが IPv6 アドレスに角括弧なしでポートを付加する場合は、そのポートオプションをオフにしてください。ゲートウェイがその `X-Forwarded-For` エントリを別のアドレスとして読み取るか、まったく読み取れない可能性があります。
 
 ### `oidc`
 
-`oidc` ブロックは、ゲートウェイを ID プロバイダーに接続し、誰がサインインできるかを決定します。発行者と OAuth クライアントを指定し、メールアドレスとグループを伝えるクレームをマッピングし、メールドメインまたはグループによってサインインを制限します。
-
-OpenID Connect（OIDC）は、ゲートウェイが ID プロバイダーとの間で使用する SSO プロトコルです。IdP 側で登録する内容については、[ID プロバイダーのセットアップ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#identity-provider-setup)を参照してください。
+`oidc` ブロックは、OpenID Connect（OIDC）を介してゲートウェイをアイデンティティプロバイダー（IdP）に接続し、誰がサインインできるかを決定します。IdP 側で何を登録するかについては、[アイデンティティプロバイダーの設定](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#identity-provider-setup)を参照してください。
 
 | フィールド | 必須 | 説明 |
 | - | - | - |
-| `issuer` | はい | OIDC ディスカバリのベース。`/.well-known/openid-configuration` でディスカバリを提供する必要があります。本番環境では HTTPS を使用してください。ゲートウェイは `http://` の issuer も受け入れます。`http://localhost:8081` のようなループバックの issuer は、ゲートウェイの環境で `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` が設定されていない限り、[SSRF ガード](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#threat-model-summary)によって拒否されます。 |
+| `issuer` | はい | OIDC ディスカバリのベース。`/.well-known/openid-configuration` でディスカバリを提供している必要があります。本番環境では HTTPS を使用してください。ゲートウェイは `http://` の issuer も受け付けます。`http://localhost:8081` のようなループバックの issuer は、ゲートウェイの環境で `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` が設定されていない限り、[SSRF ガード](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#ssrf-guard)によって拒否されます。 |
 | `client_id` | はい | OAuth クライアント登録から取得 |
 | `client_secret` | `token_endpoint_auth_method` が `private_key_jwt` でない場合 | OAuth クライアント登録から取得。[証明書によるクライアント認証](#certificate-client-authentication)を使用する場合は省略してください。 |
 | `allowed_email_domains` | いいえ | メールアドレスがこれらのドメインのいずれにも含まれない id\_token を拒否します（大文字と小文字は区別されません）。マルチテナント IdP の設定ミスに対する多層防御です。この設定とは無関係に、`email_verified` クレームが明示的に `false` である id\_token は拒否されます。 |
-| `allowed_groups` | いいえ | サインインをこれらの IdP グループのメンバーに制限します。`groups_claim` と照合されます。許可されたメールドメインに属していても、これらのグループのいずれにも属していないユーザーは拒否されます。IdP がグループクレームを発行する必要があります。照合はそのクレーム内の値に対する完全一致かつ大文字と小文字を区別する文字列比較であり、ゲートウェイはネストされたグループを展開しません。サブグループのメンバーを許可するには、ここにサブグループを列挙するか、フラット化されたメンバーシップを発行するように IdP を設定してください。 |
+| `allowed_groups` | いいえ | サインインをこれらの IdP グループのメンバーに制限します。IdP がグループを発行する必要があります。照合は完全一致で、大文字と小文字を区別します。ネストされたグループのメンバーを許可するには、そのネストされたグループをここに記載するか、フラット化したメンバーシップを発行するよう IdP を設定してください。 |
 | `groups_claim` | いいえ | グループメンバーシップを伝える id\_token クレーム。デフォルトは `groups`。Microsoft Entra はアプリロールを `roles` の下に発行します。フラットなキー、またはネストされたクレーム用の `/resource_access/gateway/roles` のような RFC 6901 JSON Pointer を受け付けます。 |
+| `groups_jsonpath` | いいえ | `groups_claim` の代わりに、トークン内の[オブジェクトのリストからグループを読み取ります](#read-groups-from-a-list-of-objects)。古いゲートウェイはこのキーがあると起動に失敗するため、各ゲートウェイレプリカで v2.1.331 以降が必要です。 |
 | `google_groups` | いいえ | Google の id\_token にはグループクレームが含まれないため、Google Workspace Admin SDK Directory API を通じて、サインインしたユーザーのグループを検索します。`service_account_json_path` には、`https://www.googleapis.com/auth/admin.directory.group.readonly` スコープでドメイン全体の委任が設定されたサービスアカウントのキーファイルを、`admin_email` にはサービスアカウントが偽装する Workspace 管理者を設定します。Directory API では実際の管理者サブジェクトが必要です。各ユーザーのグループのメールアドレスがそのユーザーのグループクレームになるため、`allowed_groups` と `managed.policies.match.groups` はグループのメールアドレスで照合します。 |
 | `email_claim` | いいえ | ユーザーのメールアドレスを含む id\_token クレーム。デフォルトは `email`。ADFS など一部の IdP は代わりに `upn` を発行します。フラットなキー、JSON Pointer、またはフォールバックキーのリスト（最初に存在するキーが使用されます）を受け付けます。 |
 | `scopes` | いいえ | ゲートウェイが要求する OIDC スコープを完全に上書きします。デフォルトは `[openid, profile, email, offline_access]`。IdP が認識しないスコープを拒否する場合や、グループやメールアドレスを発行するためにカスタムスコープが必要な場合に設定します。`openid` を含める必要があります。`offline_access` を外すとリフレッシュトークンが無効になるため、開発者は `session.ttl_hours` ごとにブラウザログインをやり直すことになります。Google のリフレッシュトークンフローなど、IdP ごとのスコープのレシピについては[ID プロバイダーのセットアップ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#identity-provider-setup)を参照してください。 |
@@ -101,6 +100,25 @@ OpenID Connect（OIDC）は、ゲートウェイが ID プロバイダーとの�
 | `use_proxy` | いいえ | ゲートウェイ自身の IdP リクエストを、`NO_PROXY` に従いつつ `HTTPS_PROXY` または `HTTP_PROXY` のフォワードプロキシ経由で送信します。`false` にするとそれらのリクエストは直接送信されます。v2.1.227 以降が必要です。下記の[フォワードプロキシ経由の IdP リクエスト](#idp-requests-through-a-forward-proxy)を参照してください。 |
 | `form_action_origins` | いいえ | `/device` ページの `Content-Security-Policy: form-action` ディレクティブに追加するオリジン。ゲートウェイはすでに `'self'` と検出された `authorization_endpoint` のオリジンを許可していますが、Chrome はリダイレクトチェーン全体に対して `form-action` を適用します。Azure AD から ADFS へのフェデレーション、ハブアンドスポーク型の Okta、企業の SSO インターセプターなど、IdP が 2 つ目のホストを経由してリダイレクトする場合は、認可リクエストがリダイレクトで経由する可能性のあるすべてのオリジンを列挙してください。 |
 | `ca_cert_pem` | いいえ | ファイルへのパスではなく、PEM エンコードされた CA 証明書そのもの。IdP リクエストに限り、他のすべての信頼された CA の代わりに、この証明書だけが信頼されます。マウントされたファイルを読み込むには `${file:/etc/gateway/idp-ca.pem}` と記述します。企業 PKI の背後にある Keycloak または Dex で使用します。 |
+
+#### オブジェクトのリストからグループを読み取る
+
+IdP がアプリケーションごとに 1 エントリといった形でオブジェクトのリストにロールを含めて送信する場合は、`groups_claim` の代わりに `groups_jsonpath` を使ってそこからグループを読み取ります。
+
+この例では、`resource_id` が `<id>` であるエントリからロール名を読み取ります。フィールド名と `<id>` は、使用している IdP のものに置き換えてください:
+
+```yaml theme={null}
+oidc:
+  groups_jsonpath: $.user_authorization[?@.resource_id=='<id>'].permissions[*].name
+```
+
+`groups_jsonpath` フィールドは、RFC 9535 JSONPath の次の要素を受け付けます:
+
+* `.name` または `['name']`: フィールド
+* `[*]`: リスト内の各エントリ
+* `[?@.field=='value']`: `field` がその文字列であるエントリ
+
+他のアプリケーションのロールがグループとして扱われないようにするには、表示名ではなく IdP が割り当てる ID でフィルタリングしてください。
 
 #### 証明書によるクライアント認証
 
@@ -158,15 +176,58 @@ SHA-1 サムプリントを、アップロードした証明書について IdP 
 
 #### フォワードプロキシ経由の IdP リクエスト
 
-推論のアップストリームは、すべてのバージョンで `HTTPS_PROXY` と `HTTP_PROXY` に従います。ゲートウェイ自身の IdP へのリクエスト（ディスカバリ、JWKS、トークン、userinfo）は、`oidc.use_proxy: true` を設定しない限り直接送信されます。この設定には v2.1.227 以降が必要です。プロキシ変数が設定されていて、`use_proxy` が未設定で、issuer が `NO_PROXY` の対象外である場合、ゲートウェイはそれらのリクエストを直接送信し続け、起動時にどちらかを選択するよう求める通知をログに記録します。`use_proxy: false` にすると直接送信が維持され、通知は表示されなくなります。
+デフォルトでは、ゲートウェイのディスカバリ、JWKS、トークン、userinfo の各リクエストは IdP に直接送信されます。v2.1.227 以降でこれらをフォワードプロキシ経由で送信するには、次の手順に従います:
 
-`use_proxy: true` の場合、Pod は各 IdP エンドポイントのホスト名を自分で解決し、解決した IP アドレスへの `CONNECT` をプロキシに依頼します。そのため、プロキシは issuer だけでなく、ディスカバリドキュメントに記載されたすべてのホストの IP アドレスへの `CONNECT` を受け入れる必要があります。`http://` のプロキシ URL を使用してください。`ca_cert_pem` と [SSRF ガード](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#threat-model-summary)は、プロキシ経由のパスにも適用されます。
+1. `gateway.yaml` で `oidc.use_proxy: true` を設定します。
+2. ゲートウェイの環境で、`HTTPS_PROXY` または `HTTP_PROXY` に `http://` のプロキシ URL を設定します。
+3. プロキシで、issuer と、ディスカバリドキュメントに記載されているすべてのホストの IP アドレスへの `CONNECT` を許可します。ゲートウェイは各ホスト名を自身で解決し、そのアドレスをプロキシに要求します。
+4. アップストリーム、テレメトリ、Google グループの検索など、ゲートウェイの[その他の送信リクエスト](#proxy-only-egress)もプロキシで許可します。これらも同じ変数によってルーティングされます。
 
-[プロキシのみのエグレス](#proxy-only-egress)は、これらの両方を変更します。これが有効な間、IdP リクエストは `use_proxy: false` を設定しない限りプロキシに従い、ゲートウェイは各 IdP ホスト名を事前に解決せずにプロキシに渡します。
+`ca_cert_pem` と [SSRF ガード](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#ssrf-guard)は、プロキシ経由の経路にも適用されます。
+
+[プロキシ専用エグレス](#proxy-only-egress)が有効な間は、`use_proxy: false` を設定しない限り IdP リクエストはプロキシ経由になり、ゲートウェイは各 IdP ホスト名を事前に解決せずにプロキシに送信します。
+
+##### ホスト名で IdP に接続する
+
+プロキシが IP アドレスへの `CONNECT` を拒否し、かつ `NO_PROXY` のエントリが必要なために[プロキシ専用エグレス](#proxy-only-egress)を使えない場合は、代わりにゲートウェイから IdP のホスト名をプロキシに渡すようにします。v2.1.331 以降が必要です。
+
+1. `gateway.yaml` で `oidc.use_proxy: true` を設定します。
+2. ゲートウェイの環境で `CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME=1` を設定します。
+3. IdP のディスカバリドキュメントに含まれるホストを、`NO_PROXY` と `no_proxy` に含めないようにします。
+4. プロキシを経由する各 IdP URL には `https` を使用します。`http://` の URL は `ECONNREFUSED_SSRF` エラーで失敗します。
+
+次の構成では、さらに 1 つ変更が必要です:
+
+* **IdP として Amazon Cognito を使用する場合**: `.amazonaws.com` は Cognito にも一致するため、`NO_PROXY` と `no_proxy` の AWS エントリは完全なホスト名で記述します。
+* **`provider: anthropic` のアップストリーム、その Workload Identity Federation のトークン交換、または `telemetry.forward_to`**: プロキシで、それらのホストの IP アドレスへの `CONNECT` を許可します。ゲートウェイは引き続きこれらに IP アドレスで接続します。
+
+> [!WARNING]
+>
+> `CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME` を設定すると、ゲートウェイはプロキシ経由の IdP ホスト名が解決されるアドレスをチェックしなくなります。プロキシで IdP のホストを許可し、ループバック、未指定（`0.0.0.0`）、リンクローカル、またはクラウドメタデータのアドレスに解決される名前を拒否するようにしてください。
 
 #### プロキシのみのエグレス
 
-Pod が他のホストにそのフォワードプロキシ経由でのみ到達でき、自身ではパブリック DNS 名を解決できない場合、またはプロキシが IP アドレスへの `CONNECT` を拒否する場合は、ゲートウェイの環境で `HTTPS_PROXY` と並べて `CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1` を設定します。v2.1.277 以降が必要です。これが `gateway.yaml` のキーではなく環境変数になっているのは、設定ファイル内のいかなる内容もゲートウェイのアドレスチェックを緩められないようにするためです。
+プロキシ専用エグレスでは、ゲートウェイはホスト名を解決せずにフォワードプロキシに送信します。プロキシが IP アドレスへの `CONNECT` を拒否する場合や、Pod が他のホストにプロキシ経由でしか到達できず、自身でパブリック DNS 名を解決できない場合にオンにしてください。v2.1.277 以降が必要です。
+
+> [!WARNING]
+>
+> プロキシの許可リストが少なくともゲートウェイ自身のチェックと同じくらい厳格である場合にのみ、これをオンにしてください。要求された任意の接続先に接続するプロキシでは、そのプロキシが中継するリクエストについてゲートウェイの [SSRF ガード](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#ssrf-guard)が無効になります。
+>
+> プロキシ専用エグレスが有効な間、ゲートウェイはプロキシ経由のホスト名が解決されるアドレスをチェックしません。プロキシは、次の接続先を名前と解決後のアドレスの両方で拒否する必要があります:
+>
+> * `169.254.169.254` や `metadata.google.internal` などのクラウドメタデータエンドポイント
+> * リンクローカルアドレス
+> * プロキシホスト自身のループバックと、未指定アドレス `0.0.0.0`
+
+プロキシ専用エグレスは、ゲートウェイの環境が次の 3 つの条件をすべて満たさない限りオフのままです:
+
+* `HTTPS_PROXY` または `HTTP_PROXY` が設定されている。
+* `NO_PROXY` と `no_proxy` が空である。プラットフォームがこれらのいずれかを Pod に注入する場合は、ゲートウェイのコンテナで両方を空の値に設定してください。
+* `CLAUDE_GATEWAY_ALLOW_LOOPBACK` がオンになっていない。プロキシ専用エグレスが有効な間、ゲートウェイは `localhost` 形式の名前を拒否するため、Pod 自身のループバック上にあるコレクターや IdP には、プロキシから到達できるアドレスを割り当ててください。
+
+これは環境変数でオンにします。そのため、`gateway.yaml` のどの設定によってもゲートウェイのアドレスチェックを緩めることはできません。
+
+ゲートウェイの環境で、プロキシ変数と並べて `CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1` を設定します:
 
 ```bash theme={null}
 export HTTPS_PROXY=http://proxy.corp.example.com:3128
@@ -175,29 +236,17 @@ export no_proxy=
 export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 ```
 
-プロキシのみのエグレスが有効な間、ゲートウェイは起動時に `network:` の行を 1 行ログに記録します。
+プロキシでは、内部のコレクターや IP アドレスで設定したホストを含め、ゲートウェイが必要とするすべての接続先を許可してください。
 
-以下の各行は、`HTTPS_PROXY` が設定されたゲートウェイにおける送信リクエストの 1 つの種類について、デフォルト時とプロキシのみのエグレスが有効な時の動作を示しています。
+有効になっていることを確認するには、デフォルトのログレベルの起動ログで `network: proxy <host> is the egress boundary` という行を探します。3 つの条件のいずれかが満たされていない場合、ログには該当する変数を示す警告が表示され、ゲートウェイはデフォルトの動作を維持します。
+
+次の表は、`HTTPS_PROXY` が設定されたゲートウェイから送信リクエストがどのように出ていくかを示しています:
 
 | 送信リクエスト | デフォルト | プロキシのみのエグレスが有効 |
 | - | - | - |
 | `provider: anthropic` のアップストリーム、Workload Identity Federation のトークン交換、`telemetry.forward_to` のエクスポート | ローカルで解決およびチェックされた後、チェック済みの IP アドレスへプロキシ経由で `CONNECT`。`NO_PROXY` に列挙されたテレメトリコレクターには代わりに直接到達 | ホスト名をプロキシに渡す |
-| IdP のディスカバリ、JWKS、トークン、userinfo | [`oidc.use_proxy: true`](#idp-requests-through-a-forward-proxy) でない限り直接。その場合はチェック済みの IP アドレスへ `CONNECT` | ホスト名をプロキシに渡す。ただし `oidc.use_proxy: false` で内部 IdP を直接のままにできる |
+| IdP のディスカバリ、JWKS、トークン、userinfo | 直接。ただし [`oidc.use_proxy: true`](#idp-requests-through-a-forward-proxy) の場合は、チェック済みの IP アドレスへ `CONNECT`、または[ホスト名で接続する](#connect-to-the-idp-by-hostname)場合はホスト名へ `CONNECT` | ホスト名をプロキシに渡す。ただし `oidc.use_proxy: false` で内部 IdP を直接接続のままにしている場合を除く |
 | Amazon Bedrock、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Google Cloud の Agent Platform、Microsoft Foundry のアップストリーム、Google グループの検索 | ホスト名をプロキシに渡す | 変更なし |
-
-プロキシのみのエグレスは、ゲートウェイの環境が次の 3 つの条件をすべて満たさない限りオフのままです。
-
-* `HTTPS_PROXY` または `HTTP_PROXY` が設定されている。
-* `NO_PROXY` と `no_proxy` が空である。プラットフォームがいずれかを Pod に注入する場合は、ゲートウェイコンテナで両方を空の値に設定してください。`NO_PROXY` にテレメトリコレクターを列挙すると、プロキシのみのエグレスはオフのままになります。
-* `CLAUDE_GATEWAY_ALLOW_LOOPBACK` がオンになっていない。Pod 自身のループバック上にあるコレクターや IdP は、プロキシのみのエグレスと組み合わせることはできません。プロキシに渡されたループバックアドレスはプロキシホスト自身のものになってしまうため、代わりにそれらのサービスにはプロキシが到達できるアドレスを与えてください。同じ理由で、プロキシのみのエグレスが有効な間、ゲートウェイは `localhost` のような名前を一律に拒否します。
-
-これらの条件のいずれかが満たされない場合、ゲートウェイは起動時に、有効化を妨げた変数を示す警告をログに記録し、デフォルトの動作を維持します。
-
-プロキシのみのエグレスが有効になったら、内部コレクターや IP アドレスで設定されたホストを含め、すべての宛先をプロキシで許可してください。[`oidc.use_proxy: false`](#idp-requests-through-a-forward-proxy) を使えば、引き続き内部 IdP を直接のままにできます。
-
-> [!WARNING]
->
-> プロキシの許可リストが少なくともゲートウェイ自身のチェックと同程度に厳格である場合にのみ、これをオンにしてください。プロキシは、`169.254.169.254` や `metadata.google.internal` などのクラウドメタデータエンドポイント、リンクローカルアドレス、プロキシホスト自身のループバックを拒否する必要があります。また、名前だけでなく、名前の解決先のアドレスによって拒否する必要があります。ゲートウェイは、それらのいずれかに解決されるホスト名をもはや捕捉しないためです。要求された場所ならどこにでも接続するプロキシは、これらのリクエストについてゲートウェイの [SSRF ガード](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#threat-model-summary)を無効にしてしまいます。
 
 ### `session`
 
@@ -217,39 +266,42 @@ export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 | `postgres_url` | はい | カンマ区切りのリストではなく、ホストが 1 つの `postgres://` または `postgresql://` URL。ゲートウェイは起動時とアップグレード時に独自のスキーママイグレーションを実行するため、ロールには対象スキーマでテーブルを作成および変更する権限が必要です。[アップグレード](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#upgrades)と [Postgres](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#postgres) を参照してください。 |
 | `username` | いいえ | `postgres_url` 内のユーザーを上書きします |
 | `password` | いいえ | データベースの認証情報。認証情報が URL に含まれないよう、`postgres_url` ではなくここで設定してください。任意の文字を受け付け、URL の認証情報よりも優先されます。 |
-| `max_connections` | いいえ | レプリカごとの Postgres コネクションプールのサイズ。デフォルトは `5` で、控えめな値であり共有データベースに適しています。[支出制限](#admin)を有効にすると、ゲートウェイは推論リクエストごとにいくつかのデータベース操作を行うため、負荷のかかる専用データベースでは、[コネクションプールのサイズを決める](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#size-the-connection-pool)で許容される範囲内で値を上げてください。 |
-| `connect_timeout_seconds` | いいえ | ゲートウェイが Postgres 接続を開く際に待機する秒数。`1` から `60` までの整数で、デフォルトは `5`。新しいゲートウェイインスタンスの起動時に接続試行がタイムアウトする場合は値を上げてください。ゲートウェイサーバーで Claude Code v2.1.274 以降が必要です。それより前のバージョンでは、このキーが設定されていると起動を拒否します。 |
-| `readiness_grace_seconds` | いいえ | Postgres が応答しなくなった後、`/readyz` が ready を報告し続ける秒数。`0` から `3600` までの整数で、デフォルトは `0`。値の選び方については[障害時の動作](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#outage-behavior)を参照してください。ゲートウェイサーバーで Claude Code v2.1.282 以降が必要です。それより前のバージョンでは、このキーが設定されていると起動を拒否します。 |
+| `max_connections` | いいえ | レプリカあたりの Postgres コネクションプールのサイズ。デフォルトは `5`。[支出上限](#admin)を有効にすると、ゲートウェイは推論リクエストごとに数回のデータベース操作を行うため、負荷のかかる専用データベースでは、[コネクションプールのサイズを決める](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#size-the-connection-pool)で許容される範囲内で値を上げてください。 |
+| `connect_timeout_seconds` | いいえ | ゲートウェイが Postgres 接続を開く際に待機する秒数。`1` から `60` までの整数で、デフォルトは `5`。新しいゲートウェイインスタンスの起動時に接続試行がタイムアウトする場合は値を上げてください。ゲートウェイサーバーで Claude Code v2.1.274 以降が必要です。 |
+| `readiness_grace_seconds` | いいえ | Postgres が応答しなくなった後も `/readyz` が準備完了を報告し続ける秒数。`0` から `3600` までの整数で、デフォルトは `0`。値の選び方については[障害時の動作](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#outage-behavior)を参照してください。ゲートウェイサーバーで Claude Code v2.1.282 以降が必要です。 |
 
 ローカル開発では、`postgres_url` を使い捨ての Postgres コンテナに向けてください。たとえば `docker run --rm -p 127.0.0.1:5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres` です。
 
 ### `upstreams`
 
-`upstreams` は順序付きリストです。ゲートウェイは、要求されたモデルを解決できる最初のアップストリームに推論を転送します。その際、[`groups` リスト](#send-each-team-to-its-own-upstream)にその開発者が含まれていないアップストリームはスキップします。
+`upstreams` は順序付きのリストです。ゲートウェイは、要求されたモデルを解決できる最初のアップストリームに推論を転送します。その際、[`groups` リスト](#send-each-team-to-its-own-upstream)で開発者が除外されているアップストリームはスキップします。
 
-`5xx`、`429`、`401`、`403`、`404`、またはタイムアウトの場合、ゲートウェイは次のアップストリームにフェイルオーバーします。その他の `4xx` ではフェイルオーバーしません。これらのエラーはリクエストに起因するためです。`401` または `403` は、ゲートウェイが使用した認証情報をアップストリームが拒否したか、たとえば要求されたモデルへのアクセスを拒否したことを意味する場合があります。`404` は、そのアップストリームが要求されたモデルを提供していないことを意味するため、リスト内の後続のアップストリームが提供できる可能性があります。
-
-`404` でのフェイルオーバーには、ゲートウェイ v2.1.198 以降が必要です。それより前のリリースでは、リスト内の後続のアップストリームがモデルを提供している場合でも、最初の `404` をクライアントに返していました。
+`5xx`、`429`、`401`、`403`、`404`、またはタイムアウトの場合、ゲートウェイは次のアップストリームにフェイルオーバーします。その他の `4xx` はリクエストに起因するエラーであるため、フェイルオーバーしません。`404` でのフェイルオーバーには、ゲートウェイ v2.1.198 以降が必要です。
 
 ゲートウェイは、次の `429` および `403` レスポンスではフェイルオーバーしません。
 
 * **`429`**: `forward_user_identity: true` を設定したアップストリームが、開発者のメールアドレスを含むリクエストに対して返したもの。[ユーザーごとの制限による拒否が開発者にどのように届くか](#per-user-identity-headers-for-a-proxy-you-run)を参照してください。
 * **`403`**: Amazon Bedrock が、[ユーザープロファイル ID](https://platform.claude.com/docs/en/manage-claude/user-profiles/platforms#amazon-bedrock) を含むリクエストに対して、ゲートウェイの AWS 認証情報や Bedrock の IAM 権限以外の理由で返したもの。Anthropic が[そのユーザープロファイルを制限または禁止しているかどうか](https://platform.claude.com/docs/en/manage-claude/user-profiles/manage-profiles#check-whether-anthropic-has-restricted-or-banned-a-profile)を確認してください。この例外にはゲートウェイ v2.1.348 以降が必要です。
 
-同じプロバイダーの複数のアップストリームには、それぞれ異なる `name:` を設定する必要があります。
-
-Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry のクライアントは起動時に一度だけ作成され、それらの SDK は内部で認証情報をリフレッシュするため、クラウドの認証情報をローテーションしても再起動は不要です。静的な Anthropic API キーとベアラーは起動時に読み込まれます。[Anthropic API](#anthropic-api) を参照してください。
+> [!NOTE]
+>
+> アップストリームの `auth` ブロックで指定したキー、トークン、またはキーファイルをローテーションした後は、ゲートウェイは起動時にそれらを読み取るため、[ゲートウェイを再起動](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#upgrades)してください。[`identity_token_file`](#anthropic-api) の新しいトークンは、再起動しなくても反映されます。
 
 #### アップストリームのエラーメッセージ
 
-ゲートウェイは、アップストリームがどのように応答したかに応じて、いずれかのアップストリームのエラーレスポンス、またはゲートウェイ独自の `502` を返します。
+ゲートウェイが[フェイルオーバー](#upstreams)しないステータスをアップストリームが返した場合、開発者はそのアップストリームのレスポンスを受け取ります。
 
-* **ゲートウェイが[フェイルオーバー](#multiple-upstreams)しないステータスをアップストリームが返した場合**: そのアップストリームのレスポンス。ゲートウェイはそれ以上のアップストリームを試行しません。
-* **ゲートウェイが試行したすべてのアップストリームが、[フェイルオーバーの対象となる](#multiple-upstreams)形で失敗した場合**：最後の `429`。`429` を返したものがない場合、ゲートウェイは最後の `401` または `403`、最後の `404`、最後の `501` の順に優先します。それらのいずれも返されなかった場合は、ゲートウェイ自身の `502`、`all upstreams failed (N attempted)` を返します。N は、スキップされたものも含めた [`upstreams`](#upstreams) のエントリ数から、[`groups`](#send-each-team-to-its-own-upstream) リストにその開発者が含まれていないものを除いた数です。
+ゲートウェイが試行したすべてのアップストリームが、フェイルオーバー対象となる形で失敗した場合、開発者は次のうち最初に該当するレスポンスを受け取ります:
 
-ゲートウェイがアップストリームのレスポンスを返すとき、アップストリームのステータスコードは維持されます。アップストリームのメッセージを維持するかどうかはプロバイダーによって異なります。Anthropic API アップストリームのエラー本文は、変更されずに開発者に届きます。
+1. 最後の `429`
+2. 最後の `401` または `403`
+3. 最後の `404`
+4. 最後の `501`
+5. ゲートウェイ自身の `502`、`all upstreams failed (N attempted)`。N は、スキップされたものを含む [`upstreams`](#upstreams) のエントリ数から、[`groups`](#send-each-team-to-its-own-upstream) リストで開発者が除外されているものを差し引いた数です。
 
-Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry のアップストリームは、エラーテキストにアカウント ID、ロール ARN、プロジェクト ID を含めることがあります。ゲートウェイはその全文を[運用ログ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#logs)に記録します。これらのアップストリームから開発者に表示される内容は、拒否の内容によって異なります。
+ゲートウェイがアップストリームのレスポンスを返す場合、アップストリームのステータスコードはそのまま維持されます。Anthropic API アップストリームのエラー本文は、変更されずに開発者に届きます。
+
+Amazon Bedrock、Claude Platform on AWS、Google Cloud's Agent Platform、Microsoft Foundry の各アップストリームは、エラーテキストにアカウント ID、ロール ARN、プロジェクト ID を含めることがあります。ゲートウェイはそのテキスト全体を[運用ログ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#logs)に記録します。開発者には、これらのアップストリームから次のようなメッセージが表示されます:
 
 * Anthropic の標準エラーエンベロープでの `400` または `413`: `prompt is too long` などのアップストリーム自身のメッセージ。Claude Platform on AWS、Agent Platform、Microsoft Foundry は、モデル API の拒否についてこのエンベロープを返します。
 * プロバイダー独自の形式での `400` または `413`: `capability_rejected:` トークン。ゲートウェイが拒否を分類できない場合は、`400` では `upstream rejected the request`、`413` では `request too large for this upstream`。
@@ -268,17 +320,17 @@ upstreams:
   - provider: anthropic
     auth:
       api_key: ${ANTHROPIC_API_KEY}
-    # または OAuth ベアラー（例：Workload Identity Federation で交換されたトークン）:
+    # または OAuth ベアラー（例: Workload Identity Federation で交換したトークン）:
     #   oauth_token: ${file:/var/run/secrets/anthropic-oauth-token}
-    # base_url: https://api.anthropic.com   # default; override for a forward proxy
+    # base_url: https://api.anthropic.com   # default
 ```
 
 2 つの認証情報の形式は、送信するヘッダーが異なります。
 
-* **`api_key`**: `x-api-key` を送信します。Claude Console でローテーションし、環境変数を更新してください。
+* **`api_key`**: `x-api-key` を送信します
 * **`oauth_token`**: `Authorization: Bearer` を送信します。組織が長期間有効な API キーの代わりに短命のトークンを発行する場合は、ベアラー形式を使用してください。ベアラーは起動時に一度だけ読み込まれるため、シークレットを再マウントして再起動することでリフレッシュします。
 
-静的なキーやベアラーの代わりに、Workload Identity Federation を使用できます。[Workload Identity Federation ガイド](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)に従ってフェデレーションルールを作成し、Kubernetes の projected サービスアカウントトークンや CI プラットフォームの id-token など、ワークロードの OIDC JWT をファイルとしてマウントします。ゲートウェイは JWT を短命のベアラーと交換し、自動的にリフレッシュします。トークンファイルは交換のたびに再読み込みされるため、ローテーションされた projected トークンは再起動なしで反映されます。
+静的なキーやベアラーの代わりに Workload Identity Federation を使用するには、[フェデレーションルールを作成](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)します。次に、Kubernetes の projected サービスアカウントトークンや CI プラットフォームの id-token など、ワークロードの OIDC JWT をファイルとしてマウントします。ゲートウェイは JWT を有効期間の短いベアラーと交換し、自動的にリフレッシュします。
 
 ```yaml theme={null}
 upstreams:
@@ -328,7 +380,7 @@ Claude Code が送信する [`x-claude-code-*` ヘッダー](https://code.claude
 
 #### Amazon Bedrock
 
-ゲートウェイが置き換える、または前段に置くクライアント側の Amazon Bedrock デプロイについては、[Amazon Bedrock での Claude Code](https://code.claude.com/docs/ja/amazon-bedrock.md) を参照してください。ゲートウェイ側のアップストリームは次のとおりです。
+[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) 経由で推論を送信するには、リージョンと AWS 認証情報を指定した `bedrock` アップストリームを追加します:
 
 ```yaml theme={null}
 upstreams:
@@ -349,16 +401,16 @@ upstreams:
 
 空の `auth` ブロックは、AWS SDK のデフォルト認証情報チェーン（環境変数、`~/.aws/credentials`、ECS タスクロール、EC2 インスタンスメタデータ、または EKS 上の IRSA）を使用します。本番環境では、コンテナイメージに静的キーを埋め込むのではなく、ゲートウェイ Pod に IAM ロールを付与してください。
 
-明示的な認証情報は完全である必要があります。`aws_access_key_id` と `aws_secret_access_key` が一緒に設定されていない場合、または `aws_session_token` がそれらなしで設定されている場合、ゲートウェイは起動時に失敗します。v2.1.207 より前は、不完全な `auth:` ブロックでも検証を通過していました。
+Amazon Bedrock アップストリームの AWS 側の設定では、権限、モデルアクセス、認証情報、リージョンを扱います:
 
 | セットアップ | 方法 |
 | - | - |
-| IAM 権限 | ゲートウェイのプリンシパルに、推論プロファイル ARN と基盤となる基盤モデル ARN の両方に対する `bedrock:InvokeModel` と `bedrock:InvokeModelWithResponseStream` を付与します。US リージョンの組み込みカタログの場合は `arn:aws:bedrock:<region>:<account>:inference-profile/us.anthropic.*` と `arn:aws:bedrock:*::foundation-model/anthropic.*` です。また、基盤モデル ARN に対する `bedrock:CountTokens` も付与してください。ゲートウェイはこれを使用して、クライアントが中断したリクエストの入力トークン数を無料でカウントし、[支出制限](#admin)を正確に保ちます。これがない場合、ゲートウェイはそのカウントのために 1 トークンの Bedrock リクエストにフォールバックします。 |
+| IAM 権限 | ゲートウェイのプリンシパルに、推論プロファイルの ARN と基盤となる foundation-model の ARN の両方に対する `bedrock:InvokeModel` と `bedrock:InvokeModelWithResponseStream` を付与します。US リージョンの組み込みカタログの場合: `arn:aws:bedrock:<region>:<account>:inference-profile/us.anthropic.*` と `arn:aws:bedrock:*::foundation-model/anthropic.*`。ゲートウェイが入力トークンを数えられるよう、foundation-model の ARN に対する `bedrock:CountTokens` も付与してください。これを省略すると、ゲートウェイまたは Claude Code がカウントを得るために課金対象のモデルリクエストを送信することがあります。 |
 | モデルアクセス | Amazon Bedrock は、商用リージョンではデフォルトでモデルアクセスを有効にしています。残るアカウントレベルの関門は、Anthropic の 1 回限りのユースケースフォームです。AWS アカウント内の誰もまだ送信していない場合は、Amazon Bedrock コンソールを開き、Model catalog から Anthropic モデルを選択してフォームに記入してください。AWS Organizations 用のフォームと送信者に必要な権限については、[ユースケースの詳細を送信する](https://code.claude.com/docs/ja/amazon-bedrock.md#1-submit-use-case-details)を参照してください。 |
 | EKS（IRSA） | 上記のポリシーと、ゲートウェイのサービスアカウントにスコープを限定した、クラスターの OIDC プロバイダー用の信頼ポリシーを持つ IAM ロールを作成します。サービスアカウントに `eks.amazonaws.com/role-arn: arn:aws:iam::<acct>:role/claude-gateway` のアノテーションを付けます。`auth: {}` がそれを取得します。 |
 | ECS / EC2 | IAM ロールをタスク定義またはインスタンスプロファイルにアタッチします。`auth: {}` がそれを取得します。 |
 | その他の環境 | `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN` 環境変数で認証情報を渡すか、`${VAR}` 展開を使用して `auth:` で明示的に設定します |
-| リージョン | `region:` は API エンドポイントのリージョンです。クロスリージョン推論プロファイルは、どのリージョンを選んでも地域（US、EU、APAC）内でルーティングされます。US 以外のリージョンやプロビジョンドスループットの ARN の場合は、アップストリームごとの正しい ID を含む [`models:`](#models) ブロックを追加してください。 |
+| リージョン | `region:` は API エンドポイントのリージョンです。クロスリージョン推論プロファイルは地域（US、EU、APAC）内でルーティングします。US 以外または [AWS GovCloud (US)](#aws-govcloud-us) のリージョン、あるいはプロビジョンドスループットの ARN を使う場合は、アップストリームごとの正しい ID を指定した [`models:`](#models) ブロックを追加してください。 |
 
 ##### Amazon Bedrock ガードレールを適用する
 
@@ -377,11 +429,11 @@ upstreams:
 
 また、このアップストリームのリクエストに署名するプリンシパル（ゲートウェイの AWS プリンシパル、または [`assume_role`](#bedrock-in-another-aws-account) を使用する場合は `role_arn` で指定したロール）に、ガードレールに対する `bedrock:ApplyGuardrail` を付与してください。
 
-`guardrail` は、すべての `bedrock` アップストリームに設定するか、どれにも設定しないかのいずれかにしてください。混在していると、[フェイルオーバー](#multiple-upstreams)によってガードレールのない Bedrock アップストリームにリクエストが送信される可能性があるため、ゲートウェイは起動を拒否します。
+ガードレールは、他のアップストリームやリクエストに次のように影響します:
 
-ガードレールは Bedrock アップストリームのみを対象とします。`upstreams` に別のプロバイダーを列挙した場合、ゲートウェイはそのプロバイダーにガードレールなしでリクエストを送信します。そのプロバイダーが [`mantle`](#amazon-bedrock-mantle-endpoint) の場合は起動を拒否します。
-
-`amazon-bedrock-guardrailConfig` などの `amazon-bedrock-*` フィールドを本文に含む `/v1/messages` リクエストが、`guardrail` が設定された Bedrock アップストリームに到達した場合、ゲートウェイはそれを転送せずに 400 を返します。
+* **他の `bedrock` アップストリーム**: `guardrail` はすべてに設定するか、どれにも設定しないかのいずれかにしてください。混在していると、[フェイルオーバー](#multiple-upstreams)によってガードレールのない Bedrock アップストリームにリクエストが送られる可能性があるため、ゲートウェイは起動を拒否します。
+* **他のプロバイダー**: ガードレールは Bedrock アップストリームのみを対象とします。ゲートウェイは `upstreams` 内の別のプロバイダーへのリクエストをガードレールなしで送信します。そのプロバイダーが [`mantle`](#amazon-bedrock-mantle-endpoint) の場合は起動を拒否します。
+* **`amazon-bedrock-*` 本文フィールドを含むリクエスト**: `amazon-bedrock-guardrailConfig` などのフィールドを含む `/v1/messages` リクエストが `guardrail` を設定した Bedrock アップストリームに届くと、ゲートウェイは 400 を返します。
 
 > [!WARNING]
 >
@@ -436,7 +488,7 @@ AWS アカウントまたは組織がガードレールを強制している場�
 
 ##### どのガードレールフィルターが作動したかをログに記録する
 
-開発者のリクエストをどの Amazon Bedrock ガードレールフィルターがブロックしたかを調べるには、Bedrock アップストリームで `guardrail_trace: true` を設定し、ゲートウェイを再起動して、開発者にリクエストを再送信してもらいます。その後、[監査ログ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#logs)でそのリクエストの `guardrail.trace` イベントを探します。ゲートウェイサーバーで Claude Code v2.1.314 以降が必要です。それより前のゲートウェイは、`guardrail_trace` を検出すると起動を拒否します。
+開発者のリクエストをどの Amazon Bedrock ガードレールフィルターがブロックしたかを調べるには、Bedrock アップストリームで `guardrail_trace: true` を設定してゲートウェイを再起動し、開発者にリクエストを再送信してもらいます。その後、[監査ログ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#logs)でそのリクエストの `guardrail.trace` イベントを探します。ゲートウェイサーバーで Claude Code v2.1.314 以降が必要です。
 
 ```yaml theme={null}
 upstreams:
@@ -449,7 +501,9 @@ upstreams:
     guardrail_trace: true              # デフォルトは false。guardrail の中ではなく横に置く
 ```
 
-ゲートウェイは、フィルターが作動した場合、またはガードレールのアクションが `INTERVENED` である場合に、一致したテキストを含まない `guardrail.trace` イベントを書き込みます。開発者のイベントは `email` または `sub` で探してください。1 つのストリーミングリクエストで複数のイベントが生成されることがあり、そのうちの 1 つは `filters` リストが空の場合があるため、同じ `request_id` を持つすべてのイベントを確認してください：
+ゲートウェイは、フィルターが作動した場合、またはガードレールのアクションが `INTERVENED` の場合に、一致したテキストを含まない `guardrail.trace` イベントを書き込みます。開発者のイベントは `email` または `sub` で探してください。1 つのストリーミングリクエストから複数のイベントが生成されることがあり、そのうちの 1 つの `filters` リストが空の場合もあるため、同じ `request_id` を持つすべてのイベントを確認してください。
+
+`guardrail.trace` イベントには次のフィールドがあります:
 
 | フィールド | 内容 |
 | - | - |
@@ -466,6 +520,28 @@ upstreams:
 イベントには、Bedrock のトレースの `match` フィールドを含め、フィルターが一致したテキストは含まれません。ゲートウェイはストリーミングかどうかにかかわらず各返答から Bedrock のトレースデータを削除するため、開発者がそれを受け取ることはありません。
 
 クライアントが `/v1/messages` リクエストの本文で `amazon-bedrock-*` フィールドを送信した場合、`guardrail_trace` を設定しているアップストリームでは、ゲートウェイは 400 を返します。
+
+##### AWS GovCloud (US)
+
+AWS GovCloud (US) で Amazon Bedrock を使用するには、アップストリームのリージョン、モデル ID、IAM 権限を変更します。GovCloud では、ゲートウェイの組み込みカタログにある `us.` プロファイルの代わりに `us-gov.` 推論プロファイルを使用します。
+
+1. アップストリームの `region` フィールドを `us-gov-west-1` または `us-gov-east-1` に設定します。
+2. `aws bedrock list-inference-profiles --region <region>` を実行して、アカウントで利用できるプロファイルを確認します。
+3. 提供する各モデルを [`models`](#models) ブロックに記載し、`upstream_model` フィールドにアップストリームの名前をキーとしてその `us-gov.` プロファイルを指定します。たとえば `name` フィールドのないアップストリームでは `bedrock: us-gov.anthropic.claude-sonnet-5` とします。
+4. 記載したモデルのみを公開するよう、`auto_include_builtin_models: false` を設定します。
+5. [IAM 権限](#amazon-bedrock)では、`arn:aws:` を `arn:aws-us-gov:` に、`us.anthropic.*` を `us-gov.anthropic.*` に置き換えて記述します。
+6. `models` ブロックに、Claude Code のデフォルトモデルと、その[バックグラウンドタスク用の Haiku モデル](https://code.claude.com/docs/ja/llm-gateway-protocol.md#requests-and-defaults-by-connection-method)が含まれていることを確認します。いずれかが含まれていない場合は、これらの手順の後に説明するとおりポリシーを追加してください。
+
+最初の[ポリシー](#managed)は、[他の管理ソースからの設定をオフにする](#precedence-with-other-managed-sources)ことがあります。ステップ 6 のポリシーを追加するには、次の手順に従います:
+
+1. ポリシーの `availableModels` キーに、`models` ブロックの各エントリの `id` を設定します。
+2. [ポリシーで許可されたモデルでセッションを開始する](#start-sessions-on-a-model-the-policy-allows)ようにします。
+
+FIPS エンドポイントを使用するには、`AWS_USE_FIPS_ENDPOINT=true` ではモデルリクエストの送信先が変わらないため、アップストリームの `base_url` フィールドを `https://bedrock-runtime-fips.<region>.amazonaws.com` に設定してください。
+
+> [!WARNING]
+>
+> ゲートウェイに GovCloud 外のアップストリームもある場合、開発者の会話全体が通知なしにそのいずれかに送られる可能性があります。これを防ぐには、すべてのアップストリームに [`groups` リスト](#send-each-team-to-its-own-upstream)を設定し、各開発者のグループが、すべて GovCloud 内またはすべて GovCloud 外のアップストリームにのみ含まれるようにしてください。ゲートウェイサーバーで v2.1.314 以降が必要です。
 
 ##### 別の AWS アカウントの Bedrock
 
@@ -524,7 +600,7 @@ models:
 
 ##### 開発者ごとの AWS コスト帰属
 
-デフォルトでは、ゲートウェイはすべての Bedrock リクエストに 1 つの認証情報で署名するため、AWS からはすべての開発者のリクエストが単一の IAM プリンシパルによるものに見えます。[`assume_role`](#bedrock-in-another-aws-account) に `session_name: email` を追加すると、ゲートウェイは開発者ごとに 1 時間に 1 回、セッション名をその開発者のメールアドレスに設定して `sts:AssumeRole` を呼び出し、返された認証情報でその開発者のリクエストに署名します。これにより、各開発者のリクエストは、その開発者自身の引き受けたロールのセッションで AWS に届きます。ロールはゲートウェイ自身のアカウントにあってもかまいません。
+デフォルトでは、ゲートウェイは 1 つの認証情報で Bedrock リクエストに署名するため、AWS からはすべての開発者のリクエストが単一の IAM プリンシパルのものとして見えます。[`assume_role`](#bedrock-in-another-aws-account) ブロックに `session_name: email` を追加すると、ゲートウェイは各開発者のモデルリクエストに、その開発者のメールアドレスで名付けた個別の引き受けロールセッションで署名します。ロールはゲートウェイ自身のアカウントに置くこともできます。
 
 Claude Code v2.1.281 以降を実行しているゲートウェイが必要です。[AWS でのコスト帰属](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md#cost-attribution)では、IAM ロールと、AWS の請求でセッションがどこに表示されるかを説明しています。
 
@@ -542,17 +618,13 @@ upstreams:
       session_name: email              # または sub
 ```
 
-`session_name` キーを `email` または `sub` に設定して、開発者のメールアドレスとユーザー ID のどちらを AWS の `RoleSessionName` にするかを選択します。
+トークンカウントの呼び出しと、カウントできない場合にゲートウェイが送信する 1 トークンのリクエストは、AWS では `claude-apps-gateway` セッションとして表示されます。セッション名では、ASCII の英字、数字、`_+,.@-` 以外の文字は、UTF-8 の 1 バイトごとに `=XX` の 16 進数で表されます。64 文字を超える名前は、プレフィックスとハッシュの組み合わせになります。
 
-ゲートウェイは、ASCII の英字、数字、`_+,.@-` 以外の文字を、UTF-8 の 1 バイトごとに `=XX` の 16 進数で書き込みます。64 文字を超えるセッション名はプレフィックスとハッシュに短縮されるため、各セッション名は有効かつ一意に保たれます。トークンにそのクレームがない開発者からのリクエストは、このアップストリーム経由では送信されず、オペレーターログには `sub` に切り替えるか [`oidc.email_claim`](#oidc) を設定するよう示されます。
-
-アクティブな開発者 1 人につき、ゲートウェイのレプリカごとに 1 時間あたり 1 回の STS 呼び出しが発生し、同時に発生した最初のリクエストは 1 回の呼び出しを共有します。
-
-ゲートウェイは、このロールで独自の呼び出しも 1 つ行います。[支出制限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md)を正確に保つための、クライアントが中断したリクエストのトークンカウントです。そのカウントとその [1 トークンのフォールバックリクエスト](#amazon-bedrock)は共有の `claude-apps-gateway` セッションで署名されるため、AWS はフォールバックを開発者ではなく `claude-apps-gateway` に帰属させます。
+ユーザー ID でセッションに名前を付けるには、`session_name: sub` を設定します。開発者のトークンに `session_name` が指定するクレームがない場合、その開発者のリクエストはこのアップストリームを通じて送信されず、運用ログには `sub` に切り替えるか [`oidc.email_claim`](#oidc) を設定するよう表示されます。
 
 #### Amazon Bedrock Mantle エンドポイント
 
-`mantle` プロバイダーは、Amazon Bedrock の [Mantle エンドポイント](https://code.claude.com/docs/ja/amazon-bedrock.md#use-the-mantle-endpoint)に推論を送信します。ゲートウェイサーバーで Claude Code v2.1.283 以降が必要です。それより前のゲートウェイリリースは起動時にこれを拒否するため、追加する前にすべてのレプリカをアップグレードしてください。
+`mantle` プロバイダーは、Amazon Bedrock の [Mantle エンドポイント](https://code.claude.com/docs/ja/amazon-bedrock.md#use-the-mantle-endpoint)に推論を送信します。すべてのゲートウェイレプリカで Claude Code v2.1.283 以降が必要です。
 
 次の例では Mantle を最初に置き、`models` フィールドで除外されたすべてのモデルを提供するために、その後ろに Amazon Bedrock アップストリームを置いています。
 
@@ -573,18 +645,17 @@ upstreams:
 | - | - | - |
 | `region` | はい | AWS リージョン。ゲートウェイはこれからエンドポイントを `https://bedrock-mantle.<region>.api.aws/anthropic` として導出します。 |
 | `models` | はい | AWS アカウントに Mantle で付与されているモデル。`claude-haiku-4-5` のように、クライアントが送信する名前で指定します。これらのモデルのみがこのアップストリームに送信され、その他のモデルはすべて次のアップストリームにスキップされます。 |
-| `auth` | いいえ | [Amazon Bedrock](#amazon-bedrock) アップストリームの `auth` ブロックと同じキーを、同じルールで受け付けます。 |
+| `auth` | いいえ | [Amazon Bedrock](#amazon-bedrock) アップストリームの `auth` ブロックと同じキーを受け付けます。 |
 | `assume_role` | いいえ | このアップストリームのリクエストが経由するロール。[`bedrock` アップストリームの場合](#bedrock-in-another-aws-account)と同じキーを受け付け、[開発者ごとの帰属](#per-developer-aws-cost-attribution)用の `session_name` も含まれます。Claude Code v2.1.318 以降を実行しているゲートウェイが必要です。それより前のゲートウェイは、起動時に `Unrecognized key(s) in object: 'assume_role'` で終了します。 |
 | `base_url` | いいえ | 導出されたエンドポイントを上書きします。末尾の `/anthropic` パスは残してください。 |
 
-[Mantle の IAM アクション](https://code.claude.com/docs/ja/amazon-bedrock.md#use-the-mantle-endpoint)は、`assume_role` を設定している場合はそのロールに、設定していない場合はアップストリームの AWS ID に付与してください。
+[Mantle の IAM アクション](https://code.claude.com/docs/ja/amazon-bedrock.md#use-the-mantle-endpoint)は、このアップストリームの `assume_role` ロールを設定している場合はそのロールに、設定していない場合はアップストリームの AWS ID に付与してください。
 
 ゲートウェイが認識しない Mantle モデル ID の場合は、トップレベルの [`models:`](#models) ブロックに、`upstream_model` でこのアップストリームの名前をその ID にマッピングするエントリを追加します。その後、そのエントリの `id` をこのアップストリームの `models` フィールドにも追加してください。
 
-`bedrock` アップストリームの `guardrail` と `assume_role` の設定は、Mantle が処理するリクエストには適用されません。
-
-* **`guardrail`**: ゲートウェイは Mantle に送信するリクエストに [Bedrock ガードレール](#apply-an-amazon-bedrock-guardrail)を適用しないため、いずれかの `bedrock` アップストリームで `guardrail` が設定されている状態で `mantle` アップストリームが列挙されていると、起動を拒否します。
-* **`assume_role`**：`mantle` アップストリーム自体に設定してください。設定しない場合、Mantle が処理するリクエストは `mantle` アップストリーム自身の `auth` の認証情報で送信されます。
+> [!WARNING]
+>
+> ゲートウェイは、Mantle に送信するリクエストには [Bedrock ガードレール](#apply-an-amazon-bedrock-guardrail)を適用しません。いずれかの `bedrock` アップストリームで `guardrail` を設定している状態で `mantle` アップストリームを記載すると、ゲートウェイは起動を拒否します。
 
 Mantle 自身のエラーレスポンスの意味については、[Mantle エンドポイントのエラー](https://code.claude.com/docs/ja/amazon-bedrock.md#mantle-endpoint-errors)を参照してください。
 
@@ -629,6 +700,8 @@ Claude Models on Google Cloud (Anthropic managed) は、Google Cloud プロジ�
 
 アップストリームを追加する前に、ゲートウェイのレプリカを Claude Code v2.1.307 以降にアップグレードし、[Google Cloud プロジェクトでサービスをセットアップ](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#set-up-your-account)してください。ゲートウェイの Google 認証情報が解決される ID に、そのプロジェクトに対する `roles/claude.user` を付与します。
 
+この例では、アプリケーションのデフォルト認証情報（Application Default Credentials）で認証します:
+
 ```yaml theme={null}
 upstreams:
   - provider: anthropicGoogleCloud
@@ -643,7 +716,9 @@ upstreams:
 
 #### Google Cloud Agent Platform
 
-同等のクライアント側のセットアップについては、[Google Cloud での Claude Code](https://code.claude.com/docs/ja/google-vertex-ai.md) を参照してください。ゲートウェイ側のアップストリームは次のとおりです。
+Google Cloud's Agent Platform にモデルリクエストを送信するには、`vertex` プロバイダーのアップストリームを追加します。クライアント側の設定については、[Google Cloud での Claude Code](https://code.claude.com/docs/ja/google-vertex-ai.md) を参照してください。
+
+この例では、空の `auth` ブロックがアプリケーションのデフォルト認証情報を使用します:
 
 ```yaml theme={null}
 upstreams:
@@ -651,15 +726,15 @@ upstreams:
     region: us-east5
     project_id: example-prod
     auth: {}                           # 推奨: Application Default Credentials
-    # またはサービスアカウントキーファイル:
+    # またはサービスアカウントのキーファイル:
     # auth: { service_account_json: /secrets/sa.json }
-    # Private Service Connect 用に aiplatform エンドポイントを上書き:
-    # base_url: https://us-east5-aiplatform.p.googleapis.com
+    # Private Service Connect 用に aiplatform エンドポイントを上書きします:
+    # base_url: https://us-east5-aiplatform-<endpoint-name>.p.googleapis.com/v1
 ```
 
-空の `auth` ブロックは、Application Default Credentials（`GOOGLE_APPLICATION_CREDENTIALS`、GCE メタデータ、または GKE Workload Identity）を使用します。サービスアカウントの JSON キーファイルもサポートされていますが推奨されません。Workload Identity を使用するか、GCE または Cloud Run インスタンスにサービスアカウントをアタッチしてください。
-
 リージョンのエンドポイントではなく [Google Cloud の Agent Platform のグローバルエンドポイント](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations)を使用するには、`region: global` を設定します。その場合、Google が各リクエストを利用可能なリージョンにルーティングするため、リージョンごとのモデルの提供状況を追跡する必要はありません。特定のリージョンを設定すると、すべてのリクエストがそのリージョンに固定されます。
+
+Google Cloud で、Agent Platform アップストリームの権限、モデルアクセス、認証情報を設定します:
 
 | セットアップ | 方法 |
 | - | - |
@@ -668,6 +743,7 @@ upstreams:
 | GKE（Workload Identity） | GCP サービスアカウントをゲートウェイの Kubernetes サービスアカウントにバインドし、KSA に `iam.gke.io/gcp-service-account: claude-gateway@<proj>.iam.gserviceaccount.com` のアノテーションを付けます。`auth: {}` がそれを取得します。 |
 | Cloud Run / GCE | サービスのサービスアカウントを、`roles/aiplatform.user` を持つものに設定します。`auth: {}` がそれを取得します。 |
 | その他の環境 | `auth: { service_account_json: /secrets/sa.json }`。シークレットとしてマウントされた JSON キーファイルへのパスです。このフィールドはキーの内容ではなくファイルパスを受け取るため、`${file:…}` 展開は関係しません。 |
+| その他の環境（Workload Identity Federation を使用） | [Workload Identity Federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation) を設定し、[`gcloud iam workload-identity-pools create-cred-config`](https://docs.cloud.google.com/sdk/gcloud/reference/iam/workload-identity-pools/create-cred-config) で認証情報の構成ファイルを作成します。そのファイルをゲートウェイに配置し、`GOOGLE_APPLICATION_CREDENTIALS` にそのパスを設定して、`auth: {}` を使用します。認証情報のソースとしてトークンファイルを選択した場合は、トークンの有効期限が切れる前にそのファイルを更新してください。 |
 
 #### Microsoft Foundry
 
@@ -695,11 +771,9 @@ upstreams:
 
 #### アップストリームリクエストの静的ヘッダー
 
-ゲートウェイが 1 つのアップストリームに送信するリクエストに固定のヘッダーを追加するには、そのアップストリームで `headers:` を設定します。プロバイダーの前段で運用しているプロキシがヘッダーによってトラフィックをルーティングまたは帰属させる場合に使用します。
+ゲートウェイが 1 つのアップストリームに送信するリクエストに固定ヘッダーを追加するには、そのアップストリームに `headers:` を設定します。プロバイダーの前段で運用しているプロキシがヘッダーによってトラフィックをルーティングまたは帰属させる場合に使用します。プロキシがヘッダーを削除しない限り、プロバイダーもヘッダーを受け取ります。
 
-`headers:` には、ゲートウェイサーバーで Claude Code v2.1.277 以降が必要です。それより前のゲートウェイは、このキーを見つけると起動を拒否します。キーを追加する前にすべてのレプリカをアップグレードし、以前のバージョンにロールバックする前にキーを削除してください。
-
-ヘッダーは `base_url` が指すサーバーに送信されます。`base_url` が未設定の場合はプロバイダー自身のエンドポイントに送信されます。プロキシが削除しない限り、プロバイダーもヘッダーを受け取ります。
+`headers:` を使用するには、すべてのゲートウェイレプリカで Claude Code v2.1.277 以降が必要です。
 
 この例では、`upstream-proxy.internal.example.com` にあるプロキシを経由して `provider: vertex` アップストリームに到達します。プロキシが読み取る `x-source` ヘッダーを設定し、`PROXY_TOKEN` 環境変数のトークンを `x-proxy-token` として送信します。
 
@@ -708,7 +782,7 @@ upstreams:
   - provider: vertex
     region: us-east5
     project_id: example-prod
-    base_url: https://upstream-proxy.internal.example.com
+    base_url: https://upstream-proxy.internal.example.com/v1
     auth: {}
     headers:
       x-source: claude-apps-gateway
@@ -719,15 +793,13 @@ upstreams:
 
 設定ファイルにシークレットを含めないようにするには、[シークレット展開](#secret-expansion)を使用して、`${VAR}` で環境変数から、または `${file:/path}` でファイルから値を読み込みます。空の値に解決される `${VAR}` があると、ゲートウェイは起動しません。
 
-`headers:` はすべてのプロバイダーで機能し、各アップストリームは自身のヘッダーのみを送信します。
-
-ゲートウェイがアップストリームに送信するすべてのリクエストにヘッダーが含まれるわけではありません。
+次の表は、アップストリームへのどのリクエストにそのヘッダーが含まれるかを示しています。
 
 | ゲートウェイがこのアップストリームに送信するリクエスト | `headers:` を含むか |
 | - | - |
-| `/v1/messages`（ストリーミングの有無を問わない）と `/v1/messages/count_tokens` | はい |
+| 任意のプロバイダーでの `/v1/messages`（ストリーミングかどうかを問わない）、および `bedrock` 以外のプロバイダーでの `/v1/messages/count_tokens` | はい |
 | 別のアップストリームからフェイルオーバーしたリクエスト | はい（このアップストリームの `headers:` のみ） |
-| クライアントが中断したリクエストに対する Amazon Bedrock の `CountTokens` 呼び出し | いいえ |
+| `/v1/messages/count_tokens` およびクライアントが中断したリクエストに対する Amazon Bedrock の `CountTokens` 呼び出し | いいえ。プロキシで `/model/{id}/count-tokens` をこれらのヘッダーなしで通過させてください |
 | Workload Identity Federation のトークン交換 | いいえ |
 
 AWS SigV4 でリクエストに署名する Amazon Bedrock または Claude Platform on AWS アップストリームでは、これらのヘッダーは署名の一部になるため、プロキシはヘッダーを変更せずに通過させる必要があります。
@@ -740,20 +812,14 @@ AWS SigV4 でリクエストに署名する Amazon Bedrock または Claude Plat
 
 #### 複数のアップストリーム
 
-同じプロバイダーを、異なる `name:` を付けて複数回指定できます。これにより、異なるリージョン、異なる認証情報チェーンによる異なるアカウント、プロビジョンドスループットとオンデマンド、プロバイダー間のフォールバックに対応できます。
+リージョン、アカウント、プロバイダー間でフェイルオーバーするには、複数のアップストリームを列挙します。ゲートウェイはそれらを順番に試し、[フェイルオーバー対象のレスポンス](#upstreams)を受け取ると次のアップストリームに移ります。同じプロバイダーの複数のアップストリームには、それぞれ異なる `name:` を設定する必要があります。
 
-ゲートウェイはアップストリームを順番に試行します。`5xx`、`429`、`401`、`403`、`404`、タイムアウト、エンドポイントの欠如（`501`）は、[一部の `429` および `403` レスポンス](#upstreams)を除いてフェイルオーバーします。
-
-`429` はアップストリームごとの容量を表すため、プロビジョンドスループット（PT）を使い切るとオンデマンドにフェイルオーバーします。アップストリームで [`forward_user_identity: true`](#per-user-identity-headers-for-a-proxy-you-run) を設定した場合、開発者のメールアドレスを含むリクエストへの `429` は代わりにユーザーごとの拒否となり、フェイルオーバーしません。
-
-ゲートウェイは失敗したアップストリームの記録を保持しないため、アップストリームがダウンしている間、そこに到達するすべてのリクエストは引き続きそのアップストリームを試行し、失敗するのを待ってから次に進みます。
+アップストリームがダウンしている間も、そこに到達するすべてのリクエストはそのアップストリームを試し、失敗するのを待ってから次に移ります。
 
 ゲートウェイがレスポンスの開始を待機する時間は次のとおりです。
 
 * **`provider: anthropic` アップストリーム**: [`timeouts.upstream_ttfb_ms`](#http-tuning)。デフォルトは 120 秒
 * **その他のプロバイダー**: 最大 1 時間。ストリーミングリクエストでこの待機時間を短縮するには、ゲートウェイ v2.1.295 以降で `timeouts.upstream_ttfb_ms` を設定します。非ストリーミングのモデルリクエストは、いずれの場合も最大 1 時間待機します
-
-`404` はアップストリームごとのモデルの提供状況を表すため、モデルを有効にしていないアップストリームが、そのモデルを提供する後続のアップストリームを妨げることはありません。要求されたモデルを解決できないアップストリームは、ネットワークのラウンドトリップなしでスキップされます。
 
 この例では、プロビジョンドスループットの Amazon Bedrock の割り当てを最初にルーティングし、オンデマンドと 2 つ目のアカウントにオーバーフローさせ、最後に Anthropic API にフォールバックします。
 
@@ -793,23 +859,23 @@ models:
       anthropic-fallback: claude-opus-4-8
 ```
 
+よく使われるルーティングの選択肢は、次の設定に対応します。
+
 | 手段 | 方法 |
 | - | - |
-| 異なるリージョン | リージョンごとに 1 つの Amazon Bedrock アップストリームを設け、それぞれに独自の `region:` を設定します。[`auto_include_builtin_models: true`](#models) の場合、クロスリージョン推論プロファイルは自動的にルーティングされます。リージョンに固定されたデプロイでは `models:` ブロックを使用してください。 |
+| 異なるリージョン | リージョンごとに 1 つの Amazon Bedrock アップストリームを用意し、それぞれに `region:` を設定します。米国以外または [AWS GovCloud (US)](#aws-govcloud-us) のリージョンでは、[`models:`](#models) ブロックを使用します。 |
 | 異なるアカウント | アカウントごとに 1 つの Amazon Bedrock アップストリームを設けます。デフォルトのチェーン（`auth: {}`）は Pod の ID を使用します。2 つ目のアカウントについては、[`assume_role`](#bedrock-in-another-aws-account) を追加して短命の認証情報で到達するか、`auth:` で明示的な認証情報またはベアラートークンを設定してください。 |
 | 異なるチーム | 各チームのアップストリームに `groups` リストを指定し、該当する IdP グループの開発者だけがそのアップストリームに到達するようにします。[各チームを専用のアップストリームに送る](#send-each-team-to-its-own-upstream)を参照してください。 |
-| プロビジョンドスループット | `models:` で、そのアップストリームの名前に対してモデルをプロビジョンドスループットの ARN にマッピングします。他のアップストリームはオンデマンドの ID を維持するため、PT の容量を使い切ってからフェイルオーバーします。 |
+| プロビジョンドスループット | そのアップストリームの名前について、`models:` でモデルをプロビジョンドスループットの ARN にマッピングします。他のアップストリームはオンデマンド ID のままにするため、プロビジョンドキャパシティを使い切ってからフェイルオーバーします。 |
 | VPC / FIPS エンドポイント | アップストリームの `base_url:` を VPC エンドポイントまたは FIPS エンドポイントの URL に設定します |
 | モデル単位のルーティング | 組み込みの Claude モデルではないカスタムモデルの `id` は、その `upstream_model:` マップに含まれないアップストリームをスキップします。`models` リストを持つアップストリーム（[`mantle` アップストリーム](#amazon-bedrock-mantle-endpoint)では必須）は、それらのモデルに対してのみ試行されます。 |
-| 組み込みモデルのルーティング | `models` リストも `groups` リストも持たないアップストリームでは、ゲートウェイは組み込みモデルを順番に試行し、`upstream_model:` マップにエントリがない場合はプロバイダーのデフォルト ID を使用します。プロバイダーにデフォルト ID がある組み込みモデルの場合、マップによって変わるのはアップストリームが受け取る ID であり、そのアップストリームが試行されるかどうかではありません。ID を拒否したアップストリームは、他のアップストリームエラーと同じ[フェイルオーバールール](#upstreams)に従います。 |
+| 組み込みモデルのルーティング | `models` リストも `groups` リストも持たないアップストリームでは、ゲートウェイは組み込みモデルを順番に試し、`upstream_model:` マップにエントリがない場合はプロバイダーのデフォルト ID を使用します。プロバイダーにデフォルト ID がある組み込みモデルでは、マップはアップストリームを試すかどうかではなく、アップストリームが受け取る ID を変更します。 |
 
 クラウドプロバイダー間、または直接の Anthropic API へのフェイルオーバーでは、リクエストに適用される契約、地域、その他の条件が変わります。
 
-CLI は、特定のリクエストをどのアップストリームが処理するかに関係なく、ゲートウェイに同じ機能ゲーティングを適用するため、デフォルトでは、フェイルオーバーによって、アップストリームが拒否するような本文フィールドが送信されることはありません。ポリシーで [1 時間のキャッシュ TTL](#one-hour-prompt-cache) を設定した場合、それはリスト内のすべてのアップストリームに送信されるため、すべてのアップストリームが受け入れる場合にのみ設定してください。
-
 #### 各チームを専用のアップストリームに送る
 
-各チームのリクエストを専用の AWS アカウントまたは Google Cloud プロジェクトに送るには、チームごとにアップストリームを 1 つずつ列挙し、それぞれに `groups` リストを指定します。列挙された IdP グループに属する開発者だけが、最初の試行時にも[フェイルオーバー](#multiple-upstreams)時にも、そのアップストリームに到達します。`groups` はすべてのプロバイダーで使用できます。ゲートウェイサーバーに Claude Code v2.1.314 以降が必要です。
+各チームのリクエストをそれぞれの AWS アカウントまたは Google Cloud プロジェクトに送るには、チームごとに 1 つのアップストリームを列挙し、それぞれに `groups` リストを指定します。列挙された IdP グループに属する開発者だけが、初回の試行時にも[フェイルオーバー](#multiple-upstreams)時にも、そのアップストリームに到達します。すべてのプロバイダーで `groups` を指定できます。すべてのゲートウェイレプリカで Claude Code v2.1.314 以降が必要です。
 
 次の例では、`payments-eng` グループと `search-eng` グループにそれぞれ AWS アカウントを割り当て、すべての開発者が使用できる `groups` リストなしのアップストリームを追加しています。
 
@@ -850,14 +916,12 @@ upstreams:
 
 各開発者を意図したアップストリームに到達させるには、完全に一致するエントリを記述し、制限のないアップストリームを最後に配置します。
 
-* **エントリ**: 各グループは、IdP が [groups クレーム](#oidc)で送信するとおりに正確に記述します。このクレームは [`match.groups`](#managed) も読み取ります。ゲートウェイは、空のリストまたは空のエントリを検出すると起動を拒否します。エントリを IdP と照合することはしないため、誰にも一致しないエントリがあっても警告は出ません。
+* **エントリ**: 各グループは、IdP が [groups クレーム](#oidc)で送信するとおりに正確に記述します。このクレームは [`match.groups`](#managed) も読み取ります。ゲートウェイはエントリを IdP と照合しないため、グループ名のスペルミスがあっても警告なしで読み込まれます。
 * **順序**: `groups` リストを持たないアップストリームは最後に配置します。このアップストリームはすべてのユーザーに対応するため、前のほうに列挙すると、チーム専用のアップストリームより先にそのチームのリクエストを受け取ってしまいます。
 
 > [!WARNING]
 >
-> v2.1.314 より前のゲートウェイは `groups` を検出すると起動を拒否するため、追加する前にすべてのレプリカをアップグレードしてください。
->
-> ロールバックする前に、`groups` リストを持つ各アップストリームと、それを指定しているすべての `upstream_model` キーおよび料金の上書き設定を削除し、少なくとも 1 つのアップストリームを残してください。`groups` キーだけを削除すると、そのアップストリームはすべての開発者に開放されます。削除したアップストリームを指定したままのキーや上書き設定があると、ゲートウェイは `references unknown upstream` で起動しなくなります。
+> v2.1.314 より前のゲートウェイにロールバックする前に、`groups` リストを持つ各アップストリームと、それを指定しているすべての `upstream_model` キーまたは料金の上書きを削除してください。少なくとも 1 つのアップストリームは残してください。`groups` キーだけを削除すると、そのアップストリームはすべての開発者に開放されます。削除したアップストリームを指定したままのキーまたは上書きがあると、ゲートウェイは `references unknown upstream` というエラーで起動しません。
 
 ##### 開発者が列挙されたどのグループにも属さない場合
 
@@ -869,15 +933,13 @@ API Error: 400 you aren't in a group that can use this gateway. Ask your adminis
 
 IdP でその開発者を列挙されたグループに追加するか、`groups` リストを持たないアップストリームを追加してください。
 
-ゲートウェイは、トークンの更新のたびに開発者のグループを読み直します。IdP が更新時にグループを含めない場合、その開発者はグループを持たない状態になります。
-
-* **[`oidc.allowed_groups`](#oidc) が設定されている場合**: ゲートウェイは更新を拒否し、セッションが終了します
-* **それ以外で、`groups` リストを持たないアップストリームがある場合**: 開発者のリクエストはそのアップストリームに移ります
-* **それ以外で、すべてのアップストリームに `groups` リストがある場合**: 開発者のリクエストは上記のエラーで失敗します
+ゲートウェイは、トークンの更新のたびに開発者のグループを再度読み取ります。IdP が更新時にグループを省略した場合、その開発者はグループを持たない状態になり、[`oidc.allowed_groups`](#oidc) を設定していればセッションは終了します。そうでない場合、そのリクエストは `groups` リストのないアップストリームに移るか、すべてのアップストリームに `groups` リストがある場合はそのエラーで失敗します。
 
 IdP の userinfo エンドポイントが groups クレームを返し、かつ `oidc.google_groups` が設定されていない場合は、[`oidc.userinfo_fallback`](#oidc) を `true` に設定すると、そこからグループを補完できます。
 
 ## オプションセクション
+
+`gateway.yaml` ファイルには、以下のセクションも含めることができます。
 
 ### `login_notice`
 
@@ -887,9 +949,9 @@ IdP の userinfo エンドポイントが groups クレームを返し、かつ 
 login_notice: This gateway is for Example Corp staff. For access questions, email it-help@example.com.
 ```
 
-開発者には、ブラウザのゲートウェイ検証ページと、ターミナルの対話型サインイン画面で、`Notice from <gateway hostname>` の下にこのテキストが表示されます。テキスト内の改行はスペースになります。お知らせはサインイン前に表示されるため、ゲートウェイにアクセスできる人なら誰でも読むことができます。
+開発者には、ブラウザーのゲートウェイ確認ページと、ターミナルの対話型サインイン画面で、`Notice from <gateway hostname>` の下にこのテキストが表示されます。お知らせはサインイン前に表示されるため、ゲートウェイにアクセスできる人なら誰でも読むことができます。
 
-ゲートウェイサーバーに Claude Code v2.1.319 以降が必要です。ターミナル画面については、開発者のマシンにも同じバージョンが必要です。それより前のゲートウェイは、このキーを見つけると起動を拒否します。キーを追加する前にすべてのレプリカをアップグレードし、ロールバックする前にキーを削除してください。
+すべてのゲートウェイレプリカで Claude Code v2.1.319 以降が必要です。ターミナルの画面については、開発者のマシンでも必要です。
 
 ### `admin`
 
@@ -914,6 +976,8 @@ admin:
   pooled_priority_order: [eng-platform, eng-all]
 ```
 
+`admin` ブロックは以下のフィールドを受け付けます。
+
 | フィールド | 必須 | 説明 |
 | - | - | - |
 | `write_keys` | いいえ | `{id, key}` の配列。これらのいずれかと一致する `x-api-key` は、支出制限をリスト、設定、削除できます。キー値は最低 32 文字である必要があります。`id` は `read_keys` と `write_keys` 全体で一意である必要があります。 |
@@ -926,6 +990,7 @@ admin:
 | `group_limit_mode` | いいえ | `min`（デフォルト）または `max`。デベロッパーがキャップのある複数のグループに属する場合、`min` は最も制限的なものを強制し、`max` は最も制限の緩いものを強制します。強制と `/effective` の両方で使用されます。 |
 | `pooled_conflict_rule` | いいえ | `default_order`（デフォルト）または `priority_list`。ゲートウェイが開発者のプール予算を試す順序です。[プール予算の順序](#pooled-budget-order) を参照してください。v2.1.319 以降が必要です。 |
 | `pooled_priority_order` | `priority_list` の場合 | 最大 50 個のグループ名。それぞれ 1 回だけ、IdP が送信する表記どおりに記載します。ゲートウェイが最初にプール予算を試すグループです。[プール予算の順序](#pooled-budget-order) を参照してください。v2.1.319 以降が必要です。 |
+| `billing_group_tag` | いいえ | `team` などの短いラベル。[グループごとの支出のログ記録](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md#log-spend-by-group)を有効にします。v2.1.327 以降が必要です。 |
 
 #### プール予算の順序
 
@@ -938,22 +1003,24 @@ admin:
 
 `pooled_conflict_rule: priority_list` を指定せずにグループをリストした場合、ゲートウェイはそのリストを無視し、起動時に警告をログに記録します。
 
-v2.1.319 より前のゲートウェイサーバーは、`pooled_conflict_rule` または `pooled_priority_order` を見つけると起動を拒否します。いずれかのキーを追加する前にすべてのレプリカをアップグレードし、ロールバックする前に両方のキーを削除してください。
-
 ### `enforcement`
 
 `enforcement` ブロックは、ストアが利用できない場合に支出制限チェックがどのように動作するかを制御します。
 
 | フィールド | 必須 | 説明 |
 | - | - | - |
-| `fail_closed_on_error` | いいえ | デフォルトは `false`。Postgres の障害時には支出制限の適用はフェイルオープンになり、推論は継続します。フェイルクローズにするには `true` に設定します。上限超過の開発者はブロックされますが、ストアに到達できない場合は他の全員もブロックされます。[`admin:`](#admin) ブロックが必要です。支出制限の適用は `admin` が設定されている場合にのみ実行され、これなしでこの値を `true` に設定するとゲートウェイは起動を拒否します。 |
+| `fail_closed_on_error` | いいえ | デフォルトは `false`。Postgres の障害時には支出上限の強制がフェイルオープンになるため、推論は停止しません。`true` に設定するとフェイルクローズになります。上限を超えた開発者はブロックされますが、ストアに到達できない場合は他の全員もブロックされます。`true` に設定するには [`admin:`](#admin) ブロックが必要です。 |
 
 ### `pricing`
 
-`pricing` ブロックは、支出メーターに USD リスト価格の代わりに請求する内容を指示するため、キャップと [`/effective`](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits#%2Feffective) は契約レートを反映します。金額は USD のままで、請求書ではなく見積もりです。2 つの前提条件があります：
+`pricing` ブロックは、USD の定価の代わりに何を課金するかを支出メーターに指示します。これにより、上限と [`/effective`](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits#%2Feffective) に契約レートが反映されます。金額は USD のままで、推定値であることに変わりはありません。
+
+このブロックには 2 つの前提条件があります。
 
 * ゲートウェイサーバー上の Claude Code v2.1.227 以降。以前のバージョンはブート時に不明なキーを拒否します。
-* [`admin:`](#admin) ブロック、または v2.1.268 以降では、少なくとも 1 つのポリシーを持つ [`managed:`](#managed) ブロック。`pricing` が設定されていて、どちらのブロックもない場合、それを読むものがないため、ゲートウェイは起動を拒否します。
+* [`admin:`](#admin) ブロック、または v2.1.268 以降では少なくとも 1 つのポリシーを持つ [`managed:`](#managed) ブロック。
+
+この例では、`bedrock-eu` アップストリームに Sonnet 4.6 のレートを設定し、すべての金額を 85% で計測します。
 
 ```yaml theme={null}
 pricing:
@@ -967,37 +1034,50 @@ pricing:
       cache_write: 4.125
 ```
 
+このブロックは 2 つのフィールドを受け付けます。
+
 | フィールド | 必須 | 説明 |
 | - | - | - |
 | `multiplier` | いいえ | デフォルト `1`。メーターはリスト価格か上書きされた価格かに関わらず、すべてのメーター量にこれを乗算するため、`0.85` は価格の 85% を請求します。0 より大きく最大 10 である必要があり、1 より上の値は [マークアップ](#mark-prices-up) です。 |
-| `overrides` | いいえ | 100 万トークンあたり USD での `{upstream, model, input, output, cache_read, cache_write}` の行。4 つのレートすべてが必要です。各レートは 0 より大きく最大 10000 である必要があります。 |
+| `overrides` | いいえ | 100 万トークンあたりの USD で表した `{upstream, model, input, output, cache_read, cache_write_5m, cache_write_1h}` の行。各レートは 0 より大きく 10000 以下である必要があります。 |
 
-メーターが上書き行をどのようにマッチングするか：
+各 `overrides` 行には 5 つのレートすべてが必要です。ただし、従来の `cache_write` は、設定されていない方のキャッシュ書き込みレートを補完します。v2.1.334 より前では、2 つのキャッシュ書き込みキーの代わりに `cache_write` を使用してください。
 
-* 行は、`upstream`（[`upstreams[].name`](#upstreams)）が `model` に対して処理するリクエストのリスト価格を置き換えます。これには、より高い [fast mode](https://code.claude.com/docs/ja/fast-mode.md#understand-the-cost-tradeoff) レートも含まれるため、fast リクエストと標準リクエストは同じ 4 つのレートでメーターされます。
-* `claude-sonnet-4-6` などの組み込み ID（[`models[].id`](#models) と同様にマッチング）は、メーターがそのモデルとして価格設定するすべての日付付き形式、地域の Amazon Bedrock 形式、または Google Cloud の Agent Platform 形式をカバーします。エイリアスや推論プロファイル ARN などの他の文字列は、クライアントが送信した ID または上流に送信された文字列と大文字小文字を区別せずにマッチングします。
-* 行が重複する場合、メーターは最初の行ではなく最も具体的な行を選択します：`model` が上流に送信された正確なモデル文字列である行、次にクライアントが送信した正確な ID とマッチングする行、次に組み込みモデルを指定する行。
-* 不明な上流名はブート失敗を引き起こし、1 つの上流に対して同じモデルを指定する 2 つの行も同様です（1 つの組み込みモデルの 2 つの表記を含む）。ゲートウェイはブート時に、リクエスト可能なモデルが使用できない行について警告します。
-* Web 検索リクエストは \$0.01 のリスト価格のままです。乗数はそれらにも適用されます。
+Haiku 5.5 の[長いプロンプトのレート](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md#long-prompt-rates)を設定するには、その行に `long_prompt` ブロックを追加し、`above_prompt_tokens: 100000`、`input`、`output`、`cache_read`、`cache_write_5m`、`cache_write_1h` を含めます。v2.1.334 以降が必要です。
 
-地域ごとのレートについては、各地域に独自の名前付き上流を与え、上流ごとに 1 つの行を与えます。
+#### メーターが上書き行を照合する仕組み
+
+上書き行は、1 つのアップストリーム上の 1 つのモデルについて定価を置き換えます。`upstream` フィールドには [`upstreams[].name`](#upstreams) の値を設定します。リージョンごとのレートを使うには、各リージョンに独自の名前付きアップストリームを用意し、アップストリームごとに 1 行を設定します。
+
+`model` フィールドには、次のいずれかを記述します。
+
+* **組み込み ID**（`claude-sonnet-4-6` など）: メーターがそのモデルとして価格付けする、日付付きの形式、Amazon Bedrock のリージョン形式、Google Cloud の Agent Platform 形式のすべてを対象とします
+* **その他の文字列**（エイリアスや inference-profile ARN など）: クライアントが送信した ID、またはアップストリームに送信された文字列と、大文字と小文字を区別せずに照合します
+
+1 つのアップストリームに対して同じモデルを指定する 2 つの行があると、起動に失敗します。これには、`claude-sonnet-4-6` と `us.anthropic.claude-sonnet-4-6` のように、1 つの組み込みモデルを 2 通りの表記で指定した場合も含まれます。
+
+他の行が重複する場合、メーターは次の順序で最も具体的な行を選びます。
+
+1. `model` がアップストリームに送信された文字列と完全に一致する行
+2. クライアントが送信した ID と完全に一致する行
+3. 組み込みモデルを指定する行
+
+行のレートは、より高い [fast mode](https://code.claude.com/docs/ja/fast-mode.md#understand-the-cost-tradeoff) のレートも置き換えるため、fast と標準のリクエストは同じレートで計測されます。Web 検索リクエストは \$0.01 の定価に乗数を掛けた金額のままです。
 
 #### 価格をマークアップする
 
-ゲートウェイサーバー上の v2.1.271 以降では、`multiplier` を 1 より上、最大 10 まで設定して、内部チャージバックレートなど、プロバイダーが請求する以上にメーターできます。この例は、すべてのリクエストを価格の 120% でメーターします：
+社内のチャージバックレートなど、プロバイダーの請求額より多く計測するには、`multiplier` を 1 より大きく 10 以下の値に設定します。すべてのゲートウェイレプリカで Claude Code v2.1.271 以降が必要です。
+
+この例では、すべてのリクエストを価格の 120% で計測します。
 
 ```yaml theme={null}
 pricing:
   multiplier: 1.2
 ```
 
-[`admin:`](#admin) ブロックを使用すると、マークアップは支出制限にも適用されます。メーターは価格の 120% をカウントするため、デベロッパーはキャップに早く到達します。ゲートウェイはブート時に、そのことを示す警告をログに記録します。
+[`admin:`](#admin) ブロックがある場合、マークアップは支出上限にも適用されます。メーターは価格の 120% をカウントするため、開発者はより早く上限に達します。
 
-乗数は、上流プロバイダーがリクエストに請求する内容を変更しません。
-
-ゲートウェイが [サインイン済みクライアントにレートを送信](#send-the-rates-to-signed-in-clients) する場合、デベロッパーがマークアップを確認するには Claude Code v2.1.271 以降が必要です。以前のクライアントは 1 より上の `multiplier` を無視し、それなしでコストを表示します。
-
-v2.1.271 より前のゲートウェイサーバーは、`multiplier` を 1 より上に設定した場合、起動を拒否します。
+ゲートウェイが[サインイン済みのクライアントにもレートを送信する](#send-the-rates-to-signed-in-clients)場合、開発者がマークアップを確認するには Claude Code v2.1.271 以降が必要です。
 
 #### サインイン済みクライアントにレートを送信する
 
@@ -1012,7 +1092,9 @@ v2.1.271 より前のゲートウェイサーバーは、`multiplier` を 1 よ�
 
 ### `models`
 
-`models` ブロックはオプションの管理者キュレーション済みモデルリストで、`/v1/models` で提供され、上流ごとにモデル ID を変換するために使用されます。これは、米国以外の Amazon Bedrock リージョン、Amazon Bedrock プロビジョニング済みスループット ARN、および Microsoft Foundry のデプロイ名に必須です。
+`models` ブロックは、管理者が選定するオプションのモデルリストで、`/v1/models` で提供され、アップストリームごとのモデル ID の変換に使用されます。米国以外および [AWS GovCloud (US)](#aws-govcloud-us) の Amazon Bedrock リージョン、Amazon Bedrock のプロビジョンドスループット ARN、Microsoft Foundry のデプロイ名には必須です。
+
+この例では、1 つのモデルを 3 つのアップストリーム上の ID にマッピングしています。
 
 ```yaml theme={null}
 auto_include_builtin_models: true   # false: 以下のリストのみを公開
@@ -1032,7 +1114,9 @@ models:
 
 ### `managed`
 
-`managed` ブロックは、IdP グループまたはメールドメインをキーとするロールベースのアクセスポリシーを定義します。ポリシーは順番に評価されます。デフォルトでは最初に一致したポリシーが選択され、`match: {}` のキャッチオールのベースにマージされます。2 つのロールポリシーに一致するユーザーには最初のポリシーのみが適用されるため、[一致するすべてのポリシーを適用](#apply-every-matching-policy)しない限り、2 番目のポリシーの拒否ルールは適用されません。ポリシーは `GET /managed/settings` でユーザーごとに提供され、ETag/304 によるキャッシュが行われます。
+`managed` ブロックは、IdP グループまたはメールドメインをキーとするロールベースのアクセスポリシーを定義します。ポリシーは順番に評価され、デフォルトでは最初に一致したものが選択されて、`match: {}` のキャッチオールのベースにマージされます。2 つのロールポリシーに一致するユーザーには最初のポリシーのみが適用されるため、[一致するすべてのポリシーを適用](#apply-every-matching-policy)しない限り、2 番目のポリシーの拒否ルールは適用されません。
+
+この例では、契約社員を 1 つのモデルに制限し、`WebFetch` と `WebSearch` を拒否しています。
 
 ```yaml theme={null}
 managed:
@@ -1060,17 +1144,20 @@ managed:
   * `blockedMarketplaces` と `deniedModels`
   * `hooks` のイベントタイプ配列
 * **レコード型キー**：`env`、`modelOverrides`、`skillOverrides`。これらは浅くマージされるため、ロールごとの `env` ブロックは設定するキーを上書きし、残りを基盤から継承します。
+* **`sandbox`**: `match: {}` 以外のポリシーで `sandbox` ブロックを設定する場合は、キャッチオールの `sandbox` ブロックの残りの部分もそこにコピーしてください。設定したブロックがキャッチオールのブロックを置き換えるためです。
 
 `availableModels` は `/v1/messages` でサーバー側でも強制されるため、拒否されたモデルはクライアントが送信する内容に関わらず `400` を返します。空のリストはすべてのモデルを拒否します。このチェックは、デベロッパーがモデルを選択する前にセッションが開始するモデルにも適用されるため、[ポリシーが許可するモデルでセッションを開始](#start-sessions-on-a-model-the-policy-allows) してください。
 
-ゲートウェイはリクエストを中継する前に `model` 値自体を検証するため、不正な形式の値は上流に到達しません。2 つの場合に `400` でリクエストを拒否します：
+`model` の値が不正なリクエストは、ゲートウェイで `400` と次のいずれかのメッセージで失敗します。
 
-* 値が欠落しているか空の場合、ゲートウェイはメッセージ `model is required` でリクエストを拒否します。このチェックには Claude Code v2.1.228 以降を実行しているゲートウェイが必要です。
-* 値が存在しているが文字列ではない場合、ゲートウェイはメッセージ `model must be a string` でリクエストを拒否します。Claude Code v2.1.221 以降を実行しているゲートウェイが必要です。
+* **`model is required`**: 値がないか空です。ゲートウェイ v2.1.228 以降が必要です。
+* **`model must be a string`**: 値が文字列ではありません。ゲートウェイ v2.1.221 以降が必要です。
+
+この表は、`match` ブロックの各形式がどのユーザーを選択するかを示しています。
 
 | Matcher | 動作 |
 | - | - |
-| `match: {}` | すべての認証されたユーザーにマッチします。まずこれで開始し、後でその上にグループスコープのポリシーを追加します。 |
+| `match: {}` | 認証されたすべてのユーザーに一致します |
 | `match: { groups: [a, b] }` | JWT の `groups` クレームにリストされたグループのいずれかが含まれている場合にマッチします。大文字小文字を区別します：グループは IdP の正確な大文字小文字と一致する必要があります。 |
 | `match: { email_domain: example.com }` | JWT の `email` クレームの最後の `@` の後の部分に、大文字小文字を区別せずにマッチします。ポリシーごとに 1 つのドメインを受け入れます。 |
 | `match: { groups: [a], email_domain: example.com }` | 両方の条件がマッチする必要があります |
@@ -1083,7 +1170,7 @@ managed:
 >
 > ゲートウェイは独自のユーザーディレクトリを保持しません。ユーザーの IdP トークンから各リクエストを認可し、トークンの `groups` クレームからグループメンバーシップを読み取り、それに対してポリシーを評価します。列挙するロスターはなく、事前作成するアカウントもなく、したがって SCIM エンドポイントもありません。SCIM が同期する先がないためです。
 >
-> ユーザーとグループのライフサイクル管理は、信頼できる唯一の情報源、つまり IdP のネイティブな SCIM プロビジョニングまたは専用の ID ガバナンスプラットフォームで実行してください。Claude アカウント自体の SCIM プロビジョニングは [Claude for Enterprise](https://code.claude.com/docs/ja/admin-setup.md) の機能です。
+> ユーザーとグループは IdP で管理してください。
 >
 > ポリシーの編集とグループの変更では、開発者に反映されるまでの時間が異なります：
 >
@@ -1094,9 +1181,9 @@ managed:
 
 #### 一致するすべてのポリシーを適用する
 
-複数のロールポリシーに一致するユーザーには、`policies` と並べて `policy_mode: layered` を設定しない限り、最初のポリシーのみが適用されます。`layered` では、最初の `match: {}` ポリシーまでの、ユーザーに一致するすべてのポリシーが適用されます。
+ユーザーに一致するすべてのポリシーを、最初の `match: {}` ポリシーまで適用するには、`policies` と並べて `policy_mode: layered` を設定します。すべてのゲートウェイレプリカで Claude Code v2.1.316 以降が必要です。
 
-`policy_mode` には、ゲートウェイサーバー上の Claude Code v2.1.316 以降が必要です。これに対応していないバージョンのゲートウェイは、このキーを見つけると起動を拒否します。キーを追加する前にすべてのレプリカをアップグレードし、以前のバージョンにロールバックする前にキーを削除してください。この例では、`WebFetch` を使えなくなるグループと、Opus を使えるようになるグループが 1 つずつあります。
+この例には、`WebFetch` を失うグループと、Opus を得るグループが 1 つずつあります。
 
 ```yaml theme={null}
 managed:
@@ -1122,16 +1209,19 @@ managed:
 | `enforceAvailableModels` | `true` | `true` |
 | `permissions.deny` | `WebFetch` | `WebFetch` |
 
-ゲートウェイは、ベースレイヤーと同じ[マージルール](#managed)に従って、一致する各ポリシーをその下に記述されたポリシーにマージします。
+`policy_mode: layered` を設定すると、ゲートウェイは一致する各ポリシーを、`policies` リストでその下にあるポリシーに、次のルールでマージします。
 
 * **許可リスト、単一の値、`sandbox` などのブロック**：それぞれ、それを設定している一致ポリシーのうち最初に記述されたものから丸ごと取得されるため、2 つのグループの `availableModels` リストが合算されることはありません。
 * **拒否リストとフック配列**：一致するすべてのポリシーにわたって合算されるため、2 つのグループに属するユーザーには両方のグループの拒否ルールが適用されます。
 * **`env`、`modelOverrides`、`skillOverrides`**：エントリは名前ごとにマージされ、その名前を設定している一致ポリシーのうち最初に記述されたものの値が使用されます。
-* **`desktop` キー**：[ベースの `desktop` ブロックのルール](#how-a-role-policy-inherits-the-base-desktop-block)に従ってマージされます。
+* **`managedMcpServers`**: ゲートウェイ v2.1.321 からは、サーバーが名前で合算されます。そのため、ゲートウェイをアップグレードすると、ユーザーはより多くのサーバーと、それらのサーバーの `headers` に含まれる認証情報を取得できるようになる場合があります。ポリシーの `cli` または `code` ブロックでこれを `{}` に設定すると、そのブロックは下にあるポリシーからサーバーを取得しません。
+* **`managedMcpServers` 以外の `desktop` キー**: [ベースの `desktop` ブロックのルール](#how-a-role-policy-inherits-the-base-desktop-block)に従ってマージされます。
 
 > [!WARNING]
 >
 > ポリシーが組み合わさることで、どのポリシー単独よりも緩いルールになる場合があります。たとえば、`match: {}` ポリシーで `sandbox.enabled: true` を設定し、あるグループのポリシーで `permissions.allow: ["Bash"]` を設定し、別のグループのポリシーで `sandbox.enabled: false` を設定したとします。両方のグループに属するユーザーには、サンドボックスがオフの状態で `Bash` が許可されます。この場合、`Bash` を許可するポリシーを最初に記述し、`match: {}` ポリシーの `sandbox` ブロック全体をそのポリシーにコピーしてください。
+
+##### `policy_mode: layered` が拒否する設定
 
 `layered` では、次のような一部の設定があるとゲートウェイは起動を拒否します。
 
@@ -1170,12 +1260,7 @@ managed:
 * 空の `email_domain`
 * `@`、空白、またはコンマを含む `email_domain`。ゲートウェイはこのチェックの前に値をトリミングし、先頭の `@` を 1 つ削除します。`example.com` のように、ドメインのみを 1 つ記述してください。
 
-v2.1.232 より前では、ゲートウェイはこれらの値で起動しました。各値には次の影響がありました：
-
-* 空の `email_domain`：ゲートウェイはドメインチェックをスキップしたため、空の `email_domain` を持ち `groups` リストのないポリシーはすべての認証されたユーザーにマッチしました
-* 空の `groups` リスト：ポリシーは誰にもマッチしませんでした
-* `@`、空白、またはコンマを含む `email_domain`：ポリシーは誰にもマッチしませんでした
-* `groups` または `admin_groups` の空のエントリ：そのユーザーの IdP `groups` クレームにも空のエントリが含まれている場合にのみ、エントリはユーザーにマッチしました。`admin_groups` では、そのマッチにより管理者アクセスが付与されました。`admin_groups` リストに空のエントリが一度も含まれていなかった場合、この方法で管理者アクセスを得た人はいません。
+v2.1.232 より前は、ゲートウェイはこれらの値があっても起動していました。その場合、空の `email_domain` を持ち `groups` リストを持たないポリシーは認証されたすべてのユーザーに一致し、空の `admin_groups` エントリは管理者アクセス権を付与する可能性がありました。
 
 #### `cli` と `code` のどちらを選ぶか
 
@@ -1270,7 +1355,7 @@ managed:
 これらの設定はネットワーク経由で届くため、CLI は次のような設定を適用する前に、各開発者にセキュリティ承認ダイアログを表示します。
 
 * `hooks`
-* プロキシやベース URL の変数など、デベロッパーの承認が必要な `env` 変数
+* プロキシやベース URL の変数など、開発者の承認が必要な `env` 変数と、ゲートウェイの[テレメトリ](#telemetry)設定が送り込む `OTEL_EXPORTER_OTLP_ENDPOINT` の値
 * `apiKeyHelper` や `statusLine` などのシェル実行設定
 * サンドボックスバイナリ設定 `sandbox.bwrapPath`、`sandbox.socatPath`、`sandbox.ripgrep`
 * `sandbox.network.tlsTerminate` やプロキシポート設定など、トラフィックをインターセプトしたり、認証情報を注入したり、分離を弱めたりするサンドボックス設定。[セキュリティ承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs) にすべてがリストされています。
@@ -1278,8 +1363,6 @@ managed:
 承認がどのくらい持続し、いつダイアログが再表示されるかについては [承認の記憶](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory) を参照してください。
 
 Claude Code は、モデル選択の設定や数値の上限など、配信された一部の `env` 変数を、開発者に承認ダイアログを表示せずに適用します。配信されたその他の変数は開発者の承認を必要とする場合があり、空でないプロキシ、ベース URL、または `OTEL_EXPORTER_OTLP_ENDPOINT` の値は常に承認が必要です。配信された変数に承認が必要な場合、ダイアログにその変数名が表示されます。詳細は[環境変数と承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#environment-variables-and-the-approval-dialog)を参照してください。配信された値によって承認が必要かどうかが決まる 4 つのプライバシー切り替えについても記載されています。
-
-ゲートウェイの [テレメトリ](#telemetry) 設定は `OTEL_EXPORTER_OTLP_ENDPOINT` をプッシュするため、`telemetry.forward_to` を設定すると各インタラクティブクライアントでダイアログが表示されます。このダイアログは、侵害されたゲートウェイや悪意のあるゲートウェイからデベロッパーのマシンを保護するものであり、デベロッパーから組織を保護するものではありません。
 
 `claude -p`、Agent SDK セッション、Claude Desktop の Code タブのセッションなどの[非インタラクティブ実行](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)では、ダイアログを表示できません。その実行に限りプッシュされた設定を適用し、承認済みとして記録しないため、開発者の次のインタラクティブセッションでは引き続きダイアログが表示されます。
 
@@ -1289,11 +1372,17 @@ Claude Code は、モデル選択の設定や数値の上限など、配信さ�
 
 #### デプロイ前にポリシーをテストする
 
-ポリシーの変更をテストするには、使い捨ての Postgres データベースに対してゲートウェイを起動します。ゲートウェイは、`cli`、`code`、`desktop` ブロックの内容をチェックする前に、Postgres に接続してスキーマのマイグレーションを適用します。データベースに到達できない場合、起動は `could not connect to Postgres` で停止し、それらの内容については何も報告されません。
+CI で、またはデプロイ前に設定ファイルとそのポリシーをチェックするには、`--check config` を使用します。これには Claude Code v2.1.334 以降が必要です。
+
+```bash theme={null}
+claude gateway --config gateway.yaml --check config
+```
+
+ファイルが参照する各 `${VAR}` を設定し、各 `${file:/path}` のファイルを用意してください。チェックはデータベースなしで実行されます。
 
 #### ターミナルセッションのコンテキストウィンドウ
 
-`/login` でサインインしたターミナルセッションでは、Opus 4.7 以降、Sonnet 5 以降、Fable モデルで 1M のコンテキストウィンドウが使用されます。デフォルトでは、セッションは [モデルに合わせて調整された自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#compaction-near-400k-on-a-1m-model) の付近で圧縮され、現在のモデルでは 400K トークンです。古い Claude Code バージョンのマシンでこれらのデフォルトを得るには、開発者にアップデートしてもらってください。
+`/login` でサインインしたターミナルセッションでは、Opus 4.7 以降、Sonnet 5 以降、Haiku 5.5、Fable モデルで 1M のコンテキストウィンドウが使用されます。デフォルトでは、セッションは[モデル向けに調整された自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#compaction-near-400k-on-a-1m-model)の付近で圧縮され、これらのモデルでは 400K トークンです。v2.1.334 より前のバージョンを実行しているマシンでこれらのデフォルトを得るには、開発者に更新してもらってください。
 
 * **v2.1.334 より前**: 1M ウィンドウのセッションは約 967K トークンで圧縮されていました
 * **v2.1.287 より前**: Claude Code は、モデル ID が `[1m]` で終わっている場合を除き、Opus と Fable のモデルを 200K ウィンドウを持つものとして扱っていました
@@ -1350,8 +1439,6 @@ managed:
 
 `gateway.yaml` に `${VAR}` 参照を記述した場合、ゲートウェイはエントリチェックを実行する前に、ブート時に [シークレット展開](#secret-expansion) を通じて自身の環境から解決します。そのため、マッチするすべてのクライアントはリテラル値を受け取り、それを読むことができます。[提供されるサーバーのヘッダーに関するガイダンス](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings) は展開後の値に適用されます。
 
-ゲートウェイは `cli` ブロック内の `.mcp.json` 表記 `mcpServers` を拒否し、そのブートエラーでは使用すべきキーとして `managedMcpServers` を示します。v2.1.259 より前では、ゲートウェイは `cli` ブロック内のすべての MCP サーバー定義を拒否していました。
-
 #### Claude Desktop オーバーレイ
 
 組織が [Claude Desktop](https://code.claude.com/docs/ja/desktop.md) もデプロイしている場合、同じゲートウェイが両方のクライアントに対応します。Claude Desktop の [管理設定](https://claude.com/docs/third-party/claude-desktop/configuration) の `bootstrapUrl` を `<listen.public_url>/user/bootstrap` に向けてください。Claude Desktop はその URL から OAuth 発行者を導出し、このゲートウェイに対して同じデバイスコードサインインを実行し、レスポンスから設定を取得します。
@@ -1359,8 +1446,6 @@ managed:
 > [!NOTE]
 >
 > ゲートウェイサーバー上の Claude Code v2.1.203 以降と、明示的なオプトインが必要です：ユーザーにマッチするポリシーが `desktop` キーを持たない限り、`/user/bootstrap` は 404 を返します。空の `desktop: {}` でポリシーをオプトインでき、`match: {}` 基盤層の `desktop` キーはそれを継承するすべてのポリシーをオプトインします。監査ログは各リクエストを `desktop_bootstrap.serve` または `desktop_bootstrap.denied` として記録します。
-
-Claude Desktop をデプロイしない場合は、ポリシーから `desktop` を完全に省略してください。その場合、ゲートウェイはすべてのユーザーに対して `/user/bootstrap` から 404 を返します。
 
 ##### ゲートウェイが Claude Desktop 用に導出する設定
 
@@ -1381,12 +1466,10 @@ Claude Desktop をデプロイしない場合は、ポリシーから `desktop` 
 
 [一部のプロバイダーとモデルの変数](https://code.claude.com/docs/ja/desktop.md#managed-settings) を除き、ポリシーが [`code`](#choose-cli-or-code) キーの下に持つ Claude Code の設定は、次のすべてが満たされる場合に Claude Desktop の Code タブで適用されます。
 
-* ポリシーに `desktop` キーもあること（空の `desktop: {}` でもかまいません）
-* Claude Desktop がバージョン 2.9939.2 以降であること
-* マシン上の Claude Code 管理設定が [このゲートウェイを指定している](#client-side-managed-settings) こと
-* そのマシンが、プライベートネットワーク上で HTTPS 経由でゲートウェイに到達できること
-
-最後の 2 つの条件は、セッションで Claude Code を実行するマシンに適用されます。ローカルセッションの場合はユーザー自身のコンピューターです。SSH 経由の Code タブセッションの場合はリモートホストです。
+1. ポリシーに `desktop` キーもあること。空の `desktop: {}` も該当します
+2. Claude Desktop のバージョンが 2.9939.2 以降であること
+3. セッションを実行するマシンの Claude Code 管理設定が[このゲートウェイを指定している](#client-side-managed-settings)こと。SSH 経由の場合、そのマシンはリモートホストです。
+4. そのマシンがプライベートネットワーク上で HTTPS 経由でゲートウェイに到達できること
 
 `cli` を `code` に名前変更する前に、それらのマシンに [クライアント側の管理設定](#client-side-managed-settings) をデプロイしてください。最初の 2 つの条件が成り立ち、最後の 2 つのいずれかが成り立たない場合、ポリシーに一致するユーザーには次のいずれかの結果になります。
 
@@ -1414,10 +1497,8 @@ managed:
       desktop:
         isLocalDevMcpEnabled: false
         disableAutoUpdates: true
-        banner: { text: "Contractor build: internal use only" }
+        banner: { enabled: true, text: "Contractor build: internal use only" }
 ```
-
-すべてのキーはオプションです。省略したキーには Claude Desktop 独自のデフォルトが適用されます。
 
 ##### ゲートウェイがブート時に拒否するもの
 
@@ -1425,10 +1506,8 @@ managed:
 
 * 空の値など、Claude Desktop が拒否するか暗黙的に破棄する値を持つ認識済みのキー。
 * ゲートウェイ自身が計算するキー：推論接続、モデルリスト、OTLP リレー。これらは [`upstreams`](#upstreams)、[`models`](#models)、[`telemetry`](#telemetry) セクションの `forward_to` で設定してください。
-* 現在のキーのレガシーエイリアス。ブートエラーでは、ゲートウェイは記述すべき正規のキーを示します。
+* 現行キーの従来のエイリアス。
 * v2.1.300 以降では、セルフホスト型セッションホスト用のキーなど、名前が `selfHosted` で始まるすべてのキー。ゲートウェイを v2.1.300 以降にアップグレードする前に、これらのキーを削除してください。
-
-`transport` のない `managedMcpServers` エントリなど、非推奨の値やエントリ形式を使用した場合、ゲートウェイは起動し、代替を示す警告をログに記録します。
 
 v2.1.232 より前では、ゲートウェイは `chatTabEnabled` や `disableAutoUpdates` など 11 個の機能ゲートキーの固定リストを受け入れ、その他のすべてのキーをブート時に拒否していました。v2.1.227 より前では、ゲートウェイは `chatTabEnabled` と `chatAdvancedFileAnalysisEnabled` もブート時に拒否していました。
 
@@ -1445,15 +1524,19 @@ Claude Code v2.1.295 以降を実行しているゲートウェイでは、新�
 
 ##### より新しいゲートウェイまたは Claude Desktop のバージョンが必要なキー
 
-`userPluginMarketplacesEnabled` と `userPluginUploadsEnabled` には、ゲートウェイサーバーで Claude Code v2.1.260 以降、メンバーのマシンで Claude Desktop 1.37937.0 以降が必要です。
+以下の `desktop` のキーと値には、ゲートウェイサーバーで最低限の Claude Code バージョンが必要です。
 
-`blockReadsOutsideWorkingDirectories`、`disableBypassPermissionsMode`、`configRecheckIntervalMinutes`、`sshClientPath` には、ゲートウェイサーバー上の Claude Code v2.1.281 以降が必要です。`microsoftAuthBroker` の `required` 値と、Microsoft 365 `managedMcpServers` エントリの `continuousAccessEvaluation` フィールドも同様です。`required` 値より前の Claude Desktop リリースはそれを `disabled` として読み取るため、すべてのメンバーの Claude Desktop がサポートしてから `required` を設定してください。Claude Desktop の [管理設定リファレンス](https://claude.com/docs/third-party/claude-desktop/configuration) には、各キーを最初に読み取るリリースがリストされています。
+| ゲートウェイサーバー | キーと値 |
+| - | - |
+| v2.1.260 以降 | `userPluginMarketplacesEnabled` と `userPluginUploadsEnabled` |
+| v2.1.281 以降 | `blockReadsOutsideWorkingDirectories`、`disableBypassPermissionsMode`、`configRecheckIntervalMinutes`、`sshClientPath`、`microsoftAuthBroker` の `required` 値、Microsoft 365 の `managedMcpServers` エントリの `continuousAccessEvaluation` フィールド |
+| v2.1.293 以降 | [`sshTransport`](https://claude.com/docs/third-party/claude-desktop/configuration#sshtransport) |
 
-> [!NOTE]
->
-> [`sshTransport`](https://claude.com/docs/third-party/claude-desktop/configuration#sshtransport) には、ゲートウェイサーバー上の Claude Code v2.1.293 以降が必要です。
+Claude Desktop の[管理設定リファレンス](https://claude.com/docs/third-party/claude-desktop/configuration)には、各キーを最初に読み取るリリースが記載されています。次のような設定に依存する前に、メンバーのマシンの Claude Desktop を更新してください。
 
-ポリシーの `desktop` ブロックで `orgPluginSettings` を設定した場合、ゲートウェイは Claude Desktop 1.15200.0 以降が読み取る配列形式で提供します。古いデスクトップは配列を無視し、プラグインツールポリシーを強制しないため、それに依存する前にメンバーを 1.15200.0 以降に更新してください。
+* **`userPluginMarketplacesEnabled` と `userPluginUploadsEnabled`**: Claude Desktop 1.37937.0 以降が必要です
+* **`microsoftAuthBroker: required`**: `required` 値より前のリリースはこれを `disabled` として読み取るため、すべてのメンバーの Claude Desktop がこれをサポートしてから設定してください
+* **`orgPluginSettings`**: 1.15200.0 より前のリリースは、ゲートウェイが提供する配列形式を無視し、プラグインのツールポリシーを強制しません
 
 ##### ロールポリシーが基盤の `desktop` ブロックを継承する仕組み
 
@@ -1462,7 +1545,7 @@ Claude Code v2.1.295 以降を実行しているゲートウェイでは、新�
 * `disabledBuiltinTools`：ゲートウェイは基盤のリストとポリシーのリストの和集合を使用します
 * `builtinToolPolicy`：基盤でツールを `allow` 以外の値に設定した場合、ロールポリシーで同じツールに `allow` を設定しても、ゲートウェイはその値を維持します
 
-その他のすべてのキーについては、ロールポリシーで設定した場合、ゲートウェイはロールポリシーの値を使用します。ゲートウェイは配列や `banner` などのネストされたオブジェクトを丸ごと置き換えるため、ロールポリシーで `banner.text` を設定すると、ゲートウェイは基盤の `banner.backgroundColor` を破棄します。
+その他のすべてのキーについては、ロールポリシーで設定した場合、ゲートウェイはロールポリシーの値を使用します。ゲートウェイは配列や `banner` などのネストされたオブジェクトを丸ごと置き換えるため、ロールポリシーで `banner.text` を設定すると、ゲートウェイはベースの `banner.backgroundColor` の値を除外します。`policy_mode: layered` の下では、`managedMcpServers` キーは[独自のマージルール](#apply-every-matching-policy)に従います。
 
 ##### ポリシーの変更が Claude Desktop に届くタイミング
 
@@ -1513,17 +1596,23 @@ managed:
 
 #### 他の管理ソースとの優先順位
 
-デバイスに MDM で配信されたポリシーやローカルの `managed-settings.json` もある場合、ゲートウェイで配信された設定が最優先になります。管理設定ページの [管理層内の優先順位](https://code.claude.com/docs/ja/managed-settings.md#precedence-within-the-managed-tier) には、ローカルソースが適用される場合と、サンドボックスロックキー、`forceRemoteSettingsRefresh`、変数ごとの `env` マージなど、どのソースを選択したかに関わらず [Claude Code がすべての管理ソースから読み取るキー](https://code.claude.com/docs/ja/managed-settings.md#keys-read-from-every-admin-source) が記載されています。MDM プロファイルまたは管理設定ファイルで設定された [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) は、ゲートウェイが設定を配信しない場合にのみ実行されます。そのエントリには、その出力が何を置き換えるかが記載されています。
+[ゲートウェイのサインイン](https://code.claude.com/docs/ja/claude-apps-gateway#ci-pipelines-and-remote-machines)を使用する Claude Code セッションは、非対話型の `claude -p` の実行や Agent SDK セッションを含め、ゲートウェイのポリシーを受け取ります。起動時にゲートウェイに到達できない場合、サインイン済みのセッションはエラーで終了します。
 
-[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) などの埋め込みホストは、SDK の `managedSettings` オプションを通じてポリシーを提供できます。[埋め込みホストからの親設定](https://code.claude.com/docs/ja/managed-settings.md#parent-settings-from-embedding-hosts) には Claude Code がそれを適用する場合が、[親設定を制限する](https://code.claude.com/docs/ja/claude-apps-gateway#restrict-parent-settings) には `allowManaged*Only` ロックがなくても適用される許可方向の設定がリストされています。
+デバイスに MDM で配信されたポリシーやローカルの `managed-settings.json` もある場合、ゲートウェイから配信された設定が最優先されます。ゲートウェイが設定を配信すると、Claude Code はデフォルトでそれらのローカルソースのほとんどのキーを無視します。
 
-ゲートウェイポリシーは、非インタラクティブな `claude -p` 実行や Agent SDK によって生成されたセッションを含め、マシン上のすべての Claude Code 呼び出しに適用されます。起動時にゲートウェイに到達できない場合、サインイン済みセッションはポリシーなしで実行されるのではなく、エラーで終了します。
+その他の各ソースには、それぞれ独自のルールがあります。
+
+* **MDM ポリシーまたは `managed-settings.json`**: [ローカルソースが適用される場合](https://code.claude.com/docs/ja/managed-settings.md#precedence-within-the-managed-tier)と、サンドボックスのロックキー、`forceRemoteSettingsRefresh`、`env` など、[Claude Code がすべての管理ソースから読み取るキー](https://code.claude.com/docs/ja/managed-settings.md#keys-read-from-every-admin-source)を参照してください
+* **MDM プロファイルまたは管理設定ファイル内の [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper)**: ゲートウェイが設定を配信しない場合にのみ実行されます
+* **[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) などの埋め込みホスト**: ホストは SDK の `managedSettings` オプションでポリシーを提供できます。[Claude Code がそれを適用する場合](https://code.claude.com/docs/ja/managed-settings.md#parent-settings-from-embedding-hosts)と、[`allowManaged*Only` ロックでそれを制限する方法](https://code.claude.com/docs/ja/claude-apps-gateway#restrict-parent-settings)を参照してください。
 
 ### `telemetry`
 
 CLI はメトリクス、ログ、および有効な場合はトレースをゲートウェイに送信し、ゲートウェイはそれらをそのまま各設定済みの宛先にリレーします。エクスポートは HTTP 上の OpenTelemetry Protocol（OTLP）を使用します。リレーをスキップしてセッションからコレクターに直接エクスポートするには、[ポリシーでコレクターを指定](#export-directly-to-your-collector) します。CLI が出力するメトリクスとイベントについては [使用状況の監視](https://code.claude.com/docs/ja/monitoring-usage.md) を参照してください。
 
-`/login` でサインインしたセッションでは、CLI は各エクスポートに、ゲートウェイが発行した JWT から読み取った認証済みユーザーの ID、つまり `user.id`、`user.email`、`user.groups` 属性を付与します。そのため、開発者側の設定なしで、開発者ごとのコストと使用量の帰属が機能します。開発者がサインインする前に Claude Code がログに記録したイベントには、[この ID は含まれません](https://code.claude.com/docs/ja/monitoring-usage.md#standard-attributes)。開発者のグループが変更されたときにどの属性がそれに追従するかについては、[セッション中のグループの変更](#group-changes-during-an-open-session) を参照してください。
+#### テレメトリ内の ID 属性
+
+`/login` でサインインしたセッションでは、CLI は各エクスポートに、ゲートウェイが発行した JWT から読み取った認証済みユーザーの ID、つまり `user.id`、`user.email`、`user.groups` 属性を付与します。開発者がサインインする前に Claude Code がログに記録したイベントは、[この ID を持ちません](https://code.claude.com/docs/ja/monitoring-usage.md#standard-attributes)。
 
 ゲートウェイでサインインした [Claude Desktop](#claude-desktop-overlay) と Cowork のセッションは、テレメトリに `enduser.id` とともに `user.email` と `user.groups` を付与するため、`user.email` または `user.groups` に対する 1 つのクエリでターミナル、Desktop、Cowork の使用状況をカバーできます。`user.groups` はコンマ区切りの IdP グループリストです。
 
@@ -1535,9 +1624,16 @@ Claude Code からのすべての OpenTelemetry データと同様に、これ�
 
 サブジェクトがパーセントエンコード後に 255 文字を超える場合、またはスペース、印字可能 ASCII 以外の文字、あるいは `,` `;` `=` `\` `"` `%` のいずれかを含む場合、ゲートウェイは `enduser.sub` を除外します。そのユーザーの Desktop と Cowork のテレメトリには他の属性が残ります。
 
-Desktop と Cowork のテレメトリに `user.email` と `user.groups` を付与するにはゲートウェイサーバー上の Claude Code v2.1.265 以降が、`user.groups` には各デベロッパーのマシン上の Claude Desktop 1.24012 以降が必要です。
+Desktop と Cowork のテレメトリでこれらの属性を取得するには、次のものが必要です。
 
-`enduser.sub` には、ゲートウェイサーバー上の Claude Code v2.1.274 以降が必要です。
+* **`user.email` と `user.groups`**: ゲートウェイサーバーで Claude Code v2.1.265 以降。`user.groups` には、各開発者のマシンで Claude Desktop 1.24012 以降も必要です。
+* **`enduser.sub`**: ゲートウェイサーバーで Claude Code v2.1.274 以降
+
+#### テレメトリの送信先を設定する
+
+テレメトリをコレクターに中継するには、`telemetry.forward_to` キーの下に各コレクターを列挙します。
+
+この例では、メトリクスを 2 つの送信先に送信します。
 
 ```yaml theme={null}
 telemetry:
@@ -1549,19 +1645,23 @@ telemetry:
       metrics: true
       logs: false
       traces: false
-    - url: https://api.datadoghq.com/api/v2/otlp
+    - url: https://otlp.vendor.example.com   # /v1/metrics は不要: ゲートウェイがシグナルのパスを付加します
       headers:
-        DD-API-KEY: ${DD_API_KEY}
+        api-key: ${VENDOR_API_KEY}
 ```
 
 > [!WARNING]
 >
 > 各宛先は `metrics`、`logs`、`traces` に個別にオプトインし、デフォルトはメトリクスのみです。シグナルごとに機密性が異なります：
 >
-> * **メトリクス**：トークン数、リクエスト数、レイテンシーなどの集計カウンター
+> * **メトリクス**: トークン数、コスト、セッション数などの集計カウンター
 > * **ログとトレース**：完全な Bash コマンド、ツール入力、ファイルパスを含むことがあり、Claude Code がデベロッパーのマシンで行うあらゆることをカバーします
 >
 > ログとトレースは、そのデータに必要なアクセス制御と保持ポリシーを備えた宛先でのみ有効にしてください。
+
+あるシグナルに対する `forward_to` の送信先がない場合、ゲートウェイはそのシグナルを受け付けて破棄します。開発者がすでに Claude Code のテレメトリをいずれかのコレクターにエクスポートしている場合は、サインイン後もデータを受け取り続けられるよう、そのコレクターを `forward_to` の送信先として追加してください。開発者がログやトレースをエクスポートしている場合は、そこでログやトレースを有効にしてください。
+
+protobuf と JSON の両方の OTLP エンコーディングが中継され、OpenTelemetry 互換のバックエンドであればどれでも送信先として機能します。
 
 各 `forward_to` URL は `https://` を使用する必要があります。ただし、ゲートウェイ自身のループバックインターフェイス上のコレクターについては 1 つの例外があります：
 
@@ -1576,6 +1676,8 @@ telemetry:
 
 [プロキシのみの出力](#proxy-only-egress) がオンの場合は、代わりにプロキシでコレクターを許可してください。`NO_PROXY` エントリがあるとプロキシのみの出力がオフのままになるためです。
 
+#### 開発者マシンでのテレメトリ設定
+
 テレメトリは CLI ではデフォルトでオフです。`telemetry.forward_to` と `listen.public_url` の両方を設定すると、ゲートウェイは `/managed/settings` を通じて 6 つの環境変数をプッシュし、接続されたクライアントのテレメトリをオンにします：
 
 * `CLAUDE_CODE_ENABLE_TELEMETRY=1`
@@ -1587,20 +1689,14 @@ telemetry:
 
 ゲートウェイサーバー上の Claude Code v2.1.265 より前では、ゲートウェイは、どの宛先もオプトインしていないシグナルも含め、3 つのエクスポーターセレクターすべてを `otlp` としてプッシュしていました。
 
-プッシュされるエンドポイントはパブリック URL から構築されるため、メトリクスとログにはデベロッパーやポリシーからの OTEL 設定は不要です。
-
 `/login` でサインインしたデベロッパーは、独自の OTEL 設定でエクスポートをリダイレクトできません：
 
 * **ローカルで設定された変数**：Claude Code はプッシュされた変数を管理層で適用するため、それぞれがデベロッパーがローカルで設定した値を上書きします。
 * **ローカルで設定されたエンドポイント**：OTLP/HTTP エクスポートが有効な場合、ゲートウェイがテレメトリ変数をプッシュしたかどうかに関わらず、CLI はローカルで設定されたエンドポイントを無視します。ポリシーが [コレクターをエンドポイントとして指定](#export-directly-to-your-collector) しない限り、エクスポートはゲートウェイに送られます。
 
-シグナルの `forward_to` 宛先がない場合、ゲートウェイはそれを受け入れて破棄します。デベロッパーが既に Claude Code のテレメトリをいずれかのコレクターにエクスポートしている場合は、サインイン後もそのコレクターがデータを受け取り続けるように、それを `forward_to` 宛先として追加し、ログやトレースをエクスポートしている場合はそれらも有効にしてください。代わりにリレーをスキップするには、[ポリシーでコレクターを指定](#export-directly-to-your-collector) します。
-
 [トレース](https://code.claude.com/docs/ja/monitoring-usage.md#traces-beta) には、各クライアントで `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` も必要です。ゲートウェイはこれをプッシュしないため、管理ポリシーの `env` ブロックで設定してください。デベロッパーは、プッシュされたエンドポイントで既に表示される同じ [セキュリティ承認ダイアログ](#managed) でこれを承認します。
 
 トレースしたいグループのポリシーでのみ `1` に設定してください。これを設定しないポリシーは、[マージルール](#managed) に従い、`match: {}` キャッチオールポリシーが値を設定していればその値を継承します。デベロッパーがローカルで変数を設定してもグループのクライアントからトレースが送信されないようにするには、そのグループのポリシーで `0` に設定してください。
-
-protobuf と JSON の両方の OTLP エンコーディングがリレーされ、OpenTelemetry 互換の任意のバックエンドを宛先として使用できます。
 
 #### 累積メトリクスを送信する
 
@@ -1628,19 +1724,24 @@ telemetry:
     deployment.environment.name: prod
 ```
 
-ラベルが次のいずれかのルールに違反すると、ゲートウェイは起動を拒否し、起動エラーでそのラベルを示します：
+ラベルがルールに違反している場合、ゲートウェイは起動を拒否し、起動エラーにそのラベル名が示されます。ルールには次のものがあります。
 
-* 名前には文字、数字、`.`、`_`、`-` のみを使用する
-* 名前は予約されていない。大文字小文字を区別せずに比較した場合、予約名は `user.`、`enduser.`、`identity.` で始まるすべての名前と、`service.name`、`service.version`、`claude.deployment_mode`、`host.arch`、`os.type`、`os.version`、`wsl.version` です
-* 値は空でない印字可能 ASCII で、スペースと `, ; = \ " %` のいずれも含まない
-* 値はゲートウェイがパーセントエンコード後にカウントして最大 255 文字。そのため `/`、`:`、`@` はそれぞれ 3 文字としてカウントされます
-* 値はテキストであるため、数値、`true`、`false` は引用符で囲む
+* **名前**: 大文字小文字を問わず、予約名を使用しないでください。予約名は、`user.`、`enduser.`、`identity.` で始まるすべての名前と、`service.name`、`service.version`、`claude.deployment_mode`、`host.arch`、`os.type`、`os.version`、`wsl.version` です。
+* **値**: スペースおよび `, ; = \ " %` のいずれも含まない印字可能な ASCII を使用し、数値、`true`、`false` は引用符で囲んでください
 
-`telemetry.resource_attributes` を設定するには、ゲートウェイサーバー上の Claude Code v2.1.281 以降が必要です。以前のゲートウェイはキーを見つけると起動を拒否します。キーを追加する前にすべてのレプリカをアップグレードし、以前のバージョンにロールバックする前にキーを削除してください。
+`telemetry.resource_attributes` を設定するには、すべてのゲートウェイレプリカで Claude Code v2.1.281 以降が必要です。
 
-`/login` でサインインしたターミナルセッションは、他の [テレメトリ変数](#telemetry) とともにプッシュされる `OTEL_RESOURCE_ATTRIBUTES` としてラベルを受け取ります。ポリシーの `env` ブロックで `OTEL_RESOURCE_ATTRIBUTES` を設定した場合、そのポリシーがマッチするターミナルセッションはラベルの代わりにその値を受け取ります。Claude Desktop は、`user.email` やその他のアイデンティティ属性とともにゲートウェイからラベルを受け取ります。
+ポリシーの `env` ブロックで `OTEL_RESOURCE_ATTRIBUTES` を設定した場合、そのポリシーに一致するターミナルセッションには、ラベルではなくその値が適用されます。
 
 Claude Code は各ラベルをすべてのメトリクスデータポイントにもコピーするため、リソース属性をインデックス化しないバックエンドでもラベルでメトリクスをフィルタリングできます。このコピーをオフにするには、[メトリクスのカーディナリティ制御](https://code.claude.com/docs/ja/monitoring-usage.md#metrics-cardinality-control) を参照してください。
+
+#### Google Cloud の認証情報でエクスポートを認証する
+
+テレメトリを Google Cloud に直接中継するには、ゲートウェイが Google Cloud の認証情報でエクスポートを認証するようにします。ゲートウェイサーバーで Claude Code v2.1.284 以降が必要です。
+
+1. ゲートウェイサーバーでアプリケーションのデフォルト認証情報を利用できるようにし、その背後のアカウントに、`roles/telemetry.writer` など [Google の Telemetry API が必要とするロール](https://docs.cloud.google.com/stackdriver/docs/otlp/overview#auth)を付与します。
+2. [`telemetry.forward_to`](#telemetry) の送信先で、`auth` フィールドを `{ google: {} }` に、`url` フィールドを Google の OTLP ホストである `telemetry.googleapis.com` の先頭に `https://` を付けたものに設定します。
+3. [`telemetry.resource_attributes`](#add-your-own-labels) の下で、`cloud.region`、`service.instance.id`、`gcp.project_id` をラベルとして設定します。Google はメトリクスにロケーションとインスタンスを必要とします。
 
 #### セッション中のグループの変更
 
@@ -1672,16 +1773,14 @@ Claude Code はシグナルを直接エクスポートする前にエンドポ�
 
 * エンドポイントがゲートウェイ自体から来ていること。MDM プロファイルやローカルの `managed-settings.json` で同じ変数を設定した場合、エクスポートはリレーに残ります。
 * URL が `https://`、またはループバックアドレスへの `http://` を使用していること
-* URL が `/v1/<signal>` で終わるパスに解決され、クエリやフラグメントがないこと。Claude Code は汎用変数からこのパスを自身で構築します。`OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` などのシグナルごとの変数は記述どおりに使用するため、そこには完全なパスを含めてください。
+* URL がクエリやフラグメントを含まず、`/v1/<signal>` で終わるパスに解決されること。Claude Code は `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` などのシグナル別の変数を記述どおりに使用するため、そこには完全なパスを含めてください。
 * URL がゲートウェイ自身のホストではないこと。ゲートウェイ宛てのエンドポイントはリレーパスとそのセッショントークンを維持します。
-* 管理者とデベロッパーのどちらも、いずれの設定ソースでも [`otelHeadersHelper`](https://code.claude.com/docs/ja/settings-reference#otelheadershelper) を設定していないこと。ヘルパーが設定されている場合、すべてのシグナルはリレーに残ります。
+* [`otelHeadersHelper`](https://code.claude.com/docs/ja/settings-reference#otelheadershelper) が、管理者によっても開発者によっても、どの設定ソースでも設定されていないこと
 
-指定したエンドポイントによって変わるのはエクスポート先のみです。どのシグナルをエクスポートするかは、引き続き `OTEL_*_EXPORTER` セレクターで選択します。
+エクスポートをオンにするには、同じ `env` ブロックで次の変数を設定します。
 
-エンドポイントだけではエクスポートはオンにならないため、ゲートウェイが既にプッシュしていない限り、エクスポートをオンにする変数も設定してください：
-
-* ゲートウェイが既に [テレメトリ変数をプッシュ](#telemetry) している場合、それらが有効化、セレクター、プロトコルをカバーし、明示的に指定したエンドポイントがプッシュされた `<public_url>` 値を上書きします。`OTEL_*_EXPORTER` セレクターを自分で `otlp` に設定するのは、どの `forward_to` 宛先も有効にしていないシグナルについてのみです。
-* プッシュしていない場合は、`CLAUDE_CODE_ENABLE_TELEMETRY=1`、`OTEL_*_EXPORTER` セレクター、`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` も設定してください。
+* **ゲートウェイが[テレメトリ変数をプッシュする](#telemetry-settings-on-developer-machines)場合**: それらの変数が有効化、セレクター、プロトコルをカバーします。`OTEL_*_EXPORTER` セレクターを自分で `otlp` に設定するのは、どの `forward_to` 送信先も有効にしていないシグナルの場合のみです。設定したエンドポイントは、プッシュされた `<public_url>` の値を上書きします。
+* **ゲートウェイがそれらをプッシュしない場合**: `CLAUDE_CODE_ENABLE_TELEMETRY=1`、`OTEL_*_EXPORTER` セレクター、`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` を設定します。
 
 デベロッパーがサインアウトするか別のゲートウェイにサインインすると、コレクターへのエクスポートは停止し、Claude Code は残りの各バッチを送信せずに破棄します。
 
@@ -1755,29 +1854,29 @@ load_test_mode:
 
 ## 完全な例
 
-この完全なリファレンス設定は、すべてのコアセクションを実行します。[HTTP チューニングブロック](#http-tuning)はデフォルト値を保持します。これをコピーして、不要な部分を削除し、値を入力してください。[クイックスタート](https://code.claude.com/docs/ja/claude-apps-gateway#quickstart)の設定は、これの最小限のバージョンです。
+この例ではコアセクションを設定し、[HTTP チューニングブロック](#http-tuning)はデフォルト値のままにしています。これをコピーして、不要な部分を削除し、値を入力してください。
 
 ```yaml gateway.yaml theme={null}
-# Run with:
+# 実行方法:
 #   claude gateway --config gateway.yaml
 #
-# Operational log verbosity is controlled by the CLAUDE_GATEWAY_LOG_LEVEL
-# environment variable (debug | info | warn | error; default info). debug
-# also logs the claim names in each id_token, for groups_claim diagnosis.
-# It does not affect audit events, which are always emitted.
-# Set CLAUDE_GATEWAY_LOG_FORMAT=json to write operational log lines as JSON
-# objects with severity, time, and message.
+# 運用ログの詳細度は CLAUDE_GATEWAY_LOG_LEVEL 環境変数で制御します
+# （debug | info | warn | error、デフォルトは info）。debug では
+# groups_claim の診断用に、各 id_token 内のクレーム名もログに記録されます。
+# 監査イベントには影響しません。監査イベントは常に出力されます。
+# CLAUDE_GATEWAY_LOG_FORMAT=json を設定すると、運用ログの各行が severity、time、
+# message を含む JSON オブジェクトとして書き出されます。
 
 listen:
   host: 0.0.0.0
   port: 8080
   public_url: https://claude-gateway.internal.example.com
-  # Omit the tls block when running behind a TLS-terminating ingress.
+  # TLS を終端するイングレスの背後で実行する場合は、tls ブロックを省略します。
   # tls:
   #   cert: /certs/gateway.crt
   #   key: /certs/gateway.key
   # trusted_proxies:
-  #   - 10.0.0.0/8
+  #   - <your-proxy-source-ranges>
 
 oidc:
   issuer: https://example.okta.com
@@ -1785,13 +1884,13 @@ oidc:
   client_secret: ${OIDC_CLIENT_SECRET}
   allowed_email_domains:
     - example.com
-  # Required when the issuer is the Okta org server, whose id_tokens
-  # can omit email and groups; the gateway fills them from /userinfo.
+  # issuer が Okta の組織サーバーの場合に必要です。このサーバーの id_token では
+  # email と groups が省略されることがあり、ゲートウェイが /userinfo から補完します。
   userinfo_fallback: true
   # allowed_groups: [claude-code-users]
-  # Okta emits groups only when the `groups` scope is requested and the
-  # app's groups claim filter allows them. The contractors policy below
-  # matches on groups, so the scope is requested here.
+  # Okta は、`groups` スコープがリクエストされ、かつアプリの groups クレーム
+  # フィルターで許可されている場合にのみ groups を出力します。以下の contractors ポリシーは
+  # groups でマッチするため、ここでこのスコープをリクエストしています。
   scopes: [openid, profile, email, offline_access, groups]
   # extra_auth_params: { access_type: offline, prompt: consent }  # Google
   # groups_claim: groups          # Entra app roles: use `roles`
@@ -1807,12 +1906,12 @@ store:
   # connect_timeout_seconds: 5
   # readiness_grace_seconds: 300   # keep passing the readiness check through a database failover
 
-# Notice shown at sign-in. Anyone who can reach the gateway can read it.
+# サインイン時に表示される通知。ゲートウェイにアクセスできる人は誰でも読むことができます。
 # login_notice: This gateway is for Example Corp staff. For access questions, email it-help@example.com.
 
-# Enables /v1/organizations/spend_limits (mirrors the Anthropic Admin API)
-# and per-developer spend enforcement on /v1/messages. Omit to disable.
-# Caps themselves are set via the admin API, not here.
+# /v1/organizations/spend_limits（Anthropic Admin API と同等）と、
+# /v1/messages での開発者ごとの支出制限の適用を有効にします。無効にするには省略します。
+# 上限自体はここではなく、管理 API で設定します。
 # admin:
 #   write_keys:
 #     - { id: terraform, key: "${GATEWAY_ADMIN_WRITE_KEY_TF}" }
@@ -1826,20 +1925,21 @@ store:
 #   # group_limit_mode: min
 #   # pooled_conflict_rule: priority_list
 #   # pooled_priority_order: [eng-platform, eng-all]
+#   # billing_group_tag: team
 
 # enforcement:
 #   fail_closed_on_error: false
 
-# Load test this deployment without calling a model provider. Never on a
-# gateway that developers use: every request gets a canned reply.
+# モデルプロバイダーを呼び出さずにこのデプロイを負荷テストします。開発者が使用する
+# ゲートウェイでは絶対に使用しないでください。すべてのリクエストに定型の応答が返されます。
 # load_test_mode:
 #   enabled: true
 #   # reply_tokens: 750
 #   # reply_seconds: 9.5
 
-# Meter at contracted rates instead of USD list price. Requires admin: or a
-# managed: policy. With managed:, the same rates also go to signed-in clients.
-# Rates below are placeholders, not real contract prices.
+# USD の定価ではなく契約料金で計量します。admin: または
+# managed: ポリシーが必要です。managed: を使用すると、同じ料金がサインイン済みのクライアントにも送られます。
+# 以下の料金はプレースホルダーであり、実際の契約価格ではありません。
 # pricing:
 #   multiplier: 0.85
 #   overrides:
@@ -1899,15 +1999,15 @@ managed:
     - match: { groups: [contractors] }
       cli:
         availableModels: [claude-haiku-4-5]
-        # allow auto-approves these tools; it does not block the rest.
-        # Add deny rules to restrict tools.
+        # allow はこれらのツールを自動承認しますが、それ以外をブロックはしません。
+        # ツールを制限するには deny ルールを追加します。
         permissions: { allow: [Read, Grep] }
     - match: {}
       cli:
         availableModels: [claude-opus-4-8, claude-sonnet-4-6, claude-haiku-4-5]
-        # Constrain the Default picker option to each policy's availableModels
-        # instead of the built-in default, so no role gets a 400 on Default.
-        # The contractors policy inherits this key.
+        # Default ピッカーオプションを組み込みのデフォルトではなく各ポリシーの availableModels に
+        # 制限し、どのロールでも Default で 400 が返されないようにします。
+        # contractors ポリシーはこのキーを継承します。
         enforceAvailableModels: true
         permissions:
           allow: [Read, Grep, Edit]
@@ -1923,9 +2023,11 @@ telemetry:
 
 ## クライアント側の管理設定
 
-上記のすべてはゲートウェイサーバーを設定します。開発者マシンはゲートウェイに別途ポイントし、各デバイスで Claude Code の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を通じて設定します。ゲートウェイはログインキー自体をプッシュできません。これらのキーがクライアントにゲートウェイの場所を伝えるためです。
+Claude Code の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を通じて、各開発者マシンをゲートウェイに向けます。ゲートウェイはログインキー自体をプッシュできません。これらのキーがクライアントにゲートウェイの場所を伝えるためです。
 
-CLI の場合、OS ごとの `managed-settings.json` でこれらのキーを設定します。2 つのログインキーは各開発者の `/login` をゲートウェイにルーティングします。
+CLI の場合、`managed-settings.json` ファイルを各デバイスにデプロイします。通常は MDM プラットフォーム経由です。ファイルパスについては、[各メカニズムがポリシーを保存する場所](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)を参照してください。
+
+この例のファイルでは、2 つのログインキーが各開発者の `/login` をゲートウェイにルーティングします。
 
 ```json theme={null}
 {
@@ -1937,21 +2039,26 @@ CLI の場合、OS ごとの `managed-settings.json` でこれらのキーを設
 
 `parentSettingsBehavior: "merge"` は Claude Desktop の出力許可リストの配信を埋め込み Claude Code セッションで機能させ続けます。[Claude Desktop セッションにポリシーを配信する](https://code.claude.com/docs/ja/claude-apps-gateway#deliver-policy-to-claude-desktop-sessions)はメカニズムと opt-in が配置される場所を説明しています。
 
-開発者がクラウドプロバイダー変数または独自の `ANTHROPIC_BASE_URL` でゲートウェイをバイパスするのを防ぐには、同じファイルに `"allowedProviders": ["gateway"]` を追加します。Claude Code はその後、マシン上でクラウドゲートウェイ用に設定されていないすべてのセッションを拒否し、`forceLoginGatewayUrl` が指定するゲートウェイ、またはファイルの `env` ブロックが `ANTHROPIC_BASE_URL` として設定する URL を持つゲートウェイのみを認めます。`claude gateway` はこのリストを設定するマシンでの実行を拒否するため、ゲートウェイホストではこのキーをオフのままにしてください。設定リファレンスの [`allowedProviders`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) エントリを参照してください。Claude Code v2.1.285 以降が必要です。
+`forceLoginGatewayUrl` が指定するゲートウェイ上にない Claude Code セッションを拒否するには、ログインキーの横に [`"allowedProviders": ["gateway"]`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) を追加します。Claude Code v2.1.285 以降が必要です。`claude gateway` はこのキーがあると実行を拒否するため、ゲートウェイホストでは `allowedProviders` キーを設定しないでください。
 
-`managed-settings.json` ファイルを各デバイスにデプロイします。通常は MDM プラットフォーム経由です。ファイルパスはプラットフォームによって異なります。[各メカニズムがポリシーを保存する場所](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)を参照してください。
-
-デフォルトでは、Windows のレジストリポリシーまたは macOS のマネージドプリファレンス plist は、[上記の例外キーとクロスソースチェック](#precedence-with-other-managed-sources)を除き、`managed-settings.json` ファイルとマージするのではなく置き換えます。このスニペットの 3 つのキーはすべて最優先ソースルールに従うため、Group Policy または設定プロファイルを通じてポリシーを配信するフリートは、代わりにそのメカニズムにすべての 3 つを配置する必要があります。
+> [!NOTE]
+>
+> Windows の Group Policy または macOS の設定プロファイルを通じて設定を配信する場合、Claude Code はデフォルトで `managed-settings.json` ファイル内の[ほとんどのキー](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を無視します。ファイルのすべてのキーをそのポリシーまたはプロファイルにも配置してください。ファイルのデプロイは継続してください。Windows では、Claude Code がレジストリを読み取れない場合にファイルを使用できます。
 
 ### Claude Desktop を Claude apps ゲートウェイに接続する
 
-Claude Desktop の場合、Claude Desktop 独自の[マネージド設定](https://claude.com/docs/third-party/claude-desktop/configuration)で `bootstrapUrl` キーを `<listen.public_url>/user/bootstrap` に設定します。その後、ポリシーが `desktop` キーでサーバー側で opt-in すると、サインインフローは CLI のものと一致します。opt-in がない場合、`/user/bootstrap` は 404 を返します。[Claude Desktop オーバーレイ](#claude-desktop-overlay)でサーバー側の半分を参照してください。
+Claude Desktop の場合、Claude Desktop 独自の[管理設定](https://claude.com/docs/third-party/claude-desktop/configuration)で `bootstrapUrl` キーを `<listen.public_url>/user/bootstrap` に設定します。ゲートウェイ側では、[Claude Desktop オーバーレイ](#claude-desktop-overlay)で説明されているとおり、ポリシー内の `desktop` キーでユーザーを opt-in させます。
+
+`managed-settings.json` で `allowedProviders` キーを設定する場合、Claude Desktop の Cowork および Code タブのセッションもそのリストに一致する必要があります。
+
+* **ゲートウェイ経由でサインインした Claude Desktop**：ゲートウェイポリシーが [`code`](#choose-cli-or-code) キーの下で設定を配信するユーザーの場合、Cowork および Code タブのセッションはすでに `"gateway"` として扱われます。その他のユーザーの場合は、[`"customEndpoint"`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) も追加し、`managed-settings.json` の `env` ブロックでゲートウェイの URL を `ANTHROPIC_BASE_URL` として固定してください。
+* **claude.ai にサインインした Claude Desktop**：Cowork を引き続き機能させるには、リストに [`"anthropic"`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) を追加します。これにより、Anthropic に直接接続する Claude Code セッションも許可されます。
 
 ### マネージドソースでゲートウェイのサインインキーを設定する
 
-Claude Code は [`forceLoginGatewayUrl`](https://code.claude.com/docs/ja/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/ja/settings-reference#gatewayinternalnetworks)、および [`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) の `"gateway"` 値をマシン上のマネージドソースから認識します。`managed-settings.json`、macOS plist または Windows HKLM レジストリ、またはポリシーヘルパーです。ゲートウェイペイロードでこれらを設定しても、ゲートウェイのサインインは設定されません。開発者自身の `~/.claude/settings.json` については、[ユーザー設定でゲートウェイ URL を設定する](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url-in-user-settings)を参照してください。
+Claude Code は [`forceLoginGatewayUrl`](https://code.claude.com/docs/ja/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/ja/settings-reference#gatewayinternalnetworks)、および [`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) の `"gateway"` 値をマシン上の管理ソースから認識します。`managed-settings.json`、macOS plist または Windows HKLM レジストリ、またはポリシーヘルパーです。開発者自身の `~/.claude/settings.json` については、[ユーザー設定でゲートウェイ URL を設定する](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url-in-user-settings)を参照してください。
 
-`forceLoginMethod` と `forceLoginOrgUUID` をペイロードから除外してください。Claude Code はスタートアップ認証情報チェックのために引き続きペイロードから両方のキーを読み込みます。そのため、Anthropic が発行した認証情報をマシンに保持している開発者は、サインイン後でも [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) で説明されている起動時の終了に遭遇します。
+`forceLoginMethod` と `forceLoginOrgUUID` をゲートウェイペイロードから除外してください。Claude Code はスタートアップ認証情報チェックのために引き続きペイロードから両方のキーを読み込みます。そのため、Anthropic が発行した認証情報をマシンに保持している開発者は、サインイン後でも [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) で説明されている起動時の終了に遭遇します。
 
 ## 関連
 

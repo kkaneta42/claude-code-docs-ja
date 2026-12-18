@@ -436,7 +436,7 @@ Claude にすぐに再試行させたくない場合は、アクションを後�
 
 * **この呼び出しのみの場合**：アクションとその対象を指定して、Claude に実行するよう伝えます（例：「`data/seed.json` を上書きして」）
 * **パッケージレジストリなど、信頼できる宛先の場合**：[`autoMode.environment`](#define-trusted-infrastructure) に追加します
-* **今後許可したい日常的なアクションの場合**：[`autoMode.allow`](#override-the-block-and-allow-rules) のエントリにそのアクションを記述します
+* **今後許可したい日常的なアクションの場合**：[分類器が読み取る設定](#where-the-classifier-reads-configuration)（通常は `~/.claude/settings.json`）で、[`autoMode.allow`](#override-the-block-and-allow-rules) のエントリにそのアクションを記述します（例：「`my-app` のステージングへのデプロイは許可されている」）。組み込みルールを維持するには、`allow` リストに `"$defaults"` を含めます。プロジェクトの `CLAUDE.md` または[自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory)ですでにそのアクションが許可されている場合でも、エントリを追加してください。分類器はこれらのファイルをユーザーの承認として扱わない可能性があるためです。
 
 エントリを追加した後、分類器が呼び出しを再度チェックするように、Claude に再試行を依頼してください。
 

@@ -40,7 +40,7 @@ rules:
     verdict: { claude: comments, seats: 2 }
     override:
       - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }
-  - purpose: "A change to the review rules takes two people."
+  - purpose: "A change in a .claude folder takes two people."
     paths: ["**/.claude/**"]
     nested: inherit
     verdict: { claude: comments, seats: 2 }
@@ -142,7 +142,7 @@ rules:
 
 ### `if`
 
-条件は `true`、`false`、または左側にファクト名か分類器名を置いた 1 つの二重引用符付き文字列（`"pr/files_changed > 50"` など）として記述します。ルールに `if` を指定する場合は、同じパスに対して `if` のない別のルールを残しておいてください。`if` が false の間、それを持つルールは適用されません。ファイルをカバーするルールがあるのに適用されるルールが 1 つもない場合、[Claude Approvals チェックは失敗します](#how-rules-combine-into-one-verdict)。
+条件は `true`、`false`、または左側にファクト名か分類器名を置いた 1 つの二重引用符付き文字列（`"pr/files_changed > 50"` など）として記述します。
 
 * **演算子**: `=`、`!=`、`<`、`<=`、`>`、`>=`
 * **結合**: 大文字の `AND` と `OR`。両者を混在させる場合は括弧を使用します。
@@ -155,13 +155,28 @@ rules:
 | ファクト | 例 | 保持する内容 |
 | :- | :- | :- |
 | `pr/files_changed`、`pr/files_added`、`pr/files_removed` | `"pr/files_changed > 50"` | プルリクエスト全体での件数 |
-| `pr/diff_lines` | `"pr/diff_lines <= 20"` | プルリクエスト全体で変更された行 |
+| `pr/diff_lines` | `"pr/diff_lines <= 20"` | プルリクエスト全体で変更された行。画像などのバイナリファイルが 1 つあるだけで、設定したどの数値よりも件数が大きくなることがある |
 | `rule/files_changed`、`rule/files_added`、`rule/files_removed` | `"rule/files_changed = pr/files_changed"` | このルールの `paths` に一致するファイルの中での件数 |
 | `pr/authors` | `"ALL pr/authors = bot:dependabot"` | コミットを作成またはプッシュしたアカウント、およびプルリクエストを作成したアカウント |
 | `pr/opened_by` | `"pr/opened_by = acme/release"` | プルリクエストを作成したアカウント。bot のプルリクエストに他の誰かがプッシュすると、`pr/opened_by = bot:dependabot` に対する上書きは、ルールが求めるものを引き下げなくなる |
-| `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 現在の差分を承認した、書き込み権限を持つ人。作成者と bot は含まれない。`ANY` や `ALL` なしで `= empty` と `!= empty` も使用できる |
+| `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 現在の差分を承認した、書き込みアクセス権を持つアカウント（作成者と Claude を除く）。ボットは、条件の右側にある[ユーザーリスト](#people-lists)に含まれている場合にのみカウントされます。`ANY` や `ALL` を付けずに `= empty` と `!= empty` も指定できます |
 | `pr/base` | `"pr/base = 'release/**'"` | プルリクエストの対象ブランチ |
 | `settings/repo_visibility` | `"settings/repo_visibility = public"` | リポジトリの可視性: `public`、`internal`、`private` のいずれか。 |
+
+ルールに `if` キーを指定する場合は、同じファイルに対して、`verdict` キーを持ち `if` キーを持たない 2 つ目のルールを追加してください。2 つ目のルールは、条件が false の場合にも[適用されます](#how-rules-combine-into-one-verdict)。
+
+次の例では、50 を超えるファイルを変更するプルリクエストには 2 人が必要で、それより小さいプルリクエストには 1 人が必要です。
+
+```yaml theme={null}
+# .claude/approvals.yml 内、rules の下に記述
+  - purpose: "A large change takes two people."
+    paths: ["src/**"]
+    if: "pr/files_changed > 50"
+    verdict: { claude: comments, seats: 2 }
+  - purpose: "Every change takes one person."
+    paths: ["src/**"]
+    verdict: { claude: comments, seats: 1 }
+```
 
 ### `verdict`
 
@@ -210,6 +225,10 @@ rules:
 * **実行が回答なしで終了した場合**: 読み取りはその上書きで停止し、ルール自身の `verdict` が適用されます。このため、厳しい判定はルール側に記述してください。
 * **回答がないことを検出したい場合**: 回答を読み取る上書きよりも上に、`= error` または `= incomplete` に対する上書きを置きます
 
+> [!WARNING]
+>
+> プルリクエストの作成者は、`fail` などの回答が出た後であっても、分類器の結果を強制的に `error` または `incomplete` にすることができます。
+
 ルール自身の `if` では、回答のない比較は、条件の他の部分で結果が確定する場合を除き、誰が承認してもチェックを失敗させます。
 
 ### `advisory`
@@ -246,6 +265,7 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 * **ファイルに一致するすべてのルール**: それぞれに `reuse` を記述します
 * **`claude/diff` が回答を返さない場合**: それを読み取る条件は何も保持しません
 * **却下または強制プッシュの後**: 変更されたファイルのルールがこの例を使用している場合、プッシュ時に GitHub が却下した承認はカウントされなくなります。また、リベース、amend、squash のように、差分を変更して承認済みのコミットを置き換える強制プッシュの後もカウントされなくなります。`"claude/diff <= same_intent"` のように、唯一の分類器が `claude/diff` である `seats` 条件を使えば、それらの承認を保持できます。
+* **保護されたファイル**: `reuse` キーが承認を保持する場合、プルリクエストの作成者は承認を得た後に[保護されたファイル](#protected-files)を編集し、その編集を人によるレビューなしにマージできてしまいます。以前の承認がカウントされないようにするには、[そのファイルに対するルールを追加してください](#stop-reusing-approvals-after-a-protected-file-changes)。
 * **以前の作成者もカウントされる**: `reuse` キーが承認を保持する場合、以前のコミット時点で[承認せずにカウントされた](#whether-a-pull-request’s-author-counts)人も引き続きカウントされることがあります。そのような作成者 2 人で、誰も承認しないまま `seats: 2` を満たせてしまいます。これを防ぐには、`seats: [{ count: 2, from: [humans, "!pr/authors"] }]` のように、ルールの判定と上書きで作成者を除外してください。
 * **他のファイルへのプッシュ**: ポリシーファイルに `reuse` キーがあると、ある人の承認がカウントされ得なかったファイルだけを変更するプッシュの後も、その承認は引き続きカウントされることがあります。どのルールにもカバーされていないファイルはその一例です。
 
@@ -331,7 +351,7 @@ Approvals は、ポリシーファイル、ルール、判定の順に選択し�
 | :- | :- |
 | どのルールも変更ファイルをカバーしない | Approvals はカバーされたファイルに対してのみ要件を設定しますが、[保護されたファイル](#protected-files)については引き続き 1 人を必要とすることがあります |
 | どのルールも、どの変更ファイルもカバーしない | 通常、チェックは表示されません。GitHub がデフォルトブランチでチェックを必須にしている場合、通常は **Nothing ran, not blocking: no file is covered** というタイトルで neutral として終了します。GitHub はこれをパスとしてカウントします |
-| ルールが変更ファイルをカバーしているが、どれも適用されない | チェックは失敗し、タイトルは **No rule applies to** で始まります |
+| 変更ファイルをカバーするすべてのルールで `if` 条件が false であり、かつそのファイルが[保護されていない](#who-has-to-approve-a-change-to-a-protected-file) | チェックは失敗し、**No rule applies to "src/app.go"** のようなタイトルになります |
 | ルールがカバーするパスとカバーしないパスの間でファイルが移動する | Claude は Approvals が実行されなかったことをコメントします。GitHub がチェックを必須にしている場合、マージするにはその要件をバイパスする権限が必要です |
 
 これらを避けるには、[スターターポリシー](#how-a-policy-file-works)の 1 つ目のルールのように、`if` のないルートのルールですべてのパスをカバーしてください。
@@ -382,6 +402,28 @@ Approvals が求める人は、プルリクエストの作成者であっても�
 | ルールが変更ファイルをカバーしている | 通常、書き込み権限を持つ人が少なくとも 1 人。その人はプルリクエストの作成者でもよく、bot ではありません |
 | どのルールも、どの変更ファイルもカバーしない | 作成者でもよい 1 人が必要な場合と、誰も必要ない場合があります |
 | [observe モード](https://code.claude.com/docs/ja/approvals-pull-requests.md#approvals-in-observe-mode)でポリシーファイルまたは分類器ファイルを変更する | 作成者でもよい 1 人が必要な場合があります |
+
+### 保護されたファイルが変更された後に承認の再利用を停止する
+
+ポリシーが[承認を再利用する](#reuse)場合、保護されたファイルへの変更を追加するプッシュの後も、承認がカウントされ続けることがあります。その承認がカウントされないようにするには、ルートのポリシーファイルに保護されたファイルのルールを追加します。そのルールからのみ `reuse` キーを省略してください。
+
+この例では、`nested: inherit` により、[サブディレクトリ内のポリシーファイル](#policy-files-in-subdirectories)の配下でもルールが有効なまま維持されます。
+
+```yaml theme={null}
+# .claude/approvals.yml の rules 配下
+  - purpose: "Earlier approvals stop counting when a push adds a change to these files."
+    paths: ["**/.claude/**", "REVIEW.md", "**/CODEOWNERS", "**/.gitmodules", "**/.gitattributes"]
+    nested: inherit
+    verdict: { claude: comments, seats: 1 }
+```
+
+`claude: comments` を設定しているため、Claude はこれらのファイルのいずれかを変更するすべてのプルリクエストについても[承認を保留します](#when-claude-approves-a-change-to-a-protected-file)。このルールで[作成者を除外](#whether-a-pull-request’s-author-counts)しない限り、作成者だけで `seats: 1` を満たせます。
+
+> [!WARNING]
+>
+> [組織ポリシー](#organization-policy)がある場合は、代わりにそのポリシーに、`nested: inherit` と `"org:*/REVIEW.md"` のような `org:` パターンを指定してルールを追加してください。リポジトリのポリシーファイルにルールを追加すると、[より厳格な組織ルールを置き換える可能性があります](#organization-rules-and-repository-rules)。
+
+このルールは、それを含むポリシーを [enforce モードにする](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)と機能します。
 
 ### Claude が保護されたファイルへの変更を承認するタイミング
 
@@ -480,7 +522,6 @@ rules:
 | 対象 | 上限 |
 | :- | :- |
 | 1 つのポリシーファイル | 448 KiB |
-| リポジトリ内のポリシーファイル | 1,024 ファイル、合計 8 MiB。いずれかを超えると、Approvals はどれも読み込みません |
 | ファイル内のルール | 512 |
 | ファイル内の locals | 512 |
 | ルール内のパターン（`"!"` 項目を除く） | 256 |
@@ -496,10 +537,14 @@ rules:
 | ファイルが指定するカスタム分類器 | 16 |
 | ファイルが要求する異なる分類器の実行 | 32 |
 
-プルリクエストにも上限があります。それを超えると、GitHub は **Claude Approvals** チェックを **Action required** として表示します。
+ポリシーが適用されている場合、変更ファイルやコミットが多すぎるプルリクエストでは、GitHub は **Claude Approvals** チェックを **Action required** として表示します。
 
 * **変更ファイル**: 2,000 以上。チェックのタイトルは **Change too large to evaluate** になります。プルリクエストを分割してください。
 * **コミット**: セットが `"!pr/authors"` で作成者を除外している場合に 250 を超えるとき。タイトルは **Too many commits to tell who wrote it** になります。作成者にコミットを 250 以下にスカッシュして強制プッシュしてもらってください。
+
+各プルリクエストに適用されるポリシーファイルは、64 ファイル以下かつ合計 1 MiB 以下に収めてください。これには、変更ファイルのディレクトリとそのすべての上位のディレクトリにあるポリシーファイルが含まれますが、ルートのポリシーファイルは除きます。
+
+いずれかの上限を超えると、チェックは **Too many policy files apply; split the change** または **Policy files too large; split the change** とともに **Action required** を表示することがあります。プルリクエストをディレクトリごとに分割するか、それらのポリシーファイルの数またはサイズを減らしてください。
 
 ## 関連リソース
 

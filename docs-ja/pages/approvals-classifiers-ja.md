@@ -243,10 +243,11 @@ Approvals は推定支出額が `cost` に達した時点で実行を停止し�
 
 `repo/` 分類器は、一致するルールでその名前を指定した場合にのみ、プルリクエストで実行されます。指定場所は、`if`、上書きの `if`、`reuse` 条件、または `advisory` です。[フォークからのプルリクエスト](https://code.claude.com/docs/ja/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)では、メンテナーがコミットを信頼できると確認するまで `repo/` 分類器は開始されません。`claude/code_review` については、[Approvals がレビューを開始するタイミング](https://code.claude.com/docs/ja/approvals-setup.md#what-approvals-costs)を参照してください。
 
-* **実行を開始できるもの**: プルリクエストがレビュー可能な状態で開かれる、レビュー可能としてマークされる、または再オープンされる場合です。差分を変更するプッシュ、ベースブランチの変更、[Claude Approvals チェックの再実行](https://code.claude.com/docs/ja/approvals-pull-requests.md#comment-commands-for-approvals)によっても開始されることがあります。[ポリシーが observe を停止した](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)後、Approvals は一部の未解決のプルリクエストを自動的に評価し、それによって実行が開始されることがあります。
+* **実行を開始できるもの**: プルリクエストがレビュー可能な状態で開かれる、レビュー可能としてマークされる、または再オープンされる場合です。差分を変更するプッシュ、ベースブランチの変更、[Claude Approvals チェックの再実行](https://code.claude.com/docs/ja/approvals-pull-requests.md#comment-commands-for-approvals)によっても開始されることがあります。ポリシーファイルの変更（[observe モードを終了する](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)変更など）をマージすると、Approvals は一部の未解決のプルリクエストを自動的に評価し、それぞれで実行が開始されることがあります。
 * **どの定義が実行されるか**: デフォルトブランチにある定義とプロンプトのコピーです。プルリクエスト自体のコピーは実行されません。このフォルダーのファイルは[保護されたファイル](https://code.claude.com/docs/ja/approvals-policy.md#protected-files)です。
 * **定義を変更すると以前の回答は無効になる**: `def.yml` または `prompt.md` への編集は、デフォルトブランチに反映された時点で有効になります。未解決のプルリクエストは、プッシュや再実行などの次の評価までチェックを保持します。その評価で以前の回答は破棄され、分類器が再度実行されることがあります。
 * **差分を変更するプッシュの後**: [`reuse`](https://code.claude.com/docs/ja/approvals-policy#reuse) が保持する場合、またはプッシュが分類器を指定していないルールの対象ファイルのみを変更する場合は、以前の回答が引き続き有効になることがあります
+* **コミットメッセージを読み取った実行の後**: どのプッシュでも別の実行が開始されることがあります
 * **順序**: デフォルトの `run: sequential` では、上書きの分類器は通常、それより上にある上書きを待ちます。`run: parallel` では、すべてが同時に開始できますが、どの判定にも必要なかった実行が課金される可能性があります。
 
 ### 分類器の実行で読み取れるものと変更できるもの
@@ -255,7 +256,7 @@ Approvals は推定支出額が `cost` に達した時点で実行を停止し�
 
 セッションが何を読み取れて、何を変更できるかを確認してください。
 
-* **読み取れるもの**: プルリクエストのタイトル、説明、ラベル、作成者、変更されたファイル、差分、承認、必須レビュアー、分類器の以前の実行、ポリシーファイル、`.claude/classifiers/` 以下のファイル。`tools` に `findings` がある場合は、レビュースレッドの一部も読み取ります
+* **読み取れるもの**: プルリクエストのタイトル、説明、ラベル、作成者、コミットメッセージ、変更されたファイル、差分、承認、必須レビュアー、分類器の以前の実行、ポリシーファイル、`.claude/classifiers/` 以下のファイル。`tools` に `findings` がある場合は、レビュースレッドの一部も読み取ります
 * **`code` で追加されるもの**: プルリクエストの head とデフォルトブランチにあるファイルの読み取り専用コピー。ただし、`CLAUDE.md`、`AGENTS.md`、`.claude/`、`.mcp.json`、名前が `.pdf` で終わるファイルなど、一部のファイルは除きます
 * **変更できるもの**: セッションの GitHub アクセスは読み取り専用です。[`tools`](#tools) に書き込みを行うエントリが記載されている場合、実行は要求内容を記録し、Approvals が実行後にそれを実施することがあります。
 

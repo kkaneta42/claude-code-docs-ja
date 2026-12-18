@@ -178,13 +178,16 @@ Team または Enterprise プランで [Admin または User ロール](#require
 
 [統合 HIPAA 設定](#network-access-with-the-unified-hipaa-configuration) が適用されている場合は、Owner が先にそのホストを許可する必要があります。
 
+> [!NOTE]
+>
+> セットアップスクリプトのリクエストでシークレットを送信するには、[コマンドの前に `with-network-secrets` を付けます](#use-an-api-key-in-a-setup-script)。
+
 #### シークレットを取得しないリクエスト
 
 エージェントプロキシは、追加したシークレットをこれらのリクエストに添付しません。
 
 * **GitHub**: [GitHub プロキシ](#github-proxy) は代わりに GitHub へのリクエストを認証するため、GitHub に対してネットワークシークレットは不要です
 * **Anthropic API およびパブリックパッケージレジストリ**: `api.anthropic.com`、`registry.npmjs.org`、`jsr.io`、`npm.jsr.io`、`pypi.org`、`files.pythonhosted.org`、`index.crates.io`、および `proxy.golang.org`。プログラムが Console の API キーで Claude API を呼び出す場合は、[ブロックされた Claude API 呼び出しを修正する](#call-the-claude-api) を参照してください
-* **セットアップスクリプトリクエスト**: Claude Code は [セットアップスクリプト](#setup-scripts) が実行された後、起動時にエージェントプロキシに接続します
 * **Claude Code のテレメトリエクスポート**: Claude Code は [テレメトリエクスポート](https://code.claude.com/docs/ja/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag) を実行するコマンドではなく自身で送信し、そのリクエストはエージェントプロキシを通過しません
 
 ### CLI から環境を選択する
@@ -384,7 +387,7 @@ Access restricted by network policy. Contact IT Administrator.
 
 #### 他の組織の API キーを許可する
 
-プログラムをクラウドセッションで実行する必要がある場合は、セッションを実行する claude.ai の組織で **Allow API keys and sign-ins from other organizations** 設定をオンにできます。この設定は、すべての組織や製品で利用できるわけではありません。
+プログラムをクラウドセッションで実行する必要がある場合は、セッションを実行する claude.ai の組織で **Allow API keys and sign-ins from any organization** 設定をオンにできます。この設定は、すべての組織や製品で利用できるわけではありません。
 
 プログラムが Managed Agents のリソースを作成または変更する場合は、この設定を使用せず、プログラムをセッションの外で実行してください。セッションイベントを送信するリクエストやデプロイを実行するリクエストなど、それらのリクエストの多くは設定がオンでも失敗します。
 
@@ -443,7 +446,9 @@ Anthropic ホスト環境では、各セッションは独自のオペレーテ�
 >
 > [PR Steward](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository) セッションと [Approvals 分類器の実行](https://code.claude.com/docs/ja/approvals-classifiers.md#what-a-classifier-run-can-read-and-change)も、読み込むのはその一部のみです。
 
-クラウドセッションはリポジトリの新しいクローンから開始されます。組織のポリシーは[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を通じて別途到着します。
+クラウドセッションはリポジトリの新しいクローンから開始されます。
+
+次の表は、セットアップのどの部分がクラウドセッションで利用可能かを示しています：
 
 | | クラウドセッションで利用可能 | 理由 |
 | :- | :- | :- |
@@ -561,7 +566,7 @@ Docker はコンテナ化されたサービスを実行するために利用可�
 
 #### パッケージの追加
 
-事前にインストールされていないパッケージを追加するには、[セットアップスクリプト](#setup-scripts)を使用してください。[環境キャッシュ](#environment-caching)はスクリプトがインストールするものを保持するため、そこにインストールするパッケージは各セッションの開始時に利用可能で、毎回再インストールする必要はありません。セッション中に Claude にパッケージをインストールするよう依頼することもできますが、これらのインストールは他のセッションに引き継がれません。
+事前にインストールされていないパッケージを追加するには、[セットアップスクリプト](#setup-scripts)を使用してください。[環境キャッシュ](#environment-caching)はスクリプトがインストールするものを保持します。セッション中に Claude にパッケージをインストールするよう依頼することもできますが、これらのインストールは他のセッションに引き継がれません。
 
 ### リソース制限
 
@@ -609,12 +614,37 @@ apt update && apt install -y shellcheck
 
 * **ゼロで終了**：スクリプトがゼロ以外で終了する場合、セッションは [開始に失敗](https://code.claude.com/docs/ja/web-quickstart.md#setup-script-failed) するか、スクリプトがインストールに失敗したものがない状態で開始されます。非重要なコマンドに `|| true` を追加して、一時的なインストール失敗によってスクリプトが失敗しないようにします。
 * **5 分以内に完了**：スクリプトの総実行時間を約 5 分以内に保ち、[環境キャッシュ](#environment-caching) をビルドできるようにします。セットアップにそれより長くかかる場合、環境はキャッシュされません。独立したインストールを `&` と `wait` で並列実行し、その時間内に収まらない単一ダウンロードを [SessionStart フック](#setup-scripts-vs-sessionstart-hooks) に移動して、バックグラウンドで起動します。新しいセッションがセットアップ中に停止または失敗する場合は、[新しいセッションがセットアップ中にハングまたはタイムアウトする](https://code.claude.com/docs/ja/web-quickstart.md#new-sessions-hang-or-time-out-during-setup) を参照してください。
-* **インストール用のネットワークアクセス**：パッケージインストールはレジストリに到達する必要があります。**Allow package managers** にチェックが入ったデフォルトの **Limited** レベルは、npm、PyPI、RubyGems、crates.io を含む [一般的なパッケージレジストリ](#default-allowed-domains) をカバーします。**None** ネットワークアクセスでは、インストールは失敗します。
-* **環境の変数はまだ設定されていない**：スクリプトは、セッションが環境の [環境変数](#set-environment-variables) を設定する前に実行されます。スクリプトが必要とする値は、スクリプト自体で設定してください。
+* **インストール用のネットワークアクセス**：パッケージインストールはレジストリに到達する必要があります。**Allow package managers** にチェックが入ったデフォルトの **Limited** レベルは、npm、PyPI、RubyGems、crates.io を含む [一般的なパッケージレジストリ](#default-allowed-domains) をカバーします。**None** ネットワークアクセスでは、[ネットワークシークレットを使用](#use-an-api-key-in-a-setup-script) しないレジストリからのインストールは失敗します。
+* **環境の変数はまだ設定されていない**：スクリプトは、セッションが環境の [環境変数](#set-environment-variables) を設定する前に実行されます。スクリプトが必要とする値は、スクリプト自体で設定してください。API キーやトークンについては、まず [ネットワークシークレットを使用](#use-an-api-key-in-a-setup-script) できるかどうかを確認してください。
+
+### セットアップスクリプトで API キーを使用する
+
+セットアップスクリプトのコマンドが API キーやトークンを必要とする場合は、そのコマンドが呼び出すホストに対して [ネットワークシークレットを追加](#add-network-secrets) し、コマンドの前に `with-network-secrets` を付けます。`npm` や `curl` のようにコマンドが `HTTPS_PROXY` に従う場合、そのホストへの HTTPS リクエストにシークレットが付与されます。`registry.npmjs.org` など、一部のホストには [シークレットが付与されません](#requests-that-never-get-the-credential)。
+
+> [!WARNING]
+>
+> コマンドと、それが起動するプログラム（パッケージのインストールスクリプトなど）は、環境のいずれのネットワークシークレットを使用しても、またセッションの [GitHub アクセス](#github-proxy) を使用しても、リクエストを送信できます。
+
+このスクリプトは、`npm.example.com` 用に保存されたシークレットを使用して、企業独自のレジストリからツールをインストールします。`with-network-secrets` なしで開始するセッションもあるため、スクリプトはまずその有無を確認します。
+
+```bash theme={null}
+#!/bin/bash
+if command -v with-network-secrets; then
+  with-network-secrets npm install -g @example/cli --registry https://npm.example.com
+fi
+```
+
+スクリプトがインストールをスキップした場合は、`with-network-secrets` を付けずにセッション内でインストールコマンドを試すよう Claude に依頼してください。
+
+スクリプトに `with-network-secrets` が含まれている場合、新しいセッションでは [スクリプトが再度実行される](#environment-caching) ことがあるため、開始が遅くなる場合があります。
 
 ### 環境キャッシング
 
 セットアップスクリプトは、環境でセッションを開始する最初の時間に実行されます。セットアップが [約 5 分以内](#script-requirements) に完了すると、Anthropic はファイルシステムをスナップショットし、そのスナップショットを後のセッションの開始点として再利用します。新しいセッションはディスク上に既に依存関係、ツール、Docker イメージを持ち、セットアップスクリプトステップをスキップします。これにより、スクリプトが大規模なツールチェーンをインストールしたりコンテナイメージをプルしたりする場合でも、スタートアップが高速に保たれます。セットアップが約 5 分以上かかる場合、環境はキャッシュされません。
+
+> [!NOTE]
+>
+> スクリプトに [`with-network-secrets`](#use-an-api-key-in-a-setup-script) が含まれている場合、スクリプトは新しいセッションごとに再度実行されることがあります。
 
 キャッシュはファイルシステムスナップショットであるため、セットアップスクリプトがディスクに書き込むものを保持し、実行中のみのものを失います。インストールするパッケージ、プルする Docker イメージ、書き込むファイルはすべて引き継がれます。スクリプトが開始したデータベース、`docker compose up` スタック、またはその他のバックグラウンドプロセスは引き継がれません。これらはセッションごとに Claude に依頼するか、[SessionStart フック](#setup-scripts-vs-sessionstart-hooks) で開始します。
 

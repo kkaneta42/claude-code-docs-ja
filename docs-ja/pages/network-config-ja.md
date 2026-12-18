@@ -65,9 +65,42 @@ export HTTPS_PROXY=http://username:password@proxy.example.com:8080
 >
 > スクリプトにパスワードをハードコードすることは避けてください。代わりに環境変数または安全な認証情報ストレージを使用してください。
 
-> [!TIP]
+高度な認証（NTLM、Kerberos など）を必要とするプロキシの場合は、使用する認証方式をサポートする [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)サービスの利用を検討してください。
+
+### Claude Desktop のローカルセッションにプロキシまたは `NO_PROXY` を設定する
+
+組織の[ローカルの Code タブセッション](https://code.claude.com/docs/ja/desktop.md#environment-configuration)にプロキシ変数を設定するには、[MDM 経由またはファイルとしてデプロイされる](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy) Claude Code の管理設定の `env` ブロックに追加します。開発者には Claude Desktop v1.44121.0 以降が必要です。
+
+> [!WARNING]
 >
-> 高度な認証（NTLM、Kerberos など）を必要とするプロキシの場合は、使用する認証方式をサポートする LLM ゲートウェイサービスの利用を検討してください。
+> コンピューターにまだ Claude Code の管理設定がない場合は、[`parentSettingsBehavior`](https://code.claude.com/docs/ja/settings-reference#parentsettingsbehavior) キーも `"merge"` に設定して、[Desktop がセッションに渡すポリシー](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が引き続き適用されるようにしてください。
+>
+> Windows では、管理設定ファイルを作成すると、[許可する](https://code.claude.com/docs/ja/admin-setup.md#wsl-sessions-in-claude-code-desktop)まで開発者は WSL セッションも使用できなくなります。
+
+デフォルトでは、Desktop はオペレーティングシステムのプロキシ設定やプロキシ自動設定（PAC）ファイルなど、独自のプロキシ設定を読み取ります。Desktop はローカルセッションに 1 つのアドレスを渡します。それは、セッションがモデルリクエストを送信するホストに対する HTTP または HTTPS プロキシ（存在する場合）です。`NO_PROXY` リストに含まれないホストへの Claude Code のリクエストは、そのプロキシを経由します。
+
+このデフォルトを変更するには、次のいずれかの変数セットをデプロイします。
+
+* **一部のホストでそのプロキシをバイパスする場合**：`NO_PROXY` のみ
+* **プロキシアドレスを変更する場合**：`HTTPS_PROXY`、`HTTP_PROXY`、`NO_PROXY`
+
+`NO_PROXY` 変数には、PAC ファイルが直接接続させるホストなど、プロキシをバイパスする必要があるすべてのホストを列挙します。プロキシアドレスをデプロイする場合は、`http://localhost` の MCP サーバーへのリクエストなどのローカルリクエストがプロキシをバイパスするよう、`localhost`、`127.0.0.1`、`::1`、`.local` を残してください。
+
+次の例では、プロキシアドレスを変更し、`git.example.com` へのリクエストがプロキシをバイパスするようにしています。
+
+```json theme={null}
+{
+  "env": {
+    "HTTPS_PROXY": "http://proxy.example.com:8080",
+    "HTTP_PROXY": "http://proxy.example.com:8080",
+    "NO_PROXY": "localhost,127.0.0.1,::1,.local,git.example.com"
+  }
+}
+```
+
+変更を適用するには、開発者に Claude Desktop を終了して再度開いてもらい、新しいローカルセッションを開始してもらいます。
+
+Desktop が変数を読み取ったことを確認するには、[Desktop のログの zip ファイル](https://code.claude.com/docs/ja/desktop-ssh-troubleshooting.md#get-claude-desktops-logs)に含まれる `main.log` ファイルで `env from Claude Code managed settings` を検索します。そのログ行には、`set` という単語の後に変数名が列挙されます。この行が見つからない場合は、[Desktop のバージョン](https://code.claude.com/docs/ja/desktop.md#check-your-version)と、[ポリシーがコンピューターに届いていること](https://code.claude.com/docs/ja/managed-settings.md#check-that-a-policy-is-in-force)を確認してください。
 
 ## CA 証明書ストア
 
@@ -150,22 +183,23 @@ Anthropic がホストする[クラウドセッション](https://code.claude.co
 * `NODE_TLS_REJECT_UNAUTHORIZED`
 * `CLAUDE_CODE_OAUTH_SCOPES`
 
-Claude Code は、無視された各キーをセッションのデバッグログに記録します。
+[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) では、[プロキシ変数](#environment-variables)と、上記の `CLAUDE_CODE_CLIENT_*` および `NODE_*` の TLS 変数を、セッションの種類に応じた設定で指定します。
 
-[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) アプリがプロバイダーへの接続を管理している場合は、[プロキシ変数](#environment-variables)と、上記の `CLAUDE_CODE_CLIENT_*` および `NODE_*` の TLS 変数を、セッションの種類に応じた設定で指定します。
+* **claude.ai でサインインしたローカル、SSH、または WSL の Code タブセッション**：任意の設定ファイル
+* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する Code タブ**：[管理設定](https://code.claude.com/docs/ja/managed-settings.md)または `~/.claude/settings.json`（Claude Code v2.1.217 以降が必要）
+* **ローカルマシン上の Cowork**：[管理設定](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)（Claude Code v2.1.217 以降が必要）
 
-* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する Code タブ**：[管理設定](https://code.claude.com/docs/ja/managed-settings.md)または `~/.claude/settings.json`
-* **ローカルマシン上の Cowork**：[管理設定](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)
+Desktop セッションの起動環境ですでにプロキシ変数または TLS 変数が設定されている場合、Claude Code は[どの設定ファイルにあるその変数の値も無視することがあります](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)。ローカルセッションで独自のプロキシや証明書の値を使用するには、[保存済みのローカル環境に追加してください](https://code.claude.com/docs/ja/desktop.md#set-environment-variables-for-local-sessions)。
 
-管理設定または `~/.claude/settings.json` でこれらの変数を指定するには、Claude Code v2.1.217 以降が必要です。アプリが接続を管理している場合、Claude Code はリポジトリ設定内のプロキシ変数と TLS 変数を無視します。
+> [!NOTE]
+>
+> 組織が[プロキシ変数をデプロイしている](#set-a-proxy-or-no_proxy-for-claude-desktop-local-sessions)場合に、同じ変数を保存済みのローカル環境にも追加すると、ローカルセッションでは組織の値が使用されます。
+
+サードパーティプロバイダーやローカルマシン上の Cowork など、アプリがプロバイダーへの接続を管理している場合、Claude Code はリポジトリ設定内のプロキシ変数と TLS 変数を無視します。
 
 > [!NOTE]
 >
 > 管理設定をデプロイする前に、[Claude Desktop がセッションに渡す制限を維持する方法](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)を確認してください。
-
-claude.ai でサインインしたローカル、SSH、または WSL の Code タブセッションでは、同じプロキシ変数と TLS 変数を任意の設定ファイルで指定できます。Code タブと Cowork のセッションでは Desktop が `CLAUDE_CODE_OAUTH_SCOPES` を自ら設定するため、この変数は指定できません。
-
-Desktop セッションの起動環境ですでにプロキシ変数または TLS 変数が設定されている場合、Claude Code は[どの設定ファイルにあるその変数の値も無視することがあります](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)。ローカルセッションで独自のプロキシや証明書の値を使用するには、[保存済みのローカル環境に追加してください](https://code.claude.com/docs/ja/desktop.md#set-environment-variables-for-local-sessions)。
 
 ## 設定を確認する
 

@@ -108,7 +108,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
       <td>✓（Opus 5 ではプロビジョニングが必要）</td>
       <td>✗</td>
       <td>✗</td>
-      <td>✗</td>
+      <td>✓（[条件付き](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)）</td>
       <td>✓（[Fable 5.2、条件付き](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform)）</td>
       <td>✗</td>
     </tr>
@@ -293,12 +293,14 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 
 > [tab] Google Cloud（Anthropic 管理）
 >
-> \*\*利用不可：\*\*すべての [Claude サブスクリプションが必要な機能](#features-that-require-a-claude-subscription)に加え、[fast mode](https://code.claude.com/docs/ja/fast-mode.md)、[チャネル](https://code.claude.com/docs/ja/channels.md)、[GitHub Actions](https://code.claude.com/docs/ja/github-actions.md)、[分析ダッシュボード](https://code.claude.com/docs/ja/analytics.md)、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)、[`/design-sync` および `/import` コマンド](https://code.claude.com/docs/ja/commands#all-commands)。
+> \*\*利用不可：\*\*すべての [Claude サブスクリプションが必要な機能](#features-that-require-a-claude-subscription)に加え、[チャネル](https://code.claude.com/docs/ja/channels.md)、[GitHub Actions](https://code.claude.com/docs/ja/github-actions.md)、[分析ダッシュボード](https://code.claude.com/docs/ja/analytics.md)、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)、[`/design-sync` および `/import` コマンド](https://code.claude.com/docs/ja/commands#all-commands)。
 >
 > \*\*Google Cloud（Google 管理）では利用できないが、こちらでは利用可能：\*\*Claude Code v2.1.300 以降での [Advisor](https://code.claude.com/docs/ja/advisor.md)。
 >
 > **部分的なサポート：**
 >
+> * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration) 経由
+> * [fast mode](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)：Claude Code v2.1.352 以降での Opus 5.5 と Fable 5.2
 > * [セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)：このマシン上の自分のセッション間のみ <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)：リクエストに応じて利用可能です。Anthropic のアカウント担当者にお問い合わせください
 >

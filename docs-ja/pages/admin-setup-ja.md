@@ -181,6 +181,8 @@ Team または Enterprise プランでは、[Owner](https://code.claude.com/docs
 
 アカウントのリンクを解除すると、Claude 組織では、Code Review などの機能がそのアカウントのリポジトリで動作しなくなります。[Claude エージェント ID](https://claude.com/docs/claude-tag/concepts/agent-identity) がそれらのリポジトリで実行するスケジュールタスクはオフになります。メンバー自身の[クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md)はオンのままです。
 
+組織がそのアカウントのリポジトリで [Claude Approvals](https://code.claude.com/docs/ja/approvals.md) を実行している場合は、リンクを解除する前に、それらのリポジトリで [Approvals をオフにしてください](https://code.claude.com/docs/ja/approvals-setup.md#turn-off-approvals)。そうしないと、必須チェックによってマージがブロックされる可能性があります。
+
 許可されていないアカウントを確認するには、組織については **Not allowed** を、個人アカウントについては **Linked personal accounts** を展開します。削除するリンク済みアカウントを選択して **Unlink** をクリックするか、残すアカウントについては **Allow** をクリックします。
 
 **5. 許可したアカウントをリンクしてもらう**
@@ -202,7 +204,7 @@ Team または Enterprise プランでは、[Owner](https://code.claude.com/docs
 | プログラムによるレポート | API を通じたユーザーごとの使用状況とコストデータ | Enterprise 向け [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics)、Console 向け [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) | [コスト](https://code.claude.com/docs/ja/costs.md#manage-costs-for-your-organization) |
 | 支出管理 | 支出制限とレート制限 | Teams / Enterprise の [組織設定](https://claude.ai/admin-settings/usage)、Console の組織およびワークスペース制限、サードパーティクラウドではクラウド予算管理またはユーザーごとの [支出制限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md) を備えた [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) | [コスト](https://code.claude.com/docs/ja/costs.md#manage-costs-for-your-organization) |
 
-Teams および Enterprise では、ユーザーごとの使用状況と支出の数値は分析ダッシュボードではなく、組織の分析設定の [支出レポート](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) から取得されます。クラウドプロバイダーは AWS Cost Explorer、GCP Billing、または Azure Cost Management を通じて支出を公開します。Claude チャット、Claude Code、Cowork 全体にわたるエンタープライズ予算計画については、[Claude Enterprise 消費ガイド](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide) を参照してください。
+Teams および Enterprise では、ユーザーごとの使用状況と支出の数値は、組織の分析設定の [支出レポート](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) から取得されます。クラウドプロバイダーは AWS Cost Explorer、GCP Billing、または Azure Cost Management を通じて支出を公開します。Claude チャット、Claude Code、Cowork 全体にわたるエンタープライズ予算計画については、[Claude Enterprise 消費ガイド](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide) を参照してください。
 
 ## データ処理を確認する
 
@@ -211,7 +213,7 @@ Team、Enterprise、Claude API、およびクラウドプロバイダープラ�
 | トピック | 知っておくべきこと | 開始場所 |
 | :- | :- | :- |
 | データ使用ポリシー | Anthropic が収集する内容、保持期間、トレーニングに使用されない内容 | [データ使用](https://code.claude.com/docs/ja/data-usage.md) |
-| Zero Data Retention（ZDR） | リクエスト完了後は何も保存されません。Claude for Enterprise の適格なアカウントで利用可能 | [ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md) |
+| Zero Data Retention（ZDR） | Claude Code セッション中に生成されたプロンプトとモデルの応答は、法令の遵守または不正利用への対処に必要な場合を除き、応答が返された後に Anthropic によって保存されることはありません。Claude for Enterprise の適格なアカウントで利用可能 | [ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md) |
 | HIPAA 設定 | HIPAA が有効になっている Claude for Enterprise の組織向け。Claude Code の一部の機能は無効になり、別の一部の機能はデフォルトで無効になります | [HIPAA 対応組織向けに Claude Code をセットアップする](https://code.claude.com/docs/ja/hipaa-setup.md) |
 | セキュリティアーキテクチャ | ネットワークモデル、暗号化、認証、監査証跡 | [セキュリティ](https://code.claude.com/docs/ja/security.md) |
 

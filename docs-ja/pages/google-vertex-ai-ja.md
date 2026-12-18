@@ -66,7 +66,7 @@ Claude Code は Google Cloud の Agent Platform の[グローバル](https://clo
 
 > [!NOTE]
 >
-> Google Cloud の Agent Platform は、すべてのエンドポイントタイプで Claude Code デフォルトモデルをサポートしていない場合があります。モデルの可用性は、[特定のリージョン](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#genai-partner-models)、マルチリージョンロケーション、および[グローバルエンドポイント](https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models#supported_models)によって異なります。サポートされているロケーションに切り替えるか、サポートされているモデルを指定する必要がある場合があります。
+> モデルの可用性は、[特定のリージョン](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#genai-partner-models)、マルチリージョンロケーション、および[グローバルエンドポイント](https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models#supported_models)によって異なります。サポートされているロケーションに切り替えるか、サポートされているモデルを指定する必要がある場合があります。
 
 ## 手動でセットアップする
 
@@ -95,9 +95,7 @@ Google Cloud の Agent Platform で Claude モデルへのアクセスをリク�
 
 ### 3. GCP 認証情報を設定する
 
-Claude Code は標準的な Google Cloud 認証を使用します。
-
-詳細については、[Google Cloud 認証ドキュメント](https://cloud.google.com/docs/authentication)を参照してください。
+Claude Code は標準的な [Google Cloud 認証](https://cloud.google.com/docs/authentication)を使用します。
 
 Claude Code は、同じ Application Default Credentials チェーンを通じて [X.509 証明書ベースのワークロード ID フェデレーション](https://cloud.google.com/iam/docs/workload-identity-federation-with-x509-certificates)をサポートしています。`GOOGLE_APPLICATION_CREDENTIALS` を認証情報設定ファイルのパスに設定します。
 
@@ -135,19 +133,19 @@ export CLOUD_ML_REGION=global
 export ANTHROPIC_VERTEX_PROJECT_ID=YOUR-PROJECT-ID
 
 # オプション：カスタムエンドポイントまたはゲートウェイ用に Agent Platform エンドポイント URL を上書きする
-# export ANTHROPIC_VERTEX_BASE_URL=https://aiplatform.googleapis.com
+# export ANTHROPIC_VERTEX_BASE_URL=https://aiplatform.googleapis.com/v1
 
 # CLOUD_ML_REGION=global の場合、グローバルエンドポイントをサポートしていないモデルのリージョンを上書きする
 # export VERTEX_REGION_CLAUDE_HAIKU_4_5=us-east5
 # export VERTEX_REGION_CLAUDE_4_6_SONNET=europe-west1
 ```
 
-ほとんどのモデルバージョンには、対応する `VERTEX_REGION_CLAUDE_*` 変数があります。完全なリストについては、[環境変数リファレンス](https://code.claude.com/docs/ja/env-vars.md#variables)を参照してください。どのモデルがグローバルエンドポイントをサポートしているか、または地域別のみをサポートしているかを確認するには、[Google Cloud の Agent Platform Model Garden](https://console.cloud.google.com/vertex-ai/model-garden)を確認してください。
+ほとんどのモデルバージョンには対応する `VERTEX_REGION_CLAUDE_*` 変数があり、[環境変数リファレンス](https://code.claude.com/docs/ja/env-vars.md#variables)に記載されています。どのモデルがグローバルエンドポイントをサポートし、どのモデルがリージョナルのみに対応しているかを確認するには、[Google Cloud の Agent Platform Model Garden](https://console.cloud.google.com/vertex-ai/model-garden) を参照してください。
 
-リージョン値がリージョンまたはロケーション名のような形状でない場合、Claude Code はそれを未設定として扱います。例えば、Claude Code はスラッシュ、ドット、またはスペースを含む値を未設定として扱います。Claude Code は各変数に対して異なるソースにフォールバックします。
+リージョン値がリージョンまたはロケーション名のような形状でない場合（スラッシュ、ドット、またはスペースを含む値など）、Claude Code はそれを未設定として扱います。その場合、各変数はそれぞれ異なるソースにフォールバックします。
 
-* `VERTEX_REGION_CLAUDE_*`：Claude Code は `CLOUD_ML_REGION` にフォールバックします。
-* `CLOUD_ML_REGION`：Claude Code は `us-east5` にフォールバックします。
+* `VERTEX_REGION_CLAUDE_*`：`CLOUD_ML_REGION` にフォールバックします
+* `CLOUD_ML_REGION`：`us-east5` にフォールバックします
 
 [プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)は自動的に有効になります。これを無効にするには、`DISABLE_PROMPT_CACHING=1` を設定します。デフォルトの 5 分ではなく 1 時間のキャッシュ TTL をリクエストするには、`ENABLE_PROMPT_CACHING_1H=1` を設定します。1 時間の TTL でのキャッシュ書き込みはより高いレートで課金されます。メインの会話と Claude Code がその外部で行うリクエストに異なる TTL を設定するには、[TTL を自分で選択](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself)してください。
 
@@ -157,8 +155,6 @@ Claude Code は、[MCP ツール検索](https://code.claude.com/docs/ja/mcp.md#s
 
 * **Claude Opus 4.5、Sonnet 4.5、Haiku 4.5、およびそれ以降**：Claude Code はデフォルトでツール検索を有効にします。
 * **以前のモデル**：Claude Code は MCP ツール定義を事前にロードします。これは、これらのモデルの Agent Platform サービングスタックが必要なベータヘッダーを拒否するためです。`ENABLE_TOOL_SEARCH=true` を設定してもこれを上書きしません。
-
-すべてのモデルでツール検索を無効にするには、`ENABLE_TOOL_SEARCH=false` を設定します。
 
 ### 5. モデルバージョンをピン留めする
 
@@ -275,10 +271,6 @@ Agent Platform がセッションのモデルをプロジェクトまたはリ�
 より制限的な権限については、上記の権限のみを持つカスタムロールを作成してください。
 
 詳細については、[Google Cloud の Agent Platform IAM ドキュメント](https://cloud.google.com/vertex-ai/docs/general/access-control)を参照してください。
-
-> [!NOTE]
->
-> Claude Code 用に専用の GCP プロジェクトを作成して、コスト追跡とアクセス制御を簡素化してください。
 
 ## 100 万トークンコンテキストウィンドウ
 

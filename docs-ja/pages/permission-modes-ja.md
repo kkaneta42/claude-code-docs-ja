@@ -50,7 +50,7 @@ Claude Code は、`bypassPermissions` を含むどのモードでも、次の操
 * [MCP イベント](https://code.claude.com/docs/ja/mcp.md#mcp-events)へのサブスクリプション
 * [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) 設定が有効な間の作業ディレクトリ外の読み取り: `cat` などの認識されたファイル読み取り用の Bash コマンドは、`bypassPermissions` モードであってもプロンプトを表示します。[サンドボックス外での再試行](https://code.claude.com/docs/ja/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)もプロンプトを表示することがあります。Claude Code v2.1.257 以降が必要です。
 
-  ディレクトリを複数回変更するコマンドやサブシェルを実行するコマンドなど、シェルパーサーが追跡できないコマンドは、外部のパスを指定していない場合でも同じようにプロンプトを表示します。このプロンプトは、コマンドが[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)内で実行され、サンドボックスがブロックを強制している場合には適用されません。
+  ディレクトリを複数回変更するコマンドやサブシェルを実行するコマンドなど、シェルパーサーが追跡できないコマンドも、同じように権限プロンプトを表示します。これには、作業ディレクトリ内のパスのみを指定するコマンドも含まれます。この権限プロンプトは、コマンドが[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)内で実行され、サンドボックスがブロックを強制している場合には適用されません。
 
   auto モードでは、[分類器](#how-the-classifier-evaluates-actions)がプロンプトを表示する代わりに、ファイル読み取りコマンドと追跡できないコマンドを審査できます。どのコマンドを審査するかは、接続方法と[サーバー側の審査](#server-side-classifier-review)によって異なります。
 
@@ -252,8 +252,6 @@ v2.1.302 より前は、[フィーチャーフラグを取得](https://code.clau
 >
 > * **Auto**：グレー表示になっている、または表示されない場合は、モデル、Desktop のバージョン、組織の設定を [auto モードの利用可否](https://code.claude.com/docs/ja/desktop.md#auto-mode-availability)と照らし合わせて確認してください。
 > * **Bypass permissions**：Pro、Max、Ultra プランの Desktop 設定で **Allow bypass permissions mode** トグルが必要です。Team と Enterprise プランでは、組織ポリシーがそれを制御します
->
-> プロンプトボックスの **+** メニューに **Permission mode** オプションがある場合は、そのオプションでモードを切り替えてください。
 >
 > Cowork には独自の権限モードがあります。[Cowork ドキュメント](https://claude.com/docs/cowork/overview)を参照してください。
 >
@@ -998,9 +996,9 @@ claude
 | :- | :- |
 | `default`、`acceptEdits` | 承認を求めます |
 | `plan` | 承認を求めます。[計画中に分類器がコマンドをレビューする](#analyze-before-you-edit-with-plan-mode)場合、バイパス権限が利用できないときは `auto` モードのように処理します |
-| `auto` | ターミナルで承認を求めます（[時間制限](#time-limits-and-denials-in-auto-and-bypasspermissions-modes)付き）。その他の場所では拒否します |
+| `auto` | ターミナルで承認を求めます（[時間制限](#time-limits-and-denials-in-auto-and-bypasspermissions-modes)付き）。ターミナル外や、[インプロセスのチームメイト](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)またはバックグラウンドで起動されたサブエージェントの場合など、その権限プロンプトが利用できないときは拒否します |
 | `dontAsk` | 拒否します |
-| `bypassPermissions` | ターミナルでは、時間制限が切れる前に承認を求めます。その他の場所については、[各場所での動作](#time-limits-and-denials-in-auto-and-bypasspermissions-modes)を参照してください |
+| `bypassPermissions` | ターミナルでは承認を求めます。[時間制限とその他の場所での動作](#time-limits-and-denials-in-auto-and-bypasspermissions-modes)を参照してください |
 
 明示的な [ask ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions) がコマンドにマッチする場合、Claude Code は `auto` モードでも承認を求めます。時間制限はありません。承認を求めるモードでは、[`PermissionRequest` フック](https://code.claude.com/docs/ja/hooks#permissionrequest) はプロンプトに答えることができます。マッチする ask ルールがない `auto` モードでは、Claude Code はフックの `"allow"` を無視することがあり、その場合はユーザー自身がプロンプトに答えます。
 
@@ -1008,11 +1006,12 @@ claude
 
 ### auto および bypassPermissions モードでの時間制限と拒否
 
-`auto` および `bypassPermissions` モードでは、重要なパスの削除に対するターミナルプロンプトに 2 分間のカウントダウンが表示されます。
+`auto` および `bypassPermissions` モードでは、[重要なパス](#which-paths-are-critical)の削除に対するターミナルの権限プロンプトに 2 分間のカウントダウンが表示されることがあります。
 
 * カウントダウンが終了する前に答えない場合、Claude Code はコマンドを拒否し、Claude に代わりに何をするかを伝えるため、無人セッションは動作し続けます。
 * プロンプトが開いている間に任意のキーを押すと、カウントダウンが停止し、プロンプトは答えを待ち続けます。
 * セッション内でこれらのプロンプトが 3 回答えられずに終了した後、Claude Code はそれらの表示を停止し、プロンプトを表示するはずだった削除をすぐに拒否します。新しいメッセージを送信するとカウントがリセットされます。
+* `bypassPermissions` モードでは、[インプロセスのチームメイト](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)または[バックグラウンドで起動されたサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#which-subagents-run-in-the-background)からの権限プロンプトにはカウントダウンがありません。これらの場合の `auto` モードでの拒否については、[各権限モードでの重要なパスの削除](#critical-path-removals-in-each-permission-mode)を参照してください。
 
 時間制限は Claude Code v2.1.281 以降で適用されます。ターミナル外での `auto` モードの拒否も同様です。
 

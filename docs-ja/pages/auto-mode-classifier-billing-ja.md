@@ -22,17 +22,17 @@ agent:
 We're changing auto mode to no longer charge for classifier requests in Claude Code. However, this session isn't eligible.
 ```
 
-[API がこれらのリクエストの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合を除き、これらのリクエストはアカウントのトークン使用量にカウントされます。このプロンプトでは、Claude Code はその方法でチェックすることになる最初のアクションを、ユーザーが応答するまで保留します。auto モードは引き続き動作し、[API がこれらのリクエストの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合を除き、その分類器リクエストは以前と同様に課金されます。
+auto モードは引き続き動作し、[API がこれらのリクエストの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合を除き、これらのリクエストは以前と同様にアカウントのトークン使用量にカウントされます。
 
 最も一般的な原因は Claude Code と API の間にある LLM ゲートウェイまたはプロキシであり、Claude Code がそれを特定できる場合は、通知にその名前が表示されます。続行するには **Enter** を押します。ゲートウェイが原因である場合に、新しいセッションでこの通知が表示されないようにするには、[セッションを対象にする](#make-the-session-eligible)を参照してください。
 
 ## ダイアログに応答する
 
-ダイアログはあなたが答えるまでアクションを保留します：
+Claude Code のプロンプトで通知が表示されると、Claude Code は応答があるまで、チェックしようとしていたアクションを保留します：
 
-* **Enter** で続行します。保留中のアクションとセッションの残りの部分では Claude Code 独自の分類器リクエストが使用され、これまでどおりトークン使用量として課金されます。ただし、[API がそれらの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合を除きます。そのセッションでは通知は再び表示されません。通知にゲートウェイが示されていた場合、確認するとこのマシンでは 24 時間その通知が再表示されなくなります。示されていなかった場合は、次にセッションがフォールバックしたときに通知が再び表示されます。
-* **Esc** または **Ctrl+C** でキャンセル：保留されたアクションは実行されず、現在のターンが停止し、セッションは自動モードのままになります。何も記憶されないため、次のチェック済みアクションの前にダイアログが再度表示されます。
-* 代わりに auto モードの使用を停止するには、応答した後に `Shift+Tab` で権限モードを切り替えてください。
+* **Enter を押して続行**：保留中のアクションとセッションの残りの部分では Claude Code 独自の分類器リクエストが使用され、これまでどおりトークン使用量として課金されます。ただし、[API がそれらの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合を除きます。そのセッションでは通知は再び表示されません。通知にゲートウェイが示されていた場合、確認するとこのマシンでは 24 時間その通知が再表示されなくなります。
+* **Esc または Ctrl+C を押してキャンセル**：保留中のアクションは実行されず、現在のターンが停止します。セッションは auto モードのままです。次にチェックされるアクションの前に、通知が再び表示されます。
+* **auto モードの使用を停止**：応答した後に `Shift+Tab` で権限モードを切り替えてください。
 
 [非対話モード](https://code.claude.com/docs/ja/headless.md)のように通知が応答を待てない場合、セッションは auto モードで続行されます。v2.1.337 以降では、[API が Claude Code 独自の分類器リクエストの受け付けを停止している](#stop-approval-prompts-behind-a-gateway)場合、Claude Code は auto モードがチェックするアクションを拒否することがあります。
 
@@ -73,6 +73,16 @@ Pro、Max、Ultra、Team プランではダイアログが表示されること�
 auto mode のセッションをチェックするには、Claude Code プロンプトで `/status` を実行します。その **Auto mode server** 行は、サーバーのチェックがセッションのアクションを決定している間は `Enabled` と表示され、セッションがフォールバックした後は `Disabled` と表示されます。
 
 ゲートウェイがレスポンスを短縮したり、Claude Code が読み取れない形式にレスポンスを書き換えたりする場合、このダイアログの代わりに判定がない拒否が表示されます。[サーバー側分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)を参照してください。
+
+## 使用状況データで分類器のリクエストを見つける
+
+API キー、[クラウドアカウント](https://code.claude.com/docs/ja/third-party-integrations.md)、Enterprise の `/login` サインインなどの認証情報を使用している場合、v2.1.326 以降では `/usage` と OpenTelemetry の合計に Claude Code 自身の分類器のリクエストが含まれます。
+
+* **ターミナルの [`/usage`](https://code.claude.com/docs/ja/costs#track-your-costs) ダイアログ**: `Usage by model` ラベルの下で[分類器のモデル](https://code.claude.com/docs/ja/permission-modes.md#default-classifier-model)（デフォルトでは Claude Sonnet 5）を探します。この行には、そのモデルのその他の使用量も含まれます。
+* **[コスト](https://code.claude.com/docs/ja/monitoring-usage.md#cost-counter)メトリクスと[トークン](https://code.claude.com/docs/ja/monitoring-usage.md#token-counter)メトリクス**: `query_source` 属性で `"auxiliary"` をフィルタリングし、`model` 属性でグループ化します。結果には、分類器のモデルによるその他の `"auxiliary"` の使用量も含まれます。
+* **[`api_request` イベント](https://code.claude.com/docs/ja/monitoring-usage#api-request-event)**: 個々のリクエストを確認するには、`query_source` 属性で `"auto_mode"` をフィルタリングします。結果には、その他の auto モードのチェックが含まれる場合があります。Claude Code v2.1.349 以降が必要です。
+
+個々のリクエストは[セッショントランスクリプト](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)には記録されません。
 
 ## 関連リソース
 

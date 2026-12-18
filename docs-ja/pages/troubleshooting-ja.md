@@ -76,7 +76,7 @@ Claude Code はほとんどの開発環境で動作するように設計され�
 
 ### 自動圧縮がスラッシングエラーで停止する
 
-`Autocompact is thrashing: the context refilled to the limit...` が表示される場合、自動コンパクションは成功しましたが、ファイルまたはツール出力がコンテキストウィンドウを数回連続で満杯に戻しました。Claude Code は進捗を遂行していないループで API 呼び出しを無駄にするのを避けるために再試行を停止します。
+`Autocompact is thrashing: the context refilled to the limit...` が表示される場合、自動圧縮は成功しましたが、その直後にコンテキストが上限まで再び満杯になることが数回連続で発生しています。原因の 1 つは、大きなファイルまたはツール出力です。
 
 回復するには：
 

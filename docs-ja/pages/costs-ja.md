@@ -137,8 +137,11 @@ Claude Code は最新のレポートを `~/.claude/usage-data/report.html` に�
 
 ### サブスクリプションに使用量クレジットを追加する
 
-[使用量クレジット](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) を使用すると、プランの使用量制限を超えて作業を続けることができます。これらを管理するには、`/login` を通じて claude.ai サブスクリプションにサインインした後、`/usage-credits` を実行します。このコマンドは API キー認証では利用できません。
-セルフサービス Enterprise 組織、Enterprise トライアル、および AWS Marketplace を通じて請求される Enterprise 組織では、コマンドには Claude Code v2.1.248 以降が必要です。以前のバージョンは [`Unknown command: /usage-credits`](https://code.claude.com/docs/ja/errors#unknown-command) で拒否します。開かれるものはロールによって異なります。
+[使用クレジット](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) を使用すると、プランの使用制限を超えて作業を続けることができます。これらを管理するには、`/login` を通じて claude.ai サブスクリプションにサインインした後、`/usage-credits` を実行します。このコマンドは API キー認証では利用できず、組織が使用クレジットをオンにできない場合は表示されないことがあります。
+
+セルフサービス Enterprise 組織、Enterprise トライアル、および AWS Marketplace を通じて請求される Enterprise 組織では、コマンドには Claude Code v2.1.248 以降が必要です。以前のバージョンは [`Unknown command: /usage-credits`](https://code.claude.com/docs/ja/errors#unknown-command) で拒否します。
+
+次の表は、ロールごとのコマンドの動作を示しています。
 
 | ロール | `/usage-credits` の動作 |
 | :- | :- |
@@ -168,19 +171,24 @@ Claude Code にアクセスする方法によって、利用可能なコント�
 
 デフォルトでは、Claude Code は開発者に表示するすべてのコスト数値を定価で計算するため、組織が契約レートを支払う場合、`/usage`、ステータス行、および OpenTelemetry の数値は請求書と一致しません。一致させるには、[`modelPricing`](https://code.claude.com/docs/ja/settings-reference#modelpricing) マネージド設定をレートに設定してください。この設定は Claude Code が報告する内容を変更し、Anthropic が請求する内容ではありません。Claude Code v2.1.242 以降が必要です。
 
-**1. 契約からレートを取得する**
+**1. 設定を書き込む**
 
-契約からの 100 万トークンあたりのレートを入力してください。Claude Code は Claude Console から取得しないため、契約が変更されたときに設定を更新してください。
+契約の条件を、次のフィールドのいずれかまたは両方に入力してください。[`modelPricing` エントリ](https://code.claude.com/docs/ja/settings-reference#modelpricing) に例があります。
 
-**2. 設定を書き込む**
+* **`overrides`**: 各モデルの 100 万トークンあたりのレート
+* **`multiplier`**: 一律の割引には 1 未満、マークアップには 1 より大きい値。マークアップには Claude Code v2.1.271 以降が必要です。
 
-`multiplier` を設定するか（定価からのフラット割引には 1 未満、マークアップには 1 超）、`overrides` の下に各モデルのトークンあたりの 4 つのレートをリストするか、またはその両方を実行してください。マークアップには Claude Code v2.1.271 以降が必要です。[`modelPricing` エントリ](https://code.claude.com/docs/ja/settings-reference#modelpricing) には形状とペースト可能な例があります。
+**2. 管理設定を通じてデプロイする**
 
-**3. マネージド設定を通じてデプロイする**
+[管理設定](https://code.claude.com/docs/ja/managed-settings.md)として配信してください。サーバー管理設定、MDM ポリシー、`managed-settings.json`、または [ポリシーヘルパー](https://code.claude.com/docs/ja/managed-settings.md#compute-the-policy-with-a-helper-program) を使用できます。
 
-[管理設定](https://code.claude.com/docs/ja/managed-settings.md)として配信してください。サーバー管理設定、MDM ポリシー、`managed-settings.json`、または [ポリシーヘルパー](https://code.claude.com/docs/ja/managed-settings.md#compute-the-policy-with-a-helper-program)。Claude Code はユーザー、プロジェクト、ローカル設定、および `--settings` のキーを無視します。
+**3. 設定が読み込まれたことを確認する**
 
-設定が読み込まれたことを確認するには、[管理設定を受け取った](https://code.claude.com/docs/ja/managed-settings.md#read-the-source-in-%2Fstatus) セッションで `/usage` を実行してください。Session ブロックの `Estimated cost` 行には `at your organization's configured rates` という注記が付きます。数値は推定値です。`/model` ピッカーの 100 万トークンあたりの価格は定価のままです。
+[管理設定を受け取った](https://code.claude.com/docs/ja/managed-settings.md#read-the-source-in-%2Fstatus) セッションで `/usage` を実行してください。Session ブロックの `Estimated cost` 行に `at your organization's configured rates` と表示されます。
+
+契約が変更されたときは設定を更新してください。
+
+数値は推定値です。`/model` ピッカーの 100 万トークンあたりの価格は定価のままです。
 
 ### Claude for Teams および Enterprise
 

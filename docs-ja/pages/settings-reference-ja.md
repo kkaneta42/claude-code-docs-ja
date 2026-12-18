@@ -37,6 +37,7 @@ agent:
 | [`allowManagedHooksOnly`](#allowmanagedhooksonly) | 組織がデプロイした[フック](https://code.claude.com/docs/ja/hooks.md)のみを実行します | フックと自動化 | Managed |
 | [`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) | 管理された [MCP](https://code.claude.com/docs/ja/mcp.md) 許可リストのみを適用します | MCP | Managed |
 | [`allowManagedPermissionRulesOnly`](#allowmanagedpermissionrulesonly) | [管理設定](https://code.claude.com/docs/ja/managed-settings.md)を[権限ルール](https://code.claude.com/docs/ja/permissions.md#managed-settings)の唯一の設定ソースにします | 権限設定 | Managed |
+| [`allowMobileSimulatorToolsOutsideSandbox`](#allowmobilesimulatortoolsoutsidesandbox) | 管理設定でサンドボックスが必須とされている環境で、Claude が[デスクトップ](https://code.claude.com/docs/ja/desktop.md)の iOS Simulator ペインを使用できるようにします | ツール | Managed |
 | [`allowNestedModelAccessUnderForceLogin`](#allownestedmodelaccessunderforcelogin) | ログインを制限しているセルフホストのランナーホストで [`--nested-model-access`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を許可します | 認証とプロバイダー | Managed |
 | [`alwaysThinkingEnabled`](#alwaysthinkingenabled) | すべてのセッションで[拡張思考](https://code.claude.com/docs/ja/model-config.md#extended-thinking)をオフにします | モデルと応答 | Any file |
 | [`apiKeyHelper`](#apikeyhelper) | 独自のコマンドで [API 認証情報](https://code.claude.com/docs/ja/authentication.md#credential-management)を生成します | 認証とプロバイダー | Any file |
@@ -100,7 +101,7 @@ agent:
 | [`disableDirectMcpSkills`](#disabledirectmcpskills) | 組織に対して、[コネクタ以外の MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#turn-on-skills-for-an-organization)をオンまたはオフにします | MCP | Managed |
 | [`disabledMcpjsonServers`](#disabledmcpjsonservers) | プロジェクトの [`.mcp.json`](https://code.claude.com/docs/ja/mcp#project-scope) から特定のサーバーを拒否します | MCP | Any file |
 | [`disableMobileSimulatorTools`](#disablemobilesimulatortools) | [デスクトップ](https://code.claude.com/docs/ja/desktop.md)の iOS Simulator ペインで Claude のツールをブロックします | ツール | Managed |
-| [`disableRemoteControl`](#disableremotecontrol) | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を、起動可能なすべての場所でオフにします | リモート、デスクトップ、通知 | Any file |
+| [`disableRemoteControl`](#disableremotecontrol) | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) をオフにします | リモート、デスクトップ、通知 | Any file |
 | [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | [デスクトップ](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)アプリの SSH および WSL セッションでユーザーが開く HTML ファイル内のスクリプトをオフにします | リモート、デスクトップ、通知 | Managed |
 | [`disableSideloadFlags`](#disablesideloadflags) | [プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)、[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)をサイドロードする CLI フラグを拒否します | エンタープライズと管理設定 | Managed |
 | [`disableSkillShellExecution`](#disableskillshellexecution) | [スキル](https://code.claude.com/docs/ja/skills.md)とカスタムコマンドがインラインシェルを実行しないようにします | プラグインとスキル | Any file |
@@ -122,7 +123,7 @@ agent:
 | [`fallbackModel`](#fallbackmodel) | プライマリモデルが過負荷のときに使用する[バックアップモデル](https://code.claude.com/docs/ja/model-config.md#fallback-model-chains)を指定します | モデルと応答 | Any file |
 | [`fastMode`](#fastmode) | 利用可能なセッションで [fast mode](https://code.claude.com/docs/ja/fast-mode.md) をオンにします | モデルと応答 | Any file |
 | [`fastModePerSessionOptIn`](#fastmodepersessionoptin) | セッションごとに [fast mode](https://code.claude.com/docs/ja/fast-mode.md) をオンにすることを必須にします | モデルと応答 | Any file |
-| [`feedbackDrafts`](#feedbackdrafts) | 確認用の[フィードバックの下書き](https://code.claude.com/docs/ja/tools-reference.md#sendfeedback-tool-behavior)を Claude がキューに入れるかどうかを制御します | プライバシーとテレメトリ | User or managed |
+| [`feedbackDrafts`](#feedbackdrafts) | 2026 年 12 月 7 日に、[Claude が下書きするフィードバック](https://code.claude.com/docs/ja/tools-reference.md#sendfeedback-tool-behavior)とともに削除されました | プライバシーとテレメトリ | User or managed |
 | [`feedbackSurveyRate`](#feedbacksurveyrate) | [セッション品質アンケート](https://code.claude.com/docs/ja/data-usage.md#session-quality-surveys)が表示される頻度を変更します | プライバシーとテレメトリ | Any file |
 | [`fileCheckpointingEnabled`](#filecheckpointingenabled) | [`/rewind`](https://code.claude.com/docs/ja/checkpointing) が復元するファイルスナップショットをオフまたはオンにします | メモリとコンテキスト | Any file |
 | [`fileSuggestion`](#filesuggestion) | 独自のコマンドから [`@` ファイルのオートコンプリート](https://code.claude.com/docs/ja/interactive-mode#quick-commands)を提供します | インターフェースとターミナル | Any file |
@@ -448,13 +449,13 @@ Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable モデルなど、常に思考する�
 
 ### `fallbackModel`
 
-プライマリモデルが過負荷または利用できない場合に Claude Code が順番に試すバックアップモデルを指定します。Claude Code はそのターンの残りの間、チェーン内で次に利用可能なモデルに切り替え、通知を表示します。チェーンがない場合、Claude Code は同じモデルで再試行した後にサーバーのエラーを表示し、ユーザーが自分で再試行するかモデルを切り替えることになります。
+プライマリモデルが過負荷または利用できない場合に Claude Code が順番に試すバックアップモデルを指定します。Claude Code はそのターンの残りの間、次に利用可能なバックアップモデルに切り替え、通知を表示します。
 
 切り替えが発生すると、フォールバックモデルでは 1 ターンの間[プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md#switching-models)がコールドの状態になります。次のメッセージでは再びプライマリモデルが最初に試されます。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: モデルのエイリアスまたは ID の配列。`"default"` はデフォルトモデルに展開されます
-* **デフォルト**: 未設定。失敗したリクエストは別のモデルで再試行されません
+* **デフォルト**: 未設定
 * **セッションごとの上書き**: `--fallback-model` は、1 つのセッションに限りこのキーよりも優先されます
 
 この例では、プライマリモデルが失敗した場合に、まず Sonnet 5、次に Haiku 5.5 を試します。
@@ -471,11 +472,11 @@ Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable モデルなど、常に思考する�
 
 利用可能なセッションで [fast mode](https://code.claude.com/docs/ja/fast-mode.md) をオンにします。トークンあたりのコストが高くても速度を優先したい、迅速な反復作業やライブデバッグなどの対話的な作業向けです。通常、このキーを手動で編集することはありません。`/fast` を実行すると `~/.claude/settings.json` に `fastMode: true` が書き込まれ、もう一度実行して fast mode をオフにするとキーが削除されます。
 
-Anthropic API では、Fable 5.2、Opus 5.5、Opus 5 が fast mode をサポートしています。Opus 4.8 以外のサポートされていないモデルで `/fast` を実行すると Opus に切り替わります。[fast mode がオンの状態でモデルを切り替える](https://code.claude.com/docs/ja/fast-mode.md#switch-models-while-fast-mode-is-on)を参照してください。Google Cloud's Agent Platform では、代わりに [`/fast` によって Fable 5.2 に切り替わり](https://code.claude.com/docs/ja/fast-mode#use-fast-mode-on-agent-platform)、このキーは書き込まれません。また、Claude Code は保存された `true` を無視します。
+Anthropic API では、Fable 5.2、Opus 5.5、Opus 5 が fast mode をサポートしています。Opus 4.8 以外のサポートされていないモデルで `/fast` を実行すると Opus に切り替わります。[fast mode がオンの状態でモデルを切り替える](https://code.claude.com/docs/ja/fast-mode.md#switch-models-while-fast-mode-is-on)を参照してください。[Google Cloud's Agent Platform](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform) および [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed) では、`/fast` はこのキーを書き込まず、Claude Code は保存された `true` を無視します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: Boolean
-  * `true`: Claude Code は、利用可能なセッションで fast mode をオンにします。Fable 5.2 では、さらに [Fable 5.2 の使用中に `/fast` を実行する](https://code.claude.com/docs/ja/fast-mode#switch-models-while-fast-mode-is-on)必要があります
+  * `true`: Claude Code は、利用可能なセッションで fast mode をオンにします。Fable 5.2 で保存された `true` を有効にするには、さらに [Fable 5.2 の使用中に `/fast` を実行する](https://code.claude.com/docs/ja/fast-mode#switch-models-while-fast-mode-is-on)必要があります
   * `false`: fast mode はオフのままです
 * **デフォルト**: 未設定。fast mode はオフです
 * **セッションごとの上書き**: [`CLAUDE_CODE_DISABLE_FAST_MODE`](https://code.claude.com/docs/ja/env-vars) は 1 つのセッションに限り fast mode をオフにし、このキーで再びオンにすることはできません
@@ -663,10 +664,16 @@ Claude Code は解析できない行を削除し、残りを保持します。[�
 
 #### `modelPricing` のフィールド
 
+`modelPricing` キーは 2 つのフィールドを受け取ります。
+
 | フィールド | 型 | 機能 |
 | :- | :- | :- |
 | `multiplier` | 0 より大きく 10 以下の数値 | `overrides` の行が対象としているかどうかにかかわらず、Claude Code が計算するすべてのコストをスケーリングします。1 未満は割引、1 より大きい値は上乗せです |
-| `overrides` | モデル ID から、`input`、`output`、`cacheRead`、`cacheWrite`（それぞれ 0 から 10000）を持つ料金オブジェクトへのマップ | そのモデルの 100 万トークンあたりの USD 料金で、4 つすべてが必須です。`cacheWrite` は 5 分と 1 時間の両方のキャッシュ書き込みを対象とします。[`modelPricing` の行が適用されるモデル](#which-models-a-modelpricing-row-applies-to)を参照してください |
+| `overrides` | モデル ID から、`input`、`output`、`cacheRead`、`cacheWrite5m`、`cacheWrite1h`（それぞれ 0 から 10000）を持つ料金オブジェクトへのマップ | そのモデルの 100 万トークンあたりの USD 料金です。[`modelPricing` の行が適用されるモデル](#which-models-a-modelpricing-row-applies-to)を参照してください |
+
+各 `overrides` の行には 5 つの料金すべてが必要です。ただし、従来の `cacheWrite` を指定すると、設定されていないキャッシュ書き込み料金がその値で補完されます。v2.1.334 より前のバージョンでは `cacheWrite` が必要です。
+
+Haiku 5.5 の[長いプロンプトの料金](https://code.claude.com/docs/ja/model-config.md#haiku-5-5-context-window-and-pricing)を設定するには、その行に `longPrompt` オブジェクトを追加し、`abovePromptTokens: 100000`、`input`、`output`、`cacheRead`、`cacheWrite5m`、`cacheWrite1h` を含めます。v2.1.334 以降が必要です。
 
 Claude Code は、fast mode の追加料金や[米国内のみでの推論の料金](https://platform.claude.com/docs/en/about-claude/pricing)を加算せず、行の料金を記述したとおりに使用します。`multiplier` も設定している場合、Claude Code はそれを行の料金に重ねて適用します。Claude Code は、解析できない料金を持つ行や、解析できない `multiplier` を削除し、残りを保持します。[壊れた設定ファイルを修正する](https://code.claude.com/docs/ja/settings.md#fix-a-broken-settings-file)を参照してください。
 
@@ -1076,7 +1083,7 @@ Claude Code はシェルコマンドを同じ方法では拒否しません。
 * [どのモードでも自動承認されないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)では、そのようなパスを読み取るシェルコマンドがいつプロンプトを表示するかを説明しています
 * [ブロック下のサンドボックス化されたコマンド](#sandboxed-commands-under-the-block)では、サンドボックス化されたコマンドが何を読み取れるかを説明しています
 
-シェルパーサーが追跡できない Bash コマンド（複数回ディレクトリを変更するものやサブシェルを実行するものなど）は、`bypassPermissions` モードでもプロンプトを表示します。プロンプトは、コマンドがどのパスを指定しているかに関わらず表示されます。このプロンプトは、コマンドが[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)で実行され、サンドボックスがブロックを強制する場合には適用されません。
+シェルパーサーが追跡できない Bash コマンド（複数回ディレクトリを変更するものやサブシェルを実行するものなど）は、`bypassPermissions` モードでも権限プロンプトを表示します。これには、作業ディレクトリ内のパスのみを指定するコマンドも含まれます。この権限プロンプトは、コマンドが[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)で実行され、サンドボックスがブロックを強制する場合には適用されません。
 
 Anthropic API への直接接続で auto モードまたは plan モードを使用している場合、[auto モードの分類器](https://code.claude.com/docs/ja/permission-modes.md#how-the-classifier-evaluates-actions)は、[本来であればプロンプトが表示されるシェルコマンド](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)を確認できます。
 
@@ -1457,6 +1464,8 @@ Bash 呼び出しが次のような形式の場合、Claude Code はその呼び
 ```
 
 [`!` シェルモードのプロンプト](https://code.claude.com/docs/ja/interactive-mode#shell-mode-with-prefix)で入力したコマンドは、`allowUnsandboxedCommands` が `true` か `false` かにかかわらず、ほとんどのセッションで[サンドボックスの外](https://code.claude.com/docs/ja/sandbox-reference.md#what-runs-outside-the-sandbox)で実行されます。
+
+管理設定でこのキーを `false` に、`sandbox.enabled` を `true` に設定すると、Claude Desktop v5.1231.0 以降では Claude の iOS Simulator ツールがオフになります。再びオンにするには、[サンドボックスが必須の場合でもシミュレーターツールをオンのままにする](https://code.claude.com/docs/ja/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)を参照してください。
 
 ### `sandbox.filesystem`
 
@@ -2657,12 +2666,14 @@ Claude Code が[メモリ](https://code.claude.com/docs/ja/memory.md#exclude-spe
 * **サイズ**: 会話のコンテキストがトークンのしきい値に達している。しきい値はデフォルトの 200,000 から[変更](#change-the-idle-compaction-threshold)できます
 * **アイドル時間**: 最後のリクエストから約 1 時間が経過しており、その時点までコンピューターがスリープしていない
 
-アイドル時のコンテキスト圧縮をオフにするには、このキーを `false` に設定します。
+`Resumed from a summary to save usage` と表示された場合は、[再開](https://code.claude.com/docs/ja/sessions.md#resume-a-session)したセッションを Claude Code が圧縮しています。
+
+アイドル時のコンテキスト圧縮と再開時の自動要約をオフにするには、このキーを `false` に設定します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: ブール値
   * `true`: Claude Code は条件を満たすアイドル状態の会話を圧縮します
-  * `false`: セッションがアイドル状態の間、Claude Code は圧縮しません
+  * `false`: Claude Code は、セッションがアイドル状態の間も、再開時に自動的にも圧縮しません
 * **デフォルト**: `true`
 * **セッションごとの上書き**: [`DISABLE_AUTO_COMPACT`](https://code.claude.com/docs/ja/env-vars) は、自動圧縮とともにアイドル時のコンテキスト圧縮もオフにします
 
@@ -5178,6 +5189,8 @@ Claude Desktop は、デスクトップ設定から派生したポリシー（�
 }
 ```
 
+`disableRemoteControl` を従業員のコンピューターにのみデプロイした場合でも、[Desktop SSH セッション](https://code.claude.com/docs/ja/desktop.md#ssh-sessions) は Remote Control に接続できます。Claude Code はリモートマシン上で実行され、そのマシンの設定を読み取るためです。
+
 ### `disableRemotePreviewScripts`
 
 SSH または WSL セッションで、デスクトップアプリの Browser ペインまたは [**Files** ペイン](https://code.claude.com/docs/ja/desktop.md#open-and-edit-files) で [HTML ファイルを開く](https://code.claude.com/docs/ja/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) ときに、スクリプトが実行されないようにします。キーを `true` に設定すると、ファイルペインはファイルをコードとして表示します。Browser ペインでの外部ブラウジングには影響しません。
@@ -5428,7 +5441,7 @@ Claude Code がプロバイダー名として認識しないエントリは削�
 
 * **`"customEndpoint"` セッション**: ホストを指定する変数（`ANTHROPIC_BASE_URL` など）
 * **Amazon Bedrock**: AWS SDK の `AWS_ENDPOINT_URL`、`AWS_ENDPOINT_URL_BEDROCK`、および `AWS_ENDPOINT_URL_BEDROCK_RUNTIME` 変数が Bedrock 独自のサービス外を指す場合。セッションは `"customEndpoint"` ではなく `"bedrock"` の下に留まります
-* **ゲートウェイサインイン URL**: セッションは `"gateway"` の下に留まり、[`forceLoginGatewayUrl`](#forcelogingatewayurl) もピンとしてカウントされます
+* **ゲートウェイサインイン URL**: マシン自身の管理設定にある [`forceLoginGatewayUrl`](#forcelogingatewayurl) の値もピンとしてカウントされます
 
 どの `env` ブロックがピンとしてカウントされるかは、リストが設定されている場所によって異なります：
 
@@ -5800,7 +5813,23 @@ Claude Code は `/config` の **Auto-update channel** で選択すると、ユ�
 
 ## ツール
 
-[Claude Code デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)で特定のツールをオフにします。ターミナル CLI はこれらのキーを無視します。ツール自体については、[Claude が利用可能なツール](https://code.claude.com/docs/ja/tools-reference.md)を参照してください。
+[Claude Code デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)で特定のツールを制御します。ターミナル CLI はこれらのキーを無視します。ツール自体については、[Claude が利用可能なツール](https://code.claude.com/docs/ja/tools-reference.md)を参照してください。
+
+### `allowMobileSimulatorToolsOutsideSandbox`
+
+管理設定で[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)を必須にしている場合（`sandbox.enabled` を `true` に、`sandbox.allowUnsandboxedCommands` を `false` に設定している場合）に、Claude がデスクトップアプリの iOS シミュレータペイン用のツールを使用できるようにします。デスクトップアプリはこのキーを読み取ります。ターミナル CLI は無視します。Claude Desktop v5.1231.0 以降が必要です。
+
+Claude がこれらのツールで開始するビルドとアプリは、サンドボックスの外で実行されます。キーを設定する場所については、[必須のサンドボックスでシミュレータツールをオンのままにする](https://code.claude.com/docs/ja/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)を参照してください。
+
+* **スコープ**: [`Managed`](#scopes)
+* **タイプ**: ブール値。ブール値 `true` のみが有効で、文字列 `"true"` は無視されます
+* **デフォルト**: 未設定。管理設定でサンドボックスが必須の場合、Claude のシミュレータツールはオフです
+
+```json managed-settings.json theme={null}
+{
+  "allowMobileSimulatorToolsOutsideSandbox": true
+}
+```
 
 ### `browserExternalPageTools`
 
@@ -5849,8 +5878,8 @@ Claude Code は `/config` の **Auto-update channel** で選択すると、ユ�
 * **スコープ**: [`Managed`](#scopes)
 * **タイプ**: ブール値。JSON ブール値`true`のみが有効です
   * `true`: デスクトップアプリは iOS シミュレータペインに対する Claude のツールをブロックします
-  * `false`: Claude のシミュレータツールは、デスクトップアプリ内の各ユーザーの設定トグルに従います
-* **デフォルト**: 未設定。Claude のシミュレータツールは、デスクトップアプリ内の各ユーザーの設定トグルに従います
+  * `false`: Claude のシミュレータツールは、[別の組織設定](https://code.claude.com/docs/ja/desktop-ios-simulator.md#turn-off-simulator-access)によってオフにされていない限り、デスクトップアプリ内の各ユーザーの設定トグルに従います
+* **デフォルト**: 未設定。Claude のシミュレータツールは、別の組織設定によってオフにされていない限り、各ユーザーの設定トグルに従います
 
 ```json managed-settings.json theme={null}
 {
@@ -5862,7 +5891,7 @@ Claude Code は `/config` の **Auto-update channel** で選択すると、ユ�
 
 ## プライバシーとテレメトリ
 
-Claude Code がセッションデータをどのくらいの期間保持し、何を送信するかを制御します。使用メトリクスとエラーレポートをオフにするスイッチは、設定キーではなく環境変数です。[`env`](#env) キーまたはシェルで `DISABLE_TELEMETRY`、`DISABLE_ERROR_REPORTING`、または `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` を設定します。[テレメトリサービス](https://code.claude.com/docs/ja/data-usage.md#telemetry-services) では、各環境変数が何を停止するかについて説明しています。2 つの例外は設定ファイルからオフになります。以下の [`feedbackDrafts`](#feedbackdrafts) は Claude が作成したフィードバック用、および以下の [`feedbackSurveyRate`](#feedbacksurveyrate) はセッションサーベイ用です。
+Claude Code がセッションデータをどのくらいの期間保持し、何を送信するかを制御します。使用メトリクスとエラーレポートをオフにするスイッチは環境変数です。[`env`](#env) キーまたはシェルで `DISABLE_TELEMETRY`、`DISABLE_ERROR_REPORTING`、または `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` を設定します。[テレメトリサービス](https://code.claude.com/docs/ja/data-usage.md#telemetry-services) では、各環境変数が何を停止するかについて説明しています。設定ファイルからセッションサーベイをオフにするには、[`feedbackSurveyRate`](#feedbacksurveyrate) キーを使用します。
 
 ### `attributionProject`
 
@@ -5901,6 +5930,19 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 リポジトリ自体の設定ファイルからこのキーを使用するには、[リポジトリのフォルダーを信頼する](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)か、そのフォルダーを信頼範囲に含む上位フォルダーを信頼してください。`claude -p` と SDK の実行では、その信頼が直接または上位フォルダーを通じてすでに設定されている場合にのみ、リポジトリのファイルからこのキーを読み込みます。
 
+#### セッションの claude.ai Project を設定する
+
+このセッションの使用状況を claude.ai Project の下でレポートするには、`/project https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13` のように、Project のアドレスまたは ID を指定して `/project` を実行します。現在の Project を確認するには、`/project` を単独で実行します。設定した Project は、[別のソースが優先される](#which-source-sets-the-project)場合を除き、Claude Code が再起動するまで適用されます。v2.1.347 以降では、[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md) は再起動後もその Project を保持します。v2.1.347 より前は、セッションをバックグラウンドに移動すると Project が適用されなくなっていました。
+
+Claude Code v2.1.345 以降、[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)、および [Project を送信するための要件](#attributionproject) を満たすセッションが必要です。組織の [データとコンプライアンスの設定](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags) に応じて、Enterprise プランでベータ版として利用できます。
+
+`/project` で設定した Project は、保存またはクリアできます。
+
+* **保存する**: ターミナルで `/project <id> --save` を実行すると、同じフォルダーで開始する以降のセッションでもその Project が保持されます。リポジトリの他のフォルダーのセッションでも使用できます。どのフォルダーで使用できるかは、コマンドの確認メッセージに表示されます。
+* **クリアする**: Project の使用を停止するには、`/project clear` を実行します。保存した場合は、同じフォルダーで `/project clear --save` を実行します。
+
+単発の `claude -p` 実行や [分割ペインのチームメイト](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode) に Project を適用するには、Claude Code を起動する前に `CLAUDE_CODE_ATTRIBUTION_PROJECT` 環境変数に Project の ID を設定します。
+
 #### Claude apps ゲートウェイ経由の使用状況
 
 使用状況レポートでは、Claude apps ゲートウェイの使用状況を Project 別に表示できません。管理者が `admin.billing_group_tag` を設定している場合は、`attributionProject` を自分の IdP グループのいずれかに設定すると、支出がその請求グループの下に記録されます。ゲートウェイと自分のマシンの両方で v2.1.327 以降が必要です。
@@ -5912,8 +5954,9 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 複数の場所で Project が指定されている場合、Claude Code は次のうち有効な値を持つ最初のものを送信します。
 
 1. [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数
-2. `attributionProject` を設定している、最も優先順位の高い [設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-precedence)。その値が有効な Project ID でない場合、Claude Code は下位のファイルをスキップし、組織のデフォルトに進みます。
-3. `attributionProjectPolicy` による組織のデフォルト
+2. [`/project`](#set-the-claude-ai-project-for-a-session) で設定した Project。ただし、管理者が管理設定で `attributionProject` を設定している場合を除きます
+3. `attributionProject` を設定している、最も優先順位の高い [設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-precedence)。その値が有効な Project ID でない場合、Claude Code は下位のファイルをスキップし、組織のデフォルトに進みます。
+4. `attributionProjectPolicy` による組織のデフォルト
 
 #### インタラクティブセッションでの起動時の行の問題を修正する
 
@@ -5976,23 +6019,9 @@ Claude Code は各トランスクリプトが、この制限と [`cleanupPeriodD
 
 ### `feedbackDrafts`
 
-[Claude が作成したフィードバック](https://code.claude.com/docs/ja/tools-reference.md#sendfeedback-tool-behavior) を制御します。Claude がレビュー用のフィードバックドラフトをキューに入れることができるかどうか、および Claude Code が Claude がドラフトをキューに入れたときにカードを表示するかどうかを制御します。
-
-* **スコープ**: [`User or managed`](#scopes)
-* **タイプ**: 文字列。`"notify"`、`"quiet"`、または `"off"` のいずれか
-  * `"notify"`：Claude Code は Claude がドラフトをキューに入れたときにプロンプトの上にカードを表示します。デフォルトではセッションあたり [最大 3 枚のカード](https://code.claude.com/docs/ja/tools-reference.md#what-you-see-when-claude-drafts)
-  * `"quiet"`：Claude はカードなしでドラフトを作成します。プロンプトフッターでキューに入れられたドラフトの数を確認し、`/feedback` でレビューします
-  * `"off"`：Claude Code は SendFeedback ツールを削除するため、Claude はドラフトをキューに入れることができません
-* **デフォルト**: `"notify"`
-* **セッションごとの上書き**: [`CLAUDE_CODE_SEND_FEEDBACK`](https://code.claude.com/docs/ja/env-vars) を `0` に設定すると、1 つのセッションでこの機能がオフになります
-
-```json settings.json theme={null}
-{
-  "feedbackDrafts": "quiet"
-}
-```
-
-`/config` に **Claude-drafted feedback** として表示されます。これはこのキーをユーザー設定に書き込みます。`/config` 行は [Claude がフィードバックドラフトを作成できるセッション](https://code.claude.com/docs/ja/tools-reference.md#sessions-without-claude-drafted-feedback) でのみ表示されます。`"off"` を設定してもこれは非表示にならないため、同じ行から機能を再度オンにできます。管理設定の値はユーザー設定より優先されるため、管理者がこのキーを設定すると、行は管理値を表示し、変更しても効果がありません。Claude Code はプロジェクトおよびローカル設定でこのキーを無視します。
+> [!WARNING]
+>
+> 2026 年 12 月 7 日に、[Claude が作成したフィードバック](https://code.claude.com/docs/ja/tools-reference.md#sendfeedback-tool-behavior) とともに削除されました。
 
 ### `feedbackSurveyRate`
 

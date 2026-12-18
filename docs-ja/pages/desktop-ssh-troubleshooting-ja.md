@@ -165,6 +165,16 @@ Desktop を終了して再度開きます。
 * **フィンガープリントが一致しない、または確認できない場合**: 再度接続しないでください。保存されたキーを削除します。`Host '<name>' is known` の下にある `Found key in <file>:<line>` 行に、キーを含むファイルが示されています。`ssh-keygen -R "<name>" -f <file>` を実行します。ホストキーを複数のファイルに保存している場合は、それぞれからキーを削除します。ファイルを変更できない場合は、コンピューターの管理者に伝えてください。
 * **すべてのフィンガープリントが一致する場合**: Desktop で再試行します。Desktop がキーを再度拒否する場合は、[Desktop のログを取得してください](#get-claude-desktops-logs)。
 
+### 古い暗号化方式と `Incompatible SSH server`
+
+SSH サーバーまたは自分のキーが古い暗号化方式を使用している場合、警告 `Claude may stop connecting to <host>` またはエラー `Incompatible SSH server` が表示されます。どの方式かを確認するには、警告の **Details** またはエラーの **View details** を選択します。
+
+その方式に応じた変更を行い、Claude Desktop を終了して再度開きます。
+
+* **`SSH key exchange`、または `no matching key exchange method`**: サーバーの OpenSSH を更新します。テキストに `jump host` とある場合は、ジャンプホストの OpenSSH を更新します。その `sshd_config` に `KexAlgorithms` 行がある場合は、Claude Desktop が受け入れる `ecdh-sha2-nistp521` を追加し、`sshd` をリロードします。
+* **`SSH key type ssh-dss (DSA)`**: `ssh-keygen -t ed25519` で Ed25519 キーを作成し、その公開キーをサーバーの `~/.ssh/authorized_keys` に追加します。接続の **SSH key (optional)** フィールドに新しい秘密キーのパスを設定し、`ssh-add -d` とそのキーのパスを指定して SSH エージェントから DSA キーを削除します。
+* **`no matching` の後に `host key type`、`cipher`、または `MAC` が続く場合**: サーバーの管理者に SSH サーバーの更新を依頼してください
+
 ### SSH ログイン後のリモートセットアップの失敗
 
 次のメッセージは、SSH ログインは成功したものの、Claude Desktop がリモートマシンの `~/.claude/remote/` に Claude Code をコピーできなかったか、そこで起動できなかったことを意味します。
@@ -203,7 +213,7 @@ SSH セッション内の一部のエラーカードは、停止したセッシ�
 Claude Desktop が切断されている間、たとえば次のような理由でタスクが停止したり待機したりすることがあります。
 
 * **リモートマシン上の Claude Code のサインインの有効期限が切れた**: タスクは Desktop が再接続するまで待機するか、`Claude Code on <host> stopped when its sign-in ended` と表示されて停止します。次回これを避けるには、[タスクを夜間に実行し続ける](https://code.claude.com/docs/ja/desktop-ssh.md#keep-a-task-running-overnight)に従ってください。
-* **Claude がユーザーからの承認または回答を必要としている**: Claude が尋ねる頻度を減らすには、[切断する前にタスクを準備する](https://code.claude.com/docs/ja/desktop-ssh.md#prepare-a-task-before-you-disconnect)を参照してください
+* **Claude がユーザーからの承認または回答を必要としている**: Claude が尋ねる頻度を減らすには、[権限プロンプトと質問を減らす](https://code.claude.com/docs/ja/desktop-ssh.md#reduce-permission-prompts-and-questions)を参照してください
 
 不在中に停止したタスクを続行するには、そのセッションを開き、**Try again** を選択するか、タスクの会話でメッセージを送信します。
 

@@ -57,7 +57,7 @@ rules:
     verdict: { claude: comments, seats: 2 }
     override:
       - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }
-  - purpose: "A change to the review rules takes two people."
+  - purpose: "A change in a .claude folder takes two people."
     paths: ["**/.claude/**"]
     nested: inherit
     verdict: { claude: comments, seats: 2 }
@@ -80,7 +80,7 @@ rules:
     paths: ["**"]
     verdict: { claude: comments, seats: 2 }
     advisory: [claude/code_review]
-  - purpose: "A change to the review rules takes two people."
+  - purpose: "A change in a .claude folder takes two people."
     paths: ["**/.claude/**"]
     nested: inherit
     verdict: { claude: comments, seats: 2 }
@@ -134,6 +134,8 @@ observe モードで表示される **Claude Approvals** チェックのタイ�
 マージの 5 分後に、チェックのタイトルが **(observe mode)** または **Observe mode ended** で始まる各プルリクエストに `@claude approvals rerun` とコメントします。フォークからのプルリクエストでは、[先に変更内容を確認し、最新コミットの完全な SHA を追加してください](https://code.claude.com/docs/ja/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)。
 
 **3. GitHub で Claude Approvals を必須にする**
+
+チェックを必須にするのは、デフォルトブランチに[ルートポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md#where-to-put-a-policy-file)があるリポジトリ、または[組織ポリシー](https://code.claude.com/docs/ja/approvals-policy.md#organization-policy)のルールに一致するリポジトリのみにしてください。それ以外のリポジトリでは、必須チェックがマージをブロックする可能性があります。
 
 デフォルトブランチと列挙した各ブランチについて、[ステータスチェックのパスを必須にし](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging)、**Claude Approvals** を追加します。そのソースとして、チェックを報告した Claude アプリを選択します。
 

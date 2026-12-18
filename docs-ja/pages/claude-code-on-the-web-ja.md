@@ -264,7 +264,7 @@ Teleport には claude.ai のサブスクリプション認証が必要です。
 
 ### クラウドセッションからコンピューター上のフォルダを使用する
 
-Mac または Linux コンピューターをクラウドセッションに接続すると、Claude はそのコンピューターにしかないツールやファイルを使用できます。たとえば、クラウドマシンには Xcode がありませんが、Claude は Mac 上で Xcode ビルドを実行し、その結果を読み取って、クラウドで作業を続けることができます。
+コンピューターをクラウドセッションに接続すると、Claude はそのコンピューターにしかないツールやファイルを使用できます。たとえば、Claude は Mac 上で Xcode ビルドを実行し、その結果を読み取って、クラウドで作業を続けることができます。
 
 セッションはクラウドで実行されますが、Claude Desktop を介してコンピューターにアクセスします。コンピューター上でアプリを開いたままにしてください。そうしないと、クラウドセッションはツールやファイルにアクセスできません。
 
@@ -274,8 +274,8 @@ Mac または Linux コンピューターをクラウドセッションに接続
 >
 > コンピューターの接続は、Pro、Max、Ultra、Team プランで、[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)外で自分で開始したセッションにおいて利用できます。要件はプランによって異なります：
 >
-> * **Pro、Max、Ultra**：[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) v5.11492.5 以降
-> * **Team**：Claude Desktop v19.28495.0 以降。さらに、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) で **Remote Control** トグルと **Remote tool calling** トグルの両方をオンにする必要があります。
+> * **Pro、Max、Ultra**：macOS または Linux では [Claude Desktop](https://code.claude.com/docs/ja/desktop.md) v5.11492.5 以降、x64 Windows では v19.28495.0 以降。Windows コンピューターの接続は段階的に展開中です。
+> * **Team**：macOS または Linux で Claude Desktop v19.28495.0 以降。さらに、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) で **Remote Control** トグルと **Remote tool calling** トグルの両方をオンにする必要があります。
 
 #### Claude Desktop をセットアップする
 
@@ -285,12 +285,15 @@ Mac または Linux コンピューターをクラウドセッションに接続
 * **Cloud sessions on this computer** の下で **Let cloud sessions use this computer** トグルをオンにしてから、**Allow** ボタンを選択します。
 * Claude に作業させたいフォルダ（Xcode プロジェクトなど）が **Folders** リストにない場合は、**Add folder** ボタンを選択します。
 
+Windows で Claude がコンピューターを使用できない場合は、**Folders** の下にその理由を示す行がないか確認してください。
+
 #### セッションをコンピューターに接続する
 
 新しいクラウドセッションを開始し、「Mac で Xcode ビルドを実行して」のようなリクエストを送信します。セッションのリポジトリを信頼するかどうか Claude に尋ねられた場合は、リストを確認して承認します。その後、Claude はコンピューター上のフォルダを使用する許可を求めます。**Allow** ボタンを選択する前に、接続によって何が変わるかを把握しておいてください：
 
 * **Claude が使用するファイル**：Claude はそのフォルダ内のファイルを使用します。これは、セッションがクラウド上に持つリポジトリのコピーとは別のものです。フォルダが、セッションからプッシュできる GitHub リポジトリのクローンである場合は、Claude にクラウドでの変更をプッシュさせ、それをフォルダにプルするよう依頼してください。
-* **Claude がアクセスできる範囲**：コマンドはフォルダ内で開始されますが、Claude はフォルダ外のファイルにもアクセスできます。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では事前に確認せずにコマンドを実行してファイルを編集し、[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)では確認せずにコマンドを実行できます。Claude を制限するには、コンピューター上の `~/.claude/settings.json` に[拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)を追加し、シェルコマンドの[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)をオンにします。
+* **Claude がアクセスできる範囲**：コマンドはフォルダ内で開始されますが、Claude はフォルダ外のファイルにもアクセスできます。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では事前に確認せずにコマンドを実行してファイルを編集します。macOS または Linux では、[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)でも確認せずにコマンドを実行できます。
+* **Claude を制限する方法**：コンピューター上の `~/.claude/settings.json` に[拒否ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)を追加します。macOS または Linux では、シェルコマンドの[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)もオンにします。Windows では、コマンドはサンドボックスなしで実行されます。
 * **共有とサインイン**: セッションは共有できず、[信頼済みデバイス](https://code.claude.com/docs/ja/remote-control.md#trusted-devices)でのみ開くことができます。そのため、まだ信頼されていないブラウザや Desktop アプリでは、再度サインインを求められることがあります。これらの制限はどちらも、切断した後もセッションに適用されたままになります。
 
 claude.ai または Desktop でコンピューターの接続を解除するには、セッション上部にあるそのラベルを選択し、**Disconnect** ボタンを選択します。
@@ -498,7 +501,7 @@ Claude は GitHub のレビューコメントスレッドを解決する一環�
 
 | メッセージ | 意味 |
 | - | - |
-| `Cloud sessions aren't available with <provider>. They run on Anthropic's infrastructure and require an Anthropic account.` | Claude Code がサードパーティプロバイダー向けに設定されています。メッセージには、`Amazon Bedrock` や `Google Vertex AI` など、設定で使用されているラベルでプロバイダー名が示されます。たとえば `CLAUDE_CODE_USE_BEDROCK` の設定を解除するなどしてそのプロバイダーの設定を削除し、Anthropic アカウントでサインインしてください（`claude auth login`）。 |
+| `Cloud sessions aren't available with <provider>.` | Claude Code がサードパーティプロバイダー向けに設定されています。メッセージには、`Amazon Bedrock` や `Google Vertex AI` など、設定で使用されているラベルでプロバイダー名が示されます。たとえば `CLAUDE_CODE_USE_BEDROCK` の設定を解除するなどしてそのプロバイダーの設定を削除し、Anthropic アカウントでサインインしてください（`claude auth login`）。 |
 | `Cloud sessions are disabled by your organization's policy. Contact your organization admin to enable them.` | `allow_remote_sessions` 組織ポリシーがオフになっています。[Cloud sessions are disabled by your organization's policy](https://code.claude.com/docs/ja/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy) を参照してください。メッセージに、このセッションが使用している認証情報の名前が示されている場合は、[Cloud sessions use your claude.ai login](https://code.claude.com/docs/ja/errors.md#cloud-sessions-use-your-claude-ai-login) を参照してください。 |
 | `Couldn't verify your organization's policy for cloud sessions. Check your network connection and try again.` | Claude Code が組織のポリシーの読み込みを完了していないため、クラウドセッションが許可されていると仮定せずに送信を拒否しています。ネットワーク接続を確認して再試行してください。 |
 | `Cloud sessions aren't available:` の後に原因が続くもの | 組織のポリシーの読み込みに失敗しました。メッセージの残りの部分に失敗の内容が示されています。示された原因に対処してください。[Couldn't verify your organization's policy for cloud sessions](https://code.claude.com/docs/ja/errors.md#couldnt-verify-your-organizations-policy-for-cloud-sessions) を参照してください。 |

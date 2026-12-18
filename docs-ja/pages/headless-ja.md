@@ -190,6 +190,8 @@ Claude Code が stdin を読み込めない場合（例えば、Claude Code を�
 claude -p "Summarize this project" --output-format json
 ```
 
+エラーを Claude の回答として扱わないように、`result` フィールドを使用する前に `is_error` フィールドを確認してください。サインインの失敗やレート制限などの [API エラー](https://code.claude.com/docs/ja/agent-sdk/agent-loop.md#handle-the-result)によって実行が終了した場合、`is_error` は `true` になります。その場合でも `subtype` フィールドは `"success"` のままです。
+
 特定のスキーマに準拠した出力を取得するには、`--output-format json` を `--json-schema` と [JSON Schema](https://json-schema.org/) 定義と共に使用します。応答には、リクエストに関するメタデータ（セッション ID、使用状況など）が含まれ、構造化出力は `structured_output` フィールドに入ります。
 
 この例は、関数名を抽出して文字列の配列として返します。

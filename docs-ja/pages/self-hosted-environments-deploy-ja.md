@@ -654,8 +654,6 @@ secrets:
 2. 各セッションのプロセスツリーを終了します。これには Claude がまだ実行していたコマンドも含まれますが、[シェルコマンドの終了後も実行し続けているプロセス](#processes-a-stopped-session-leaves)は含まれません。
 3. [`post-session` ライフサイクルフック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#post-session)を実行します。
 
-ランナーはドレイン中も Anthropic へのポーリングを続けます。これによりセッションはそのランナーに割り当てられたままになるため、`post-session` フックがコミットされていない作業を保存している間に、別のランナーがそのセッションを引き継ぐことはありません。
-
 ログに記録される時間は、次の値の合計です：
 
 * ステップ 1 の `--drain-wait-sec`（デフォルトは 0 秒）
@@ -664,20 +662,21 @@ secrets:
 * 固定の 15 秒の余裕
 * [`--push-outcome-on-release`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) が設定されている場合はさらに 30 秒
 
-デフォルト設定では 0 + 5 + 60 + 15 = 80 秒になります。ランナーはすべてのセッションを同時にドレインするため、`--capacity` を増やしてもこの時間は増えません。
-
 次のいずれかのフラグを設定する場合は、より多くの時間を確保してください：
 
 * **[`--retire-at`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を使用する場合**：リタイア時刻とホストが停止する時刻の間に、典型的なターンが終了するのに十分な時間、[ランナーのライフサイクル](https://code.claude.com/docs/ja/self-hosted-environments#runner-lifecycle)で説明されているバックグラウンドタスクの待機時間、およびログに記録された時間を確保してください。リタイア時刻は起動のたびに計算します。例えば `date +%s` にランナーの想定稼働時間を加えます。
-* **[`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal) を使用する場合**：停止タイムアウトには、設定した分数と、ドレイン開始前のさらなる待機時間（デフォルト設定では 75 秒）も含める必要があります。両方については[最初のシグナルを超えてドレインを遅延させる](#defer-the-drain-past-the-first-signal)で説明しています。ランナーはこの長い時間も起動時にログに記録します。
+* **[`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal) を使用する場合**：停止タイムアウトには、ドレイン開始前の時間も含める必要があります。[停止タイムアウトをサイズ設定する](#size-the-stop-timeout)を参照してください。
 
 ### 再起動の前に実行中のターンを終了させる
 
-ローリング再起動の前に実行中のターンを終了させるには、`--drain-wait-sec` を設定し、停止タイムアウトを少なくともその待機時間に 80 秒を加えた値に引き上げてください。デフォルトの待機時間 `0` では、再起動によってまだ実行中のターンが中断され、セッションは[プッシュされていない作業](#resumed-sessions-lose-unpushed-work)を失った状態で別のランナーで再開されます。
+ローリング再起動の前に実行中のターンを終了させるには、`--drain-wait-sec` を設定し、停止タイムアウトを引き上げてください。デフォルトの待機時間 `0` では、再起動によってまだ実行中のターンが中断され、セッションは[プッシュされていない作業](#resumed-sessions-lose-unpushed-work)を失った状態で別のランナーで再開されます。
 
-* **`--drain-wait-sec`**：終了させたいターンとバックグラウンドタスクにかかる時間と同程度に設定します。これは最大値です：それらが先に終了した場合、待機は早めに終わります。
-* **停止タイムアウト**：Kubernetes では `terminationGracePeriodSeconds`、Docker Compose では `stop_grace_period` です。例えば `--drain-wait-sec 120` の場合、[Kubernetes](#kubernetes) または [Docker Compose](#docker-compose) のレシピの `90` を `200` に置き換えます。
-* **他のシャットダウン設定を変更した場合**：80 秒はデフォルト設定の場合の値です。使用するフラグで 1 つのランナーを起動し、起動時の行 `This runner needs up to` に示される数値（待機時間を含みます）以上を使用してください。[`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal) を設定している場合は、次の起動時の行で `Size the stop timeout to at least` の後に示される、より大きい数値を使用してください。これらの数値に加算される要素は[シャットダウンタイミング](#shutdown-timing)に記載されています。
+停止タイムアウトは待機時間をカバーする必要があるため、先に待機時間を決めてください：
+
+* **`--drain-wait-sec`**：終了させたいターンとバックグラウンドタスクにかかる時間と同程度に設定します。それらが先に終了した場合、待機は早めに終わります。
+* **停止タイムアウト**：デフォルト設定では、少なくともその待機時間に 80 秒を加えた値にします。例えば `--drain-wait-sec 120` の場合、[Kubernetes](#kubernetes) または [Docker Compose](#docker-compose) のレシピの `90` を `200` に置き換えます。
+
+他の[シャットダウン設定](#shutdown-timing)を変更した場合は、使用するフラグで 1 つのランナーを起動してください。起動時の行 `This runner needs up to` に示される数値（待機時間を含みます）以上を使用してください。`--defer-shutdown-max-min` を設定している場合は、ランナーが次に出力する[より大きい数値](#size-the-stop-timeout)を使用してください。
 
 > [!WARNING]
 >
@@ -699,13 +698,13 @@ secrets:
 * **`n` 分が経過したとき**：ランナーは、アイドルかどうかにかかわらず、まだ保持しているすべてのセッションをリリースします。ランナーはターン途中のセッションのターンが終了するのを待ち、ターンのバックグラウンドタスクのためにさらに最大 60 秒待ってから、そのセッションをリリースします。
 * **リリース後の猶予が経過したとき**：ランナーはまだ保持しているセッションをドレインし、コントロールプレーンは各ドレインされたセッションを別のランナーにすぐに再キューイングします。リリース後の猶予は `n` 分が経過したときに開始され、デフォルトでは 75 秒です。`--drain-wait-sec` を 60 秒より大きく設定した場合、リリース後の猶予は代わりに `--drain-wait-sec` + 15 秒になります。
 
-任意のステージで、ランナーはセッションを保持しなくなるとすぐに 0 で終了します。2 番目のシグナルはステージを短縮します：`--defer-shutdown-max-min` なしの最初のシグナルの場合と同様に、ランナーは直ちにドレインします。ドレインが進行中になると、次のシグナルはランナーを強制終了します。これは、ドレインを開始したのが 2 番目のシグナルであっても、リリース後の猶予の経過であっても同じです。
+任意のステージで、ランナーはセッションを保持しなくなるとすぐに 0 で終了します。直ちに[ドレイン](#shutdown-timing)するには、最初の 2 つのステージ中に 2 番目のシグナルを送信します。ドレインが進行中になると、次のシグナルはランナーを強制終了します。
 
 #### 停止タイムアウトをサイズ設定する
 
-ホストの停止タイムアウトに、少なくとも 3 つの部分の合計を与えてください：設定する `n` 分、リリース後の猶予、[シャットダウンタイミング](#shutdown-timing)で説明されているドレインです。デフォルト設定ではリリース後の猶予は 75 秒、ドレインは最大 80 秒かかるため、`n` 分 + 155 秒を確保してください。`--defer-shutdown-max-min` が設定されている場合、ランナーはこの合計を起動時に出力します。
+`--defer-shutdown-max-min <n>` を設定している場合は、ホストの停止タイムアウトに、少なくとも `n` 分、リリース後の猶予、[ドレイン](#shutdown-timing)の合計を与えてください。デフォルト設定ではリリース後の猶予は 75 秒、ドレインは最大 80 秒かかるため、`n` 分 + 155 秒を確保してください。ランナーはこの合計を起動時に `Size the stop timeout to at least` の後に出力します。
 
-ランナーが終了する前に停止タイムアウトが切れると、まだ保持しているセッションでは `post-session` フックが実行されません。ランナーは登録解除されないため、コントロールプレーンがそれらのセッションを再キューイングするまでに数分、場合によってはそれ以上かかることがあります。停止タイムアウトにその合計を与えることができない場合は、`--defer-shutdown-max-min` を設定しないままにして、ランナーが最初のシグナルでドレインするようにしてください。
+ランナーが終了する前に停止タイムアウトが切れると、まだ保持しているセッションでは `post-session` フックが実行されません。停止タイムアウトにその合計を与えることができない場合は、`--defer-shutdown-max-min` を設定しないままにして、ランナーが最初のシグナルでドレインするようにしてください。
 
 ### 実行中の post-session フックに到達するもの
 
@@ -790,18 +789,20 @@ auto モードのチェックは Claude Code からサーバーへ移行しつ�
 [オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を使用している場合は、`spawn-runner` フックが使用するイメージと環境変数でこれらの変更を行ってください。これらのランナーは再起動しないでください。以下の手順で再起動するよう記載されている箇所では、代わりに新しく起動したランナーで新しいセッションを開始します。
 
 1. **ゲートウェイを確認します。** プロキシまたはゲートウェイを使用している場合は、それが [auto モードのチェックをそのまま転送する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ことを確認してください。
-2. サーバー側のチェックがすでにオンになっている場合でも、**Claude Code を[最新バージョン](#pin-the-version)（最低でも v2.1.345）に更新します**。
+2. **Claude Code を更新し**、[最新バージョン](#pin-the-version)（v2.1.345 以上）にします。サーバー側のチェックが有効になっているランナーも対象です。
 3. **チェックをオフにする設定を削除します:**
    * `CLAUDE_CODE_AUTO_MODE_SERVER=0`
    * `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`。ゲートウェイまたはクラウドプロバイダーでこれが必要な場合は、そのまま残し、ランナーの環境で `CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定します。管理設定でこれを設定している場合は、管理設定で設定します。
-4. **リポジトリの接続設定をランナーにコピーします。** auto モードが機能するためには、リポジトリの Claude Code 設定で Claude がモデルに接続する方法を制御することはできません。リポジトリの設定でこれらのいずれかを設定しており、それを信頼できる場合は、ランナーにも設定してください。ランナーに設定すると、すべてのリポジトリに適用されます:
+
+     セッションが Anthropic API を直接、または `HTTPS_PROXY` 経由で呼び出す場合は、経由するプロキシが[ベータ機能](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)を受け入れるようになった時点で `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` を削除してください。この場合、`CLAUDE_CODE_AUTO_MODE_SERVER=1` ではこれを上書きできないためです。
+4. **リポジトリの接続設定をランナーにコピーします。** チェックがサーバーに移行した後は、リポジトリの [Claude Code 設定](https://code.claude.com/docs/ja/settings.md#settings-files-and-who-they-affect)からのみ提供される接続設定を auto モードで使用できなくなります。リポジトリの設定でこれらのいずれかを設定しており、それを信頼できる場合は、ランナーにも設定してください。ランナーに設定すると、すべてのリポジトリに適用されます:
 
    * **Amazon Bedrock または Google Cloud:** [こちらのガイドに従ってください](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)。
    * **プロキシまたは証明書**（`HTTPS_PROXY` や `NODE_EXTRA_CA_CERTS` など）: ランナーの環境変数に追加します。
 
    ランナーはゲートウェイアドレス（`ANTHROPIC_BASE_URL`）を上書きするため、ランナーには設定しないでください。
 5. **[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)を確認します。** 特定の環境変数のみを Claude Code に渡している場合は、`CLAUDE_CODE_AUTO_MODE_SERVER` と、手順 4 で設定した環境変数を追加してください。
-6. **ランナーがアイドル状態のときに再起動し、**[サーバー側のチェックがオンになっていることを確認します](#check-auto-mode-server-review)。このテストでは、手順 4 を見落としていたかどうかはわかりません。
+6. **ランナーがアイドル状態のときに再起動し、**[サーバー側のチェックがオンになっていることを確認します](#check-auto-mode-server-review)。このテストでは、手順 4 を見落としていたかどうかはわかりません。ランナーが `Claude Code started without` をログに記録した場合は、その指示に従ってください。
 
 **他のランナーも**同じ方法で**更新します**。再起動する前に、セッションに[作業をプッシュ](#resumed-sessions-lose-unpushed-work)させてください。
 
@@ -839,13 +840,15 @@ auto モードのチェックは Claude Code からサーバーへ移行しつ�
 
 以下の手順は、ホスト上で root 以外のユーザーとしてランナーを実行していることを前提としています。ランナーを `root` として実行している場合、そのセッションが自らファイルを touch できてしまうため、まず専用ユーザーとして実行するようにしてください。
 
-**1. ファイルのパスを選ぶ**
+**1. ファイル用のディレクトリを作成する**
 
-`/var/lib/claude-hold/hold-idle` など、セッションが書き込めないディレクトリ（すべての上位ディレクトリを含む）にあるローカルの通常ファイルを選び、セッションがそのファイルに書き込めないようにします。ランナーとそのセッションは 1 つの OS ユーザーを共有するため、まずそのディレクトリを `root` などの別のユーザーの所有で、モード `755` で作成します。
+`/var/lib/claude-hold` などのローカルディレクトリを、モード `755` で、`root` などランナーとは別のユーザーの所有として作成します。ランナーとそのセッションは 1 つの OS ユーザーを共有するため、そのユーザーがこのディレクトリとその上位のディレクトリに書き込めないことを確認してください。
 
 **2. ランナーを起動する**
 
-シェルから、`--hold-idle-file`、`--release-idle-session-min`、および [`--max-hold-min`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を指定してランナーを起動します。`--max-hold-min` は保持の上限で、セッションがアイドル状態になった時点から数えます。指定しない場合、上限は 1 日です。`--release-idle-session-min` より大きい値を設定してください。そうしないと何も保持されません。`<writable-dir>` は[クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-manually)の説明に従って置き換えてください。この例では、アイドル状態のセッションを 30 分後に解放し、保持されたセッションをアイドル状態になってから最大 4 時間後に解放します。
+シェルから、`--hold-idle-file`、`--release-idle-session-min`、および `--max-hold-min` を指定してランナーを起動します。`--hold-idle-file` には、そのディレクトリ内の通常ファイルを指定します。`<writable-dir>` は[クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-manually)の説明に従って置き換えてください。
+
+この例では、アイドル状態のセッションを 30 分後に解放し、保持されたセッションをアイドル状態になってから最大 4 時間後に解放します。
 
 ```bash theme={null}
 claude self-hosted-runner \
@@ -855,6 +858,8 @@ claude self-hosted-runner \
   --hold-idle-file /var/lib/claude-hold/hold-idle \
   --max-hold-min 240
 ```
+
+保持の上限である [`--max-hold-min`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) には、`--release-idle-session-min` より大きい値を設定してください。そうしないと何も保持されません。
 
 **3. プロセスの実行中にファイルを touch する**
 
@@ -870,7 +875,9 @@ claude self-hosted-runner \
 
 **4. 保持を確認する**
 
-プロセスの実行中は、ファイルの更新時刻が 3 分以内に保たれていることを確認します。セッションのアイドル時間が尽きたら、ランナーのログで `idle release held` を探します。そのような行が表示されない場合は、ランナーが起動時にログに記録する `watchdog config` 行の `leftover-hold=` を確認してください。ファイルと上限、または何も保持されない理由が示されます。
+プロセスの実行中は、ファイルの更新時刻が 3 分以内に保たれていることを確認します。
+
+セッションのアイドル時間が尽きたら、ランナーのログで `idle release held` を探します。そのような行が表示されない場合は、ランナーが起動時にログに記録する `watchdog config` 行の `leftover-hold=` を確認してください。ファイルと上限、または何も保持されない理由が示されます。
 
 最後の `touch` から 3 分後に保持は終了します。さらに約 1 分以内に、ログに `idle release no longer held` が表示され、ランナーはセッションを解放します。
 
@@ -1072,9 +1079,9 @@ claude self-hosted-runner doctor
 
 #### 待機時間を延ばしながら再起動する
 
-待機時間を延ばしていく方法は、スーパーバイザーによって異なります。
+ランナーが起動直後に終了し続ける場合は、スーパーバイザーが再起動のたびにより長く待機するようにしてください:
 
-* **Kubernetes**: このページの [Deployment](#kubernetes) は変更不要です。コンテナが終了した後、kubelet はデフォルトでコンテナを再起動する前に待機し、その待機時間は再起動のたびに上限まで延びます。コンテナが終了せずにしばらく実行されると、待機時間は最初からやり直しになります。
+* **Kubernetes**: このページの [Deployment](#kubernetes) では、kubelet がデフォルトでこれを行い、待機時間は再起動のたびに上限まで延びます。
 
   kubelet は、コンテナの実行時間が短かった場合は正常終了の後にも同じ待機を適用します。そのため、頻繁にドレインするランナーも `CrashLoopBackOff` ステータスを表示することがあるので、ランナーが起動できないと結論づける前に出力を読んでください。以下のコマンドは、Deployment の 1 つの Pod から前回の実行の出力を読み取ります:
 
@@ -1083,15 +1090,19 @@ claude self-hosted-runner doctor
   ```
 
   前回の実行が起動の失敗であった場合、`[runner:fatal]` または `error:` 行は出力の最後のほうの行にあります。別の Pod の前回の実行を読むには、`deploy/claude-runner` の代わりにその Pod の名前を指定してください。
-* **Docker と Docker Compose**: このページの [Compose レシピ](#docker-compose)は変更不要です。`restart: always` を指定すると、Docker は終了し続けるコンテナの再起動のたびに、上限まで待機時間を長くします。以下のコマンドの `<container>` をコンテナ名に置き換えてください。このコマンドは、Docker がコンテナを再起動した回数を読み取ります:
+* **Docker と Docker Compose**: このページの [Compose レシピ](#docker-compose)のように `restart: always` を指定すると、Docker は終了し続けるコンテナの再起動のたびに、上限まで待機時間を長くします。
+
+  以下のコマンドの `<container>` をコンテナ名に置き換えてください。このコマンドは、Docker がコンテナを再起動した回数を読み取ります:
 
   ```bash theme={null}
   docker inspect --format '{{.RestartCount}}' <container>
   ```
 
-  コマンドは数値を出力します。数値が増え続けている場合は、Docker がランナーを再起動し続けていることを意味します。
-* **systemd ユニット**: デフォルトでは、systemd は再起動のたびに同じ `RestartSec` だけ待機し、それを延ばさないため、`Restart=always` のユニットは、起動できないランナーを毎回同じ間隔で再起動します。起動がユニットの起動レート制限（デフォルトでは 10 秒間に 5 回の起動）に達するほど速く行われると、systemd はユニットの再起動を停止します。ユニットは誰かが再び起動するまで停止したままになります。systemd がそれを許可するのは、レート制限の間隔が経過した後、または `systemctl reset-failed` の後です。`RestartSec` はすべての再起動に適用されるため、値を長くすると正常終了後の再起動も遅れます。この 2 つのバランスを取る値を選び、ユニットの再起動回数に対してアラートを設定してください。
-* **シェルループまたは独自のスーパーバイザー**: 同じルールを自分で適用してください。5 秒の待機から始めます。1 分以内に終了した実行の後は、次の再起動までの待機時間を最大 5 分まで 2 倍にします。1 分以上続いた実行の後は、5 秒に戻します。
+  数値が増え続けている場合は、Docker がランナーを再起動し続けていることを意味します。
+* **systemd ユニット**: `Restart=always` を指定すると、systemd はデフォルトで、起動の失敗後か正常終了後かにかかわらず、再起動のたびに同じ `RestartSec` だけ待機します。両方に適した値を選び、ユニットの再起動回数に対してアラートを設定してください。
+
+  ユニットが起動レート制限（デフォルトでは 10 秒間に 5 回の起動）に達すると、systemd はユニットの再起動を停止します。レート制限の間隔が経過した後、または `systemctl reset-failed` を実行した後に、再び起動してください。
+* **シェルループまたは独自のスーパーバイザー**: 5 秒の待機から始めます。1 分以内に終了した実行の後は、次の再起動までの待機時間を最大 5 分まで 2 倍にします。1 分以上続いた実行の後は、5 秒に戻します。
 
 #### ランナーが終了し続ける理由を確認する
 

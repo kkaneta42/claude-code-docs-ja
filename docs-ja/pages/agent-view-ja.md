@@ -804,7 +804,7 @@ claude agents --settings ./ci-settings.json --add-dir ../shared-lib
 | `state` | バックグラウンドセッション | `working`、`blocked`、`done`、`failed`、`stopped` のいずれか。各値の意味については[スクリプトからセッション状態を読み取る](#read-session-state-from-a-script)を参照してください |
 | `pid`、`status` | プロセスが生きている間 | プロセス ID および `busy`、`waiting`、`idle` のいずれか |
 | `waitingFor` | `status` が `waiting` の場合 | セッションがブロックされている内容。承認のための `permission prompt`、Claude または MCP サーバーからの質問のための `input needed`、`sandbox request`、`worker request`、`dialog open` |
-| `sessionId`、`name` | 設定されている場合 | `sessionId` は [`claude --resume`](https://code.claude.com/docs/ja/sessions) で使用可能な完全なセッション UUID です。インタラクティブセッションの `name` は、セッションに名前を付けるか、その中でプランを受け入れるまで、その[デフォルト表示名](https://code.claude.com/docs/ja/sessions.md#name-your-sessions)です |
+| `sessionId`、`name` | 設定されている場合 | `sessionId` は [`claude --resume`](https://code.claude.com/docs/ja/sessions) で使用可能な完全なセッション UUID です。名前を付けていないインタラクティブセッションの場合、`name` は [Claude Code が割り当てる名前](https://code.claude.com/docs/ja/sessions.md#name-your-sessions)です |
 
 ### スクリプトからセッション状態を読み取る
 
@@ -1010,9 +1010,7 @@ macOS 15 以降では、ターミナルで動作するコマンドが、ロー�
 
 ### セッションがアタッチ後に応答が遅い
 
-完了したセッション、または次のメッセージを待機しているセッションが約 1 時間アタッチされないままの場合、スーパーバイザーはリソースを解放するためにそのプロセスを停止します。アタッチすると、中断したところから新しいプロセスが開始され、プロセスが再起動している間にセッションにすぐに切り替わります。作業中のセッション、権限プロンプトまたは別のダイアログで一時停止しているセッション、または[ピン留めされた](#organize-the-list)セッションはこの方法で停止されることはありません。セッションを `Ctrl+T` でピン留めして、応答性を保つことができます。
-
-プロセスが開始している間、Claude Code はセッションのトランスクリプトの末尾を、ライブセッションが描画する方法でフォーマットして表示します。マークダウン、ハイライトされたコードブロック、薄暗い行として表示されるツール呼び出しが含まれ、`Session is starting` ノートを持つ薄暗いプロンプト領域の上に表示されます。ライブセッションは準備ができるとすぐにそれを置き換えます。
+アタッチ後に `Session is starting` ノートが表示される場合は、[スーパーバイザー](#the-supervisor-process)がセッションのプロセスを再起動するまで待ってください。セッションの応答性を保つには、エージェントビューで `Ctrl+T` を押して[ピン留め](#organize-the-list)します。
 
 ### `.claude/worktrees/` が満杯になっている
 

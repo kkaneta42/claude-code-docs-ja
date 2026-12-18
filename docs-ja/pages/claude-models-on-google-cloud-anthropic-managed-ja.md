@@ -109,7 +109,7 @@ Anthropic アカウントにログインする必要も、ログアウトする�
 
 Claude Models on Google Cloud（Anthropic 管理）では、次の機能を使用できません。
 
-* [Fast mode](https://code.claude.com/docs/ja/fast-mode.md): `/fast` や `fastMode` 設定でオンにすることはできません
+* [Claude Desktop](https://code.claude.com/docs/ja/desktop.md) の Code タブでの [Fast mode](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md) と[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
 * [claude.ai の MCP コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)
 * [チャネル](https://code.claude.com/docs/ja/channels.md)

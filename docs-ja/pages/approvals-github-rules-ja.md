@@ -99,7 +99,7 @@ Approvals は、マージキューが作成するコミットを評価しませ�
 | :- | :- |
 | デフォルトブランチにマージできるすべての人 | ポリシーファイルを変更できます。ポリシーファイルは[保護されたファイル](https://code.claude.com/docs/ja/approvals-policy.md#protected-files)であり、これを変更するプルリクエストには書き込みアクセス権を持つ人が必要になる場合があります。その人はプルリクエストの作成者でもかまいません。[マシンユーザー](https://code.claude.com/docs/ja/approvals-policy.md#whether-a-pull-request’s-author-counts)は人としてカウントされます |
 | GitHub 組織内に `claude-config` リポジトリを作成できるすべての人、または[設定リポジトリ](https://code.claude.com/docs/ja/approvals-policy.md#organization-policy)のデフォルトブランチにプッシュできるすべての人 | 組織のルールを設定したり、`nested: bypass` でリポジトリのルールをバイパスしたりできます |
-| Claude 組織の Admin または Owner ロール | 別の設定リポジトリを選択したり、組織ポリシーをオフにしたりできます |
+| Claude 組織の Owner ロール | 別の設定リポジトリを選択したり、組織ポリシーをオフにしたりできます |
 | GitHub リポジトリの管理者 | リポジトリ自体のブランチルールで **Claude Approvals** チェックの必須化をやめられます |
 | チェックを必須にしているすべてのルールをバイパスできる人 | チェックを無視してマージできます |
 | Claude 組織の [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) | GitHub 組織、**Edit** ダイアログに **Claude Approvals** が表示されるリポジトリ、または Claude 組織全体で [Approvals をオフにする](https://code.claude.com/docs/ja/approvals-setup.md#turn-off-approvals)ことができます |

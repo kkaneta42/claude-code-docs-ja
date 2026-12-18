@@ -338,7 +338,7 @@ Claude Code は JSON 決定を読み取り、ツール呼び出しをブロッ�
 | `ElicitationResult` | MCP サーバー名 | `Elicitation` と同じ値 |
 | `UserPromptSubmit`、`PostToolBatch`、`Stop`、`TeammateIdle`、`TaskCreated`、`TaskCompleted`、`WorktreeCreate`、`WorktreeRemove`、`MessageDisplay` | matcher サポートなし | すべての出現で常に発火 |
 
-`StopFailure` を `cloud_credential_error` でマッチさせるには Claude Code v2.1.267 以降が必要です。これは、認証情報の読み込み失敗を `server_error` や `unknown` ではなくこの値で報告する最初のバージョンです。
+クラウドの認証情報の読み込みに失敗したときに `StopFailure` フックを実行するには、エラー タイプ `cloud_credential_error` にマッチさせます。このエラー タイプには Claude Code v2.1.267 以降が必要です。Azure の認証情報の場合は v2.1.317 以降が必要です。
 
 ほとんどのイベントでは、Claude Code は、フックに stdin で送信する [JSON 入力](#hook-input-and-output)のフィールドに対して matcher を評価します。ツール イベントの場合、そのフィールドは `tool_name` です。`PreModelSwitch` と `PostModelSwitch` では、[PreModelSwitch](#premodelswitch) で説明しているとおり、Claude Code は `to_model` フィールドから導出した正規名に対して matcher を評価します。各[フック イベント](#hook-events)セクションでは、そのイベントの matcher 値と入力スキーマをリストしています。
 
@@ -514,7 +514,7 @@ Claude Code が Bash 入力をサブコマンドに分割できない場合、�
 }
 ```
 
-両方のフォームは同じ[パス プレースホルダー](#reference-scripts-by-path)をサポートし、両方とも生成されたプロセスで環境変数 `CLAUDE_PROJECT_DIR`、`CLAUDE_PLUGIN_ROOT`、`CLAUDE_PLUGIN_DATA` としてエクスポートするため、スクリプトは起動方法に関係なく `process.env.CLAUDE_PLUGIN_ROOT` を読み取ることができます。
+Exec フォームとシェル フォームは同じ[パス プレースホルダー](#reference-scripts-by-path)をサポートします。どちらのフォームでも、スクリプトは `CLAUDE_PROJECT_DIR` 環境変数を読み取ることができます。プラグインのフック スクリプトは、`CLAUDE_PLUGIN_ROOT` 変数と `CLAUDE_PLUGIN_DATA` 変数も読み取ることができます。
 
 プラグイン フックは追加で [`${user_config.*}`](https://code.claude.com/docs/ja/plugins/manifest-reference#user-configuration) 値を置換します。exec フォームのみ: 値は `command` と各 `args` 要素にプレーン文字列として置換されるため、シェルは再解析しません。
 
@@ -796,10 +796,6 @@ macOS と Linux では、コマンド フックは制御ターミナルのない
 
 [`SessionStart`](#sessionstart-input) フックは `model` フィールドも受け取ることができます。[`PreModelSwitch`](#premodelswitch) と [`PostModelSwitch`](#postmodelswitch) フックは代わりに `from_model` と `to_model` を受け取るため、セッション中に変化するモデルを追跡するには PostModelSwitch フックを使用してください。
 
-`$CLAUDE_MODEL` 環境変数はありません。シェルで `$ANTHROPIC_MODEL` を設定した場合、フックはそれを読み取ることができますが、セッション中に `/model` でモデルを切り替えてもその値は変わりません。
-
-フック プロセスは親環境を継承します。ただし、Claude Code が[起動するすべてのサブプロセスから削除する](https://code.claude.com/docs/ja/monitoring-usage.md#administrator-configuration) `OTEL_*` エクスポーター変数と、[`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/ja/env-vars#variables) が `1` に設定されている場合に除去される変数は除きます。[HIPAA 設定が適用される](https://code.claude.com/docs/ja/hipaa-setup.md#check-how-developers-sign-in-and-connect)セッションでは、Claude Code はフックの環境から [Anthropic の認証情報も削除します](https://code.claude.com/docs/ja/hipaa-setup.md#anthropic-credentials-in-commands-hooks-and-mcp-servers)。
-
 例えば、Bash コマンドの `PreToolUse` フックは stdin で以下を受け取ります。
 
 ```json theme={null}
@@ -823,6 +819,16 @@ macOS と Linux では、コマンド フックは制御ターミナルのない
 ```
 
 `tool_name`、`tool_input`、`tool_use_id` フィールドはイベント固有です。各[フック イベント](#hook-events)セクションでは、そのイベントの追加フィールドについて説明しています。
+
+#### フックが継承する環境変数
+
+フック プロセスは親環境を継承します。Claude Code はそこから変数を削除します。削除される変数には次のものが含まれます。
+
+* [`OTEL_*` エクスポーター変数](https://code.claude.com/docs/ja/monitoring-usage#administrator-configuration)
+* [`CLAUDE_CODE_OAUTH_TOKEN`](https://code.claude.com/docs/ja/env-vars#what-the-subprocess-environment-scrub-removes)。一部の公式 Anthropic プラグインのフックは、これを `ANTHROPIC_AUTH_TOKEN` として取得できます
+* ほとんどのフックでは、`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` を `1` に設定したときに[環境スクラブが削除する変数](https://code.claude.com/docs/ja/env-vars.md#what-the-subprocess-environment-scrub-removes)
+
+[HIPAA 設定が適用される](https://code.claude.com/docs/ja/hipaa-setup.md#check-how-developers-sign-in-and-connect)セッションでは、Claude Code はフックの環境から [Anthropic の認証情報も削除します](https://code.claude.com/docs/ja/hipaa-setup.md#anthropic-credentials-in-commands-hooks-and-mcp-servers)。
 
 ### 終了コード出力
 

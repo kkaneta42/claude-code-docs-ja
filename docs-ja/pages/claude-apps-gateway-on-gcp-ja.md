@@ -22,9 +22,11 @@ agent:
 
 ## 構築内容
 
+次の図は、サンプルのデプロイを構成する各部分がどのように接続されるかを示しています。
+
 ![Google Cloud 上の Claude apps gateway の図：Claude Code クライアントは HTTPS 経由でゲートウェイ（Cloud Run または GKE）に接続し、ゲートウェイは VPC 内でプライベート IP Cloud SQL データベースと並行して実行され、セッション状態を保存します。ゲートウェイは OIDC 経由で Google Workspace に対してユーザーをサインインさせ、Secret Manager から設定とシークレットを読み取り、モデルリクエストを Google Cloud の Agent Platform に転送し、デプロイ時に Artifact Registry からイメージをプルします。](https://mintcdn.com/claude-code/-uq-4JE0W_JO5Er5/images/claude-gateway-gcp-architecture.svg?fit=max\&auto=format\&n=-uq-4JE0W_JO5Er5\&q=85\&s=cb705151c69128ac0da235852d5600ab)
 
-デプロイメントは以下で構成されます：
+デプロイは以下で構成されます：
 
 * ゲートウェイコンテナを実行する **Cloud Run** サービスまたは **GKE** Deployment
 * ゲートウェイイメージ用の **Artifact Registry** リポジトリ
@@ -35,10 +37,12 @@ agent:
 
 ## 前提条件
 
-* 課金が有効になっている GCP プロジェクトと、上記のリソースを作成する権限
+開始する前に、以下を準備してください：
+
+* 課金が有効になっている GCP プロジェクトと、[例のリソース](#what-you’ll-build)を作成する権限
 * `gcloud auth login` で認証された `gcloud` CLI、およびローカルにインストールされた Docker
 * GKE トラック用：`kubectl`、および以下のウォークスルーで作成された VPC 上の GKE クラスタ
-* Model Garden で必要な Claude モデルへのアクセス、それらを公開している地域内
+* Model Garden で必要な Claude モデルへのアクセス
 * リダイレクト URI が `https://<gateway-host>/oauth/callback` の Google Workspace OAuth 2.0 ウェブアプリケーションクライアント。[ID プロバイダーのセットアップ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#identity-provider-setup)を参照してください
 * ゲートウェイ用の TLS ホスト名。通常はロードバランサーを指すプライベート DNS 名
 
@@ -46,7 +50,7 @@ agent:
 
 ```bash theme={null}
 export PROJECT_ID=<your-project>
-export REGION=us-east5   # a region where the Claude models you need are published in Model Garden
+export REGION=us-east5
 gcloud config set project "$PROJECT_ID"
 ```
 
@@ -72,15 +76,9 @@ gcloud services enable \
   container.googleapis.com
 ```
 
-必要な API はデプロイメント パスによって異なります。
-
-* `compute` と `servicenetworking`：プライベート IP Cloud SQL パスに必要
-* `run`：Cloud Run のみ
-* `container`：GKE のみ
-
 **2. サービス アカウントを作成して IAM を付与する**
 
-ゲートウェイは Google Cloud の Agent Platform を呼び出す権限を持つ専用サービス アカウントとして実行されます。VPC 経由で Cloud SQL に到達するパスワード ユーザーを使用するため、Cloud SQL IAM ロールは不要です。
+Google Cloud の Agent Platform を呼び出す権限を持つ、ゲートウェイ専用のサービス アカウントを作成します。
 
 ```bash theme={null}
 gcloud iam service-accounts create claude-gateway --display-name="Claude apps gateway"
@@ -90,7 +88,7 @@ gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:${SA}" --role="roles/aiplatform.user" --condition=None
 ```
 
-次に、Model Garden でプロジェクトの Claude モデルを有効にします。モデルは特定のリージョンに公開されるため、各モデル カードを確認してください。
+次に、Model Garden でプロジェクトの Claude モデルを有効にします。
 
 **3. イメージをビルドして Artifact Registry にプッシュする**
 
@@ -110,7 +108,7 @@ docker push "${REGION}-docker.pkg.dev/${PROJECT_ID}/claude-gateway/gateway:<vers
 
 **4. Cloud SQL for PostgreSQL をプロビジョニングする**
 
-Private Services Access 経由で VPC 上にインスタンスを作成して、パブリック IP を持たないようにします。これは `constraints/sql.restrictPublicIp` が適用されているプロジェクトの要件も満たします。
+Private Services Access 経由で VPC 上にインスタンスを作成して、パブリック IP を持たないようにします。
 
 ```bash theme={null}
 VPC=cc-gateway-vpc
@@ -141,20 +139,22 @@ Cloud Run または GKE ランタイムは、この VPC 上にあるか、この
 
 **5. gateway.yaml を作成する**
 
-`upstreams` ブロックは Google Cloud の Agent Platform を `auth: {}` で指定するため、ゲートウェイはランタイム サービス アカウントからのアプリケーション デフォルト認証情報を使用して認証します。すべてのフィールドについては、[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md)を参照してください。
+`upstreams` ブロックは Google Cloud の Agent Platform を `auth: {}` で指定するため、ゲートウェイはランタイム サービス アカウントからのアプリケーション デフォルト認証情報を使用して認証します。アップストリームの `region` フィールドは、`global` か、開発者が使用する各モデルを提供しているリージョンに設定します。フィールドの詳細については、[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md)を参照してください。
 
 2 つの `listen` フィールドはゲートウェイの前面を説明します。
 
 * `public_url`：外部 `https://` オリジン。ループバック以外のバインドに必須です。[`listen` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#listen)を参照してください。ゲートウェイは IdP `redirect_uri` と検出ドキュメントをこの値からのみビルドし、`X-Forwarded-*` ヘッダーからはビルドしません。
-* `trusted_proxies`：フロント エンドのソース範囲。ゲートウェイは TCP ピアがこのリストにある場合にのみ `X-Forwarded-For` を受け入れ、信頼できるホップを超えてチェーンをウォークするため、IP ごとのサインイン レート制限と監査イベントはロード バランサーの IP ではなく開発者 IP を記録します。
+* `trusted_proxies`：フロント エンドのソース範囲。フロント エンドがロード バランサーまたは Ingress の場合は、その IP アドレスも含めます。ゲートウェイは TCP ピアがこのリストにある場合にのみ `X-Forwarded-For` を受け入れ、信頼できるホップを超えてチェーンをたどり、開発者の IP を特定します。監査イベントと IP ごとのサインイン レート制限はその IP を使用します。
 
-`trusted_proxies` をフロント エンドに合わせて設定します。クラス `gce` の外部 GKE Ingress はリストされていません。これはパブリック転送ルール アドレスをプロビジョニングし、`/login` [プライベート ネットワーク チェック](https://code.claude.com/docs/ja/claude-apps-gateway#prerequisites)がこれを拒否します。
+ロード バランサーまたは Ingress の場合は、[内部 IP アドレスを予約](https://docs.cloud.google.com/vpc/docs/reserve-static-internal-ip-address)し、そのアドレスでフロント エンドを作成します。クラス `gce` の外部 GKE Ingress はパブリック転送ルール アドレスをプロビジョニングし、`/login` [プライベート ネットワーク チェック](https://code.claude.com/docs/ja/claude-apps-gateway#prerequisites)がこれを拒否します。
 
-| フロント エンド | `trusted_proxies` |
+フロント エンドのアドレスを `trusted_proxies` に追加します。
+
+| フロント エンド | `trusted_proxies` に追加するもの |
 | - | - |
-| ロード バランサーなしで直接到達する Cloud Run | `[169.254.0.0/16]` |
-| Cloud Run の前の内部 Application Load Balancer | `169.254.0.0/16` とプロキシ専用サブネットの CIDR |
-| GKE 内部 Ingress、クラス `gce-internal` | プロキシ専用サブネットの CIDR |
+| ロード バランサーなしで直接到達する Cloud Run | `169.254.0.0/16` |
+| Cloud Run の前の内部 Application Load Balancer | `169.254.0.0/16`、プロキシ専用サブネットの CIDR、およびロード バランサーの IP アドレス |
+| GKE 内部 Ingress、クラス `gce-internal` | プロキシ専用サブネットの CIDR と Ingress の IP アドレス |
 
 以下の例は、内部ロード バランサー イン フロント オブ Cloud Run の値を使用します。
 
@@ -163,7 +163,7 @@ listen:
   host: 0.0.0.0
   port: 8080
   public_url: https://claude-gateway.internal.example.com
-  trusted_proxies: [169.254.0.0/16, <your-proxy-only-subnet-cidr>]
+  trusted_proxies: [169.254.0.0/16, <your-proxy-only-subnet-cidr>, <your-load-balancer-ip>]
 
 oidc:
   issuer: https://accounts.google.com
@@ -184,7 +184,7 @@ store:
 
 upstreams:
   - provider: vertex
-    region: <your-region>                        # $REGION と一致する必要があります
+    region: <your-region>                        # モデルを提供しているリージョン、または global
     project_id: <your-project>
     auth: {} # ランタイム サービス アカウント経由の ADC
 ```
@@ -213,7 +213,7 @@ upstreams:
 
 > [tab] Cloud Run
 >
-> 以下のコマンドは内部ロード バランサーの背後で本番環境用にデプロイします。
+> 以下のコマンドは、内部専用イングレスでサービスをデプロイします。
 >
 > ```bash theme={null}
 > gcloud run deploy claude-gateway \
@@ -235,14 +235,14 @@ upstreams:
 > >
 > > 各インスタンスは最大 [`store.max_connections`](https://code.claude.com/docs/ja/claude-apps-gateway-config#store) 個の Postgres 接続を保持し、デフォルトは 5 です。[接続プールのサイズを決める](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#size-the-connection-pool)を使用して、`--max-instances=8` をデータベースがゲートウェイ用に残している接続数と照らし合わせて確認し、ローリング アップデートで起動される追加のインスタンスも計算に含めてください。
 >
-> インボーカー IAM チェックは開いているか無効にする必要があります。ゲートウェイは独自の OIDC を実行し、そのクライアントは GCP トークンを持たないため、Cloud Run のインボーカー チェックは認証されていないリクエストを許可する必要があります。ゲートウェイの OIDC サインインはリクエストがコンテナに到達すると認証し、`allowed_email_domains` がサインインできるドメインをゲートします。
+> ゲートウェイは独自の OIDC を実行し、そのクライアントは GCP トークンを送信しないため、Cloud Run のインボーカー IAM チェックは認証されていないリクエストを許可する必要があります。ゲートウェイの OIDC サインインは、リクエストがコンテナに到達した時点でリクエストを認証し、`allowed_email_domains` によってサインインできるドメインを制限します。
 >
 > 2 つのフラグが認証されていないリクエストを許可します。
 >
 > * `--no-invoker-iam-check`：管理する `allUsers` バインディングなしでチェックを無効にし、Domain Restricted Sharing の下で機能します
 > * `--allow-unauthenticated`：`allUsers` に `run.invoker` ロールを付与します。組織が `--no-invoker-iam-check` を許可しない場合はこれを使用します
 >
-> `--ingress` 経由のイングレス制限はインボーカー チェックから独立した別のレイヤーです。サービスを企業ネットワークに制限するために設定したままにしておきます。
+> どちらのフラグを使用する場合も、サービスを企業ネットワークに制限するために `--ingress` を設定したままにしておきます。
 >
 > デフォルトでは Cloud Run `*.run.app` URL はパブリック アドレスに解決され、`/login` [プライベート ネットワーク チェック](https://code.claude.com/docs/ja/claude-apps-gateway#prerequisites)がこれを拒否します。2 つのトポロジーが開発者にプライベートに解決可能なホスト名を提供し、Cloud Run はどちらもプロビジョニングしません。
 >
@@ -289,13 +289,13 @@ upstreams:
 >
 > ゲートウェイ Service に `timeoutSec` を上げた BackendConfig をアタッチします。GKE Ingress の背後にあるロード バランサー バックエンド サービスはデフォルトで 30 秒のタイムアウトで、長いストリーミング レスポンスを切断します。
 >
-> Workload Identity クラスターで `169.254.169.254` をブロックするエグレス NetworkPolicy を適用しないでください。ポッドは認証情報のためにメタデータ サーバーに到達する必要があります。ゲートウェイの組み込み [SSRF ガード](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#threat-model-summary)がそこでの防御です。
+> Workload Identity クラスターで `169.254.169.254` をブロックするエグレス NetworkPolicy を適用しないでください。ポッドは認証情報のためにメタデータ サーバーに到達する必要があります。
 >
 > ゲートウェイはメタデータ エンドポイントに到達可能であることを示すブート警告をログに記録し、エグレス NetworkPolicy を適用することを提案します。Workload Identity の下ではその警告は予想されます。ポッドがエンドポイントを必要とするためです。
 
 **8. ゲートウェイ URL を開発者マシンにプッシュする**
 
-ゲートウェイは実行されていますが、ゲートウェイ URL がマシンに配置されるまで、開発者は `/login` からそれに到達できません。完全な[マネージド設定スニペット](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url)を `forceLoginMethod`、`forceLoginGatewayUrl`、および `parentSettingsBehavior: "merge"` オプトインと共に、MDM 経由で各デバイスにデプロイします。開発者が手動で選択できるログイン ピッカーのゲートウェイ オプションはありません。
+ゲートウェイは実行されていますが、ゲートウェイ URL がマシンに配置されるまで、開発者は `/login` からそれに到達できません。完全な[管理設定スニペット](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url)を `forceLoginMethod`、`forceLoginGatewayUrl`、および `parentSettingsBehavior: "merge"` オプトインと共に、MDM 経由で各デバイスにデプロイします。
 
 ## Terraform リファレンス
 
@@ -305,13 +305,13 @@ upstreams:
 * `terraform/`：インフラストラクチャアズコードとしての同じデプロイメント。greenfield デプロイ用：Artifact Registry リポジトリを作成するための対象適用、次にイメージをビルドしてプッシュ、次に完全適用
 * `gateway.yaml.example` および distroless ランタイムイメージ用の `Dockerfile`
 
-アーティファクトは Cloud Run イングレスをデフォルトで `internal` にするため、このページのデプロイコマンドに一致します。その設定は、サービスの前に内部 Application Load Balancer がある場合もない場合も機能し、アーティファクトはロードバランサーも作成しません。アーティファクトは invoker レイヤーもデフォルトで `allUsers` `run.invoker` 付与にするため、このページのウォークスルーの `--no-invoker-iam-check` ではなく逆です。どちらでも機能し、選択は組織のポリシー制約に依存します。
+このページのデプロイコマンドと同様に、アセットは Cloud Run イングレスをデフォルトで `internal` に設定し、ロードバランサーは作成しません。そのコマンドとは異なり、アセットは `--no-invoker-iam-check` ではなく `allUsers` `run.invoker` 付与をデフォルトとします。
 
 アセットは実装例として提供されており、サポートされている本番環境アーティファクトではありません。環境に合わせてレビューして適応させてください。
 
 ## トラブルシューティング
 
-ゲートウェイブートとログインエラーについては、プラットフォーム非依存の[トラブルシューティングテーブル](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#troubleshooting)を参照してください。以下のエントリは Google Cloud に固有です。
+ゲートウェイの起動エラーとログインエラーについては、プラットフォームに依存しない[トラブルシューティング表](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#troubleshooting)を参照してください。以下の項目は Google Cloud に固有のものです。
 
 | 症状 | 原因 | 修正 |
 | - | - | - |
@@ -319,7 +319,7 @@ upstreams:
 | `--no-invoker-iam-check` が `invoker_iam_disabled is not currently available` で拒否される | `constraints/run.managed.requireInvokerIam` でブロック | `--allow-unauthenticated` を使用します。`constraints/iam.allowedPolicyMemberDomains` 経由の Domain Restricted Sharing もそれをブロックする場合は、GKE トラックを使用します。これはネットワークレイヤーでゲートウェイを公開し、`allUsers` バインディングはありません。 |
 | デプロイ時に `Container manifest type … must support amd64/linux` | イメージが非 amd64 ホストでビルドされたか、buildx が OCI イメージインデックスを発行した | `--platform=linux/amd64 --provenance=false` でビルドします |
 | ゲートウェイブートが Cloud Run で Postgres 接続タイムアウトエラーで終了 | Service が VPC にアタッチされていないか、Cloud SQL がその VPC にプライベート IP がない | Direct VPC egress 用に `--network` および `--subnet` でデプロイし、Cloud SQL インスタンスを `--no-assign-ip` および `--network` で同じ VPC を指すように作成します |
-| Agent Platform リクエストが `403 PERMISSION_DENIED` を返す | ランタイムが `claude-gateway` service account を使用していないか、モデルが Model Garden でプロジェクト用に有効になっていない | Cloud Run で `--service-account` を設定するか、GKE で Workload Identity をバインドし、各 Claude モデルを Model Garden でターゲット地域用に有効にします |
+| Google Cloud の Agent Platform リクエストが `403 PERMISSION_DENIED` を返す | ランタイムが `claude-gateway` service account を使用していないか、モデルが Model Garden でプロジェクト用に有効になっていない | Cloud Run で `--service-account` を設定するか、GKE で Workload Identity をバインドし、Model Garden で各 Claude モデルを有効にします |
 | ストリーミング応答が固定期間後に切断される | フロントエンドリクエストタイムアウト：GKE Ingress の背後のロードバランサーバックエンドサービスはデフォルトで 30 秒、Cloud Run は 300 秒 | GKE で `timeoutSec` を上げた BackendConfig をアタッチするか、Cloud Run で `--timeout=3600` でデプロイします |
 
 ## 次のステップ

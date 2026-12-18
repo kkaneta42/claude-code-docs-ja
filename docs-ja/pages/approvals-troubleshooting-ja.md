@@ -61,9 +61,9 @@ GitHub は、組織の IP 許可リストに含まれていないアドレスか
 
 ## レビュースレッドを解決しても Approvals が合格しない
 
-ポリシーの [`findings`](https://code.claude.com/docs/ja/approvals-policy#findings) リストに自分の名前が含まれているか確認します。
+レビュースレッドを解決しても **Claude Approvals** チェックが合格しない場合は、ポリシーの [`findings`](https://code.claude.com/docs/ja/approvals-policy#findings) リストに自分の名前が含まれているか確認します。指摘事項をクローズするには、修正をプッシュするか、リストに含まれる人にスレッドの解決を依頼します。
 
-自分による解決がカウントされない場合は、修正をプッシュするか、リストに含まれる人にスレッドの解決を依頼します。
+リストを追加または変更するには、[`findings` キー](https://code.claude.com/docs/ja/approvals-policy#findings)を編集して変更をマージします。マージから 5 分後、スレッドがまだ解決済みの場合は再オープンし、リストに含まれる人に解決してもらいます。それでもチェックが合格しない場合は、修正をプッシュします。
 
 ## Approvals は合格したが GitHub がまだマージをブロックしている
 

@@ -35,7 +35,10 @@ Windows では、Bash サンドボックス化は WSL2 でのみ動作します�
 * **開発者を WSL2 に移行する**: 開発者に [WSL2 に Claude Code をインストール](https://code.claude.com/docs/ja/setup.md#install-in-wsl)してもらい、その後 [WSL2 環境を準備](#prepare-linux-and-windows-machines)してもらいます。[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を使用している場合は、その設定がネイティブ Windows コンピューターにも届くため、この方法を選択してください。
 * **Windows コンピューターを対象外にする**: MDM または `managed-settings.json` ファイルを通じて、macOS と Linux のコンピューターにのみポリシーを配布します
 
-`enabled` キーを設定して `failIfUnavailable` キーを省略した場合、ネイティブ Windows では Bash コマンドはサンドボックス化されずに実行されます。さらに `allowUnsandboxedCommands` キーが `false` の場合、ネイティブ Windows では Claude Code は一部の[除外コマンド](https://code.claude.com/docs/ja/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)を除き、PowerShell コマンドを拒否します。
+`failIfUnavailable` キーを `false` に変更するか削除した場合、ネイティブ Windows でも Claude Code は起動しますが、コマンドをサンドボックス化できません。
+
+* **Bash ツール**: コマンドはサンドボックス化されずに実行されます
+* **PowerShell ツール**: [`sandbox.allowUnsandboxedCommands`](https://code.claude.com/docs/ja/settings-reference#sandbox-allowunsandboxedcommands) キーも `false` に設定している場合、一部の[除外コマンド](https://code.claude.com/docs/ja/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)を除き、コマンドは実行されません。[Git for Windows](https://code.claude.com/docs/ja/setup.md#install-on-native-windows) がないほとんどのコンピューターでは、PowerShell が Claude の唯一のシェルです。
 
 ## Bash サンドボックス化ポリシーをデプロイする
 
@@ -92,6 +95,10 @@ Bash サンドボックス化を必須にするには、[ポリシーを管理�
 サンプルから `failIfUnavailable` キーを削除すると、サンドボックス化が起動時のチェックに失敗したときに、Claude Code は Bash コマンドをサンドボックス化せずに実行します。
 
 サンドボックス化されたコマンドは許可された任意のホストにデータを送信できるため、`allowedDomains` リストは開発者が必要とするホストに限定してください。サンドボックスネットワークプロキシはホスト名でフィルタリングするため、[ドメインフロンティング](https://code.claude.com/docs/ja/agent-sdk/secure-deployment.md#sandbox-runtime)の余地が残る可能性があります。
+
+### デスクトップアプリで iOS Simulator ツールをオンのままにする
+
+このサンプルポリシーは、Claude Desktop v5.1231.0 以降で iOS Simulator ペイン用の Claude のツールもオフにします。開発者がこれらのツールを必要とする場合は、[`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/ja/desktop-ios-simulator#keep-simulator-tools-on-with-a-required-sandbox) を設定してください。Claude がこれらのツールで開始するビルドとアプリは、サンドボックスの外で実行されます。
 
 ### サンドボックス化されたトラフィックを企業プロキシ経由で送信する
 

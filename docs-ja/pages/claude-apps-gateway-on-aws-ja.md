@@ -26,11 +26,13 @@ agent:
 
 ## アーキテクチャ
 
+Claude apps gateway は、開発者が IdP を通じてサインインするネットワーク上のプライベート HTTPS エンドポイントとして実行されます。Claude Code セッションは、ゲートウェイの IAM ロールを通じて Amazon Bedrock 上の Claude モデルに到達するため、モデル認証情報は開発者マシンに到達しません。
+
 ![AWS 上の Claude apps gateway の図：Claude Code クライアントは HTTPS 経由でゲートウェイ（ECS Fargate または EKS）の前にある内部アプリケーションロードバランサーに接続します。ゲートウェイは、セッション状態用の Amazon RDS for PostgreSQL インスタンスとともにプライベートサブネット内で実行されます。ゲートウェイは OIDC 経由でユーザーを企業 IdP に対してサインインさせ、AWS Secrets Manager からシークレットを読み取り、IAM ロールを使用してモデルリクエストを Amazon Bedrock に転送し、デプロイ時に Amazon ECR からイメージをプルします。](https://mintcdn.com/claude-code/PHweeRmDUYEKff49/images/claude-gateway-aws-architecture.svg?fit=max\&auto=format\&n=PHweeRmDUYEKff49\&q=85\&s=8599cc34aa28522cde208ee831439bb4)
 
 例のアーキテクチャ。Amazon Bedrock をモデルアップストリームとして使用しています。Claude Platform on AWS アップストリームは同じ位置を占めます。
 
-ゲートウェイは、開発者が IdP を通じてサインインするネットワーク上のプライベート HTTPS エンドポイントとして実行されます。Claude Code セッションは、ゲートウェイの IAM ロールを通じて Amazon Bedrock 上の Claude モデルに到達するため、モデル認証情報は開発者マシンに到達しません。参照設定は以下をプロビジョニングします：
+この例では、以下の AWS リソースを使用します：
 
 * **Amazon ECS on AWS Fargate** サービスまたは **Amazon EKS** デプロイメント（ゲートウェイコンテナを実行）
 * **Amazon ECR** リポジトリ（ゲートウェイイメージ用）
@@ -41,9 +43,9 @@ agent:
 
 ## 前提条件
 
-このウォークスルーではゲートウェイ独自のリソースを作成しますが、既に存在するネットワークおよびアイデンティティインフラストラクチャの上に構築されます。開始する前に、以下が必要です。
+開始する前に、以下を用意してください。
 
-* [上記のリソース](#architecture)を作成する権限を持つ AWS アカウント
+* [この例のリソース](#architecture)を作成する権限を持つ AWS アカウント
 * [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) がインストールされ[認証済み](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-authentication.html)であること、および [Docker](https://docs.docker.com/get-started/get-docker/) がローカルにインストールされていること
 * 異なるアベイラビリティゾーンに少なくとも 2 つの[プライベートサブネット](https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html)を持つ [VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html)。[NAT ゲートウェイ](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html)を通じたアウトバウンドインターネットアクセスがあること。内部ロードバランサーは 2 つの AZ のサブネットが必要であり、ゲートウェイは Bedrock および IdP へのエグレスが必要です
 * リダイレクト URI が `https://<gateway-host>/oauth/callback` の Okta OIDC ウェブアプリケーション。[ID プロバイダーのセットアップ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#identity-provider-setup)を参照してください
@@ -51,7 +53,7 @@ agent:
 
 ### 環境変数を設定する
 
-このページのすべてのコマンドはシェルから 4 つの値を読み込みます。`AWS_REGION`、`ACCOUNT_ID`、`VPC_ID`、および `PRIVATE_SUBNETS` です。
+このページのコマンドはシェルから 4 つの値を読み込みます。`AWS_REGION`、`ACCOUNT_ID`、`VPC_ID`、および `PRIVATE_SUBNETS` です。
 
 必要な Claude モデルを Bedrock が提供する US リージョンを選択してください。このウォークスルーはゲートウェイの組み込みモデルカタログに依存しており、これは `us.anthropic.*` 推論プロファイルに解決され、IAM ポリシーはそれらの ARN を許可します。US 以外のリージョンでは、そのジオの推論プロファイル ID を含む [`models:` ブロック](https://code.claude.com/docs/ja/claude-apps-gateway-config#models)を追加し、IAM ポリシーの ARN プレフィックスを変更して一致させてください。
 
@@ -65,7 +67,7 @@ aws ec2 describe-subnets --filters "Name=vpc-id,Values=<your-vpc-id>" \
 続行する前に、4 つすべてをエクスポートしてください。
 
 ```bash theme={null}
-export AWS_REGION=us-east-1   # a US region where Bedrock serves the Claude models you need
+export AWS_REGION=us-east-1   # 必要な Claude モデルを Bedrock が提供する US リージョン
 export ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
 export VPC_ID=<your-vpc-id>
 export PRIVATE_SUBNETS="<subnet-id-a> <subnet-id-b>"
@@ -77,10 +79,13 @@ export PRIVATE_SUBNETS="<subnet-id-a> <subnet-id-b>"
 
 **1. セキュリティグループを作成する**
 
-3 つのセキュリティグループがトラフィックパスをチェーンします。企業ネットワークはロードバランサーに 443 で到達し、ロードバランサーはゲートウェイに 8080 で到達し、ゲートウェイは Postgres に 5432 で到達します。それ以外は到達不可能です。それらをアタッチする方法は、コンピュートトラックによって異なります。
+3 つのセキュリティグループがトラフィックパスをチェーンし、次のインバウンドトラフィックのみを許可します。
 
-* ECS Fargate では、デプロイステップが `$ALB_SG` をロードバランサーにアタッチし、`$GW_SG` をサービスにアタッチします。
-* EKS では、AWS Load Balancer Controller が ALB 用に独自のフロントエンドセキュリティグループを作成するため、`$ALB_SG` と `$GW_SG` は使用されません。デプロイステップの `inbound-cidrs` アノテーションがリスナーを企業ネットワークに制限し、データベースセキュリティグループはクラスタのセキュリティグループを `$GW_SG` の代わりに許可します。
+* 企業ネットワークからロードバランサーへの 443 番ポート
+* ロードバランサーからゲートウェイへの 8080 番ポート
+* ゲートウェイから Postgres への 5432 番ポート
+
+グループとそのルールを作成します。
 
 ```bash theme={null}
 ALB_SG="$(aws ec2 create-security-group --group-name claude-gateway-alb \
@@ -100,6 +105,8 @@ aws ec2 authorize-security-group-ingress --group-id "$GW_SG" \
 aws ec2 authorize-security-group-ingress --group-id "$DB_SG" \
   --protocol tcp --port 5432 --source-group "$GW_SG"
 ```
+
+EKS では、`$ALB_SG` と `$GW_SG` は使用されません。それらに代わるものについては、デプロイステップの EKS タブで説明しています。
 
 **2. IAM ロールを作成して使用例フォームを送信する**
 
@@ -136,7 +143,7 @@ aws iam put-role-policy --role-name claude-gateway-task \
   --policy-name bedrock-invoke --policy-document file://bedrock-invoke.json
 ```
 
-ECS には実行ロールも必要です。これは ECS エージェント自体が ECR からイメージをプルし、後で作成される Secrets Manager 値を注入するために使用します。これはゲートウェイの AWS SDK が実行時に使用するタスクロールとは別です。
+ECS には実行ロールも必要です。これは ECS エージェント自体が ECR からイメージをプルし、後で作成される Secrets Manager 値を注入するために使用します。
 
 ```bash theme={null}
 aws iam create-role --role-name claude-gateway-execution \
@@ -161,7 +168,7 @@ aws iam put-role-policy --role-name claude-gateway-execution \
   --policy-name read-gateway-secrets --policy-document file://secrets-read.json
 ```
 
-ポリシーは、ベアの `gateway-*` ワイルドカードではなく、シークレットごとに 1 つの ARN を指定します。共有アカウントでは、ベアのワイルドカードは無関係なシークレットにも一致します。末尾の `-??????` は、Secrets Manager がすべてのシークレットの ARN に追加する 6 文字のランダムサフィックスと正確に一致します。末尾の `-*` はプレーンプレフィックスグロブであり、`gateway-postgres-url-prod` などのより長い名前にも一致します。
+シークレットごとに 1 つの ARN を指定し、Secrets Manager が追加する 6 文字のランダムな文字と正確に一致する末尾の `-??????` を維持してください。`*` ワイルドカードでは、共有アカウント内の他のシークレットにも一致してしまいます。
 
 IAM ポリシーはゲートウェイに Bedrock を呼び出す権限を付与し、Bedrock は商用リージョンでデフォルトでモデルアクセスを有効にします。残りのアカウントレベルのゲートは Anthropic の 1 回限りの使用例フォームです。アカウント内の誰もそれを送信していない場合は、[Amazon Bedrock コンソール](https://console.aws.amazon.com/bedrock/)を開き、モデルカタログから Anthropic モデルを選択して、フォームを完成させます。アクセスは送信直後に付与されます。[Amazon Bedrock 上の Claude Code](https://code.claude.com/docs/ja/amazon-bedrock.md#1-submit-use-case-details) で AWS Organizations フォームと送信者が必要な IAM 権限を参照してください。
 
@@ -171,7 +178,7 @@ EKS トラックは、2 つの ECS ロールの代わりに IRSA ロール上で
 
 インスタンスはプライベートサブネットで Postgres 16 を実行し、パブリックアドレスを持たず、ストレージ暗号化が有効です。
 
-まず、プライベートサブネットにデータベースを配置するサブネットグループと、`rds.force_ssl=1` を使用してサーバーがプレーンテキスト接続を拒否するパラメータグループを作成します。エンジンバージョンは 1 回固定されます。パラメータグループのファミリーはインスタンスが実行するエンジンのメジャーバージョンと一致する必要があるためです。
+まず、プライベートサブネットにデータベースを配置するサブネットグループと、`rds.force_ssl=1` を使用してサーバーがプレーンテキスト接続を拒否するパラメータグループを作成します。
 
 ```bash theme={null}
 aws rds create-db-subnet-group --db-subnet-group-name claude-gateway-db \
@@ -201,7 +208,7 @@ aws rds create-db-instance --db-instance-identifier claude-gateway-db \
   --no-publicly-accessible --storage-encrypted
 ```
 
-リテラル `--master-user-password` 引数は、コマンド実行中のプロセステーブルおよび監査/EDR ログに表示されます。これは、シークレットステップのメモがカバーする同じ露出です。共有またはモニタリングされたホストでは、バンドルの `setup.sh` と同様に、代わりに `0600` ファイルから `--cli-input-json` を介してパスワードを渡してください。
+リテラル `--master-user-password` 引数は、コマンド実行中のプロセステーブルおよび監査/EDR ログに表示されます。共有またはモニタリングされたホストでは、バンドルの `setup.sh` と同様に、代わりに `0600` ファイルから `--cli-input-json` を介してパスワードを渡してください。
 
 インスタンスが起動するのを待ちます。これには数分かかる場合があります。その後、プライベートエンドポイントを読み取り、ゲートウェイが使用する接続文字列を組み立てます。
 
@@ -212,9 +219,7 @@ DB_HOST="$(aws rds describe-db-instances --db-instance-identifier claude-gateway
 GATEWAY_POSTGRES_URL="postgres://gateway:${PGPASS}@${DB_HOST}:5432/claude_gateway?sslmode=verify-full"
 ```
 
-`sslmode=verify-full` により、ゲートウェイは接続を暗号化し、RDS サーバー証明書のチェーンとホスト名を検証します。トラストアンカーは [AWS RDS 証明書バンドル](https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem)です。これは、以下のイメージビルドステップで `/etc/claude/rds-global-bundle.pem` にコピーされ、`NODE_EXTRA_CA_CERTS` を介して信頼されます。
-
-ECS サービスまたは EKS ポッドは、インスタンスのプライベートエンドポイントに到達できるように、この VPC で実行する必要があります。また、`claude-gateway-db` セキュリティグループはゲートウェイのセキュリティグループのみを許可します。
+`sslmode=verify-full` により、ゲートウェイは接続を暗号化し、RDS サーバー証明書のチェーンとホスト名を検証します。
 
 **4. gateway.yaml を書き込む**
 
@@ -225,9 +230,9 @@ ECS サービスまたは EKS ポッドは、インスタンスのプライベ�
 * `public_url`：外部 `https://` オリジン。ループバック以外へのバインドでは必須です。[`listen` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#listen)を参照してください。ゲートウェイは IdP `redirect_uri` と検出ドキュメントをこの値からのみ構築し、`X-Forwarded-*` ヘッダーからは構築しません。
 * `trusted_proxies`：フロントエンドのソース範囲。ゲートウェイは TCP ピアがこのリストにある場合にのみ `X-Forwarded-For` を尊重し、信頼できるホップを過ぎてチェーンをたどります。そのため、IP ごとのサインインレート制限と監査イベントは、ロードバランサーの IP ではなく開発者の IP を記録します。
 
-両方のトラックでフロントエンドは内部 ALB です。直接作成されるか、AWS Load Balancer Controller によって作成されるかは関係ありません。ALB のノードはアタッチされたサブネットからアドレスを取得するため、`trusted_proxies` をそれらのサブネットの CIDR に設定します。これはそれらのサブネット内のすべてのホストをプロキシとして信頼します。ALB のイングレスソース（企業 CIDR）がそれらと重複しないようにし、`X-Forwarded-For` を介してクライアント IP をスプーフできる信頼できないワークロードとサブネットを共有しないでください。
+両方のトラックでフロントエンドは内部 ALB であり、そのノードはアタッチされたサブネットからアドレスを取得します。`trusted_proxies` をそれらのサブネットの CIDR に設定します。これはそれらのサブネット内のすべてのホストをプロキシとして信頼します。ALB のイングレスソース（企業 CIDR）がそれらと重複しないようにし、`X-Forwarded-For` を介してクライアント IP をスプーフできる信頼できないワークロードとサブネットを共有しないでください。
 
-ALB のクライアントポート保存属性 `routing.http.xff_client_port.enabled` は、どちらの設定でも保つことができます。オンの場合、ALB はクライアントを `203.0.113.7:54321` または `[2001:db8::1]:54321` として書き込み、ゲートウェイはポートをドロップして両方を読み取ります。
+独自のホスト名、サブネット CIDR、Okta の値、メールドメイン、リージョンを指定して、この設定を `gateway.yaml` として保存します。
 
 ```yaml gateway.yaml theme={null}
 listen:
@@ -268,7 +273,7 @@ upstreams:
 
 > [!NOTE]
 >
-> `oidc` ブロックのみが Okta 固有です。Microsoft Entra ID を代わりに使用するには、`issuer` を `https://login.microsoftonline.com/<tenant-id>/v2.0` に設定し、`userinfo_fallback` と `groups` スコープをドロップし、Entra がグループ名ではなくグループ Object ID を発行することに注意してください。[`managed.policies`](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed)は GUID で一致するか、`oidc.groups_claim: roles` を使用した App Roles で一致する必要があります。[ID プロバイダーセットアップ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#identity-provider-setup)を参照してください。
+> `oidc` ブロックのみが Okta 固有です。Microsoft Entra ID を代わりに使用するには、`issuer` を `https://login.microsoftonline.com/<tenant-id>/v2.0` に設定し、`userinfo_fallback` キーと `groups` スコープを削除します。Entra グループで [`managed.policies`](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed) を一致させるには、[Microsoft Entra ID を設定する](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#configure-microsoft-entra-id)を参照してください。
 
 **5. AWS Secrets Manager にシークレットを保存する**
 
@@ -287,25 +292,31 @@ aws secretsmanager create-secret --name gateway-postgres-url \
 
 > [!NOTE]
 >
-> リテラル `--secret-string` 引数は、各コマンド実行中のプロセステーブルおよび監査/EDR ログに表示されます。共有またはモニタリングされたホストでは、値を `0600` ファイルに入れ、代わりに `--secret-string file://<path>` を渡してください。バンドルの `setup.sh` は、`0600` 一時ファイルを `--cli-input-json` に渡すことで、同じ方法でシークレット値をプロセス argv から保ちます。
+> リテラル `--secret-string` 引数は、各コマンド実行中のプロセステーブルおよび監査/EDR ログに表示されます。共有またはモニタリングされたホストでは、値を `0600` ファイルに入れ、代わりに `--secret-string file://<path>` を渡してください。
 
-シークレットとは異なり、`gateway.yaml` 自体にはシークレット値が含まれていません。すべての認証情報は [`${VAR}` または `${file:...}` 展開](https://code.claude.com/docs/ja/claude-apps-gateway-config#secret-expansion)を通じてブート時に解決されるためです。すべてがコンテナに到達する方法はトラックによって異なります。
+`gateway.yaml` ファイルにはシークレット値が含まれていません。すべての認証情報は [`${VAR}` または `${file:...}` 展開](https://code.claude.com/docs/ja/claude-apps-gateway-config#secret-expansion)を通じてブート時に解決されるためです。
 
-* ECS では、次のステップのビルドが `gateway.yaml` をイメージにコピーして `/etc/claude/gateway.yaml` に配置し、タスク定義は 3 つのシークレットを環境変数として `secrets` フィールドを介して注入するため、YAML は `${GATEWAY_JWT_SECRET}`、`${OIDC_CLIENT_SECRET}`、および `${GATEWAY_POSTGRES_URL}` を参照します。
+設定とシークレットがコンテナに到達する方法は、トラックごとに異なります。
+
+* ECS では、次のステップのビルドが `gateway.yaml` をイメージにコピーし、タスク定義は 3 つのシークレットを環境変数として注入します。
 * EKS では、`gateway.yaml` を ConfigMap からマウントし、シークレットを `/secrets` のファイルとしてマウントし、`${file:/secrets/...}` として参照します。Kubernetes Secrets を External Secrets Operator または Secrets Store CSI ドライバーの AWS プロバイダーで Secrets Manager からソースするか、`kubectl` で直接作成します。
 
 **6. イメージをビルドして Amazon ECR にプッシュする**
 
-[コンテナイメージ要件](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#container-image)に従ってイメージをビルドし、`linux-x64` glibc バイナリをビルドコンテキストの `./claude` に配置します。これらの要件に従って独自の Dockerfile を作成するか、バンドルの [`Dockerfile`](https://github.com/anthropics/claude-code/blob/main/examples/gateway/aws/Dockerfile)から始めます。これは、前のステップで記入した `gateway.yaml` をイメージにコピーして `/etc/claude/gateway.yaml` に配置します。ECS では、その埋め込みコピーによって設定がコンテナに届きます。これが、ファイルを書き込んだ後にビルドを行う理由です。EKS トラックは代わりにデプロイ時に ConfigMap から `gateway.yaml` をマウントするため、埋め込みコピーはそこでは使用されません。
+[コンテナイメージ要件](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#container-image)に従ってイメージをビルドし、`linux-x64` glibc バイナリをビルドコンテキストの `./claude` に配置します。
 
-イメージは、接続文字列の `sslmode=verify-full` のトラストアンカーとして AWS RDS 証明書バンドルも搭載しているため、最初にビルドコンテキストにダウンロードします。AWS はバンドルをローテーションする（新しいリージョンの CA が追加される）ため、チェックサムをピンしたりコミットしたりするのではなく、ビルドごとにダウンロードします。
+独自の Dockerfile を作成するか、バンドルの [`Dockerfile`](https://github.com/anthropics/claude-code/blob/main/examples/gateway/aws/Dockerfile)から始めます。これは、前のステップで記入した `gateway.yaml` をイメージにコピーして `/etc/claude/gateway.yaml` に配置します。ECS では、独自の Dockerfile でもファイルをそのパスにコピーする必要があります。
+
+イメージには、接続文字列の `sslmode=verify-full` のトラストアンカーとして AWS RDS 証明書バンドルも必要です。
+
+AWS は証明書バンドルをローテーションするため、ビルドごとにビルドコンテキストにダウンロードします。
 
 ```bash theme={null}
 curl -fL --proto '=https' -o rds-global-bundle.pem \
   https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
 ```
 
-コンテナイメージ要件はバンドルをカバーしていないため、独自の Dockerfile を作成する場合は、それをコピーして信頼する 2 行を追加してください。バンドルの `Dockerfile` にはすでに両方が含まれています。
+独自の Dockerfile を作成する場合は、証明書バンドルをコピーして信頼する 2 行を追加してください。
 
 ```dockerfile theme={null}
 COPY rds-global-bundle.pem /etc/claude/rds-global-bundle.pem
@@ -344,7 +355,7 @@ docker push "${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/claude-gateway:<v
 >   --retention-in-days 90
 > ```
 >
-> タスク定義を書き込みます。タスクロールは Bedrock 権限を持ち、実行ロールはシークレットを注入します。Secrets Manager ステップからのシークレット ARN を使用します。
+> Secrets Manager ステップからのシークレット ARN を使用してタスク定義を書き込みます。
 >
 > ```json claude-gateway-task.json theme={null}
 > {
@@ -401,7 +412,7 @@ docker push "${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/claude-gateway:<v
 >
 > HTTPS リスナーを追加します。`--ssl-policy` は最新の TLS フロアをピンします。これを省略すると、レガシー `ELBSecurityPolicy-2016-08` デフォルトにフォールバックします。これは TLS 1.0/1.1 をまだ受け入れます。
 >
-> ALB はデフォルトで 60 秒間データがない接続を閉じます。ゲートウェイのキープアライブピングはストリームをそのデフォルト内に保つため、タイムアウトを上げるとピングの間隔に対するマージンが増えます。ドロップされたストリームに関する[トラブルシューティング](#troubleshooting)の行で、そのメカニズムと古いゲートウェイについて説明しています。以下のコマンドはリスナーを追加し、タイムアウトを上げます。
+> これらのコマンドは、ALB のアイドルタイムアウトも 60 秒から 1 時間に引き上げます。これはゲートウェイの[ストリーミングキープアライブ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#configure-your-load-balancer-or-ingress)に対するマージンです。
 >
 > ```bash theme={null}
 > aws elbv2 create-listener --load-balancer-arn "$ALB_ARN" \
@@ -414,7 +425,7 @@ docker push "${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/claude-gateway:<v
 >   --attributes Key=idle_timeout.timeout_seconds,Value=3600
 > ```
 >
-> サービスを作成します。デプロイサーキットブレーカーは、不正なイメージやブート不可能な設定によってタスクが失敗し続けるデプロイを、失敗するタスクを永遠に再起動する代わりに、最後の安定した状態にロールバックします。
+> タスクが失敗し続けるデプロイをロールバックするデプロイサーキットブレーカーを使用して、サービスを作成します。
 >
 > ```bash theme={null}
 > aws ecs create-service --cluster claude-gateway --service-name claude-gateway \
@@ -425,21 +436,21 @@ docker push "${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/claude-gateway:<v
 >   --load-balancers "targetGroupArn=$TG_ARN,containerName=gateway,containerPort=8080"
 > ```
 >
-> 60 秒のグレースピリオドは、ECS がデプロイに対して失敗のカウントを始める前に、コールドタスクがイメージをプルし、ストアに接続し、最初のヘルスチェックに応答する時間を与えます。
+> RDS フェイルオーバーなどの短いデータベース停止中もタスクが `GET /readyz` ヘルスチェックを通過し続けるようにするには、[停止動作](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#outage-behavior)の説明に従って `store.readiness_grace_seconds` を設定します。
 >
-> ターゲットグループの `GET /readyz` のヘルスチェックはストアが到達可能であることを検証するため、Postgres に到達できないタスクはローテーションに入りません。RDS フェイルオーバーなどの短いデータベース停止中もタスクがチェックを通過し続けるようにするには、[停止動作](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#outage-behavior)の説明に従って `store.readiness_grace_seconds` を設定します。同セクションでは `/healthz` 代替案についても説明しています。
->
-> タスクはパブリック IP なしのプライベートサブネットで実行されるため、すべてのエグレス（Bedrock、IdP、Secrets Manager、ECR、CloudWatch Logs へ）は NAT ゲートウェイを通過します。Bedrock トラフィックをパブリックパスから外すには、[Bedrock アップストリームリファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#amazon-bedrock)に示されているように、`bedrock-runtime` インターフェース VPC エンドポイントを作成し、アップストリームの `base_url` をそれに向けます。IdP にはインターネットエグレスが引き続き必要です。
+> Bedrock トラフィックをパブリックパスから外すには、[Bedrock アップストリームリファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#amazon-bedrock)に示されているように、`bedrock-runtime` インターフェース VPC エンドポイントを作成し、アップストリームの `base_url` フィールドをそれに向けます。IdP にはインターネットエグレスが引き続き必要です。
 >
 > 開発者にプライベートに解決可能なホスト名を与えることで完了します。Route 53 プライベートホストゾーンで、ゲートウェイの内部 DNS 名を ALB にエイリアスし、`listen.public_url` をそのホスト名に設定します。ALB 自体の `*.elb.amazonaws.com` 名は内部 ALB のプライベートアドレスに解決されますが、ACM 証明書を搭載できないため、独自の名前を使用します。
 >
-> 最初のサインイン前に OAuth クライアントの認可リダイレクト URI を `<public_url>/oauth/callback` に更新します。`public_url` を変更した後、新しいタグでイメージを再ビルドしてプッシュし、新しいタスク定義リビジョンを登録し、再デプロイします。ECS では、設定はイメージの埋め込み `gateway.yaml` に存在し、ゲートウェイはその設定からのみパブリックオリジンを構築し、`X-Forwarded-Host` と `X-Forwarded-Proto` を無視します。`X-Forwarded-For` は、`listen.trusted_proxies` が設定されている場合にのみクライアント IP に対して尊重されます。
+> 最初のサインイン前に OAuth クライアントの認可リダイレクト URI を `<public_url>/oauth/callback` に更新します。`public_url` を変更した後、新しいタグでイメージを再ビルドしてプッシュし、新しいタスク定義リビジョンを登録し、再デプロイします。
 
 > [tab] EKS
 >
 > このトラックには、ローカルにインストールされた `kubectl` と `eksctl` が必要です。また、IAM OIDC プロバイダーと AWS Load Balancer Controller がインストールされた既存の EKS クラスターが必要です。ポッドが RDS プライベートエンドポイントに到達できるよう、クラスターは `$VPC_ID` 上にある必要があり、`claude-gateway-db` セキュリティグループは `$GW_SG` の代わりにクラスターのポッドまたはノードのセキュリティグループを許可する必要があります。
 >
-> EKS では、ゲートウェイは ECS ロールではなく IRSA を通じて Bedrock 認証情報を取得します。IAM ステップからの `ecs-tasks.amazonaws.com` トラストポリシーはここには適用されません。IRSA には、クラスターの OIDC プロバイダーにフェデレートし、`system:serviceaccount:claude-gateway:gateway` にスコープされたトラストポリシーを持つロールが必要です。`eksctl create iamserviceaccount` は、そのロールの作成、ポリシーのアタッチ、Kubernetes サービスアカウントへのロール ARN のアノテーション付与を 1 つのステップで行います。eksctl がアタッチできるよう、IAM ステップの 2 つのポリシードキュメントをマネージドポリシーに変換します。
+> EKS では、ゲートウェイは ECS ロールではなく IRSA を通じて Bedrock 認証情報を取得します。IRSA には、クラスターの OIDC プロバイダーにフェデレートし、`system:serviceaccount:claude-gateway:gateway` にスコープされたトラストポリシーを持つロールが必要です。`eksctl create iamserviceaccount` は、そのロールを作成し、ポリシーをアタッチし、Kubernetes サービスアカウントにロール ARN のアノテーションを付与します。
+>
+> IAM ステップの 2 つのポリシードキュメントをマネージドポリシーに変換し、ロールを作成します。
 >
 > ```bash theme={null}
 > BEDROCK_POLICY_ARN="$(aws iam create-policy --policy-name claude-gateway-bedrock-invoke \
@@ -470,47 +481,55 @@ docker push "${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/claude-gateway:<v
 > * `alb.ingress.kubernetes.io/inbound-cidrs: <your-corporate-cidr>`。コントローラー管理のフロントエンドセキュリティグループが `0.0.0.0/0` デフォルトの代わりに企業ネットワークのみを許可するようにします
 > * ACM 証明書を指定した `alb.ingress.kubernetes.io/certificate-arn`
 > * `alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06`。リスナーが TLS 1.0 と 1.1 を受け入れるレガシーデフォルトポリシーにフォールバックしないようにするためです
-> * `alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=3600`。ゲートウェイのストリーミングキープアライブに対するマージンです。[トラブルシューティング](#troubleshooting)を参照してください
+> * `alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=3600`。ゲートウェイの[ストリーミングキープアライブ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#configure-your-load-balancer-or-ingress)に対するマージンです
 >
-> IRSA では、AWS SDK は投影されたサービスアカウントトークンを読み取り、AWS STS と交換するため、ポッドは EC2 インスタンスメタデータサービスを必要としません。エグレス NetworkPolicy でゲートウェイポッドの `169.254.169.254` をブロックしても構いません。以下の[トラブルシューティング](#troubleshooting)のノードホップリミット問題は、IRSA を使用せずノードインスタンスロールに依存するクラスターにのみ適用されます。
+> IRSA では、AWS SDK は投影されたサービスアカウントトークンを AWS STS と交換します。そのため、エグレス NetworkPolicy でゲートウェイポッドの `169.254.169.254` にある EC2 インスタンスメタデータサービスをブロックできます。
 
 **8. ゲートウェイ URL を開発者マシンにプッシュする**
 
-ゲートウェイは実行されていますが、ゲートウェイ URL が開発者のマシンに配置されるまで、開発者は `/login` からゲートウェイに到達できません。`forceLoginMethod`、`forceLoginGatewayUrl`、および `parentSettingsBehavior: "merge"` のオプトインを含む完全な[管理設定スニペット](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url)を、MDM を介して各デバイスにデプロイします。ログインピッカーには、開発者が手動で選択できるゲートウェイオプションはありません。
+ゲートウェイは実行されていますが、ゲートウェイ URL が開発者のマシンに配置されるまで、開発者は `/login` からゲートウェイに到達できません。`forceLoginMethod`、`forceLoginGatewayUrl`、および `parentSettingsBehavior: "merge"` のオプトインを含む完全な[管理設定スニペット](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url)を、MDM を介して各デバイスにデプロイします。
 
 ## Terraform リファレンス
 
 [`examples/gateway/aws`](https://github.com/anthropics/claude-code/tree/main/examples/gateway/aws) の付属バンドルは、このページをコードとしてパッケージ化しています。
 
-* **`setup.sh`** は、上記のプロビジョニング手順を ECS Fargate トラックで同じ `aws` コマンドでスクリプト化しています。べき等性があります。既存のリソースは検出されてスキップされるため、再実行しても安全です。また、デフォルト値は環境変数で上書きできます。Okta OIDC クライアントシークレットと ACM 証明書は自分で作成する必要があります。それらがない場合、実行は ECS/ALB デプロイをスキップし、不足している入力を名前付けし、`create-secret` コマンドを出力します。両方を作成して再実行してください。Bedrock ユースケースフォームと Route 53 エイリアスは、自動的に実行されるのではなく、次のステップとして出力されます。クライアント MDM プッシュはこのページからの手動ステップのままです。
+* **`setup.sh`** は、ECS Fargate トラックの[プロビジョニング手順](#deploy-the-gateway)をスクリプト化しています。
 * **`gateway.yaml.example`** は gateway.yaml ステップの設定テンプレートで、オプションキーはコメントアウトされた状態で含まれています。これを `gateway.yaml` にコピーし、ビルド前にすべての `REPLACE_ME` を置き換えてください。
-* **`Dockerfile`** は、プリビルドされた `linux-x64` バイナリからランタイムイメージをビルドし、入力済みの `gateway.yaml` を `/etc/claude/gateway.yaml` にコピーします。また、ストアの `sslmode=verify-full` をアンカーする AWS RDS 証明書バンドルもコピーします。`setup.sh` は、ビルドコンテキストにまだ存在しない場合にのみバンドルをダウンロードします。ファイルを削除して新しいタグで再ビルドすると、AWS CA ローテーションを取得できます。設定ファイルはシークレット値を保持しません。すべての認証情報はブート時に `${VAR}` 展開を通じて解決されるためです。したがって、設定ファイルの編集は新しいタグでの再ビルドを意味します。`setup.sh` はファイルのハッシュでイメージにタグを付けることでこれを自動化します。
-* **`terraform/`** は、同じ ECS Fargate スコープを宣言的にプロビジョニングします。セキュリティグループ、IAM ロール、ECR リポジトリ、RDS インスタンス、Secrets Manager シークレット、および内部 ALB の背後にある ECS サービスです。VPC とプライベートサブネットは前提条件のままで、変数として渡されます。Terraform は ECR リポジトリを作成しますがイメージはビルドしません。サービス定義はイメージを参照するため、apply は 2 パスです。リポジトリの対象 apply、その後ビルドとプッシュ、その後フル apply です。バンドルの `terraform/README.md` は変数、リモート状態、およびティアダウンについて説明しています。
+* **`Dockerfile`** は、プリビルドされた `linux-x64` バイナリからランタイムイメージをビルドし、入力済みの `gateway.yaml` と AWS RDS 証明書バンドルをコピーします。設定ファイルにはシークレット値が含まれません。すべての認証情報はブート時に `${VAR}` 展開を通じて解決されるためです。したがって、設定ファイルの編集は新しいタグでの再ビルドを意味します。`setup.sh` はファイルのハッシュでイメージにタグを付けることでこれを自動化します。
+* **`terraform/`** は、同じ ECS Fargate スコープを宣言的にプロビジョニングします。ECR リポジトリを対象とした apply を実行し、イメージをビルドしてプッシュしてから、フル apply を実行します。バンドルの `terraform/README.md` は変数、リモート状態、およびティアダウンについて説明しています。
+
+`setup.sh` が完了すると、残りの手動ステップが出力されます。また、次の時点でユーザーの入力が必要です。
+
+* **最初のデプロイの前**: Okta OIDC クライアントシークレットを Secrets Manager に保存し、ACM 証明書を作成します。いずれかが欠けている場合、スクリプトは ECS/ALB のデプロイをスキップし、不足している入力を示して、`create-secret` コマンドを出力します。両方を作成して再実行してください。
+* **デプロイ済みのサービスで再実行する前**: `DESIRED_COUNT` 変数をサービスのタスク数に設定してください。設定しないと、タスク数が 1 にリセットされます。
+* **AWS CA ローテーションの後**: ビルドコンテキストから RDS 証明書バンドルを削除し、新しいタグで再ビルドします。スクリプトは、ファイルが存在しない場合にのみダウンロードします。
 
 このページと同様に、バンドルはサポートされている本番環境デプロイメントではなく、カスタマー管理インフラストラクチャの動作例です。それに依存する前に、自分の環境に合わせてレビューして適応させてください。
 
 ## トラブルシューティング
 
-ゲートウェイのブートおよびログインエラーについては、プラットフォーム非依存の[トラブルシューティングテーブル](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#troubleshooting)を参照してください。以下のエントリは AWS に固有です。
+ゲートウェイの起動エラーおよびログインエラーについては、プラットフォームに依存しない[トラブルシューティング表](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#troubleshooting)を参照してください。以下の項目は AWS に固有のものです。
 
 | 症状 | 原因 | 修正 |
 | - | - | - |
 | CLI `/login`: `Gateway hosts must be on your organization's private network; <host> resolves to the public (or unrecognized) address <ip>` | ゲートウェイ名が少なくとも 1 つのパブリックアドレスに解決されます。デュアルスタック内部 ALB はパブリック範囲の AAAA レコードを公開し、[プライベートネットワークチェック](https://code.claude.com/docs/ja/claude-apps-gateway#prerequisites)は解決されたすべてのアドレスがプライベートであることを要求します | ALB を `--ip-address-type ipv4` で作成するか、パブリック AAAA レコードのない別の内部専用 DNS 名を提供してください |
-| すべての Bedrock リクエストが 502 を返す。ログに `Could not load credentials from any providers` が表示される | タスクは ECS EC2 起動タイプでタスクロールなしで実行されるか、ポッドは IRSA なしで EKS ノードで実行されるため、認証情報はインスタンスメタデータから取得されます。IMDSv2 のデフォルトホップリミット 1 はコンテナ内で停止します。このページの両方のトラック（Fargate タスクロールと IRSA）はインスタンスメタデータを使用しません | タスクロールと IRSA を優先してください。インスタンス認証情報が避けられない場合は、`aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 2` でホップリミットを上げてください。[プラットフォーム非依存テーブル](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#troubleshooting)はトレードオフをカバーしています |
+| すべての Bedrock リクエストが 502 を返す。ログに `Could not load credentials from any providers` が表示される | タスクがタスクロールなしで ECS EC2 起動タイプで実行されているか、ポッドが IRSA なしで EKS ノードで実行されています。この場合、認証情報はインスタンスメタデータから取得されますが、IMDSv2 のデフォルトのホップリミット 1 によりコンテナ内では取得が止められます。Fargate タスクロールと IRSA はインスタンスメタデータを使用しないため、このページのトラックには影響しません。 | タスクロールと IRSA を優先してください。インスタンス認証情報が避けられない場合は、`aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 2` でホップリミットを上げてください。トレードオフについてはプラットフォーム非依存の[推論エラーテーブル](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#inference-and-telemetry-errors)で説明しています |
 | Bedrock リクエストが `403 AccessDeniedException` を返す | アカウントが Anthropic のワンタイム使用ケースフォームを送信していない、アカウントの最初の呼び出しで開始される自動 AWS Marketplace サブスクリプションがまだ完了していない、またはタスクロールのポリシーに推論プロファイルまたは基盤モデル ARN が不足している | Bedrock コンソールのモデルカタログから使用ケースフォームを送信してください。フォームが送信されたばかりの場合、またはこれがアカウントの最初の呼び出しの場合は、数分後に再試行してください。`bedrock:InvokeModel` と `bedrock:InvokeModelWithResponseStream` を両方の ARN ファミリーに付与してください。 |
-| Bedrock がオンデマンドスループットがサポートされていないと言う `ValidationException` を返す | カスタム `models:` エントリが、リージョンが推論プロファイルを通じてのみ提供する基盤モデル ID にマップされている | モデルをクロスリージョン推論プロファイル ID（`us.anthropic.*`）にマップしてください。組み込みカタログはすでにこれを行っています |
+| 開発者に `model <id> is not available on bedrock` が表示され、ゲートウェイのログに `runs only through an inference profile here` が表示される。ゲートウェイ v2.1.295 より前では、ログには `with on-demand throughput` を含む AWS の拒否メッセージが表示される | ゲートウェイが素の基盤モデル ID を送信したが、そのリージョンではその ID がオンデマンドで提供されていない | [`models:`](https://code.claude.com/docs/ja/claude-apps-gateway-config#models) で、モデルを上流の地域に対応するクロスリージョン推論プロファイル ID（EU リージョンでは `eu.` ID など）にマップしてください |
 | ECS タスクがゲートウェイがログに何も出力する前に `ResourceInitializationError` で停止する | 実行ロールが Secrets Manager シークレットを読み取ることができない、またはプライベートサブネットが Secrets Manager または ECR へのパスを持たない | 実行ロールに 3 つの `gateway-` シークレット ARN に対する `secretsmanager:GetSecretValue` を付与し、NAT ゲートウェイ経由でエグレスを提供するか、NAT ゲートウェイなしで Secrets Manager、ECR、CloudWatch Logs のインターフェースエンドポイント（`awslogs` ドライバーが同じステージで必要とする）と S3 ゲートウェイエンドポイントを提供してください |
 | ゲートウェイブートが Postgres 接続タイムアウトエラーで終了する | データベースセキュリティグループがゲートウェイのセキュリティグループを 5432 で許可していない、またはサービスがデータベースの VPC 外で実行されている | データベースのセキュリティグループでゲートウェイのセキュリティグループから 5432 を許可し、サービスを DB サブネットグループと同じ VPC で実行してください |
 | ゲートウェイブートが Postgres TLS 証明書検証エラーで終了する | 接続文字列が `sslmode=verify-full` を設定しているが、イメージが RDS CA バンドルを信頼していない。バンドルがイメージにコピーされていない、または `NODE_EXTRA_CA_CERTS` がそれを指していない | ビルドステップの 2 つの Dockerfile 行を追加してバンドルをコピーし、`NODE_EXTRA_CA_CERTS` を設定してから、リビルドして新しいタグで プッシュし、再デプロイしてください |
-| ストリーミング応答が静止期間後にストリーム途中でドロップする | v2.1.229 より前のゲートウェイが Bedrock または Claude Platform on AWS 上流で、上流が静止している間（例えば、ストリーム出力のない拡張思考中）は何も送信しません。ALB はデフォルトで 60 秒間データがない場合に接続を閉じるため、そのギャップでストリームを切断します。v2.1.229 以降のゲートウェイはそのタイムアウト下で静止したストリームを保持します。これらの上流では、ゲートウェイはストリームデータがない状態で約 15 秒経過すると SSE `ping` イベントを発行し、Anthropic API 上流ではゲートウェイは API 自体のピングをリレーします | ゲートウェイを v2.1.229 以降に更新するか、`idle_timeout.timeout_seconds` 属性を `3600` に設定してください。`modify-load-balancer-attributes` または EKS の `load-balancer-attributes` Ingress アノテーション経由で設定します |
+| ストリーミング応答が静止期間後にストリーム途中でドロップする | Bedrock または Claude Platform on AWS 上流では、v2.1.229 より前のゲートウェイは、上流が静止している間（例えば拡張思考中）は何も送信しません。ALB はデフォルトで、60 秒間アイドル状態が続くと接続を閉じます。 | ゲートウェイを v2.1.229 以降に更新するか、`idle_timeout.timeout_seconds` 属性を `3600` に設定してください。`modify-load-balancer-attributes` または EKS の `load-balancer-attributes` Ingress アノテーション経由で設定します |
 
 ## テレメトリ
 
 ゲートウェイは、マシンごとの OTEL 設定なしで、開発者ごとの使用状況メトリクスを提供します。Claude Code は OpenTelemetry（OTLP）メトリクス、ログ、およびオプトイン トレースを出力します。[使用状況の監視](https://code.claude.com/docs/ja/monitoring-usage.md)は、CLI が報告するすべてをカバーしています。`/login` を通じてサインインしたセッションでは、CLI は認証された IdP ID 属性 `user.id`、`user.email`、および `user.groups` を[各エクスポートにスタンプ](https://code.claude.com/docs/ja/monitoring-usage.md#standard-attributes)するため、使用状況は開発者ごとにロールアップされます。
 
-ゲートウェイ自体は認証された OTLP リレーです。[`telemetry.forward_to`](https://code.claude.com/docs/ja/claude-apps-gateway-config#telemetry) を `listen.public_url` と一緒に設定すると、OTEL エクスポーター設定をすべての接続クライアントにプッシュし、OTLP トラフィックを指定した各宛先に逐語的に転送します。各宛先はメトリクス、ログ、およびトレースに独立してオプトインでき、デフォルトはメトリクスのみです。[`telemetry` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#telemetry)で、シグナルごとのフィールドとそれらの感度トレードオフを参照してください。ゲートウェイはテレメトリをバッファリング、集約、または保存しないため、データが到達する場所はコレクターのエクスポーター設定に完全に依存します。
+ゲートウェイ自体は認証された OTLP リレーです。[`telemetry.forward_to`](https://code.claude.com/docs/ja/claude-apps-gateway-config#telemetry) を `listen.public_url` と一緒に設定すると、OTEL エクスポーター設定を接続クライアントにプッシュし、クライアントの OTLP トラフィックを指定した各宛先に逐語的に転送します。デフォルトでは、宛先はメトリクスのみを受信します。ログとトレースも送信するには、[`telemetry` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#telemetry)を参照してください。ゲートウェイはテレメトリをバッファリング、集約、または保存しないため、データが到達する場所はコレクターのエクスポーター設定に完全に依存します。
 
-クライアント テレメトリはデフォルトでオフです。`telemetry.forward_to` を設定することで、接続された開発者に対してオンになり、各インタラクティブ クライアントはプッシュされた設定に対するセキュリティ承認ダイアログを表示します。これは[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#telemetry)で説明されています。AWS では、各シグナルは次のように宛先にマップされます。
+> [!NOTE]
+>
+> クライアント テレメトリはデフォルトでオフです。`telemetry.forward_to` を設定すると、接続された開発者に対してオンになり、各インタラクティブ クライアントはプッシュされた設定に対する[セキュリティ承認ダイアログ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#what-goes-in-cli)を表示します。
 
 ### クライアント メトリクス、ログ、およびトレース
 
@@ -520,15 +539,10 @@ docker push "${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/claude-gateway:<v
 
 ### ゲートウェイ ログ
 
-ECS Fargate では、追加のセットアップは不要です。`awslogs` ドライバーはゲートウェイの stderr（監査イベントと運用ログを含む）を、上記で作成した `/ecs/claude-gateway` ログ グループに配信します。EKS では、ポッド ログはデフォルトで CloudWatch に到達しないため、ログ収集をインストールするまで監査証跡は失われます。Amazon CloudWatch Observability アドオン（コンテナ ログ キャプチャ有効）または Fluent Bit DaemonSet をインストールしてください。どちらの場合でも、CloudWatch Logs Insights でログをクエリし、メトリック フィルターからアラームを駆動します。
+ゲートウェイは監査イベントと運用ログを stderr に書き込みます。これらを CloudWatch に取り込む方法はトラックによって異なります。
 
-### コンテナ メトリクス
-
-`aws ecs update-cluster-settings --cluster claude-gateway --settings name=containerInsights,value=enabled` でクラスターの Container Insights を有効にして、タスクごとの CPU、メモリ、およびネットワークを取得します。EKS では、Amazon CloudWatch Observability アドオンをインストールしてください。
-
-### 支出
-
-テレメトリは事後に使用状況を表示します。[支出制限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md)はゲートウェイの開発者ごとのライブビューと上限の適用です。
+* **ECS Fargate**：`awslogs` ドライバーがこれらを `/ecs/claude-gateway` ログ グループに配信します。
+* **EKS**：コンテナ ログ キャプチャを有効にした Amazon CloudWatch Observability アドオン、または Fluent Bit DaemonSet をインストールしてください。ポッド ログはデフォルトで CloudWatch に到達しないため、インストールするまで監査証跡は失われます。
 
 ## コスト帰属
 
@@ -546,7 +560,7 @@ resource "aws_iam_role" "bedrock_user" {
     Statement = [{ Effect = "Allow", Action = "sts:AssumeRole", Principal = { AWS = aws_iam_role.task.arn } }]
   })
 }
-resource "aws_iam_role_policy" "bedrock_user_invoke" {   # same Bedrock policy as the task role's
+resource "aws_iam_role_policy" "bedrock_user_invoke" {   # タスクロールと同じ Bedrock ポリシー
   role   = aws_iam_role.bedrock_user.id
   policy = aws_iam_role_policy.bedrock_invoke.policy
 }
@@ -567,11 +581,17 @@ resource "aws_iam_role_policy" "task_assume_bedrock_user" {
 
 ### アプリケーション推論プロファイルを使用したチームごと
 
-このルートは [`models`](https://code.claude.com/docs/ja/claude-apps-gateway-config#models) と [`managed`](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed) セクションのみを使用します。チームとモデルごとに 1 つの Bedrock [アプリケーション推論プロファイル](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-create.html) を作成し、各プロファイルにチームでタグを付け、そのタグをコスト配分タグとして有効化します。次に、各チームに `gateway.yaml` で独自のモデル ID を付与し、各 IdP グループをそのチームの ID にピン留めします。
+Bedrock の支出をチームごとに分割するには、まず AWS で次の手順を実行します。
+
+1. チームとモデルごとに 1 つの Bedrock [アプリケーション推論プロファイル](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-create.html) を作成します。
+2. 各プロファイルにチームでタグを付け、そのタグをコスト配分タグとして有効化します。
+3. このアップストリームの Bedrock リクエストに署名するロールに、`application-inference-profile/*` ARN の呼び出しを許可します。そのロールはゲートウェイのプリンシパル、または `assume_role` を使用する場合は引き受けるロールです。
+
+次に、`gateway.yaml` の [`models`](https://code.claude.com/docs/ja/claude-apps-gateway-config#models) で各チームに独自のモデル ID を付与し、[`managed`](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed) で各 IdP グループをそのチームの ID にピン留めします。
 
 ```yaml theme={null}
 models:
-  # Include the served model's id, such as claude-opus-4-8, in each id so the gateway's spend meter can price it.
+  # ゲートウェイの支出メーターが価格を設定できるよう、各 ID に claude-opus-4-8 などの提供モデルの ID を含めます。
   - id: platform-claude-opus-4-8
     upstream_model:
       bedrock: arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/abc123
@@ -590,12 +610,11 @@ managed:
 
 ピン留めされたチームの開発者に、チームの ID を使用して `--model platform-claude-opus-4-8` で Claude Code を起動するよう指示します。セッションがそれなしで開始された場合、デフォルトモデルが実行され、ゲートウェイはそれらの開発者に対してそのモデルを拒否するためです。
 
-ゲートウェイはモデルピッカーだけでなく、すべてのリクエストで `availableModels` を強制し、AWS 請求は有効化したタグで支出をグループ化します。`match: {}` キャッチオールがない場合、ポリシーに一致しない開発者はカタログ内のすべてのモデルを取得でき、どちらのチームのプロファイルでも請求できます。
+ゲートウェイはすべてのリクエストで `availableModels` を強制し、AWS 請求は有効化したタグで支出をグループ化します。
 
-コスト：
-
-* 設定はチーム数とモデル数に応じて増加します
-* このアップストリームの Bedrock リクエストに署名するロールは、`application-inference-profile/*` ARN を呼び出すことも許可される必要があります。そのロールはゲートウェイのプリンシパル、または `assume_role` を使用する場合は引き受けるロールです。
+> [!WARNING]
+>
+> `match: {}` キャッチオールがない場合、ポリシーに一致しない開発者はカタログ内のすべてのモデルを取得でき、どちらのチームのプロファイルでも請求できます。
 
 ゲートウェイ独自の支出メーターがこれらの ID をどのように価格設定するかについては、[リクエストの価格設定方法](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md#how-requests-are-priced) を参照してください。
 

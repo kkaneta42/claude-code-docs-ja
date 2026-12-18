@@ -302,7 +302,7 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 
 タスクに必要なフォルダーがあるコンピューターで、次の 2 つの方法のいずれかでそのフォルダーを Remote Control で利用できるようにします。どちらの方法でも、そのコンピューターに Claude Code v2.1.302 以降が必要です。
 
-* **Claude デスクトップアプリの場合**: [Remote Control ドロップダウン](https://code.claude.com/docs/ja/desktop.md#choose-what-remote-control-does)を **Continue and start new sessions** または **Only start new sessions** に設定します。アプリの設定にある **Folders** リストにフォルダーを追加します。アプリが開いている間、このコンピューターでスレッドを実行できます。
+* **Claude デスクトップアプリの場合**: [Remote Control ドロップダウン](https://code.claude.com/docs/ja/desktop.md#choose-what-remote-control-does)を **Continue and start new sessions** または **Only start new sessions** に設定します。アプリの設定にある **Folders** リストにフォルダーを追加します。アプリが開いている間、このコンピューターでスレッドを実行できます。ドロップダウンが表示されない場合は、代わりにターミナルから接続してください。
 * **ターミナルの場合**: フォルダーで `claude remote-control` を実行し、実行したままにします。Git リポジトリでは、`--spawn worktree` を追加すると、フォルダー自体ではなく、そこで実行される各スレッドに専用の [worktree](https://code.claude.com/docs/ja/worktrees.md) が割り当てられます。
 
 **2. タスクを依頼する**
@@ -334,7 +334,11 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 | プロジェクト指示 | 各新しいスレッドおよびプロジェクト会話内の Claude に送信されるテキスト（最大 16,000 文字）。[プロジェクト指示を書く](#write-project-instructions) に記載内容を説明しています | **プロジェクト設定 > 一般 > プロジェクト指示**、または Claude に指示の変更を依頼します |
 | リポジトリ、ファイル、環境 | すべてのクラウドスレッドがクローンするリポジトリ、すべてのクラウドスレッドが `/mnt/project-files` の下で読み取ることができるフォルダとファイル、およびクラウドスレッドが実行されるクラウド環境 | リポジトリと環境は **プロジェクト設定 > 環境** で設定するか、会話内で Claude にリポジトリをプロジェクトに追加するよう依頼します。[ファイルとフォルダ](#add-files-and-folders) はプロジェクトの [**コンテキスト** タブ](#see-what-needs-you-in-overview) で追加します |
 
-**プロジェクト設定 > メモリ** は、これらのファイルを **自動メモリ** の下にリストしています。これは Claude がプロジェクト内で作業する際に自分で書き込むためです。これらは、Claude Code があなたのマシンで保持する [自動メモリ](https://code.claude.com/docs/ja/memory.md) とは別です（両方とも `MEMORY.md` インデックスを使用していますが）。プロジェクトメモリは、プロジェクトのリポジトリ内の `CLAUDE.md` ファイルとも別です。各クラウドスレッドは開始時にクローンからこれらの `CLAUDE.md` ファイルを読み込むため、リポジトリに関する指示をその `CLAUDE.md` に、プロジェクトに関するメモをプロジェクトメモリに記載してください。
+> [!NOTE]
+>
+> プロジェクトメモリは、ローカルセッションの [自動メモリ](https://code.claude.com/docs/ja/memory.md) とは別のものです。プロジェクトメモリのファイルは、**プロジェクト設定 > メモリ** の **自動メモリ** の下に表示されます。
+
+各クラウドスレッドは、開始時にプロジェクトのリポジトリ内の `CLAUDE.md` ファイルも読み込みます。リポジトリに関する指示はその `CLAUDE.md` に、プロジェクトに関するメモはプロジェクトメモリに記載してください。
 
 [claude.ai の設定](https://claude.ai/settings/capabilities?highlight=memory) でメモリがオフになっている場合、Claude はプロジェクトメモリを読み込むことも保存することもできません。そこでメモリをオンにしてから、[Claude を再起動](#claude-hasnt-responded) し、新しいスレッドを開始してください。
 

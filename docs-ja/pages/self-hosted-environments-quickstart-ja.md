@@ -73,7 +73,7 @@ claude self-hosted-runner --help
 claude self-hosted-runner setup
 ```
 
-セットアップ自体はテストセッションを開始しません。claude.ai/code でテストセッションを開始するよう案内されます。セットアップの最後のステップでは、セットアップが起動したランナーを停止します。そのステップの前にセットアップを終了した場合、ランナーは実行を続けます。最後のステップの後も続行するには、`./runner-setup/CHEAT-SHEET.md` に記載されたコマンドを使用してシェルでランナーを再度起動し、[セッションを環境にルーティング](#route-a-session)してください。
+セットアップの最後のステップでは、セットアップが起動したランナーを停止することがあります。そのステップの前にセットアップを終了した場合、ランナーは実行を続けます。セットアップの終了時にランナーが停止している場合は、ランナーを再度起動するというセットアップの提案を受け入れてください。この提案には Claude Code v2.1.341 以降が必要です。それより前のバージョンでは、`./runner-setup/CHEAT-SHEET.md` に従ってランナーを起動してください。ランナーが実行されたら、[セッションを環境にルーティング](#route-a-session)してください。
 
 ### 手動でセットアップする
 
@@ -136,7 +136,7 @@ claude.ai/code でセッションを開始し、環境ピッカーから環境�
 
 ### 環境シークレットを置き換える
 
-漏洩が疑われる場合、シークレットを紛失した場合、またはローテーションする場合は、環境シークレットを置き換えます。
+漏洩した疑いがある場合、紛失した場合、またはローテーションする場合は、環境シークレットを置き換えます。
 
 * **シークレットが漏洩した可能性がある**：[侵害が疑われる場合のデプロイページの手順](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#after-a-suspected-compromise)に従ってください。
 * **シークレットを紛失した、またはローテーションを予定している**：[Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) に [**Cloud environments** ページ](https://claude.ai/admin-settings/cloud-environments)に移動してもらい、環境の **Configuration** タブを開いて **Issue new key** を選択してもらいます。新しいシークレットをランナーにロールアウトしてから、同じタブで Owner に古いシークレットを取り消してもらいます。

@@ -322,7 +322,7 @@ Claude Code がユーザーに代わってモデルを変更する場合、次�
 
 * **[フォールバックモデルチェーン](#fallback-model-chains)**: 許可リスト外のエントリは除外されます
 * **plan モードのアップグレード**: Anthropic API と Claude Platform on AWS では、[`opusplan`](#opusplan-model-setting) のように除外されたモデルへのアップグレードは、アップグレード先ファミリーの許可された最新バージョンを使用します。プロバイダー固有のモデル ID を持つプロバイダーの場合、および許可されたバージョンがない場合は、アップグレードはスキップされ、計画はセッションのモデルで続行されます
-* **[自動モデルフォールバック](#automatic-model-fallback)**: フォールバック先が除外されている場合、フォールバックは実行されないため、警告されたリクエストは代わりに拒否で終了します
+* **[自動モデルフォールバック](#automatic-model-fallback)**: セッションは、許可されたモデルまたは [Default モデル](#default-model-behavior)にのみ切り替わります
 * **[auto モードの分類器](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)**: 許可リストが[デフォルトの分類器モデル](https://code.claude.com/docs/ja/permission-modes.md#default-classifier-model)を除外している場合、そのモデルを使用するはずだった分類器リクエストは、セッションのモデルで実行されるか、[Fable](#work-with-fable) セッションでは Opus モデルで実行されます。Anthropic API 以外のプロバイダーでは、その Opus フォールバックは許可リストを参照せずに、`ANTHROPIC_DEFAULT_OPUS_MODEL` で設定したモデル、または設定していない場合は Opus 5 で実行されます。Claude Code v2.1.210 以降が必要です
 * **[fast mode](https://code.claude.com/docs/ja/fast-mode.md)**: 有効化後にセッションが実行されるモデルが許可リスト外である場合、fast mode の有効化は拒否されます
 * **[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#when-your-organization-enforces-a-model-allowlist)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#when-your-organization-enforces-a-model-allowlist)、Microsoft Foundry での可用性フォールバック**: Claude Code は、[プレフィックス一致](https://code.claude.com/docs/ja/settings-reference.md#availablemodelsmatch)の許可リスト外にある代替モデルを選択することがあります。代替モデルを許可リスト内に保つには、管理設定で [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model) も設定してください。
@@ -568,7 +568,9 @@ v2.1.280 より前は、`default` は Pro と Team Standard では Sonnet 5 に�
 
 ### フォールバックモデルチェーン
 
-プライマリモデルが過負荷状態、利用不可、またはその他の再試行不可能なサーバーエラーを返した場合、Claude Code はリクエストを失敗させる代わりにフォールバックモデルに切り替えることができます。認証、請求、レート制限、リクエストサイズ、トランスポートのエラー、および[組織のポリシーチェックによる拒否](https://code.claude.com/docs/ja/errors.md#automatic-retries)では切り替えは発生せず、通常の再試行とエラー処理に従います。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#when-a-model-is-disabled-mid-session) または [Google Cloud's Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#when-a-model-is-disabled-mid-session) がアカウントで呼び出せないモデルを拒否した場合は切り替えが発生します。Claude Code はこれを認証エラーではなく、モデルが利用不可であるものとして扱います。
+プライマリモデルが過負荷状態、利用不可、またはその他の再試行不可能なサーバーエラーを返した場合、Claude Code はリクエストを失敗させる代わりにフォールバックモデルに切り替えることができます。[モデルがアカウントで利用できない](#when-a-model-is-not-available-to-your-account)場合にも、Claude Code は切り替えることができます。
+
+認証、レート制限、リクエストサイズ、トランスポートのエラー、および[組織のポリシーチェックによる拒否](https://code.claude.com/docs/ja/errors.md#automatic-retries)では、切り替えは発生しません。[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)が独自の文言で `400` または `402` エラーを返した場合でも、Claude Code はモデルを切り替えることができます。
 
 1 つ以上のフォールバックモデルを設定すると、Claude Code はそれらを順に試し、切り替え時に通知を表示します。切り替えは現在のターンにのみ有効なため、次のメッセージでは再びプライマリモデルが最初に試されます。Claude Code は重複を除いたうえでチェーンを 3 モデルまでに制限し、それを超えるエントリは無視します。
 
@@ -600,9 +602,15 @@ Claude Code は起動時にチェーンを確認せず、`/status` にも表示�
 
 Claude Code はチェーンを[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)にも適用します。サブエージェントのリクエストがフェイルオーバーすると、Claude Code は設定されたフォールバックモデルを順に試し、サブエージェントはリクエストを受け付けたモデルで処理を続行します。セッションのモデルは変わりません。
 
+#### モデルがアカウントで利用できない場合
+
+`Switched to <fallback> because <model> is not available` と表示された場合、Claude Code は別のモデルでリクエストを再試行しています。Anthropic API、[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#when-a-model-is-disabled-mid-session)、[Google Cloud's Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#when-a-model-is-disabled-mid-session)、または Microsoft Foundry がモデルを拒否した場合、Claude Code は[フォールバックモデルチェーン](#fallback-model-chains)がなくても切り替えることができます。アカウントで使用できるモデルを選ぶには、[`/model`](#setting-your-model) を実行します。
+
+代わりにリクエストを失敗させるには、[`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/ja/env-vars) を設定し、設定したチェーンをすべて削除します。
+
 ### 自動モデルフォールバック
 
-このセクションでは、Fable モデル、Opus 5.5、Sonnet 5.5、Opus 5 からのコンテンツに基づくフォールバックについて説明します。モデルが過負荷状態または利用不可の場合の可用性に基づくフォールバックについては、[フォールバックモデルチェーン](#fallback-model-chains)を参照してください。
+モデルが過負荷状態または利用不可の場合のフォールバックについては、[フォールバックモデルチェーン](#fallback-model-chains)を参照してください。
 
 Fable モデル、Opus 5.5、Sonnet 5.5、Opus 5 は安全性分類器とともに動作し、分類器が最も頻繁に警告するのはサイバーセキュリティと生物学に関するコンテンツです。この 2 つのカテゴリについて、フォールバックモデルは拒否したモデルによって異なります。
 
@@ -612,13 +620,11 @@ Fable モデル、Opus 5.5、Sonnet 5.5、Opus 5 は安全性分類器ととも�
 
 Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry では、Claude Code はこれらのターゲットを代わりにデプロイのモデル ID を通じて解決します。[Bedrock、Agent Platform、Foundry でフォールバックを有効にする](#enable-fallback-on-bedrock-agent-platform-and-foundry)を参照してください。
 
-Claude Code は、警告されたリクエストをそのカテゴリのフォールバックモデルに切り替えると、そのモデルでリクエストを再実行します。メインの会話では、トランスクリプトに通知を表示します。事前に確認を求めるようにするには、[切り替える前に確認する](#ask-before-switching)を参照してください。
+Claude Code は、警告されたリクエストをそのカテゴリのフォールバックモデルに切り替えると、そのモデルでリクエストを再実行します。メインの会話では、トランスクリプトに通知を表示します。事前に確認を求めるようにするには、[切り替える前に確認する](#ask-before-switching)を参照してください。許可リストでモデルが制限されている場合、セッションがどのモデルに切り替えられるかについては、[モデル選択を制限する](#restrict-model-selection)を参照してください。
 
 フォールバック後、セッションはフォールバックモデルで続行されます。元のモデルに戻るには、[`/model`](#setting-your-model) を実行します。
 
 カテゴリに基づくフォールバックには Claude Code v2.1.219 以降が必要です。v2.1.219 より前は、警告された Fable 5 のリクエストはすべてプロバイダーのデフォルトの Opus モデルで再実行され、Opus 5 はフォールバック元ではありませんでした。
-
-フォールバックモデルは [`availableModels`](#restrict-model-selection) と照合されます。ブロックされている場合、フォールバックは発生しません。拒否は通常のエラーとして表示され、セッションのモデルは変わりません。
 
 #### フォールバック後の effort レベル
 
@@ -652,7 +658,6 @@ Claude Code がセッションをフォールバックモデルに切り替え�
 * モバイルアプリ上の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、編集して再試行することはできません。モデルを切り替えるか、デスクトップのブラウザまたはデスクトップアプリからセッションを続行してください。
 * 確認を表示できない[非対話モード](https://code.claude.com/docs/ja/cli-reference.md#cli-flags)や SDK 統合では、警告されたリクエストは代わりに拒否でターンを終了します。
 * Claude が [Agent ツール](https://code.claude.com/docs/ja/tools-reference.md#agent-tool-behavior)で開始するサブエージェントでは、Claude Code は確認のために一時停止せず、サブエージェントはモデルを切り替える代わりに失敗します。[サブエージェントは確認せずに切り替えるか失敗する](#subagents-switch-or-fail-without-asking)を参照してください。
-* フォールバック先が [`availableModels`](#restrict-model-selection) によってブロックされている場合、Claude Code は確認を表示しません。ターゲットがブロックされている場合の自動フォールバックと同様に、警告されたリクエストは拒否で終了します。
 
 #### サブエージェントは確認せずに切り替えるか失敗する
 
@@ -665,13 +670,15 @@ Claude が [Agent ツール](https://code.claude.com/docs/ja/tools-reference.md#
 
 #### Bedrock、Agent Platform、Foundry でフォールバックを有効にする
 
-[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) では、モデル ID がプロバイダー固有であるため、自動フォールバックは Claude Code が関係する各モデルを識別できる場合にのみ動作します。
+[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) では、自動フォールバックに次の要件があります。
 
-* Claude Code が現在のモデルをフォールバック元として認識する必要があります。Fable モデルは、モデル ID に `claude-fable-5` が含まれる場合、`ANTHROPIC_DEFAULT_FABLE_MODEL` の値と一致する場合、または [`modelOverrides`](#override-model-ids-per-version) でマッピングされている場合に認識されます。Opus 5.5、Sonnet 5.5、Opus 5 は、プロバイダーのモデル ID または [`modelOverrides`](#override-model-ids-per-version) のマッピングによって認識されます。
-* どのモデルが拒否したかにかかわらず、Opus のターゲットがデプロイで解決される必要があります。`ANTHROPIC_DEFAULT_OPUS_MODEL` を設定するか、プロバイダーのモデルリストに Opus 4.8 のエントリを残してください。どちらもない場合、Sonnet 5.5 を含むすべてのフォールバック元モデルでフォールバックはオフのままとなり、警告されたリクエストは拒否で終了します。
+* 現在のモデルがフォールバック元である必要があります。Fable モデルは、モデル ID に `claude-fable-5` が含まれる場合、`ANTHROPIC_DEFAULT_FABLE_MODEL` の値と一致する場合、または [`modelOverrides`](#override-model-ids-per-version) でマッピングされている場合に該当します。Opus 5.5、Sonnet 5.5、Opus 5 は、プロバイダーのモデル ID または [`modelOverrides`](#override-model-ids-per-version) のマッピングによって該当します。
+
+  Claude Code v2.1.312 以降では、`team-prod` など Claude Code が認識しないデプロイ名もフォールバック元として該当します。Claude Code は、そのデプロイに対して Fable モデルと同じフォールバックモデルを使用します。
+* どのモデルが拒否したかにかかわらず、Opus のターゲットがデプロイで解決される必要があります。
 * 警告されたカテゴリのフォールバックモデルがデプロイで解決される必要があります。`ANTHROPIC_DEFAULT_OPUS_MODEL` を設定した場合、そのモデルが、[フォールバックモデルがある各カテゴリ](#automatic-model-fallback)における Fable モデル、Opus 5.5、Opus 5 のフォールバックになります。
 
-いずれかのモデルを識別できない場合、Claude Code は切り替えません。警告されたリクエストは拒否メッセージで終了し、[`/model`](#setting-your-model) でモデルを切り替えて再試行できます。両方のモデルを識別できるようにするには、フォールバック元モデルに応じて次の固定設定を行います。
+要件を満たすには、フォールバック元モデルに応じて次の変数を設定します。
 
 * **Fable モデル**：`ANTHROPIC_DEFAULT_FABLE_MODEL` に Fable のモデル ID を設定し、`ANTHROPIC_DEFAULT_OPUS_MODEL` に Opus のモデル ID を設定します。
 * **Opus 5.5 または Opus 5**：完全なモデル ID で[セッションを開始](#setting-your-model)し、`ANTHROPIC_DEFAULT_OPUS_MODEL` に別の Opus のモデル ID を設定します。Claude Code がその ID を Opus 以外のモデル、または拒否したモデルとして認識した場合、リクエストは拒否で終了します。
@@ -679,11 +686,11 @@ Claude が [Agent ツール](https://code.claude.com/docs/ja/tools-reference.md#
 
 また、フォールバックモデルのコンテキストウィンドウはセッションのコンテキストウィンドウ以上である必要があります。そうでない場合、Claude Code は切り替えず、警告されたリクエストは同じ拒否で終了します。これらのプロバイダーでは、フォールバック元モデルはデフォルトで [1M コンテキストウィンドウ](#extended-context)で動作します。`ANTHROPIC_DEFAULT_OPUS_MODEL` の Opus 4.8 や `ANTHROPIC_DEFAULT_SONNET_MODEL` の Sonnet 5 など、同じく 1M で動作するモデルを、Claude Code が[そのモデルと照合できる](#pin-models-for-third-party-deployments) ID で固定してください。
 
+警告されたリクエストが拒否で終了した場合は、[`/model`](#setting-your-model) でモデルを切り替えて再試行してください。
+
 #### セキュリティ研究と生物学のワークロード
 
 ペネトレーションテスト、Capture the Flag（CTF）演習、生物学に関連するコードベースなど、攻撃的セキュリティや生物学のワークロードでは、フォールバックが頻繁に、多くの場合最初のリクエストで発生します。これはこれらの分野における想定どおりのルーティングであり、アカウントに対する警告ではありません。組織がこの作業に Fable クラスの能力を必要とする場合は、Anthropic のアカウントチームに信頼済みアクセスプログラムについてお問い合わせください。
-
-Fable モデルまたは Opus 5.5 で本格的な生物学の作業を行う場合、モデルを切り替える最初の警告されたリクエストによってセッションが Opus 5 に移行します。Opus 5 には生物学のフォールバックがないため、その後の生物学で警告されたリクエストはそこで拒否となります。Opus 5 と Sonnet 5.5 では、最初に警告されたリクエストからその拒否が発生します。
 
 ### effort レベルを調整する
 

@@ -263,7 +263,7 @@ Team および Enterprise プランでは、コマンドはデフォルトで非
 
 一般的な原因は以下の通りです。
 
-* パッケージインストールが失敗しました。レジストリが[ネットワークアクセスレベル](https://code.claude.com/docs/ja/cloud-environments.md#access-levels)に含まれていないためです。**Allow package managers** にチェックを入れた **Limited** はほとんどのパッケージマネージャーをカバーしており、**None** はすべてをブロックします。
+* パッケージインストールが失敗しました。レジストリが[ネットワークアクセスレベル](https://code.claude.com/docs/ja/cloud-environments.md#access-levels)に含まれていないためです。**Allow package managers** にチェックを入れた **Limited** はほとんどのパッケージマネージャーをカバーしており、**None** はそれらのパブリックレジストリをブロックします。
 * スクリプトが新しいクローンに存在しないファイルまたはパスを参照しています。
 * ローカルで機能するコマンドが Ubuntu では異なる呼び出しが必要です。
 

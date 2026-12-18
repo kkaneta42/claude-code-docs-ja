@@ -178,19 +178,7 @@ Claude Code が [キーレスサインイン](#sign-in-without-an-api-key)を提
 
 ### クラウドプロバイダー認証
 
-Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry を使用するチームの場合。
-
-**1. プロバイダーセットアップに従う**
-
-[Amazon Bedrock ドキュメント](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform ドキュメント](https://code.claude.com/docs/ja/google-vertex-ai.md)、または [Microsoft Foundry ドキュメント](https://code.claude.com/docs/ja/microsoft-foundry.md)に従ってください。
-
-**2. 設定を配布**
-
-環境変数とクラウド認証情報を生成するための手順をユーザーに配布します。[ここで設定を管理する方法](https://code.claude.com/docs/ja/settings.md)についてさらに詳しく読んでください。
-
-**3. Claude Code をインストール**
-
-ユーザーは [Claude Code をインストール](https://code.claude.com/docs/ja/setup.md#install-claude-code)できます。
+[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) でチームをセットアップするには、そのプロバイダーのセットアップページに従ってください。次に、[環境変数](https://code.claude.com/docs/ja/settings.md)とクラウド認証情報を生成するための手順をユーザーに提供し、[Claude Code をインストール](https://code.claude.com/docs/ja/setup.md#install-claude-code)してもらいます。
 
 ### ログインを組織に制限する
 
@@ -303,7 +291,13 @@ Sign-in ends: between 2026-11-20 and 2026-11-23 (2026-11-23T17:04:11.000Z)
 
 組織が Enterprise Admin Console でプロバイダーまたはゲートウェイを設定しており、[その組織にサインインしている](#log-in-to-claude-code)場合は、代わりに[リクエストの送信先](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#how-console-settings-reach-claude-code)を参照してください。
 
-マシンの[管理設定](https://code.claude.com/docs/ja/managed-settings.md)が [`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) を `"gateway"` に設定するか、[`forceLoginGatewayUrl`](https://code.claude.com/docs/ja/settings-reference#forcelogingatewayurl) を設定しており、`CLAUDE_CODE_USE_BEDROCK` や `CLAUDE_CODE_USE_VERTEX` などの変数を通じてクラウドプロバイダーを選択していない場合、セッションはゲートウェイサインインのみを使用します。Claude Code は他の認証情報ソースをスキップし、`/login` でサインインするよう求めます。残っている各認証情報で表示される内容については、[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) を参照してください。Claude Code v2.1.261 以降が必要です。`forceLoginGatewayUrl` のみを設定するマシンでは v2.1.265 以降が必要です。
+以下の条件がすべて満たされる場合、セッションはゲートウェイサインインのみを使用します。
+
+* ターミナルまたは IDE からセッションを開始している
+* マシンの[管理設定](https://code.claude.com/docs/ja/managed-settings.md)が [`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) を `"gateway"` に設定しているか、[`forceLoginGatewayUrl`](https://code.claude.com/docs/ja/settings-reference#forcelogingatewayurl) を設定している
+* `CLAUDE_CODE_USE_BEDROCK` や `CLAUDE_CODE_USE_VERTEX` などの変数を通じてクラウドプロバイダーを選択していない
+
+別の認証情報がまだマシンに残っている場合に表示される内容については、[Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) を参照してください。Claude Code v2.1.261 以降が必要です。`forceLoginGatewayUrl` のみを設定するマシンでは v2.1.265 以降が必要です。
 
 アクティブな Claude サブスクリプションがあり、環境に `ANTHROPIC_API_KEY` も設定されている場合、API キーは承認されると優先されます。キーが無効または期限切れの組織に属している場合、これは認証エラーを引き起こす可能性があります。
 

@@ -373,6 +373,7 @@ Claude が応答中またはコードを待機中にコードを停止するに�
 | `couldn't read your organization's settings or policy` | 再度起動してください。Enterprise Admin Console のサインインが終了した場合は、`claude auth login` を実行して組織を選択してください。理由が変わらず、ネットワークが `api.anthropic.com` をブロックしている場合は、そのホストを許可するよう管理者に依頼してください。そのサインインではなくクラウドプロバイダーを使用している場合は、代わりに `ANTHROPIC_API_KEY` の設定を解除して `claude auth logout` を実行することもできます。これにより、保存された MCP サーバーのログインとプラグインのシークレットも削除されます |
 | `couldn't save your answer` | `~/.claude.json` を書き込み可能にしてください |
 | `your organization's settings don't allow it` | [管理設定](#block-code-mode-for-your-organization)について管理者に問い合わせてください |
+| `it isn't offered yet to organizations under HIPAA` | [Code Mode をオフにして](#turn-off-code-mode)この行が表示されないようにしてください |
 
 Code Mode に関する行が何も表示されない場合は、`claude --version` を実行します。バージョンが v2.1.323 より古い場合は更新してください。その後、シェルまたはユーザー設定で `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` が `1` になっていることを確認し、それらの場所と `--settings` ファイルから `0` をすべて削除してください。
 

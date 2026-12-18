@@ -16,7 +16,7 @@ agent:
 
 > [!NOTE]
 >
-> Claude アプリゲートウェイは、[データレジデンシー](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#compliance-posture)要件を満たすなど、独自のクラウドプロバイダーを通じて推論をルーティングする必要がある、または希望する組織向けに設計されています。この要件がない場合、SCIM プロビジョニングや web・モバイル上の Claude Code などの他の機能へのアクセスを希望する場合は、Claude Enterprise の方がより適切である可能性があります。すべてのデプロイメント方法の完全な比較については、[機能可用性](https://code.claude.com/docs/ja/feature-availability.md)ページを参照してください。
+> Claude アプリゲートウェイは、[データレジデンシー](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#compliance-posture)要件を満たすなど、独自のクラウドプロバイダーを通じて推論をルーティングする必要がある、または希望する組織向けに設計されています。この要件がない場合、SCIM プロビジョニングや web・モバイル上の Claude Code などの他の機能へのアクセスを希望する場合は、Claude Enterprise の方がより適切である可能性があります。デプロイ方法を比較するには、[機能の可用性](https://code.claude.com/docs/ja/feature-availability.md)を参照してください。
 >
 > Claude Code は一度に 1 つのサインインのみを使用します。ゲートウェイへのサインインは、Claude for Teams または Enterprise のログインに代わるものです。ゲートウェイセッションは claude.ai の管理コンソールで設定した[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を取得しないため、ゲートウェイの [`managed` ブロック](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed)から配信してください。そのブロックには `forceLoginMethod` と `forceLoginOrgUUID` を含めないでください。含めると、[サインイン済みの一部のセッションが起動時に終了します](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#client-side-managed-settings)。ゲートウェイセッションで失われるものについては、[可用性と制限事項](#availability-and-limitations)を参照してください。
 
@@ -24,23 +24,17 @@ Claude アプリゲートウェイは、開発者の Claude Code クライアン
 
 これは `claude` バイナリに含まれているため、ラップトップで Claude Code を実行する同じ実行ファイルが `claude gateway --config gateway.yaml` でゲートウェイサーバーを実行します。
 
-このページでは以下をカバーしています。
-
-* [Claude アプリゲートウェイを使用する理由](#why-claude-apps-gateway)、独自のゲートウェイを実行する場合と比べて何が追加されるか、および他の何かがより適切な場合
-* [前提条件](#prerequisites)を含む[クイックスタート](#quickstart)。ゲートウェイをゼロからサインイン済みの開発者まで進めます
-* [開発者の接続](#connect-developers)。管理設定を通じてゲートウェイ URL を設定することを含みます
-* [可用性と制限事項](#availability-and-limitations)。ゲートウェイを通じてどの Claude Code 機能が機能するか、およびサーバーが何をサポートするかをカバーしています
-
 関連ページはさらに詳しく説明しています。[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md)はクイックスタートが書き込む YAML ファイルのすべてのオプションをカバーし、[デプロイメントガイド](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md)は IdP ごとのセットアップ、Kubernetes と Cloud Run デプロイメント、および運用をカバーしています。
 
 ## Claude apps gateway を使用する理由
 
-[ゲートウェイの概要](https://code.claude.com/docs/ja/gateways.md)はゲートウェイが何をするか、なぜ実行するかをカバーしています。Claude apps gateway は Anthropic 独自のゲートウェイで、`claude` バイナリに組み込まれており、各 Claude Code リリースと一緒にテストされているため、Claude Code が送信する `anthropic-beta` の値とリクエストフィールドを、オペレーターが個別の許可リストを維持することなく転送します。デプロイされると、以下が得られます。
+Claude apps gateway は Anthropic 独自の[ゲートウェイ](https://code.claude.com/docs/ja/gateways.md)で、各 Claude Code リリースと一緒にテストされています。Claude Code が送信する [`anthropic-beta`](https://platform.claude.com/docs/en/api/beta-headers) の値とリクエストフィールドを、オペレーターが個別の許可リストを維持することなく転送します。
+
+デプロイされたゲートウェイにより、以下の機能が得られます。
 
 * **認証情報**：アップストリーム API キーまたはクラウド認証情報は、インフラストラクチャ内にのみ存在します。開発者は企業 SSO で認証し、[短期間有効なベアラートークン](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#session)を受け取ります。
-* **アクセス制御**：IdP グループはモデル許可リスト、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)ポリシー、および[アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)にマップされます。ゲートウェイはモデルアクセスをサーバー側で強制し、許可されていないモデルのリクエストを拒否し、各グループの管理設定ポリシーを選択します。CLI は[管理設定層](https://code.claude.com/docs/ja/settings.md#settings-precedence)でこれを適用します。異なるチームは異なるモデル、ツール、および権限を取得します。
-* **設定配信**：ゲートウェイ自体が管理設定をサインイン済みクライアントに配信し、claude.ai 管理コンソールからの[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の代わりになります。
-* **テレメトリ**：各設定先は、デフォルトではトークン数、モデル、ユーザーアイデンティティ、レイテンシを含む[OpenTelemetry Protocol（OTLP）メトリクス](https://code.claude.com/docs/ja/monitoring-usage.md)を受け取り、ログとトレースは宛先ごとのオプトインです。
+* **アクセス制御**：IdP グループはモデル許可リスト、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)ポリシー、および[アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)にマップされます。ゲートウェイはモデルアクセスをサーバー側で強制し、各グループの管理設定ポリシーを選択します。CLI は[管理設定層](https://code.claude.com/docs/ja/settings.md#settings-precedence)でこれを適用します。
+* **テレメトリ**：各設定先は、デフォルトではトークン数、モデル、ユーザーアイデンティティを含む[OpenTelemetry Protocol（OTLP）メトリクス](https://code.claude.com/docs/ja/monitoring-usage.md)を受け取り、ログとトレースは宛先ごとのオプトインです。
 * **アップストリームルーティング**：クライアントは Anthropic Messages API をゲートウェイに話しかけ、ゲートウェイは各アップストリーム（Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Google Cloud の Agent Platform、Microsoft Foundry、または Anthropic API）に対して変換し、それらの間でフェイルオーバーします。開発者が気付いたり再設定したりすることなく、リージョン、プロバイダー、またはフェイルオーバー順序を変更できます。
 
 ![Claude Code クライアントと Claude Desktop がベアラートークンを使用して HTTPS 経由でインフラストラクチャ内の自己ホスト型 Claude apps gateway に接続し、ゲートウェイが IdP に対してユーザーをサインインさせ、PostgreSQL に認証状態を保存し、テレメトリを OTLP コレクターにリレーし、Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry、または Anthropic API に推論を転送する図](https://mintcdn.com/claude-code/VbyXug8hBU9UK6oT/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=VbyXug8hBU9UK6oT\&q=85\&s=9e4f1190fc56718144190a3db61c63af)
@@ -48,8 +42,6 @@ Claude アプリゲートウェイは、開発者の Claude Code クライアン
 > [!NOTE]
 >
 > ゲートウェイ独自のデータプレーンは、Anthropic API が設定されたアップストリームでない限り、Anthropic インフラストラクチャに何も送信しません。テレメトリ、監査ログ、管理設定、および開発者の IdP アイデンティティがどこに行くかを制御し、ゲートウェイはそれらのいずれも Anthropic に送信しません。CLI プロセスが送信しうる残りのトラフィックと、それを遮断する方法については、[コンプライアンスポスチャ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#compliance-posture)を参照してください。
-
-ゲートウェイを通じてどの Claude Code 機能が機能するか、およびサーバー自体が何をサポートするかについては、以下の[可用性と制限](#availability-and-limitations)を参照してください。コスト、バイパス、複数ゲートウェイの実行、サーバーレスプラットフォームなどの決定については、[デプロイメントガイド](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#deployment)を参照してください。
 
 ### その他のゲートウェイ実装
 
@@ -65,11 +57,11 @@ Claude アプリゲートウェイは、開発者の Claude Code クライアン
 
 ## クイックスタート
 
-このクイックスタートは最小限のパスを説明しています。IdP で OAuth クライアントを登録し、`gateway.yaml` を書き、Docker Compose で Postgres と一緒にゲートウェイを実行し、エンドツーエンドでサインインを確認します。Amazon Bedrock アップストリームを使用します。Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry、および Anthropic API は、[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstreams)に示されているように `upstreams` ブロックをスワップすることで同様にサポートされます。最後に、開発者が `/login` できるゲートウェイがあります。
+このクイックスタートでは、最小限の手順を説明します。IdP で OAuth クライアントを登録し、`gateway.yaml` を作成し、Docker Compose で Postgres と一緒にゲートウェイを実行し、エンドツーエンドでサインインを確認します。ここでは Amazon Bedrock アップストリームを使用します。Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry、または Anthropic API を使用するには、[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstreams)に示されているように `upstreams` ブロックを置き換えてください。
 
 > [!NOTE]
 >
-> **プライベートネットワークにデプロイします。** Claude Code は、アドレスがプライベートであるゲートウェイにのみ接続します。これはセキュリティガードです。信頼されたゲートウェイは開発者マシンでコマンドを実行する設定をプッシュできるためです。ゲートウェイを内部ロードバランサーまたは VPN の背後に配置し、プライベート IP にのみ解決するホスト名を付けます。内部ネットワークが組織が所有するパブリック IPv4 スペースから番号付けされている場合は、[所有するパブリックアドレススペースでゲートウェイを許可する](#allow-a-gateway-on-public-address-space-you-own)を参照してください。
+> **プライベートネットワークにデプロイします。** 信頼されたゲートウェイは開発者マシンでコマンドを実行する設定をプッシュできるため、`/login` はパブリックアドレス上のゲートウェイを拒否します。ゲートウェイを内部ロードバランサーまたは VPN の背後に配置し、プライベート IP にのみ解決されるホスト名を付けてください。内部ネットワークが組織が所有するパブリック IPv4 スペースから番号付けされている場合は、[所有するパブリックアドレススペースでゲートウェイを許可する](#allow-a-gateway-on-public-address-space-you-own)を参照してください。
 
 ### 前提条件
 
@@ -77,10 +69,10 @@ Claude アプリゲートウェイは、開発者の Claude Code クライアン
 
 | 必要なもの | 詳細 |
 | - | - |
-| Claude Code v2.1.195 以降 | `claude gateway` サブコマンドとゲートウェイサインインフローは v2.1.195 で提供されます。ゲートウェイサーバーを実行するマシンと各開発者のマシンの両方が v2.1.195 以降である必要があります。`claude update` を実行して最新リリースを取得します。[Claude Platform on AWS アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-platform-on-aws)はゲートウェイサーバーで Claude Code v2.1.198 以降が必要です。 |
-| OpenID Connect（OIDC）ID プロバイダー | Okta、Microsoft Entra ID、Google Workspace、Keycloak、Dex、または PingFederate などの OIDC 準拠の IdP。ゲートウェイは標準 OIDC ディスカバリーと認可コードフローを実行します。SAML と LDAP はサポートされていません。 |
-| PostgreSQL 11 以降 | デバイスサインインフローとレート制限カウンターをサポートします。最小層を含むマネージド PostgreSQL サービスが利用できます。[サポートされているデータベース](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#postgres)を参照してください。[支出制限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md)を使用すると、バックアップする必要がある耐久的な支出、監査、およびアイデンティティテーブルも保持します。`?sslmode=require` 経由の TLS が推奨されます。PostgreSQL 11、12、13 には、ゲートウェイサーバーで Claude Code v2.1.290 以降が必要です。PostgreSQL プロジェクトはこれらのバージョンの保守を終了しているため、可能な場合は新しいバージョンを使用してください。 |
-| モデルアップストリーム | Amazon Bedrock 認証情報、Claude Platform on AWS 認証情報、Google Cloud 認証情報、Microsoft Foundry リソース、または Anthropic API キー。複数のアップストリームがサポートされ、フェイルオーバーがあります。 |
+| Claude Code v2.1.195 以降 | ゲートウェイサーバーを実行するマシンと各開発者のマシンの両方が v2.1.195 以降である必要があります。`claude update` を実行して最新リリースを取得します。 |
+| OpenID Connect（OIDC）ID プロバイダー | Okta、Microsoft Entra ID、Google Workspace、Keycloak、Dex、または PingFederate などのその他の OIDC 準拠の IdP。SAML と LDAP はサポートされていません。 |
+| PostgreSQL 11 以降 | デバイスサインインフローとレート制限カウンターをサポートします。最小層を含むマネージド PostgreSQL サービスが利用できます。[サポートされているデータベース](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#postgres)を参照してください。[`?sslmode=verify-full`](https://code.claude.com/docs/ja/claude-apps-gateway-deploy#postgres) 経由の TLS が推奨されます。PostgreSQL 11、12、13 には、ゲートウェイサーバーで Claude Code v2.1.290 以降が必要です。 |
+| モデルアップストリーム | Amazon Bedrock 認証情報、Claude Platform on AWS 認証情報、Google Cloud 認証情報、Microsoft Foundry リソース、または Anthropic API キー |
 | HTTPS | ゲートウェイは開発者ラップトップとサインインに使用されるブラウザから `https://` 経由で到達可能である必要があります。ゲートウェイは同じリスナーでデバイス検証ページを提供します。`listen.tls` 経由で TLS 証明書を提供するか、TLS 終了イングレスの背後で実行し、いずれの場合も `listen.public_url` を外部オリジンに設定します。`/login` では、Claude Code はゲートウェイホストがループバック（`localhost`、`127.0.0.1`、または `::1`）の場合にのみプレーン `http://` オリジンを受け入れます。 |
 | プライベートネットワークアドレス | `/login` では、Claude Code はゲートウェイのホスト名または IP アドレスがプライベートアドレスのみに解決されることを要求します。プライベートアドレスとは、RFC 1918 およびリンクローカル範囲、CGNAT `100.64.0.0/10`、IPv6 ULA `fc00::/7`、ループバックです。[脅威モデル](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#threat-model-summary)を参照してください。内部ネットワークが組織が所有するパブリック IPv4 スペースから番号付けされている場合は、[これらのブロックを宣言](#allow-a-gateway-on-public-address-space-you-own)して、`/login` がそこでゲートウェイを受け入れるようにします。 |
 | Linux ランタイム | ゲートウェイサーバーはネイティブ Linux バイナリでのみ実行されます。macOS はローカル開発用に機能します。Windows はサーバープラットフォームとしてサポートされていません。 |
@@ -89,17 +81,19 @@ Claude アプリゲートウェイは、開発者の Claude Code クライアン
 
 ### ステップ
 
+ゲートウェイを実行して 1 人の開発者をサインインさせるには、次の手順に従います。
+
 **1. IdP で OAuth クライアントを登録する**
 
 リダイレクト URI がそれと一致する必要があるため、まずゲートウェイのホスト名を決定します。新しい OIDC ウェブアプリケーションを作成し、リダイレクト URI を `https://claude-gateway.<your-domain>/oauth/callback` に設定します。ホストはステップ 3 で [`listen.public_url`](https://code.claude.com/docs/ja/claude-apps-gateway-config#listen) として設定する値と同じです。`client_id` と `client_secret` をメモします。IdP ごとの手順は[ID プロバイダーセットアップ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#identity-provider-setup)にあります。
 
 **2. PostgreSQL データベースをプロビジョニングする**
 
-PostgreSQL 11 以降を使用します。最小のマネージド層で十分です。ゲートウェイは起動時に独自のスキーママイグレーションを実行するため、データベースロールはテーブルを作成および変更する権限が必要です。[`store`](https://code.claude.com/docs/ja/claude-apps-gateway-config#store)を参照してください。
+ゲートウェイは起動時に独自のスキーママイグレーションを実行するため、テーブルを作成および変更できるデータベースロールをゲートウェイに付与します。[`store`](https://code.claude.com/docs/ja/claude-apps-gateway-config#store)を参照してください。
 
 **3. gateway.yaml を書く**
 
-シークレットは `${ENV_VAR}` 展開経由で読み取られるため、ファイル自体はバージョン管理に存在できます。`/login` がパブリックアドレスを拒否するため、プライベート IP に解決する `public_url` ホスト名を使用します。最小設定には 5 つのセクションがあり、他のすべてのフィールドにはデフォルトがあります。
+この最小設定を、独自の `public_url`、`oidc`、[`upstreams`](https://code.claude.com/docs/ja/claude-apps-gateway-config#upstreams) の値で `gateway.yaml` として保存します。
 
 ```yaml gateway.yaml theme={null}
 listen:
@@ -121,7 +115,7 @@ session:
   ttl_hours: 1                             # セッションの有効期間
 
 store:
-  postgres_url: ${GATEWAY_POSTGRES_URL}    # 管理 Postgres の場合は ?sslmode=require を追加します
+  postgres_url: ${GATEWAY_POSTGRES_URL}    # マネージド Postgres の場合は ?sslmode=verify-full を追加し、その CA を信頼します
 
 upstreams:
   - provider: bedrock
@@ -136,13 +130,13 @@ upstreams:
 auto_include_builtin_models: true
 ```
 
-この設定は、デフォルト Amazon Bedrock モデルカタログを使用した動作するサインインループに十分です。実行されたら、[`managed.policies`](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed) 経由でグループごとの RBAC と管理設定を追加し、[`telemetry`](https://code.claude.com/docs/ja/claude-apps-gateway-config#telemetry) 経由でテレメトリファンアウトを追加し、[`models`](https://code.claude.com/docs/ja/claude-apps-gateway-config#models) 経由でマルチアップストリームフェイルオーバー、プロビジョニング済みスループット ARN、または非米国リージョンを追加します。
+ゲートウェイはシークレットを `${ENV_VAR}` 展開経由で読み取るため、このファイルはバージョン管理に含めることができます。プロビジョニング済みスループット ARN または米国以外のリージョンを使用する場合は、[`models`](https://code.claude.com/docs/ja/claude-apps-gateway-config#models) ブロックを追加します。
 
 > [!NOTE]
 >
 > Amazon Bedrock アップストリームは、`inference-profile/us.anthropic.*` ARN と基礎となる `foundation-model/anthropic.*` ARN の両方に対して `bedrock:InvokeModel` と `bedrock:InvokeModelWithResponseStream` を持つ AWS プリンシパルが必要です。また、そのアカウントについて、Bedrock コンソールのモデルカタログから Anthropic の一度限りのユースケースフォームが提出されている必要もあります。
 >
-> 静的キーではなく、EKS の IRSA、ECS タスクロール、または EC2 インスタンスプロファイルを使用して認証情報を提供します。[`upstreams` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#upstreams)には、完全な IAM 詳細、クロスクラウド認証情報マトリックス、および他のプロバイダーの `auth` ブロックがあります。
+> 静的キーではなく、EKS の IRSA、ECS タスクロール、または EC2 インスタンスプロファイルを使用して認証情報を提供します。IAM の詳細については、[Amazon Bedrock](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#amazon-bedrock) を参照してください。
 
 **4. 実行する**
 
@@ -176,33 +170,20 @@ services:
 volumes: { pgdata: }
 ```
 
-ゲートウェイは、設定を読み取り、Postgres に接続してスキーママイグレーションを適用し、IdP に対して OIDC ディスカバリーを実行し、アップストリームクライアントを構築し、リッスンを開始する単一の Linux バイナリです。
-
-起動は設定、Postgres 接続、OIDC ディスカバリー、およびアップストリームクライアント構築に対して失敗時に閉じられます。これらのいずれかが到達不可能または設定が誤っている場合、ゲートウェイは低下した状態でトラフィックを提供するのではなく、エラーで終了します。
-
-成功した起動は推論パスを検証しません。Amazon Bedrock と Google Cloud の Agent Platform インスタンス認証情報は起動時ではなく最初のリクエストで解決されるためです。
-
-起動シーケンスについて stderr を監視します。デフォルトでは、ログ行は `[gateway] <timestamp> <level> <message>` 形式を使用し、以下では省略されている起動バナーがマイグレーション行とリッスン行の間に出力されます。監査イベントは `evt` フィールド付きの単一行 JSON です。新しいデータベースはスキーママイグレーションごとに 1 行の `migration N applied` を出力します。既にマイグレーションされたデータベースは出力しません。順番に以下が表示されます。
+新しいデータベースでゲートウェイが起動すると、stderr に次の行が順番に表示されます。マイグレーション行とリッスン行の間には起動バナーが出力されます。
 
 ```text theme={null}
 {"ts":"2026-06-10T17:03:21.114Z","evt":"config.load","path":"/etc/claude/gateway.yaml","sha256":"…"}
 [gateway] 2026-06-10T17:03:21.395Z info waiting for migration lock (another replica may be migrating; check pg_locks for key 6775156 if this persists)
 [gateway] 2026-06-10T17:03:21.408Z info migration 1 applied
 …
-[gateway] 2026-06-10T17:03:21.431Z info migration 6 applied
+[gateway] 2026-06-10T17:03:21.431Z info migration 8 applied
 [gateway] 2026-06-10T17:03:21.512Z info claude gateway listening on http://0.0.0.0:8080
 ```
 
-起動バナーは、ゲートウェイをプライベートネットワーク上に置いておくよう毎回注意を促します。この設定では、ゲートウェイはあらゆるクライアントアドレスにサーブします。サーブするアドレスを制限するには、`access_control` を設定します。[`access_control` リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning)には推奨範囲があります。
+この設定では、ゲートウェイはあらゆるクライアントアドレスにサーブします。サーブするアドレスを制限するには、[`access_control`](https://code.claude.com/docs/ja/claude-apps-gateway-config#http-tuning) を設定します。
 
-起動が `claude gateway listening on` 行の前に終了する場合、stderr の最後の行は問題を名前付けます。
-
-* 到達不可能な Postgres
-* DDL 権限のない Postgres ロール
-* 到達不可能または無効な OIDC ディスカバリードキュメント
-* 違反フィールドパスを含む設定スキーマ違反
-
-修正して再起動します。
+起動が `claude gateway listening on` 行の前に終了する場合、stderr の最後の行に問題が示されます。修正方法については、[起動とデータベースのエラー](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#boot-and-database-errors)を参照してください。
 
 既に TLS 終了イングレスがある場合は、Compose をスキップし、`claude gateway --config gateway.yaml` でバイナリを直接実行します。`public_url` をイングレスオリジンに設定し、`listen` をループバックまたはクラスター内アドレスにバインドします。
 
@@ -210,7 +191,11 @@ volumes: { pgdata: }
 
 3 つのチェックは、ゲートウェイを開発者に共有する前に、ゲートウェイが実際のユーザーを認証できることを確認します。
 
-例はゲートウェイのパブリック URL を使用します。イングレスのないローカル Compose セットアップの場合、最初の 2 つのチェックで `http://localhost:8080` に置き換えます。3 番目のチェックは `verification_uri_complete` を開きます。これは `public_url` から構築されるため、ローカル Compose の場合は `gateway.yaml` で `public_url: http://localhost:8080` を設定し、ゲートウェイが `public_url` から IdP `redirect_uri` を構築するため、ステップ 1 の OAuth クライアントに 2 番目のリダイレクト URI として `http://localhost:8080/oauth/callback` を追加します。検証リンクはローカルブラウザで開きます。
+例はゲートウェイのパブリック URL を使用します。イングレスのないローカル Compose セットアップの場合は、次の変更を行います。
+
+* `gateway.yaml` で `public_url: http://localhost:8080` を設定し、ゲートウェイを再起動します。3 番目のチェックのリンクはこの値から生成されます。
+* ステップ 1 の OAuth クライアントに 2 番目のリダイレクト URI として `http://localhost:8080/oauth/callback` を追加します
+* 最初の 2 つのチェックで `http://localhost:8080` に置き換えます
 
 Windows PowerShell では、`curl.exe` を実行します。ベア `curl` は `Invoke-WebRequest` のエイリアスであり、これらのフラグを拒否します。
 
@@ -255,15 +240,17 @@ curl -s -X POST https://claude-gateway.internal.example.com/oauth/device_authori
 * **最初のチェックが失敗**：起動が完了しませんでした。stderr を確認してください
 * **2 番目のチェックが失敗**：Postgres がゲートウェイから到達不可能であるか、ロールが書き込みできません。接続文字列と権限を確認してください
 * **3 番目のチェックが IdP に到達しない**：IdP のリダイレクト URI が `https://<gateway>/oauth/callback` と正確に一致することを確認してください
-* **3 番目のチェックが IdP に到達しますが、エラーで戻ります**：ゲートウェイの監査ログを読みます。これは `email domain not allowed` などの理由を含むすべての認証拒否を記録します
+* **3 番目のチェックが IdP に到達するが、エラーで戻る**：ゲートウェイの監査ログで、`email domain not allowed` などの理由を確認してください
 
 **6. 開発者をログインさせる**
 
-この最後のステップはサーバーではなく開発者マシンで発生します。そのマシンの[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)で `forceLoginMethod` を `"gateway"` に、`forceLoginGatewayUrl` をゲートウェイの `public_url` に、`parentSettingsBehavior` を `"merge"` に設定し、`/login` を実行し、**Cloud gateway** 画面で Enter キーを押し、ブラウザサインインを完了します。以下の[ゲートウェイ URL を設定](#set-the-gateway-url)では、3 つのキーと、それらをすべての開発者マシンに配布する方法を説明しています。
+開発者マシンで、[ゲートウェイ URL を設定](#set-the-gateway-url)の 3 つのキーを[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)に追加し、`forceLoginGatewayUrl` をゲートウェイの `public_url` の値に設定します。次に、Claude Code セッションで `/login` を実行し、**Cloud gateway** 画面で Enter を押して、ブラウザサインインを完了します。
+
+Amazon Bedrock と Google Cloud の Agent Platform のインスタンス認証情報は最初のリクエストで解決されるため、プロンプトを送信してアップストリームをテストしてください。
 
 ## 開発者を接続する
 
-開発者は、自分のノートパソコンから企業の業務アカウントを使い、ブラウザで 1 回サインインするだけで接続できます。モデルへのリクエストは組織のアップストリーム認証情報を使ってゲートウェイ経由で送られるため、claude.ai アカウント、API キー、サブスクリプションは必要ありません。接続は MDM で配布する[クライアント側の管理設定](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#client-side-managed-settings)によって制御されます。このセクションでは、管理者が設定する内容を説明します。
+開発者は、自分のノートパソコンから企業の業務アカウントを使い、ブラウザで 1 回サインインするだけで接続できます。モデルへのリクエストは組織のアップストリーム認証情報を使ってゲートウェイ経由で送られるため、claude.ai アカウント、API キー、サブスクリプションは必要ありません。
 
 CLI は初回接続時にゲートウェイの TLS リーフ証明書のフィンガープリントを取得し、ホスト名ごとにピン留めします。サインイン時、サイレントなセッション更新時、管理設定の取得時にはそのピンを再度チェックしますが、推論リクエストではピンを使わずに標準の TLS 検証を行います。HTTPS プロキシ経由でルーティングされるリクエストではピンのチェックがスキップされるため、ゲートウェイのホストを `NO_PROXY` に追加して直接接続を維持してください。
 
@@ -273,11 +260,7 @@ CLI は初回接続時にゲートウェイの TLS リーフ証明書のフィ�
 openssl x509 -noout -fingerprint -sha256 -in cert.pem | cut -d= -f2 | tr -d : | tr 'A-F' 'a-f'
 ```
 
-証明書がローテーションされると、すべての開発者に信頼プロンプトが再び表示されます。そのため、ローテーションは計画的なイベントとして扱い、フィンガープリントを再公開してください。ゲートウェイのポリシーに[承認が必要な設定](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)が含まれている場合、開発者が新しい証明書を受け入れた後、その承認ダイアログも再び表示されます。これは、Claude Code が[承認の記憶](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory)をピン留めされた証明書に紐付けているためです。
-
-ゲートウェイは、サインインに使われたアカウントを示すために、トークンレスポンスで省略可能な `email` フィールドを返すことができます。このフィールドが返された場合、開発者はアカウントを確認してから Claude Code が認証情報を保存します。確認済みのサインインの後は、`/status` にそのアカウントが表示されます。
-
-この確認には、開発者のマシンに Claude Code v2.1.275 以降が必要です。それより前のバージョンのクライアントは、このフィールドを無視します。`claude` バイナリに含まれるゲートウェイサーバーはこのフィールドを返さないため、そのサーバーへのサインインは確認なしで完了します。
+証明書をローテーションまたは更新する前に、新しいフィンガープリントを現在のものと並べて公開してください。証明書が変更された後、`/login` でサインインした開発者は `/login` を再度実行し、信頼プロンプトを受け入れる必要があります。ゲートウェイのポリシーに[承認が必要な設定](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)が含まれている場合、開発者が新しい証明書を受け入れた後、[その承認ダイアログも再び表示されます](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory)。
 
 開発者がサインインすると、[モデルピッカー](https://code.claude.com/docs/ja/model-config.md)には `availableModels` 許可リストにあるモデルが表示されます。管理設定は起動時に適用されて 1 時間ごとに更新され、テレメトリは組織のコレクターに送られます。
 
@@ -310,7 +293,9 @@ MDM で、またはディスクに直接配置する OS ごとの[管理設定�
 }
 ```
 
-開発者が Claude Code のプロンプトで `/login` を実行すると、そのアドレスが入力された **Cloud gateway** 画面が開くので、Enter を押して接続します。[初回接続時の TLS フィンガープリントのプロンプト](#connect-developers)は引き続き表示されます。この方法で設定したキーには、次の制限があります。
+開発者が Claude Code のプロンプトで `/login` を実行すると、そのアドレスが入力された **Cloud gateway** 画面が開くので、Enter を押して接続します。[初回接続時の TLS フィンガープリントのプロンプト](#connect-developers)は引き続き表示されます。
+
+ユーザー設定で設定したキーには、次の制限があります。
 
 * **ユーザー設定のみ**: Claude Code はこの 2 つのキーを `~/.claude/settings.json` から読み取ります。プロジェクトの `.claude/settings.json` や `.claude/settings.local.json` からは読み取りません。
 * **管理設定があると無効になる**: 管理者の設定が管理設定ファイル、macOS の plist や Windows の HKLM ポリシー、または[ポリシーヘルパー](https://code.claude.com/docs/ja/settings-reference.md#policyhelper)を通じてマシンに届くと、Claude Code はユーザー設定で指定されたゲートウェイを無視します。
@@ -481,7 +466,9 @@ Claude Code は、親が提供する [`sandbox.credentials`](https://code.claude
 }
 ```
 
-HKLM のレジストリポリシーや管理対象設定の plist などの OS ポリシーはこのファイルより優先されるため、スニペット全体をファイルではなく OS ポリシーで配信してください。ゲートウェイのリモート管理設定は OS ポリシーやファイルのソースより優先されますが、接続済みのクライアントにしか届きません。ロック、許可リスト、マージのオプトインをポリシーの [`cli` または `code` ブロック](https://code.claude.com/docs/ja/claude-apps-gateway-config#managed)にも反映し、このファイルもデプロイしたままにしてください。一度も接続しないマシンは、ポリシーをこのファイルだけから取得するためです。
+HKLM のレジストリポリシーや管理対象設定の plist などの OS ポリシーを使用する場合は、スニペット全体をポリシーとこのファイルの両方に記述してください。デフォルトでは、[ほとんどのキーについてポリシーがファイルを置き換えます](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)。Windows では、Claude Code がレジストリを読み取れない場合にファイルを使用できます。
+
+ロック、許可リスト、マージのオプトインは、ゲートウェイのポリシーの [`cli` または `code` キー](https://code.claude.com/docs/ja/claude-apps-gateway-config#choose-cli-or-code)にも反映してください。ほとんどのキーについて、ゲートウェイにサインインしたクライアントは、OS ポリシーとファイルの両方よりもゲートウェイのリモート管理設定を優先して使用します。接続しないクライアントのために、このファイルもデプロイしたままにしてください。
 
 #### ソース間でのロックの動作
 
@@ -537,9 +524,9 @@ Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェ
 
 ### CI パイプラインとリモートマシン
 
-無人のパイプライン向けのサービストークンフローはありません。ゲートウェイへのサインインでは常にブラウザのデバイスフローが実行されるため、サインインを承認する開発者がいない CI ジョブは認証できません。そのようなジョブはプロバイダーに対して直接設定してください。`forceLoginMethod` と `forceLoginGatewayUrl` は開発者のマシンにデプロイし、CI ランナーには設定しないでください。管理設定でこれらが設定されているマシンでは、`ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、または `apiKeyHelper` で認証するセッションは[起動時に終了します](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。
+ゲートウェイへのサインインでは開発者が承認する必要のあるブラウザのデバイスフローが実行されるため、CI ジョブはプロバイダーに対して直接設定してください。`forceLoginMethod` と `forceLoginGatewayUrl` は開発者のマシンにデプロイし、CI ランナーには設定しないでください。管理設定でこれらが設定されているマシンでは、`ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、または `apiKeyHelper` で認証するセッションは[起動時に終了します](https://code.claude.com/docs/ja/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。
 
-開発者がサインインすると、そのマシン上の各 Claude Code セッションは、非対話型の `claude -p` の実行や Agent SDK で開始されたセッションを含め、ゲートウェイのセッションを使用します。Claude Code は、それらの各セッションに[ゲートウェイのポリシー](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#managed)を適用します。
+開発者がサインインすると、その後に開始され、同じ[保存済みの認証情報](https://code.claude.com/docs/ja/authentication.md#credential-management)を読み取る Claude Code セッションは、`claude -p` の実行や Agent SDK のセッションを含め、ゲートウェイのセッションを使用します。Claude Code は、それらの各セッションに[ゲートウェイのポリシー](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#managed)を適用します。認証情報は、オペレーティングシステムのアカウントと `CLAUDE_CONFIG_DIR` ディレクトリごとに保持されます。
 
 デバイスフローではポーリングする CLI と承認するブラウザが分離されているため、ディスプレイのないリモート開発マシンでも機能します。開発者はリモートマシン上で SSH 経由で `/login` を実行し、ノートパソコンのブラウザで検証リンクを開きます。
 
@@ -563,28 +550,28 @@ Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェ
 
 ### 組織が確認できる情報
 
-使用状況のテレメトリは、開発者の ID、トークン数、モデル、レイテンシを組織のコレクターに送ります。ゲートウェイはプロンプトや応答の内容をログに記録したり保存したりしません。コマンドやファイルパスを含む可能性のあるログやトレースなど、より詳細なテレメトリを収集するかどうかは、組織が[送信先ごとに選択](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#telemetry)します。
+組織のコレクターは、開発者の ID、トークン数、モデルを含む使用状況のテレメトリを受信します。ゲートウェイはプロンプトや応答の内容をログに記録したり保存したりしません。プロンプト、応答、コマンド、ファイルパスを含む可能性のあるログやトレースなど、より詳細なテレメトリを収集するかどうかは、組織が[送信先ごとに選択](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#telemetry)します。
 
 ## 利用可能性と制限事項
 
-この表は、開発者がゲートウェイ経由で接続した場合にどの Claude Code の機能が動作するか、およびゲートウェイサーバー自体が何をサポートしているかをまとめたものです。サポートされていない項目については、「注記」列に代替手段を記載しています。
+この表は、開発者がゲートウェイ経由で接続した場合にどの Claude Code の機能が動作するか、およびゲートウェイサーバー自体が何をサポートしているかをまとめたものです。
 
-ゲートウェイは、CLI が送信する [`anthropic-beta`](https://platform.claude.com/docs/en/api/beta-headers) の値をすべてのアップストリームに渡すため、運用者がベータの許可リストを管理する必要はありません。Amazon Bedrock はこのヘッダーを無視するため、Amazon Bedrock に対しては、ゲートウェイがこれらの値をリクエストボディの `anthropic_beta` フィールドに移します。その他のアップストリームは、送信されたとおりにヘッダーを受け取ります。
+ゲートウェイは、CLI が送信する [`anthropic-beta`](https://platform.claude.com/docs/en/api/beta-headers) の値をすべてのアップストリームに渡すため、運用者がベータの許可リストを管理する必要はありません。
 
 | 機能 | ステータス | 注記 |
 | - | - | - |
-| 推論の転送（Amazon Bedrock、Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed）、Google Cloud's Agent Platform、Microsoft Foundry、Anthropic API） | 利用可能 | アップストリームごとのモデル変換とフェイルオーバーに対応しています。Amazon Bedrock アップストリームは `bedrock-runtime` エンドポイントと AWS のデフォルト認証情報チェーンを使用します。[Amazon Bedrock Mantle アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#amazon-bedrock-mantle-endpoint)にはゲートウェイサーバー上で Claude Code v2.1.283 以降が、[Claude Platform on AWS アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-platform-on-aws)には v2.1.198 以降が必要です。[Claude Models on Google Cloud（Anthropic managed）アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-models-on-google-cloud-anthropic-managed)を追加する前に、ゲートウェイサーバーを v2.1.307 以降にアップグレードしてください。 |
-| 100 万トークンのコンテキストウィンドウ | 利用可能 | Fable モデル、Sonnet 5 以降、Opus 4.7 以降は、デフォルトで 100 万トークンのウィンドウで動作します。[拡張コンテキスト](https://code.claude.com/docs/ja/model-config.md#extended-context)を参照してください。Fable モデルと Opus モデルで 100 万トークンをデフォルトにするには、開発者のマシン上で Claude Code v2.1.287 以降が必要です |
+| 推論の転送（Amazon Bedrock、Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed）、Google Cloud's Agent Platform、Microsoft Foundry、Anthropic API） | 利用可能 | アップストリームごとのモデル変換とフェイルオーバーに対応しています。[Amazon Bedrock Mantle](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#amazon-bedrock-mantle-endpoint)、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-platform-on-aws)、または [Claude Models on Google Cloud（Anthropic managed）](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-models-on-google-cloud-anthropic-managed)のアップストリームを追加する前に、ゲートウェイのバージョン要件を確認してください。 |
+| 100 万トークンのコンテキストウィンドウ | 利用可能 | Fable モデル、Sonnet 5 以降、Haiku 5.5、Opus 4.7 以降は、デフォルトで 100 万トークンのウィンドウで動作します。[拡張コンテキスト](https://code.claude.com/docs/ja/model-config.md#extended-context)を参照してください。Fable モデルと Opus モデルで 100 万トークンをデフォルトにするには、開発者のマシン上で Claude Code v2.1.287 以降が必要です |
 | IdP グループごとのモデルアクセスと管理設定 | 利用可能 | モデルアクセスはサーバー側で適用されます。管理設定は IdP グループごとに配信され、CLI によって[管理設定の階層](https://code.claude.com/docs/ja/settings.md#settings-precedence)で適用されます |
 | Claude Desktop | オプトインで利用可能 | [`desktop` キー](https://code.claude.com/docs/ja/claude-apps-gateway-config#claude-desktop-overlay)を使用してポリシーをオプトインします。ゲートウェイサーバー上で Claude Code v2.1.203 以降が必要です。 |
 | テレメトリのファンアウト（OTLP/HTTP） | 利用可能 | エクスポートごとに ID が付与されます。protobuf と JSON の両方のエンコーディングに対応しています |
-| OIDC ID プロバイダー | 利用可能 | OIDC に準拠した任意の IdP に対応しています。ゲートウェイは標準の OIDC ディスカバリーと認可コードフローを実行します。IdP ごとの設定については [ID プロバイダーのセットアップ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#identity-provider-setup)を参照してください |
+| OIDC ID プロバイダー | 利用可能 | OIDC に準拠した任意の IdP に対応しています。IdP ごとの設定については [ID プロバイダーのセットアップ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#identity-provider-setup)を参照してください |
 | ユーザーごとおよびグループごとの支出上限 | 利用可能 | [支出上限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md)を参照してください |
 | サーバー側の Web 検索 | 利用不可 | CLI はゲートウェイがどのアップストリームプロバイダーにルーティングするかを把握できないため、Web 検索のサポートを確認できず、ゲートウェイセッションでは WebSearch を無効にします |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | 利用不可 | CLI は[ゲートウェイを示すエラー](https://code.claude.com/docs/ja/errors.md#remote-control-requires-the-anthropic-api)を表示します |
 | [`/design-sync`](https://code.claude.com/docs/ja/commands#all-commands) | 利用不可 | claude.ai を必要としますが、CLI はゲートウェイセッションでは claude.ai に接続しません |
 | `/import` や `claude import` など、フィーチャーフラグの取得を必要とする機能 | 利用不可 | CLI はゲートウェイセッションではフラグの取得をスキップします。これによって無効になる機能は、[フィーチャーフラグの取得を必要とする機能](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)に記載されています |
-| 標準のプロンプトキャッシュ | 利用可能 | ゲートウェイは `cache_control` ブレークポイントをすべてのアップストリームに転送します。CLI がどのブロックにマークを付けるか（会話の途中で追加するシステムコンテキストを含む）については、[キャッシュの保存場所](https://code.claude.com/docs/ja/prompt-caching.md#where-the-cache-lives)で説明しています |
+| 標準のプロンプトキャッシュ | 利用可能 | ゲートウェイは `cache_control` ブレークポイントをすべてのアップストリームに転送します。CLI がどのブロックにマークを付けるかについては、[キャッシュの保存場所](https://code.claude.com/docs/ja/prompt-caching.md#where-the-cache-lives)で説明しています |
 | 1 時間のキャッシュ TTL | オプトインで利用可能 | CLI はゲートウェイセッションではデフォルトで 5 分の TTL を使用します。1 時間の TTL をリクエストするには、[ポリシーで](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#one-hour-prompt-cache)設定してください。アップストリームが TTL を拒否するとリクエストが失敗するため、ゲートウェイが提供するすべてのモデルについてアップストリームが 1 時間の TTL を提供している場合にのみ設定してください |
 | auto モード | 利用可能 | サポートされているモデルと、その一部で開発者のマシン上に必要な Claude Code のバージョンについては、[Bedrock、Agent Platform、Foundry での auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)を参照してください。v2.1.207 より前は、ゲートウェイセッションで auto モードを使用するには `CLAUDE_CODE_ENABLE_AUTO_MODE=1` の設定が必要でした。この設定は管理ポリシーの `env` ブロックで配信できます |
 | グローバルキャッシュスコープやトークン効率の高いツールなど、ファーストパーティ専用の最適化 | 利用不可 | CLI はゲートウェイセッションではこれらを有効にしません。上記のベータヘッダーに関する注記を参照してください |
@@ -597,10 +584,10 @@ Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェ
 
 ## 次のステップ
 
-クイックスタートは Docker Compose で実行されている最小設定を残します。さらに進めるには。
+クイックスタートの最小設定からさらに進めるには、次の項目を試してください。
 
 * グループごとの RBAC、マルチアップストリームフェイルオーバー、またはテレメトリ宛先を追加するなど、最小設定を超えて `gateway.yaml` を拡張します。[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md)はすべてのオプションをカバーしています。
 * Compose から Kubernetes または Cloud Run での本番デプロイメントに移動し、IdP を適切に設定し、セキュリティモデルを確認します。[デプロイメントおよび運用ガイド](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md)は、IdP ごとのセットアップ、コンテナイメージ要件、ヘルスプローブ、およびトラブルシューティングをカバーしています。
-* 個々の開発者またはグループに支出キャップを設定して、暴走ワークロードがコミットメント全体を消費できないようにします。[支出制限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md)は管理 API と強制がどのように機能するかをカバーしています。
+* 個々の開発者またはグループに支出キャップを設定します。[支出制限](https://code.claude.com/docs/ja/claude-apps-gateway-spend-limits.md)は管理 API と強制がどのように機能するかをカバーしています。
 * AWS での完全な実装例については、ECS Fargate または EKS、Amazon RDS、および Secrets Manager を使用して、[AWS にデプロイ](https://code.claude.com/docs/ja/claude-apps-gateway-on-aws.md)を参照してください。
 * Google Cloud での完全な実装例については、Cloud Run、Cloud SQL、Secret Manager を使用して、[Google Cloud にデプロイ](https://code.claude.com/docs/ja/claude-apps-gateway-on-gcp.md)を参照してください。
