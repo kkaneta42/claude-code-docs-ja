@@ -31,7 +31,7 @@ Claude Code は、どこでも同じ基盤となるエンジンを実行しま�
 
 CLI はターミナルネイティブな作業に最も完全なサーフェスです。スクリプティングと Agent SDK は CLI のみです。Desktop と IDE 拡張機能は、CLI のみの機能の一部をビジュアルレビューとより緊密なエディター統合と引き換えにします。同じプロジェクトで複数のサーフェスを混在させることができます。CLI、Desktop、IDE 拡張機能のローカルセッションは、同じ設定、`CLAUDE.md`、`.mcp.json` ファイルを読み込みます。
 
-サードパーティプロバイダーは CLI、[VS Code](https://code.claude.com/docs/ja/vs-code.md#use-third-party-providers)、[JetBrains](https://code.claude.com/docs/ja/feature-availability.md#features-available-on-every-provider) で機能します。JetBrains は IDE のターミナルで CLI を実行します。[Desktop](https://code.claude.com/docs/ja/desktop.md) は [LLM ゲートウェイ経由で接続](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)できます。Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry で Desktop の Code タブを実行するには、[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) を使用してください。
+サードパーティプロバイダーは CLI、[VS Code](https://code.claude.com/docs/ja/vs-code.md#use-third-party-providers)、[JetBrains](https://code.claude.com/docs/ja/feature-availability.md#features-available-on-every-provider) で機能します。JetBrains は IDE のターミナルで CLI を実行します。[Desktop](https://code.claude.com/docs/ja/desktop.md) は [LLM ゲートウェイ経由で接続](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)できます。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) や [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) などの対応クラウドプロバイダーで Desktop の Code タブを実行するには、[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) を使用してください。
 
 ## ツールを接続する
 

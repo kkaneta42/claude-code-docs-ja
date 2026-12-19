@@ -43,7 +43,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 | 変数 | 説明 |
 | :- | :- |
-| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | セッション JWT。プレフィックス `sk-ant-cc-` が付きます。その `act` クレームはセッション作成者を識別し、作成サーフェスが記録した場合は作成者のメールを含みます。値はスポーン時のトークンです。更新は子プロセスの stdin を介して到着するため、ラッパーは初期値のみを見ます。[セッション ID を検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md) を参照してください。 |
+| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | セッション JWT。プレフィックス `sk-ant-cc-` が付きます。その `act` クレームはセッション作成者を識別し、作成サーフェスが記録した場合は作成者のメールを含みます。値はスポーン時のトークンです。更新は子プロセスの stdin を介して到着するため、ラッパーは初期値のみを見ます。[セッション ID を検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md) を参照してください。[セルフホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) の背後では、ランナーが[直接登録する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)場合を除き、代わりに[プロキシ経由でのみ機能するトークン](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#how-runners-register-through-the-agent-proxy)になります。 |
 | `CCR_SESSION_ACCOUNT_EMAIL` | セッション作成者のメール。ランナーによってトークンの `act.email` クレームから署名検証なしで事前抽出されます。コミットトレーラーなどのラベリングに適しています。メールが認証情報の発行をゲートする場合、トークンを検証し、代わりにクレームから読み取ります。[セッション作成者にスコープされた認証情報をプロビジョニングする](#provision-credentials-scoped-to-the-session-creator) を参照してください。トークンが作成者メールを含まない場合（例えば、組織のサービス ID が作成するセッション）は設定されません。個人識別情報として扱います。 |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | セッションを作成したクライアントサーフェス（`web_claude_ai`、`desktop_app`、`ios`、`claude_code_cli`、`scheduled_trigger` など）。Anthropic はセッション作成時に値を 1 回記録するため、ラッパーとすべてのライフサイクルフックは同じ値を見ます。採用分析とラベリングにのみ使用し、認可シグナルとしては使用しないでください。セッションに記録または認識されたサーフェスがない場合は設定されません。Claude Code v2.1.229 以降が必要です。 |
 | `CLAUDE_RUNNER_CLAUDE_BIN` | ランナー自体の Claude Code バイナリへの絶対パス。`exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"` でラッパーを終了して、インストールパスをハードコードせずにピン留めされたバイナリに制御を渡します。 |
@@ -56,7 +56,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 | `CLAUDE_CONFIG_DIR` | セッションごとの Claude 設定ディレクトリ。ランナーが起動時にキャプチャするランナーホストの設定のスナップショットからセッション開始時に書き込まれます。[権限とツール承認](#permissions-and-tool-approval) を参照してください。このディレクトリへの書き込みはこのセッションに分離されます。ディレクトリはセッション終了後、ランナーを [`--remove-session-state`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) で起動しない限り `<base-dir>/_sessions/` の下に留まります。[事前ウォーミングされたチェックアウトを再利用する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout) を参照してください。 |
 | `CLAUDE_CODE_REMOTE_MCP_CONFIG` | コントロールプレーンが配信した MCP サーバーを保持する、`CLAUDE_CONFIG_DIR` 内のファイルへのパス。ラッパーが子プロセスの環境を再構築する場合は、この変数、[`CLAUDE_CODE_REMOTE`](https://code.claude.com/docs/ja/env-vars#variables)、`CLAUDE_CODE_ENVIRONMENT_KIND` を変更せずに引き継いでください。ランナーはこの 3 つすべてを設定します。`CLAUDE_CODE_REMOTE` が届いても、この変数または `CLAUDE_CODE_ENVIRONMENT_KIND` が届かない場合、配信されたサーバーの更新に含まれない stdio、HTTP、SSE サーバーのうち、ラッパーが [`--mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で追加したものを子プロセスが停止します。Claude Code v2.1.299 以降が必要です。 |
 | `ANTHROPIC_BASE_URL` | 子プロセスが使用する API ベース URL。コントロールプレーンによってセッションごとに配信され、通常は `https://api.anthropic.com` です。上書きしないでください。セッションの推論認証情報は Anthropic が発行した OAuth トークンであり、他のプロバイダーはこれを受け入れません。 |
-| `CLAUDE_CODE_OAUTH_TOKEN` | 子プロセスがモデル推論に使用する短期 OAuth アクセストークン。約 30 分の有効期限があります。ランナーは有効期限前に再発行し、子プロセスの stdin を介して更新を配信するため、[stdin を接続したままにしない](#keep-stdin-and-file-descriptor-3-attached) ラッパーは初期値のみを見ます。組織の IP 許可リストに依存してこのトークンの使用を制限しないでください。リークした場合に約 30 分間使用可能なままのベアラー認証情報として扱い、ログに記録したり、ディスクに書き込んだり、セッションコンテナの外に転送したりしないでください。 |
+| `CLAUDE_CODE_OAUTH_TOKEN` | 子プロセスがモデル推論に使用する短期 OAuth アクセストークン。約 30 分の有効期限があります。ランナーは有効期限前に再発行し、子プロセスの stdin を介して更新を配信するため、[stdin を接続したままにしない](#keep-stdin-and-file-descriptor-3-attached) ラッパーは初期値のみを見ます。組織の IP 許可リストに依存してこのトークンの使用を制限しないでください。リークした場合に約 30 分間使用可能なままのベアラー認証情報として扱い、ログに記録したり、ディスクに書き込んだり、セッションコンテナの外に転送したりしないでください。セルフホスト Agent Proxy の背後では、ランナーが[直接登録する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)場合を除き、代わりにセッションの[プロキシ経由でのみ機能するトークン](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#how-runners-register-through-the-agent-proxy)になります。 |
 | `CLAUDE_RUNNER_ALIVE_EVERY_MS` | [子プロセスの初期化前にターンが開始した](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#session-startup-timeout)場合に、子プロセスが生存を報告する間隔（ミリ秒）をランナーが設定します。ラッパーが子プロセスの環境を再構築する場合は、この変数を引き継いでください。引き継がないと、ランナーがそのターン中にセッションを解放し、`no child output for <n> — releasing` をログに記録する可能性があります。ランナーと子プロセスの両方で v2.1.309 以降が必要です。 |
 | `CLAUDE_RUNNER_REPORT_READY_IDLE` | ランナーはこの変数を `1` に設定し、セッションが実行するものがない状態で読み込まれたときに子プロセスがそれを報告するようにします。ラッパーが子プロセスの環境を再構築する場合は、この変数を引き継いでください。引き継がないと、`ready_idle_sessions` [メトリクス](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#prometheus-metrics)が `0` のままになります。ランナーと子プロセスの両方で v2.1.337 以降が必要です。 |
 | `SESSION_INGRESS_URL`, `CLAUDE_RUNNER_API_BASE_URL` | セッションスコープの呼び出しに使用する Anthropic API のアドレス。ラッパーが子プロセスの環境を再構築する場合は、両方の変数を引き継いでください。ラッパーは v2.1.339 以降のランナーから `CLAUDE_RUNNER_API_BASE_URL` を受け取ります。 |
@@ -131,7 +131,9 @@ v2.1.281 または v2.1.282 では、このコマンドは `Cannot use both --ap
 
 ### セッション作成者にスコープされた認証情報をプロビジョニングする
 
-`decode-token` サブコマンドを使用してセッション JWT からクレームを読み取ります。引数、`CLAUDE_CODE_SESSION_ACCESS_TOKEN`、または stdin からトークンを読み取ります（この順序で）。[セッション内のトークンを検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md#verify-the-token-inside-the-session) を参照して、何をチェックするかを確認してください。以下の例は作成者 ID をデコードし、短期 AWS 認証情報と交換し、Claude Code に exec します。
+`decode-token` サブコマンドを使用してセッション JWT からクレームを読み取ります。引数、`CLAUDE_CODE_SESSION_ACCESS_TOKEN`、または stdin からトークンを読み取ります（この順序で）。[セッション内のトークンを検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md#verify-the-token-inside-the-session) を参照して、何をチェックするかを確認してください。セルフホスト Agent Proxy の背後では、`decode-token` には[直接登録する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)ランナーが必要です。
+
+以下の例は作成者 ID をデコードし、短期 AWS 認証情報と交換し、Claude Code に exec します。
 
 ```bash theme={null}
 #!/bin/bash
@@ -170,7 +172,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 | `CLAUDE_RUNNER_SESSION_UUID` | 正規 UUID 形式の同じセッション ID |
 | `CLAUDE_RUNNER_API_BASE_URL` | セッションスコープの呼び出し用の Anthropic API ベース URL |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | セッションを作成したクライアントサーフェス。`web_claude_ai`、`desktop_app`、`ios` など。セッションに記録または認識されたサーフェスがない場合は未設定のため、`set -u` の下では `"${CLAUDE_RUNNER_CLIENT_PLATFORM:-}"` として参照してください。Claude Code v2.1.229 以降が必要 |
-| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | セッションスコープの API 呼び出し用のセッションアクセストークン |
+| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | セッションスコープの API 呼び出し用のセッションアクセストークン。セルフホストの Agent Proxy の背後では、これを検証する場合、または Anthropic が管理する git からの git フェッチ以外の宛先に送信する場合は、[ランナーを直接登録](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)してください。 |
 | `GIT_CONFIG_COUNT`、`GIT_CONFIG_KEY_n`、`GIT_CONFIG_VALUE_n` | フックが実行する git に対してランナーが固定する git 設定。[ライフサイクルフック内の Git 設定](#git-configuration-inside-lifecycle-hooks)で説明しています。Claude Code v2.1.280 以降が必要 |
 
 スクリプトは `CLAUDE_RUNNER_CHECKOUT_PATH` にワーキングツリーを残し、リクエストされたリビジョンでチェックアウトする必要があります。デタッチド HEAD は問題ありません。ランナーはその上にセッションのワーキングブランチを作成します。
@@ -185,7 +187,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 
 ランナーは git 認証情報をフックに渡しません。`CLAUDE_RUNNER_CLAUDE_BIN` はチェックアウトフック環境では設定されていないため、`decode-token` サブコマンドもここでは利用できません。代わりに、セッションの ID からセッションごとのクローン認証情報を発行するか、ホスト自身の git 認証にフォールバックしてください。
 
-* **セッションごとのクローン認証情報**：[サービスからトークンを検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md#verify-the-token-from-your-service) で説明されているように、`CLAUDE_RUNNER_API_BASE_URL` の下の JWKS エンドポイントに対して標準 JWT ライブラリを使用して `CLAUDE_CODE_SESSION_ACCESS_TOKEN` を検証します。その後、認証情報サービスに、トークンの `act` クレーム内の ID に対する短期間のクローン認証情報を発行させます。その認証情報は `act.sub` をキーとし、`act.email` を必須にしないでください。
+* **セッションごとのクローン認証情報**：[サービスからトークンを検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md#verify-the-token-from-your-service) で説明されているように、`CLAUDE_RUNNER_API_BASE_URL` の下の JWKS エンドポイントに対して標準 JWT ライブラリを使用して `CLAUDE_CODE_SESSION_ACCESS_TOKEN` を検証します。その後、認証情報サービスに、トークンの `act` クレーム内の ID に対する短期間のクローン認証情報を発行させます。その認証情報は `act.sub` をキーとし、`act.email` を必須にしないでください。セルフホストの Agent Proxy の背後では、トークンの検証には[直接登録する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)ランナーが必要です。
 * **ホストの git 認証**：SSH エージェント、認証情報ヘルパー、`.netrc` など、ホストが既に持っている git 認証を使用します。
 
 #### フックが失敗した場合
@@ -206,7 +208,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 Claude Code 子プロセスが終了した後、ランナーがワークスペースを破棄する前に実行されます。コミットされていない追跡変更はどちらのパスでも保存されないため、このフックはコミットされていない作業を保存する唯一のチャンスです。
 
 * **`--capacity` が 1 より大きい場合**：ランナーはフックが返された直後にセッションごとの worktree を削除します
-* **`--capacity 1` の場合**：再利用される[正規クローン](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout)は次のセッションが開始されるときにハードリセットされます
+* **`--capacity 1` の場合**：再利用される[正規クローン](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout)は次のセッションが開始されるときにハードリセットされるか、再度クローンされます
 
 典型的な用途は、コミットされていない変更のスナップショットブランチをプッシュしたり、ログをアーカイブしたり、セッション終了イベントを独自のシステムに発行したりすることです。
 
@@ -223,7 +225,7 @@ Claude Code 子プロセスが終了した後、ランナーがワークスペ�
 | `CLAUDE_RUNNER_DEBUG_LOG_PATH` | セッションのデバッグログへのパス。フック実行中もディスク上に存在 |
 | `CLAUDE_RUNNER_API_BASE_URL` | セッションスコープの呼び出し用の Anthropic API ベース URL |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | セッションを作成したクライアントサーフェス。`web_claude_ai`、`desktop_app`、`ios` など。セッションに記録または認識されたサーフェスがない場合は未設定のため、`set -u` の下では `"${CLAUDE_RUNNER_CLIENT_PLATFORM:-}"` として参照してください。Claude Code v2.1.229 以降が必要 |
-| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | セッションスコープの API 呼び出し用のセッションアクセストークン |
+| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | セッションスコープの API 呼び出し用のセッションアクセストークン。セルフホストの Agent Proxy の背後では、これを検証または交換する場合、または Anthropic API に直接送信する場合は、[ランナーを直接登録](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)してください。 |
 | `GIT_CONFIG_COUNT`、`GIT_CONFIG_KEY_n`、`GIT_CONFIG_VALUE_n` | フックが実行する git に対してランナーが固定する git 設定。[ライフサイクルフック内の Git 設定](#git-configuration-inside-lifecycle-hooks)で説明しています。Claude Code v2.1.280 以降が必要 |
 
 `CLAUDE_RUNNER_EXIT_REASON` は 4 つの値のいずれかを取ります。
@@ -248,20 +250,20 @@ Claude Code 子プロセスが終了した後、ランナーがワークスペ�
 set -u
 export GIT_ALLOW_PROTOCOL=${GIT_ALLOW_PROTOCOL:-https:http:ssh}
 IFS=':'
-rc=0  # becomes 1 when a step fails; a non-zero exit makes the runner log it
-# -c overrides beat repo-local settings, blocking session-written fsmonitor,
-# hook-path, and gpg-program config from executing code with the hook's
-# privileges. -c commit.gpgsign=false also leaves these rescue commits
-# unsigned under --configure-git.
-# Repo-local credential.helper and pushurl still apply, and on a runner
-# before v2.1.280 so does core.sshCommand; see the note below the script
-# before you give this push a credential.
+rc=0  # ステップが失敗すると 1 になる。0 以外で終了するとランナーがそれをログに記録する
+# -c による上書きはリポジトリローカルの設定より優先され、セッションが書き込んだ fsmonitor、
+# hook-path、gpg-program の設定がフックの権限でコードを
+# 実行するのを防ぐ。-c commit.gpgsign=false により、--configure-git の下でも
+# これらのレスキューコミットは署名されないままになる。
+# リポジトリローカルの credential.helper と pushurl は引き続き適用され、v2.1.280
+# より前のランナーでは core.sshCommand も適用される。このプッシュに認証情報を
+# 渡す前に、スクリプトの下の注記を参照すること。
 g() { git -c core.fsmonitor=false -c core.hooksPath=/dev/null \
         -c commit.gpgsign=false "$@"; }
 for ws in $CLAUDE_RUNNER_WORKSPACE_PATHS; do
   cd "$ws" || { rc=1; continue; }
   g add -A || rc=1
-  g diff-index --cached --quiet HEAD && continue  # nothing to save
+  g diff-index --cached --quiet HEAD && continue  # 保存するものがない
   g commit -q -m "runner snapshot: $CLAUDE_RUNNER_SESSION_ID ($CLAUDE_RUNNER_EXIT_REASON)" || { rc=1; continue; }
   g push -q origin "HEAD:refs/heads/rescue/$CLAUDE_RUNNER_SESSION_ID" || rc=1
 done
@@ -271,6 +273,10 @@ exit "$rc"
 スクリプト内の `GIT_ALLOW_PROTOCOL` 行は、git を HTTPS、HTTP、SSH のリモートに制限します。ランナーの環境で独自の空でない `GIT_ALLOW_PROTOCOL` リストがすでに設定されている場合、スクリプトはそのリストを維持します。
 
 フックは、ランナーホスト上の独自の環境で利用可能な git 認証情報を使用してプッシュします。[イメージに認証情報がない姿勢](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git)の下では、組み込みクローンが Anthropic git プロキシを通過する場合を含めて、認証情報がないため、フック内で短期間のプッシュ認証情報を発行します。フックが受け取る `CLAUDE_CODE_SESSION_ACCESS_TOKEN` のセッショントークンを独自のトークンサービスと交換し、[セッション ID を検証する](https://code.claude.com/docs/ja/self-hosted-environments-identity.md)の説明に従って検証します。
+
+> [!NOTE]
+>
+> セルフホストの Agent Proxy の背後では、セッショントークンの交換には[直接登録する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)ランナーが必要です。
 
 フックが git に渡す認証情報はすべて、セッションが取得できるものとして扱い、このプッシュ以上のことができないように発行してください。フック内の git はセッションが書き込める設定ファイルを読み取り、そのいずれかで指定された認証情報ヘルパーやフィルタードライバーはフックの権限で実行されます。また、これらのファイル内の設定によって、どのリモートを指定してもプッシュの送信先が変わる可能性があります。ランナーがフック内で固定する git 設定と、これらのファイルに委ねる設定については、[ライフサイクルフック内の Git 設定](#git-configuration-inside-lifecycle-hooks)を参照してください。
 
@@ -327,6 +333,10 @@ claude self-hosted-runner orchestrator \
 ```
 
 オーケストレーターはポーリング間で状態を保持しないため、可用性のために同じ環境に対して 2 つ以上のレプリカを実行できます。各スポーン要求は、サーバー側で正確に 1 つのレプリカによって取得されます。すべてのレプリカは同じ `--expected-spawn-seconds` 値を使用する必要があります。[フックコントラクト](#the-spawn-runner-hook)を参照してください。
+
+> [!NOTE]
+>
+> [セルフホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を使用する場合は、`--agent-proxy-url https://<proxy-host>:8443` を指定してオーケストレーターを起動します。`spawn-runner` フックはプロキシのアドレスを `SELF_HOSTED_RUNNER_AGENT_PROXY_URL` として受け取り、起動する各ランナーにそれを設定する必要があります。新規セットアップでは、最初のランナーが起動する前に[ランナーのエグレスルール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)を適用してください。[ランナーを Agent Proxy に向ける](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#point-runners-at-the-agent-proxy)を参照してください。
 
 ### spawn-runner フック
 
@@ -832,7 +842,7 @@ Stop フックは Claude に促すだけです。コミットとプッシュを�
 
 * **git ID**：ランナーイメージで `user.name` と `user.email` を設定するか、[`--configure-git`](https://code.claude.com/docs/ja/self-hosted-environments-deploy#let-the-runner-configure-git) を付けてランナーを起動します
 * **プッシュ用の認証情報**：[Anthropic 管理の git](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) を使用するか、[イメージに git 設定を含める](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#ship-git-config-in-your-image)の説明に従って認証情報を提供します
-* **再開されたセッションの場合**：環境内のすべてのランナーで [`--push-outcome-on-release`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を設定します。これにより、再開されたセッションは、Claude がセッションのブランチにプッシュしたコミットから開始されます。このフラグの制限については、[再開されたセッションはプッシュされていない作業を失う](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#resumed-sessions-lose-unpushed-work)を参照してください。
+* **再開されたセッションの場合**：環境内のすべてのランナーで [`--push-outcome-on-release`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を設定します。これにより、再開されたセッションは、Claude がセッションのブランチにプッシュしたコミットから開始されます。このフラグの制限については、[再開されたセッションはプッシュされていない作業を失う](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#resumed-sessions-lose-unpushed-work)を参照してください。セルフホストの Agent Proxy を経由している場合は、フラグを設定する前に[セルフホストの Agent Proxy を経由する場合の Git と GitHub の制限](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy)を参照してください。
 
 Stop フックが促すのは 1 ターンにつき最大 1 回です。コミットまたはプッシュが失敗しても、ターンは終了します。セッション内で git のエラーを探し、それが示す問題を修正してください。
 

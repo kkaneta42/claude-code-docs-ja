@@ -61,7 +61,7 @@ GHES インスタンスの GitHub App ページから、Claude にアクセス�
 
 **5. Code Review を有効にする**
 
-[**組織設定 > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) にアクセスし、GHES リポジトリの [Code Review](https://code.claude.com/docs/ja/code-review-setup.md) を github.com と同じ設定を使用して有効にします。
+[**組織設定 > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) にアクセスし、GHES リポジトリの [Code Review](https://code.claude.com/docs/ja/code-review-setup.md) を github.com と同じ設定を使用して有効にします。
 
 ### GitHub App 権限
 

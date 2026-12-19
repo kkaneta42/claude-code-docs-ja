@@ -14,22 +14,25 @@ agent:
 
 > Google Cloud の認証情報、IAM、Marketplace での請求を利用して、Anthropic が Google Cloud プロジェクト経由で運用する Claude API を使用するように Claude Code を設定します。
 
-Google Cloud 上の Claude モデル（Anthropic 管理）は、Anthropic が運用し、Google Cloud プロジェクト経由でアクセスする Claude API です。Claude Code から使用するには、Google Cloud にサインインし、3 つの環境変数を設定します。
+Google Cloud 上の Claude モデル（Anthropic 管理）は、Anthropic が運用し、Google Cloud プロジェクト経由でアクセスする Claude API です。Claude Code から使用するには、Google Cloud にサインインし、3 つの環境変数を設定します。Claude Desktop アプリの **Code** タブで使用するには、[Claude Desktop セットアップガイド](https://claude.com/docs/third-party/claude-desktop/google-cloud-anthropic-managed)の手順に従ってください。
 
 > [!NOTE]
 >
 > Google Cloud では、Google が管理する Google Cloud の Agent Platform（旧 Vertex AI）を通じても Claude を提供しています。Agent Platform を使用している場合は、代わりに [Google Cloud の Agent Platform 上の Claude Code](https://code.claude.com/docs/ja/google-vertex-ai.md) の手順に従ってください。どちらを使用しているかを確認するには、[Which offering are you using?](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/overview#which-offering-are-you-using) を参照してください。
 
-始める前に、Claude Code v2.1.307 以降を[インストール](https://code.claude.com/docs/ja/setup.md#install-claude-code)してください。バージョンを確認するには、シェルで `claude --version` を実行します。アップデートするには、`claude update` を実行します。
-
 ## 前提条件
 
+開始する前に、以下が揃っていることを確認してください。
+
+* [Claude Code](https://code.claude.com/docs/ja/setup.md#install-claude-code) v2.1.307 以降
 * [アカウントのセットアップ](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#set-up-your-account)が完了している Google Cloud プロジェクト
 * Claude Code を実行する各 Google アカウントまたはサービスアカウントに対する、そのプロジェクトの `roles/claude.user` [IAM ロール](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)
 * プロジェクト ID と、`wrkspc_` で始まる[ワークスペース ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id)
 * サービスアカウントキーファイルではなく Google アカウントでサインインする場合は、[gcloud CLI](https://cloud.google.com/sdk/docs/install)
 
 ## Claude Code をセットアップする
+
+Claude Code を Google Cloud プロジェクトに接続するには、次の手順に従います。
 
 **1. アプリケーションのデフォルト認証情報を作成する**
 
@@ -40,8 +43,6 @@ Google Cloud 上の Claude モデル（Anthropic 管理）は、Anthropic が運
 > ```bash theme={null}
 > gcloud auth application-default login
 > ```
->
-> すでに `gcloud auth login` を実行している場合でも、このコマンドを実行してください。
 >
 > `GOOGLE_APPLICATION_CREDENTIALS` が設定されている場合は、設定を解除してください。この変数が設定されている間、Claude Code はその変数で指定されたファイルを使用し、このコマンドで保存された認証情報を無視します。
 
@@ -63,15 +64,19 @@ Google Cloud 上の Claude モデル（Anthropic 管理）は、Anthropic が運
 }
 ```
 
-`my-project-id` と `wrkspc_` の値の代わりに、自分のプロジェクト ID と[ワークスペース ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) を使用してください。代わりに単一のシェルまたは CI ジョブを設定するには、その環境で同じ 3 つの変数を設定します。
+`my-project-id` と `wrkspc_` の値の代わりに、自分のプロジェクト ID と[ワークスペース ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) を使用してください。
 
-Anthropic アカウントにログインする必要も、ログアウトする必要もありません。
+代わりに単一のシェルまたは CI ジョブを設定するには、その環境で同じ 3 つの変数を設定します。
 
-**3. Claude Code を起動してプロバイダーを確認する**
+**3. プロバイダーを確認する**
 
-シェルで `claude` を実行し、Claude Code のプロンプトで `/status` を実行します。`API provider` の行には `on Google Cloud` が含まれ、その後の行には `Workspace ID`、`GCP project`、`GCP location` が表示されます。同じ行をシェルまたは CI ジョブから出力するには、[`claude auth status --text`](https://code.claude.com/docs/ja/cli-reference) を実行します。
+シェルで `claude` を実行し、Claude Code のプロンプトで `/status` を実行します。CI ジョブでは、代わりに [`claude auth status --text`](https://code.claude.com/docs/ja/cli-reference) を実行します。`API provider` の行に `on Google Cloud` が含まれていることを確認します。
 
-`on Google Cloud` が表示された場合は、プロンプトを送信するか、CI ジョブで `claude -p "hello"` を実行します。応答が返れば、認証情報と IAM ロールが機能していることを確認できます。表示されない場合、または Claude Code にエラーが表示される場合は、[プロバイダーのセットアップをトラブルシューティング](#troubleshooting)してください。
+**4. テストプロンプトを送信する**
+
+`API provider` の行に `on Google Cloud` が含まれている場合は、プロンプトを送信するか、CI ジョブで `claude -p "hello"` を実行します。応答が返れば、認証情報と IAM ロールが機能していることを確認できます。
+
+`on Google Cloud` が表示されない場合、または Claude Code にエラーが表示される場合は、[プロバイダーのセットアップをトラブルシューティング](#troubleshooting)してください。
 
 ### チーム向けに Claude Code をセットアップする
 
@@ -96,6 +101,8 @@ Anthropic アカウントにログインする必要も、ログアウトする�
 
 ## 環境変数
 
+この表は、このプロバイダーの環境変数を示しています。
+
 | 変数 | 必須 | 説明 |
 | - | - | - |
 | `CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD` | はい | `1` に設定すると、モデルリクエストを Google Cloud 上の Claude モデル（Anthropic 管理）に送信します |
@@ -117,6 +124,15 @@ Claude Models on Google Cloud（Anthropic 管理）では、次の機能を使�
 * [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)。チームに設定を強制するには、代わりに各マシンで[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を使用してください
 
 利用できない、または部分的にサポートされているその他の機能を確認するには、[機能の利用可否の概要](https://code.claude.com/docs/ja/feature-availability.md#summary-by-provider)で **Google Cloud (Anthropic managed)** タブを選択してください。
+
+## auto モードのチェック
+
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では、Claude Code はデフォルトで Claude Models on Google Cloud (Anthropic managed) に、Claude のアクションを実行前にチェックするよう依頼します。チェックが行われないセッションで何が起こるかについては、[サーバー側の分類器によるレビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)を参照してください。
+
+メインの会話でチェックが実行されていることを確認するには、接続方法に合ったテストを使用します。
+
+* **直接接続の場合**：Claude Code v2.1.319 以降で、auto モードでプロンプトを送信し、応答を待ちます。その後 `/status` を実行し、**Auto mode server** 行に `Enabled` が表示されていることを確認します。
+* **ゲートウェイまたはプロキシ経由の場合**：[auto モードのチェックをデバッグする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#debug-auto-mode-checks)の手順に従ってください。
 
 ## トラブルシューティング
 

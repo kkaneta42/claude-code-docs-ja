@@ -381,6 +381,10 @@ Claude Code が auto モードを利用不可と報告する場合は、まず�
 
 モデル名を示し、アクションについて auto モードが「cannot determine the safety」と述べる別のメッセージは、分類器リクエストが失敗したことを意味します。この失敗は通常一時的なものですが、Amazon Bedrock では、アカウントがそのモデルを呼び出せるようになるまで繰り返される場合があります。原因と対処方法については、[エラーリファレンス](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)を参照してください。
 
+> [!NOTE]
+>
+> 2027 年 2 月 16 日以降も auto モードを引き続き機能させるには、[Claude Code を更新](https://code.claude.com/docs/ja/setup.md#update-claude-code)して v2.1.345 以降にし、セッションが[サーバー側の分類器レビュー](#server-side-classifier-review)を使用していることを確認してください。そうしないと、auto モードがチェックするアクションに対して権限プロンプトが表示されたり、拒否されたりすることがあります。手順については、[auto モードのチェックを維持する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#keep-auto-modes-checks)を参照してください。
+
 ### Bedrock、Agent Platform、または Foundry での auto モード
 
 [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md)、およびサインイン済みの [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションでは、auto モードはデフォルトで利用可能です。これらの環境では、Claude Opus 4.6 以降、Sonnet 4.6 以降、Haiku 5.5、および Fable モデルで使用できます。Claude Desktop については、代わりに [auto モードの利用可否](https://code.claude.com/docs/ja/desktop.md#auto-mode-availability)を参照してください。
@@ -418,7 +422,11 @@ auto モードでは、Claude Code は独自の分類器リクエストを送信
 
 ゲートウェイまたはプロキシがサーバーレビューをブロックしている場合は、その運用担当者に[レビューのリクエストと結果をそのまま転送する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)よう依頼してください。ゲートウェイが修正されるまでの間、auto モードがアクションを拒否する場合は、[Manual モードに切り替えて](#switch-permission-modes)ください。`-p` 実行など、プロンプトを表示できないセッションでは、Claude に実行させたいアクションの[許可ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)も追加してください。
 
-`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定し、[`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) を未設定のままにすると、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明されている場合を除き、Claude Code はサーバーへの依頼を停止します。Anthropic API への直接接続では、`CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定すると、まだサーバーレビューが有効になっていないセッションでサーバーレビューがオンになります。ただし、`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` によってオフに保たれている場合を除きます。直接接続では、`CLAUDE_CODE_AUTO_MODE_SERVER` 変数には Claude Code v2.1.281 以降が必要です。
+[2027 年 2 月 16 日](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#when-the-fallback-ends)より前は、`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定し、[`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) を未設定のままにすると、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明されている場合を除き、Claude Code はサーバーへの依頼を停止します。Anthropic API への直接接続では、`CLAUDE_CODE_AUTO_MODE_SERVER=1` を設定すると、まだサーバーレビューが有効になっていないセッションでサーバーレビューがオンになります。ただし、`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` によってオフに保たれている場合を除きます。直接接続では、`CLAUDE_CODE_AUTO_MODE_SERVER` 変数には Claude Code v2.1.281 以降が必要です。
+
+#### シークレットを追加するフック
+
+2027 年 2 月 16 日以降、フックがフラグ、ヘッダー、URL などでアクションにシークレットを追加すると、そのアクションが実行されない場合があります。Bash コマンドが変数を読み取らない場合は、代わりに `GH_TOKEN=<token> gh pr list` のように、フックでシークレットを先頭の変数に入れてください。その他のアクションの場合、またはそれでもコマンドが実行されない場合は、別の権限モードを使用してください。
 
 ### デフォルトの分類器モデル
 
@@ -711,7 +719,7 @@ claude --permission-mode dontAsk
 
 ## bypassPermissions モードですべてのチェックをスキップする
 
-`bypassPermissions` モードはほとんどの権限プロンプトとセーフティチェックを無効にするため、[保護されたパス](#protected-paths)への書き込みを含むツール呼び出しが即座に実行されます。
+`bypassPermissions` モードはほとんどの権限プロンプトとセーフティチェックを無効にするため、[保護されたパス](#protected-paths)への書き込みを含むツール呼び出しが即座に実行されます。[Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) のアクションは、このモードではセーフティチェックと権限プロンプトをスキップできます。デスクトップの[ブラウザペイン](https://code.claude.com/docs/ja/desktop.md#preview-your-app)のアクションも、Claude Code v2.1.345 以降ではそれらをスキップできます。
 
 `bypassPermissions` モードでも、[どのモードでも自動承認されないアクション](#actions-no-mode-auto-approves)はそれぞれ、デフォルトではプロンプトが表示されるか拒否されます。ただし、[危険な `rm` コマンドに対するプロンプトはオフにできます](#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode)。サンドボックスの自動許可モードは、[インラインスクリプト内の一部の削除を承認できます](#critical-paths)。[PowerShell の Remove-Item](#remove-item-in-powershell) の拒否もこのモードで適用されます。
 

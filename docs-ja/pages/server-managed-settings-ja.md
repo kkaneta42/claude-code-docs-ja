@@ -480,6 +480,7 @@ Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、および
 | ユーザーが古い Claude Code バージョンを実行する | サーバー管理設定より前のバージョンは、これらをフェッチまたは適用しません |
 | API が利用不可 | 有効期限切れでないキャッシュされた設定が適用されますが、[例外](#fetch-and-caching-behavior)があります。キャッシュされた設定が有効期限切れまたは存在しない場合、保存された Team または Enterprise の claude.ai ログインでのセッションは[通常開始できません](#fetch-and-caching-behavior)。開始されたセッションは、フェッチが成功するまでサーバー管理設定なしで実行される可能性があります。`forceRemoteSettingsRefresh: true` の場合、または [Claude apps gateway](#platform-availability) でサインインしている場合、キャッシュされたコピーがあっても CLI は起動時に終了します。ただし、[`claude auth` サブコマンド](#enforce-fail-closed-startup)を除きます |
 | ユーザーが別の組織で認証する | 管理対象組織外のアカウントには設定が配信されません。これには [Console API キー](#platform-availability)で認証するセッションも含まれます |
+| ユーザーが、`.claude/settings.json` の `env` ブロックで `ANTHROPIC_API_KEY` に [Console 組織](#platform-availability)の API キーを設定しているリポジトリで作業する | そのキーには組織の設定が配信されないため、セッションはそれまで適用していたサーバー管理設定の適用を停止する可能性があります。`ANTHROPIC_API_KEY` を使用するセッションを開始時に Claude Code が拒否するようにするには、[組織へのログインを制限する](https://code.claude.com/docs/ja/authentication.md#restrict-login-to-your-organization)の説明に従って、デバイス管理を通じて `forceLoginOrgUUID` または `forceLoginMethod` をデプロイしてください |
 | ユーザーが[サードパーティモデルプロバイダー](#platform-availability)を構成する | サーバー管理設定はバイパスされます。これには `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_MANTLE`、`CLAUDE_CODE_USE_VERTEX`、`CLAUDE_CODE_USE_FOUNDRY`、`CLAUDE_CODE_USE_ANTHROPIC_AWS`、またはデフォルト以外の `ANTHROPIC_BASE_URL` の設定が含まれます |
 | ネットワークトラフィックが傍受またはリダイレクトされる | TLS 検証が無効化されたか、傍受されたトラフィックは、クライアントが受け取る設定を変更できます |
 

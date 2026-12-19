@@ -157,11 +157,22 @@ Claude にアクセスを与えずにデバイスを自分で使用するには�
 
 ### 権限モードに従うアクション
 
-次の 3 つのアクションは、デバイスを許可した後でも、セッションの [権限モード](https://code.claude.com/docs/ja/permissions.md#permission-modes)に従います。
+[厳格なサンドボックスモードによってブロックされる](#test-your-app-with-strict-sandbox-mode-on)場合を除き、次の 3 つのアクションは、デバイスを許可した後でも、セッションの [権限モード](https://code.claude.com/docs/ja/permissions.md#permission-modes)に従います。
 
 * デバイス上で URL を開く。例えば、ディープリンクをテストするか、デバイスの Safari でページを読み込むため。URL はデータをデバイスから持ち出す可能性があります。
 * アプリをビルドする。`xcodebuild` は Mac 上でプロジェクトのビルドスクリプトを実行するため。既に進行中のビルドをチェックしてもプロンプトは表示されません。
 * アプリをインストールして起動する。Claude はユーザーがビルド中のアプリだけでなく、Claude 自身が指定した任意のアプリを実行できるため。
+
+### 厳格なサンドボックスモードをオンにしたままアプリをテストする
+
+[ユーザー、プロジェクト、またはローカル設定](https://code.claude.com/docs/ja/settings.md#find-or-create-your-settings-files)で [Bash サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)と[厳格なサンドボックスモード](https://code.claude.com/docs/ja/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)がオンになっている場合、Claude のシミュレータツールは[ビルド、実行、URL を開くアクション](#actions-that-follow-your-permission-mode)を拒否します。これらのアクションはサンドボックスの外の Mac 上で実行されることになるため、ブロックされます。
+
+厳格なサンドボックスモードをオンにしたままテストを続けるには、Xcode からシミュレータでアプリを実行し、そのシミュレータでのタップ、入力、スクリーンショットの撮影を Claude に依頼します。
+
+Claude にアプリのビルドと実行を任せるには、厳格なサンドボックスモードをオフにします。これにより、Claude は[シェルコマンドをサンドボックスの外で再試行する](https://code.claude.com/docs/ja/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)こともできるようになります。
+
+1. デスクトップアプリで **Settings > Code** または **Settings > Claude Code**（表示されているほう）を開き、**Strict sandbox mode** トグルをオフにします。オフにすると、ユーザー設定が変更され、すべてのプロジェクトに適用されます。
+2. `sandbox` オブジェクトで `"allowUnsandboxedCommands": false` をまだ設定しているユーザー、プロジェクト、またはローカルの設定ファイルがあれば、そこから削除します。その編集を `.claude/settings.json` にコミットすると、チームメイトにも適用されます。
 
 ### シミュレータアクセスをオフにする
 

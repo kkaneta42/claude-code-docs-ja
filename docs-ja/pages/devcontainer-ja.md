@@ -127,7 +127,7 @@ RUN mkdir -p /etc/claude-code
 COPY managed-settings.json /etc/claude-code/managed-settings.json
 ```
 
-Dockerfile はリポジトリに存在するため、書き込みアクセス権を持つ誰でもこのステップを変更または削除できます。エンジニアがリポジトリファイルを編集してバイパスできないポリシーについては、[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)または MDM を通じて管理設定を配信します。利用可能なキーと他の配信パスについては、[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を参照してください。
+Dockerfile はリポジトリに存在するため、書き込みアクセス権を持つ誰でもこのステップを変更または削除できます。ポリシーをリポジトリの外に置くには、代わりに[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)を通じて管理設定を配信します。利用可能なキーと他の配信パスについては、[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)を参照してください。
 
 コンテナ内のすべての Claude Code セッションに適用される[環境変数](https://code.claude.com/docs/ja/env-vars.md)を設定するには、`devcontainer.json` の `containerEnv` に追加します。以下の例は、テレメトリとエラーレポートをオプトアウトし、Claude Code がインストール後に自動更新されるのを防ぎます：
 
@@ -195,7 +195,7 @@ VS Code と [Dev Containers 拡張機能](https://marketplace.visualstudio.com/i
 Claude Code が開発コンテナで実行されたら、以下のページは組織ロールアウトの残りの部分をカバーしています。認証パスの選択、リポジトリ外での管理ポリシーの配信、使用状況の監視、Claude Code が保存および送信するものの理解です。
 
 * [組織向けに Claude Code をセットアップする](https://code.claude.com/docs/ja/admin-setup.md)：認証プロバイダーを選択し、ポリシーがデバイスに到達する方法を決定し、ロールアウトを計画します
-* [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)：claude.ai 管理コンソールから管理ポリシーを配信して、エンジニアがリポジトリファイルを編集してバイパスできないようにします
+* [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)：claude.ai 管理コンソールから、リポジトリ外で管理ポリシーを配信します
 * [使用状況の監視と監査アクティビティ](https://code.claude.com/docs/ja/monitoring-usage.md)：OpenTelemetry メトリクスをエクスポートして、チームが実行しているものを確認します
 * [ネットワークアクセス要件](https://code.claude.com/docs/ja/network-config.md#network-access-requirements)：プロキシとファイアウォール用の完全なドメインアローリスト
 * [テレメトリサービスとオプトアウト](https://code.claude.com/docs/ja/data-usage.md#telemetry-services)：Claude Code がデフォルトで送信するもの、およびそれを無効にする環境変数

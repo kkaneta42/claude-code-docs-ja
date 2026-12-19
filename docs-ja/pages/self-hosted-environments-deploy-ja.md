@@ -42,6 +42,8 @@ agent:
   * セッションコンテナのネットワーク名前空間で `169.254.169.254` の明示的な拒否
 
   ブロックはラッパースクリプトとライフサイクルフックにも適用されます。これらはコンテナを共有するためです。トークン交換を[セッション JWT](https://code.claude.com/docs/ja/self-hosted-environments-identity.md)で認証し、許可リストに登録された出力を通じて独自のトークンサービスに対して行うか、Amazon EKS の IAM Roles for Service Accounts（IRSA）などのファイルベースの Web ID を使用してください。
+
+  [セルフホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) の背後では、セッション JWT の交換には Anthropic に[直接登録する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)ランナーが必要です。
 * **ランナーごとのファイルシステム分離**：各ランナープロセスは、ホスト上の他のプロセスが読み取りまたは書き込みできない独自の作業ディレクトリを取得します。`--hooks-dir`、ラッパースクリプト、ホストの `~/.claude/` をセッションに対して読み取り専用にします。イメージに組み込むか、読み取り専用でマウントしてください。
 * **ディスパッチには環境ごとのアクセス制御がない**：Anthropic 組織のすべてのメンバーは、セッションを任意の環境にディスパッチできます。Owner が [Claude Tag チャネルを環境にルーティング](https://code.claude.com/docs/ja/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses)する場合、[Claude Tag アクセス設定](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)が許可するすべてのユーザーがそこで実行されるチャネルセッションを開始できます。デフォルトでは、Claude アカウントの有無に関わらず、接続された Slack ワークスペース内のすべてのユーザーです。すべてのランナーホストを、それにディスパッチできるすべてのユーザーがコードを実行できるものとして扱い、ランナーホストには、それらのユーザーすべてが読み取ることを許可されているデータと認証情報のみを配置してください。[`--lock-to-account`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) は、特定のホストがどのアカウントのセッションを実行するかを制限しますが、環境にディスパッチできるユーザーを絞り込みません。セルフホスト環境を唯一のピッカーオプションにするには、[Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) が [**Cloud environments** ページ](https://claude.ai/admin-settings/cloud-environments)から組織全体の Anthropic ホスト環境を非表示にできます。
 * **リポジトリ設定ガードを適用する**：[`--confine-repo-settings`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) でガードモードを選択してください。デフォルトの `warn` は違反をログに記録してもセッションを生成し、`enforce` はセッションを拒否し、`off` はスキャンを無効にします。ランナーは各リポジトリのコミットされた設定をスキャンして、次の項目を検出します：
@@ -54,13 +56,13 @@ agent:
 
 > [!NOTE]
 >
-> 組織で [IP 許可リスト](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)が有効になっている場合は、ランナーとセッションコンテナを起動する前に、それらのパブリック送信元アドレスを許可リストに追加してください。[オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を実行する場合は、オーケストレーターホストのアドレスも追加してください。ランナーまたはセッショントラフィックのネットワーク制御として許可リストに依存しないでください。代わりに、独自のネットワーク境界で送信トラフィックのデフォルト拒否を適用してください。
+> 組織で [IP 許可リスト](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)が有効になっている場合は、ランナーとセッションコンテナを起動する前に、それらのパブリック送信元アドレスを許可リストに追加してください。[オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を実行する場合は、オーケストレーターホストのアドレスも追加してください。[セルフホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を使用する場合は、プロキシのアウトバウンドアドレスを追加してください。ランナーまたはセッショントラフィックのネットワーク制御として許可リストに依存しないでください。代わりに、独自のネットワーク境界で送信トラフィックのデフォルト拒否を適用してください。
 
 ## ネットワーク要件
 
-ランナーとそれが生成するセッション子は、以下のホストへのアウトバウンド接続を行います。セッションコンテナの送信トラフィックをこれらのホストとセッションが到達する必要がある特定の内部サービスに制限してください。[デフォルト拒否の送信トラフィック](#default-deny-egress)では、方法と理由について説明しています。
+ランナーとそれが生成するセッション子は、以下のホストへのアウトバウンド接続を行います。セッションコンテナの送信トラフィックをこれらのホストとセッションが到達する必要がある特定の内部サービスに制限してください。[デフォルト拒否の送信トラフィック](#default-deny-egress)では、方法と理由について説明しています。[セルフホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) の背後では、これをさらに[ランナーの送信トラフィックルール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)に絞り込んでください。
 
-これらのホストは常に必須です：
+セルフホスト Agent Proxy がない場合、これらのホストが必須です：
 
 | ホスト | ポート | 用途 |
 | :- | :- | :- |
@@ -98,6 +100,10 @@ agent:
 
 ランナーとセッションコンテナを、アウトバウンドトラフィックが[ネットワーク要件テーブル](#network-requirements)のホスト、git ホスト、セッションが到達する必要がある特定の内部サービスに制限されるネットワークセグメントまたは名前空間にデプロイします。製品はこれを検証または適用できないため、すべての環境でネットワーク境界に適用してください。セッションコードはモデルの指示で動作し、任意のホストへの接続を試みることができます。ネットワークレイヤーでの送信トラフィックのデフォルト拒否は、これらの試みが到達できる場所を制限します。これは権限モードに関係なく適用されます：デフォルトの事前承認ツールセットには既に `Bash` が含まれているため、[auto モード](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#permissions-and-tool-approval)がなくてもシェルからの送信トラフィックはプロンプトなしで発生します。
 
+> [!NOTE]
+>
+> [セルフホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) の背後では、この許可ホストのリストを[ランナーの送信トラフィックルール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)に置き換えてください。
+
 各セッションが出力するテレメトリとそれをオフにする方法の詳細については、[テレメトリ](https://code.claude.com/docs/ja/self-hosted-environments-reference.md#telemetry)を参照してください。
 
 ### 出力プロキシに認証する
@@ -119,6 +125,7 @@ agent:
 * **いずれかのフラグと `--nested-model-access` の併用**：プロキシ認可フラグを削除するか、`--nested-model-access` をオフにしてください。
 * **プロキシ URL がない**：`HTTPS_PROXY` も `HTTP_PROXY` も `http://` または `https://` URL を保持していません。ランナーは両方の変数を大文字または小文字で読み取り、`ALL_PROXY` を参照しません。
 * **フラグがオーケストレーターサブコマンドに渡される**：`self-hosted-runner orchestrator` はフラグまたはそれらの環境変数を受け入れません。代わりに、オーケストレーターが開始する各ランナーにフラグを渡してください。
+* **いずれかのフラグとセルフホスト Agent Proxy URL の併用**：`--agent-proxy-url` またはその環境変数も設定されています。Agent Proxy の背後では、プロキシ認可フラグを削除し、[Agent Proxy の背後でのランナー要件](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)で説明しているように、ランナーに Agent Proxy への直接のパスを与えてください。
 
 #### プロキシ認可フラグが設定されている間にランナーが変更する内容
 
@@ -140,6 +147,10 @@ agent:
 github.com 上のリポジトリについては、[`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) でランナーを開始するか、`CLAUDE_RUNNER_USE_GIT_PROXY=1` を設定して、ランナーのセッションの git を提供するよう Anthropic に求めることもできます。
 
 ランナーホストの Git の最小バージョン：[`--configure-git`](#let-the-runner-configure-git) SSH コミット署名には Git 2.34 以降が必要です。[`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) には 2.32 以降が必要です。[`--push-outcome-on-release`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) でプッシュされたブランチからセッションを再開するには 2.29 以降が必要です。3 つすべてを省略して git ID を自分で管理する場合は、Git 2.24 で十分です。
+
+> [!NOTE]
+>
+> セルフホスト型 Agent Proxy の背後では、[Agent Proxy の背後でのランナー要件](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)にある git のバージョンを参照してください。ランナーが Anthropic 管理の git または [`checkout` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#checkout)を使用する場合を除き、ランナーの HTTPS クローンは、マシン独自の git サインインを使用せずに Agent Proxy を経由します。その認証情報は代わりに [Claude Tag バンドル](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy)に保存してください。ランナーのプッシュと、そのライフサイクルフックのクローンおよびプッシュについては、[Agent Proxy を経由しないランナーのトラフィック](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#runner-traffic-that-skips-the-agent-proxy)を参照してください。
 
 ### ランナーに git を設定させる
 
@@ -170,6 +181,10 @@ RUN git config --system user.name "Claude" && \
 ID がない場合、`git commit` は `Please tell me who you are` で失敗し、セッションは進行できません。代わりに独自のボット ID を使用できます。ランナーはこれらの値をオーバーライドしません。
 
 長期的または広くスコープされたプッシュ認証情報を共有ランナーイメージに組み込まないでください：イメージの認証情報は、イメージが実行するすべてのセッションで利用可能です。誰が開始したかに関係なく。代わりに、セッション JWT からデコードされたセッション作成者の ID を使用して、[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)からセッションごとに短期的で最小スコープのトークンをミントしてください。エフェメラルなセッションごとのコンテナと組み合わせます。これには `--capacity 1` が必要です。認証情報がセッションを超えて存続しないようにします。[強化セクション](#harden-your-deployment)を参照してください。
+
+> [!NOTE]
+>
+> セルフホスト型 Agent Proxy の背後では、セッション JWT をデコードするには、[Anthropic に直接登録する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)ランナーが必要です。
 
 イメージレベルでプッシュ認証情報を設定する必要がある場合（例えば、読み取り専用デプロイキーの場合）、git ホストが許可する限りスコープを厳しくしてください：
 
@@ -311,6 +326,10 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 
 Anthropic 管理の git を使用する場合は、イメージに GitHub CLI を含めず、代わりに組み込みの `gh` を使用してください。
 
+> [!NOTE]
+>
+> セルフホスト型 Agent Proxy の背後では、セッション内の `GH_TOKEN` によって `gh` が github.com にアクセスできるようにはなりません。[Agent Proxy の背後での GitHub トークンと保存された認証情報](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#github-tokens-and-saved-credentials-behind-the-agent-proxy)を参照してください。
+
 #### Anthropic 管理の git でプライベート認証局を信頼する
 
 このセクションは、セッションが Anthropic 管理の git を使用するランナーの環境で `GIT_SSL_CAINFO` または `GIT_SSL_NO_VERIFY` を設定した場合に適用されます。説明する処理には、ランナーが Claude Code v2.1.283 以降を実行する必要があります。
@@ -335,6 +354,10 @@ Anthropic 管理の git を使用する場合は、イメージに GitHub CLI �
 セッションごとの証明書ファイルには、ランナーホスト上の `/etc/ssl/certs/ca-certificates.crt` または `/etc/pki/tls/certs/ca-bundle.crt` のシステム CA バンドルが必要です。また、ランナーのユーザーが読み取ることができ、PEM `CERTIFICATE` ブロックを保持し、最大 1 MiB である `GIT_SSL_CAINFO` ファイルが必要です。ランナーがセッションごとのファイルを構築できない場合、`[runner:warn]` 行を記録します。これには `did not build the certificate file` と理由が含まれます。git はその後、Anthropic 管理の git に対して、指定したファイルをそのまま使用します。その行に示された原因を修正してください。
 
 Anthropic 管理の git を使用する各セッションについて、ランナーは `[runner:warn]` 行をログに記録します。これは `governed git: GIT_SSL_CAINFO is set` または `governed git: GIT_SSL_NO_VERIFY is set` で始まります。行は、ランナーが独自の git、セッション内の git、およびライフサイクルフックのその変数で何をしたかを示します。何かを変更する必要があるかどうかで終わります。
+
+> [!NOTE]
+>
+> セルフホスト型 Agent Proxy の背後では、ランナーはプロキシの CA も信頼する必要があります。[セルフホスト型 Agent Proxy の CA を信頼する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#trust-the-cas-of-a-self-hosted-agent-proxy)を参照してください。
 
 ### Claude Tag チャンネルのセッションに github.com のリポジトリを追加する
 
@@ -416,13 +439,15 @@ ENTRYPOINT ["claude"]
 ノードが ARM の場合は `linux-x64` を `linux-arm64` に置き換え、Alpine などの musl ベースのイメージでは `linux-x64-musl` または `linux-arm64-musl` に置き換えてください。musl イメージに必要な追加パッケージについては、[Alpine Linux のセットアップ](https://code.claude.com/docs/ja/setup.md#alpine-linux-and-musl-based-distributions)を参照してください。この URL は標準の Claude Code リリース配布場所であるため、[バイナリの整合性とコード署名](https://code.claude.com/docs/ja/setup.md#binary-integrity-and-code-signing)で説明しているとおり、ダウンロードしたバイナリをリリースの署名付きマニフェストと照合して検証できます。ランナーには Claude Code バージョン 2.1.224 以降が必要で、Claude Tag セッションを処理するには 2.1.229 以降が必要です。イメージをビルドしたら、レジストリにプッシュし、以下のレシピで参照してください。
 
 ```bash theme={null}
-# If your model needs a newer release, change stable to latest in the URL
+# モデルに新しいリリースが必要な場合は、URL の stable を latest に変更してください
 docker build \
   --build-arg CLAUDE_CODE_VERSION="$(curl -fsSL https://downloads.claude.ai/claude-code-releases/stable)" \
   -t <your-registry>/claude-runner:latest .
 ```
 
 このコマンド置換は現在の `stable` リリース番号を調べてビルド引数として渡すため、新しい stable リリースの後に同じコマンドを実行すると、ダウンロードレイヤーが新しいバイナリで再ビルドされます。再現可能なビルドのために特定のリリースに固定するには、バージョン番号を `CLAUDE_CODE_VERSION` として直接渡してください。stable チャネルより新しいリリース（[新しくリリースされたモデルが必要とする](https://code.claude.com/docs/ja/model-config.md)リリースなど）が必要な場合は、参照先 URL の `stable` を `latest` に置き換えてください。
+
+[セルフホスト型 Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を使用する場合は、`latest` チャネルの Claude Code でビルドしてください。[egress チェックスクリプト](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#save-the-egress-check-script)を使用するには、`iputils-ping` パッケージも追加してください。
 
 ## セッション用に CPU とメモリをサイズ設定する
 
@@ -742,13 +767,16 @@ secrets:
 再利用パスが保証するもの、しないもの：
 
 * **クローンの深さ**: クローンは `--depth` なしでビルドしてください。`--single-branch` の有無は問いません。ランナーは `origin` リモートを持つクローンにフェッチするとき、[`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/ja/self-hosted-environments-reference#environment-variable-only-settings) を設定していても `--depth` を渡しません。完全なクローンでは、各セッションはクローンに欠けているコミットのみをダウンロードします。シャロークローンでは、クローンの最も古いコミットより前に分岐したブランチ上のセッションは、そのブランチの履歴全体をダウンロードします。
-* **追跡された変更はリセットされ、追跡されていないファイルは保持される**: `--capacity 1` では、各セッションはハードリセットから開始され、前のセッションの追跡された変更を削除しますが、ランナーは `git clean` を実行しないため、ロックされたオーナーの以前のセッションからの追跡されていないファイルはツリーに残ります。
+* **追跡された変更はリセットされ、追跡されていないファイルは保持される**: `--capacity 1` では、各セッションはハードリセットから開始され、前のセッションの追跡された変更は削除されます。ランナーがクローンを保持している場合、ロックされたオーナーの以前のセッションからの追跡されていないファイルはツリーに残ります。
 * **セッションごとのディレクトリも保持される**: チェックアウトの横に、ランナーは実行するすべてのセッションに対して `<base-dir>/_sessions/` の下にセッションごとのエントリを作成します。セッションの Claude 設定ディレクトリは、会話トランスクリプトのローカルコピーを保持します。その横には、セッションにアップロードされたファイルがある場合、それらのファイルが配置されます。セッションディレクトリもそこに配置されます。セッションの実行中はセッションごとの worktrees と `checkout` フックチェックアウトを保持し、Claude がそこに書き込んだ他のすべてのものは残します。
 
   デフォルトでは、ランナーはセッションが終了したときにこれらをそのまま残すため、ランナープロセスより長く存続するディスク上に蓄積されます。すべてのセッションはランナー自身のユーザーとして実行されるため、そのディスクが提供する後続のセッションはそれらを読み取ることができます。永続的な `--base-dir` を保持する場合は、その成長に対応するようにボリュームのサイズを設定してください。同じことは、[Docker Compose レシピ](#docker-compose) を含む、同じファイルシステム上でランナーを再起動するすべてのセットアップに適用されます。
 * **`--remove-session-state` を使用する場合、セッションごとのディレクトリは保持されない**: [`--remove-session-state`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) でランナーを起動して、セッションが終了するときに各セッションのセッションごとのディレクトリを削除させます。削除はベストエフォートです。ランナーがクリーンアップ実行前に強制終了された場合、ディレクトリは残ります。正規クローンとセッションがホスト上の他の場所（一時ディレクトリなど）に書き込んだファイルは、いずれにせよ残ります。
 * **git プロキシを使用する場合、リセットはチェックアウトになる**: [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) を使用すると、ランナーは各セッションの前にクローンの `.git/` をサニタイズします。オブジェクトストアとシャロー状態は保持し、インデックスは削除します。インデックスがないため、各セッションはほぼ瞬時のリセットではなく、完全なワーキングツリーチェックアウトから開始されます。それでもランナーは、リポジトリを再度クローンするのではなく、既存のクローンにフェッチします。プロキシの下ではサブモジュールプリウォームはサポートされていません。
 * **git プロキシを使用する場合、`reftable` のプリウォームは ref を失う**: ランナーは各セッションの前に `.git/` をサニタイズする際、`.git/refs/` を保持し、`.git/reftable/` ディレクトリを削除します。git の `reftable` ref 形式でプリウォームされたクローンはこの処理によって ref を失うため、代わりに git の `files` ref 形式でクローンをプリウォームしてください。
+* **self-hosted Agent Proxy の背後では、別のセッションを引き受けるランナーは再度クローンする**: これは `--use-anthropic-git-proxy` を使用せず、`--capacity 1` で `--drain-grace-sec` がデフォルトの `0` より大きい場合に適用されます。次のセッションが開始すると、ランナーは `--base-dir` 内の HTTPS クローンを、追跡されていないファイルや自分で用意したクローンも含めて削除します。その後、[self-hosted Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を経由して再度クローンします。
+  * セッションが終了する前に、セッションに作業をプッシュさせてください。
+  * クローンを保持するには、クローンを `--base-dir` の外に移動し、そのパスをランナーの [`--repository-folder` フラグ](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) に渡してください。
 * **長いクローンは回避策を必要としない**: ランナーは各 git 操作を 120 秒の無進捗ウォッチドッグと 30 分のハードキャップで制限し、フラットタイムアウトではないため、進捗を報告し続けるスローコールドクローンは完了します。
 
 ### ランナーがクローンを使用していることを確認する
@@ -784,7 +812,7 @@ secrets:
 
 ### auto モード用にランナーを更新する
 
-auto モードのチェックは Claude Code からサーバーへ移行しつつあります。セルフホストランナーを準備するには、まず専用の[テスト環境](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)にある 1 つのランナーで以下の手順を試してください。
+auto モードのチェックは Claude Code からサーバーへ移行しつつあります。[2027 年 2 月 16 日](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#when-the-fallback-ends)までにランナーを更新してください。まず、専用の[テスト環境](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)にある 1 つのランナーで以下の手順を試してください。
 
 [オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を使用している場合は、`spawn-runner` フックが使用するイメージと環境変数でこれらの変更を行ってください。これらのランナーは再起動しないでください。以下の手順で再起動するよう記載されている箇所では、代わりに新しく起動したランナーで新しいセッションを開始します。
 
@@ -806,7 +834,7 @@ auto モードのチェックは Claude Code からサーバーへ移行しつ�
 
 **他のランナーも**同じ方法で**更新します**。再起動する前に、セッションに[作業をプッシュ](#resumed-sessions-lose-unpushed-work)させてください。
 
-**セッションが動作しなくなった場合は、**セッションに作業をプッシュさせ、これらの変更を元に戻し、ランナーがアイドル状態のときに再起動します。これは一時的な対処にすぎません。
+**セッションが動作しなくなった場合は、**セッションに作業をプッシュさせ、これらの変更を元に戻し、ランナーがアイドル状態のときに再起動します。これは 2 月 16 日までしか機能しません。
 
 ## フリートをスケーリングする
 
@@ -842,7 +870,7 @@ auto モードのチェックは Claude Code からサーバーへ移行しつ�
 
 **1. ファイル用のディレクトリを作成する**
 
-`/var/lib/claude-hold` などのローカルディレクトリを、モード `755` で、`root` などランナーとは別のユーザーの所有として作成します。ランナーとそのセッションは 1 つの OS ユーザーを共有するため、そのユーザーがこのディレクトリとその上位のディレクトリに書き込めないことを確認してください。
+`/var/lib/claude-hold` などのローカルディレクトリを、モード `755` で、`root` などランナーとは別のユーザーの所有として作成します。ランナーとそのセッションは 1 つの OS ユーザーを共有するため、そのユーザーがこのディレクトリとそのすべての上位ディレクトリに書き込めないことを確認してください。
 
 **2. ランナーを起動する**
 
@@ -931,6 +959,8 @@ Anthropic は、コネクタのツールをランナーからではなく、Anth
 > [!WARNING]
 >
 > このフラグを設定する前に、ソースリモート上の `claude/*` ref にプッシュできるユーザーを制限してください。再開時、ランナーは以前にプッシュされたブランチを、誰がプッシュしたかを検証せずにフェッチします。
+>
+> セルフホストの Agent Proxy の背後で使用する場合は、まず [セルフホストの Agent Proxy の背後における Git と GitHub の制限](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy)を参照してください。
 
 フラグを設定していても、次の作業は別の方法で保存してください。
 

@@ -61,7 +61,32 @@ v2.1.337 以降では、次の手順でプロンプトや拒否を止めます�
 
 ゲートウェイがこれに対応したら、[`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/ja/env-vars) を設定している場合は削除してください。その後、新しいセッションでは再びサーバーのチェックが使用されます。`CLAUDE_CODE_AUTO_MODE_SERVER` は一時的な設定であり、今後のリリースで削除される可能性があります。
 
-`CLAUDE_CODE_AUTO_MODE_SERVER` が未設定の状態で `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定すると、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明されている場合を除き、サーバーのチェックはオフになります。
+[2027 年 2 月 16 日](#when-the-fallback-ends)より前は、`CLAUDE_CODE_AUTO_MODE_SERVER` が未設定の状態で `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定すると、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明されている場合を除き、サーバーのチェックはオフになります。
+
+### Claude Code 独自の分類器リクエストが終了する時期
+
+2027 年 2 月 16 日 18:00 UTC 以降、`CLAUDE_CODE_AUTO_MODE_SERVER=0` を設定している場合、Claude Code v2.1.345 以降は独自の分類器リクエストを送信しなくなります。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)以外では、同日以降 Claude Code は `0` も無視し、チェックが必要な各アクションのチェックをサーバーに求めます。ほとんどのアクションでこれらのチェックを避けるには、[Manual モードまたは Accept edits モード](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を使用してください。
+
+Anthropic API を直接または `ANTHROPIC_BASE_URL` 経由で使用している場合も、2027 年 2 月 16 日以降は `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定していてもサーバーのチェックはオンのままになります。ゲートウェイの背後では、`CLAUDE_CODE_AUTO_MODE_SERVER` の設定値にかかわらず、すでに[承認プロンプト](#stop-approval-prompts-behind-a-gateway)または拒否が Claude Code 独自の分類器リクエストに代わる場合があります。
+
+#### auto モードのチェックを維持する
+
+auto モードのチェックを維持するには、2027 年 2 月 16 日より前に次の手順を実行してください。
+
+1. 実行しているすべての Claude Code を、[各インストール方法の手順](https://code.claude.com/docs/ja/errors.md#claude-code-does-not-support-this-model)に従って v2.1.345 以降に更新します。同日以降、それより前のバージョンでは、権限プロンプト、拒否、または[リクエストエラー](https://code.claude.com/docs/ja/errors.md#auto-mode-needs-a-newer-version-of-claude-code)が表示される場合があります。
+2. [承認プロンプトや拒否を止める手順](#stop-approval-prompts-behind-a-gateway)に従います。
+3. 構成でサーバーのチェックが行われるかどうかを確認するには、[auto モードのチェックをデバッグする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#debug-auto-mode-checks)の説明に従って v2.1.345 以降でテストします。このセクションでは、`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を必要とするゲートウェイについても説明しています。
+
+#### サーバーのチェックがないセッション
+
+2027 年 2 月 16 日以降、次のようなセッションでは、auto モードがチェックするはずのアクションをユーザーが承認するか、[Claude Code がそれらを拒否します](#stop-approval-prompts-behind-a-gateway)。
+
+* Anthropic が[サポートしていない](https://code.claude.com/docs/ja/llm-gateway) Claude 以外のモデルを使用するセッション
+* [チェックに必要なもの](#make-the-session-eligible)を転送しないゲートウェイの背後にあるセッション
+
+auto モードがチェックするアクションには、何かを変更するシェルコマンドが含まれます。読み取り専用のアクションと作業ディレクトリ内のほとんどのファイル編集は、[保護されたパス](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)を除き、引き続き確認なしで実行されます。
+
+サーバーのチェックがないセッションでは、[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)が auto モードのチェックを使用する場合にも、同じ承認プロンプトまたは拒否が表示されます。これらを避けるには、[権限モードを切り替える](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)ことができます。`-p` および Agent SDK の実行では、許可ルールとともに [`dontAsk` モード](https://code.claude.com/docs/ja/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)を使用できます。
 
 ## ダイアログが表示される理由
 

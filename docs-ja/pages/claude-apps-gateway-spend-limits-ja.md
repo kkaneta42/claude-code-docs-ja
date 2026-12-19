@@ -156,7 +156,7 @@ Claude Code は、ゲートウェイへの別のリクエストで金額を読�
 `GET /v1/organizations/spend_limits/effective` は Anthropic の `SpendSummary` スキーマを返します。各行はプリンシパルの期間で、解決された上限、期間から現在までの支出、および `actor` オブジェクトを持ちます。ゲートウェイ固有の違い：
 
 * `user_id` は OIDC `sub` です。
-* `actor.name` と `actor.email_address` は、プリンシパルの最初の推論リクエストがゲートウェイを通じて実行されるまで `null` です。ゲートウェイにはユーザーディレクトリがなく、各ユーザー独自のセッション JWT から最後に見られた値を記録します。
+* `actor.name` と `actor.email_address` は、プリンシパルの最初の推論リクエストがゲートウェイを通じて実行されるまで `null` です。ゲートウェイにはユーザーディレクトリがなく、各ユーザー独自のセッション JWT から最後に確認された値を記録します。
 * 各行には `groups` 配列も含まれます。これはプリンシパルの最後に確認された IdP グループです。
 * `user_ids[]` フィルターがない場合、記録された支出を持つプリンシパルをリストします。ゲートウェイはすべての組織メンバーを列挙できないためです。
 
@@ -167,7 +167,7 @@ Claude Code は、ゲートウェイへの別のリクエストで金額を読�
 | `user_ids[]` | 繰り返し可能。OIDC `sub` で特定のプリンシパルにフィルターします。 |
 | `period[]` | 繰り返し可能。`daily`、`weekly`、または `monthly` 行にフィルターします。 |
 | `sort` | `spend_desc` は最大支出者を最初にリストします。正確に 1 つの `period[]` が必要です。 |
-| `q` | OIDC `sub`、最後に見られたメール、および最後に見られた表示名に対する大文字と小文字を区別しない部分文字列フィルター。 |
+| `q` | OIDC `sub`、最後に確認されたメール、および最後に確認された表示名に対する大文字と小文字を区別しない部分文字列フィルター。 |
 | `limit` / `page` | ページサイズ（1～1000、デフォルト 20）および前のレスポンスの `next_page` からの不透明なカーソル。 |
 
 > [!WARNING]
@@ -255,7 +255,7 @@ Claude apps ゲートウェイは以下の支出関連テーブルを保持し�
 | `spend` | プリンシパルごとの期間から現在までのカウンター（セント） | [`admin.spend_retention_months`](https://code.claude.com/docs/ja/claude-apps-gateway-config#admin)、デフォルト 13 |
 | `spend_limits` | 設定された上限とプール予算 | API で削除されるまで |
 | `admin_audit` | 変更トレイル | [`admin.audit_retention_days`](https://code.claude.com/docs/ja/claude-apps-gateway-config#admin)、デフォルト 365 |
-| `principal_emails` | 各プリンシパルの最後に見られたメール、表示名、および IdP グループ。PII を含みます。 | [`admin.identity_retention_days`](https://code.claude.com/docs/ja/claude-apps-gateway-config#admin) 最後のアクティビティ以降、デフォルト 90 |
+| `principal_emails` | 各プリンシパルの最後に確認されたメール、表示名、および IdP グループ。PII を含みます。 | [`admin.identity_retention_days`](https://code.claude.com/docs/ja/claude-apps-gateway-config#admin) 最後のアクティビティ以降、デフォルト 90 |
 | `principal_groups` | ゲートウェイ v2.1.317 以降、各プリンシパルのトークンに含まれる IdP グループ（UTC の日単位）。PII を含みます。 | 行の日付から [`admin.identity_retention_days`](https://code.claude.com/docs/ja/claude-apps-gateway-config#admin)、デフォルトは 90 |
 | `pooled_spend` | ゲートウェイ v2.1.316 以降、各グループのプール予算に対する月間支出（セント単位）。 | [`admin.spend_retention_months`](https://code.claude.com/docs/ja/claude-apps-gateway-config#admin)、デフォルトは 13 |
 

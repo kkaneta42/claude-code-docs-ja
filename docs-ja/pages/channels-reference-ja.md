@@ -153,7 +153,7 @@ claude --dangerously-load-development-channels server:webhook
 
 セッションが開く前に、次のダイアログに応答します。ダイアログは以下の順序で表示されます。
 
-* **フォルダーの信頼**：このフォルダーまたはその上位のフォルダーを[信頼していない](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)場合に表示されます。**Yes, I trust this folder** で始まるオプションを選択します。
+* **フォルダーの信頼**：このフォルダーまたはその上位のフォルダーを[信頼していない](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)場合に表示されます。**Yes** で始まるオプションを選択します。
 * **プロジェクトサーバーの同意**：プロジェクトレベルの `.mcp.json` ファイルにサーバーを追加した後、初めてセッションを開始するときに表示されます。ダイアログには「New MCP server found in this project: webhook」と表示されます。**Use this MCP server** を選択します。
 * **開発用チャネルの警告**：読み込もうとしている開発用チャネルを一覧表示します。続行するには **I am using this for local development** を、終了するには **Exit** を選択します。
 

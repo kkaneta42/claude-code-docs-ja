@@ -194,7 +194,7 @@ Claude Code にアクセスする方法によって、利用可能なコント�
 
 Claude for Teams および Enterprise プランでは、claude.ai を使用して Claude Code の支出を管理します。各プランの使用制限と請求については、[Team または Enterprise プランで Claude Code を使用する](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan) を参照してください。
 
-* **支出を確認**: [org analytics の支出レポート](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) は、ユーザーごとおよびモデルごとの推定支出を CSV エクスポート付きで表示し、毎日更新されます。Team プランと、Standard シートおよび Premium シートを持つシートベースの Enterprise プランでは、レポートは使用クレジット支出をカバーし、Owner が [使用クレジット](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans) をオンにすると表示されます。
+* **支出を確認**: [org analytics の支出レポート](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) は、ユーザーごとおよびモデルごとの推定支出を CSV エクスポート付きで表示し、毎日更新されます。Team プランと、Standard シートおよび Premium シートを持つシートベースの Enterprise プランでは、レポートは使用クレジット支出をカバーし、Owner が [使用クレジット](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans) をオンにすると表示されます。対象の Enterprise プランでコストコード別の支出を確認するには、[プロジェクトタグを使用してコストコード別に支出を追跡する](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags) を参照してください。
 * **採用を確認**: [analytics ダッシュボード](https://claude.ai/analytics/claude-code) は、日次アクティブユーザー、セッション、および貢献メトリクスを表示し、貢献データの CSV エクスポート付きです。[analytics でチーム使用状況を追跡](https://code.claude.com/docs/ja/analytics.md) を参照してください。
 * **支出をキャップ**: [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) で支出制限を設定します。支出制限の仕組みについては、[Team およびシートベースの Enterprise プラン](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans) または [使用量ベースの Enterprise プラン](https://support.claude.com/en/articles/11526368-how-am-i-billed-for-my-enterprise-plan) のヘルプセンター記事を参照してください。
 * **ユーザーごとの数値を取得**: Enterprise プランでは、[Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) は Claude Code を含む Claude サーフェス全体のユーザーごとの使用状況およびコストレポートを返します。Primary Owner は [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys) で `read:analytics` スコープを持つキーを作成します。Teams プランでは、[支出レポート CSV](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) をエクスポートします。これはユーザーごとおよびモデルごとのトークン使用量と推定支出をリストします。
@@ -209,7 +209,7 @@ API 組織は、組織の [支出制限](https://platform.claude.com/docs/en/api
 >
 > メンバーが初めてサインインし、Claude Code がそのメンバー用に [API キーを作成](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key) すると、Console 組織に「Claude Code」というワークスペースが自動的に作成されます。このワークスペースの API キーを自分で作成することはできません。このワークスペースは Claude Code の認証と使用専用です。
 >
-> カスタムレート制限を持つ組織の場合、このワークスペースの Claude Code トラフィックは組織全体の API レート制限にカウントされます。Claude Console の [Rate limits ページ](https://platform.claude.com/usage/limits) で [このワークスペースのレート制限](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces) を設定すると、このワークスペースの割り当て分に上限を設けることができます。
+> ほとんどの組織では、このワークスペースの Claude Code トラフィックは組織全体の API レート制限にカウントされます。このワークスペースの割り当て分に上限を設けるには、Console の [Rate limits ページ](https://platform.claude.com/usage/limits) で [このワークスペースのレート制限](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces) を設定できます。
 
 Console の [Cost](https://platform.claude.com/spending/cost) ページと [Usage](https://platform.claude.com/spending/api-usage) ページでは、**No API key** の項目に、[API キーなしでサインインした](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key)開発者による Claude Code の使用量が含まれます。
 

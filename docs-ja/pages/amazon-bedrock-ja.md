@@ -164,7 +164,11 @@ Claude Code は AWS SSO および企業 ID プロバイダーの自動認証情�
 
 `awsAuthRefresh` コマンドを実行する前に、Claude Code は STS `GetCallerIdentity` 呼び出しを行って、認証情報が実際に期限切れであることを確認し、認証情報がまだ機能している場合はコマンドをスキップします。Claude Code はこのチェックを [プロキシ設定](https://code.claude.com/docs/ja/network-config.md#proxy-configuration) を通じて送信し、`HTTPS_PROXY` と `NO_PROXY` を尊重します。v2.1.239 より前では、Claude Code はこのチェックを直接送信し、プロキシを通じてのみエグレスを許可するネットワークでスタートアップでハングしていました。
 
-##### 設定例
+##### `awsAuthRefresh` で認証情報を更新する
+
+`awsAuthRefresh` 設定は、ブラウザベースの SSO サインインなど、`.aws` ディレクトリを変更するコマンドに使用します。インタラクティブセッションでは、URL やコードなどのコマンドの出力が表示されます。コマンドに入力することはできません。
+
+この例では、`myprofile` プロファイルに対して `aws sso login` を実行します。
 
 ```json theme={null}
 {
@@ -175,11 +179,11 @@ Claude Code は AWS SSO および企業 ID プロバイダーの自動認証情�
 }
 ```
 
-##### 設定の説明
+##### `awsCredentialExport` で認証情報をエクスポートする
 
-**`awsAuthRefresh`**: `.aws` ディレクトリを変更するコマンド（認証情報、SSO キャッシュ、または設定ファイルの更新など）に使用してください。コマンドの出力はユーザーに表示されますが、インタラクティブ入力はサポートされていません。これは CLI が URL またはコードを表示し、ブラウザで認証を完了するブラウザベースの SSO フローに適しています。
+`awsCredentialExport` 設定は、認証情報を出力するコマンドに使用します。Claude Code は出力を表示せずにキャプチャします。
 
-**`awsCredentialExport`**: `.aws` を変更できず、認証情報を直接返す必要がある場合にのみ使用してください。出力はサイレントにキャプチャされ、ユーザーに表示されません。コマンドは次の形式で JSON を出力する必要があります。
+コマンドは次の形式で JSON を出力する必要があります。
 
 ```json theme={null}
 {
@@ -195,8 +199,6 @@ Claude Code は AWS SSO および企業 ID プロバイダーの自動認証情�
 `aws configure export-credentials --format process` からのフラット出力も受け入れられます。同じキーが `Credentials` の下にネストされるのではなく、トップレベルにあります。
 
 `Expiration` はオプションです。コマンドが有効な ISO 8601 `Expiration` を返すと、Claude Code はその時刻の 5 分前まで認証情報をキャッシュします。それがない場合、認証情報は 1 時間キャッシュされます。
-
-`awsCredentialExport` を `awsAuthRefresh` なしで設定する場合、Claude Code はエクスポートされた認証情報を直接使用し、スタートアップで AWS デフォルト認証情報プロバイダーチェーンを再解決しません。
 
 ### 3. Claude Code を設定する
 
@@ -372,9 +374,11 @@ Claude Code は、次のピンについてはチェックも更新の促しも�
 
 ### モデルがセッション中に無効化される場合
 
-Amazon Bedrock がセッションのモデルをアカウントで利用できないとして拒否した場合、Claude Code はセッションを別のモデルに切り替えるため、作業を続けられます。`Switched to <fallback> because <model> is not available` で始まるメッセージが表示されます。これは、例えば管理者がモデルを無効化した場合や、最新のモデルがまだアカウントで利用できない場合に発生します。
+Amazon Bedrock がセッションのモデルをアカウントで利用できないとして拒否した場合、Claude Code はセッションを別のモデルに切り替えるため、作業を続けられます。`Switched to <fallback> because <model> is not available` で始まるメッセージが表示されます。
 
-[フォールバックモデルチェーン](https://code.claude.com/docs/ja/model-config.md#fallback-model-chains)を設定している場合、Claude Code は代わりに設定したフォールバックに切り替えます。チェーンがない場合、次のようなケースではリクエストが失敗します。
+[フォールバックモデルチェーン](https://code.claude.com/docs/ja/model-config.md#fallback-model-chains)を設定している場合、Claude Code は代わりに設定したフォールバックに切り替えます。
+
+チェーンがない場合、次のようなケースではリクエストが失敗します。
 
 * セッションが[ピン留めされたモデル](#4-pin-model-versions)または[アプリケーション推論プロファイル ARN](#map-each-model-version-to-an-inference-profile) で実行されている
 * セッションが、`--model` フラグなどで[開始時に指定した特定の Sonnet または Opus バージョン](#start-a-session-on-a-specific-model)のまま実行されている
@@ -383,7 +387,7 @@ Amazon Bedrock がセッションのモデルをアカウントで利用でき�
 
 モデルが利用できないためにリクエストが失敗した場合は、[`/model`](https://code.claude.com/docs/ja/model-config#setting-your-model) を実行し、アカウントで使用できるモデルをハイライトして `s` を押すと、このセッションのモデルを切り替えられます。`403` は [AWS authentication failed](https://code.claude.com/docs/ja/errors.md#aws-authentication-failed) として表示されます。
 
-拒否されたリクエストが切り替わるのではなく失敗するようにするには、[`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/ja/env-vars)を設定してください。フォールバックモデルチェーンを設定している場合は、Claude Code が引き続きそのフォールバックに移行するため、チェーンも削除してください。
+拒否されたリクエストが切り替わるのではなく失敗するようにするには、[`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/ja/env-vars)を設定し、設定したフォールバックモデルチェーンがあれば削除してください。
 
 ## クロスリージョン推論プロファイルプレフィックス
 
@@ -504,9 +508,9 @@ Claude Code は、この変数が設定されたセッションからのすべ�
 
 [Amazon Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html)を使用すると、Claude Code のコンテンツフィルタリングを実装できます。[Amazon Bedrock コンソール](https://console.aws.amazon.com/bedrock/)で Guardrail を作成し、バージョンを公開します。クロスリージョン推論プロファイルを使用している場合は、Guardrail でクロスリージョン推論を有効にしてください。
 
-[Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) を通じて Guardrail を適用するには、[Amazon Bedrock guardrail を適用する](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#apply-an-amazon-bedrock-guardrail)の手順に従ってください。Claude apps gateway を使用しない場合は、Guardrail ヘッダーを[設定ファイル](https://code.claude.com/docs/ja/settings.md)に追加します。
+[Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)経由で Guardrail を適用するには、[Amazon Bedrock ガードレールを適用する](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#apply-an-amazon-bedrock-guardrail)の手順に従ってください。
 
-設定ファイルの設定例：
+Claude apps ゲートウェイを使用しない場合は、[設定ファイル](https://code.claude.com/docs/ja/settings.md)に Guardrail ヘッダーを追加します：
 
 ```json theme={null}
 {
@@ -578,26 +582,28 @@ export CLAUDE_CODE_SKIP_MANTLE_AUTH=1
 export ANTHROPIC_BEDROCK_MANTLE_BASE_URL=https://your-gateway.example.com
 ```
 
-### Mantle 環境変数
+## auto モードのチェック
 
-これらの変数は Mantle エンドポイントに固有です。完全なリストについては、[環境変数](https://code.claude.com/docs/ja/env-vars.md) を参照してください。
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)では、Claude Code はデフォルトで、Claude のアクションが実行される前にそれらをチェックするよう Amazon Bedrock に依頼します。チェックなしのセッションで何が起こるかについては、[サーバー側の分類器によるレビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)を参照してください。
 
-| 変数 | 目的 |
-| :- | :- |
-| `CLAUDE_CODE_USE_MANTLE` | Mantle エンドポイントを有効にします。`1` または `true` に設定します。 |
-| `ANTHROPIC_BEDROCK_MANTLE_BASE_URL` | デフォルト Mantle エンドポイント URL をオーバーライド |
-| `CLAUDE_CODE_SKIP_MANTLE_AUTH` | プロキシセットアップのクライアント側認証をスキップ |
-| `ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION` | Haiku クラスモデルの AWS リージョンをオーバーライド（Bedrock と共有） |
+メインの会話でチェックが実行されていることを確認するには、接続方法に応じたテストを使用します。
+
+* **直接接続する場合**：Claude Code v2.1.319 以降で、[サポートされているモデル](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)を使用して auto モードでプロンプトを送信し、応答を待ちます。次に `/status` を実行し、**Auto mode server** 行に `Enabled` と表示されていることを確認します。
+* **ゲートウェイまたはプロキシ経由で接続する場合**：[auto モードのチェックをデバッグする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#debug-auto-mode-checks)の手順に従ってください。
+
+### サブエージェントに対する auto モードのチェック
+
+auto モードでは、Claude Code は Sonnet 4.5、Opus 4.1、またはそれ以前のモデルで動作するサブエージェントのチェックを Amazon Bedrock に依頼しません。サブエージェントに対してチェックを行うには、[その `model` フィールドを](https://code.claude.com/docs/ja/sub-agents#choose-a-model) Sonnet 5 などのより新しいモデルの完全な ID に設定してください。
+
+Haiku 4.5 および Opus 4.5 で動作するサブエージェントのチェックには、Claude Code v2.1.341 以降が必要です。
 
 ## トラブルシューティング
 
 ### SSO と企業プロキシでの認証ループ
 
-AWS SSO を使用しているときにブラウザのサインインタブが繰り返し開く場合は、[設定ファイル](https://code.claude.com/docs/ja/settings.md)から `awsAuthRefresh` 設定を削除してください。
+AWS SSO を使用しているときにブラウザのサインインタブが繰り返し開く場合は、[設定ファイル](https://code.claude.com/docs/ja/settings.md)から `awsAuthRefresh` 設定を削除してください。Claude Code を起動する前に、シェルで AWS プロファイルの名前を指定して `aws sso login --profile=your-profile-name` を実行します。
 
-このループは、企業の VPN や TLS インスペクションプロキシが SSO のブラウザフローを中断した場合に発生することがあります。Claude Code は中断された接続を認証の失敗として扱います。後続のリクエストで認証情報がまだ期限切れであることが判明すると、Claude Code は `awsAuthRefresh` を再実行し、別のタブが開きます。
-
-ネットワーク環境がブラウザベースの自動 SSO フローに干渉する場合は、`awsAuthRefresh` に頼らず、Claude Code を起動する前に手動で `aws sso login` を使用してください。
+このループは、企業の VPN や TLS インスペクションプロキシが SSO のブラウザフローを中断した場合に発生することがあります。後続のリクエストで認証情報がまだ期限切れであることが判明すると、Claude Code は `awsAuthRefresh` を再実行し、それによって別のタブが開きます。
 
 ### TLS インスペクションプロキシ配下での証明書エラー
 
@@ -650,14 +656,14 @@ v2.1.196 以降に更新してください。
 
 `CLAUDE_CODE_USE_MANTLE` を設定した後に `/status` で `Amazon Bedrock (Mantle)` が表示されない場合、変数がプロセスに届いていません。`claude` を起動したシェルで変数がエクスポートされていることを確認するか、[設定ファイル](https://code.claude.com/docs/ja/settings.md)の `env` ブロックで設定してください。
 
-Mantle エンドポイントからの `403` の意味は、エラーで IAM アクションが示されているかどうかによって異なります。
+Mantle エンドポイントからの `403` を解決するには、エラーが IAM アクションを示しているかどうかを確認します。
 
 * エラーで `bedrock-mantle:` アクションが示されている場合は、IAM アイデンティティにそのアクションを付与してください。
 * エラーでアクションが示されておらず、認証情報が有効な場合は、AWS アカウントにリクエストしたモデルへのアクセスが付与されていません。AWS アカウントチームに連絡してアクセスをリクエストしてください。
 
 モデル ID が示された `400` は、そのモデルが Mantle で提供されていないことを意味します。Mantle には標準の Amazon Bedrock カタログとは別の独自のモデルラインナップがあるため、`us.anthropic.claude-sonnet-4-6` などの推論プロファイル ID は機能しません。
 
-解決方法は、ゲートウェイを経由して接続するかどうかによって異なります。
+`400` を解決するには、ゲートウェイ経由で接続しているかどうかを確認します。
 
 * **ゲートウェイを使用しない場合**: Mantle が提供している [Mantle 形式の ID](#select-a-mantle-model) を使用するか、[Mantle を Invoke API と併用して実行](#run-mantle-alongside-the-invoke-api)し、他の形式の ID をその API に送信します。
 * **ゲートウェイを経由する場合**: 使用するモデル ID をゲートウェイの運用者に確認してください。

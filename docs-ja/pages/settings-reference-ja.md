@@ -472,7 +472,7 @@ Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable モデルなど、常に思考する�
 
 利用可能なセッションで [fast mode](https://code.claude.com/docs/ja/fast-mode.md) をオンにします。トークンあたりのコストが高くても速度を優先したい、迅速な反復作業やライブデバッグなどの対話的な作業向けです。通常、このキーを手動で編集することはありません。`/fast` を実行すると `~/.claude/settings.json` に `fastMode: true` が書き込まれ、もう一度実行して fast mode をオフにするとキーが削除されます。
 
-Anthropic API では、Fable 5.2、Opus 5.5、Opus 5 が fast mode をサポートしています。Opus 4.8 以外のサポートされていないモデルで `/fast` を実行すると Opus に切り替わります。[fast mode がオンの状態でモデルを切り替える](https://code.claude.com/docs/ja/fast-mode.md#switch-models-while-fast-mode-is-on)を参照してください。[Google Cloud's Agent Platform](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform) および [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed) では、`/fast` はこのキーを書き込まず、Claude Code は保存された `true` を無視します。
+Anthropic API では、Fable 5.2、Opus 5.5、Opus 5 が fast mode をサポートしています。Anthropic API で Opus 4.8 以外のサポートされていないモデルから `/fast` を実行すると Opus に切り替わります。[fast mode がオンの状態でモデルを切り替える](https://code.claude.com/docs/ja/fast-mode.md#switch-models-while-fast-mode-is-on)を参照してください。[Google Cloud's Agent Platform](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform) および [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed) では、`/fast` はこのキーを書き込まず、Claude Code は保存された `true` を無視します。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: Boolean
@@ -4719,7 +4719,9 @@ Claude Code が自身で取得する[claude.ai コネクタ](https://code.claude
 
 ### `disableDirectMcpSkills`
 
-組織の [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#turn-on-skills-for-an-organization)をオンまたはオフにします。このキーは claude.ai コネクタを除くすべてのサーバーを対象とします。コネクタについては、代わりに Owner が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) の **Skills over MCP** スイッチを使用します。MCP サーバーからのスキルには Claude Code v2.1.331 以降が必要です。
+組織の [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#turn-on-skills-for-an-organization)をオンまたはオフにします。このキーは claude.ai コネクタを除くすべてのサーバーを対象とします。コネクタについては、代わりに Owner が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) の **Skills over MCP** スイッチを使用します。MCP サーバーからのスキルには Claude Code v2.1.331 以降が必要です。コネクタの場合は v2.1.347 以降が必要です。
+
+2027 年 1 月 21 日に、MCP スキルは [Team および Enterprise プランでデフォルトでオンになります](https://code.claude.com/docs/ja/mcp.md#mcp-skills-default-change)。コネクタ以外のサーバーで MCP スキルをオフのままにするには、その日付より前にこのキーを `true` に設定してください。
 
 * **スコープ**: [`Managed`](#scopes)。複数の[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を使用する場合は、最も順位の高いソースで `false` を設定します。Claude Code は Windows HKCU レジストリ内の `false` を無視します
 * **タイプ**: ブール値
@@ -5895,18 +5897,18 @@ Claude Code がセッションデータをどのくらいの期間保持し、�
 
 ### `attributionProject`
 
-このキーを設定すると、組織の使用状況レポートで Claude Code の使用状況が claude.ai Project の下にグループ化されます。Claude Code v2.1.305 以降が必要です。Project 別の使用状況レポートは、Project タグが有効になっている組織でのみ利用できます。Project タグとは、組織が claude.ai Projects に設定するタグです。
+このキーを設定すると、組織の使用状況レポートで Claude Code の使用状況が claude.ai Project の下にグループ化されます。Claude Code v2.1.305 以降が必要です。Project 別に使用状況をレポートするには、組織が Claude Enterprise プランを利用しており、[Project タグの対象](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)である必要があります。
 
 Claude Code は、次のすべてを満たすセッションでのみ、このキーの Project を Anthropic に送信します。
 
 * claude.ai アカウントでサインインしている
 * Claude Code が LLM ゲートウェイ、[Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)、またはカスタム `ANTHROPIC_BASE_URL` ではなく、Anthropic API プロバイダー自体を使用している。また、Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry を使用するように設定されていない
-* セッションが [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) ではない
+* セッションが [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) ではない（クラウドセッションには [独自のルール](#which-source-sets-the-project) があります）
 * [`CLAUDE_CODE_ATTRIBUTION_HEADER`](https://code.claude.com/docs/ja/env-vars#variables) が `0` に設定されていない
 
 `https://claude.ai/project/<uuid>` のように、アドレスの `/project/` の後に UUID がある Project の場合は、キーをその UUID に設定します。
 
-新しいバージョンのプロジェクトの場合は、`/project/` の後にある `chan_` で始まる ID を、疑問符がある場合はその手前までで使用します。Claude Code v2.1.318 以降が必要です。
+アドレスの `/project/` の後に `chan_` で始まる ID がある Project の場合は、その ID を、疑問符がある場合はその手前までで使用します。Claude Code v2.1.318 以降が必要です。
 
 `https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13` にある Project を自分のセッションでデフォルトで使用するには、`~/.claude/settings.json` に次を追加します。
 
@@ -5926,7 +5928,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 * **スコープ**: [`Any file`](#scopes)
 * **タイプ**: 文字列。Project UUID、Project ID、または Claude apps ゲートウェイ上の請求グループ
-* **デフォルト**: 未設定。管理者が [`attributionProjectPolicy`](#attributionprojectpolicy) で組織のデフォルト Project を設定している場合、使用状況はそのデフォルト Project の下でレポートされます
+* **デフォルト**: 未設定。この場合、使用状況は、[`attributionProjectPolicy`](#attributionprojectpolicy) による組織のデフォルトなど、別の [ソース](#which-source-sets-the-project) が Project を指定している場合にのみ、その Project の下でレポートされます
 
 リポジトリ自体の設定ファイルからこのキーを使用するには、[リポジトリのフォルダーを信頼する](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)か、そのフォルダーを信頼範囲に含む上位フォルダーを信頼してください。`claude -p` と SDK の実行では、その信頼が直接または上位フォルダーを通じてすでに設定されている場合にのみ、リポジトリのファイルからこのキーを読み込みます。
 
@@ -5934,7 +5936,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 このセッションの使用状況を claude.ai Project の下でレポートするには、`/project https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13` のように、Project のアドレスまたは ID を指定して `/project` を実行します。現在の Project を確認するには、`/project` を単独で実行します。設定した Project は、[別のソースが優先される](#which-source-sets-the-project)場合を除き、Claude Code が再起動するまで適用されます。v2.1.347 以降では、[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md) は再起動後もその Project を保持します。v2.1.347 より前は、セッションをバックグラウンドに移動すると Project が適用されなくなっていました。
 
-Claude Code v2.1.345 以降、[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)、および [Project を送信するための要件](#attributionproject) を満たすセッションが必要です。組織の [データとコンプライアンスの設定](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags) に応じて、Enterprise プランでベータ版として利用できます。
+Claude Code v2.1.345 以降、[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)、および [Project を送信するための要件](#attributionproject) を満たすセッションが必要です。組織の [データとコンプライアンスの設定](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags) に応じて、Enterprise プランで利用できます。
 
 `/project` で設定した Project は、保存またはクリアできます。
 
@@ -5951,12 +5953,19 @@ Claude Code v2.1.345 以降、[機能フラグの取得](https://code.claude.com
 
 #### Project を設定するソース
 
-複数の場所で Project が指定されている場合、Claude Code は次のうち有効な値を持つ最初のものを送信します。
+[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) では、Claude Code は Anthropic のサーバーが割り当てる Project のみを送信します。送信するには、セッションの環境で Claude Code v2.1.332 以降が必要です。セッションが [サインイン、Anthropic API、または `CLAUDE_CODE_ATTRIBUTION_HEADER` の要件](#attributionproject) を満たしていない場合、Claude Code は Project を送信しないことがあります。
 
-1. [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数
-2. [`/project`](#set-the-claude-ai-project-for-a-session) で設定した Project。ただし、管理者が管理設定で `attributionProject` を設定している場合を除きます
-3. `attributionProject` を設定している、最も優先順位の高い [設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-precedence)。その値が有効な Project ID でない場合、Claude Code は下位のファイルをスキップし、組織のデフォルトに進みます。
-4. `attributionProjectPolicy` による組織のデフォルト
+その他のセッションでは、複数の場所で Project が指定されている場合、Claude Code は次のうち有効な値を持つ最初のものを送信します。
+
+1. claude.ai の [Project のスレッド](https://code.claude.com/docs/ja/claude-projects.md#run-a-thread-on-your-own-computer) を実行している [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションの場合は、Anthropic のサーバーが割り当てる Project
+2. [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数
+3. [`/project`](#set-the-claude-ai-project-for-a-session) で設定した Project。ただし、管理者が管理設定で `attributionProject` を設定している場合を除きます
+4. `attributionProject` を設定している、最も優先順位の高い [設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-precedence)。その値が有効な Project ID でない場合、Claude Code は下位のファイルをスキップし、組織のデフォルトに進みます。
+5. `attributionProjectPolicy` による組織のデフォルト
+
+Git チェックアウトのサブフォルダーで Claude Code を起動した場合、そのサブフォルダーの `.claude/settings.json` で設定された Project は、チェックアウトのルートフォルダーで設定されたものよりも優先されます。サブフォルダーで何も設定されていない場合、他のキーとは異なり、Claude Code はそのルートフォルダーまでの上位フォルダーにある `.claude/settings.json` の Project を使用できます。Claude Code v2.1.339 以降が必要です。
+
+Linux と macOS では、リポジトリを別のオペレーティングシステムアカウントが所有している場合、Claude Code は起動したサブフォルダーより上にあるリポジトリの設定ファイルをスキップします。
 
 #### インタラクティブセッションでの起動時の行の問題を修正する
 
@@ -5970,7 +5979,7 @@ Claude Code v2.1.345 以降、[機能フラグの取得](https://code.claude.com
 
 使用状況レポート用に組織のデフォルト Project を設定します。[より前のソース](#which-source-sets-the-project) に有効な値がある場合を除き、Claude Code は [`attributionProject`](#attributionproject) と同じ条件でデフォルトを送信します。Claude Code v2.1.305 以降が必要です。
 
-* **スコープ**: [`Managed`](#scopes)。Claude Code は、ユーザー、プロジェクト、ローカル設定および `--settings` 内のこのキーを警告付きで無視します。Windows では、ユーザーが書き込み可能な HKCU レジストリ内のこのキーも警告付きで無視します。
+* **スコープ**: [`Managed`](#scopes)。Claude Code は、ユーザー、プロジェクト、ローカル設定および `--settings` 内のこのキーを無視します。Windows では、ユーザーが書き込み可能な HKCU レジストリ内のこのキーも無視します。
 * **タイプ**: 1 つのフィールドを持つオブジェクト:
   * `default`: 文字列。Project の UUID または ID
 * **デフォルト**: なし
@@ -5982,6 +5991,10 @@ Claude Code v2.1.345 以降、[機能フラグの取得](https://code.claude.com
   }
 }
 ```
+
+Project 別の使用状況は [自己申告](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags#h_b16fc7dd98) です。ユーザーは Project を選択でき、Anthropic はその作業がその Project に属しているかどうかを確認しません。ユーザーが claude.ai で開けない Project を Claude Code が送信した場合、そのユーザーの使用状況は Project なしでレポートされる可能性があります。
+
+ユーザーが自分の設定ファイルや `--settings` で別の Project を選択できないようにするには、管理設定で `attributionProject` を設定します。ただし、Claude Code を起動する前に [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/ja/env-vars#variables) を設定することで、引き続き Project を選択できます。
 
 ### `cleanupPeriodDays`
 

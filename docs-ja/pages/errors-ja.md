@@ -55,7 +55,7 @@ agent:
 | `Auto mode can't check this action because the conversation is too long for its safety check` | [サーバーエラー](#the-server-returned-no-safety-verdict) |
 | `Something on the network between this self-hosted runner and Anthropic may be blocking auto mode's safety check` | [セッションを対象にする](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible) |
 | `Auto mode fell back to billed classifier requests` | [`denyInsteadOfPrompting` が停止するその他の操作](https://code.claude.com/docs/ja/settings-reference#what-else-denyinsteadofprompting-stops) |
-| `Auto mode's built-in safety check ends by <date>` | [サーバー側分類器のレビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review) |
+| `Auto mode's built-in safety check ends by <date>` / `Starting <date>, auto mode will require server-side safety checks`（v2.1.348 以降） | [サーバー側分類器のレビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review) |
 | `<tool> was not reviewed and did not run: the conversation is too long for auto mode's classifier` | [サーバーエラー](#was-not-reviewed-and-did-not-run) |
 | `Auto mode is unavailable — the server returned no safety verdict for the last 10 responses` | [サーバーエラー](#the-server-returned-no-safety-verdict) |
 | `Agent terminated early due to an API error` | [サーバーエラー](#agent-terminated-early-due-to-an-api-error) |
@@ -216,7 +216,7 @@ agent:
 | クラウドセッションまたはクラウドのスケジュールタスクでの `x-deny-reason: host_not_allowed` 付きの `403` | [ネットワーク](#host-not-allowed-in-a-cloud-session) |
 | `proxy refused the connection` | [ネットワーク](#the-proxy-refused-the-connection) |
 | クラウドセッションでの `GitHub GraphQL is not available from Claude Code sessions` 付きの `403` | [GitHub プロキシ](https://code.claude.com/docs/ja/cloud-environments.md#github-proxy) |
-| クラウドセッションまたはクラウドスケジュールタスクでの、`Access restricted by network policy. Contact IT Administrator.` を伴う `403` | [ブロックされた Claude API 呼び出しを修正する](https://code.claude.com/docs/ja/cloud-environments.md#call-the-claude-api) |
+| クラウドセッションまたはクラウドスケジュールタスクでの、`Access restricted by network policy. Contact IT Administrator.` を伴う `403` | [ブロックされた Claude API 呼び出しを修正する](https://code.claude.com/docs/ja/cloud-environments.md#call-the-claude-api)。[セルフホスト型 Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) の背後にある場合は、[セッション内のプログラムでの Claude API エラー](https://code.claude.com/docs/ja/self-hosted-agent-proxy-troubleshooting.md#claude-api-errors-for-programs-in-a-session)を参照してください。 |
 | `In this cloud session a host fails to resolve like this` を伴う `ENOTFOUND` | [ネットワーク](#host-not-allowed-in-a-cloud-session) |
 | `The cloud environments service returned an empty response` / `The cloud environments service returned a response in an unexpected format` | [ネットワーク](#the-cloud-environments-service-returned-an-empty-or-unexpected-response) |
 | `Failed to fetch session from Sessions API: Failed to fetch session logs` | [ネットワーク](#failed-to-fetch-session-from-sessions-api) |
@@ -262,6 +262,7 @@ agent:
 | `Couldn't confirm model ... with the API` | [リクエストエラー](#couldnt-confirm-model-with-the-api) |
 | `API error: ... · model not changed` | [リクエストエラー](#api-error-model-not-changed) |
 | `Claude Opus is not available with the Claude Pro plan` | [リクエストエラー](#claude-opus-is-not-available-with-the-claude-pro-plan) |
+| `Auto mode needs a newer version of Claude Code` | [リクエストエラー](#auto-mode-needs-a-newer-version-of-claude-code) |
 | `Claude Code ... does not support this model; version ... or newer is required` | [リクエストエラー](#claude-code-does-not-support-this-model) |
 | `Claude Code ... or later is required for your organization` | [リクエストエラー](#claude-code-does-not-support-this-model) |
 | `Claude Code ... is older than the minimum version required by your organization's policy` | [リクエストエラー](#claude-code-does-not-support-this-model) |
@@ -3077,6 +3078,21 @@ Claude Desktop アプリが実行するセッションでは、メッセージ�
 * `/model` を実行し、プランに含まれるモデルを選択してください
 * 最近プランをアップグレードしてもこれが表示される場合は、`/logout` を実行してから `/login` を実行してください。保存されたトークンはサインイン時のプランを反映するため、claude.ai でアップグレードしても、再認証するまで既存のセッションで有効になりません。
 * 各プランに含まれるモデルについては、[claude.com/pricing](https://claude.com/pricing)を参照してください
+
+### Auto mode needs a newer version of Claude Code
+
+Claude Code のバージョンが API で受け付けられる最小バージョンを下回っているか、リクエストに auto モードのサーバー側チェックが含まれていないため、API はこの [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)のリクエストを拒否しました。日付とバージョンについては、[Claude Code 独自の分類器リクエストが終了する時期](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#when-the-fallback-ends)を参照してください。
+
+メッセージは次の文言で始まります。
+
+```text theme={null}
+API Error: 400 Auto mode needs a newer version of Claude Code
+```
+
+**対処方法:**
+
+* [インストール方法に応じた手順](#claude-code-does-not-support-this-model)で Claude Code を更新してから、Claude Code を再起動するか `claude -p` コマンドを再実行してください
+* v2.1.345 以降を使用している場合は、ゲートウェイが auto モードのサーバー側チェックを削除している可能性があります。[auto モードのチェックをデバッグする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#debug-auto-mode-checks)の手順に従ってください
 
 ### Claude Code does not support this model
 

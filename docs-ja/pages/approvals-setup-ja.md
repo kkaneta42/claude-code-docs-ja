@@ -151,7 +151,7 @@ observe モードで表示される **Claude Approvals** チェックのタイ�
 
 ## Approvals の支出を管理する
 
-Approvals は、ポリシーが開始するモデル実行に対して組織の使用クレジットを課金し、observe モードも課金されます。課金は、[使用クレジットがオフになっている間も開始されることがあり、継続します](https://code.claude.com/docs/ja/claude-ship.md#how-each-claude-ship-agent-is-billed)。どのポリシーファイルからも課金が開始されないようにするには、Owner が組織全体で [Approvals をオフにする](#turn-off-approvals)ことができます。
+Approvals は、ポリシーが開始するモデル実行に対して組織の使用クレジットを課金し、observe モードも課金されます。課金は、[使用クレジットがオフになっている間も開始されることがあり、継続します](https://code.claude.com/docs/ja/claude-ship.md#how-each-claude-ship-agent-is-billed)。どのポリシーファイルからも課金が開始されないようにするには、Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)が組織全体で [Approvals をオフにする](#turn-off-approvals)ことができます。
 
 ポリシーが開始する課金対象の実行は、次の方法で停止できます。
 
@@ -204,9 +204,9 @@ Approvals をオンのままにしてチェックによるブロックを止め�
 
 | スコープ | Approvals をオフにする方法 |
 | :- | :- |
-| 1 つのリポジトリ（Owner ロールなし） | デフォルトブランチからすべてのポリシーファイルを削除します。[組織ポリシー](https://code.claude.com/docs/ja/approvals-policy.md#organization-policy)がある場合は、その設定リポジトリで、組織ポリシーの各ルールの `paths` に `"!org:<repository>/**"` も追加します |
-| GitHub 組織、または **Edit** ダイアログに **Claude Approvals** が表示されるリポジトリ | [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)で [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動し、その行の **Edit** をクリックして、**Claude Approvals** をオフにします |
-| Claude 組織全体 | Owner ロールで [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動し、**Approve** 行の **Block globally** をクリックします。再度オンにするには、同じ行の **Allow policy files** をクリックします |
+| 1 つのリポジトリ（Owner または Claude Ship 管理者なし） | デフォルトブランチからすべてのポリシーファイルを削除します。[組織ポリシー](https://code.claude.com/docs/ja/approvals-policy.md#organization-policy)がある場合は、その設定リポジトリで、組織ポリシーの各ルールの `paths` に `"!org:<repository>/**"` も追加します |
+| GitHub 組織、または **Edit** ダイアログに **Claude Approvals** が表示されるリポジトリ | [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)または [Claude Ship Admin 権限](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)で [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動し、その行の **Edit** をクリックして、**Claude Approvals** をオフにします |
+| Claude 組織全体 | Owner ロールまたは Claude Ship Admin 権限で [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動し、**Approve** 行の **Block globally** をクリックします。再度オンにするには、同じ行の **Allow policy files** をクリックします |
 
 Claude 組織全体で Approvals をオフにした後は、後でポリシーファイルがマージされてもオフのままです。Code Review もオフにする場合は、先に Approvals をオフにしてください。Code Review がオフの場合でも、ポリシーが課金対象のレビューを開始する可能性があるためです。
 

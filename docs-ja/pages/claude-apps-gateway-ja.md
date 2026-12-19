@@ -140,7 +140,7 @@ auto_include_builtin_models: true
 
 **4. 実行する**
 
-[イメージ要件](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#container-image)を満たす `claude` バイナリの周りにコンテナイメージをビルドし、Postgres と一緒に実行します。Compose ファイルはイメージを `registry.example.com/claude-gateway:<version>` として参照します。独自のレジストリとイメージタグに置き換えます。
+`claude` バイナリを組み込み、[イメージ要件](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#container-image)を満たすコンテナイメージをビルドし、Postgres と一緒に実行します。Compose ファイルはイメージを `registry.example.com/claude-gateway:<version>` として参照します。独自のレジストリとイメージタグに置き換えます。
 
 ```yaml docker-compose.yaml theme={null}
 services:
@@ -574,6 +574,7 @@ Claude Desktop は、同じブラウザ SSO の手順により、ゲートウェ
 | 標準のプロンプトキャッシュ | 利用可能 | ゲートウェイは `cache_control` ブレークポイントをすべてのアップストリームに転送します。CLI がどのブロックにマークを付けるかについては、[キャッシュの保存場所](https://code.claude.com/docs/ja/prompt-caching.md#where-the-cache-lives)で説明しています |
 | 1 時間のキャッシュ TTL | オプトインで利用可能 | CLI はゲートウェイセッションではデフォルトで 5 分の TTL を使用します。1 時間の TTL をリクエストするには、[ポリシーで](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#one-hour-prompt-cache)設定してください。アップストリームが TTL を拒否するとリクエストが失敗するため、ゲートウェイが提供するすべてのモデルについてアップストリームが 1 時間の TTL を提供している場合にのみ設定してください |
 | auto モード | 利用可能 | サポートされているモデルと、その一部で開発者のマシン上に必要な Claude Code のバージョンについては、[Bedrock、Agent Platform、Foundry での auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)を参照してください。v2.1.207 より前は、ゲートウェイセッションで auto モードを使用するには `CLAUDE_CODE_ENABLE_AUTO_MODE=1` の設定が必要でした。この設定は管理ポリシーの `env` ブロックで配信できます |
+| auto モードのサーバー側チェック | 利用可能 | ゲートウェイは、[auto モードでアクションをチェックする](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)ためにアップストリームが必要とする情報を転送します |
 | グローバルキャッシュスコープやトークン効率の高いツールなど、ファーストパーティ専用の最適化 | 利用不可 | CLI はゲートウェイセッションではこれらを有効にしません。上記のベータヘッダーに関する注記を参照してください |
 | OTLP/gRPC | サポート対象外 | OTLP over HTTP のみに対応しています |
 | SAML、LDAP、その他の OIDC 以外の認証 | サポート対象外 | OIDC のみに対応しています。必要に応じて OIDC ブリッジを前段に配置してください |

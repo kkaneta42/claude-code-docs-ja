@@ -14,7 +14,7 @@ agent:
 
 > Claude の組織で PR Steward をオンにします。レビューの必須化、リポジトリの追加、支出上限の設定を行い、開始するタイミングと対象の作成者を選択します
 
-[PR Steward](https://code.claude.com/docs/ja/pr-steward.md) をセットアップするには、Claude の組織でオンにしてから、リポジトリごとにオンにします。[Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)が必要です。
+[PR Steward](https://code.claude.com/docs/ja/pr-steward.md) をセットアップするには、Claude の組織でオンにしてから、リポジトリごとにオンにします。[Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)または [Claude Ship Admin 権限](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)が必要です。
 
 リポジトリでオンにすると、PR Steward はそのリポジトリのプルリクエストにコミットをプッシュしてレビューのフィードバックに対応し、失敗しているチェックの修正やマージコンフリクトの解消を試みます。PR Steward は自動で開始するか、誰かが依頼したときに開始します。どちらにするかは[リポジトリごとに選択](#choose-when-pr-steward-starts-in-each-repository)できます。
 
@@ -24,15 +24,17 @@ agent:
 
 [claude.ai](https://claude.ai/admin-settings) で管理する Claude の組織では、次のものが必要です。
 
-* [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)
+* [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)または [Claude Ship Admin 権限](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)
 * PR Steward の作業の支払いに使われる[使用クレジット](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)
 * [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) でオンにした GitHub コネクタ。これをオンにすると、組織のメンバーが自分の [GitHub アカウントを Claude に接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)できるようになります
+
+Claude Ship Admin 権限のみを持っている場合は、開始する前に、使用クレジットの追加と GitHub コネクタをオンにすることを Owner に依頼してください。セットアップ中は、[月間の支出上限](#set-pr-steward’s-spend-limits)の設定と、PR Steward に必要な場合は[ビルド環境](#set-up-pr-steward’s-build-environment)の選択を、その Owner に依頼してください。
 
 GitHub では、次のアクセス権が必要です。または、これを持っている人の協力が必要です。
 
 * GitHub 組織の Owner。[Claude GitHub App](https://github.com/apps/claude) をインストールし、[Claude の組織にリンク](https://code.claude.com/docs/ja/admin-setup.md#connected-github-accounts)するために必要です
 * リポジトリの Admin。ブランチルールを追加するために必要です。プライベートリポジトリでは、[有料の GitHub プラン](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)も必要です
-* Claude に接続する GitHub アカウントからの、リポジトリへのプッシュアクセス
+* Claude に接続する GitHub アカウントからの、追加する各リポジトリへのプッシュアクセス
 
 ## ブランチルールでレビューを必須にする
 
@@ -90,6 +92,8 @@ PR Steward によるプッシュから保護したいほかのブランチにも
 **Steward** スイッチをクリックし、**Turn on** をクリックします。
 
 **4. PR Steward の月間上限を設定する**
+
+Claude Ship Admin 権限のみを持っている場合は、先に進む前に、このステップを完了するよう Owner に依頼してください。
 
 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) に移動します。**Services** の **PR Steward** の行で上限を設定します。上限を設定するまで、PR Steward 独自の支出上限はありません。
 
@@ -161,7 +165,7 @@ Dependabot を記載する前に、Actions シークレットと `GITHUB_TOKEN` 
 
 ### ボットに対して PR Steward をオンにする
 
-リポジトリには最大 20 個のボットを記載できます。ボットとは、ログイン名が `[bot]` で終わる他のサービスのアカウントです。`claude[bot]` は除外してください。リストにこのアカウントが含まれていると、PR Steward はリスト全体を拒否します。手順 2 と 3 には [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) ロールが必要です。
+リポジトリには最大 20 個のボットを記載できます。ボットとは、ログイン名が `[bot]` で終わる他のサービスのアカウントです。`claude[bot]` は除外してください。リストにこのアカウントが含まれていると、PR Steward はリスト全体を拒否します。手順 2 と 3 には [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) ロールまたは [Claude Ship Admin 権限](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)が必要です。
 
 ボットに対して PR Steward をオンにするには、ボットを記載し、組織の設定を確認して、結果をテストします。
 
@@ -292,7 +296,7 @@ PR Steward を実行する環境として、[セルフホスト環境](https://c
 
 ### Claude Tag バンドルから PR Steward に認証情報を渡す
 
-プライベートパッケージレジストリのログインなどの認証情報を PR Steward に渡すには、その認証情報を [Claude Tag バンドル](https://claude.com/docs/claude-tag/concepts/glossary#bundle)に保存し、PR Steward に対してそのバンドルをオンにします。PR Steward は、Anthropic ホスト環境（[セルフホスト環境](#run-pr-steward-in-a-self-hosted-environment)以外のすべての環境）で実行される場合にバンドルを使用できます。
+プライベートパッケージレジストリのログインなどの認証情報を PR Steward に渡すには、その認証情報を [Claude Tag バンドル](https://claude.com/docs/claude-tag/concepts/glossary#bundle)に保存し、PR Steward に対してそのバンドルをオンにします。[セルフホスト環境](#run-pr-steward-in-a-self-hosted-environment)では、PR Steward は[セルフホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を経由する場合にのみバンドルを使用できます。Agent Proxy の背後での PR Steward のプッシュについては、[セルフホスト Agent Proxy の背後での Git と GitHub の制限](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy)を参照してください。
 
 バンドルに認証情報を追加するには、[Claude Tag をセットアップ](https://claude.com/docs/claude-tag/admins/setup-overview)し、[バンドルを作成](https://claude.com/docs/claude-tag/admins/add-connections#create-a-bundle)します。
 

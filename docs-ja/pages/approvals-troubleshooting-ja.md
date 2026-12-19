@@ -41,11 +41,11 @@ agent:
 | コメントの内容 | 対処方法 |
 | :- | :- |
 | Approvals "did not run on this change" | コメントの指示に従います。原因の 1 つは、ポリシーのルールが対象とするパスへ、またはそのパスからファイルを移動するプルリクエストです。その移動は 2 つのプルリクエストに分けて行います。1 つは新しい名前でファイルを追加し、もう 1 つは古いファイルを削除します |
-| "More than one Claude organization is connected to this GitHub account" | Approvals を実行する Claude 組織の Owner に、[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) でリポジトリの GitHub 組織の横にある **Connect** をクリックするよう依頼します。その後、コミットをプッシュします |
+| "More than one Claude organization is connected to this GitHub account" | Approvals を実行する Claude 組織の Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)に、[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) でリポジトリの GitHub 組織の横にある **Connect** をクリックするよう依頼します。その後、コミットをプッシュします |
 
-### Owner に Claude 組織の確認を依頼する
+### Owner または Claude Ship 管理者に Claude 組織の確認を依頼する
 
-Owner に、Claude 組織について次の各項目を確認するよう依頼します。
+Owner または Claude Ship 管理者に、Claude 組織について次の各項目を確認するよう依頼します。
 
 | 確認する内容 | 場所 |
 | :- | :- |

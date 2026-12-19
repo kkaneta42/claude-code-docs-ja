@@ -324,7 +324,7 @@ Claude Code が同期スキルの本文をどう扱うかは、セッション�
 
 ### MCP サーバーからのスキル
 
-[MCP サーバーはスキルを提供できます](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)。これらを使用するには Claude Code v2.1.331 以降が必要です。Claude は、スキルのサポートファイルを [MCP リソース](https://code.claude.com/docs/ja/mcp.md#use-mcp-resources)としてサーバーから読み取ります。プロンプトとルールについては、[MCP スキルの承認](https://code.claude.com/docs/ja/mcp.md#approvals-for-mcp-skills)を参照してください。
+[MCP サーバーはスキルを提供できます](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)。これらを使用するには Claude Code v2.1.331 以降が必要です。[claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)からのスキルには v2.1.347 以降が必要です。Claude は、スキルのサポートファイルを [MCP リソース](https://code.claude.com/docs/ja/mcp.md#use-mcp-resources)としてサーバーから読み取ります。プロンプトとルールについては、[MCP スキルの承認](https://code.claude.com/docs/ja/mcp.md#approvals-for-mcp-skills)を参照してください。
 
 #### Claude Code が MCP スキルで無視する機能
 

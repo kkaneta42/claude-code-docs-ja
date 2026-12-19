@@ -70,7 +70,7 @@ Claude Code CLI はすべてのプロバイダーで動作します。プロバ�
 * [`/access` コマンド](https://code.claude.com/docs/ja/commands#all-commands)
 * [`/eval-builder` コマンド](https://code.claude.com/docs/ja/eval-builder)
 
-Desktop は部分的な例外です。[ゲートウェイのルーティングはアプリ内で、または管理者が設定できます](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) でも、Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry、またはセルフホストの LLM ゲートウェイ上で Code タブを実行できます。また、Anthropic Console の API キーを使用して [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api) 上で Code タブを実行することもできます。これらの機能のプラン別の利用可能性については、[サブスクリプションプラン別の利用可能性](#availability-by-subscription-plan)を参照してください。
+Desktop は部分的な例外です。[ゲートウェイのルーティングはアプリ内で、または管理者が設定できます](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) でも、[サポートされているクラウドプロバイダー](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider)またはセルフホストの LLM ゲートウェイ上で Code タブを実行できます。また、Anthropic Console の API キーを使用して [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api) 上で Code タブを実行することもできます。これらの機能のプラン別の利用可能性については、[サブスクリプションプラン別の利用可能性](#availability-by-subscription-plan)を参照してください。
 
 ### プロバイダーによって異なる CLI の機能
 
@@ -287,6 +287,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 >
 > **部分的なサポート：**
 >
+> * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider) 経由。Claude Desktop v19.9903.0 以降が必要
 > * [セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)：このマシン上の自分のセッション間のみ <sup>[5](#fn5)</sup>
 >
 > \*\*代替手段：\*\*スケジュール設定には、`/schedule` の代わりに [`/loop`](https://code.claude.com/docs/ja/scheduled-tasks) を使用します。クラウドセッションの代わりには、[GitLab CI/CD](https://code.claude.com/docs/ja/gitlab-ci-cd.md) を使用します。
@@ -299,7 +300,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 >
 > **部分的なサポート：**
 >
-> * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration) 経由
+> * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider) 経由。Claude Desktop v19.9903.0 以降が必要
 > * [fast mode](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)：Claude Code v2.1.352 以降での Opus 5.5 と Fable 5.2
 > * [セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)：このマシン上の自分のセッション間のみ <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)：リクエストに応じて利用可能です。Anthropic のアカウント担当者にお問い合わせください

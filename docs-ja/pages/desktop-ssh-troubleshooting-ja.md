@@ -171,8 +171,8 @@ SSH サーバーまたは自分のキーが古い暗号化方式を使用して�
 
 その方式に応じた変更を行い、Claude Desktop を終了して再度開きます。
 
-* **`SSH key exchange`、または `no matching key exchange method`**: サーバーの OpenSSH を更新します。テキストに `jump host` とある場合は、ジャンプホストの OpenSSH を更新します。その `sshd_config` に `KexAlgorithms` 行がある場合は、Claude Desktop が受け入れる `ecdh-sha2-nistp521` を追加し、`sshd` をリロードします。
-* **`SSH key type ssh-dss (DSA)`**: `ssh-keygen -t ed25519` で Ed25519 キーを作成し、その公開キーをサーバーの `~/.ssh/authorized_keys` に追加します。接続の **SSH key (optional)** フィールドに新しい秘密キーのパスを設定し、`ssh-add -d` とそのキーのパスを指定して SSH エージェントから DSA キーを削除します。
+* **`SSH key exchange`、または `no matching key exchange method`**: サーバーの OpenSSH を更新します。テキストに `jump host` とある場合は、ジャンプホストの OpenSSH を更新します。更新したホストの `sshd_config` に `KexAlgorithms` 行がある場合は、Claude Desktop が受け入れる `ecdh-sha2-nistp521` を追加し、`sshd` をリロードします。
+* **`SSH key type ssh-dss (DSA)`**: `ssh-keygen -t ed25519` で Ed25519 キーを作成し、その公開キーをサーバーの `~/.ssh/authorized_keys` に追加します。接続の **SSH key (optional)** フィールドに新しい秘密キーのパスを設定します。次に、`ssh-add -d` に DSA キーのパスを指定して、SSH エージェントから DSA キーを削除します。
 * **`no matching` の後に `host key type`、`cipher`、または `MAC` が続く場合**: サーバーの管理者に SSH サーバーの更新を依頼してください
 
 ### SSH ログイン後のリモートセットアップの失敗

@@ -312,6 +312,7 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 
 * **ローカルの管理者権限**：マシンの管理者である開発者は管理ソース自体を編集できます。MDM ツールがプロファイルやファイルを定期的に再デプロイできるのも、HKLM レジストリや macOS の管理対象設定ドメインが存在するのもこのためです。
 * **サーバー管理設定のキャッシュ**：開発者がローカルキャッシュを編集すると、その編集は[起動時に適用される場合があります](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)。
+* **リポジトリの API キー**：リポジトリの設定にある Console 組織の API キーを使って Claude Code を実行する開発者は、[サーバー管理設定を失う可能性があります](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)。
 * **その他のツール**：管理設定が適用されるのは Claude Code のみです。別のツールから API を呼び出す開発者は管理設定の対象外です。
 * **許可ルールと許可リスト**：開発者は `permissions.allow` や `allowedMcpServers` などのリストに[エントリを追加](https://code.claude.com/docs/ja/settings.md#lists-merge-instead-of-overriding)できるため、リストに [`allowManaged*Only` キー](#managed-only-settings)がある場合はそれをデプロイしてください。[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) を使用する場合は、依存している拒否ルールと確認ルールも管理設定に移動してください。
 

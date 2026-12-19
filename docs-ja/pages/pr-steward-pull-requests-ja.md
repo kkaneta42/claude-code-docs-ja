@@ -115,7 +115,7 @@ claude.ai の **Settings > Code** にある [**PR Steward**](https://claude.ai/s
 | :- | :- |
 | **Off** | ユーザー自身が `claude-pr-steward-watching` ラベルを追加するか、`@claude steward` とコメントした場合にのみ開始します |
 | **Only when tagged** | ユーザー自身または書き込みアクセス権を持つチームメイトが `claude-pr-steward-watching` ラベルを追加するか、`@claude steward` とコメントした場合にのみ開始します |
-| **Act on its own** | Owner が [**Manual** に設定した](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)リポジトリを含め、[対象となる各プルリクエスト](https://code.claude.com/docs/ja/pr-steward.md#when-pr-steward-starts)で開始します |
+| **Act on its own** | Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)が [**Manual** に設定した](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)リポジトリを含め、[対象となる各プルリクエスト](https://code.claude.com/docs/ja/pr-steward.md#when-pr-steward-starts)で開始します |
 | **Customize** | 開始タイミングについては各リポジトリの設定に従います。[作業対象を選択します](#choose-what-pr-steward-works-on) |
 
 オプションを選択する前は、設定ページでは **Act on its own** が選択された状態で表示されます。いずれかを選択するまで、PR Steward は各リポジトリの設定に従います。

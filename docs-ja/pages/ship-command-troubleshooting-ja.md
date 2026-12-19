@@ -80,7 +80,7 @@ Claude Code が表示したメッセージを探すには、このページで�
 | `GitHub CLI (gh) isn't installed` または `GitHub CLI (gh) isn't signed in` | インストールし、シェルで `gh auth login` を実行してから、コマンドを再度実行します |
 | `Claude Code can't find GitHub CLI (gh)`（[ネイティブ Windows](https://code.claude.com/docs/ja/setup.md#install-on-native-windows) の場合） | まだインストールしていない場合は、GitHub CLI をインストールします。Claude Code と、それを実行しているターミナル、エディター、またはアプリを終了します。新しいターミナルで `gh auth login` を実行してから、Claude Code を起動してコマンドを再度実行します |
 | `gh couldn't tell me about a pull request here` | 括弧内の語句が失敗した内容を示しています。`gh` 自体のエラーを確認するには、シェルで `gh pr view` を実行します。原因の 1 つとして、チェックアウトのリモートがいずれも、`gh` がサインインしている GitHub ホスト上にないことが挙げられます。GitHub Enterprise の場合は、シェルで `gh auth login --hostname HOST` を実行します |
-| `I can't watch the branch with git alone` または `I can't watch this branch:` | チェックアウトのリモートのいずれも、`gh` がサインインしている GitHub ホスト上にありません。GitHub Enterprise の場合は、シェルで `gh auth login --hostname HOST` を実行してから、コマンドを再度実行します。その他のホストでは、コロンの後の語句に、先にブランチをプッシュするなど、修正すべき内容が示されています。[プルリクエストを自分で開く](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)または[セルフホストサーバーの Web API](#claude-code-can’t-use-a-self-hosted-server’s-web-api) を参照してください |
+| `I can't watch the branch with git alone` または `I can't watch this branch:` | チェックアウトのリモートのいずれも、`gh` がサインインしている GitHub ホスト上にありません。GitHub Enterprise の場合は、シェルで `gh auth login --hostname HOST` を実行してから、コマンドを再度実行します。その他のホストでは、メッセージまたはその上の行に、先にブランチをプッシュするなど、修正すべき内容が示されています。[プルリクエストを自分で開く](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)または[セルフホストサーバーの Web API](#claude-code-can’t-use-a-self-hosted-server’s-web-api) を参照してください |
 
 ## /ship が何もコミットまたはプッシュしなかった
 
@@ -137,7 +137,7 @@ VS Code と Desktop アプリでは、メッセージに `didn't commit or push 
 
 ## GitLab、Bitbucket、Azure DevOps での /ship
 
-[GitLab、Bitbucket、Azure DevOps](https://code.claude.com/docs/ja/ship-command.md#set-up-%2Fship-and-%2Fsteward) で、`git gave Claude Code no sign-in for` のような git のサインインに関するメッセージが表示された場合は、そこに記載されている手順に従ってください。
+[GitLab、Bitbucket、Azure DevOps](https://code.claude.com/docs/ja/ship-command.md#set-up-%2Fship-and-%2Fsteward) で、サインインに関するメッセージが表示された場合は、そこに記載されている手順に従ってください。メッセージは `Sign in to GitLab so` または `git gave Claude Code no sign-in for` で始まる場合があります。
 
 メッセージに `gh` または GitHub が含まれている場合は、シェルで `git remote -v` を実行します。出力に github.com 上のリモートが含まれている場合、`/ship` と `/steward` はそのチェックアウトを GitHub のものとして扱います。そのリモートが不要であれば、`git remote remove upstream` のように削除してください。
 
@@ -152,15 +152,16 @@ VS Code と Desktop アプリでは、メッセージに `didn't commit or push 
 
 ### /ship didn't commit or push by itself
 
-メッセージが `/ship didn't commit or push by itself` で始まる場合、その後に続く文言が原因を示しています。VS Code とデスクトップアプリでは、メッセージは `/ship didn't commit or push anything` で始まります。次に `/ship` または `/steward` を入力する際は、`/ship origin/develop` のように、指定したベースブランチがあればそれも含めてください。
+メッセージが `/ship didn't commit or push by itself` または `Nothing pushed:` で始まる場合、その後に続く文言が原因を示しています。VS Code とデスクトップアプリでは、メッセージは `/ship didn't commit or push anything` で始まります。次に `/ship` または `/steward` を入力する際は、`/ship origin/develop` のように、指定したベースブランチがあればそれも含めてください。
 
 | メッセージ | 意味 | 対処方法 |
 | :- | :- | :- |
 | `A permission rule or a hook in this session applies` | [権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)が `git push` などのコマンドについて確認を求めるか、シェルコマンドに対する[フック](https://code.claude.com/docs/ja/hooks.md)が管理設定、エージェント、スキルなどのソースから来ています | レビュー後に Claude がプッシュを提案した場合は、承諾してマージリクエストまたはプルリクエストを開き、`/steward` と入力します。それ以外の場合は、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)します。一部のフックは[ウォッチもブロック](#a-tool-rule-or-hook-blocks-a-watch)します |
 | `Claude Code's network settings, your organization's policy` | 設定またはポリシーが Web API の呼び出しを止めています。たとえば、[`sandbox.network.deniedDomains` に含まれるホスト](https://code.claude.com/docs/ja/ship-command#where-your-gitlab-bitbucket-or-azure-devops-token-goes)や、`api.bitbucket.org` を含まない[管理ドメイン許可リスト](https://code.claude.com/docs/ja/settings-reference.md#sandbox-network-allowmanageddomainsonly)です | ネットワーク設定の場合は、それを設定した人が同意すれば変更します。それ以外の場合は、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)します |
-| `Claude Code's sandbox would stop the watch` | たとえば、[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がオンで、セッションが auto モードではない場合です | auto モードでない場合は、[auto モードに切り替えて](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)から、もう一度 `/ship` を実行します。それ以外の場合は、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)し、ホスト上でそのチェックとコメントを追跡します |
+| `Nothing pushed: the sandbox is on` または `Claude Code's sandbox is on, and` | [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がコードホストまたはウォッチをブロックしています | メッセージに示された手順を実行するか、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)します |
+| `Claude Code's sandbox would stop the watch`（v2.1.352 より前） | たとえば、[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)がオンで、セッションが auto モードではない場合です | auto モードでない場合は、[auto モードに切り替えて](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)から、もう一度 `/ship` を実行します。それ以外の場合は、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)し、ホスト上でそのチェックとコメントを追跡します |
 | `may land merge request` または `may land pull request` | マージリクエストまたはプルリクエストがすでに開かれており、自動マージがオンになっている場合などに、ホストがそれを自動的にマージする可能性があります | 新しい作業が含まれないままマージされるのを防ぐには、GitLab では自動マージをオフにし、Azure DevOps では自動完了をキャンセルします。bitbucket.org では、プルリクエストをマージキューから削除します。その後、その作業をコミットし、シェルで `git push <remote> <branch>` を実行します |
-| `didn't answer, or it has no branches yet` | たとえば、ホストがリモートのアドレスをリダイレクトしている場合です | シェルで `git ls-remote <remote>` を実行します。`warning: redirecting to` とアドレスが出力された場合は、そのアドレスを指定して `git remote set-url <remote>` を実行し、もう一度 `/ship` を実行します。それ以外の場合は、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)します |
+| `Couldn't reach`、または `didn't answer, or it has no branches yet` | たとえば、ホストがリモートのアドレスをリダイレクトしている場合です | シェルで `git ls-remote <remote>` を実行します。`warning: redirecting to` とアドレスが出力された場合は、そのアドレスを指定して `git remote set-url <remote>` を実行し、もう一度 `/ship` を実行します。それ以外の場合は、メッセージに記載されている手順に従うか、[ブランチを自分でプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)します |
 
 `/ship` が `/ship didn't commit or push` メッセージを表示せずにレビューに進み、何もコミットしなかった場合は、[ブランチをプッシュ](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)してください。原因には次のものがあります。
 
@@ -173,11 +174,11 @@ VS Code と Desktop アプリでは、メッセージに `didn't commit or push 
 
 ### ウォッチがチェックやコメントを見逃す
 
-次のメッセージは、[ウォッチ](https://code.claude.com/docs/ja/ship-command.md#what-claude-does-during-a-watch)中に Claude がチェックやコメントを確認できていないことを意味します。もう一度 `/steward` を入力する際は、使用した[引数](https://code.claude.com/docs/ja/ship-command.md#arguments-for-%2Fship-and-%2Fsteward)も含めてください。
+次のメッセージは、`/ship` の開始時または[ウォッチ](https://code.claude.com/docs/ja/ship-command.md#what-claude-does-during-a-watch)中に、Claude がチェックやコメントを確認できないことを意味します。もう一度 `/steward` を入力する際は、使用した[引数](https://code.claude.com/docs/ja/ship-command.md#arguments-for-%2Fship-and-%2Fsteward)も含めてください。
 
 | メッセージ | 対処方法 |
 | :- | :- |
-| `refused git's saved` または `refused your saved sign-in` | そのメッセージの下に表示される手順に従って[保存済みトークン](https://code.claude.com/docs/ja/ship-command.md#sign-in-to-your-code-host)を置き換えるか、`/steward` と入力して手順を表示します。その後、もう一度 `/steward` と入力します |
+| `rejected your token`、`rejected your sign-in`、`refused access to this repository`、`refused git's saved`、または `refused your saved sign-in` | そのメッセージの下に表示される手順に従って[保存済みトークン](https://code.claude.com/docs/ja/ship-command.md#sign-in-to-your-code-host)を置き換えるか、`/steward` と入力して手順を表示します。その後、最初にそのメッセージを表示した `/ship` または `/steward` コマンドをもう一度入力します |
 | `Watch its comments yourself` | ターミナルでもう一度 `/steward` と入力します。bitbucket.org では、トークンにスコープが不足していることが原因の 1 つであるため、トークンを求められた場合は[新しいトークンを貼り付けて](https://code.claude.com/docs/ja/ship-command.md#sign-in-to-your-code-host)ください |
 | `Claude can't see checks or comments on` | ウォッチの開始時に、Claude Code がホストの Web API を使用できませんでした。`/ship terms` と入力します。原因が示された場合はそれを修正してから、もう一度 `/steward` と入力します。セルフホストサーバーについては、[Claude Code がセルフホストサーバーの Web API を使用できない](#claude-code-can’t-use-a-self-hosted-server’s-web-api)を参照してください。Gitea などの[別の種類のホスト](https://code.claude.com/docs/ja/ship-command.md#connect-a-self-hosted-server)では、チェックとコメントを自分で追跡してください |
 | `Claude Code found no open` | ブランチには、[保存済みトークン](https://code.claude.com/docs/ja/ship-command.md#sign-in-to-your-code-host)のアカウントによって開かれ、フォークからのものではない、オープンなマージリクエストまたはプルリクエストがちょうど 1 つ必要です。それが別のブランチに向けられている場合は、`/ship stop` と入力してから `/steward origin/<branch>` と入力します。それ以外の場合は、メッセージで示されたブランチに向けて 1 つ開くか、余分なものを閉じてください |
@@ -204,7 +205,10 @@ gitlab.com、bitbucket.org、dev.azure.com では、[HIPAA 設定](https://code.
 
 ウォッチとは、プルリクエストに対する Claude の継続的な作業のことで、`/ship` のレビュー後、または `/steward` を入力したときに開始します。場合によってはウォッチが開始せず、Claude がその理由を示します。メッセージには `/steward didn't start.`、`I can't watch`、`is running on pull request` のいずれかが含まれることがあります。
 
-原因を解消してから `/steward` を入力すると、2 回目のレビューなしで監視を開始できます。ベースブランチを指定していた場合は、それも追加してください。GitHub 上のブランチにまだプルリクエストがない場合は、`/ship` を入力してください。
+原因を解消してから、次のいずれかのコマンドを入力します。ベースブランチを指定していた場合は、それも追加してください。
+
+* **`/ship`**: メッセージで `/ship` を再度実行するよう示された場合、または GitHub 上のブランチにプルリクエストがない場合
+* **`/steward`**: それ以外の場合に、2 回目のレビューなしでウォッチを開始します。ブランチにプルリクエストがない場合は、先に[プルリクエストを作成](https://code.claude.com/docs/ja/ship-command.md#open-a-pull-request-yourself)してください
 
 ### プルリクエストまたはブランチがウォッチの準備ができていない
 

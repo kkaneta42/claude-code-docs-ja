@@ -12,7 +12,7 @@ agent:
 
 # PR Steward のトラブルシューティング
 
-> GitHub のプルリクエストで PR Steward が開始しなかった、停止した、または一時停止した場合の対処方法と、Owner がセットアップ中に表示されるメッセージの解決方法を説明します
+> GitHub のプルリクエストで PR Steward が開始しなかった、停止した、または一時停止した場合の対処方法と、セットアップ中に表示されるメッセージの解決方法を説明します
 
 [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) がプルリクエストで期待どおりに動作しない場合は、まず PR Steward からのコメントを探してください。PR Steward がコメントを投稿している場合は、[そのコメントを照合](#pr-steward-posted-a-comment-that-says-why)してください。プルリクエストに何も残されていない場合は、[開始しなかった理由](#pr-steward-didn’t-start-on-a-pull-request)を確認してください。
 
@@ -49,7 +49,7 @@ github.com で `@claude steward` とコメントしたのに PR Steward が開�
 | :- | :- |
 | リポジトリが [**Manual** に設定されている](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)、または[自分のオプション](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#turn-off-or-limit-pr-steward-on-all-your-pull-requests)が **Off** または **Only when tagged** になっている | 人が作成したプルリクエストで、`@claude steward` とコメントします |
 | プルリクエストがチームメイトのもので、そのチームメイト自身のオプションが **Off** になっている | そのチームメイトに `@claude steward` とコメントするよう依頼します |
-| リポジトリまたは作成者の GitHub アカウントに対して PR Steward がオフになっている | Claude 組織の [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) に、[リポジトリを追加する](https://code.claude.com/docs/ja/pr-steward-setup.md#turn-on-pr-steward-and-add-repositories)か、[PR Steward が対象とする作成者](https://code.claude.com/docs/ja/pr-steward-setup.md#limit-which-authors-pr-steward-works-for)を変更するよう依頼します |
+| リポジトリまたは作成者の GitHub アカウントに対して PR Steward がオフになっている | Claude 組織の [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)に、[リポジトリを追加する](https://code.claude.com/docs/ja/pr-steward-setup.md#turn-on-pr-steward-and-add-repositories)か、[PR Steward が対象とする作成者](https://code.claude.com/docs/ja/pr-steward-setup.md#limit-which-authors-pr-steward-works-for)を変更するよう依頼します |
 
 最後の原因を確認するには、作成者に自分の [PR Steward 設定ページ](https://claude.ai/settings/claude-code#pr-steward)を開いてもらいます。組織が PR Steward をオフにしている場合、このページにバナーが表示されます。また、作成者がそこで接続した GitHub アカウントが除外されている場合にもバナーが表示されます。
 
@@ -92,13 +92,13 @@ PR Steward が自動的に開始しなかった場合は、プルリクエスト
 | :- | :- |
 | `PR Steward didn't start: only someone with write access` | 書き込み権限を持つユーザーに、`claude-pr-steward-watching` ラベルを追加するか `@claude steward` とコメントしてもらいます |
 | `PR Steward hasn't started: your organization has no extra usage available` | Owner に、[**Organization settings > Usage**](https://claude.ai/admin-settings/usage) で使用クレジットを追加するか、支出上限を引き上げるよう依頼します。PR Steward に開始を依頼していた場合は、もう一度依頼すると開始します。それ以外の場合は、次のプッシュ時に開始します。ボットのプルリクエストでは、代わりに `@claude steward` とコメントします |
-| `PR Steward hasn't started: billing for PR Steward isn't set up` | Owner に、PR Steward がオンになっているリポジトリを 1 つ選び、その [**Steward** 設定を](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository) **Off** 以外のオプションに変更するよう依頼します。変更後すぐに元に戻してもかまいません |
+| `PR Steward hasn't started: billing for PR Steward isn't set up` | Owner または Claude Ship 管理者に、PR Steward がオンになっているリポジトリを 1 つ選び、その [**Steward** 設定を](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository) **Off** 以外のオプションに変更するよう依頼します。変更後すぐに元に戻してもかまいません |
 | `PR Steward hasn't started: your Claude organization hasn't picked where it runs yet` | Owner に [PR Steward の環境を選択する](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-the-environment-pr-steward-runs-in)よう依頼し、その後 `@claude steward` とコメントします |
 | `PR Steward hasn't started: it can't use the environment that your Claude organization picked for it` | Owner に [PR Steward 用に別の環境を選択する](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-the-environment-pr-steward-runs-in)よう依頼し、その後 `@claude steward` とコメントします |
 | `PR Steward hasn't started: the self-hosted runners it would run on need Claude Code 2.1.317 or newer` | [セルフホスト環境](https://code.claude.com/docs/ja/pr-steward-setup.md#run-pr-steward-in-a-self-hosted-environment)を運用している担当者に[ランナーの更新](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#pin-the-version)を依頼し、その後 `@claude steward` とコメントします |
 | `Claude PR Steward couldn't start, so it isn't watching this pull request` | ラベルを追加するか `@claude steward` とコメントして、再試行します |
 | `Claude PR Steward couldn't start on this pull request because the setup script` | [PR Steward が実行される環境](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-the-environment-pr-steward-runs-in)を編集できるユーザーにセットアップスクリプトの修正を依頼し、その後 PR Steward を再度開始します |
-| `this repository has PR Steward enabled in more than one Claude workspace` | Owner に、リポジトリを 1 つの Claude 組織にのみ残し、他の組織からは削除するよう依頼します |
+| `this repository has PR Steward enabled in more than one Claude workspace` | Owner または Claude Ship 管理者に、リポジトリを 1 つの Claude 組織にのみ残し、他の組織からは削除するよう依頼します |
 
 ### ボットからのプルリクエストに PR Steward が投稿するコメント
 
@@ -122,7 +122,7 @@ PR Steward が停止または一時停止した場合に投稿するコメント
 | `PR Steward is paused on this pull request` | コメントに記載されているとおり、PR Steward の作業中に使用クレジットが尽きたか、請求のセットアップが完了していません | Owner に、使用クレジットを追加するか支出上限を引き上げるよう、またはコメントの説明に従って請求のセットアップを完了するよう依頼します。PR Steward は次のプッシュまたはコメント時に作業を再開します |
 | `Claude PR Steward stopped watching this pull request: this session's spend reached the repository's PR Steward budget` | このセッションが、リポジトリに設定された[支出上限](https://code.claude.com/docs/ja/pr-steward-setup.md#set-pr-steward’s-spend-limits)に達しました | 残りの作業を自分で完了するか、`claude-pr-steward-watching` ラベルを再度追加して新しいセッションを開始します |
 | `Claude PR Steward stopped watching this pull request because several of its requests to the model were declined` | 拒否され続けているリクエストを送信し続けないよう、PR Steward が停止しました | 残りの作業を自分で完了するか、コメントに方法が記載されている場合は PR Steward を再度開始します。新しいセッションは[通常どおり課金され](https://code.claude.com/docs/ja/pr-steward.md#what-pr-steward-costs)、リクエストが拒否され続ける場合はそのセッションも停止することがあります |
-| `Claude PR Steward stopped watching this pull request because your organization's PR Steward settings no longer cover it` | Owner が PR Steward をオフにしたか、リポジトリまたは作成者を削除しました | Owner に設定を元に戻すよう依頼します。設定が戻ったら、ラベルを追加するか `@claude steward` とコメントします |
+| `Claude PR Steward stopped watching this pull request because your organization's PR Steward settings no longer cover it` | Owner または Claude Ship 管理者が PR Steward をオフにしたか、リポジトリまたは作成者を削除しました | Owner または Claude Ship 管理者に設定を元に戻すよう依頼します。設定が戻ったら、ラベルを追加するか `@claude steward` とコメントします |
 | `Claude PR Steward stopped watching this pull request because for <N> days no person has commented or reviewed here` | コメントに記載された日数の間、誰もコメントやレビューをしておらず、PR Steward 以外の誰もプッシュしていません | ラベルを追加するか `@claude steward` とコメントします |
 
 ## Auto-fix が利用できない
@@ -140,7 +140,7 @@ PR Steward が自分のプルリクエストで作業するリポジトリでは
 | :- | :- |
 | **The GitHub connector is not enabled for your organization.** | [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) でコネクタをオンにします |
 | **Add** をクリックしたときのリポジトリ一覧にリポジトリが表示されない | [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) に移動し、GitHub 組織に [Claude GitHub App](https://github.com/apps/claude) をインストールして、そのリポジトリを含めます |
-| GitHub アカウントが「cannot push to that repository」、または追加には「needs write access」というメッセージ | プッシュできるアカウントを接続するか、プッシュできる Owner に作業を依頼します |
+| GitHub アカウントが「cannot push to that repository」、または追加には「needs write access」というメッセージ | プッシュできるアカウントを接続するか、プッシュできる Owner または Claude Ship 管理者に作業を依頼します |
 | `PR Steward can't be enabled right now: billing setup is temporarily unavailable` | 数分後にもう一度お試しください |
 | **PR Steward isn’t available for your organization.** | [要件](https://code.claude.com/docs/ja/pr-steward.md#availability)を確認します。[**Runs for**](https://code.claude.com/docs/ja/pr-steward-setup.md#turn-on-pr-steward-and-add-repositories) が **Listed users only** になっている場合は、ユーザー名を追加します |
 | **PR Steward is on but not watching any repositories yet.** | [リポジトリに対して PR Steward をオンにします](https://code.claude.com/docs/ja/pr-steward-setup.md#turn-on-pr-steward-and-add-repositories) |

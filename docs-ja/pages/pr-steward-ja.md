@@ -18,7 +18,7 @@ PR Steward は、チームのオープンな GitHub プルリクエストに取�
 
 > [!TIP]
 >
-> PR Steward をオンにするには、[PR Steward を設定する](https://code.claude.com/docs/ja/pr-steward-setup.md)の手順に従ってください。この操作には Claude 組織の Owner ロールが必要です。
+> PR Steward をオンにするには、[PR Steward を設定する](https://code.claude.com/docs/ja/pr-steward-setup.md)の手順に従ってください。この操作には Claude 組織の Owner ロールまたは [Claude Ship Admin 権限](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)が必要です。
 
 PR Steward は GitHub 上の問題を検出し、クラウドセッションで作業して、プルリクエスト上で結果を報告します。
 
@@ -34,9 +34,9 @@ PR Steward がプルリクエストを監視している間は、事前に確認
 
 ### PR Steward が開始するタイミング
 
-Owner が PR Steward を **On** に設定したリポジトリでは、プルリクエストを作成したとき、再オープンしたとき、またはドラフトをレビュー可能としてマークしたときに開始します。また、まだ開始していないオープンなプルリクエストに対して次にプッシュが行われたときにも開始します。ボットのプルリクエストでは、[チェックが失敗した後](https://code.claude.com/docs/ja/pr-steward-setup.md#when-pr-steward-starts-on-pull-requests-from-bots)にのみ自動的に開始します。
+PR Steward が **On** に設定されているリポジトリでは、プルリクエストを作成したとき、再オープンしたとき、またはドラフトをレビュー可能としてマークしたときに開始します。また、まだ開始していないオープンなプルリクエストに対して次にプッシュが行われたときにも開始します。ボットのプルリクエストでは、[チェックが失敗した後](https://code.claude.com/docs/ja/pr-steward-setup.md#when-pr-steward-starts-on-pull-requests-from-bots)にのみ自動的に開始します。
 
-PR Steward は、ドラフト、フォークからのプルリクエスト、およびリポジトリへの書き込み権限を持たないユーザーが作成したプルリクエストをスキップします。ボットのプルリクエストについては、リポジトリが github.com 上にあり、**On** に設定されていて、かつ[そのボットがリストに登録されている](https://code.claude.com/docs/ja/pr-steward-setup.md#run-pr-steward-on-pull-requests-from-bots)場合を除き、スキップします。Owner は[リポジトリの設定を変更](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)して、PR Steward がドラフトも対象にするように、または通常は誰かが依頼したときにのみ開始するようにできます。
+PR Steward は、ドラフト、フォークからのプルリクエスト、およびリポジトリへの書き込み権限を持たないユーザーが作成したプルリクエストをスキップします。ボットのプルリクエストについては、リポジトリが github.com 上にあり、**On** に設定されていて、かつ[そのボットがリストに登録されている](https://code.claude.com/docs/ja/pr-steward-setup.md#run-pr-steward-on-pull-requests-from-bots)場合を除き、スキップします。Owner または Claude Ship 管理者は[リポジトリの設定を変更](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)して、PR Steward がドラフトも対象にするように、または通常は誰かが依頼したときにのみ開始するようにできます。
 
 ### PR Steward が修正するもの
 
@@ -74,7 +74,7 @@ PR Steward の使用量はトークン単位で、組織の[使用クレジッ�
 
 ## 次のステップ
 
-* [PR Steward をセットアップする](https://code.claude.com/docs/ja/pr-steward-setup.md)（Owner ロールが必要です）
+* [PR Steward をセットアップする](https://code.claude.com/docs/ja/pr-steward-setup.md)
 * プルリクエストで [PR Steward を活用する](https://code.claude.com/docs/ja/pr-steward-pull-requests.md)
 * [PR Steward がアクセスできるもの](https://code.claude.com/docs/ja/pr-steward-security.md)
 * [PR Steward のトラブルシューティング](https://code.claude.com/docs/ja/pr-steward-troubleshooting.md)

@@ -20,7 +20,7 @@ agent:
 
 > [!NOTE]
 >
-> GitHub 上でリポジトリ内のすべてのプルリクエストを自動的にレビューするには、Claude 組織の Owner が有効にするマネージドサービスである [Code Review](https://code.claude.com/docs/ja/code-review.md) を参照してください。
+> GitHub 上でリポジトリ内のすべてのプルリクエストを自動的にレビューするには、Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)が有効にするマネージドサービスである [Code Review](https://code.claude.com/docs/ja/code-review.md) を参照してください。
 
 `/review` は `/code-review` のエイリアスです。
 

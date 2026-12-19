@@ -58,7 +58,7 @@ Steward はプルリクエストを承認したりマージしたりしないよ
 
 ## Claude Ship のセットアップ
 
-Claude Ship の設定は [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) にあります。[Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)が必要です。
+Claude Ship の設定は [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) にあります。[Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)または [Claude Ship Admin 権限](#delegate-claude-ship-administration)が必要です。
 
 エージェントは 1 つのリポジトリで 1 つずつ、次の順序でオンにしてください。
 
@@ -71,6 +71,28 @@ Claude Ship の設定は [**Organization settings > Claude Ship**](https://claud
 Code Review の設定は [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動しました。
 
 Claude Approvals のポリシーファイルである `.claude/approvals.yml` がデフォルトブランチに置かれると、一致するルールが `claude/code_review` [分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)を指定している場合を除き、プルリクエストでの自動レビューは通常停止します。これは強制されたポリシーにも observe モードにも適用されます。自動レビューを維持するには、[ルールに分類器を追加](https://code.claude.com/docs/ja/approvals-policy.md#advisory)してください。
+
+## Claude Ship の管理を委任する
+
+Enterprise プランでは、Owner は **Claude Ship Admin** 権限を付与することで、他のメンバーに Claude Ship を管理させることができます。
+
+Claude Ship 管理者は、すべてのリポジトリに対して Code Review、PR Steward、Claude Approvals を設定および管理し、それらの分析を表示できます。この権限では、[使用クレジット](#plans-and-billing)の追加や組織の支出上限の変更はできません。
+
+メンバーを Claude Ship 管理者にするには、次の手順に従います。
+
+**1. ロールを作成する**
+
+[**Organization settings > Roles**](https://claude.ai/admin-settings/roles) でロールを追加します。**Admin permissions** で、**Claude Ship Admin** を **Can manage** に設定します。
+
+**Capabilities** では、メンバーが自身の業務で使用する機能のみをオンのままにして、保存します。
+
+**2. ロールを割り当てる**
+
+[**Groups**](https://claude.ai/admin-settings/groups) で、そのロールとメンバーを含むグループを追加します。
+
+**3. メンバーのロールを Custom に変更する**
+
+[**Members**](https://claude.ai/admin-settings/members)、またはロールを ID プロバイダーで管理している場合はその ID プロバイダーで、メンバーのロールを **Custom** に設定します。これにより、メンバーは User や Admin などの組み込みロールを失います。
 
 ## プランと請求
 

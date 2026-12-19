@@ -24,6 +24,10 @@ Claude Platform on AWS は、AWS 認証、IAM アクセス制御、AWS Marketpla
 
 一部の Claude Code 機能は、Claude Platform on AWS では利用できないか、動作が異なります。[機能可用性マトリックス](https://code.claude.com/docs/ja/feature-availability.md#summary-by-provider)および[機能フラグの取得を必要とする機能](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)を参照してください。
 
+> [!NOTE]
+>
+> Claude Desktop アプリの **Code** タブで Claude Platform on AWS を使用するには、[Deploy Claude Desktop on 3P with Claude Platform on AWS](https://claude.com/docs/third-party/claude-desktop/claude-platform-on-aws) を参照してください。
+
 ## 前提条件
 
 Claude Code を設定する前に、以下が必要です。

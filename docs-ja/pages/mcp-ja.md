@@ -1991,11 +1991,13 @@ MCP Apps UI リソースとは、`ui://` URI または `text/html;profile=mcp-ap
 
 ## MCP サーバーのスキルを使用する
 
-Skills over MCP を使用すると、サーバーはツールに加えて[スキル](https://code.claude.com/docs/ja/skills.md)を提供できます。これは [claude.ai コネクタ](#use-mcp-servers-from-claude-ai)、[自分で追加したサーバー](#installing-mcp-servers)、[プラグインのサーバー](#plugin-provided-mcp-servers)で機能します。自分で構築するサーバーからスキルを提供するには、サーバーがスキルを一覧表示して配信する方法を定義する MCP の拡張機能である [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview) を実装します。
+Skills over MCP を使用すると、サーバーはツールに加えて[スキル](https://code.claude.com/docs/ja/skills.md)を提供できます。これは [claude.ai コネクタ](#use-mcp-servers-from-claude-ai)、[自分で追加したサーバー](#installing-mcp-servers)、[プラグインのサーバー](#plugin-provided-mcp-servers)で機能します。[自分で構築するサーバーからスキルを提供する](https://claude.com/docs/connectors/building/skills)には、サーバーがスキルを一覧表示して配信する方法を定義する MCP の拡張機能である [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview) を実装します。
 
 > [!NOTE]
 >
-> MCP スキルはパブリックベータであり、Claude Code v2.1.331 以降が必要です。Desktop アプリでは、[Code タブの Claude Code バージョン](https://code.claude.com/docs/ja/desktop.md#claude-code-version-in-the-code-tab)を確認してください。[サポートされている環境](#requirements-for-skills-from-mcp-servers)を参照してください。
+> MCP スキルには Claude Code v2.1.331 以降が必要です。claude.ai コネクタのスキルには v2.1.347 以降が必要です。Desktop アプリでは、[Code タブの Claude Code バージョン](https://code.claude.com/docs/ja/desktop.md#claude-code-version-in-the-code-tab)を確認してください。[MCP スキルがサポートされている場所](#requirements-for-skills-from-mcp-servers)を参照してください。
+
+2027 年 1 月 21 日に、Team および Enterprise プランで MCP スキルがデフォルトでオンになります。[この変更の影響を受けるユーザーと、MCP スキルをオフのままにする方法](#mcp-skills-default-change)を参照してください。
 
 ### MCP スキルを名前で検索して呼び出す
 
@@ -2039,7 +2041,7 @@ Skills over MCP を使用すると、サーバーはツールに加えて[スキ
 
 ### MCP スキルのセキュリティスキャン
 
-Anthropic は一部のコネクタのスキルをスキャンしますが、[例外と制限](#limitations-of-mcp-skills)があります。次のコネクタでは、スキルのバージョンはスキャンが完了した後にのみ読み込まれ、スキャンに合格しなかったバージョンはブロックされます。
+Anthropic は一部のコネクタのスキルをスキャンしますが、[例外と制限](#limitations-of-mcp-skills)があります。[ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md)や[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)を使用している組織を含む一部の組織では、Owner が [**Skills over MCP** 設定](#turn-on-skills-for-an-organization)をオンにすると、コネクタのスキルはスキャンなしで読み込まれます。それ以外の場合、次のコネクタでは、スキルのバージョンはスキャンが完了した後にのみ読み込まれ、スキャンに合格しなかったバージョンはブロックされます。
 
 * claude.ai で追加したサードパーティの [Directory](https://claude.ai/directory) コネクタ
 * Enterprise 組織が [**Organization settings** の **Policy** タブまたはページ](https://claude.ai/admin-settings/skills?tab=policy)でセキュリティスキャンをオンにしている間のカスタムコネクタ。この設定の名前は **Plugin security scanning** または **Skill and plugin security scanning** です。
@@ -2052,7 +2054,7 @@ Anthropic は、`claude mcp add` で追加した Directory サーバーを含め
 
 ### MCP スキルの利用条件
 
-Pro、Max、または Ultra プランで `/login` を使用してサインインすると、MCP スキルはオンになります。Team または Enterprise プランで `/login` を使用した場合、組織が[オンにする](#turn-on-skills-for-an-organization)までオフです。Amazon Bedrock などのクラウドプロバイダーでは、管理者が[オンにする](#mcp-skills-on-cloud-providers)まで MCP スキルはオフです。
+Pro、Max、または Ultra プランで `/login` を使用してサインインすると、MCP スキルはオンになります。Team または Enterprise プランで `/login` を使用した場合、組織が[オンにする](#turn-on-skills-for-an-organization)までオフです。2027 年 1 月 21 日に、[Team および Enterprise プランで MCP スキルがデフォルトでオンになります](#mcp-skills-default-change)。Amazon Bedrock などのクラウドプロバイダーでは、管理者が[オンにする](#mcp-skills-on-cloud-providers)まで MCP スキルはオフです。
 
 API キーまたは Console ログインでは、MCP スキルはオンです。Pro、Max、Ultra、Team、または Enterprise プランの[長期間有効なトークン](https://code.claude.com/docs/ja/authentication.md#generate-a-long-lived-token)を使用する場合もオンです。これらのサインイン方法では claude.ai コネクタは読み込まれないため、スキルは他の MCP サーバーからのみ使用できます。
 
@@ -2069,9 +2071,9 @@ claude.ai コネクタのスキルは、Desktop のローカルセッション�
 * **クラウドセッション**: `claude --cloud` または Slack から開始したもの、[スケジュールタスク](https://code.claude.com/docs/ja/routines.md)、[claude.ai プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)のスレッド、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)
 * **Desktop アプリのサーバー**: [SSH](https://code.claude.com/docs/ja/desktop-ssh.md) および [WSL](https://code.claude.com/docs/ja/desktop-wsl.md) セッションでの claude.ai コネクタ、Desktop 拡張機能、[`claude_desktop_config.json`](https://code.claude.com/docs/ja/desktop#mcp-servers-from-the-claude-desktop-chat-app) のサーバー
 * **接続**: カスタムの `ANTHROPIC_BASE_URL`、`apiKeyHelper`、`ANTHROPIC_AUTH_TOKEN`。クラウドプロバイダーでは、代わりに[エンドポイントの要件](#mcp-skills-on-cloud-providers)を参照してください。
-* **コンプライアンス設定**: [HIPAA](https://code.claude.com/docs/ja/hipaa-setup.md) や[ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md)などの設定がある組織。コネクタの場合、これには[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)も含まれます。クラウドプロバイダーでは、代わりに[管理者が判断します](#mcp-skills-on-cloud-providers)。
+* **コンプライアンス設定**: [HIPAA](https://code.claude.com/docs/ja/hipaa-setup.md) が有効になっている組織、および[ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md)を使用している組織のクラウドセッション。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)を使用している組織を含むその他の一部の組織では、Desktop アプリまたはクラウドセッションでコネクタのスキルはサポートされません。クラウドプロバイダーでは、代わりに[管理者が判断します](#mcp-skills-on-cloud-providers)。
 
-API キー、Console ログイン、または長期間有効なトークンを使用する場合、組織が顧客管理の暗号化キーを使用しているか、製品フィードバックをオフにしていると、MCP スキルはオフになります。
+API キー、Console ログイン、または長期間有効なトークンを使用する場合、組織がゼロデータ保持または顧客管理の暗号化キーを使用していると、MCP スキルはオフになります。これらのサインイン方法では、組織が製品フィードバックをオフにしている場合も MCP スキルはオフになります。
 
 対話型のターミナルセッションの MCP スキルをスマートフォンやブラウザから使用するには、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) 経由でそのセッションに接続し、スキルを使用するよう Claude に依頼します。Claude Code v2.1.332 以降では、スキルのコマンドを送信することもできます。
 
@@ -2090,9 +2092,22 @@ API キー、Console ログイン、または長期間有効なトークンを�
 * **コネクタ**: [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で **Skills over MCP** 設定をオンにします。組織の [**Plugins and skills** 設定](https://claude.ai/admin-settings/skills?tab=policy)もオンになっている必要があります。
 * **プラグインサーバーを含むその他のサーバー**: 使用している最上位の[管理ソース](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で、[`disableDirectMcpSkills`](https://code.claude.com/docs/ja/settings-reference#disabledirectmcpskills) を `false` に設定します。クラウドセッションの場合は、[デバイスの設定にどのように影響するか](https://code.claude.com/docs/ja/server-managed-settings.md#settings-precedence)を確認した上で、サーバー管理設定で設定します
 
+Enterprise 組織で[カスタムロール](https://support.claude.com/en/articles/13930452)を使用している場合は、コネクタのスキルを必要とするメンバーが属する各ロールについて、[**Organization settings > Roles**](https://claude.ai/admin-settings/roles) で **Skills over MCP** 権限もオンにします。
+
 > [!WARNING]
 >
 > メンバーのサーバーを信頼できる場合にのみ、スキルをオンにしてください。スキルの指示やコードによって、[プロンプトインジェクション](https://code.claude.com/docs/ja/security.md#protect-against-prompt-injection)経由を含め、Claude が意図しないアクションを実行する可能性があります。
+
+#### Team および Enterprise のデフォルトが変更されても MCP スキルをオフのままにする
+
+2027 年 1 月 21 日に、`/login` でサインインする Team および Enterprise のメンバーに対して MCP スキルがデフォルトでオンになります。[HIPAA](https://code.claude.com/docs/ja/hipaa-setup.md)、[ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md)、[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)などのコンプライアンス設定がある組織では、デフォルトはオフのままです。
+
+MCP スキルをオフのままにするには、1 月 21 日より前に次の両方の設定を変更します。
+
+* **コネクタ**: [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で **Skills over MCP** の **Keep disabled** を選択します。Owner に **Keep disabled** ボタンが表示されない場合、1 月 21 日にコネクタのスキルは変更されません。
+* **プラグインサーバーを含むその他のサーバー**: すでに使用している[管理設定](https://code.claude.com/docs/ja/managed-settings.md)ソースで、[`disableDirectMcpSkills`](https://code.claude.com/docs/ja/settings-reference#disabledirectmcpskills) を `true` に設定します。管理設定ファイルまたは MDM ポリシーを使用すると、API キーなどの[その他のサインイン方法](#restrict-mcp-skills-for-organizations)でも、これらのサーバーのスキルがオフになります。`disableDirectMcpSkills` を未設定のままにすると、Claude Code v2.1.347 以降を実行するターミナル、VS Code、およびローカルの Desktop アプリのセッションで、これらのサーバーのスキルがオンになります。
+
+1 月 21 日以降に [**Plugins and skills** 設定](https://claude.ai/admin-settings/skills?tab=policy)をオンにすると、**Skills over MCP** 設定もオンになる場合があるため、オフのままであることを確認してください。
 
 #### クラウドプロバイダーで MCP スキルをオンにする
 
@@ -2147,7 +2162,8 @@ MCP サーバーのスキルが見つからない場合は、[サポートされ
 | プロンプトに `Claude Code could not read whether your organization limits this connector` が表示される | Claude Code を再起動します |
 | `scan of this skill has no result yet` | 1 分後に再試行し、15 分後にもう一度再試行します。それでもこのメッセージが表示される場合は、[サポートされない `.zip` アーカイブ](#limitations-of-mcp-skills)などの原因がないか確認するよう、コネクタのプロバイダーに依頼してください。 |
 | `scan stopped this version` | コネクタのプロバイダーに伝えます |
-| コネクタまたはサーバーにツールは表示されるが、スキルが表示されない | Claude Code にスキルを提供しているかどうかをそのプロバイダーに問い合わせます。ベータ期間中、Anthropic は一部のコネクタでスキルをオフにしています。 |
+| v2.1.347 より前のバージョンで、claude.ai コネクタにツールは表示されるが、スキルが表示されない | 最新の[リリースチャネル](https://code.claude.com/docs/ja/setup.md#configure-release-channel)から Claude Code v2.1.347 以降にアップデートします |
+| コネクタまたはサーバーにツールは表示されるが、スキルが表示されない | Claude Code にスキルを提供しているかどうかをそのプロバイダーに問い合わせます。Anthropic は一部のコネクタでスキルをオフにしています。 |
 | 接続済みサーバーの `/mcp` ページに **Protocol** 行がない | サーバーが HTTP または stdio 経由で [MCP リビジョン](#mcp-client-runtimes) 2026-07-28 以降をサポートしていることを確認します。stdio サーバーの起動に 3 秒以上かかる場合は、コマンドを `npx` からインストール済みのプログラムに変更し、**Reconnect** を選択します。 |
 | v2.1.331 で、接続済みサーバーの `/mcp` ページに **Protocol** 行はあるが **View skills** オプションがない | Claude Code v2.1.332 以降にアップデートします。一部のサーバーは、それより前のバージョンにはスキルを一覧表示しません。 |
 

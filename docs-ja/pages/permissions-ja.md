@@ -30,7 +30,7 @@ Claude Code は、パワーと安全性のバランスを取るために、段�
 
 権限プロンプトには、Claude が実行しようとしている内容が表示され、その後に選択肢が続きます。次の例は、Manual モードのセッションにおける Bash コマンドのプロンプトです。
 
-![Bash command というタイトルの Claude Code の権限プロンプト。説明「Run the test suite」とコマンド npm test が表示され、続いて「Do you want to proceed?」と尋ね、4 つのオプション（Yes、Yes, and don't ask again for: npm test \*、Yes, and switch to auto mode、No）が表示されています。フッターには修正とキャンセルのためのキーが表示されています。](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
+![Bash command というタイトルの Claude Code の権限プロンプト。説明「Run the test suite」とコマンド npm test が表示され、続いて「Do you want to proceed?」と尋ね、4 つのオプション（Yes、Yes, and don't ask again for: npm test \*、Yes, and switch to auto mode、No）が表示されています。フッターには修正とキャンセルのためのキーが表示されています。](https://mintcdn.com/claude-code/h0dn5eMdlA7RD-he/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=h0dn5eMdlA7RD-he\&q=85\&s=46e1c20ab454411e4e0577bf3102fa90)
 
 3 番目のオプションである **Yes, and switch to auto mode** は、[すべてのプロンプトに表示されるわけではありません](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)。
 
@@ -829,7 +829,7 @@ Claude Code は、サンドボックス設定のパスとドメイン、およ�
 
 ## 管理設定
 
-一元的な制御が必要な組織の場合、管理者はユーザーおよびプロジェクト設定でオーバーライドできない管理設定をデプロイします。ただし、いくつかの[セキュリティに関連するキー](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)は例外です。[管理設定をデプロイする](https://code.claude.com/docs/ja/managed-settings.md)では、配信メカニズム、管理層内での優先順位、および[管理設定のみが設定できるキー](https://code.claude.com/docs/ja/managed-settings.md#managed-only-settings)について説明しています。
+一元的な制御が必要な組織の場合、管理者は管理設定をデプロイします。管理設定はユーザー設定およびプロジェクト設定よりも上位に位置します。それでも開発者は[一部の値を変更または追加](https://code.claude.com/docs/ja/managed-settings.md#what-a-developer-can-change)できます。サーバー管理設定はクライアント側の制御です。セッションがこれを適用しないケースについては[セキュリティに関する考慮事項](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)に記載されています。[管理設定をデプロイする](https://code.claude.com/docs/ja/managed-settings.md)では、配信メカニズム、管理層内での優先順位、および[管理設定のみが設定できるキー](https://code.claude.com/docs/ja/managed-settings.md#managed-only-settings)について説明しています。
 
 これらのキーの 1 つである[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly)は、管理設定を権限ルールの唯一の設定ソースにします。そのエントリには、Claude Code がその後無視するすべてのソースが記載されています。
 
@@ -849,7 +849,9 @@ Claude Code は、サンドボックス設定のパスとドメイン、およ�
 
 ## プロジェクトの許可ルールとワークスペーストラスト
 
-プロジェクトの `.claude/settings.json` 内の `permissions.allow` ルールと `permissions.additionalDirectories` エントリは機能を付与するため、Claude Code はそのフォルダの[ワークスペーストラストダイアログ](https://code.claude.com/docs/ja/security.md#additional-safeguards)を受け入れた後にのみ適用します。ダイアログにはフォルダが付与するルールとディレクトリが表示されるため、受け入れる前に確認できます。`deny` ルールと `ask` ルールは制限のみを行うため、影響を受けません。
+プロジェクトの `.claude/settings.json` 内の `permissions.allow` ルールと `permissions.additionalDirectories` エントリは機能を付与するため、Claude Code はそのフォルダの[ワークスペーストラストダイアログ](https://code.claude.com/docs/ja/security.md#additional-safeguards)を受け入れた後にのみ適用します。`deny` ルールと `ask` ルールは制限のみを行うため、影響を受けません。
+
+フォルダを信頼すると、そのフォルダ内のファイルは、[フック](https://code.claude.com/docs/ja/hooks.md#workspace-trust)や [`apiKeyHelper`](https://code.claude.com/docs/ja/settings-reference#apikeyhelper) 設定などを通じて、コンピューター上でコマンドを実行することもできるようになります。自分が書いていないリポジトリを信頼する前に、サブディレクトリ内のものも含め、その中の各 `.claude/` フォルダと `.mcp.json` ファイルを確認してください。
 
 Claude Code はワークスペーストラストをそれを起動した場所に応じてキーとして保存します。
 
@@ -857,7 +859,7 @@ Claude Code はワークスペーストラストをそれを起動した場所�
 * リポジトリ外では、Claude Code はそれを起動したディレクトリをキーとしてトラストを保存し、そのディレクトリのサブディレクトリをカバーします。ただし、クローンなどのネストされた git リポジトリは除きます。カバーされた各サブディレクトリは、その親を信頼したフォルダとしてカウントされます。
 * ホームディレクトリから起動した場合、Claude Code はトラストを現在のセッションのみ保持し、ディスクに書き込みません。[追加のセーフガード](https://code.claude.com/docs/ja/security.md#additional-safeguards)に関する注記を参照してください。
 
-VS Code 拡張機能は、セッションを開始する前に、`Trust this folder in Claude Code?` というタイトルのダイアログで同じトラストを求めます。Claude Code はインタラクティブなターミナルセッションではトラストダイアログを表示しますが、`claude -p` セッションや SDK セッションでは表示しません。親フォルダを信頼しても、これらのルールにはカウントされません。[フォルダを信頼する前に実行されるもの](#what-runs-before-you-trust-a-folder)では、それぞれの場合に Claude Code が引き続き使用するリポジトリコンテンツを説明しています。
+VS Code 拡張機能は、セッションを開始する前に、`Trust this folder in Claude Code?` というタイトルのダイアログで同じトラストを求めます。Claude Code はインタラクティブなターミナルセッションではトラストダイアログを表示しますが、`claude -p` セッションや SDK セッションでは表示しません。親フォルダを信頼しても、許可ルールや追加ディレクトリについてはカウントされません。[フォルダを信頼する前に実行されるもの](#what-runs-before-you-trust-a-folder)では、それぞれの場合に Claude Code が引き続き使用するものを示しています。
 
 [バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)を開始または再開する前に、Claude Code はセッションが実行されるディレクトリのワークスペーストラストもチェックします。信頼していないディレクトリのターミナルから `claude --bg` を実行した場合、トラストダイアログが最初に表示され、それを受け入れるとセッションが開始されます。スクリプト内など、ダイアログが表示できない場所では、コマンドは代わりに [`Workspace not trusted`](https://code.claude.com/docs/ja/errors#workspace-not-trusted-when-dispatching-a-background-session) エラーで終了します。
 
@@ -881,11 +883,11 @@ Claude Code は git を実行して 2 つを区別し、フォルダを信頼し
 | リポジトリが提供するもの | 親フォルダのみを信頼した | `claude -p` または SDK、フォルダは信頼されていない |
 | :- | :- | :- |
 | 設定ファイル内の[フック](https://code.claude.com/docs/ja/hooks.md)、[`env`](https://code.claude.com/docs/ja/settings-reference#env) ブロック、[`apiKeyHelper`](https://code.claude.com/docs/ja/settings-reference#apikeyhelper) などのヘルパーコマンド、およびプロジェクトスキルの[フック](https://code.claude.com/docs/ja/hooks.md#hooks-in-skills-and-agents)と [`allowed-tools`](https://code.claude.com/docs/ja/skills#pre-approve-tools-for-a-skill) | 使用 | 使用 |
-| `.claude/settings.json` 内の `permissions.allow` ルールと `additionalDirectories` | トラストダイアログを受け入れるまで使用されません。ダイアログは再度表示され、それらをリストします | 使用されません。Claude Code は stderr に [`this workspace has not been trusted`](https://code.claude.com/docs/ja/errors#workspace-has-not-been-trusted) 警告を出力します |
+| `.claude/settings.json` 内の `permissions.allow` ルールと `additionalDirectories` | トラストダイアログを受け入れるまで使用されません。ダイアログは再度表示されます | 使用されません。Claude Code は stderr に [`this workspace has not been trusted`](https://code.claude.com/docs/ja/errors#workspace-has-not-been-trusted) 警告を出力します |
 | プロジェクト[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#hooks-in-subagent-frontmatter)のフロントマターフック、プロジェクト [`@skills-dir` プラグイン](https://code.claude.com/docs/ja/plugins/loading#plugins-shared-through-a-repository)、およびリポジトリまたは `--add-dir` ディレクトリからの [`extraKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#extraknownmarketplaces) エントリ | 使用されず、ダイアログは提供されません | 使用されません |
 | リポジトリまたは `--add-dir` ディレクトリからのサブエージェントのフロントマター内のインライン [`mcpServers`](https://code.claude.com/docs/ja/sub-agents#scope-mcp-servers-to-a-subagent) | 使用されず、ダイアログは提供されません | 使用されません |
 | `.mcp.json` 内のサーバー。リポジトリが[独自の設定で承認](https://code.claude.com/docs/ja/mcp.md#project-server-approvals-and-workspace-trust)するものを含む | Claude Code は接続する前にユーザーに確認します。リポジトリ独自の承認はカウントされません | 承認されているかどうかに関わらず接続されます。SDK は `settingSources` がプロジェクト設定を含む場合にのみそれらを読み込みます。同じフォルダの `claude mcp list` はそのようなサーバーを依然として保留中として報告します |
-| `.mcp.json` 内のサーバー上の [`headersHelper`](https://code.claude.com/docs/ja/mcp#trust-a-folder-before-its-headershelper-runs) | トラストダイアログを受け入れるまで実行されません。ダイアログは再度表示され、ヘルパーが宣言されている場所を名前で指定します。Claude Code はそれまでサーバーを静的 `headers` のみで接続します | 実行されません。Claude Code はサーバーを静的 `headers` のみで接続し、サーバーごとに stderr に [`headersHelper not run`](https://code.claude.com/docs/ja/errors#headershelper-not-run) 行を出力します |
+| `.mcp.json` 内のサーバー上の [`headersHelper`](https://code.claude.com/docs/ja/mcp#trust-a-folder-before-its-headershelper-runs) | トラストダイアログを受け入れるまで実行されません。ダイアログは再度表示されます。Claude Code はそれまでサーバーを静的 `headers` のみで接続します | 実行されません。Claude Code はサーバーを静的 `headers` のみで接続し、サーバーごとに stderr に [`headersHelper not run`](https://code.claude.com/docs/ja/errors#headershelper-not-run) 行を出力します |
 
 `claude remote-control` が提供するディレクトリのサブフォルダで [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションを開始した場合、そのサブフォルダまたはそのリポジトリを信頼した場合を除き、`claude -p` 列が適用されます。
 

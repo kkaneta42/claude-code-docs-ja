@@ -127,7 +127,7 @@ Claude にファイルを渡すには、プロンプトボックスでファイ�
 | **Accept edits** | `acceptEdits` | Claude はファイル編集と`mkdir`、`touch`、`mv`などの一般的なファイルシステムコマンドを自動的に受け入れますが、クラウドセッション以外では、読み取り専用ではないその他のターミナルコマンドの実行前には引き続き確認を求めます。ファイル変更を信頼し、より高速な反復を望む場合に使用します。 |
 | **Plan** | `plan` | Claude はファイルを読み取り、コマンドを実行して探索してから、作業を開始する前にプランを提案します。アプローチを最初に確認したい複雑なタスクに適しています。 |
 | **Auto** | `auto` | Claude は日常的な権限プロンプトなしで実行されます。ほとんどのシェルコマンドやネットワークリクエストなどのアクションが実行される前に、バックグラウンドの分類器がそれらがユーザーのリクエストに沿っているかを確認します。モードセレクターで **Auto** オプションがグレーアウトしているか表示されない場合は、[auto モードの利用可否](#auto-mode-availability)を参照してください。 |
-| **Bypass permissions** | `bypassPermissions` | Claude は権限プロンプトなしで実行されます。ただし、[どのモードも自動承認しないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)、Claude が[外部サイトで機能する](#browse-external-sites)場合の安全分類器、またはセッションの削除などのデスクトップアクション（[セッションのアーカイブ](#work-across-sessions)は含みません）は除きます。CLI の`--dangerously-skip-permissions`と同等です。Pro、Max、および Ultra プランでは、**Settings > Code** または **Settings > Claude Code** の「Allow bypass permissions mode」で有効にします。Team および Enterprise プランでは設定トグルはなく、組織ポリシーで制御されます。サンドボックス化されたコンテナまたは VM でのみ使用してください。 |
+| **Bypass permissions** | `bypassPermissions` | Claude はほとんどの権限プロンプトをスキップします。ただし、[どのモードも自動承認しないアクション](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)や、セッションの削除などのデスクトップアクションは、引き続きチェックによって停止されることがあります（[セッションのアーカイブ](#work-across-sessions)は実行されます）。`--dangerously-skip-permissions`と同等です。Pro、Max、および Ultra プランでは、**Settings > Code** または **Settings > Claude Code** の「Allow bypass permissions mode」で有効にします。Team および Enterprise プランでは、組織ポリシーで制御されます。サンドボックス化されたコンテナまたは VM でのみ使用してください。 |
 
 次のいずれかの場所で `permissions.defaultMode` キーを `dontAsk` に設定すると、モードセレクタには新しいローカル、SSH、または WSL セッション向けに [`dontAsk` モード](https://code.claude.com/docs/ja/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)が表示されます：
 
@@ -220,7 +220,7 @@ Browser ペインはタブ付きブラウザなので、ドキュメント、iss
 
 Claude は[アプリを検証](#preview-your-app)するために使用するのと同じツールを使用して外部ページを読み取り、対話できます。2 つの追加の安全チェックがあります：
 
-* セッションで [auto モードが利用可能](#auto-mode-availability)な場合、その安全分類器が、すべての権限モードで、タイピングなど外部ページでの Claude の書き込みアクションを確認します。警告されたアクションはブロックされるか、[ブロックが繰り返された](https://code.claude.com/docs/ja/permission-modes.md#when-auto-mode-falls-back)後に確認を求められます。
+* セッションで [auto モードが利用可能](#auto-mode-availability)な場合、その安全分類器が、タイピングなど外部ページでの Claude の書き込みアクションを確認します。この確認はすべての権限モードで適用されますが、Claude Code v2.1.345 以降では [Bypass permissions モードでスキップできます](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。警告されたアクションはブロックされるか、[ブロックが繰り返された](https://code.claude.com/docs/ja/permission-modes.md#when-auto-mode-falls-back)後にユーザーの承認が必要になります。
 * Auto および Bypass permissions 以外の権限モードでは、Claude が新しいサイトに移動する前にドメイン許可リストチェックも適用されます。
 
 #### サイトで Claude のアクションを承認する

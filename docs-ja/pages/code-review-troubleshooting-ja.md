@@ -40,7 +40,7 @@ agent:
 
 `@claude review` とコメントした後、プルリクエスト上で **Code review queued...** または **Code review in progress...** というタイトルの **Claude Code Review** チェック実行を探してください。コメントに 👀 リアクションが付いても、レビューが行われることは確定しません。チェック実行が表示されない場合は、次の各原因を確認してください。
 
-* **このリポジトリで Code Review がオンになっていない**：Owner に[リポジトリを追加する](https://code.claude.com/docs/ja/code-review-setup.md#add-more-repositories)よう依頼してください。[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) ポリシーが Claude のレビューを読み取る場合は、`@claude review` のみを含む新しいコメントでもレビューを開始できます。
+* **このリポジトリで Code Review がオンになっていない**：Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)に[リポジトリを追加する](https://code.claude.com/docs/ja/code-review-setup.md#add-more-repositories)よう依頼してください。[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) ポリシーが Claude のレビューを読み取る場合は、`@claude review` のみを含む新しいコメントでもレビューを開始できます。
 * **コメントが条件を満たしていない**：コマンドをインラインコメント、レビュー本文、または編集に記述した場合は、新しいトップレベルのコメントの先頭に改めて投稿してください。その他の要件については、[コメントコマンドの条件](https://code.claude.com/docs/ja/code-review-pull-requests.md#comment-commands)を参照してください。
 * **書き込みアクセス権がない**：リポジトリに対する write、maintain、または admin の権限が必要です。フォークからのプルリクエストの場合は、ベースリポジトリに対する権限が対象になります。プルリクエストが自分のものでない場合、Claude は[ヒント](https://code.claude.com/docs/ja/code-review-setup.md#turn-tip-comments-on-or-off)として「No review was started: manual reviews can only be requested by someone with write access to this repository.」と返信することがあります。書き込みアクセス権を持つ人に代わりにコメントしてもらってください。
 * **予算が尽きた**：Claude は「⚠️ Code review skipped」で始まるコメントを投稿します。[レビューが実行されず、PR に予算に関するメッセージが表示される](#review-didn’t-run-and-the-pr-shows-a-budget-message)を参照してください。
@@ -93,7 +93,7 @@ agent:
 
 ## セットアップの問題
 
-これらのケースは、Owner が [Code Review をセットアップする](https://code.claude.com/docs/ja/code-review-setup.md)際に発生します。
+これらのケースは、Owner または Claude Ship 管理者が [Code Review をセットアップする](https://code.claude.com/docs/ja/code-review-setup.md)際に発生します。
 
 ### Add a repository にリポジトリが表示されない
 
@@ -101,11 +101,11 @@ agent:
 
 ### テスト用のプルリクエストにチェック実行が表示されない
 
-[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) で、**Review** の下のスイッチがオンになっていること、および **Repositories** にリポジトリが表示されていることを確認してください。また、Claude GitHub App がそのリポジトリにアクセスできることも確認してください。自動レビューが設定されたリポジトリでは、ドラフトのプルリクエストをレビュー準備完了としてマークしてください。**Manual (@claude review)** に設定されたリポジトリでは、`@claude review` とコメントして最初のレビューを開始してください。
+[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) で、**Review** の下のスイッチがオンになっていること、および **Repositories** にリポジトリが表示されていることを確認してください。また、Claude GitHub App がそのリポジトリにアクセスできることも確認してください。自動レビューが設定されたリポジトリでは、ドラフトのプルリクエストをレビュー準備完了としてマークしてください。**Manual (@claude review)** に設定されたリポジトリでは、`@claude review` とコメントして最初のレビューを開始してください。
 
 ## 関連リソース
 
 * [プルリクエストでレビューを読む・依頼する](https://code.claude.com/docs/ja/code-review-pull-requests.md)：指摘事項とチェック実行の意味、およびコメントコマンド
-* [Code Review をセットアップする](https://code.claude.com/docs/ja/code-review-setup.md)：Owner 向けに、Code Review をオンにしてリポジトリを管理する方法
+* [Code Review をセットアップする](https://code.claude.com/docs/ja/code-review-setup.md)：Owner および Claude Ship 管理者向けに、Code Review をオンにしてリポジトリを管理する方法
 * [Code Review のコストと使用量](https://code.claude.com/docs/ja/code-review-costs.md)：予算に関するメッセージの原因となる支出上限
 * [Code Review をカスタマイズする](https://code.claude.com/docs/ja/code-review-customize.md)：レビューがどの `REVIEW.md` を読み込むか

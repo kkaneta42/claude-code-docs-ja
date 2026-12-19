@@ -30,13 +30,16 @@ agent:
 
 ## セルフホスト環境の仕組み
 
-セルフホストは 3 つの要素で構成されます。
+セルフホストは 3 つの必須要素と、推奨される[セルフホスト型 Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) で構成されます。
 
 * **環境**: クラウドセッションの送信先となる名前付きの宛先です。組織は claude.ai の管理設定で環境を作成し、各環境は一連のランナーをまとめます。
 * **ランナー**: ネットワーク内のホスト上で動作するプログラムです。ランナーがセッションを実行します。考え方はセルフホスト型 CI ランナーと同じです。
 * **セッション**: 開発者が開始した 1 つの Claude Code タスクです。
+* **セルフホスト型 Agent Proxy**: ネットワーク内で実行するプロキシで、保存された認証情報をセッションのリクエストに追加します。[その制限](https://code.claude.com/docs/ja/self-hosted-agent-proxy#limits-of-the-self-hosted-agent-proxy)により使用できない場合を除き、デフォルトで使用してください。パブリックベータ版であり、[Claude Tag](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#what-setup-needs) が必要で、[リクエストの詳細を Anthropic に送信します](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md)。
 
 開発者がクラウドセッションを開始すると、セッション開始 UI に環境ピッカーが表示され、Anthropic がホストする環境と、組織が作成した環境が並んで表示されます。開発者が自社の環境を選択すると、Anthropic のコントロールプレーンがそのセッションを環境のキューに配置します。そこでランナーがセッションを取得し、開発者が選択したリポジトリをクローンして、ホスト上で Claude Code プロセスを起動してセッションを実行します。ランナーは、設定された認証情報を使用して Git ホストに認証します。選択肢については [Git を設定する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#configure-git)で説明しています。セッションはネットワーク内部から社内サービスにアクセスし、Git ホストが社内にある場合は Git ホストにも同様にアクセスします。Anthropic への通信（キューのポーリング、セッションのイベントストリーム、およびデフォルトではモデル推論）は `api.anthropic.com` へのアウトバウンド HTTPS であり、セッションがアクセスできるその他の少数のホストについては[ネットワーク要件](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#network-requirements)に記載されています。Anthropic がネットワークの外部から内部へ接続することは一切ありません。
+
+次の図は、セルフホスト型 Agent Proxy を使用しない場合のネットワーク経路を示しています。
 
 ![セルフホスト環境のアーキテクチャ図：ネットワーク境界の内側にはランナー、その中の 2 つの Claude Code セッションプロセス、および Git ホストがあり、外側の api.anthropic.com にはキュー、セッションストリーム、推論があります。ランナーはキューをポーリングして Git ホストにアクセスし、各セッションプロセスはそれぞれ独自のストリーム、推論、Git の接続を開きます。すべての接続はネットワークからのアウトバウンドであり、インバウンドの接続はありません。](https://mintcdn.com/claude-code/Y0sJ2uDoOVbOVZrQ/images/self-hosted-network-paths.svg?fit=max\&auto=format\&n=Y0sJ2uDoOVbOVZrQ\&q=85\&s=8056103fc1c5564c7f0ef219d260b99d)
 
@@ -51,7 +54,7 @@ agent:
 * **プラン**: Team および Enterprise 組織向けのパブリックベータ版。自己ホスト環境はデフォルトではオフになっています。[オーナー](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)が[**クラウド環境**管理ページ](https://claude.ai/admin-settings/cloud-environments)で**自己ホスト環境を許可**をオンにします。これには、組織に対して[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)が有効になっている必要があります。
 * **ゼロデータ保持と HIPAA**: [ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md)が有効になっている組織、または [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている組織では利用できません。
 * **モデル推論**: セッションはデフォルトで Anthropic API を使用します。ランナーを構成して、[Amazon Bedrock または Google Cloud の Agent Platform にモデルリクエストを送信する](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)こともできます。いずれの場合も、セッションのコンテンツは Anthropic に送信されます。このように構成されたランナーでは、claude.ai の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)と組織ポリシーはセッションに適用されません。
-* **サーフェス**: [claude.ai/code](https://claude.ai/code)、モバイルおよびデスクトップアプリ、[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)、およびターミナルから開始されたセッション（[`claude --cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#from-terminal-to-cloud)または[`--environment`ディスパッチ](https://code.claude.com/docs/ja/self-hosted-environments-testing#run-the-test-loop)を使用）は、自己ホスト環境で実行できます。[Claude Tag](https://claude.com/docs/claude-tag/overview)セッションもそれらで実行できますが、Claude はまだそれらのセッションで[アクセスバンドル](https://claude.com/docs/claude-tag/concepts/glossary#access-bundle)を使用できません。[Claude Security](https://code.claude.com/docs/ja/claude-security.md)および[Code Review](https://code.claude.com/docs/ja/code-review.md)セッションはまだそれらにルーティングされません。これら 2 つのサーフェスのサポートは別途提供されます。
+* **サーフェス**: [claude.ai/code](https://claude.ai/code)、モバイルおよびデスクトップアプリ、[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)、およびターミナルから開始されたセッション（[`claude --cloud`](https://code.claude.com/docs/ja/claude-code-on-the-web#from-terminal-to-cloud)または[`--environment`ディスパッチ](https://code.claude.com/docs/ja/self-hosted-environments-testing#run-the-test-loop)を使用）は、自己ホスト環境で実行できます。[Claude Tag](https://claude.com/docs/claude-tag/overview)セッションもそれらで実行できますが、Claude がそれらのセッションで [Claude Tag バンドル](https://claude.com/docs/claude-tag/concepts/glossary#bundle)を使用できるのは、[自己ホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を経由する場合のみです。[Claude Security](https://code.claude.com/docs/ja/claude-security.md)および[Code Review](https://code.claude.com/docs/ja/code-review.md)セッションはまだそれらにルーティングされません。これら 2 つのサーフェスのサポートは別途提供されます。
 * **リポジトリ**: セッションは GitHub または GitHub Enterprise Server からリポジトリをチェックアウトします。`--environment` ディスパッチで開始されたセッションでは、他の git ホストも使用できます。
   * **GitHub**: [GitHub 認証オプション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#github-authentication-options)を参照してください。
   * **GitHub Enterprise Server**: その[ネットワーク要件](https://code.claude.com/docs/ja/github-enterprise-server.md#network-requirements)を参照してください。
@@ -140,11 +143,28 @@ kill の時点を過ぎても続くターンは失われます。マージンの
 * **プロキシ認証**：プロキシで `Proxy-Authorization` ヘッダーも必要な場合、ランナーはプロキシに対して開く各接続にそのヘッダーを追加できます。[エグレスプロキシへの認証](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#authenticate-to-an-egress-proxy)を参照してください。
 * **長時間維持されるレスポンス**：ランナーがセッションを取得したにもかかわらず、Claude が最初のメッセージに一向に応答しない場合、プロキシが原因である可能性があります。[セッションは取得されたが、Claude が最初のメッセージに応答しない](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#when-a-sessions-first-message-is-never-answered)を参照してください。
 
+#### セルフホスト Agent Proxy を使用する場合のネットワーク経路
+
+ランナーの接続先を[セルフホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) に設定すると、ランナーはデフォルトでそのプロキシを経由して[登録](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#how-runners-register-through-the-agent-proxy)とポーリングを行います。そのランナー上の Claude Code は、`api.anthropic.com` へのリクエストを含め、各セッションのリクエストを Agent Proxy に送信します。セッションが他のホストに直接到達するのを防げるのはそのルールだけであるため、各ランナーに[ランナーのエグレスルール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)を適用してください。
+
+次の図は、セルフホスト Agent Proxy を使用する場合のネットワーク経路を示しています。
+
+![Agent Proxy を使用するセルフホスト環境の図：ランナーとそのセッションはリクエストをプロキシに送信し、プロキシはそれらを Anthropic で確認したうえで、API 呼び出しを Anthropic に転送し、許可されたリクエストをセッションが呼び出すホストに転送します。オプションのオーケストレーターはランナーを起動し、Anthropic を直接ポーリングします。](https://mintcdn.com/claude-code/3UF4C8bFzuw5Vn6B/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=3UF4C8bFzuw5Vn6B\&q=85\&s=53e747968fbd715910f74a365fdcda5c)
+
+セルフホスト Agent Proxy が [Anthropic 管理の Git](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) および企業のエグレスプロキシとどのように連携するかを確認してください。
+
+* **Anthropic 管理の Git**：セルフホスト Agent Proxy は、[セッションの子プロセスの WebSocket 接続](#network-paths)の代わりに、[GitHub トラフィックを Anthropic に中継](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays)します。
+* **企業のエグレスプロキシ**：セルフホスト Agent Proxy は、企業のエグレスプロキシとは別のものです。ランナーとそのセッションは Agent Proxy に直接接続し、Agent Proxy への接続では `HTTPS_PROXY` を無視します。ランナーの [`--agent-proxy-url`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) フラグを `--proxy-authorization-command` または `--proxy-authorization-file` と組み合わせることはできません。[Agent Proxy の背後にあるランナーの要件](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)を参照してください。
+
 ## インフラストラクチャに保たれるもの
 
 リポジトリのチェックアウト、ビルドアーティファクト、シークレット、およびセッションが作成または変更するファイルは、プロビジョニングしたマシンに保たれます。会話自体（プロンプト、応答、ツール結果を含む）は `api.anthropic.com` に送信され、Anthropic はセッショントランスクリプトを保存して、別の[サポートされているサーフェス](#availability-and-limitations)からセッションを再開できるようにします。ランナーが[モデルリクエストを Amazon Bedrock または Google Cloud の Agent Platform に送信する](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)場合でも、会話はセッションのイベントストリーム内で引き続き `api.anthropic.com` に送信されます。
 
 自己ホスト環境はセッション実行をネットワークに移動させます。コントロールプレーンは Anthropic ホスト型のままです。セッションオーケストレーション、キューイング、および claude.ai インターフェースは Anthropic のインフラストラクチャで実行され続けます。
+
+> [!NOTE]
+>
+> セッションが[自己ホスト型 Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を経由する場合、Anthropic はプロキシの[チェック](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#request-details-in-each-check)と[プロキシが中継する GitHub トラフィック](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays)も受信します。受信する内容には、Cookie、ヘッダー内の API キー、クエリ文字列のトークンなど、セッションが送信するシークレットが含まれる場合があります。[自己ホスト型 Agent Proxy が Anthropic に送信するもの](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md)を参照してください。
 
 ## 開始する
 
@@ -152,6 +172,7 @@ kill の時点を過ぎても続くターンは失われます。マージンの
 
 * [クイックスタート](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md): Claude Code をインストールし、環境を作成し、ランナーを開始し、最初のセッションをルーティングします。
 * [本番環境へのデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md): セキュリティ強化、ネットワーク送信、git 認証情報、Kubernetes および Compose レシピ、既知の問題、およびトラブルシューティング
+* [Self-hosted Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy): ネットワーク内でプロキシを実行し、[Claude Tag バンドル](https://claude.com/docs/claude-tag/concepts/glossary#bundle)の認証情報をセッションのリクエストに追加します
 * [セッションをカスタマイズ](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md): セッションごとの認証情報のためのラッパースクリプト、ライフサイクルフック、オンデマンドランナー、MCP サーバー、および権限
 * [エンドツーエンドをテスト](https://code.claude.com/docs/ja/self-hosted-environments-testing.md): ランナーイメージをプロモーション前に検証する CI スモークテスト
 * [リファレンス](https://code.claude.com/docs/ja/self-hosted-environments-reference.md): すべての CLI フラグ、環境変数、メトリック、およびヘルスエンドポイント

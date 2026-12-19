@@ -74,7 +74,11 @@ Claude がコンピューターを使用しようとする最初の時点で、2
 * **Accessibility**: Claude がクリック、入力、スクロールできるようにします。macOS 27.0 から 27.2 では、代わりにシステム設定で **Device Control and Data Access** を探してください
 * **Screen Recording**: Claude がスクリーンに表示されているものを見ることができるようにします
 
-プロンプトには、関連するシステム設定ペインを開くためのリンクが含まれています。両方を付与し、プロンプトで **Try again** を選択します。macOS は Screen Recording を付与した後、Claude Code を再起動する必要がある場合があります。
+macOS 27.3 以降で Accessibility を付与するには、**System Settings > Privacy & Security > System & App Protection Override** を開き、**+** をクリックしてターミナルアプリを追加します。次に **Override System Protections** をクリックします。これにより、ターミナルアプリが Mac 全体を制御できるようになります。
+
+**Choose Apps** をクリックすると、Claude は確実にクリックや入力を行えません。すでに **Choose Apps** をクリックした場合は、**System & App Protection Override** からターミナルアプリを削除し、**+** で再度追加してください。
+
+プロンプトには、関連するシステム設定ペインを開くためのリンクが含まれています。両方の権限を付与し、プロンプトで **Try again** を選択します。macOS は Screen Recording を付与した後、Claude Code を再起動する必要がある場合があります。
 
 セットアップ後、Claude に GUI が必要なことを実行するよう依頼します。
 

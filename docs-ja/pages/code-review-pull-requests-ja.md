@@ -14,7 +14,7 @@ agent:
 
 > GitHub のプルリクエストで Code Review の指摘を読み、返信または却下し、`@claude review` でレビューをリクエストします。
 
-Code Review は、Claude 組織の Owner が一連の GitHub リポジトリに対してオンにするマネージドサービスです。オンにすると、Claude はそれらのリポジトリのプルリクエストをレビューします。指摘は、インラインコメント、レビュー本文のサマリー、そして **Claude Code Review** という名前のチェックランとして投稿されます。Owner は、リポジトリごとに[レビューを実行するタイミング](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)と[レビューの詳細度](https://code.claude.com/docs/ja/code-review-setup.md#set-the-default-review-level)を制御します。
+Code Review は、Claude 組織が一連の GitHub リポジトリに対してオンにするマネージドサービスです。オンにすると、Claude はそれらのリポジトリのプルリクエストをレビューします。指摘は、インラインコメント、レビュー本文のサマリー、そして **Claude Code Review** という名前のチェックランとして投稿されます。Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)は、リポジトリごとに[レビューを実行するタイミング](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)と[レビューの詳細度](https://code.claude.com/docs/ja/code-review-setup.md#set-the-default-review-level)を制御します。
 
 レビューそれ自体がプルリクエストを承認したりブロックしたりすることはありません。リポジトリに [Claude Approvals](https://code.claude.com/docs/ja/approvals.md#keep-automatic-code-reviews) のポリシーファイルがある場合、ポリシーはレビューの結果を使って誰が承認する必要があるかを決定できます。また、どのプルリクエストが自動レビューを受けるかを変更することもできます。
 
@@ -184,7 +184,7 @@ Code Review がレビューのリクエストを受け付けたことを確認�
 
 * [Code Review のトラブルシューティング](https://code.claude.com/docs/ja/code-review-troubleshooting.md): 開始されなかった、失敗した、または予算のためにスキップされたレビュー
 * [Code Review](https://code.claude.com/docs/ja/code-review.md): サービスの概要とレビューの実行方法
-* [Code Review をセットアップする](https://code.claude.com/docs/ja/code-review-setup.md): Owner 向け。Code Review をオンにし、レビューを実行するタイミングとレベルを選択する
+* [Code Review をセットアップする](https://code.claude.com/docs/ja/code-review-setup.md): Owner と Claude Ship 管理者向け。Code Review をオンにし、レビューを実行するタイミングとレベルを選択する
 * [Code Review をカスタマイズする](https://code.claude.com/docs/ja/code-review-customize.md): `REVIEW.md` と `CLAUDE.md` で Claude が指摘する内容を変更する
 * [Code Review のコストと使用量](https://code.claude.com/docs/ja/code-review-costs.md): レビューの課金方法と支出上限の設定場所
 * [`/code-review` でローカルにレビューする](https://code.claude.com/docs/ja/code-review-local): Claude Code セッションからブランチのレビューを実行する

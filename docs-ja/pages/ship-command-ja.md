@@ -29,7 +29,7 @@ agent:
 
 ## /ship と /steward を使う場面
 
-変更が完成したら `/ship` を使い、開いているプルリクエストでレビューをスキップするには [`/steward`](#start-a-watch-with-%2Fsteward) を使います。どちらもセッション内で実行されるため、その作業は使用量にカウントされます。
+変更が完成したら `/ship` を使い、開いているプルリクエストでレビューをスキップするには [`/steward`](#start-a-watch-with-%2Fsteward) を使います。どちらもセッション内で実行されるため、その作業はプランの使用量または API の課金にカウントされます。
 
 Claude Code には、レビューと修正のためのその他の機能もあります。
 
@@ -77,7 +77,7 @@ Claude Code には、レビューと修正のためのその他の機能もあ�
 > 1. `/ship` と入力します。ホストが受け付けるサインインが git にすでにある場合、`/ship` はすぐに[コミット、プッシュし、プルリクエストを開く](#run-%2Fship-on-a-finished-change)ことができます。
 > 2. `/ship` がトークンを作成して保存する手順を表示した場合は、別のターミナルでその手順に従います。GitLab では、`api` スコープを持つパーソナルアクセストークンを作成します。Claude のレビューが完了するのを待ってから、同じコマンドをもう一度入力します。
 >
-> 代わりに **Sign in to Bitbucket** ダイアログが表示された場合は、そこに記載されているトークンを作成し、ダイアログに貼り付けます。
+> 代わりに **Sign in to Bitbucket** や **Sign in to gitlab.com** などのダイアログが表示された場合は、そこに記載されているトークンを作成し、ダイアログに貼り付けます。
 >
 > bitbucket.org と Azure DevOps では、Claude はチームメイトのコメントをスキップすることがあります。プライベートリポジトリでは、[それらを許可](#add-a-reviewer-or-a-review-bot)できます。
 
@@ -87,14 +87,14 @@ Claude Code には、レビューと修正のためのその他の機能もあ�
 
 > [!WARNING]
 >
-> 信頼できるサーバーのみを接続してください。Claude Code は、git がそのサーバー用に保存しているパスワードまたはトークンをサーバーの Web API に送信します。これを止めるには、`~/.claude.json` の `codeHostReads` の下にある `yes` を `no` に変更します。
+> 信頼できるサーバーのみを接続してください。Claude Code は、git がそのサーバー用に保存しているパスワードまたはトークン、あるいはユーザーがサインインダイアログに貼り付けたトークンをサーバーの Web API に送信します。これを止めるには、`~/.claude.json` の `codeHostReads` の下にある `yes` を `no` に変更します。
 
 サーバーを接続するには、Claude Code CLI で次の手順を実行します。
 
 1. `/ship` はコミットとプッシュまで進むため、[変更を準備](#get-your-change-ready)します。
 2. `/ship https://git.example.com/team/app` のように、リポジトリのページのアドレスを付けて `/ship` と入力します。
 3. Claude Code がサーバーについて尋ねてきたら（この時点または次の手順の後）、**Yes** を選択します。あらかじめ選択されている回答では、`/ship` 自身によるコミットとプッシュがスキップされます。
-4. `/ship` がトークンを作成して保存する手順を表示した場合は、別のターミナルでその手順に従います。Claude のレビューが完了するのを待ってから、同じコマンドをもう一度入力します。
+4. ダイアログでトークンを求められた場合は、トークンを作成してそこに貼り付けます。`/ship` がトークンを作成して保存する手順を表示した場合は、別のターミナルでその手順に従い、Claude のレビューが完了した後で同じ `/ship` コマンドをもう一度入力します。
 
 Azure DevOps Server、Gitea、またはサブパス配下の GitLab では、[プルリクエストを自分で開いて](#open-a-pull-request-yourself)ください。そこでのウォッチはコンフリクトを解決してプッシュできますが、チェックやコメントは確認できません。
 
@@ -246,7 +246,9 @@ Claude は何かをインストールまたはダウンロードする行をス�
 
 ### ウォッチ中に Claude Code がブロックするもの
 
-Claude がユーザーからのメッセージなしで動作する場合、Claude Code は、プルリクエストをマージする、承認する、自動マージをオンにする、または強制プッシュする `gh` と `git` のコマンドをブロックします。そのような場合、Claude Code は Claude の `gh` と `git` のコマンドを短いリストに制限し、コネクタ、`WebFetch`、`WebSearch` など、ウォッチに不要なツールを拒否します。これらの制限を確認するには、ウォッチの実行中に `/ship terms` と入力します。
+Claude がユーザーからのメッセージなしで動作する場合、Claude Code は、プルリクエストをマージする、承認する、自動マージをオンにする、または強制プッシュする、Claude による直接の `gh` と `git` のコマンドをブロックします。
+
+そのような場合、Claude Code はさらに、Claude の `gh` と `git` のコマンドを短いリストに制限し、コネクタ、`WebFetch`、`WebSearch` など、ウォッチに不要なツールを拒否します。これらの制限を確認するには、ウォッチの実行中に `/ship terms` と入力します。
 
 > [!WARNING]
 >
@@ -299,7 +301,8 @@ GitLab、Bitbucket、Azure DevOps では、Claude Code はホストの Web API �
 Claude Code はこのサインイン情報を次のように扱います。
 
 * **送信先**: gitlab.com、api.bitbucket.org、dev.azure.com、またはセルフホストサーバー。事前に確認されるのはセルフホストサーバーの場合のみです
-* **保存場所**: git の[認証情報ヘルパー](https://git-scm.com/docs/gitcredentials)。`store` ヘルパーは暗号化せずにディスクに保存します。Bitbucket のダイアログに貼り付けたトークンは、[Claude のログイン情報とともに](https://code.claude.com/docs/ja/authentication.md#credential-management)保存されます
+* **git のサインイン情報の保存場所**: git の[認証情報ヘルパー](https://git-scm.com/docs/gitcredentials)。`store` ヘルパーは暗号化せずにディスクに保存します
+* **貼り付けたトークンの保存場所**: サインインダイアログに貼り付けたトークンは、macOS キーチェーンまたは [Claude のログイン情報とともに](https://code.claude.com/docs/ja/authentication.md#credential-management)保存されます
 * **Web API 呼び出しを止めるには**: ホスト名をポートなしで [`sandbox.network.deniedDomains`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-denieddomains) に追加します。これにより `/ship` のコミットとプッシュも停止します。Claude Code が API を `about to read` という通知が表示されることはありますが、呼び出しは行われません。Claude Code が自ら実行する Git コマンドは引き続きホストに接続します
 
 ## 組織で /ship と /steward をオフにする

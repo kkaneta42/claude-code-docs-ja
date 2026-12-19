@@ -14,9 +14,9 @@ agent:
 
 > Claude 組織で Code Review をオンにします。GitHub を接続し、Claude GitHub App をインストールし、リポジトリを選択して、レビューを実行するタイミングを設定します
 
-Claude 組織の Owner は、claude.ai の [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) で Code Review をオンにします。レビューは Anthropic のインフラストラクチャ上で実行されるため、リポジトリにワークフローファイルを追加する必要はありません。
+Claude 組織の Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)は、claude.ai の [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) で Code Review をオンにします。レビューは Anthropic のインフラストラクチャ上で実行されるため、リポジトリにワークフローファイルを追加する必要はありません。
 
-設定後は、Owner が各リポジトリでレビューの綿密さと実行タイミングを選択します。レビューレベルが高いほど、またレビューの実行頻度が高いほど費用は増えます。[Code Review のコスト](https://code.claude.com/docs/ja/code-review-costs.md#pricing)を参照してください。
+設定後は、Owner または Claude Ship 管理者が各リポジトリでレビューの綿密さと実行タイミングを選択します。レビューレベルが高いほど、またレビューの実行頻度が高いほど費用は増えます。[Code Review のコスト](https://code.claude.com/docs/ja/code-review-costs.md#pricing)を参照してください。
 
 ## Code Review をオンにするために必要なもの
 
@@ -24,7 +24,7 @@ Claude 組織の Owner は、claude.ai の [**Organization settings > Claude Shi
 
 | アクセス権 | 必要となる作業 |
 | :- | :- |
-| Claude 組織での [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) | 管理ページでのすべての手順 |
+| Claude 組織での [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)または [Claude Ship Admin 権限](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration) | Code Review をオンにし、その設定を変更すること |
 | GitHub 組織のオーナー | Claude GitHub App をインストールし、[Claude 組織にリンクする](https://code.claude.com/docs/ja/admin-setup.md#connected-github-accounts)こと。オーナーが別の人である場合は、開始する前にその人にアプリをインストールしてリンクしてもらってください |
 | Claude に接続する GitHub アカウントでの、追加する各リポジトリへの書き込みアクセス権 | リポジトリの追加 |
 
@@ -32,7 +32,7 @@ Claude 組織の Owner は、claude.ai の [**Organization settings > Claude Shi
 
 **1. Review の下のスイッチをオンにする**
 
-[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) に移動し、**Review** の下のスイッチをオンにします。**Turn on Code review** ダイアログで **Turn on** をクリックします。
+[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) に移動し、**Review** の下のスイッチをオンにします。**Turn on Code review** ダイアログで **Turn on** をクリックします。
 
 組織ですでに Claude GitHub App がリンクされているか、リポジトリが追加されている場合は、他のダイアログは表示されず、Code Review がオンになります。[リポジトリをさらに追加する](#add-more-repositories)に進み、その後最後の手順に戻ってください。
 
@@ -75,7 +75,7 @@ Claude 組織の Owner は、claude.ai の [**Organization settings > Claude Shi
 
 ## 組織のデフォルトを設定する
 
-Owner は、レビューの綿密さと実行頻度を決定します。どちらも [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) で設定します。Claude 組織のデフォルトのレビューレベルと、各リポジトリまたは [GitHub 組織全体](#cover-a-whole-github-organization)でレビューを実行するタイミングです。
+Owner または Claude Ship 管理者は、レビューの綿密さと実行頻度を決定します。どちらも [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) で設定します。Claude 組織のデフォルトのレビューレベルと、各リポジトリまたは [GitHub 組織全体](#cover-a-whole-github-organization)でレビューを実行するタイミングです。
 
 ### デフォルトのレビューレベルを設定する
 
@@ -102,7 +102,7 @@ Owner は、レビューの綿密さと実行頻度を決定します。どち�
 
 Manual は、特定のプルリクエストだけをレビュー対象にしたいトラフィックの多いリポジトリや、準備が整ったプルリクエストだけをレビューしたい場合に便利です。各選択肢が費用に与える影響の比較については、[レビューの実行頻度](https://code.claude.com/docs/ja/code-review-costs.md#how-often-reviews-run)を参照してください。
 
-[**Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) ページで設定を変更するには、**Repositories** テーブルでリポジトリの行の **Edit** をクリックし、**Review runs** の選択肢を選びます。
+[**Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) ページで設定を変更するには、**Repositories** テーブルでリポジトリの行の **Edit** をクリックし、**Review runs** の選択肢を選びます。
 
 ![リポジトリの Edit ダイアログで Review runs メニューを開いた状態。Once after PR creation、選択されている After every push、Manual (@claude review) が一覧表示されている。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=fddd9984bd21a77039ed3e213d93d1f7)
 
@@ -125,7 +125,7 @@ Manual は、特定のプルリクエストだけをレビュー対象にした�
 
 ### 開発者が変更できること
 
-開発者は、レビューレベル、**Review runs** 設定、またはレビュー対象のリポジトリを変更する場合は Owner に依頼します。Owner ロールがなくても、GitHub から次の操作を行えます:
+開発者は、レビューレベル、**Review runs** 設定、またはレビュー対象のリポジトリを変更する場合は Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)に依頼します。GitHub からは、開発者自身が次の操作を行えます。
 
 * **レビューをリクエストする**：プルリクエストに [`@claude review`](https://code.claude.com/docs/ja/code-review-pull-requests#comment-commands) とコメントします。リポジトリへの書き込みアクセス権が必要で、自動レビューではスキップされる[ドラフトとフォークからのプルリクエスト](https://code.claude.com/docs/ja/code-review-pull-requests.md#review-drafts-and-pull-requests-from-forks)でも機能します。
 * **1 つのプルリクエストをプッシュごとのレビューに登録する**：Manual に設定されたリポジトリなどで、[ドラフトでもフォークからのものでもない](https://code.claude.com/docs/ja/code-review-pull-requests.md#review-drafts-and-pull-requests-from-forks)プルリクエストに `@claude review always` とコメントします
@@ -139,7 +139,9 @@ Manual は、特定のプルリクエストだけをレビュー対象にした�
 
 ### リポジトリをさらに追加する
 
-設定後にリポジトリを追加するには、[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) の **Repositories** テーブルの上にある **Add** をクリックします。**Add a repository** ダイアログが開きます。リポジトリを選択し、追加用のボタンをクリックします。このボタンは、2 つ選択した場合は **Add 2 repositories** と表示されます。
+設定後にリポジトリを追加するには、[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) の **Repositories** テーブルの上にある **Add** をクリックします。**Add a repository** ダイアログが開きます。
+
+リポジトリを選択し、追加用のボタンをクリックします。このボタンは、2 つ選択した場合は **Add 2 repositories** と表示されます。
 
 * **先に Connect GitHub ダイアログが開く**：[GitHub アカウントを接続する](#turn-on-code-review)の手順に従ってください。この手順は **Add a repository** が開いた状態で終わります
 * **リポジトリが一覧に表示されない**：[Add a repository にリポジトリが表示されない](https://code.claude.com/docs/ja/code-review-troubleshooting.md#a-repository-isn’t-listed-in-add-a-repository) を参照してください。
@@ -164,7 +166,7 @@ GitHub 組織内のすべてのリポジトリで Code Review をオンにする
 
 ### Code Review をオフにする、またはリポジトリを削除する
 
-[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) では、1 つのリポジトリ、GitHub 組織、またはすべてに対して Code Review をオフにしたり、リポジトリを削除したりできます。
+[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) では、1 つのリポジトリ、GitHub 組織、またはすべてに対して Code Review をオフにしたり、リポジトリを削除したりできます。
 
 * **1 つのリポジトリ（一覧には残す）**：その行の **Edit** をクリックし、**Code review** をオフにします。テーブルではリポジトリが Off と表示されます。
 * **1 つのリポジトリ（削除する）**：その行の **Edit** をクリックし、ダイアログ下部の **Remove repository** をクリックします。その後、別の Claude 組織がそのリポジトリを設定できるようになります。リポジトリの GitHub 組織が組織全体として対象になっている間は削除できないため、代わりに **Code review** スイッチをオフにしてください。

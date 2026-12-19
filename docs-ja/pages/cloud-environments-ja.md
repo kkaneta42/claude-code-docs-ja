@@ -29,7 +29,7 @@ agent:
 * [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)
 * [Claude Tag](https://claude.com/docs/claude-tag/overview)
 
-これらの各サーフェスは [セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments) にもルーティングできます。[利用可能性と制限](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations) は、Claude Tag セッションがセルフホスト環境で実行される場合に Claude がまだ使用できないものをカバーしています。
+これらの各サーフェスは [セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments) にもルーティングできます。[利用可能性と制限](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations) では、セルフホスト環境での Claude Tag セッションが [Claude Tag バンドル](https://claude.com/docs/claude-tag/concepts/glossary#bundle) を使用できるようになるまでに必要なものを説明しています。
 
 > [!NOTE]
 >
@@ -233,7 +233,9 @@ Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-setting
 
 **1. メンバー用の環境を設定する**
 
-[**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments) で、共有環境を追加または編集します。ドメインを制限するには、[**Limited** を選択し、許可するドメインをリストします](#allow-specific-domains)。代わりに [自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) を使用することもできます。
+[**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments) で、共有環境を追加または編集します。ドメインを制限するには、[**Limited** を選択し、許可するドメインをリストします](#allow-specific-domains)。組織で [自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments) が利用可能な場合は、代わりにそれを使用することもできます。
+
+統合 HIPAA 設定が適用されている場合は、共有環境には **Allow network egress** で許可したドメインが適用されないため、[共有環境でドメインを許可する](#allow-a-domain-in-a-shared-environment) の手順に従ってください。
 
 **2. 組織のデフォルトにする**
 

@@ -22,6 +22,10 @@ agent:
 
 自己ホスト環境内のすべてのセッションは、`CLAUDE_CODE_SESSION_ACCESS_TOKEN` 環境変数に署名付き JSON Web Token（JWT）を受け取ります。セッションはトークンをベアラー認証情報として提示します。たとえば、Claude が実行するスクリプトは `curl -H "Authorization: Bearer $CLAUDE_CODE_SESSION_ACCESS_TOKEN"` を使用して組織のサービスを呼び出すことができます。Anthropic はトークンに署名し、検証キーを公開 JWKS エンドポイントで公開します。組織のサービスはこれらのキーを取得し、署名を検証し、クレームを読んでアクセス権を決定します。
 
+> [!NOTE]
+>
+> デフォルトでは、[自己ホスト Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) の背後にあるセッションはプロキシ経由でのみ機能するトークンを受け取るため、組織のサービスはそのトークンを検証できません。セッショントークンを検証するには、[ランナーを直接登録](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)してください。
+
 ## セッショントークン
 
 検証コードを作成する前に、トークンが何を確立するか、および JWT ライブラリが見る形式を理解してください。
