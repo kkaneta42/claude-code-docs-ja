@@ -2062,8 +2062,6 @@ API キーまたは Console ログインでは、MCP スキルはオンです。
 
 MCP スキルは、VS Code 拡張機能、Desktop アプリで開始したローカルセッション、および JetBrains IDE を含むターミナルで使用できます。また、claude.ai/code、または Desktop アプリやモバイルアプリで開始した[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)でも使用できます。
 
-claude.ai コネクタのスキルは、Desktop のローカルセッションで段階的に展開されています。そこでまだ利用できない場合は、ターミナルセッションを使用してください。
-
 また、Fable モデル、または Claude Opus 4.8、Sonnet 5、Haiku 5.5 以降も必要です。[クラウドプロバイダー](#mcp-skills-on-cloud-providers)を使用する場合を除き、[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)がオンになっている Anthropic への直接接続が必要です。設定が次のいずれかに該当する場合、MCP スキルはサポートされません。
 
 * **セッション**: `claude -p`、[GitHub Actions](https://code.claude.com/docs/ja/github-actions.md)、Agent SDK
@@ -2071,7 +2069,7 @@ claude.ai コネクタのスキルは、Desktop のローカルセッション�
 * **クラウドセッション**: `claude --cloud` または Slack から開始したもの、[スケジュールタスク](https://code.claude.com/docs/ja/routines.md)、[claude.ai プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)のスレッド、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)
 * **Desktop アプリのサーバー**: [SSH](https://code.claude.com/docs/ja/desktop-ssh.md) および [WSL](https://code.claude.com/docs/ja/desktop-wsl.md) セッションでの claude.ai コネクタ、Desktop 拡張機能、[`claude_desktop_config.json`](https://code.claude.com/docs/ja/desktop#mcp-servers-from-the-claude-desktop-chat-app) のサーバー
 * **接続**: カスタムの `ANTHROPIC_BASE_URL`、`apiKeyHelper`、`ANTHROPIC_AUTH_TOKEN`。クラウドプロバイダーでは、代わりに[エンドポイントの要件](#mcp-skills-on-cloud-providers)を参照してください。
-* **コンプライアンス設定**: [HIPAA](https://code.claude.com/docs/ja/hipaa-setup.md) が有効になっている組織、および[ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md)を使用している組織のクラウドセッション。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)を使用している組織を含むその他の一部の組織では、Desktop アプリまたはクラウドセッションでコネクタのスキルはサポートされません。クラウドプロバイダーでは、代わりに[管理者が判断します](#mcp-skills-on-cloud-providers)。
+* **コンプライアンス設定**: [HIPAA](https://code.claude.com/docs/ja/hipaa-setup.md) が有効になっている組織。また、[ゼロデータ保持](https://code.claude.com/docs/ja/zero-data-retention.md)を使用している組織のクラウドセッション。[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)を使用している組織を含むその他の一部の組織では、Desktop アプリまたはクラウドセッションでコネクタのスキルはサポートされません。クラウドプロバイダーでは、代わりに[管理者が判断します](#mcp-skills-on-cloud-providers)。
 
 API キー、Console ログイン、または長期間有効なトークンを使用する場合、組織がゼロデータ保持または顧客管理の暗号化キーを使用していると、MCP スキルはオフになります。これらのサインイン方法では、組織が製品フィードバックをオフにしている場合も MCP スキルはオフになります。
 
@@ -2162,7 +2160,7 @@ MCP サーバーのスキルが見つからない場合は、[サポートされ
 | プロンプトに `Claude Code could not read whether your organization limits this connector` が表示される | Claude Code を再起動します |
 | `scan of this skill has no result yet` | 1 分後に再試行し、15 分後にもう一度再試行します。それでもこのメッセージが表示される場合は、[サポートされない `.zip` アーカイブ](#limitations-of-mcp-skills)などの原因がないか確認するよう、コネクタのプロバイダーに依頼してください。 |
 | `scan stopped this version` | コネクタのプロバイダーに伝えます |
-| v2.1.347 より前のバージョンで、claude.ai コネクタにツールは表示されるが、スキルが表示されない | 最新の[リリースチャネル](https://code.claude.com/docs/ja/setup.md#configure-release-channel)から Claude Code v2.1.347 以降にアップデートします |
+| v2.1.347 より前のバージョンで、claude.ai コネクタにツールは表示されるが、スキルが表示されない | latest [リリースチャネル](https://code.claude.com/docs/ja/setup.md#configure-release-channel)から Claude Code v2.1.347 以降にアップデートします |
 | コネクタまたはサーバーにツールは表示されるが、スキルが表示されない | Claude Code にスキルを提供しているかどうかをそのプロバイダーに問い合わせます。Anthropic は一部のコネクタでスキルをオフにしています。 |
 | 接続済みサーバーの `/mcp` ページに **Protocol** 行がない | サーバーが HTTP または stdio 経由で [MCP リビジョン](#mcp-client-runtimes) 2026-07-28 以降をサポートしていることを確認します。stdio サーバーの起動に 3 秒以上かかる場合は、コマンドを `npx` からインストール済みのプログラムに変更し、**Reconnect** を選択します。 |
 | v2.1.331 で、接続済みサーバーの `/mcp` ページに **Protocol** 行はあるが **View skills** オプションがない | Claude Code v2.1.332 以降にアップデートします。一部のサーバーは、それより前のバージョンにはスキルを一覧表示しません。 |

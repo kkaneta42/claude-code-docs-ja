@@ -65,7 +65,7 @@ v2.1.337 以降では、次の手順でプロンプトや拒否を止めます�
 
 ### Claude Code 独自の分類器リクエストが終了する時期
 
-2027 年 2 月 16 日 18:00 UTC 以降、`CLAUDE_CODE_AUTO_MODE_SERVER=0` を設定している場合、Claude Code v2.1.345 以降は独自の分類器リクエストを送信しなくなります。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)以外では、同日以降 Claude Code は `0` も無視し、チェックが必要な各アクションのチェックをサーバーに求めます。ほとんどのアクションでこれらのチェックを避けるには、[Manual モードまたは Accept edits モード](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を使用してください。
+2027年2月16日 18:00 UTC 以降、`CLAUDE_CODE_AUTO_MODE_SERVER=0` を設定している場合、Claude Code v2.1.345 以降は、どのプロバイダーでも独自の分類器リクエストを送信しなくなります。また、同日以降、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)以外では、Claude Code はこの `0` を無視し、チェックが必要な各アクションのチェックをサーバーに依頼します。ほとんどのアクションでこれらのチェックを回避するには、[Manual モードまたは Accept edits モード](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を使用してください。
 
 Anthropic API を直接または `ANTHROPIC_BASE_URL` 経由で使用している場合も、2027 年 2 月 16 日以降は `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定していてもサーバーのチェックはオンのままになります。ゲートウェイの背後では、`CLAUDE_CODE_AUTO_MODE_SERVER` の設定値にかかわらず、すでに[承認プロンプト](#stop-approval-prompts-behind-a-gateway)または拒否が Claude Code 独自の分類器リクエストに代わる場合があります。
 
@@ -83,6 +83,7 @@ auto モードのチェックを維持するには、2027 年 2 月 16 日より
 
 * Anthropic が[サポートしていない](https://code.claude.com/docs/ja/llm-gateway) Claude 以外のモデルを使用するセッション
 * [チェックに必要なもの](#make-the-session-eligible)を転送しないゲートウェイの背後にあるセッション
+* [チェックがまだ提供されていないリージョン](#why-the-notice-appears)のセッション
 
 auto モードがチェックするアクションには、何かを変更するシェルコマンドが含まれます。読み取り専用のアクションと作業ディレクトリ内のほとんどのファイル編集は、[保護されたパス](https://code.claude.com/docs/ja/permission-modes.md#protected-paths)を除き、引き続き確認なしで実行されます。
 

@@ -253,7 +253,7 @@ Claude Code は `~/.claude/themes/` を監視しており、ファイルが追�
 > | `bashBorder` | `!` シェルコマンドを入力しているときの入力ボックスの枠線 |
 > | `ide` | IDE 接続インジケーター |
 > | `fastMode` | fast mode インジケーター |
-> | `effortUltra` | [ultracode](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) がオンの間、入力ボックスの枠線に表示される `ultracode` タグ。この色の上書きは Claude Code v2.1.239 以降で有効になります |
+> | `effortUltra` | [ultracode](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) がオンの間、入力ボックスの枠線に表示される `ultracode` タグ |
 >
 > #### 差分の表示
 >

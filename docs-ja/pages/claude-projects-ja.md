@@ -455,7 +455,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 ## 組織で Projects をオンにする
 
-Team または Enterprise の組織で Projects をオンにするには、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が 3 つの設定を次の順序でオンにする必要があります：**Cloud sessions**、**Chat and Cowork unified**、**Project coordinator**。Projects を使用できない組織もあるため、始める前に[組織とシートの要件](#organization-and-seat-requirements)を確認してください。
+Team または Enterprise の組織で Projects をオンにするには、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が 3 つの設定を次の順序でオンにする必要があります：**Cloud sessions**、**Chat and Cowork unified**、**Project coordinator**。Team プランでは、**Project coordinator** 設定がデフォルトでオンになっている場合があり、[オフにする](#turn-projects-off)こともできます。Projects を使用できない組織もあるため、始める前に[組織とシートの要件](#organization-and-seat-requirements)を確認してください。
 
 **1. Cloud sessions をオンにする**
 
@@ -520,10 +520,6 @@ Projects をオフにするには、[**Organization settings > Projects**](https
 
 * **クラウドスレッド**：[プロジェクトを一時停止](#pause-archive-or-delete-a-project)し、**Project coordinator** 設定を再びオンにした後で再開します。
 * **自分のコンピューター上のスレッド**：フォルダーの接続に使用した方の[デスクトップアプリまたは `claude remote-control` を終了](#run-a-thread-on-your-own-computer)します。
-
-#### Team プランで Projects をオフのままにする
-
-**Project coordinator** トグルの下に、チームで Projects がオンになるという通知が表示されている場合は、通知の下にある **Keep disabled** を選択すると、オフのままにできます。
 
 ## 使用状況とコスト
 

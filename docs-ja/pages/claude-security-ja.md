@@ -284,7 +284,7 @@ Claude が草案を表示したら、次の手順を行います。
 
 ## シェルからスキャンする
 
-`claude-security` コマンドは、実行したフォルダをスキャンし、[同じレポート](#read-the-scan-results)をそのフォルダに書き込みます。スキャンは[プラグインのサンドボックス](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/README.md#running-in-a-sandbox)内で実行されます。Claude Code のログイン情報、またはプロバイダーの環境変数を使用してサインインします。
+`claude-security` コマンドは、実行したフォルダをスキャンし、[スキャンレポート](#read-the-scan-results)をそのフォルダに書き込みます。スキャンは[プラグインのサンドボックス](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/README.md#running-in-a-sandbox)内で実行されます。
 
 サンドボックスは Linux でのみ動作します。
 
@@ -295,6 +295,11 @@ Claude が草案を表示したら、次の手順を行います。
 > [!WARNING]
 >
 > このコマンドはリポジトリの `.claude/` の設定やフックを読み込まないため、そこにある拒否ルールは適用されません。サンドボックス内では、組織の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)も適用されません。`--no-sandbox` を追加した場合、スキャンはユーザーのアクセス権限で [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で実行されます。プラグインの[信頼モデル](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/SECURITY.md#trust-model)を参照してください。
+
+サンドボックスが使用しているサインイン方法をサポートしているか確認してください。
+
+* **サンドボックスで動作するもの**：Claude Code のログイン、アクティブな `gcloud` アカウント、または環境変数に設定したプロバイダーのアクセスキー、API キー、トークン
+* **Linux では代わりに[セッション内でスキャン](#scan-and-fix-your-codebase)するもの**：AWS プロファイル、AWS SSO、`az login`、Application Default Credentials など、その他のクラウドプロバイダーのサインイン
 
 このコマンドはプラグインに含まれています。`PATH` に追加するには、Claude Code で `/claude-security:install-cli` と入力し、表示される指示に従ってください。
 
@@ -333,7 +338,18 @@ Claude が草案を表示したら、次の手順を行います。
 >
 > パブリックリポジトリでは、レビュー、ジョブサマリー、またはジョブのレポートアーティファクトによって、修正されていない脆弱性が開示される可能性があります。検出結果を非公開にしておくには、代わりに[セッション内でスキャン](#scan-only-your-changes)してください。
 
-このジョブには、GitHub.com 上の GitHub ホストの Linux ランナーと、[Anthropic API アクセス](https://platform.claude.com/docs/en/get-api-key)または[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)が必要です。これは、有料プランではサインインできないためです。プラグインの [GitHub Actions ガイド](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/CI.md)に従ってワークフローを追加し、このジョブ専用の認証情報を作成してください。バージョン 0.13.0 に移行するには、各ワークフローの `@` の後にそのコミットを記述します：`d0d514288960e7a78e1a76e4a3ec694416458726`。
+このジョブは有料プランではサインインできません。実行するには、次のものが必要です：
+
+* GitHub.com 上の GitHub ホストの Linux ランナー
+* [Anthropic API アクセス](https://platform.claude.com/docs/en/get-api-key)または[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)
+
+ワークフローを追加し、このジョブ専用の認証情報を作成するには、プラグインの [GitHub Actions ガイド](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/CI.md)に従ってください。
+
+バージョン 0.13.1 を実行するには、ワークフロー内の各 `claude-security` ステップに次の値を設定します：
+
+```yaml theme={null}
+uses: anthropics/claude-plugins-official/plugins/claude-security@0fbfda5a91f4adc311daca25acc99132f40f0b6e
+```
 
 ガイドのサンプルワークフローでは、リポジトリのブランチからのドラフトプルリクエストは、レビュー準備完了としてマークするまでスキャンされずに通過します。Dependabot からのプルリクエストもスキャンされずに通過するため、その変更はご自身でレビューしてください。
 

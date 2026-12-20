@@ -142,7 +142,7 @@ VM または Kubernetes で変数を編集します。
 * **セッションが必要としない範囲**：プロキシは[プライベートアドレス範囲に接続する](#cloud-services-and-refused-address-ranges)ため、クラスタのコントロールプレーン、管理ネットワークや本番ネットワーク、ランナーのネットワークなどの範囲への新規接続をブロックしてください。クラウドやプラットフォームのメタデータアドレスがリンクローカルでない場合は、プロキシのクラウド ID がそれを必要とする場合を除き、そのアドレスもブロックしてください。プロキシの送信経路とクラウド認証情報エンドポイントには到達できるようにしておきます。バンドルでは、[広範なドメインの確認](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy)も行ってください。
 * **企業の送信プロキシ**：プロキシのマシンに、セッションが呼び出すホストと Anthropic API への直接の経路を用意してください。プロキシは OAuth 2.0 のトークンリクエストを行うときや、ランナーとセッションからの Anthropic API 呼び出しを含むトラフィックを転送するときには、直接接続し、`HTTPS_PROXY` と `NO_PROXY` を無視します。[シークレット参照](https://code.claude.com/docs/ja/self-hosted-agent-proxy-credentials.md#secret-references)から取得した Google Cloud サービスアカウントキーによるトークンリクエストも直接接続します。
 
-  プロキシ自身が行う、Anthropic API への HTTPS 呼び出しと、[クラウド ID](https://code.claude.com/docs/ja/self-hosted-agent-proxy-credentials.md#google-cloud-identity-for-the-agent-proxy) および Secret Manager のための AWS と Google Cloud への HTTPS 呼び出しは、`HTTPS_PROXY` と `NO_PROXY` に従います。[プロキシが中継する GitHub トラフィック](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays)もこれらに従います。
+  プロキシ自身が行う、Anthropic API と AWS への HTTPS 呼び出し、および[クラウド ID](https://code.claude.com/docs/ja/self-hosted-agent-proxy-credentials.md#google-cloud-identity-for-the-agent-proxy)と Secret Manager のための Google Cloud への HTTPS 呼び出しは、`HTTPS_PROXY` と `NO_PROXY` に従います。[プロキシが中継する GitHub トラフィック](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays)もこれらに従います。
 
 ## クラウドサービスと拒否されるアドレス範囲
 

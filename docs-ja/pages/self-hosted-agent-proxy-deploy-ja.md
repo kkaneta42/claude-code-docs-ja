@@ -51,7 +51,7 @@ Agent Proxy が停止している場合、それを経由して登録される�
 
 * **オーケストレーターとその `spawn-runner` フック**: セッションのないマシン上、または Kubernetes ではランナーのない名前空間で、エグレスルールが選択する範囲の外で実行します。これらには Anthropic API への直接アクセスを与えます。
 * **[直接登録する](#register-a-runner-directly-with-anthropic)ランナー**: Anthropic API の[インバウンドアドレス](https://platform.claude.com/docs/en/api/ip-addresses#inbound-ip-addresses)への 443 番ポートでの通信も許可し、`api.anthropic.com` の hosts エントリを追加します。Kubernetes では、[`claude-runner-direct-api` ポリシー](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup#apply-the-runner-egress-rule)を適用し、それらのランナーにその `direct-api` ラベルを付与します。
-* **ライフサイクルフック自身のネットワーク呼び出し、SSH クローン、および[ランナーが独自の git 認証情報で行うプッシュ](#git-and-github-limits-behind-a-self-hosted-agent-proxy)**: これらはランナーのユーザーとして実行されるため、エグレスルールによってブロックされます。これらのために開いたホストは、セッションに対しても開かれます。
+* **ライフサイクルフック自身のネットワーク呼び出し、SSH クローン、および[ランナーがユーザー自身の git 認証情報で行うプッシュ](#git-and-github-limits-behind-a-self-hosted-agent-proxy)**: これらはランナーのユーザーとして実行されるため、エグレスルールによってブロックされます。これらのために開いたホストは、セッションに対しても開かれます。
   * **Anthropic API の [Anthropic 管理の git](#git-and-github-limits-behind-a-self-hosted-agent-proxy) からの git フェッチ**: ランナーが直接登録する場合を除き、これらはプロキシを経由できます。
 
 ### Agent Proxy を経由して登録されるランナーのエラー
@@ -64,7 +64,7 @@ Agent Proxy が停止している場合、それを経由して登録される�
 | Agent Proxy の名前を含むエラーに `(HTTP 407)` が表示され、ランナーが起動時に終了する | プロキシのすべてのコピーを更新します。[ランナーが起動時に使用するシークレット](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#secrets-and-data-in-each-part-of-a-proxy-setup)が最新であること、および [Agent Proxy キー](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#issue-and-place-the-agent-proxy-key)が同じ環境用であることを確認します。それでも失敗する場合は、Anthropic のアカウントチームに連絡してください。エラーが示すとおりにオプトアウトする前に、[ランナーを Anthropic に直接登録する](#register-a-runner-directly-with-anthropic)を参照してください。 |
 | ランナーが起動時に終了し、プロキシが `refused the connection (HTTP 403)` を返す | プロキシの前段にあるデバイスがランナーを拒否していないか確認します。そうでない場合は、組織のコンプライアンス設定がプロキシを許可していない可能性があるため、Anthropic のアカウントチームに連絡してください。 |
 | ランナーが起動時に終了し、プロキシが `refused the connection (HTTP 503)` を返す | [Agent Proxy を経由するリクエストのエラー](https://code.claude.com/docs/ja/self-hosted-agent-proxy-troubleshooting.md#errors-on-requests-through-the-agent-proxy)で `proxy unavailable` について挙げられている原因を確認します。 |
-| [エグレスルール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)の適用下にあるランナーが `RegisterRunner failed: getaddrinfo EAI_AGAIN api.anthropic.com` で終了する | ランナーは直接登録しようとしています。ランナーがプロキシのアドレスを取得していることを確認します。次に、ラッパースクリプトが起動するものも含め、古い `claude` がないか確認します。[プロキシのすべてのコピーを更新し、次にランナーの Claude Code を](https://code.claude.com/docs/ja/self-hosted-agent-proxy-troubleshooting.md#update-to-a-newer-agent-proxy-version) `latest` チャネルから更新します。最後に、[ランナーを直接登録させる設定](#register-a-runner-directly-with-anthropic)がないか確認します。DNS は閉じたままにし、`HTTPS_PROXY` は未設定のままにします。 |
+| [エグレスルール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)の適用下にあるランナーが `RegisterRunner failed: getaddrinfo EAI_AGAIN api.anthropic.com` で終了する | ランナーは直接登録しようとしています。ランナーがプロキシのアドレスを取得していることを確認します。次に、ラッパースクリプトが起動するものも含め、[古い `claude`](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup#runner-requirements-behind-the-agent-proxy) がないか確認します。[プロキシのすべてのコピーを更新し、次にランナーの Claude Code を更新します](https://code.claude.com/docs/ja/self-hosted-agent-proxy-troubleshooting.md#update-the-agent-proxy-or-replace-its-key)。最後に、[ランナーを直接登録させる設定](#register-a-runner-directly-with-anthropic)がないか確認します。DNS は閉じたままにし、`HTTPS_PROXY` は未設定のままにします。 |
 | 403 `proxy refused: with no live session, this credential carries only its own calls` | セッションが終了していないか確認します。拒否されたリクエストをランナーが送信しており、`Authorization` ヘッダーを除去している場合は、ランナーを直接登録します。 |
 | セッションが起動したプログラムで Anthropic API から 401 が返される | 原因の 1 つは、セッションのトークンが更新される前にプログラムが読み取ったトークンです。セッションにプログラムを再度起動させてください。 |
 
@@ -124,7 +124,7 @@ Claude が **Bearer** 認証情報で `gh api` を使用できるようにする
 
 両方を確認できない場合は VM を使用し、Agent Proxy キーをそのクラスターに配置しないでください。
 
-Pod を使用し、ランナーがそのクラスターを共有する場合は、ランナーの名前空間内でプロキシのノードを対象とする Pod をアドミッションポリシーで拒否するようにもしてください。この手順と関連する名前空間の設定については、[ランナーの権限、シークレット、ホストアクセスを制限する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#limit-runner-privileges-secrets-and-host-access)の **how to pass the secret a runner starts with** を展開してください。
+Pod を使用し、ランナーがそのクラスターを共有する場合は、ランナーの名前空間内でプロキシのノードを対象とする Pod をアドミッションポリシーで拒否するようにもしてください。この手順と関連する名前空間の設定については、[ランナーの権限、シークレット、ホストアクセスを制限する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#limit-runner-privileges-secrets-and-host-access)の **ランナーの起動に使うシークレットを渡す方法** を展開してください。
 
 ## Agent Proxy Pod の要件
 
@@ -134,7 +134,7 @@ Agent Proxy の Pod では、VM 用のプロキシの[サンプル systemd サ�
 
 プロキシのイメージは次の要件を満たす必要があります。
 
-* **プロキシのバイナリではなく、`latest` チャネルの Claude Code**: `run` コマンドは起動時にバイナリを `$XDG_DATA_HOME` にダウンロードします。このコマンドは、`emptyDir` の最上位フォルダーなど、他のユーザーが書き込めるフォルダーがそのパス上にある場合は拒否します。
+* **プロキシのバイナリではなく、Claude Code v2.1.352 以降**: `run` コマンドは起動時にバイナリを `$XDG_DATA_HOME` にダウンロードします。このコマンドは、`emptyDir` の最上位フォルダーなど、他のユーザーが書き込めるフォルダーがそのパス上にある場合は拒否します。
 * **イメージ内のユーザー**: プロキシのユーザー ID に対応するアカウントエントリ。これがないと、[`doctor`](https://code.claude.com/docs/ja/self-hosted-agent-proxy-troubleshooting#health-checks-for-the-agent-proxy) はログインチェックに失敗します。
 * **自動更新をオフにする**: イメージ内のそのユーザー用の[設定ファイル](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#create-the-agent-proxy-account-and-install-its-claude-code)で、またはコンテナの環境で `DISABLE_AUTOUPDATER` 変数を使用してオフにします。
 
@@ -422,7 +422,7 @@ Pod の準備ができたら、次の結果を確認します。
 * ランナーの Pod はプロキシの Service のポート 8443 に接続でき、別の名前空間の Pod は接続できない。
 * プロキシのコンテナは、Kubernetes API、ブロックした各範囲内のホスト、および自身のノードのいずれのアドレスにも接続できない。
 
-プロキシのコンテナからブロックされたホストをテストするには、ノード上の `10250` など、開いている HTTPS ポートに対して `curl --noproxy '*' --connect-timeout 5` を実行します。証明書エラーが表示された場合は、接続が通っていることを示します。いずれかのチェックが失敗した場合は、ポリシーを修正して再度適用します。一部のネットワークプラグインは依然として Pod から自身のノードへの到達を許可するため、ノードのアドレスが応答する場合は、プラグインの設定を確認してください。
+ブロックされたホストをプロキシのコンテナからテストするには、ノード上の `10250` など、開いている HTTPS ポートに対して `curl --noproxy '*' --connect-timeout 5` を実行します。証明書エラーが表示された場合は、接続が通っていることを示します。いずれかのチェックが失敗した場合は、ポリシーを修正して再度適用します。一部のネットワークプラグインは依然として Pod から自身のノードへの到達を許可するため、ノードのアドレスが応答する場合は、プラグインの設定を確認してください。
 
 ポリシーを削除するには、まずプロキシを停止し、修正したポリシーを適用してからプロキシを再び起動します。
 

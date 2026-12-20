@@ -26,9 +26,10 @@ Linux VM 上に[セルフホスト型 Agent Proxy](https://code.claude.com/docs/
 
 [始める前に](#before-you-start)を確認してから、次の順序でセットアップを進めます。
 
-1. 専用の VM 上で[プロキシをセットアップ](#set-up-the-self-hosted-agent-proxy)します。
-2. [ランナーがプロキシを使うように設定](#point-runners-at-the-agent-proxy)し、[ランナーの egress ルール](#apply-the-runner-egress-rule)の下でランナーを置き換えます。
-3. [ランナーがプロキシを使っていることを確認](#check-that-runners-use-the-agent-proxy)します。
+1. 環境の最初の Agent Proxy キーを発行する前に、[その環境のすべてのランナーを更新](#issue-and-place-the-agent-proxy-key)します。
+2. 専用の VM 上で[プロキシをセットアップ](#set-up-the-self-hosted-agent-proxy)します。
+3. [ランナーがプロキシを使うように設定](#point-runners-at-the-agent-proxy)し、[ランナーの egress ルール](#apply-the-runner-egress-rule)の下でランナーを置き換えます。
+4. [ランナーがプロキシを使っていることを確認](#check-that-runners-use-the-agent-proxy)します。
 
 ## 完了したセットアップの状態
 
@@ -133,7 +134,7 @@ VM を保護してください。そのディスクにはプロキシのキー�
 
 **2. アカウント用に Claude Code をインストールする**
 
-ネイティブインストーラーと `latest` チャネルを使用して、そのアカウント専用に [Claude Code をインストール](https://code.claude.com/docs/ja/setup.md#install-claude-code)します。プロキシにのみ使用してください。
+ネイティブインストーラーを使用して、そのアカウント専用に v2.1.352 以降の [Claude Code をインストール](https://code.claude.com/docs/ja/setup.md#install-claude-code)します。プロキシにのみ使用してください。
 
 **3. 自動更新をオフにする**
 
@@ -270,7 +271,13 @@ claude.ai で Agent Proxy キーを発行し、プロキシの VM 上のファ�
 
 > [!WARNING]
 >
-> 環境の最初の Agent Proxy キーを発行する前に、プロキシを使用しないランナーも含め、すべてのランナーについて `latest` チャネルから [Claude Code を更新](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#pin-the-version)してください。その後、実行中の各ランナーを置き換えます。これによりそのセッションは中断されます。環境にキーができると、古い Claude Code で起動したランナー上の新しいセッションは `Required update to continue` で失敗することがあります。実行中のセッションも失敗することがあります。
+> セルフホスト環境の最初の Agent Proxy キーを発行する前に、プロキシを使用しないランナーも含め、すべてのランナーを Claude Code v2.1.352 以降に更新してください。環境にキーができると、古い Claude Code で起動したランナー上の新しいセッションは `Required update to continue` で失敗することがあります。実行中のセッションも失敗することがあります。
+>
+> ランナーを置き換えたり停止したりするとそのセッションが中断され、[プッシュされていない作業が失われる](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#resumed-sessions-lose-unpushed-work)可能性があります。ランナーを更新するには、次の手順に従います。
+>
+> 1. [更新に備えてランナーを準備します](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#check-setup-before-update)。
+> 2. [Claude Code を更新します](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#pin-the-version)。
+> 3. 実行中の各ランナーを置き換えるか、[オンデマンドランナー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)の場合は停止します。
 
 キーを発行する前に、宛先の VM とキーファイルのパスを確認してください。キーは自分のターミナルから、プロキシのアカウントだけが読み取れるそのファイルに直接書き込みます。キーはそのファイルにのみ保持してください。
 
@@ -374,7 +381,7 @@ sudo -u agent-proxy -H /var/lib/agent-proxy/.local/bin/claude self-hosted-agent-
 
 ### セッションが Agent Proxy 経由で到達するホスト
 
-ランナーのセッションに適用される [Claude Tag バンドル](https://claude.com/docs/claude-tag/concepts/glossary#bundle)で、Anthropic API のホストと[デフォルトで許可される Anthropic ホスト](https://code.claude.com/docs/ja/self-hosted-agent-proxy-reference.md#anthropic-hosts-allowed-by-default)以外に、セッションが必要とする各ホストを許可します。サインインが必要なホストには認証情報を追加し、不要なホストには [**Domain**](https://claude.com/docs/claude-tag/admins/add-connections#add-a-domain) エントリを追加します。認証情報の値をプロキシ側に保持するには、[シークレット参照を使用](https://code.claude.com/docs/ja/self-hosted-agent-proxy-credentials.md#use-a-secret-reference)します。
+ランナーのセッションに適用される [Claude Tag バンドル](https://claude.com/docs/claude-tag/concepts/glossary#bundle)で、Anthropic API のホストと[デフォルトで許可される Anthropic ホスト](https://code.claude.com/docs/ja/self-hosted-agent-proxy-reference.md#anthropic-hosts-allowed-by-default)以外で、セッションが必要とする各ホストを許可します。サインインが必要なホストには認証情報を追加し、不要なホストには [**Domain**](https://claude.com/docs/claude-tag/admins/add-connections#add-a-domain) エントリを追加します。認証情報の値をプロキシ側に保持するには、[シークレット参照を使用](https://code.claude.com/docs/ja/self-hosted-agent-proxy-credentials.md#use-a-secret-reference)します。
 
 [Anthropic 管理の git](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) を使用しないランナーが HTTPS 経由でクローンする各 git ホストを許可します。新しいドメインエントリは[メソッドを変更する](https://claude.com/docs/claude-tag/admins/add-connections#add-a-domain)まで **Read-only** であり、`git clone` には `POST` が必要です。セッションが必要とするメソッドのみを許可してください。
 
@@ -446,7 +453,7 @@ openssl x509 -noout -fingerprint -sha256 -in interception-ca.crt
 
 * ランナーにアドレスを与える前に[ホストを許可](#hosts-that-sessions-reach-through-the-agent-proxy)します。その後、各ランナーとオーケストレーターで [`--agent-proxy-url`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) フラグを使用して `https://<proxy-host>:8443` を設定します。オーケストレーターを使用する場合、[`spawn-runner` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#the-spawn-runner-hook)は起動する各ランナーにアドレスを設定する必要があります。
 * ランナーを企業の egress プロキシ経由でプロキシにルーティングしないでください。[egress ルール](#apply-the-runner-egress-rule)の下では、ランナーの `HTTPS_PROXY` を未設定のままにします。
-* ラッパースクリプトや[ライフサイクルフック](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#lifecycle-hooks)でも、`latest` チャネルの最新の Claude Code を使用します。`claude self-hosted-runner --help` に `--no-agent-proxy-session-tokens` が表示されない場合は更新してください。Agent Proxy をサポートしていない `claude` は、環境変数内のプロキシのアドレスをエラーなしで無視するため、そのセッションは直接接続できてしまいます。
+* ラッパースクリプトや[ライフサイクルフック](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#lifecycle-hooks)でも、Claude Code v2.1.352 以降を使用します。Agent Proxy をサポートしていない `claude` は、環境変数内のプロキシのアドレスをエラーなしで無視するため、そのセッションは直接接続できてしまいます。
 * `claude` を起動するラッパースクリプトやライフサイクルフックでは、ランナーが渡す環境変数をそのまま引き継ぐようにします。そうしないと、ランナーのセッションがエラーなしで直接接続できてしまいます。
 * git 2.31 以降をインストールします。[Anthropic 管理の git](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays) については、[その要件](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#turn-the-anthropic-git-proxy-on)を参照してください。
 

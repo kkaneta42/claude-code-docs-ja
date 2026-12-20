@@ -209,14 +209,15 @@ rules:
 | `labels` | リポジトリに既存のラベルを追加し、自身が追加したラベルを削除する | ラベル 8 個。名前が `approvals:` または `claude-` で始まるものは不可 |
 | `reviewers` | レビュアーを追加し、自身が追加したレビュアーを削除する | レビュアー 8 人 |
 
-Approvals は、observe モードや一部のプルリクエストでは、実行の `tools` の一部を制限します。
+記載したツールは、[フォークや外部コントリビューターからのプルリクエスト](https://code.claude.com/docs/ja/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)でも機能します。プルリクエストの作成者は、実行がそれらのツールをどのように使うかを誘導するテキストを書くことができます。
 
-* **observe モードの場合**: 実行は `tools` のうち `findings` と `code` のみを保持します。Approvals は自身のコメントに指摘を一覧表示でき、新しいレビュースレッドは開きません。これは、ポリシーファイル、または分類器を指定し変更されたファイルに一致するすべてのルールが [`mode: observe`](https://code.claude.com/docs/ja/approvals-policy#rule-keys) を指定している間適用されます。
-* **一部のプルリクエストの場合**: 実行はコメント、ラベル、レビュースレッド、GitHub のレビューリクエストを追加しません。例としては、フォークからのプルリクエストや、作成者に書き込み権限がないプルリクエストがあります
+observe モードでは、実行は `tools` のうち `findings` と `code` のみを保持します。Approvals は、新しいレビュースレッドの代わりに、判定を説明するコメントの中に新しい指摘を一覧表示できます。これは、ポリシーファイル、または分類器を指定し変更されたファイルに一致するすべてのルールが [`mode: observe`](https://code.claude.com/docs/ja/approvals-policy#rule-keys) を指定している間適用されます。
 
 #### `labels`
 
 ラベルによってマージ、デプロイ、ワークフローが制御されている場合は、`labels` を付与しないでください。実行が追加するラベルはプルリクエスト上の実際のラベルであり、ラベルを読み取るものはすべてそれに基づいて動作する可能性があります。
+
+たとえば、メンテナーが[フォークのコミットを信頼できるものと認める](https://code.claude.com/docs/ja/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)と、プルリクエストのテキストによって実行が誘導され、シークレットを使ってワークフローを開始する `safe-to-test` ラベルが追加される可能性があります。
 
 #### `reviewers`
 

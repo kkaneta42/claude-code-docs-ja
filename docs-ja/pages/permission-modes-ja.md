@@ -26,7 +26,7 @@ Claude Code v2.1.283 以降では、auto モードはインタラクティブタ
 | :- | :- | :- |
 | `default` | 作業ディレクトリ内のファイル読み取りと、[サブエージェントの起動](https://code.claude.com/docs/ja/tools-reference.md#agent-tool-behavior)などの操作 | 機密性の高い作業、慣れていないコード |
 | [`acceptEdits`](#auto-approve-file-edits-with-acceptedits-mode) | 読み取り、ファイル編集、一般的なファイルシステムコマンド（`mkdir`、`touch`、`mv`、`cp` など） | レビュー中のコードの反復的な修正 |
-| [`plan`](#analyze-before-you-edit-with-plan-mode) | 読み取り、および [auto モード](#eliminate-prompts-with-auto-mode)が利用可能な場合は分類器が承認したコマンド | 変更前のコードベースの調査 |
+| [`plan`](#analyze-before-you-edit-with-plan-mode) | 読み取り、および [auto モード](#eliminate-prompts-with-auto-mode)の分類器が審査して承認したコマンド | 変更前のコードベースの調査 |
 | [`auto`](#eliminate-prompts-with-auto-mode) | すべて（バックグラウンドの安全性チェック付き） | 長時間のタスク、プロンプト疲れの軽減 |
 | [`dontAsk`](#allow-only-pre-approved-tools-with-dontask-mode) | 作業ディレクトリ内のファイル読み取りと事前承認済みのツール。プロンプトが表示されるはずの操作はすべて拒否されますが、インストールした [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) がそれらの呼び出しの一部を承認することはできます | 厳重に制限された CI やスクリプト |
 | [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | すべて（いくつかの例外あり） | 隔離されたコンテナや VM のみ |
@@ -315,7 +315,7 @@ plan モードは、作業を始める前に調査と変更の提案を行うよ
 計画中のシェルコマンドがどう扱われるかはセッションによって異なり、以下のケースのうち最初に該当するものが適用されます。
 
 * **bypass permissions が利用可能なインタラクティブなターミナルセッション**: 計画中のコマンドは、分類器もプロンプトもなしで実行できます。そこでも引き続きプロンプトが表示される操作については、[bypassPermissions モードですべてのチェックをスキップする](#skip-all-checks-with-bypasspermissions-mode)を参照してください。
-* **[auto モード](https://code.claude.com/docs/ja/auto-mode-config.md)が利用可能で、`useAutoModeDuringPlan` 設定がオン**（デフォルトでオン）: 分類器が、[クリティカルパスの削除](#critical-paths)の一部を除くシェルコマンドを、プロンプトを表示する代わりにレビューします。
+* **[auto モード](https://code.claude.com/docs/ja/auto-mode-config.md)が利用可能で、`useAutoModeDuringPlan` 設定がオン**（デフォルトでオン）: 分類器が、[クリティカルパスの削除](#critical-paths)の一部を除くシェルコマンドを、プロンプトを表示する代わりにレビューします。2027 年 2 月 16 日以降は、[このレビューの代わりに権限プロンプトが表示される場合があります](#permission-prompts-in-plan-mode)。
 * **auto モードが利用できない、または `useAutoModeDuringPlan` がオフ**: [組み込みの読み取り専用セット](https://code.claude.com/docs/ja/permissions.md#read-only-commands)に含まれないコマンドは、サンドボックスの [auto-allow モード](https://code.claude.com/docs/ja/sandbox-setup.md#sandbox-modes)が有効な場合も含めて、承認を求めるプロンプトが表示されます。
 
 plan モードでセッションを開始するには、`--permission-mode plan` フラグを渡します。
@@ -325,6 +325,23 @@ claude --permission-mode plan
 ```
 
 セッションで [`/plan` がサイドバーを開く](#plan-in-a-sidebar)場合を除き、`Shift+Tab` を押すか、単一のプロンプトの先頭に `/plan` を付けることでも plan モードに入れます。承認プロンプトが表示されていない状態で plan モードを終了するには、もう一度 `Shift+Tab` を押します。承認プロンプトでは `Shift+Tab` を押すと計画が承認されるため、先に `Esc` を押してください。
+
+### 2027 年 2 月 16 日以降の plan モードでの権限プロンプト
+
+2027 年 2 月 16 日以降、Claude Code v2.1.348 以降では、次のセッションで計画する際に、[auto モード](#eliminate-prompts-with-auto-mode)の分類器によるレビューの代わりに権限プロンプトが表示される場合があります。
+
+* Amazon Bedrock などの[クラウドプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)、または [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)を使用するセッション
+* リポジトリの設定ファイル以外で設定した環境変数によって[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)をオフにしているセッション
+* VS Code のテレメトリ設定がオフになっている VS Code 拡張機能のセッション
+
+その場合、分類器がレビューしていたはずのシェルコマンドについて承認を求められます。[組み込みの読み取り専用セット](https://code.claude.com/docs/ja/permissions.md#read-only-commands)に含まれるコマンドと、[許可ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)で承認されたコマンドは、権限プロンプトなしで実行できます。[`dontAsk` モード](#allow-only-pre-approved-tools-with-dontask-mode)から plan モードに入った場合、Claude Code は承認が必要なコマンドを拒否します。
+
+`dontAsk` モードから plan モードに入った場合を除き、2 月 16 日の変更は次のケースには適用されません。
+
+* auto モードから直接 plan モードに入った場合
+* `-p` または Agent SDK の実行で、権限プロンプトに応答できるものが何もない場合
+* セッションが、誰も参加していない[デスクトップのスケジュールタスク](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)である場合
+* セッションが[クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md)である場合
 
 ### 計画をレビューして承認する
 
@@ -802,7 +819,7 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
 | モード | 保護されたパスへの書き込み |
 | :- | :- |
 | `default`、`acceptEdits` | プロンプト表示 |
-| `plan` | [bypass permissions](#skip-all-checks-with-bypasspermissions-mode) が利用可能な対話型ターミナルセッションでは許可できます。それ以外の場合、計画中に [auto モード](#eliminate-prompts-with-auto-mode) が利用可能であれば分類器に回され、利用できない場合はプロンプトが表示されます |
+| `plan` | [bypass permissions](#skip-all-checks-with-bypasspermissions-mode) が利用可能な対話型ターミナルセッションでは許可できます。それ以外の場合、[分類器が計画中にコマンドをレビューする](#analyze-before-you-edit-with-plan-mode)ときは分類器に回され、レビューしないときはプロンプトが表示されます |
 | `auto` | 分類器にルーティングされ、分類器が判断 |
 | `dontAsk` | 拒否 |
 | `bypassPermissions` | 許可 |

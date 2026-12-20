@@ -829,7 +829,7 @@ Claude Code は、サンドボックス設定のパスとドメイン、およ�
 
 ## 管理設定
 
-一元的な制御が必要な組織の場合、管理者は管理設定をデプロイします。管理設定はユーザー設定およびプロジェクト設定よりも上位に位置します。それでも開発者は[一部の値を変更または追加](https://code.claude.com/docs/ja/managed-settings.md#what-a-developer-can-change)できます。サーバー管理設定はクライアント側の制御です。セッションがこれを適用しないケースについては[セキュリティに関する考慮事項](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)に記載されています。[管理設定をデプロイする](https://code.claude.com/docs/ja/managed-settings.md)では、配信メカニズム、管理層内での優先順位、および[管理設定のみが設定できるキー](https://code.claude.com/docs/ja/managed-settings.md#managed-only-settings)について説明しています。
+一元的な制御が必要な組織の場合、管理者は管理設定をデプロイします。管理設定はユーザー設定およびプロジェクト設定よりも上位に位置します。それでも開発者は[一部の値を変更したり、値に項目を追加したり](https://code.claude.com/docs/ja/managed-settings.md#what-a-developer-can-change)できます。サーバー管理設定はクライアント側の制御です。セッションがこれを適用しないケースについては[セキュリティに関する考慮事項](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)に記載されています。[管理設定をデプロイする](https://code.claude.com/docs/ja/managed-settings.md)では、配信メカニズム、管理層内での優先順位、および[管理設定のみが設定できるキー](https://code.claude.com/docs/ja/managed-settings.md#managed-only-settings)について説明しています。
 
 これらのキーの 1 つである[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly)は、管理設定を権限ルールの唯一の設定ソースにします。そのエントリには、Claude Code がその後無視するすべてのソースが記載されています。
 
@@ -886,14 +886,14 @@ Claude Code は git を実行して 2 つを区別し、フォルダを信頼し
 | `.claude/settings.json` 内の `permissions.allow` ルールと `additionalDirectories` | トラストダイアログを受け入れるまで使用されません。ダイアログは再度表示されます | 使用されません。Claude Code は stderr に [`this workspace has not been trusted`](https://code.claude.com/docs/ja/errors#workspace-has-not-been-trusted) 警告を出力します |
 | プロジェクト[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#hooks-in-subagent-frontmatter)のフロントマターフック、プロジェクト [`@skills-dir` プラグイン](https://code.claude.com/docs/ja/plugins/loading#plugins-shared-through-a-repository)、およびリポジトリまたは `--add-dir` ディレクトリからの [`extraKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#extraknownmarketplaces) エントリ | 使用されず、ダイアログは提供されません | 使用されません |
 | リポジトリまたは `--add-dir` ディレクトリからのサブエージェントのフロントマター内のインライン [`mcpServers`](https://code.claude.com/docs/ja/sub-agents#scope-mcp-servers-to-a-subagent) | 使用されず、ダイアログは提供されません | 使用されません |
-| `.mcp.json` 内のサーバー。リポジトリが[独自の設定で承認](https://code.claude.com/docs/ja/mcp.md#project-server-approvals-and-workspace-trust)するものを含む | Claude Code は接続する前にユーザーに確認します。リポジトリ独自の承認はカウントされません | 承認されているかどうかに関わらず接続されます。SDK は `settingSources` がプロジェクト設定を含む場合にのみそれらを読み込みます。同じフォルダの `claude mcp list` はそのようなサーバーを依然として保留中として報告します |
+| `.mcp.json` 内のサーバー。リポジトリが[独自の設定で承認](https://code.claude.com/docs/ja/mcp.md#project-server-approvals-and-workspace-trust)するものを含む | Claude Code は接続する前にユーザーに確認します。リポジトリ独自の承認はカウントされません | 承認されているかどうかに関わらず、確認なしで接続されます。SDK は `settingSources` がプロジェクト設定を含む場合にのみそれらを読み込みます。同じフォルダの `claude mcp list` はそのようなサーバーを依然として保留中として報告します |
 | `.mcp.json` 内のサーバー上の [`headersHelper`](https://code.claude.com/docs/ja/mcp#trust-a-folder-before-its-headershelper-runs) | トラストダイアログを受け入れるまで実行されません。ダイアログは再度表示されます。Claude Code はそれまでサーバーを静的 `headers` のみで接続します | 実行されません。Claude Code はサーバーを静的 `headers` のみで接続し、サーバーごとに stderr に [`headersHelper not run`](https://code.claude.com/docs/ja/errors#headershelper-not-run) 行を出力します |
 
 `claude remote-control` が提供するディレクトリのサブフォルダで [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションを開始した場合、そのサブフォルダまたはそのリポジトリを信頼した場合を除き、`claude -p` 列が適用されます。
 
 このフォルダを信頼する必要がある行については、手動で信頼してください。`~/.claude.json` で `projects["<path>"].hasTrustDialogAccepted` を `true` に設定します。`<path>` はリポジトリルート、またはリポジトリ外のフォルダ自体です。Claude Code はスキップされたサブエージェントフックまたはインライン MCP サーバーのデバッグログ行、スキップされた許可ルールの stderr 警告、およびスキップされたヘルパーの `headersHelper not run` 行に正確なキーを出力します。
 
-自分が書いていないリポジトリで `claude -p` を実行する前に、マシンで実行される可能性があるものを決定してください。
+自分が書いていないリポジトリで `claude -p` を実行する前に、マシンで実行を許可するものを決定してください。
 
 * `--setting-sources user` を渡すか、SDK の `settingSources` をプロジェクト設定なしで設定して、Claude Code がプロジェクトの設定ファイルも `.mcp.json` も読み込まないようにします
 * [`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) で起動して、Claude Code がプロジェクトのフック、スキル、カスタムコマンド、サブエージェント、`.mcp.json` サーバーをスキップするようにします。プロジェクトの `env` ブロックと、その設定ファイル内の `awsAuthRefresh` などのヘルパーは依然として適用され、Claude Code は `apiKeyHelper` を `--settings` からのみ読み込みます

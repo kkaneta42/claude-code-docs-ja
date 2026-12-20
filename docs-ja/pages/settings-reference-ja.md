@@ -24,7 +24,7 @@ agent:
 
 | Key | Description | Topic | Scope |
 | :- | :- | :- | :- |
-| [`advisorModel`](#advisormodel) | Claude が [advisor ツール](https://code.claude.com/docs/ja/advisor.md)に問い合わせたときに応答するモデルを選択します | モデルと応答 | Any file |
+| [`advisorModel`](#advisormodel) | advisor は非推奨であり、2027 年 1 月以降オフになります。Claude が [advisor ツール](https://code.claude.com/docs/ja/advisor.md)に問い合わせたときに応答するモデルを選択します | モデルと応答 | Any file |
 | [`agent`](#agent) | 名前付きの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)として、そのプロンプト、ツール、モデルでセッションを開始します | エージェント、セッション、worktree | Any file |
 | [`agentPushNotifEnabled`](#agentpushnotifenabled) | Claude が必要と判断したときに[スマートフォンへのプッシュ通知](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications)を送信できるようにします | リモート、デスクトップ、通知 | Any file |
 | [`allowAllClaudeAiMcps`](#allowallclaudeaimcps) | デプロイされた [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp#exclusive-control-with-managed-mcp-json) と併せて、Claude Code が自ら取得する [claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md)を読み込みます | MCP | Managed |
@@ -240,7 +240,7 @@ agent:
 | [`skillListingBudgetFraction`](#skilllistingbudgetfraction) | [スキル一覧](https://code.claude.com/docs/ja/skills.md#skill-descriptions-are-cut-short)のために確保するコンテキストを増減します | メモリとコンテキスト | Any file |
 | [`skillListingMaxDescChars`](#skilllistingmaxdescchars) | [スキル一覧](https://code.claude.com/docs/ja/skills.md#skill-descriptions-are-cut-short)での各スキルの説明の長さに上限を設定します | メモリとコンテキスト | Any file |
 | [`skillOverrides`](#skilloverrides) | SKILL.md を編集せずに[スキルを非表示にしたり折りたたんだり](https://code.claude.com/docs/ja/skills.md#override-skill-visibility-from-settings)します | プラグインとスキル | Any file |
-| [`skipAutoPermissionPrompt`](#skipautopermissionprompt) | 組み込みのデフォルトによってではなく自分で初めて [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)に入ったときに Claude Code が表示する、1 回限りの通知をスキップします | 権限設定 | User or managed |
+| [`skipAutoPermissionPrompt`](#skipautopermissionprompt) | v2.1.353 以降では何もしません | 権限設定 | User or managed |
 | [`skipDangerousModePermissionPrompt`](#skipdangerousmodepermissionprompt) | [bypassPermissions モード](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)に入る前の確認ダイアログをスキップします | 権限設定 | User, local, or managed |
 | [`skipWebFetchPreflight`](#skipwebfetchpreflight) | Anthropic に到達できないときに [WebFetch のホスト名チェック](https://code.claude.com/docs/ja/tools-reference.md#webfetch-tool-behavior)をスキップします | プライバシーとテレメトリ | Any file |
 | [`spellcheck`](#spellcheck) | インストールした[スペルチェッカー](https://code.claude.com/docs/ja/interactive-mode.md#check-spelling-as-you-type)で、プロンプト入力内のスペルミスに下線を引きます | インターフェースとターミナル | User or managed |
@@ -295,7 +295,7 @@ Claude Code が使用するモデルと、その応答のしかたを選択し�
 
 ### `advisorModel`
 
-Claude がサーバー側の [advisor ツール](https://code.claude.com/docs/ja/advisor.md)を呼び出したときに応答するモデルを選択します。設定を解除すると advisor はオフになります。advisor はメインモデルと同等以上の能力を持つ必要があります。受け入れられる組み合わせと、受け入れられない組み合わせを選択した場合の動作については、[advisor モデルを選択する](https://code.claude.com/docs/ja/advisor.md#choose-an-advisor-model)を参照してください。
+advisor は非推奨であり、2027 年 1 月以降オフになります。Claude がサーバー側の [advisor ツール](https://code.claude.com/docs/ja/advisor.md)を呼び出したときに応答するモデルを選択します。設定を解除すると advisor はオフになります。advisor はメインモデルと同等以上の能力を持つ必要があります。受け入れられる組み合わせと、受け入れられない組み合わせを選択した場合の動作については、[advisor モデルを選択する](https://code.claude.com/docs/ja/advisor.md#choose-an-advisor-model)を参照してください。
 
 通常、このキーを手動で編集することはありません。`/advisor` を実行すると、現在の選択、advisor として使用できるモデル、および **No advisor** を表示するピッカーが開きます。Claude Code は選択内容を `~/.claude/settings.json` のこのキーに保存します。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) クライアントから選択した場合や、リモートワーカーに接続されたセッションで選択した場合、その選択はそのセッションにのみ適用され、このキーは変更されません。
 
@@ -669,7 +669,7 @@ Claude Code は解析できない行を削除し、残りを保持します。[�
 | フィールド | 型 | 機能 |
 | :- | :- | :- |
 | `multiplier` | 0 より大きく 10 以下の数値 | `overrides` の行が対象としているかどうかにかかわらず、Claude Code が計算するすべてのコストをスケーリングします。1 未満は割引、1 より大きい値は上乗せです |
-| `overrides` | モデル ID から、`input`、`output`、`cacheRead`、`cacheWrite5m`、`cacheWrite1h`（それぞれ 0 から 10000）を持つ料金オブジェクトへのマップ | そのモデルの 100 万トークンあたりの USD 料金です。[`modelPricing` の行が適用されるモデル](#which-models-a-modelpricing-row-applies-to)を参照してください |
+| `overrides` | モデル ID から料金オブジェクトへのマップ。料金オブジェクトには `input`、`output`、`cacheRead`、`cacheWrite5m`、`cacheWrite1h` が含まれ、それぞれ 0 から 10000 の値 | そのモデルの 100 万トークンあたりの USD 料金。[行が適用されるモデル](#which-models-a-modelpricing-row-applies-to)を参照してください |
 
 各 `overrides` の行には 5 つの料金すべてが必要です。ただし、従来の `cacheWrite` を指定すると、設定されていないキャッシュ書き込み料金がその値で補完されます。v2.1.334 より前のバージョンでは `cacheWrite` が必要です。
 
@@ -962,7 +962,7 @@ Claude Code が plan モード中にシェルコマンドを確認するため�
 * **スコープ**: [`User, local, or managed`](#scopes)。
   * これらのファイルのいずれか、または `--settings` で `false` が設定されていると、オフになります。ただし、[`--setting-sources`](https://code.claude.com/docs/ja/cli-reference#cli-flags) などのオプションでそのユーザーまたはローカルファイルを除外した場合は除きます。除外されたファイルを無視するには Claude Code v2.1.314 以降が必要です
 * **タイプ**: ブール値
-  * `true`: 未設定と同じです。auto モードが利用可能な場合、分類器は計画中にシェルコマンドを確認します
+  * `true`: 未設定と同じです。auto モードが利用可能な場合、分類器は[計画中にシェルコマンドを確認できます](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)
   * `false`: 組み込みの読み取り専用セット外のすべてのコマンドに対して権限プロンプトが表示されます
 * **デフォルト**: `true`
 
@@ -1279,13 +1279,13 @@ v2.1.223 より前では、Claude Code はバイパスが無効になってい�
 
 ### `skipAutoPermissionPrompt`
 
-組み込みデフォルトによってセッションが auto モードで開始された場合ではなく、ユーザー自身の設定やモードセレクターなどを通じて初めて auto モードに入ったときに Claude Code が表示する、[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を説明する 1 回限りの通知をスキップします。Claude Code はその通知を 1 回表示した後、表示済みであることを記録するため、このキーは通知がまだ表示されていない場合にのみ意味を持ちます。
+`skipAutoPermissionPrompt` 設定は、v2.1.353 以降では何の効果もありません。Claude Code は引き続きこのキーを受け付けるため、設定ファイルに残したままにしておいても問題ありません。
+
+v2.1.352 以前では、このキーを `true` に設定すると、ユーザーまたは組織が [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)をオンにした後に表示される 1 回限りのターミナル通知をスキップできます。
 
 * **スコープ**: [`User or managed`](#scopes)。リポジトリがこれを設定することはできません。
 * **タイプ**: ブール値
-  * `true`: Claude Code は通知をスキップします
-  * `false`: 未設定と同じです。これらのファイルのいずれかが `true` を設定しない限り、通知が 1 回表示されます
-* **デフォルト**: 未設定。通知が 1 回表示されます
+* **デフォルト**: 未設定
 
 ```json settings.json theme={null}
 {

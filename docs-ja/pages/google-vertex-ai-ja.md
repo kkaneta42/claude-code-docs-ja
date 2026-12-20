@@ -23,12 +23,13 @@ Contact sales
 
 > [!NOTE]
 >
-> 次の場合は、別のページを参照してください。
+> Claude Models on Google Cloud（Anthropic 管理）を使用する場合、または Claude Desktop アプリの **Code** タブで Agent Platform を使用する場合は、別のセットアップ手順が必要です。
 >
 > * **Claude Models on Google Cloud（Anthropic 管理）**：[その Claude Code セットアップページ](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)に従ってください
-> * **どの Google Cloud サービスを使用しているかわからない場合**：[Which offering are you using?](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/overview#which-offering-are-you-using) を参照してください
 > * **組織が Claude Desktop アプリをインストールした場合の Code タブ**：管理者に [Agent Platform 用にアプリを設定する](https://claude.com/docs/third-party/claude-desktop/vertex)よう依頼してください
 > * **Claude Desktop アプリを自分でインストールする場合の Code タブ**：[単一マシンのセットアップ手順](https://claude.com/docs/third-party/claude-desktop/installation#single-machine-setup)に従い、[Agent Platform の接続値とモデル値](https://claude.com/docs/third-party/claude-desktop/vertex#configure-the-app)を入力してください
+>
+> 2 つの Google Cloud サービスのどちらを使用しているかを確認するには、[Which offering are you using?](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/overview#which-offering-are-you-using) を参照してください。
 
 ## 前提条件
 

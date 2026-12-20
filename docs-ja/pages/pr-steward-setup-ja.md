@@ -280,19 +280,21 @@ PR Steward は、すでに `claude-pr-steward-watching` ラベルが付いてい
 
 ### セルフホスト環境で PR Steward を実行する
 
-PR Steward を実行する環境として、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)を選択できます。そのランナーには Claude Code v2.1.317 以降が必要です。[承認とマージに関する制限](https://code.claude.com/docs/ja/pr-steward-security.md#limits-on-approvals-and-merges)は、Anthropic ホストのセッションについてのみ記載されています。[Anthropic 管理の git](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) を使用していないランナーでは、PR Steward はランナー自身の git 認証情報でプッシュします。
+PR Steward を実行する環境として、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)を選択できます。そのランナーには Claude Code v2.1.317 以降が必要です。
+
+> [!NOTE]
+>
+> [2027 年 2 月 16 日](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#when-the-fallback-ends)以降、PR Steward を実行するには、ランナーに Claude Code v2.1.345 以降が必要です。その日付までに、[auto モード用にランナーを更新する](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#update-runners-for-auto-mode)の手順に従ってください。PR Steward の最小バージョン以上を維持するには、Claude Code の新しいリリースが公開されるたびに[ランナーをアップグレード](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#pin-the-version)してください。
+>
+> ランナーで [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) を `0` に設定している場合は、プロキシやゲートウェイが [auto モードのサーバーレビューをそのまま転送する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ことを確認してから、この変数を削除してください。これは一時的な設定です。
+
+[承認とマージに関する制限](https://code.claude.com/docs/ja/pr-steward-security.md#limits-on-approvals-and-merges)は、Anthropic ホストのセッションについてのみ記載されています。[Anthropic 管理の git](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) を使用していないランナーでは、PR Steward はランナー自身の git 認証情報でプッシュします。
 
 > [!WARNING]
 >
 > セルフホスト環境では、Claude は[セッションが読み取れる任意の GitHub 認証情報](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#harden-your-deployment)を使用して GitHub に直接アクセスできます。この方法で行われた承認を Anthropic のサービスが拒否することはできません。GitHub は、その承認を必須の承認数にカウントすることがあります。
 
 セルフホスト環境では、PR Steward はランナーからも、ランナーがチェックアウトしたプルリクエストからも、`CLAUDE.md` やルールファイルを読み込みません。[管理された `CLAUDE.md`](https://code.claude.com/docs/ja/memory#deploy-organization-wide-claude-md) も読み込みません。PR Steward に従わせたい内容は、[リポジトリのデフォルトブランチ](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository)に配置してください。
-
-> [!NOTE]
->
-> PR Steward の最小バージョン以上を維持するには、Claude Code の新しいリリースが公開されるたびに[ランナーをアップグレード](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#pin-the-version)してください。
->
-> ランナーで [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/ja/env-vars) を `0` に設定している場合は、プロキシやゲートウェイが [auto モードのサーバーレビューをそのまま転送する](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#make-the-session-eligible)ことを確認してから、この変数を削除してください。これは一時的な設定です。
 
 ### Claude Tag バンドルから PR Steward に認証情報を渡す
 

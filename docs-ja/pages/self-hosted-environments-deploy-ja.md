@@ -91,7 +91,7 @@ agent:
 * **`statsig.anthropic.com`、`*.sentry.io`、`claude.ai`、`platform.claude.com`**：これらのホストは一部の古いエンタープライズネットワークチェックリストに記載されていますが、ランナーはこれらに到達しません。機能フラグのフェッチは `api.anthropic.com` に送られ、ランナーはインタラクティブ OAuth ではなく環境シークレットで認証します。
 * **`mcp-proxy.anthropic.com`**：セルフホストセッションはこれを使用しません。組織でコネクタ配信が有効な場合、組織の claude.ai コネクタは `api.anthropic.com` を通じてセッションに届きます。[MCP サーバー](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#mcp-servers)を参照してください。
 
-以下のホスト側フローは `claude.ai` に到達するため、セッションコンテナの出力を広げるのではなく、出力でこれを許可しているホストから実行してください：
+以下のホスト側フローは `claude.ai` に到達するため、セッションコンテナの送信トラフィックを広げるのではなく、送信トラフィックでこれを許可しているホストから実行してください：
 
 * **ワンラインインストーラー**：インストール時に `claude.ai` から `install.sh` をフェッチします。
 * **インタラクティブな `claude auth login`**：`claude.ai`、`claude.com`、`platform.claude.com` を通じてサインインします。[ガイド付きセットアップ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#run-the-guided-setup)、`doctor` のサインイン済みモード、[CI ディスパッチ](https://code.claude.com/docs/ja/self-hosted-environments-testing.md#authenticate-from-ci)がこれを使用します。サインインに使用するブラウザーは、claude.ai サインインページのブラウザーチェックも `hcaptcha.com`、`*.hcaptcha.com`、`challenges.cloudflare.com` から読み込みます。組織でシングルサインオンを使用している場合、そのブラウザーは `sso.claude.com` 経由でリダイレクトされることもあります。
@@ -201,7 +201,7 @@ ID がない場合、`git commit` は `Please tell me who you are` で失敗し�
 
 git ホストが認証情報を拒否するか、認証情報を設定しなかった場合、ランナーは数回再試行してから失敗します。リポジトリがセッションがプッシュする結果のリポジトリである場合、ランナーはリポジトリ準備に失敗します。セッションが読み取り専用のリポジトリの場合、[トラブルシューティング](#troubleshooting)はランナーがスキップする場合をカバーしています。ランナーはこれらの設定をセッション環境に渡しません。
 
-`GIT_SSH_COMMAND` または `GIT_ASKPASS` で名前を付けるプログラムを、セッションが書き込めない場所に保持してください。[強化チェックリスト](#harden-your-deployment)がフックディレクトリとラッパースクリプトに要求する方法と同じです。そのプログラムのコマンドラインのキーまたはファイルについても同じです。ランナー独自の git は、クローンまたはフェッチするときにそのプログラムを実行します。
+`GIT_SSH_COMMAND` または `GIT_ASKPASS` で指定するプログラムを、セッションが書き込めない場所に保持してください。[強化チェックリスト](#harden-your-deployment)がフックディレクトリとラッパースクリプトに要求する方法と同じです。そのプログラムのコマンドラインのキーまたはファイルについても同じです。ランナー独自の git は、クローンまたはフェッチするときにそのプログラムを実行します。
 
 チェックアウトディレクトリがランナープロセスと異なる uid で所有されている場合、git は操作を拒否します。`safe.directory` を追加してください：
 
@@ -342,9 +342,9 @@ Anthropic 管理の git を使用する場合は、イメージに GitHub CLI �
 
 セッションのトークンを Anthropic 管理の git に運ぶ git 接続の場合、ランナーは 2 つの変数を次のように適用します。[`command` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#command)はセッションの環境で開始するため、git がセッション内で取得するものを取得します：
 
-* **`GIT_SSL_CAINFO`**：git が Anthropic 管理の git に対してチェックするものは、git が実行される場所によって異なります：
+* **`GIT_SSL_CAINFO`**：git が何を基準に Anthropic 管理の git をチェックするかは、git が実行される場所によって異なります：
   * **ランナー独自のクローンとフェッチ**：変数なしで実行され、ランナーが書き込むセッションごとの証明書ファイルに対して Anthropic 管理の git をチェックします。ランナーは、ランナーホストのシステム CA バンドルと指定したファイル内の証明書からそのファイルを作成します。
-  * **セッション内の git**：変数の代わりに `http.sslCAInfo` 設定を取得し、ファイルに名前を付けます。また、セッションごとのファイルに対して Anthropic 管理の git をチェックする `http.<url>.sslCAInfo` エントリを取得します。
+  * **セッション内の git**：変数の代わりに、指定したファイルを示す `http.sslCAInfo` 設定を取得します。また、セッションごとのファイルに対して Anthropic 管理の git をチェックする `http.<url>.sslCAInfo` エントリを取得します。
   * **`checkout` および `post-session` フック**：変数を変更されずに継承します。
 * **`GIT_SSL_NO_VERIFY`**：どの証明書チェックが無効のままになるかは、git が実行される場所によって異なります：
   * **ランナー独自のクローンとフェッチ**：変数なしで実行され、提示される証明書をチェックします。
@@ -373,7 +373,7 @@ Claude が Claude Tag チャンネルのセッションに github.com のリポ�
 
 **3. リポジトリへのアクセスを付与する**
 
-[Claude Tag 管理設定](https://claude.ai/admin-settings/claude-tag)で、チャンネル、またはそのチャンネルを含むより広いスコープ（その Slack ワークスペースまたは Slack 全体）にリポジトリへのアクセスを付与します。Owner ロールまたは Claude Tag Admin 権限を持つユーザーが付与できます。チャンネルマネージャーも、自分の GitHub アカウントがリポジトリの管理者であれば、自分のチャンネルにリポジトリを追加できます。[リポジトリへのアクセスを付与する](https://claude.com/docs/claude-tag/admins/configure-github#grant-repository-access)を参照してください。
+[Claude Tag 管理者設定](https://claude.ai/admin-settings/claude-tag)で、チャンネル、またはそのチャンネルを含むより広いスコープ（その Slack ワークスペースまたは Slack 全体）にリポジトリへのアクセスを付与します。Owner ロールまたは Claude Tag Admin 権限を持つユーザーが付与できます。チャンネルマネージャーも、自分の GitHub アカウントがリポジトリの管理者であれば、自分のチャンネルにリポジトリを追加できます。[リポジトリへのアクセスを付与する](https://claude.com/docs/claude-tag/admins/configure-github#grant-repository-access)を参照してください。
 
 その後、チャンネルで新しいスレッドを開始し、最初のメッセージで[リポジトリ名を指定](https://claude.com/docs/claude-tag/admins/configure-github#how-granted-repositories-reach-a-session)してください。
 
@@ -447,7 +447,7 @@ docker build \
 
 このコマンド置換は現在の `stable` リリース番号を調べてビルド引数として渡すため、新しい stable リリースの後に同じコマンドを実行すると、ダウンロードレイヤーが新しいバイナリで再ビルドされます。再現可能なビルドのために特定のリリースに固定するには、バージョン番号を `CLAUDE_CODE_VERSION` として直接渡してください。stable チャネルより新しいリリース（[新しくリリースされたモデルが必要とする](https://code.claude.com/docs/ja/model-config.md)リリースなど）が必要な場合は、参照先 URL の `stable` を `latest` に置き換えてください。
 
-[セルフホスト型 Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を使用する場合は、`latest` チャネルの Claude Code でビルドしてください。[egress チェックスクリプト](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#save-the-egress-check-script)を使用するには、`iputils-ping` パッケージも追加してください。
+[セルフホスト型 Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を使用する場合は、Claude Code v2.1.352 以降でビルドしてください。[egress チェックスクリプト](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#save-the-egress-check-script)を使用するには、`iputils-ping` パッケージも追加してください。
 
 ## セッション用に CPU とメモリをサイズ設定する
 
@@ -760,7 +760,7 @@ secrets:
 クローンはイメージ内または永続ボリューム上に用意します。
 
 * **イメージ内のクローン**: ランナーイメージのビルド時に、そのパスにクローンを配置してイメージに含めます。これにより、新しいコンテナはすべて、ディスクを再利用することなくウォームなクローンを持った状態で起動します。
-* **永続ボリューム上にクローンを配置する**: [`--lock-to-account`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) で 1 人のユーザーアカウントにプリロックされたランナーで、`--base-dir` を永続ボリュームに指定すると、ディスクはそのアカウントのみを提供します。プリロックされたランナーは Claude Tag チャネルセッションを取得しないため、このオプションはそれらを提供するランナーには適用されません。
+* **永続ボリューム上にクローンを配置する**: [`--lock-to-account`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) で 1 人のユーザーアカウントにプリロックされたランナーで、`--base-dir` を永続ボリュームに指定します。これにより、ディスクはそのアカウントにのみ使用されます。プリロックされたランナーは Claude Tag チャネルセッションを取得しないため、このオプションはそれらを提供するランナーには適用されません。
 
 `--base-dir` の外にあるクローンを使用するには、`--capacity 1` で [`--repository-folder`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) にその実際のパスを渡します（例: `--repository-folder acme/api=/volumes/warm/api`）。ランナーはセッションごとにクローンの追跡対象ファイルをリセットします。各ランナーには専用のコピーを用意し、すべてのランナーで同じパスに配置してください。各ランナーを新しいコピーで起動するか、固定フリートのランナーを `--lock-to-account` でプリロックしてください。
 

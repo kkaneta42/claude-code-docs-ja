@@ -125,7 +125,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
     </tr>
 
     <tr>
-      <td>[Advisor](https://code.claude.com/docs/ja/advisor.md)</td>
+      <td>[Advisor](https://code.claude.com/docs/ja/advisor.md)（非推奨）：2027 年 1 月以降オフになります</td>
       <td>✓</td>
       <td>✓</td>
       <td>✗</td>

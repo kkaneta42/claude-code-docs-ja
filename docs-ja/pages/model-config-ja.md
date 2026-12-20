@@ -564,8 +564,6 @@ v2.1.280 より前は、`default` は Pro と Team Standard では Sonnet 5 に�
 
 許可されている古いバージョンへの置き換えは、Anthropic API と [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) に適用されます。デプロイでプロバイダー固有のモデル ID を使用する Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry、Mantle では、アップグレード先のモデルが除外されている場合、plan モードはセッションのモデルのままになります。
 
-計画の境界で切り替えるのではなく、タスクの途中で Claude が 2 つ目のモデルに相談するタイミングを判断するハイブリッドアプローチについては、[advisor ツール](https://code.claude.com/docs/ja/advisor.md)を参照してください。
-
 ### フォールバックモデルチェーン
 
 プライマリモデルが過負荷状態、利用不可、またはその他の再試行不可能なサーバーエラーを返した場合、Claude Code はリクエストを失敗させる代わりにフォールバックモデルに切り替えることができます。[モデルがアカウントで利用できない](#when-a-model-is-not-available-to-your-account)場合にも、Claude Code は切り替えることができます。

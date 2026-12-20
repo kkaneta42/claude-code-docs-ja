@@ -346,10 +346,11 @@ OAuth 2.0 の認証情報を使用する、またはクラウド API を呼び�
 | シークレット参照を使用するリクエストが拒否される | 次の順に確認します。`SELF_HOSTED_AGENT_PROXY_SECRETS_FILE` が設定されていること、その id が[シークレットファイル](https://code.claude.com/docs/ja/self-hosted-agent-proxy-credentials.md#secrets-file-entries)にあること、その値が存在し空でないこと、ホストがその `allowed_hosts` に含まれていること。シークレットファイルまたは設定を変更した後は、プロキシを再起動します。新しい `file:` の値は再起動なしで反映されます。 |
 | セッションが呼び出すホストが `secret:<id>` を受け取る | **Use secret references from your self-hosted agent proxy** チェックボックスを選択した状態で、認証情報を再入力します。 |
 | `agent_proxy_hook_failed` 行と、503 が返されるリクエスト | リクエストフックが失敗しており、行の `reason` フィールドが失敗の種類を示します: `start`、`exit`、`response`、`timeout`、`busy`、`body`、`body_timeout`、`files`、または `canceled`。[リクエストフックのテスト](https://code.claude.com/docs/ja/self-hosted-agent-proxy-hooks.md#test-a-request-hook)の説明に従って、サンプルリクエストでフックを実行します。 |
-| 起動時の `agent_proxy_hook_missing` | プロキシがフックフォルダーに `request` ファイルを見つけられなかったか、フォルダーを見つけられなかったため、リクエストフックなしで動作しています。[リクエストフックのインストール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-hooks.md#install-a-request-hook)の説明に従ってフックをインストールして読み込みます。その後、プロキシを再起動します。 |
+| 起動時の `agent_proxy_hook_missing` | プロキシがフックフォルダーに `request` ファイルを見つけられなかったか、フォルダーを見つけられなかったため、リクエストフックなしで動作しています。[リクエストフックのインストール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-hooks.md#install-a-request-hook)の説明に従ってフックをインストールし、内容を確認します。その後、プロキシを再起動します。 |
 | 起動時の `secret config: entry <n> of <m> (ids sorted)` | id 順でエントリを数えて、シークレットファイルのそのエントリを修正し、プロキシを再起動します。 |
 | `not a CA`、`lacks a subject key identifier`、`omits CertSign`、`the CA's key must be RSA`、`combined CA PEM` などの CA エラー | [Agent Proxy のサービング CA の置き換え](#replace-the-serving-ca-of-the-agent-proxy)に従います。ただし、新しい 2 つの `interception-ca` ファイルだけを使用してください。 |
 | ランナーが起動時に Agent Proxy URL に関するエラーで終了する | `spawn-runner` フックまたはランナーのイメージが渡す URL を修正します。URL は `https://` で始まり、ユーザー名やパスワードを含まない必要があります。また、Agent Proxy URL と組み合わせられない `--proxy-authorization-command` と `--proxy-authorization-file` を削除し、[ランナーの要件](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)を満たしてください。 |
+| Agent Proxy に言及するメッセージ内の `Required update to continue:` | 稼働中のプロキシの背後にあるランナーの場合は、[プロキシを更新してから、ランナーを更新します](#update-the-agent-proxy-or-replace-its-key)。その他のランナーの場合は、[更新手順に従います](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#issue-and-place-the-agent-proxy-key)。 |
 | セッションがキューに留まり、ランナーのログに `--agent-proxy-url` を削除するよう指示する `[runner:error]` 行がある | Anthropic のアカウントチームにお問い合わせください。 |
 
 ## 次のステップ

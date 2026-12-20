@@ -172,7 +172,7 @@ Desktop を通じてサインインするのは SSH セッション自体だけ�
 リモートマシンが再起動した場合、またはそのマシンが SSH 接続の終了時にプロセスを終了させる場合、タスクは停止します。
 
 * **Linux のリモートマシン**: systemd-logind の `KillUserProcesses` 設定が `yes` で、自分のユーザーに適用されているかどうかを、マシンの管理者に確認してください。該当する場合は、[自分のユーザーを除外する](https://code.claude.com/docs/ja/desktop-ssh-admin.md#when-the-processes-stop)よう依頼してください。
-* **[Windows のリモートマシン](https://code.claude.com/docs/ja/desktop-ssh-admin.md#windows-remote-machines)**: SSH サーバーが、プログラムをそれを起動した接続より長く存続させることがわかっている場合を除き、タスクの実行中は Desktop を接続したままにします
+* **[Windows のリモートマシン](https://code.claude.com/docs/ja/desktop-ssh-admin.md#windows-remote-machines)**: Microsoft の OpenSSH Server 9.5 では、接続が閉じてもタスクは実行を続けます。別のバージョンまたは別の SSH サーバーの場合は、SSH サーバーが、プログラムをそれを起動した接続より長く存続させることがわかっている場合を除き、タスクの実行中は Desktop を接続したままにします。
 
 ### タスクを一晩実行したままにする
 

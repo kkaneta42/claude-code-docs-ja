@@ -18,7 +18,7 @@ agent:
 
 プロキシは、セッションのリクエストを転送する前に Anthropic に確認します。Anthropic がリクエストを許可すると、プロキシは組織がそのリクエストのホスト用に保存した認証情報を追加し、リクエストを転送します。これにより、セッションにサービスの認証情報を渡すことなく、社内の API やツールをセッションから使用できます。プロキシのセットアップについては、[セルフホスト型 Agent Proxy のセットアップ](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md)を参照してください。
 
-このプロキシはパブリックベータ版であり、[Claude Tag のセットアップ](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#what-setup-needs)が必要です。また、[HIPAA](https://code.claude.com/docs/ja/legal-and-compliance.md#healthcare-compliance-baa) などの[制限付きコンプライアンス設定](#bundle-and-compliance-limits-of-the-agent-proxy)では利用できません。セルフホスト型環境の[利用可能性の制限](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations)が適用されます。セルフホスト型 Agent Proxy は、Anthropic がホストする環境向けに Anthropic が運用する [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity#agent-proxy) とは別のものです。
+このプロキシはパブリックベータ版であり、[Claude Tag のセットアップ](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#what-setup-needs)が必要です。また、[HIPAA](https://code.claude.com/docs/ja/legal-and-compliance.md#healthcare-compliance-baa) などの[制限付きコンプライアンス設定](#bundle-and-compliance-limits-of-the-agent-proxy)では利用できません。セルフホスト型環境の[利用可能性の制限](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations)が適用されます。このプロキシは、Anthropic の[サポート対象地域](https://www.anthropic.com/supported-countries)で利用できます。セルフホスト型 Agent Proxy は、Anthropic がホストする環境向けに Anthropic が運用する [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity#agent-proxy) とは別のものです。
 
 ## セルフホスト型 Agent Proxy の仕組み
 
@@ -76,7 +76,7 @@ Anthropic API のホストである `api.anthropic.com` は、`*.anthropic.com` 
 
 セッションを Agent Proxy の背後に移行する前に、セッションが引き続き到達・送信できるものから始めて、次の制限事項を確認してください。
 
-* **プロキシを迂回する経路**：プロキシは、セッションの[エグレスルール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)が許可する場所で、セッションが Anthropic API に直接到達することや、ランナーが起動時に持つシークレットを読み取ることを防ぎません。各経路への対策を計画するには、[セッションが Agent Proxy を迂回して保持する経路](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#paths-a-session-keeps-around-the-agent-proxy)を参照してください。
+* **プロキシを迂回する経路**：プロキシは、セッションが[エグレスルール](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)で許可されている場合に Anthropic API に直接到達することを防ぎません。また、ランナーが起動時に持つシークレットをセッションが読み取ることも防ぎません。各経路への対策を計画するには、[セッションが Agent Proxy を迂回して保持する経路](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#paths-a-session-keeps-around-the-agent-proxy)を参照してください。
 * **セッションが外部に送信するデータ**：セッションは、コードや API のレスポンスなど、読み取ったあらゆるものを、バンドルが許可するすべてのホストを含め、到達可能な任意のホストに送信できます。セッションが必要とするホスト、メソッド、パスのみを許可してください。一部の [Anthropic ホストはデフォルトで許可されています](https://code.claude.com/docs/ja/self-hosted-agent-proxy-reference.md#anthropic-hosts-allowed-by-default)が、それらへのリクエストはブロックできます。内容に基づいてリクエストをブロックするには、[その制限](https://code.claude.com/docs/ja/self-hosted-agent-proxy-hooks.md#rules-for-a-request-hook)の範囲内で[リクエストフック](https://code.claude.com/docs/ja/self-hosted-agent-proxy-hooks.md#request-hooks)を使用してください。
 
 ### Agent Proxy のバンドルとコンプライアンスに関する制限事項
@@ -100,6 +100,7 @@ Anthropic API のホストである `api.anthropic.com` は、`*.anthropic.com` 
 
 ネットワークと環境を、Agent Proxy の次の制限事項と照らし合わせて確認してください。
 
+* **ランナーのバージョン**：環境に [Agent Proxy キー](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#secrets-and-data-in-each-part-of-a-proxy-setup)が設定されると、古い Claude Code 上のその環境のセッションは、プロキシを使用しないランナー上であっても失敗することがあります。キーを発行する前に、[環境のすべてのランナーを更新](https://code.claude.com/docs/ja/self-hosted-agent-proxy-setup.md#issue-and-place-the-agent-proxy-key)してください。
 * **企業のエグレスプロキシ**：転送されるセッションのトラフィックと OAuth 2.0 のトークンリクエストは `HTTPS_PROXY` を無視するため、プロキシのマシンには、Anthropic API を含め、それらのリクエストの宛先ホストへの[直接の経路](https://code.claude.com/docs/ja/self-hosted-agent-proxy-reference.md#plan-the-agent-proxy%E2%80%99s-network)が必要です。
 * **IPv6 専用ネットワーク**：プロキシは、ネットワークが NAT64 経由で到達する IPv4 専用ホストに接続できません。
 * **他の環境での作業**：Anthropic がホストする環境でセッションを開始するなど、セッションの環境外に作業を送る[一部の組み込みセッションツール呼び出しを Anthropic は拒否します](https://code.claude.com/docs/ja/self-hosted-agent-proxy-troubleshooting.md#built-in-session-tool-calls-refused-behind-an-agent-proxy)。

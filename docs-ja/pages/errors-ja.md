@@ -273,6 +273,7 @@ agent:
 | `Can't switch to the default model` | [リクエストエラー](#cant-switch-to-the-default-model) |
 | `Model switch ... blocked by a PreModelSwitch hook` | [リクエストエラー](#model-switch-was-blocked-by-a-premodelswitch-hook) |
 | `couldn't save it as your default` / `couldn't confirm it was saved as your default` | [リクエストエラー](#couldnt-save-it-as-your-default) |
+| `Advisor is deprecated` / `Advisor turned off` / `The advisor is turned off` | [Advisor ツール](https://code.claude.com/docs/ja/advisor.md) |
 | `is less capable than the current main model` / `Advisor will not activate on the main model` / `cannot advise` | [リクエストエラー](#advisor-is-less-capable-than-the-current-main-model) |
 | `Fast mode needs Vertex region global, us or eu` | [Agent Platform で fast mode を使用する](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform) |
 | `thinking.type.enabled is not supported for this model` | [リクエストエラー](#thinking-type-enabled-is-not-supported-for-this-model) |
@@ -2978,7 +2979,7 @@ v2.1.281 より前では、長すぎる名前は履歴に残り、API は `/comp
 
 ### There's an issue with the selected model
 
-設定されたモデル名が認識されなかったか、アカウントがそれへのアクセス権を持っていません。v2.1.160 の時点で、末尾のヒント（ここでは対話形式で表示）はサーフェスによって異なります。
+設定されたモデル名が認識されなかったか、アカウントがそれへのアクセス権を持っていません。末尾のヒント（ここでは対話形式で表示）はサーフェスによって異なります。
 
 ```text theme={null}
 There's an issue with the selected model (claude-...). It may not exist or you may not have access to it. Run /model to pick a different model.
@@ -3217,7 +3218,7 @@ Note: Opus 4.8 is less capable than the current main model (Sonnet 5.5), so the 
 
 同じ状態を報告する他のメッセージ：
 
-* 対話セッションでは、`Advisor will not activate on the main model (advisor is less capable); subagents may still use it and may use more tokens · /advisor` という通知が表示されます。
+* 対話セッションでは、`Advisor will not activate on the main model (advisor is less capable). Subagents may still use it and may use more tokens · /advisor` という通知が表示されます。
 * [非対話モード](https://code.claude.com/docs/ja/headless.md)で `--advisor` フラグを付けて起動し、その実行が[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)でない場合、警告が stderr に出力され、実行はそのまま開始されます。警告は `"<advisor>" cannot advise "<main model>" (the advisor must be at least as capable as the main model). The advisor will not be used for the main model.` です。対話セッションでは、この警告は[デバッグログ](#configuration-warnings)にのみ書き込まれます。
 
 **対応方法：**

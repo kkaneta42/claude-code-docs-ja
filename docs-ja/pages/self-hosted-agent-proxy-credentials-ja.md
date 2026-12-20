@@ -135,7 +135,7 @@ echo Saved
 >   allowed_hosts: [api.example.com]
 > ```
 >
-> ファイルを含むフォルダーから、それを ConfigMap に入れます：
+> ファイルを含むフォルダーで次のコマンドを実行し、ファイルを ConfigMap に入れます：
 >
 > ```bash theme={null}
 > kubectl --context '<context>' -n '<namespace>' create configmap agent-proxy-secrets-file --from-file=secrets.yaml
@@ -299,7 +299,7 @@ Agent Proxy は末尾の改行を削除し、残りを保存されたとおり�
 * **OAuth 2.0 クライアントクレデンシャル**：クライアントシークレット。クライアントシークレットまたは任意の秘密鍵（JWT ベアラーを含む）の場合、id の `allowed_hosts` には、トークン URL のホストと、認証情報が使用されるすべてのホストの両方を列挙する必要があります。いずれかが欠けている場合、プロキシはリクエストを拒否します。
 * **秘密鍵**：クライアントクレデンシャルまたは JWT ベアラーの場合、暗号化されていない鍵の PEM テキストを改行なしで base64 エンコードしたもの。Linux では `base64 -w0 <key-file>`、macOS では `base64 -i <key-file>` を使用します。PKCS #1 または PKCS #8 形式の 2048～4096 ビットの RSA 鍵を使用してください。クライアントクレデンシャルでは、SEC 1 または PKCS #8 形式の P-256、P-384、または P-521 の EC 鍵も使用できます。
 * **AWS SigV4**：認証情報全体を、`access_key_id` と `secret_access_key`、およびセッショントークンがある場合は `session_token` を含む 1 行の JSON として保存します。参照を含む SigV4 認証情報では、認証情報にはセッショントークンが保存されないため、セッショントークンはこの JSON に含めてください。
-* **Google Cloud サービスアカウントキー**：キーファイルを、JSON または 1 行の base64 として保存します。エントリの `allowed_hosts` には、`oauth2.googleapis.com` と、トークンの送信先のホスト（プロキシがキーから ID トークンを作成する Identity-Aware Proxy（IAP）の背後にあるホストなど）を列挙する必要があります。
+* **Google Cloud サービスアカウントキー**：キーファイルを、JSON または base64 として、どちらの場合も 1 行で保存します。エントリの `allowed_hosts` には、`oauth2.googleapis.com` と、トークンの送信先のホスト（プロキシがキーから ID トークンを作成する Identity-Aware Proxy（IAP）の背後にあるホストなど）を列挙する必要があります。
 
 ### 各シークレット値を入力して確認する
 
@@ -477,7 +477,7 @@ gcp-id:
 
 一部のタイプのクラウド呼び出しをブロックするには、`SELF_HOSTED_AGENT_PROXY_BLOCK_DANGEROUS_CLOUD_CALLS` 環境変数を `secrets,credentials` のようなカンマ区切りのリストに設定します。リストに不明な値が含まれている場合、プロキシは起動しません。あるタイプの呼び出しが、別のタイプがブロックするアクセスにつながる可能性があるため、可能な場合は `all` を使用してください。
 
-Anthropic の[各リクエストのチェック](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#request-details-in-each-check)がブロックを適用するため、`all` の場合、Anthropic がタイプを追加すると、プロキシのバージョンが変わらなくても、そのタイプの呼び出しが失敗し始める可能性があります。タイプのセットを固定するには、名前で列挙してください。
+Anthropic の[各リクエストのチェック](https://code.claude.com/docs/ja/self-hosted-agent-proxy-data.md#request-details-in-each-check)がブロックを適用するため、プロキシのバージョンが変わらなくても呼び出しが失敗し始める可能性があります。これは、ブロックしているタイプに Anthropic が呼び出しを追加した場合や、`all` を使用している間に Anthropic がタイプを追加した場合に発生します。タイプのセットを固定するには、名前で列挙してください。
 
 次の表は、各タイプがブロックするサービスと呼び出しの例を示しています：
 
@@ -485,7 +485,7 @@ Anthropic の[各リクエストのチェック](https://code.claude.com/docs/ja
 | :- | :- | :- |
 | `secrets` | Secrets Manager、Systems Manager API、KMS | Secret Manager、Parameter Manager、Cloud KMS |
 | `credentials` | STS、IAM、および別のサービスのトークンを返す一部の呼び出し | STS、IAM、API キー、`setIamPolicy` 呼び出し、および Cloud Build や GKE などのサービス |
-| `compute` | EC2 と EBS | Compute Engine の書き込み |
+| `compute` | EC2 と EBS | 書き込みを行う、または VM のシリアルコンソール出力やスクリーンショットを読み取る Compute Engine の呼び出し |
 | `storage` | S3 のコピーとバッチ削除 | 一部の Cloud Storage のコピー |
 | `read-only` | バケットまたはアクセスポイント独自のホスト上での S3 の `GetObject`、`HeadObject`、`HeadBucket`、`ListObjects`、`ListObjectsV2`、`GetBucketLocation` を除くすべての呼び出し | `GET` と `HEAD` の読み取り、および BigQuery のクエリとジョブを除くすべての呼び出し |
 
@@ -512,7 +512,7 @@ Google Cloud では、`read-only` タイプには次の制限があります：
 >
 > EC2、Lambda、ECS、Compute Engine など、VM を管理したりコードをデプロイまたは実行したりするサービスを列挙する前に、[AWS](#limit-aws-permissions-for-session-calls) または [Google Cloud](#limit-google-cloud-roles-for-session-calls) の制限を適用してください。プロキシ、そのアイデンティティ、そのシークレット、ランナー、または[オーケストレーター](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)があるアカウントやプロジェクトで、アイデンティティに VM の管理やコードのデプロイまたは実行を許可しないでください。
 >
-> `read-only` タイプがない場合、Lambda の呼び出しやほとんどの ECS の呼び出しなど、これらの呼び出しの一部はブロックされないままになります。`all` の場合でも、Compute Engine の `GET` 読み取りはブロックされません。
+> `read-only` タイプがない場合、Lambda の呼び出しやほとんどの ECS の呼び出しなど、これらの呼び出しの一部はブロックされないままになります。`all` の場合でも、Compute Engine のほとんどの `GET` 読み取りはブロックされません。
 
 ## 次のステップ
 
