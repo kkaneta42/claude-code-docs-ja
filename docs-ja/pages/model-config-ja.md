@@ -72,6 +72,18 @@ Claude Code の `model` 設定には、次のいずれかを設定できます�
 >
 > Sonnet 5.5 には Claude Code v2.1.284 以降、Opus 5.5 には v2.1.280 以降が必要です。古いバージョンからこれらのモデルへのリクエストが失敗する場合は、[Claude Code does not support this model](https://code.claude.com/docs/ja/errors.md#claude-code-does-not-support-this-model) を参照してください。Haiku 5.5 では v2.1.293 以降を使用してください。アップグレードするには `claude update` を実行します。
 
+#### Pro、Max、Ultra プランでの Sonnet 4.6
+
+Pro、Max、または Ultra プランで `/model` から Sonnet 4.6 を選択できない場合に引き続き使用するには、`claude --model claude-sonnet-4-6` でセッションを開始します。Anthropic は 2026 年 12 月 17 日に、これらのプランの[モデルリストから Sonnet 4.6 を削除しました](https://support.claude.com/en/articles/18537562)。
+
+[ユーザー設定](https://code.claude.com/docs/ja/settings.md#where-settings-live)に Sonnet 4.6 をモデルとして保存していた場合、Claude Code はその設定を `sonnet` エイリアスに変更することがあります。
+
+その変更後、次にターミナルで Claude Code を起動すると、次のような通知が表示されます。
+
+```text theme={null}
+Your default is now Sonnet 5.5, as 4.6 left the model list
+```
+
 ### Fable を使用する
 
 [Claude Fable モデル](https://platform.claude.com/docs/en/about-claude/models/overview)は Claude Code で最も高性能なモデルであり、1 回の作業時間に収まらない規模のタスクに適しています。長時間の自律的なセッションを維持し、行動する前に調査を行い、小規模なモデルよりも頻繁に自身の作業を検証します。
@@ -357,7 +369,7 @@ Claude Code がユーザーに代わってモデルを変更する場合、次�
 
 Team プランでは、claude.ai は[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)の空でない `availableModels` リストを Cowork に適用します。Enterprise プランでは、このリストを使用して、メンバーの Cowork セッションや[新しい統合 Claude エクスペリエンス](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)での会話を制限することはできません。claude.ai は 2026 年 11 月 30 日に、これらへのリストの適用を停止しました。Cowork 以外の Claude Code は引き続きリストに従います。
 
-Enterprise プランで Cowork やこれらの会話からモデルを締め出すには、そのモデルを [**Organization settings > Models**](https://claude.ai/admin-settings/models) で無効にしてください。これにより[組織のモデル制限](#organization-model-restrictions)が設定されます。そこで **Auto model for unified Chat and Cowork** をオンにすると、この設定が適用されるメンバーは、無効にしたモデルのうち[この設定の対象となるモデル](https://support.claude.com/en/articles/18415222)を Cowork および統合された会話で引き続き使用できます。
+Enterprise プランで Cowork やこれらの会話からモデルを締め出すには、そのモデルを [**Organization settings > Models**](https://claude.ai/admin-settings/models) で無効にしてください。これにより[組織のモデル制限](#organization-model-restrictions)が設定されます。そこには、統合された Chat と Cowork の **Auto** オプションの設定が表示される場合もあります。これをオンにすると、この設定が適用されるメンバーは、無効にしたモデルのうち[この設定の対象となるモデル](https://support.claude.com/en/articles/18415222)を Chat と Cowork で引き続き使用できます。
 
 Models ページには次の制限があります。
 
@@ -475,7 +487,7 @@ Claude Console にはモデル制限の制御機能はありません。Anthropi
 
 制限は組織全体またはロールごとに適用されます。
 
-* 組織レベルでモデルを無効にすると、すべてのメンバーからそのモデルが削除されます。ただし、[Auto モデル設定](#when-the-allowlist-limits-cowork)がそのモデルを対象とする Cowork および統合された会話は除きます。
+* 組織レベルでモデルを無効にすると、すべてのメンバーからそのモデルが削除されます。ただし、Chat と Cowork で [**Auto** の設定](#when-the-allowlist-limits-cowork)がそのモデルを対象とする場合は除きます。
 * ロールレベルのアクセスでは、カスタムロールごとに異なるモデルを付与でき、複数のロールを持つメンバーは、いずれかのロールが付与するモデルを使用できます。
 * Haiku モデルは常に利用可能で無効にできないため、すべてのメンバーは少なくとも 1 つの使用可能なモデルを保持します。
 * アクセスの変更は、約 1 分以内に新しいリクエストに反映されます。`/model` ピッカーには、次回のセッション開始時に反映されます。
@@ -895,6 +907,8 @@ Claude Code がこれらのプラン要件を確認するのは、Anthropic API 
 Anthropic API では、1M コンテキストウィンドウは標準のモデル料金を使用し、200K を超えるトークンに対する割増料金はありません。ただし、Haiku 5.5 は [100K トークンを超えるプロンプトではコストが高くなります](#haiku-5-5-context-window-and-pricing)。拡張コンテキストがサブスクリプションに含まれるプランでは、使用量は引き続きサブスクリプションでカバーされます。使用クレジットを通じて拡張コンテキストにアクセスするプランでは、トークンは使用クレジットに請求されます。
 
 #### Opus 4.6 または Sonnet 4.6 で 1M コンテキストを選択する
+
+[Pro、Max、Ultra プラン](#sonnet-4-6-model-list)で Sonnet 4.6 を使用する場合は、`claude --model 'claude-sonnet-4-6[1m]'` でセッションを開始します。
 
 1M バリアントを名前で選択するには、モデルエイリアスまたは完全なモデル名に `[1m]` サフィックスを付けます。
 

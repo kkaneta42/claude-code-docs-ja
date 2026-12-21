@@ -39,6 +39,7 @@ agent:
 | `CRYPT_E_NO_REVOCATION_CHECK` または `CRYPT_E_REVOCATION_OFFLINE` | [ブロックされた失効確認を回避する](#tls-or-ssl-connection-errors) |
 | `Failed to fetch version` またはダウンロードサーバーに到達できない | [ネットワークとプロキシの設定を確認する](#check-network-connectivity)か、証明書エラーの場合は[企業の CA 証明書を設定する](#tls-or-ssl-connection-errors) |
 | `The connection dropped while downloading the update` または `Download timed out: exceeded the total deadline` | [アップデートを再実行するか、プロキシを設定する](#the-connection-dropped-while-downloading-the-update) |
+| `Failed to get latest version`、`Failed to get manifest`、または `Failed to download binary` | [メッセージの原因となっているエラーを特定して修正する](#windows-install-script-download-errors) |
 | `Release verification failed for Claude Code` | [`claude update` または `claude install` を再実行する](#release-verification-failed) |
 | セッションのフッターに赤字で `Auto-update failed · Run claude doctor` | [シェルから `claude update` を実行する](#auto-update-failed) |
 | `claude update` または `claude install` から `did not return a version` | ダウンロードサーバーが何を返しているかを確認するには、`curl -s https://downloads.claude.ai/claude-code-releases/latest` を実行します。PowerShell では、`curl` の代わりに `curl.exe` と入力してください。出力がバージョン番号でない場合は、ネットワークフィルターまたはプロキシで `downloads.claude.ai` を許可してください。その後、アップデートまたはインストールを再試行します |
@@ -124,6 +125,10 @@ agent:
 > ```
 
 > [tab] Windows PowerShell
+>
+> Windows に含まれているバージョンである Windows PowerShell 5.1 では、Windows の **設定 > ネットワークとインターネット > プロキシ** ページでもプロキシが設定されていることを確認してください。インストールスクリプトはそのプロキシを経由してダウンロードします。
+>
+> 次に、新しい PowerShell ウィンドウで以下のコマンドを実行します：
 >
 > ```powershell theme={null}
 > $env:HTTP_PROXY = 'http://proxy.example.com:8080'
@@ -222,7 +227,7 @@ agent:
 >
 > ```powershell theme={null}
 > $currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
-> [Environment]::SetEnvironmentVariable('PATH', "$currentPath;$env:USERPROFILE\.local\bin", 'User')
+> [Environment]::SetEnvironmentVariable('PATH', ("$currentPath;$env:USERPROFILE\.local\bin" -replace ';+', ';').TrimStart(';'), 'User')
 > ```
 >
 > 変更を有効にするためにターミナルを再起動してください。
@@ -632,6 +637,19 @@ brew list --cask | grep claude-code
 ### `Failed to fetch version from downloads.claude.ai`
 
 メッセージの末尾に理由が示されます。`unable to verify the first certificate` などの証明書エラーの場合は、[TLS または SSL 接続エラー](#tls-or-ssl-connection-errors)を参照してください。その他の理由の場合は、[ネットワーク接続を確認](#check-network-connectivity)を参照してください。
+
+### `Failed to get latest version`、`Failed to get manifest`、または `Failed to download binary`
+
+これらのメッセージは、Windows のインストールスクリプトが `downloads.claude.ai` からバージョン番号、マニフェスト、またはバイナリを取得している途中で停止したことを意味します。具体的なエラーは、PowerShell ではメッセージの最初のコロンの後に、CMD ではメッセージの上に出力された `curl` の行にあります。
+
+原因がロックされたファイル、TLS エラー、またはネットワークである場合はそれを修正してから、インストールコマンドを再度実行してください。
+
+* **`The process cannot access the file`**：[Claude Code の downloads フォルダーをクリアする](#the-process-cannot-access-the-file-during-windows-install)
+* **`SSL/TLS secure channel` や `schannel` などの TLS または証明書エラー**：[TLS または SSL 接続エラー](#tls-or-ssl-connection-errors)の手順に従う
+* **`Failed to get latest version` を伴うその他のエラー**：[ネットワーク接続を確認](#check-network-connectivity)のチェックを実行し、見つかった問題を修正する
+* **`Failed to get manifest` または `Failed to download binary` を伴うその他のエラー**：インストールコマンドを再度実行する
+
+同じ具体的なエラーが再び発生する場合は、[問題を報告](#still-stuck)してください。
 
 ### The connection dropped while downloading the update
 

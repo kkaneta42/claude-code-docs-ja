@@ -308,19 +308,12 @@ Remote Control が接続されている間、セッショントランスクリ�
 
 ### Team または Enterprise 組織で信頼できるデバイスを有効にする
 
-Owner は claude.ai 組織設定から設定を有効にします。
+Owner は **Require trusted devices** トグルを使用して、Team または Enterprise 組織のすべてのメンバーに信頼できるデバイスを要求できます。オンにする前に、Remote Control セッションにどのような影響があるかをメンバーに伝えてください。
 
-**1. Capabilities ページに移動する**
+* **新しいセッション**: トグルがオンになった後に開始されたセッションに接続するには、メンバーは[登録されたブラウザ、電話、またはデスクトップアプリ](#what-members-see)が必要です。
+* **実行中のセッション**: すでに実行されていたセッションは完全には保護されず、Remote Control から切断される可能性があります。`Trusted devices now required` メッセージが表示されたメンバーは、[新しい Remote Control セッションを開始します](#trusted-devices-now-required)。
 
-[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) に移動します。
-
-**2. Require trusted devices をオンにする**
-
-この設定は組織のすべてのメンバーと、トグルを有効にした後に開始された Remote Control セッションに適用されます。トグルがオンになる前に既に実行されていたセッションは遡及的に保護されません。チームごとまたはプロジェクトごとのスコープは利用できません。
-
-**3. メンバーに何を期待するかを伝える**
-
-メンバーは、ブラウザ、電話、またはデスクトップアプリを使用して新しい Remote Control セッションを初めて表示または操作するときに、そのデバイスを登録するよう求められることがあります。事前に知らせることで混乱を避けられます。
+メンバーに伝えた後、[**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) に移動し、**Require trusted devices** トグルをオンにします。
 
 ### メンバーが見るもの
 

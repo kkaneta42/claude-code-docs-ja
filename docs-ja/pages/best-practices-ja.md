@@ -19,7 +19,7 @@ Claude Code は、ほとんどの場合、新しいセッションで最初に�
 例えば：
 
 * 各コマンドを逐一承認しなくても実行できるよう、新しいターミナルおよび VS Code セッションは [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で開始します。
-* 独立した作業を並列で進めながらメインの会話を集中した状態に保つため、Claude はサブエージェントに委譲し、必要なときだけ確認を求めます。
+* 独立した作業を並列で進めながらメインの会話を集中した状態に保つため、Claude は[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)に委譲できます。
 * ユーザーが管理しなくても長いセッションを続けられるよう、コンテキストウィンドウがいっぱいになる前に、会話が自動でコンテキスト圧縮されます。
 
 このページでは、デフォルトだけでは不十分な場合に何をすべきかを説明します。これは通常、Claude がコードだけからは把握できない知識、ルール、制約がプロジェクトにある場合に起こります：
@@ -53,7 +53,7 @@ Claude Code に与える指示は、すべて次のいずれかです：
 
 Claude Code のほとんどの機能には、両方の形式があります：
 
-| | 非決定論的（Claude が判断） | 決定論的（Claude Code が強制） |
+| | 非決定論的（Claude が判断） | 決定論的（ユーザーが設定） |
 | :- | :- | :- |
 | 何をするか | プロンプト、`CLAUDE.md`、Claude が自ら使うスキル | フック、およびユーザーだけが開始できるスキル |
 | 何に触れられるか | auto モードの分類器 | 拒否ルール、[strict モード](https://code.claude.com/docs/ja/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)のサンドボックス、管理設定 |
@@ -63,7 +63,7 @@ Claude Code のほとんどの機能には、両方の形式があります：
 
 ほとんどの場合、判断は Claude に任せるのが望ましいです。ほぼすべてのガイドラインには例外があり、現在のモデルは目の前のコードを読み、ガイドラインが状況に合うかどうかを判断するのが得意です。実際のコードを目の前にしている Claude のほうが、事前に書いたルールよりもうまく判断できることが多いのです。
 
-決定論的な方式は、モデルの判断にかかわらず、特定のことが*必ず*起きる（あるいは決して起きない）ようにしたい場合のためのものです。大げさなものである必要はありません。本番デプロイや他人の作業を上書きする force push のような重大なことは、auto モードがすでに[ブロックしています](https://code.claude.com/docs/ja/permission-modes.md#what-the-classifier-blocks-by-default)。通常は*自分の*プロジェクト固有のことで、いくらでもニッチなもので構いません：
+決定論的な方式は、Claude の判断に委ねたくないルールのためのものです。大げさなものである必要はありません。本番デプロイや他人の作業を上書きする force push のような重大なことは、auto モードがすでに[ブロックしています](https://code.claude.com/docs/ja/permission-modes.md#what-the-classifier-blocks-by-default)。通常は*自分の*プロジェクト固有のことで、いくらでもニッチなもので構いません：
 
 * `src/gen/` にある生成されたクライアントは決して編集しない
 * ファイルを作成した後は必ずライセンスヘッダースクリプトを実行する
@@ -163,9 +163,9 @@ Claude Code は [`CLAUDE.md`](https://code.claude.com/docs/ja/memory) をすべ�
 - Integration tests need DATABASE_URL set, see .env.example
 ```
 
-セッション内で [`/context all`](https://code.claude.com/docs/ja/commands#all-commands) を実行すると、Claude がファイルを読み込んだことを確認できます。
+ファイルが読み込まれたことを確認するには、[Remote Control](https://code.claude.com/docs/ja/remote-control.md#check-connection-status) をオフにした状態で、新しいセッションで [`/context all`](https://code.claude.com/docs/ja/commands#all-commands) を実行します。**Memory files** の一覧に `CLAUDE.md` があるか確認してください。
 
-型チェックの行はコマンドだけである点に注目してください。Claude は作業しながら自分の作業を確認できるよう、コマンドを知っている必要があります。Claude が終了する前に型チェックの合格を Claude Code に*強制*させたい場合は、[`Stop` フック](#enforce-the-check-with-a-stop-hook)の出番です。このファイルに `Always typecheck before you finish` のような行を書いても、たいていは機能しますが、毎回ではありません。
+型チェックの行はコマンドだけである点に注目してください。Claude は作業しながら自分の作業を確認できるよう、コマンドを知っている必要があります。Claude Code 自身に型チェックを実行させ、失敗したときに Claude を作業に戻させるには、[`Stop` フック](#enforce-the-check-with-a-stop-hook)を使います。
 
 ファイルを一から書く必要はありません：
 
@@ -174,6 +174,8 @@ Claude Code は [`CLAUDE.md`](https://code.claude.com/docs/ja/memory) をすべ�
 * `/doctor prompt-audit` は、古いモデル向けに書かれた指示、存在しなくなったファイルを指している指示、[互いに矛盾する](https://code.claude.com/docs/ja/memory.md#audit-your-instruction-files)指示を指摘します。
 
 個人的な好みは `CLAUDE.md` ではなく `CLAUDE.local.md` に書き、そのファイルを `.gitignore` に追加してリポジトリに含まれないようにします。
+
+リポジトリにすでに `AGENTS.md` がある場合、`CLAUDE.md` または `CLAUDE.local.md` を追加するまでは Claude がそれを[読み込みます](https://code.claude.com/docs/ja/memory.md#agents-md)。両方を Claude に読ませるには、追加するファイルに [`AGENTS.md` をインポート](https://code.claude.com/docs/ja/memory#share-one-file-with-other-coding-tools)してください。
 
 > [!NOTE]
 >
@@ -226,7 +228,7 @@ CLI のないシステムには [MCP](https://code.claude.com/docs/ja/mcp.md) �
 claude mcp add --transport http notion https://mcp.notion.com/mcp
 ```
 
-するとセッション内の `/mcp` にサーバーが表示されます。接続されたサーバーは、使用していないときでもツール名と指示をコンテキストに追加するため、そこで[不要なものをオフにする](https://code.claude.com/docs/ja/mcp.md#disable-a-server-without-removing-it)価値があります。
+サーバーを確認するには、サーバーを追加したプロジェクトで新しいセッションを開き、`/mcp` を実行します。接続された各サーバーはツール名と指示をコンテキストに追加するため、`/mcp` パネルで[不要なものをオフにする](https://code.claude.com/docs/ja/mcp.md#disable-a-server-without-removing-it)価値があります。
 
 また、型付き言語で作業している場合は、[コードインテリジェンスプラグイン](https://code.claude.com/docs/ja/plugins/code-intelligence.md)を使うと、Claude は定義を探して多くのファイルを読み進める代わりに、定義へ直接ジャンプできます。
 
@@ -299,7 +301,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 
 > [!TIP]
 >
-> 毎回必ず起きなければならないことは、フック、拒否ルール、または管理設定にしてください。`CLAUDE.md` はガイドラインのためのもので、Claude はガイドラインが当てはまらないと判断することが許されています。
+> Claude の判断に委ねたくないルールには、フック、拒否ルール、または管理設定を使用してください。`CLAUDE.md` はガイドラインのためのもので、Claude はガイドラインが当てはまらないと判断することが許されています。
 
 今 `CLAUDE.md` に書いているかもしれない 3 つのルールを例に取りましょう：`Never read .env`、`Always run the formatter after editing`、`Don't touch the migrations folder`。Claude はほぼ毎回これらに従います。「ほぼ」では不十分な少数のものについては、`CLAUDE.md` から外し、Claude Code（ハーネス）自身が適用する設定に移します。以降、結果はモデルが何を覚えているか、何を判断するかに左右されなくなります。
 
@@ -312,7 +314,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 * MCP サーバーのいずれかでのツール呼び出し
 * モデルに判断させる [`prompt` または `agent` フック](https://code.claude.com/docs/ja/hooks#hook-handler-fields)
 
-`prompt` または `agent` フックは*別のモデル*に判断を求めるため、これも決定論的ではありません。本当の意味で強制するには `command`、`http`、または `mcp_tool` フックを使い、フック自体がクラッシュしたりタイムアウトしたりした場合にもアクションを止めるべきなら [`onFailure: "block"`](https://code.claude.com/docs/ja/hooks#block-the-action-when-a-hook-fails) を追加します。例えばコミットに含まれるシークレットをスキャンするフックなら、スキャナーが停止している間にスキャンされないままコミットを通すより、コミットをブロックしたほうがよいでしょう。
+`prompt` または `agent` フックは*別のモデル*に判断を求めるため、これも決定論的ではありません。ルールを強制するには、`command`、`http`、または `mcp_tool` フックを使用します。`PreToolUse` などのイベントでは、そのフックに [`onFailure: "block"`](https://code.claude.com/docs/ja/hooks#block-the-action-when-a-hook-fails) を追加して、クラッシュやタイムアウトが起きた場合にもアクションが止まるようにします。例えばコミットに含まれるシークレットをスキャンするフックなら、スキャナーが停止している間にスキャンされないままコミットを通すより、コミットをブロックしたほうがよいでしょう。
 
 以下はフォーマッタールールを `PostToolUse` フックにしたものです。すべての `Edit` または `Write` の後に実行され、実行するのは Claude ではないため、Claude がルールを覚えているかどうかはもはや関係ありません：
 
@@ -331,7 +333,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 }
 ```
 
-フックを確認するには、Prettier がフォーマットするファイルにインデントの崩れた行を追加するよう Claude に依頼します。保存されたファイルはインデントが修正された状態になります。`sed -i` などのシェルコマンドで Claude が変更したファイルもフォーマットするには、変更されたファイルを探して[作業ツリーをスキャンするフックを追加します](https://code.claude.com/docs/ja/hooks-guide.md#filter-hooks-with-matchers)。
+フックを確認するには、`Edit` ツールを使って、Prettier がフォーマットするファイルにインデントの崩れた行を追加するよう Claude に依頼します。保存されたファイルはインデントが修正された状態になります。`sed -i` などのシェルコマンドで Claude が変更したファイルもフォーマットするには、変更されたファイルを探して[作業ツリーをスキャンするフックを追加します](https://code.claude.com/docs/ja/hooks-guide.md#filter-hooks-with-matchers)。
 
 マイグレーションのルールは、`migrations/` 配下のパスに対して終了コード 2 で終了する [`PreToolUse` フック](https://code.claude.com/docs/ja/hooks-guide#block-edits-to-protected-files)になります。Claude に `write a hook that blocks edits to the migrations folder` と依頼し、`/hooks` で確認します。一部のシェルコマンドによる編集もブロックするには、[`Edit(./migrations/**)` の拒否ルール](https://code.claude.com/docs/ja/permissions#what-read-and-edit-rules-cover)を追加します。ただし、やりすぎは禁物です。フックは例外が*ゼロ*のルールのためのもので、`Prefer named exports` には例外がたくさんあるため、これは `CLAUDE.md` に残します。
 
@@ -371,7 +373,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 
 * `.claude/settings.local.json` と `~/.claude/settings.json` は自分専用です。コマンドに対して **Yes, and don't ask again** を選択すると、Claude Code はそのルールをローカルファイルに保存します。
 * `.claude/settings.json` とその中のフックはリポジトリに属します。コミットすると、リポジトリで作業するすべての人に適用されます。その拒否ルールはすぐに適用されます。`allow` ルールは、各人がそのフォルダーの[信頼ダイアログ](https://code.claude.com/docs/ja/permissions.md#what-runs-before-you-trust-a-folder)を承認するまで待機し、[ワークスペースの信頼](https://code.claude.com/docs/ja/hooks.md#workspace-trust)によって、そのフックが各人のマシンで実行され始めるタイミングも決まります。
-* [管理設定](https://code.claude.com/docs/ja/managed-settings.md)は組織に属します。管理コンソール、MDM、または `managed-settings.json` ファイルから配布され、どの個人設定ファイルでも上書きできないため、セキュリティチームのポリシーを置ける唯一の場所です。自分がそれを設定する立場であれば、[組織向けに Claude Code をセットアップする](https://code.claude.com/docs/ja/admin-setup.md)を参照してください。
+* [管理設定](https://code.claude.com/docs/ja/managed-settings.md)は組織に属します。管理コンソール、MDM、または `managed-settings.json` ファイルから配布され、セキュリティチームのポリシーを置く場所です。その制限については、[開発者が変更できること](https://code.claude.com/docs/ja/managed-settings.md#what-a-developer-can-change)を参照してください。自分がそれを設定する立場であれば、[組織向けに Claude Code をセットアップする](https://code.claude.com/docs/ja/admin-setup.md)を参照してください。
 
 スコープがどこであれ、強制するものは少数に保ってください。フックや拒否ルールはどれも時々は発火すべきでないときに発火しますし、誰かがそれぞれを保守しなければなりません。もし 40 個にもなっているなら、その大半はおそらく Claude が自分で判断できた好みにすぎません。
 
@@ -385,7 +387,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 
 * 対話型のターミナルおよび VS Code セッションは auto モードで開始します。
 * ほとんどのプランとプロバイダーで、[medium effort の Claude Opus 5.5](https://code.claude.com/docs/ja/model-config.md#default-model-setting) で実行されます。
-* 理由があると判断すれば、作業をサブエージェントに委譲します。
+* 作業をサブエージェントに委譲するかどうかを判断します。
 * 会話が長くなるにつれて圧縮します。
 
 ほとんどの場合、これらを意識することはありません。タスクに想定以上のコストがかかるときは、たいていこの 4 つのいずれかが原因です。
@@ -452,13 +454,13 @@ auto モードがアクションをブロックすると、そのアクション
 
 ### サブエージェントのコストを知る
 
-Claude は自ら[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)に委譲します：
+Claude は作業を[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)に委譲できます：
 
-* 広範なコードベース検索は組み込みの Explore エージェントに渡されます。
-* fork モードがオン（デフォルト）の間は、サイドタスクが[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)されます。
+* 広範なコードベース検索を組み込みの Explore エージェントに送ることができます。
+* fork モードがオン（デフォルト）の間は、サイドタスクを[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)できます。
 * Claude が開始したサブエージェントはデフォルトでバックグラウンドで実行されるため、メインの会話は進み続けます。
 
-これらを依頼する必要はほとんどありませんが、何が得られ、何にコストがかかるかを知っておくと役立ちます。
+Claude が自分で作業を行ったものの、サブエージェントを使ってほしかった場合は、プロンプトでそれを依頼してください。
 
 サブエージェントが効果を発揮するのは次のような場合です：
 
@@ -475,7 +477,6 @@ Claude は自ら[サブエージェント](https://code.claude.com/docs/ja/sub-a
 
 * モジュールをインポートしているファイルを集める、ドキュメント内のリンクをチェックするなど、作業が単純な場合は、サブエージェントの定義に [`model: haiku`](https://code.claude.com/docs/ja/sub-agents#choose-a-model) を設定します。そうした仕事に大きなモデルは不要で、Haiku はリクエストあたりのコストがはるかに低くなります。
 * 短い要約を返すよう依頼し、20 件の結果でコンテキストがいっぱいにならないようにします。
-* `/usage` を確認して、各サブエージェントタイプが使用量のどれだけを占めているかを把握し、どれがコストに見合っているかを判断します。
 * `.claude/agents/` のカスタムサブエージェントには `tools: Read, Grep, Glob` だけを与えます。これで何も編集できないレビュアーになり、その制限はプロンプトで依頼するのではなく Claude Code によって強制されます。
 
 そのレビュアーは `.claude/agents/reviewer.md` という短いファイル 1 つです：
@@ -499,7 +500,7 @@ Claude に `have the reviewer compare the rate limiter against SPEC.md` と依�
 
 まず確認すべきは [`/usage`](https://code.claude.com/docs/ja/costs) です。Pro、Max、Ultra、Team、Enterprise では、使用量をスキル、サブエージェント、プラグイン、MCP サーバーごとに分類して表示します。また、長いコンテキストや頻繁なキャッシュミスなどのパターンが使用量の 10% を超えると、それを指摘します。そこからの一般的な対処法は次のとおりです：
 
-* 無関係なタスクの間には `/clear`。コストはかからず、次のタスクが前のタスクの履歴の分まで支払い続けることがなくなります。`/clear oauth-migration` は離れるセッションに名前を付けるので、後で戻ってこられます。
+* 無関係なタスクの間には `/clear`。次のタスクが前のタスクの履歴の分まで支払い続けることがなくなります。ターミナルでは、`/clear oauth-migration` で離れるセッションに名前を付けられるので、後で `/resume` から見つけられます。
 * `/compact keep the API changes and the test commands` のように、焦点を指定した `/compact`。長いセッションでは、`/compact` は要約のために会話全体を読み込むため、それ自体が大きなリクエストになります。キャッシュの期限が切れた後はなおさらです。
 * バックグラウンドの作業に注意：`/loop`、毎ターン後のゴールのチェック、Claude 自身のサブエージェントは、ユーザーが入力していない間もリクエストを送り続けます。
 
@@ -507,7 +508,7 @@ Claude に `have the reviewer compare the rate limiter against SPEC.md` と依�
 >
 > [プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)の持続時間は、サブスクリプションでは約 1 時間、API キー、クラウドプロバイダー、使用クレジットでは 5 分です。サブエージェントは、変更しない限り 5 分です。
 >
-> 1 時間キャッシュでは、約 200K トークンを超えたセッションがアイドル状態になると、キャッシュの期限切れの少し前に圧縮されるため、昼休み明けには要約から続けることになります。履歴がまったく不要なら、新しいセッションのほうが依然として低コストです。
+> 1 時間キャッシュでは、Claude Code は約 200K トークン以上を保持する[アイドル状態のセッションを圧縮する](https://code.claude.com/docs/ja/settings-reference.md#idlecompaction)ことがあり、その場合は要約から続けることになります。履歴がまったく不要なら、新しいセッションのほうが依然として低コストです。
 
 ## セッションを舵取りする
 
@@ -517,15 +518,15 @@ Claude に `have the reviewer compare the rate limiter against SPEC.md` と依�
 
 どれだけ設定しても、最初の 1 分間を見守り、Claude が意図しない方向に向かったときに介入することの代わりにはなりません。そのための操作はわずかしかなく、しっかり覚えておく価値があります：
 
-* `Esc` は Claude をアクションの途中で止め、それまでのすべてを保持するため、作業を失わずに方向を変えられます。
-* `/rewind`、または空のプロンプトで `Esc` を 2 回押すと、[巻き戻しメニュー](https://code.claude.com/docs/ja/checkpointing.md#rewind-and-summarize)が開き、コード、会話、またはその両方を以前のプロンプトの時点まで戻せます。これにより、大胆なアプローチをまず試し、うまくいかなければ巻き戻すというやり方のリスクが低くなります。同じメニューでは、古くなった会話の一部を要約することもできます。
+* `Esc` は Claude の現在のターンを止め、それまでのすべてを保持するため、方向を変えられます。ターミナルでバックグラウンドのサブエージェントを止めるには、その[停止ショートカット](https://code.claude.com/docs/ja/interactive-mode.md#general-controls)を使用します。
+* ローカルのターミナルセッションでは、`/rewind`、または空のプロンプトで `Esc` を 2 回押すと、[巻き戻しメニュー](https://code.claude.com/docs/ja/checkpointing.md#rewind-and-summarize)が開きます。そこでは、コード、会話、またはその両方を以前のプロンプトの時点まで戻せます。これにより、大胆なアプローチをまず試し、うまくいかなければ巻き戻すというやり方のリスクが低くなります。同じメニューでは、古くなった会話の一部を要約することもできます。
 * `/clear` は最初からやり直します。同じことを 2 回修正してもまだ間違っている場合、3 回目の修正は、Claude が読み返し続ける失敗した試みが 2 つすでに含まれた会話に、さらに追加するだけになりがちです。`/clear` と、学んだことを盛り込んだ新しいプロンプト 1 つのほうが、ほぼ毎回うまくいきます。
 
 > [!WARNING]
 >
 > チェックポイントは、メインの会話で Claude が自身のファイルツールで編集したファイルを対象とするため、Bash コマンドだけが変更したファイルは[復元されません](https://code.claude.com/docs/ja/checkpointing.md#bash-command-changes-not-tracked)。チェックポイントは git を置き換えるものではなく、git と併用するものです。
 
-ほかに小さなものが 2 つあります。[`/btw`](https://code.claude.com/docs/ja/interactive-mode#side-questions-with-%2Fbtw) は履歴に何も追加せずに簡単な質問に答えます。また、数日にわたる作業の場合は、セッション内で `/rename oauth-migration` を実行して名前を付けておくと、後でシェルから [`claude --resume oauth-migration`](https://code.claude.com/docs/ja/sessions#resume-by-session-id-or-name) を実行して、チェックポイントも含めて再開できます。`claude --continue` は最新のセッションを再開します。
+ほかに小さなものが 2 つあります。[`/btw`](https://code.claude.com/docs/ja/interactive-mode#side-questions-with-%2Fbtw) は履歴に何も追加せずに簡単な質問に答えます。また、数日にわたる作業の場合は、セッション内で `/rename oauth-migration` を実行して名前を付けておくと、後でシェルから [`claude --resume oauth-migration`](https://code.claude.com/docs/ja/sessions#resume-by-session-id-or-name) を実行して再開できます。`claude --continue` は最新のセッションを再開します。
 
 ## Claude を無人で実行する
 
@@ -542,8 +543,6 @@ Claude に `have the reviewer compare the rate limiter against SPEC.md` と依�
 3. 何に触れてよいか？権限ルール、`dontAsk`、サンドボックス、worktree、push してよい唯一のブランチ。
 4. 何がそれを止めるか？`--max-turns`、`--max-budget-usd`、支出上限。
 5. 結果はどこに行き、誰が承認するか？PR、コメント、または要約。そして、マージ、デプロイ、その他取り消せないものを人間が承認します。
-
-いったん動き出せば、Claude は長いタスクを自力でやり遂げます。ユーザーの手元に残るのは、それを開始すること、今回の「完了」が何を意味するかを決めること、そして最後にマージを承認することです。
 
 ### スクリプトから Claude を実行する
 
@@ -573,7 +572,7 @@ done
 
 ### スケジュールやイベントで実行を開始する
 
-いったん実行が始まれば、残りは Claude が自力で処理できます。Claude にできない唯一のことは*開始*を決めることなので、何かがそれを行う必要があります。ユーザー、タイマー、または CI チェックの失敗や新しい PR のようなイベントです。
+何かが実行を開始する必要があります。ユーザー、タイマー、または CI チェックの失敗や新しい PR のようなイベントです。
 
 開いているセッション内では、プロンプトを一定間隔で繰り返す [`/loop`](https://code.claude.com/docs/ja/scheduled-tasks#run-a-prompt-repeatedly-with-%2Floop) を使います：
 
@@ -581,7 +580,9 @@ done
 /loop 15m check CI on this branch, and if it's red pull the failing job's log, fix it and push
 ```
 
-各実行は同じセッション内の別のターンになるため、長い会話の中で実行したままにしないでください。ノートパソコンを閉じている間に行うべきことには、[`/schedule`](https://code.claude.com/docs/ja/routines#create-from-the-cli) で、タイマーで実行される[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)を設定します。これには API キーではなく claude.ai のログインが必要です。GitHub イベントトリガーは Claude に依頼して追加でき、API トリガーは [claude.ai/code/routines](https://claude.ai/code/routines) で追加できます。
+各実行は同じセッション内の別のターンになるため、長い会話の中で実行したままにしないでください。
+
+ノートパソコンを閉じている間に行うべきことには、CLI の [`/schedule`](https://code.claude.com/docs/ja/routines#create-from-the-cli) で、タイマーで実行される[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)を設定します。これには API キーではなく claude.ai のログインが必要です。GitHub イベントトリガーは Claude に依頼して追加でき、API トリガーは [claude.ai/code/routines](https://claude.ai/code/routines) で追加できます。
 
 > [!WARNING]
 >
@@ -589,7 +590,7 @@ done
 
 ### セッションを並列で実行する
 
-別々の作業を同時に進めるときは、それぞれに専用のチェックアウトを与えて、編集が衝突しないようにします。[`claude -w feature-auth`](https://code.claude.com/docs/ja/worktrees#start-claude-in-a-worktree) は新しい worktree でセッションを開始し、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#work-in-parallel-with-sessions)はこれらを複数並べて実行し、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)はマシン上ではなくクラウドで実行します。
+別々の作業を同時に進めるときは、それぞれに専用のチェックアウトを与えて、編集が衝突しないようにします。[`claude -w feature-auth`](https://code.claude.com/docs/ja/worktrees#start-claude-in-a-worktree) は新しい worktree でセッションを開始し、デスクトップアプリでも [**Worktree** オプションをオンにする](https://code.claude.com/docs/ja/desktop.md#run-a-session-in-its-own-worktree)と同じことが行われます。Anthropic がホストする各[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)には、それぞれ専用のチェックアウトが割り当てられます。
 
 worktree は新しいチェックアウトなので、`.env` のような gitignore されたファイルは存在せず、依存関係もインストールされていません。前者については、必要な gitignore 対象ファイルをリポジトリのルートにある [`.worktreeinclude`](https://code.claude.com/docs/ja/worktrees#copy-gitignored-files-into-worktrees) に列挙すると（構文は `.gitignore` と同じ）、Claude Code は作成するすべての worktree にそれらをコピーします：
 
@@ -599,7 +600,7 @@ worktree は新しいチェックアウトなので、`.env` のような gitign
 config/dev-credentials.json
 ```
 
-小さなファイルだけにしてください。リンクではなくコピーされるため、`node_modules` を入れると worktree ごとに完全なコピーが作られます。大きなディレクトリには [`worktree.symlinkDirectories`](https://code.claude.com/docs/ja/settings-reference#worktree-symlinkdirectories) 設定があります。あるいは、インストールコマンドを `CLAUDE.md` に書いておけば、Claude は新しいチェックアウトで開始するたびにそれを実行します。
+リストには小さなファイルだけを含めてください。`node_modules` を入れると worktree ごとに完全なコピーが作られるためです。依存関係については、インストールコマンドを `CLAUDE.md` に書いておけば、Claude が新しいチェックアウトでそれを実行できます。
 
 これらを自分でクリーンアップしなければならないことはほとんどありません：
 
@@ -610,9 +611,9 @@ config/dev-credentials.json
 >
 > `claude -p --worktree` の実行は確認せずに終了するため、自分でクリーンアップする必要があります。`git worktree remove <path>` で削除し、worktree がロックされているために git が拒否する場合は、先に `git worktree unlock <path>` を実行します。
 
-多数のファイルにわたる 1 つの大きな機械的変更には、[`/batch migrate every handler to the v2 response helpers`](https://code.claude.com/docs/ja/commands) が作業を 5～30 個の単位に分割し、計画を表示します。計画を承認すると、各単位に専用の worktree が割り当てられ、PR を作成するか、何が起きたかを報告します。シェルからは、[`claude agents`](https://code.claude.com/docs/ja/agent-view)（まだリサーチプレビュー）で、マシン上のバックグラウンドで実行中のすべてを 1 つの画面で確認できます。
+多数のファイルにわたる 1 つの大きな機械的変更には、[`/batch migrate every handler to the v2 response helpers`](https://code.claude.com/docs/ja/commands) が作業を 5～30 個の単位に分割し、計画を表示します。計画を承認すると、各単位に専用の worktree が割り当てられ、PR を作成するか、何が起きたかを報告します。シェルからは、[`claude agents`](https://code.claude.com/docs/ja/agent-view)（まだリサーチプレビュー）で、バックグラウンドセッションを 1 つの画面で確認できます。
 
-2 つ目のセッションは、手に入る中で最も手軽な独立レビュアーでもあります。一方のセッションがレートリミッターを書き、もう一方が書かれる過程を見ずに `@src/middleware/rateLimiter.ts` をレビューし、その指摘を最初のセッションに貼り付けます。`/code-review` と同じ考え方で、メッセージの受け渡しをユーザーが行う形です。
+2 つ目のセッションは、独立したレビュアーとしても機能します。一方のセッションがレートリミッターを書き、同じチェックアウト内のもう一方のセッションが、書かれる過程を見ずに `@src/middleware/rateLimiter.ts` をレビューします。レビュアーの指摘を最初のセッションに貼り付けるか、レビュアーに[それを送信する](https://code.claude.com/docs/ja/cross-session-messaging.md)よう依頼してください。
 
 ## やめてもよいこと
 
@@ -625,7 +626,7 @@ config/dev-credentials.json
 | コンテキストウィンドウを守るためにサブエージェントを使う | コンテキストが足りなくなることは、もはやほとんど問題になりません。サブエージェントは並列作業、ノイズの多い出力の切り離し、独立したレビューには今でも非常に有用ですが、どれも追加のトークンがかかります。 |
 | より良い回答を得るためにサブエージェントに委譲する | 同じタスクをサブエージェントに渡しても、回答が良くなるわけではありません。新しいレビュアーは役立ちますが、それはユーザーの推論を見ていないからであり、委譲とは別の話です。 |
 | プロンプトに `think hard`、`think harder`、`be thorough` と書く | それを制御するのは effort です。これらのフレーズは、effort 設定を引き上げるキーワードではなく、その設定の範囲内で Claude を後押しする通常のプロンプトテキストです。`ultrathink` は今でも機能し、effort 設定に触れずにその 1 ターンだけより深い推論を求めます。 |
-| Claude に作業を続けるよう、完了するまでループするよう、怠けないよう指示する | 現在のモデルは通常、合意したタスクを指示されなくてもやり遂げます。そうした行は停滞を解消するより、過剰な作業を引き起こす可能性のほうが高いです。合格すべきチェックを Claude に与えるのはこれとは別で、今でも行う価値があります。実行が途中で止まってしまったら `continue` と伝え、誰も見ていない実行では `/goal` または `Stop` フックで強制します。 |
+| Claude に作業を続けるよう、完了するまでループするよう、怠けないよう指示する | 現在のモデルは通常、合意したタスクを指示されなくてもやり遂げます。合格すべきチェックを Claude に与えるのはこれとは別で、今でも行う価値があります。実行が途中で止まってしまったら `continue` と伝えてください。誰も見ていない実行では、[`/goal`](https://code.claude.com/docs/ja/goal) または [`Stop` フック](#enforce-the-check-with-a-stop-hook)で Claude を作業に戻すことができます。 |
 | `CLAUDE.md` にアーキテクチャとファイル構成を記述する | Claude はリポジトリを自分で読みます。そこにないことだけを書き留めてください。 |
 
 このページの他のアドバイスが無駄な作業のように感じ始めたら、それもおそらくこの表に加えるべきだというサインです。

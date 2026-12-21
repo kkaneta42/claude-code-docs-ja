@@ -114,6 +114,7 @@ agent:
 | `--min-idle <n>` | `0` | スタンバイランナーを事前に起動することで、少なくとも N 個のアイドル状態のセッションスロットを空いた状態に保ちます。`0` にすると事前ウォームアップが無効になります。余剰のスタンバイランナーが自ら終了するよう、ランナーの `--exit-if-unused-min` と組み合わせて使用してください。 |
 | `--no-agent-proxy-session-tokens` | オフ | フックが起動するランナーが[直接登録](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)するようにします。フックはこの設定を `SELF_HOSTED_RUNNER_NO_AGENT_PROXY_SESSION_TOKENS` として受け取り、起動する各ランナーに設定する必要があります。 |
 | `--shutdown-drain-sec <n>` | `0` | `SIGTERM` を受け取ると、起動リクエストのポーリングを停止し、実行中の `spawn-runner` フックと未応答のポーリングが完了するまで最大でこの秒数待機してから、残っているものを停止します。`0` の場合は、実行中のフックを直ちに停止します。最大値は `3600` で、オーケストレーターは起動時にこれを検証します。値の選び方については、[`--shutdown-drain-sec` とオーケストレーターの停止タイムアウトのサイズ設定](https://code.claude.com/docs/ja/self-hosted-environments-configuration#size-shutdown-drain-sec-and-the-supervisors-stop-timeout-for-the-orchestrator)を参照してください。Claude Code v2.1.299 以降が必要です。 |
+| `--health-host 127.0.0.1` | すべてのネットワークインターフェース | [`/healthz`](#health-endpoint) と `/metrics` を `127.0.0.1` でのみ提供し、ネットワーク経由で接続するクライアントが失敗するようにします。それ以外の値が指定されると、オーケストレーターは起動時に終了します。このフラグを設定する前に、[オーケストレーターのヘルスエンドポイントをループバックでのみ提供する](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#serve-orchestrator-health-endpoints-on-loopback-only)を参照してください。Claude Code v2.1.334 以降が必要です。 |
 | `--debug-dir <path>` | 未設定 | 各起動リクエストのデバッグファイルをディスクに書き込みます。デバッグ専用であり、本番環境では設定しないでください。 |
 
 ### SCM コネクタフラグ

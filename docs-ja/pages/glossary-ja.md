@@ -337,7 +337,7 @@ Claude が 1 つの継続中の会話から、関連する一連の作業を調�
 
 ### Rules
 
-`.claude/rules/` 内のモジュール化された指示ファイルで、CLAUDE.md と一緒にロードされます。ルールは YAML フロントマターの `paths:` でパススコープを設定できます。これにより、Claude が一致するファイルを読み取る、書き込む、または編集するときにのみロードされ、関連するまではコンテキストを軽量に保てます。
+`.claude/rules/` 内のモジュール化された指示ファイルで、CLAUDE.md と一緒にロードされます。ルールは YAML フロントマターの `paths:` でパススコープを設定できます。これにより、一致するファイルに対してのみ[オンデマンド](https://code.claude.com/docs/ja/memory.md#path-specific-rules)でロードされるようになり、コンテキストを軽量に保てます。
 
 詳細情報: [`.claude/rules/` でルールを整理する](https://code.claude.com/docs/ja/memory#organize-rules-with-claude/rules/)
 

@@ -139,7 +139,7 @@ VS Code セッションでは、ブラウザアクションの前に Claude Code
 次の権限モードでは、Claude Code はブラウザアクションの前に以下のように確認します。
 
 * **Manual モードと Accept edits モード**: [Enabled by default](#enable-chrome-by-default) がオンになっているために開始時にブラウザに接続したセッションでは、Claude Code は[許可していないサイト](#manage-site-permissions)でのほとんどのブラウザアクションの前に確認します。
-* **[Auto](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) モードと [Bypass permissions](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) モード**: Claude Code はほとんどのブラウザアクションの前に確認しません。Bypass permissions モードでは、auto モードをサポートしていないモデルを使用している場合など、そのセッションで auto モードが利用できない場合には、引き続き確認することがあります。
+* **[Auto](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) モードと [Bypass permissions](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) モード**: Claude Code はほとんどのブラウザアクションを確認せずに実行できます。
 
 ### plan モードでのブラウザツール
 

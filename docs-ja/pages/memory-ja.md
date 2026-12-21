@@ -229,7 +229,9 @@ paths:
 
 パススコープ付きルールは、Claude が一致するファイルに対して Read、Write、または Edit ツールを使用したときにロードされます。また、単一ファイルに対する `cat` や `head` など、[読み取りとしてカウントされる](https://code.claude.com/docs/ja/tools-reference.md#edit-tool-behavior) Bash コマンドで Claude が一致するファイルを表示したときにもロードされます。
 
-各パターンは、ルールのベースディレクトリを基準とした相対パスです。
+Claude が `sed -i` などのシェルコマンドで一致するファイルを変更した場合、パススコープ付きルールはロードされません。そのような変更に対してもルールの指示を Claude に与えるには、[セッション開始時にロードされる](#set-up-rules) ルールに指示を記述してください。
+
+`paths` の各パターンは、ルールのベースディレクトリを基準とした相対パスです。
 
 * **プロジェクトルール**: ルールの `.claude` フォルダを含むディレクトリ
 * **[ユーザーレベルルール](#user-level-rules)**: セッションの [プライマリ作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)

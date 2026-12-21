@@ -60,7 +60,7 @@ Claude Code が直接適用する設定です。権限は Claude が使用でき
 
 **`.claude/rules/`**
 
-**When it loads**: `paths:` フロントマターのないルールはセッション開始時に読み込まれます。`paths:` のあるルールは、Claude が一致するファイルを読み取り、書き込み、または編集するときに読み込まれます
+**When it loads**: `paths:` フロントマターのないルールはセッション開始時に読み込まれます。`paths:` のあるルールは、一致するファイルに対して[必要に応じて](https://code.claude.com/docs/ja/memory.md#path-specific-rules)読み込まれます
 
 トピックごとのファイルに分割されたプロジェクトの指示です。CLAUDE.md と同様に、ルールは Claude Code が強制しないガイダンスです。強制される動作には[フック](https://code.claude.com/docs/ja/hooks.md)または[権限](https://code.claude.com/docs/ja/permissions.md)を使用します。
 
@@ -162,7 +162,7 @@ Claude がセッションをまたいで保存するメモである[自動メモ
 
 **`~/.claude/rules/`**
 
-**When it loads**: `paths:` フロントマターのないルールはセッション開始時に読み込まれます。`paths:` のあるルールは、Claude が一致するファイルを読み取り、書き込み、または編集するときに読み込まれます
+**When it loads**: `paths:` フロントマターのないルールはセッション開始時に読み込まれます。`paths:` のあるルールは、一致するファイルに対して[必要に応じて](https://code.claude.com/docs/ja/memory.md#path-specific-rules)読み込まれます
 
 プロジェクトの [`.claude/rules/`](#ce-rules) と同じ形式で、このマシン上のすべてのプロジェクトに適用されます。個人的なコードスタイルやコミットメッセージの形式など、すべての作業で適用したい規約に使用します。
 

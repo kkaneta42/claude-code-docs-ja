@@ -2241,6 +2241,40 @@ a hook changed this call's input after auto mode reviewed it
 4. 呼び出し側のプロセスが、同じ権限ホストを指定して `claude -p --resume <session-id>` を実行します。同じツール呼び出しが再び `PreToolUse` を発火させます。
 5. フックが `updatedInput` に回答を含めて `permissionDecision: "allow"` を返します。ツールが実行され、Claude が続行します。
 
+フックが [Agent SDK コールバックフック](https://code.claude.com/docs/ja/agent-sdk/hooks.md) である場合に保留されたツール呼び出しを再開するには、セッション ID を指定し、新しいプロンプトは指定せずに `query()` を呼び出します。TypeScript SDK v0.3.339 以降、または Python SDK v0.2.191 以降が必要です。
+
+この例では、最初に渡したものと同じフックと [`canUseTool` コールバック](https://code.claude.com/docs/ja/agent-sdk/user-input) を使用してセッションを再開します。
+
+```python Python theme={null}
+from claude_agent_sdk import ClaudeAgentOptions, query
+
+
+async def no_prompt():
+    return
+    yield  # この関数を非同期ジェネレーターにします
+
+
+async def resume_deferred_call(session_id, hooks, can_use_tool):
+    options = ClaudeAgentOptions(
+        resume=session_id, hooks=hooks, can_use_tool=can_use_tool
+    )
+    async for message in query(prompt=no_prompt(), options=options):
+        print(message)
+```
+
+```typescript TypeScript theme={null}
+import { query } from "@anthropic-ai/claude-agent-sdk";
+
+async function* noPrompt() {}
+
+for await (const message of query({
+  prompt: noPrompt(),
+  options: { resume: sessionId, hooks, canUseTool }
+})) {
+  console.log(message);
+}
+```
+
 `deferred_tool_use` フィールドには、ツールの `id`、`name`、`input` が含まれます。
 
 ```json theme={null}

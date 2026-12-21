@@ -102,7 +102,26 @@ stderr がターミナルで、実行が 5 秒間待機した場合、Claude Cod
 * **閉じられた stdout**: プログラムが `--input-format stream-json` フラグを渡し、stdin と stdout の両方を閉じた場合、バックグラウンドコマンドと Monitor ウォッチが停止し、stderr に `Nothing reads the output any more` が出力されることがあります。これらを完了させるには、実行が終了するまで stdout を読み取り続けてください。
 * **予算の上限**: [`--max-budget-usd`](https://code.claude.com/docs/ja/cli-reference#cli-flags) の上限を設定し、実行がその上限に達した場合、Claude Code は待機せずに残りのバックグラウンド作業を停止します。
 
-バックグラウンド作業によって別のターンが開始された場合、デフォルトの `text` 出力では各ターンの結果が出力され、`json` 出力では最後のターンの結果が出力されます。v2.1.295 より前は、`text` 出力でも最後のターンの結果のみが出力されていました。
+#### バックグラウンド作業が別のターンを開始したときに回答を読み取る
+
+バックグラウンド作業によって別のターンが開始された場合、`json` 出力の `result` フィールドには最後のターンのテキストのみが含まれます。Claude Code v2.1.353 以降では、`earlier_results` 配列に、それより前のターンでの Claude の回答が文字列として古い順に列挙されます。Claude Code がこの配列を含めるのは、Claude がそれより前のターンで回答した場合のみです。
+
+このコマンドは [jq](https://jqlang.org/) を使用して、それより前の回答を出力し、続いて最後のターンのテキストを出力します。
+
+```bash theme={null}
+claude -p "Run the test suite in the background and report the result" \
+  --allowedTools "Bash" \
+  --output-format json \
+  | jq -r '.earlier_results[]?, .result'
+```
+
+デフォルトの `text` 出力では、Claude Code は各ターンの結果を出力します。v2.1.295 より前は、最後のターンの結果のみを出力していました。
+
+#### `claude -p` がサブエージェントの待機を停止したかどうかを確認する
+
+`claude -p` の実行がコード 0 で終了したものの、その回答にバックグラウンドサブエージェントの作業が含まれていない場合は、stderr に `Background tasks still running` で始まる行がないか確認してください。この行は、Claude Code が [バックグラウンド作業の待機に関する 10 分の上限](#background-tasks-at-exit) に達し、その行に示された作業を停止したことを意味します。
+
+実行をより長く待機させるには、環境変数 [`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`](https://code.claude.com/docs/ja/env-vars) の値を引き上げます。例えば 30 分にする場合は `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=1800000 claude -p "<prompt>"` とします。
 
 #### 長時間実行されるサブエージェントのコマンドにより多くの時間を与える
 
@@ -191,6 +210,8 @@ claude -p "Summarize this project" --output-format json
 ```
 
 エラーを Claude の回答として扱わないように、`result` フィールドを使用する前に `is_error` フィールドを確認してください。サインインの失敗やレート制限などの [API エラー](https://code.claude.com/docs/ja/agent-sdk/agent-loop.md#handle-the-result)によって実行が終了した場合、`is_error` は `true` になります。その場合でも `subtype` フィールドは `"success"` のままです。
+
+[バックグラウンド作業](#background-tasks-at-exit)が別のターンを開始した場合、`result` フィールドには短いフォローアップが含まれることがあります。Claude Code v2.1.353 以降では、Claude の以前の回答は [`earlier_results`](#read-answers-when-background-work-starts-another-turn) 配列で確認してください。
 
 特定のスキーマに準拠した出力を取得するには、`--output-format json` を `--json-schema` と [JSON Schema](https://json-schema.org/) 定義と共に使用します。応答には、リクエストに関するメタデータ（セッション ID、使用状況など）が含まれ、構造化出力は `structured_output` フィールドに入ります。
 

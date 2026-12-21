@@ -351,22 +351,27 @@ Created issue #4821: {{input.title}}
 
 ### ツールを付与する
 
-実行は権限を求めるために停止することはありません。付与しなかった許可が必要な組み込みツール（`Bash`、`Write`、`Edit`、`WebFetch`、`WebSearch` など）はセッションから削除されるため、Claude はそれらをまったく呼び出すことができません。
+ケースで `Bash`、`Write`、`Edit`、`WebFetch`、`WebSearch` を使用できるようにするには、`--allow-tools` でこれらを許可します。この設定は実行内のすべてのケースに適用されます。
 
-実行は、ケースが `allowed_tools` に列挙する読み取り専用ツールを事前承認します。対象となるのは `Read`、`Glob`、`Grep`、`Skill`、`Agent`、`TodoWrite`、およびタスクツール `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate`、`TaskStop` です。
-
-ケースが `Bash`、`Write`、`Edit`、`WebFetch`、`WebSearch` を使用できるようにするには、`--allow-tools` で付与します。この付与は実行内のすべてのケースに適用されます。
+次の例では、`Write`、`Edit`、および `npm test` で始まるシェルコマンドを付与します。
 
 ```bash theme={null}
 claude plugin eval . --allow-tools Write Edit "Bash(npm test *)"
 ```
 
-ケースが付与しなかったツールを要求した場合、進捗出力は `not granted` としてリストします。
+実行は権限を求めるために停止することはありません。組み込みツールが付与していない許可を必要とする場合、Claude Code はそのツールをセッションから削除します。ケースが付与しなかったツールを要求した場合、進捗出力は `not granted` としてリストします。
 
-Claude は[モックされた](#mock-mcp-servers) MCP ツールを付与なしで呼び出せます。Claude に実際のサーバーを呼び出させるには、次の両方を行います。
+Claude Code は、次のツールを付与なしで事前承認します。
+
+* ケースが `allowed_tools` フィールドに列挙する読み取り専用ツール。対象となるのは `Read`、`Glob`、`Grep`、`Skill`、`Agent`、`TodoWrite`、およびタスクツール `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate`、`TaskStop` です
+* [モックされた](#mock-mcp-servers) MCP ツール
+
+Claude にプラグインの実際の MCP サーバーを呼び出させるには、次の両方を行います。
 
 * `--allow-real-servers` を渡してモックファイルのないサーバーを開始するか、`--mocks off` を渡してすべてのサーバーを開始します。
 * それらのツールを `mcp__plugin_<plugin>_<server>__<tool>` の形式で名前を指定して付与します（例：`--allow-tools "mcp__plugin_my-plugin_github__*"`）。
+
+プラグイン内の [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) は、[付与の範囲を超える呼び出しを許可](#plugin-hook-approvals)できます。ただし、Claude Code の[組み込みガード](https://code.claude.com/docs/ja/plugins/mods/admin.md#know-what-happens-by-default)がその呼び出しをブロックする場合を除きます。
 
 #### 別のパスからの読み取りを事前承認する
 
@@ -486,7 +491,7 @@ Claude Code セッションが開始した実行（Claude にスイートを実�
 
 ### JSON 結果
 
-`aggregate-result.json` および `--json` 出力は、CI スクリプトが解析するための `schemaVersion: 1` を持つバージョン付きドキュメントです。フィールド名は camelCase で、新しいフィールドは既存のフィールドを名前変更せずに追加されるため、認識しないフィールドを無視するようにスクリプトを作成します。
+CI スクリプトから結果を確認するには、`aggregate-result.json` または `--json` 出力を解析します。どちらも `schemaVersion: 1` を持つ同じドキュメントです。今後の Claude Code バージョンではフィールドが追加される可能性があるため、認識しないフィールドを無視するようにスクリプトを作成してください。
 
 これらはゲートスクリプトが通常読むフィールドです。ドキュメントはスイート設定、すべてのグレーダー定義、および説明と証拠を持つ実行ごとのグレーダー結果も含みます。
 
@@ -499,8 +504,9 @@ Claude Code セッションが開始した実行（Claude にスイートを実�
 | `cases[].name` | ケース名 |
 | `cases[].aggregates.score` | ケースの平均 with-arm 実行スコア |
 | `cases[].aggregates.delta` | with-arm スコアから without-arm スコアを引いたもの。ケースが 1 つの arm のみで実行された場合、または arm が比較可能でない場合は省略。 |
-| `cases[].arms.with[].error` | `null`、または実行が異常終了した理由（`timed out after 300s` など）。こうした実行の一部は生成したものに基づいて引き続き採点されるため、null 以外のエラーはスコア 0 を意味しません。[API エラーで終了した](#runs-ended-on-an-api-error) 実行は採点されずにスコア 0 になります。 |
+| `cases[].arms.with[].error` | `null`、または実行が異常終了した理由（`timed out after 300s` など）。こうした実行の一部は、生成したものに基づいて引き続き採点されます。[API エラーで終了した](#runs-ended-on-an-api-error) 実行は採点されずにスコア 0 になります。 |
 | `cases[].arms.with[].aborted` | [モック](#mock-mcp-servers) が `expect:`、`abort_when`、または [agent-mock の呼び出し予算](#mock-call-budget-exceeded) によって実行を停止した場合に存在し、`server`、`tool`、`reason` を持ちます。実行はスコア 0 で、`error` は `null` のままです。 |
+| `cases[].arms.with[].pluginHookApprovals` | Claude Code v2.1.327 以降が必要です。プラグイン内の [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) が [実行自体の権限チェックを超えて](#plugin-hook-approvals) 許可した呼び出しを実行が記録した場合に存在します。`approved` フィールドは、そうした呼び出しのうち実行されたものそれぞれについてツール名を示し、`refused` フィールドは、実行が拒否として記録したものそれぞれについてツール名を示します。 |
 | `cases[].arms.with[].skippedPaidGraders` | コスト上限がこの実行のジャッジグレーダーをスキップした場合は `true`。そのスコアは比較可能ではありません。 |
 | `costUsd`, `durationSeconds`, `claudeVersion` | 定価でのジャッジ呼び出しを含む推定コスト、壁時間秒、スイートを実行した Claude Code バージョン |
 
@@ -512,16 +518,26 @@ Claude Code セッションが開始した実行（Claude にスイートを実�
 
 ### プラグインディレクトリを信頼する
 
-初めて `claude plugin eval` をディレクトリに対して実行する場合、Claude Code は何かを読み込む前に `Trust this plugin directory?` と尋ねます。ただし、インタラクティブな `claude` セッションでそこで既に信頼プロンプトを受け入れている場合は除きます。Git リポジトリ内では、「はい」と答えるとリポジトリ全体が信頼され、インタラクティブセッションでも同様です。stdin または stdout がターミナルでない場合、または `--json` の下では、実行は尋ねることができず、終了コード 1 で拒否されます。`--trust-plugin` を渡して信頼を自分で主張してください。これは自分のマシンで実行するプラグインに対してのみ行ってください。パスとして与えるのではなく名前で指定したターゲット、つまりインストール済みプラグインまたはスキルディレクトリプラグインは、プロンプトをスキップします。
+まだ信頼していないディレクトリに対して `claude plugin eval` を実行すると、Claude Code はそこから何かを読み込む前に `Trust this plugin directory?` と尋ねます。Git リポジトリ内で「はい」と答えると、リポジトリ全体が信頼され、インタラクティブセッションでも同様です。
+
+次の場合、Claude Code は信頼プロンプトをスキップします。
+
+* そのディレクトリを、このプロンプトまたはインタラクティブな `claude` セッションで既に信頼している
+* インストール済みプラグインまたはスキルディレクトリプラグインの名前を[ターゲット](#choose-what-to-evaluate)として渡す
+* `--trust-plugin` を渡す。これは自分のマシンで実行するプラグインに対してのみ使用します
+
+それ以外の場合、stdin または stdout がターミナルでないとき、または `--json` の下では、Claude Code は尋ねることができず、コマンドは終了コード 1 で終了します。
+
+プラグインの一部でも他者が作成したものである場合、またはその[実際の MCP サーバー](#mock-mcp-servers)を開始する場合は、スコアを参考情報として扱ってください。フックとサーバーはエージェントのサンドボックスの外で実行され、グレーダーが読み取るファイルを変更する可能性があります。
+
+### scaffold スクリプトと追加ツールをオプトインする
 
 プラグインとスイートの一部は、その実行のためにそのフラグを渡す場合にのみ実行されます。
 
 * ケースの [`scaffold_script`](#add-setup-or-history-with-case-yaml) は `--scaffold` で実行されます
 * [読み取り専用セット以外のツール](#grant-tools)は `--allow-tools` で実行されます
 
-ケースの `allowed_tools` とスキル自体の `allowed-tools` フロントマターは、これらのいずれも拡大することはできません。
-
-プラグインの一部でも他者が作成したものである場合、またはその[実際の MCP サーバー](#mock-mcp-servers)を開始する場合は、スコアを参考情報として扱ってください。フックとサーバーはエージェントのサンドボックスの外で実行され、グレーダーが読み取るファイルを変更する可能性があります。
+ケースの `allowed_tools` フィールドとスキル自体の `allowed-tools` フロントマターは、これらのいずれも拡大することはできません。ただし、Claude Code の[組み込みガード](https://code.claude.com/docs/ja/plugins/mods/admin.md#know-what-happens-by-default)がブロックする場合を除き、プラグイン内の [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) は引き続き[付与を超える呼び出しを許可](#grant-tools)できます。
 
 ### 実行がどのように分離されるか
 
@@ -750,6 +766,10 @@ Bash を許可したにもかかわらず実行が拒否される場合は、完
 すべてのケースが `--threshold` 以上のスコアを取得したにもかかわらずコマンドが 1 で終了する場合、`--json` 指定時でも、stderr の行に原因が示されます。たとえば、ケースファイルの読み込みに失敗した場合や、実行が [API エラーで終了した](#runs-ended-on-an-api-error)場合です。その他の原因については、[終了コード](#run-evals-in-ci)を参照してください。
 
 デフォルトの `--threshold` は 1.0 であるため、ケースが完璧未満のスコアを取得するとコマンドは 1 で終了します。必要なスコアに一致するしきい値を設定してください。
+
+### 「a plugin's permission hook approved calls」または「tried to allow calls」
+
+プラグインの権限フックが呼び出しを承認した、または呼び出しを許可しようとしたというメッセージが表示された場合、そのフックは [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) です。その mod は、実行自体の権限チェックが許可しなかったツール呼び出しに対して `allow` と応答しました。mod がそれらの呼び出しを許可しないようにするには、その [`tool.check`](https://code.claude.com/docs/ja/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked) ハンドラーを修正して、スイートを再度実行してください。
 
 ### `--json output path must end in .json`
 

@@ -500,7 +500,7 @@ MCP イベントには Claude Code v2.1.345 以降が必要です。イベント
 
 サブスクライブできる MCP イベントを Claude に尋ねます。次に、`Subscribe to build.finished for the main branch` のようにイベントを 1 つ指定し、権限プロンプトを承認します。Claude にイベント用のツールがない場合は、このセクションの冒頭にある要件を確認してください。要件を満たしている場合は、Code Mode をオフに保つために `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` も `0` に設定し、新しいセッションを開始してください。
 
-サブスクリプションを停止するには、Claude に停止を依頼するか、[`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) を実行してサブスクリプションを選択し、`x` を押します。Claude Code を終了するか `/clear` を実行した場合も、サブスクリプションは終了します。サブスクライブ時に [Remote Control](https://code.claude.com/docs/ja/remote-control.md) がオンになっている場合、サブスクリプションは最長 30 分で終了します。
+サブスクリプションを停止するには、Claude に停止を依頼するか、[`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) を実行してサブスクリプションを選択し、`x` を押します。Claude Code を終了するか `/clear` を実行した場合も、サブスクリプションは終了します。ユーザーからのメッセージがないまま 20 回応答すると、Claude はイベントへの応答を停止します。再開するには、メッセージを送信してください。
 
 ### MCP ツール呼び出しの時間制限
 

@@ -563,6 +563,25 @@ claude self-hosted-runner orchestrator \
 * **フックがワークロードをプラットフォームに送信して終了する場合**：オーケストレーターをユニットのメインプロセスとして実行し、`KillMode=mixed` を設定します。これにより、`SIGTERM` はそのプロセスのみに送信されます。
 * **フックがオーケストレーター自身のユニット内のプロセスとしてランナーを起動する場合**：`KillMode=mixed` では、それらのランナーに `SIGTERM` が送信されません。代わりに systemd が後で `SIGKILL` を送信するため、ランナーはセッションをドレインせず、`post-session` フックも実行せずに終了します。
 
+### オーケストレーターのヘルスエンドポイントをループバックのみで提供する
+
+オーケストレーターの [`/healthz`](https://code.claude.com/docs/ja/self-hosted-environments-reference#health-endpoint) エンドポイントと [`/metrics`](https://code.claude.com/docs/ja/self-hosted-environments-reference#prometheus-metrics) エンドポイントを `127.0.0.1` のみで提供するには、[`--health-host 127.0.0.1`](https://code.claude.com/docs/ja/self-hosted-environments-reference#orchestrator-cli-flags) フラグを指定して起動します。どちらのエンドポイントも認証情報なしで応答し、デフォルトではオーケストレーターはすべてのネットワークインターフェースでこれらを提供します。このフラグを設定しても、オーケストレーターのループバックインターフェースを共有するプロセス（同じ Pod 内の別のコンテナなど）は引き続きこれらを読み取ることができます。
+
+ネットワーク経由でヘルスポートに接続するクライアントは動作しなくなるため、フラグを設定する前に、Prometheus と Kubernetes のプローブをはじめとして、各クライアントを確認してください。
+
+* **Prometheus**：Prometheus が別の Pod またはホストからオーケストレーターをスクレイプする場合は、フラグを設定せずに、独自のネットワーク制御でヘルスポートへのアクセスを制限してください。
+* **Kubernetes のプローブ**：ヘルスポートに対する `httpGet` プローブと `tcpSocket` プローブを、`127.0.0.1` にリクエストする `exec` プローブに置き換えてください。Kubernetes は liveness プローブが失敗したコンテナを再起動します。
+
+次の `exec` liveness プローブは、オーケストレーターのコンテナ内で `curl` を実行し、ポート `8080`（`--health-port` のデフォルト）の `/healthz` をリクエストします。そのため、イメージに `curl` が必要です。
+
+```yaml theme={null}
+livenessProbe:
+  exec:
+    command: ["curl", "-fsS", "--noproxy", "*", "127.0.0.1:8080/healthz"]
+```
+
+`curl` が `http_proxy` などのプロキシ変数を無視するように、`--noproxy "*"` オプションは残してください。
+
 ## モデルリクエストを Bedrock または Agent Platform に送信する
 
 組織でモデルリクエストを自社の AWS または Google Cloud アカウント経由にする必要がある場合は、ランナーを [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md) または [Google Cloud の Agent Platform（旧 Vertex AI）](https://code.claude.com/docs/ja/google-vertex-ai.md) 向けに設定します。これにより、ランナーが開始するセッションは、自社のクラウド認証情報を使用して自社のクラウドアカウント内のモデルを呼び出します。
