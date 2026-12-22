@@ -66,7 +66,7 @@ Anthropic API のホストである `api.anthropic.com` は、`*.anthropic.com` 
 
 セッションがバンドルを使用できるのは、そのバンドルが適用される場所に限られます。バンドルを適用する場所を選択するには、[**Organization settings > Claude Tag**](https://claude.ai/admin-settings/claude-tag) の **Claude's access** にある **Bundles** タブからバンドルを開き、**Where it applies** の下にあるスイッチを使用します。
 
-* **Slack、ワークスペース、またはチャンネル**：バンドルはそこでの Claude Tag セッションに適用されます。[バンドルが適用される場所](https://claude.com/docs/claude-tag/admins/attach-to-scope#choose-where-a-bundle-applies)を参照してください。デフォルトでは、Claude にバンドルの使用を依頼するのに Claude アカウントは不要です。Slack で Claude を使用できるユーザーを制限するには、[Claude を使用できるユーザーを制限する](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)を参照してください。
+* **Slack、ワークスペース、またはチャンネル**：バンドルはそこでの Claude Tag セッションに適用されます。[バンドルが適用される場所](https://claude.com/docs/claude-tag/admins/attach-to-scope#choose-where-a-bundle-applies)を参照してください。デフォルトでは、そこでの Slack ユーザーは、Claude にバンドルの使用を依頼するのに Claude アカウントを必要としません。Slack で Claude を使用できるユーザーを制限するには、[Claude を使用できるユーザーを制限する](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)を参照してください。
 * **Everywhere**：バンドルは、claude.ai/code で開始したセッションなど、その他のクラウドセッションにも適用されます。Anthropic がホストする環境内のクラウドセッションにも適用されます。
 * **PR Steward**：PR Steward がバンドルの認証情報を取得するのは、[そのスイッチがオンになっている](https://code.claude.com/docs/ja/pr-steward-setup.md#give-pr-steward-credentials-from-a-claude-tag-bundle)場合のみです。
 

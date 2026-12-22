@@ -171,8 +171,19 @@ SSH サーバーまたは自分のキーが古い暗号化方式を使用して�
 
 その方式に応じた変更を行い、Claude Desktop を終了して再度開きます。
 
-* **`SSH key exchange`、または `no matching key exchange method`**: サーバーの OpenSSH を更新します。テキストに `jump host` とある場合は、ジャンプホストの OpenSSH を更新します。更新したホストの `sshd_config` に `KexAlgorithms` 行がある場合は、Claude Desktop が受け入れる `ecdh-sha2-nistp521` を追加し、`sshd` をリロードします。
-* **`SSH key type ssh-dss (DSA)`**: `ssh-keygen -t ed25519` で Ed25519 キーを作成し、その公開キーをサーバーの `~/.ssh/authorized_keys` に追加します。接続の **SSH key (optional)** フィールドに新しい秘密キーのパスを設定します。次に、`ssh-add -d` に DSA キーのパスを指定して、SSH エージェントから DSA キーを削除します。
+* **`SSH key exchange`、または `no matching key exchange method`**: サーバーの OpenSSH を更新します。テキストに `jump host` とある場合は、ジャンプホストの OpenSSH を更新します。そのマシンの `sshd_config` と `/etc/ssh/sshd_config.d/` 内のファイルを確認します。リストが `-` で始まらない各 `KexAlgorithms` 行に、Claude Desktop が受け入れる `ecdh-sha2-nistp521` を追加します。いずれかを編集した場合は、`sshd` をリロードします。
+* **`SSH key type ssh-dss (DSA)`**: SSH エージェントが DSA キーでサインインしています。新しいキーを追加し、DSA キーはエージェント内も含めてそのままにしておいてください。エージェントにしかコピーがない可能性があります。Windows コンピューターの PowerShell で次の手順を実行します。
+
+  1. キーを作成するには、`ssh-keygen -t ecdsa -b 384` を実行し、デフォルトのファイル名を受け入れます。ファイルを上書きするかどうかを尋ねられた場合は `n` を入力し、以降の手順では既存の `id_ecdsa` キーを使用します。
+  2. キーを SSH エージェントに読み込むには、`ssh-add` を実行します。
+  3. DSA キーで接続している各 Linux または macOS サーバーにキーを追加するには、次のコマンドを実行します。`<host>` は接続の **SSH host** の値に置き換えます。接続に **SSH port** の値がある場合は、ホストの前に `-p <port>` を追加します。Windows サーバーの場合は、代わりに `id_ecdsa.pub` 内の行をアカウントの `authorized_keys` ファイルに追加します。
+
+     ```powershell theme={null}
+     cat ~/.ssh/id_ecdsa.pub | ssh -o PubkeyAcceptedKeyTypes=+ssh-dss <host> "(echo; cat) >> .ssh/authorized_keys"
+     ```
+  4. 新しいキーを確認するには、`ssh <host>` を実行します。手順 3 で `-p <port>` を使用した場合は、同じものを付けてください。アカウントのパスワードを入力せずにサインインできれば、キーは機能しています。
+
+  Claude Desktop が DSA キーのサポートを終了するまで、警告が表示され続ける場合があります。それ以降は、新しいキーが使用されます。
 * **`no matching` の後に `host key type`、`cipher`、または `MAC` が続く場合**: サーバーの管理者に SSH サーバーの更新を依頼してください
 
 ### SSH ログイン後のリモートセットアップの失敗
@@ -322,9 +333,17 @@ Linux リモートマシンでプロキシまたは CA 証明書が必要で、�
 * `The connection from <host> to the API failed`
 * `Claude Code on <host> couldn’t verify the API connection’s certificate`
 
-デフォルトでは、`/etc/profile`、`~/.profile`、`~/.bash_profile`、`~/.zprofile`、または `~/.zshrc` で設定したプロキシと CA の変数は、SSH セッションの Claude Code には渡されません。`env` の下に変数を追加するときは、`settings.json` にすでにあるキーを残してください。CA 証明書ファイルには [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/ja/network-config#custom-ca-certificates) を使用します。
+SSH セッションは、次のファイルで設定したプロキシと CA の変数がない状態で開始されることがあります。
 
-この例では、プロキシと CA ファイルを設定します。
+* `/etc/profile`
+* `~/.profile`
+* `~/.bash_profile`
+* `~/.zprofile`
+* `~/.zshrc`
+
+変数を追加するときは、`settings.json` にすでにあるキーを残してください。
+
+この例では、プロキシと [CA 証明書ファイル](https://code.claude.com/docs/ja/network-config.md#custom-ca-certificates)を設定します。
 
 ```json theme={null}
 {

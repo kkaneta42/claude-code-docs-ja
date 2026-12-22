@@ -181,7 +181,7 @@ SHA-1 サムプリントを、アップロードした証明書について IdP 
 1. `gateway.yaml` で `oidc.use_proxy: true` を設定します。
 2. ゲートウェイの環境で、`HTTPS_PROXY` または `HTTP_PROXY` に `http://` のプロキシ URL を設定します。
 3. プロキシで、issuer と、ディスカバリドキュメントに記載されているすべてのホストの IP アドレスへの `CONNECT` を許可します。ゲートウェイは各ホスト名を自身で解決し、そのアドレスをプロキシに要求します。
-4. アップストリーム、テレメトリ、Google グループの検索など、ゲートウェイの[その他の送信リクエスト](#proxy-only-egress)もプロキシで許可します。これらも同じ変数によってルーティングされます。
+4. アップストリーム、テレメトリ、Google グループの検索など、ゲートウェイの[その他の送信リクエスト](#proxy-only-egress)もプロキシで許可します。
 
 `ca_cert_pem` と [SSRF ガード](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#ssrf-guard)は、プロキシ経由の経路にも適用されます。
 
@@ -301,7 +301,7 @@ export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 
 ゲートウェイがアップストリームのレスポンスを返す場合、アップストリームのステータスコードはそのまま維持されます。Anthropic API アップストリームのエラー本文は、変更されずに開発者に届きます。
 
-Amazon Bedrock、Claude Platform on AWS、Google Cloud's Agent Platform、Microsoft Foundry の各アップストリームは、エラーテキストにアカウント ID、ロール ARN、プロジェクト ID を含めることがあります。ゲートウェイはそのテキスト全体を[運用ログ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#logs)に記録します。開発者には、これらのアップストリームから次のようなメッセージが表示されます:
+`provider: anthropic` 以外のアップストリームは、エラーテキストにアカウント ID、ロール ARN、プロジェクト ID を含めることがあります。ゲートウェイはそのテキスト全体を[運用ログ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#logs)に記録します。開発者には、これらのアップストリームから次のようなメッセージが表示されます:
 
 * Anthropic の標準エラーエンベロープでの `400` または `413`: `prompt is too long` などのアップストリーム自身のメッセージ。Claude Platform on AWS、Agent Platform、Microsoft Foundry は、モデル API の拒否についてこのエンベロープを返します。
 * プロバイダー独自の形式での `400` または `413`: `capability_rejected:` トークン。ゲートウェイが拒否を分類できない場合は、`400` では `upstream rejected the request`、`413` では `request too large for this upstream`。
@@ -692,7 +692,7 @@ upstreams:
 | `auth.aws_access_key_id` / `auth.aws_secret_access_key` | いいえ | 明示的な SigV4 認証情報。一方だけを設定すると起動時に失敗します。`auth.aws_session_token` もあわせて受け付けます。 |
 | `base_url` | いいえ | 導出されたエンドポイントを上書きします |
 
-このプラットフォームはファーストパーティのモデル ID を解決するため、組み込みカタログは [`models:`](#models) ブロックなしでこのプラットフォームにルーティングされます。`models:` リストを独自に作成する場合は、エントリのキーを `anthropicAws:` にしてファーストパーティの ID を指定してください。
+このプラットフォームはファーストパーティのモデル ID を解決するため、ほとんどの組み込みモデルは [`models:`](#models) ブロックなしでこのプラットフォームにルーティングされます。[Opus 5.6 または Sonnet 5.6](#offer-a-later-opus-or-sonnet) を提供するには、このブロックを追加します。各エントリの `upstream_model` マップで、`anthropicAws` キーにファーストパーティの ID を設定してください。
 
 #### Claude Models on Google Cloud (Anthropic managed)
 
@@ -919,6 +919,8 @@ upstreams:
 * **エントリ**: 各グループは、IdP が [groups クレーム](#oidc)で送信するとおりに正確に記述します。[`match.groups`](#managed) もこのクレームを読み取ります。ゲートウェイはエントリを IdP と照合しないため、グループ名のスペルミスがあっても警告なしで読み込まれます。
 * **順序**: `groups` リストを持たないアップストリームは最後に配置します。このアップストリームはすべてのユーザーに対応するため、前のほうに列挙すると、チーム専用のアップストリームより先にそのチームのリクエストを受け取ってしまいます。
 
+1 つのチームのアップストリームにしかないモデルを提供するには、そのアップストリームだけにマッピングされるカスタム ID で [`models`](#models) に列挙します。ゲートウェイが組み込みの ID も提供している場合、他の開発者が[デフォルトでそのモデルを使い始める](#which-opus-and-sonnet-versions-developers-get)可能性があり、そのリクエストが失敗することがあります。
+
 > [!WARNING]
 >
 > v2.1.314 より前のゲートウェイにロールバックする前に、`groups` リストを持つ各アップストリームと、それを指定しているすべての `upstream_model` キーまたは料金の上書きを削除してください。少なくとも 1 つのアップストリームは残してください。`groups` キーだけを削除すると、そのアップストリームはすべての開発者に開放されます。削除したアップストリームを指定したままのキーまたは上書きがあると、ゲートウェイは `references unknown upstream` というエラーで起動しません。
@@ -1110,7 +1112,58 @@ models:
 
 `upstream_model` の各キーは、設定された上流の `name` と一致する必要があります。デフォルトはプロバイダー名です。キーが上流と一致しない場合、ブート失敗を引き起こすため、使用しないプロバイダーの行は省略してください。
 
-`auto_include_builtin_models: false` で開発者が `fable` エイリアスを使用できるようにするには、`models` に `claude-fable-5` エントリを追加します。これは、ゲートウェイにサインインした開発者に対して [`fable` エイリアス](https://code.claude.com/docs/ja/model-config#fable-alias-resolution) が解決される ID です。これがないと、メッセージは `API Error: 400 model claude-fable-5 is not in the operator's model allowlist` で始まるエラーで失敗します。
+`auto_include_builtin_models: false` で開発者が `fable` エイリアスを使用できるようにするには、モデルリストに `claude-fable-5` エントリを追加します。これは、ゲートウェイにサインインした開発者に対して [エイリアス](https://code.claude.com/docs/ja/model-config.md#fable-alias-resolution) が解決される ID です。リストに Fable 5 のエントリがない場合、メッセージは `API Error: 400 model claude-fable-5 is not in the operator's model allowlist` で始まるエラーで失敗します。
+
+#### Opus 5.6 または Sonnet 5.6 を提供する
+
+Opus 5.6 または Sonnet 5.6 を提供するには、`auto_include_builtin_models` 設定がオンの場合でも、次の手順に従います。
+
+1. ゲートウェイサーバーで Claude Code v2.1.354 以降を実行します。
+2. `models` ブロックで、そのモデルを組み込み ID で、古い Opus または Sonnet のエントリよりも前に記載します。
+3. [上流独自のリスト](#multiple-upstreams)または[ポリシー](#managed)の `availableModels` リストがそのモデルを除外している場合は、そのリストにモデルを追加します。
+
+次の `gateway.yaml` の例では、Opus 5.6 を古い Opus よりも前に記載し、両方をそれぞれの Amazon Bedrock ID にマッピングしています。
+
+```yaml theme={null}
+models:
+  - id: claude-opus-5-6
+    upstream_model:
+      bedrock: us.anthropic.claude-opus-5-6
+  - id: claude-opus-4-8
+    upstream_model:
+      bedrock: us.anthropic.claude-opus-4-8
+```
+
+モデルを記載するまで、そのモデルへのリクエストは、モデルが `is not in the operator's model allowlist` であることを示す 400 エラーで失敗します。
+
+#### ゲートウェイセッションのデフォルトモデル
+
+`/login` を通じてゲートウェイにサインインした開発者は、[Claude Enterprise](https://code.claude.com/docs/ja/model-config.md#default-model-setting) プランと同様に Opus で開始します。Claude Code v2.1.352 以降では、デフォルトはゲートウェイが提供する最新の Opus になり、`sonnet` エイリアスは最新の Sonnet を使用します。v2.1.352 より前では、開発者は Opus 4.7 で開始します。
+
+開発者が Claude Code を更新する前に、ポリシーとプロバイダーアカウントが、ゲートウェイが提供する最新の Opus と Sonnet を許可していることを確認するか、[他のバージョンを固定](#pin-opus-and-sonnet-versions-for-gateway-sessions)してください。そうしないと、リクエストが失敗する可能性があります。
+
+ゲートウェイが提供するモデルによって、デフォルトが変わることがあります。
+
+* **`models` ブロックに Opus を記載している場合**: 開発者は、Opus 4.7 以降のうち、組み込み ID で記載されている最新のものを使用します。新しいバージョンを先に記載してください。そうしないと、Claude Code がそれらをスキップする可能性があります。Sonnet にも、Sonnet 4.6 以降について同じルールが適用されます。
+* **Opus を記載していない場合**: [`auto_include_builtin_models`](#models) 設定がオンであれば、ゲートウェイをアップグレードするにつれて、開発者はより新しいバージョンに移行できます。Opus 5.6 または Sonnet 5.6 を提供するには、[モデルを記載してください](#offer-a-later-opus-or-sonnet)。
+* **ゲートウェイが Opus を提供していない場合**: 開発者は Sonnet で開始します。
+
+[デフォルトモデル](https://code.claude.com/docs/ja/model-config.md#setting-your-model)、[ポリシー](#start-sessions-on-a-model-the-policy-allows)、または上流の [`models` リスト](#multiple-upstreams)によっても、開発者が使用するモデルが変わることがあります。
+
+#### ゲートウェイセッションで Opus と Sonnet のバージョンを固定する
+
+開発者を特定の Opus と Sonnet のバージョンに固定する場合、またはカスタム ID を使用する場合は、開発者の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で `ANTHROPIC_DEFAULT_OPUS_MODEL` と `ANTHROPIC_DEFAULT_SONNET_MODEL` を設定します。
+
+次の例では、開発者を Opus 4.7 と Sonnet 4.6 に固定します。
+
+```json theme={null}
+{
+  "env": {
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-7",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6"
+  }
+}
+```
 
 ### `managed`
 
@@ -1230,11 +1283,12 @@ managed:
 
 #### ポリシーが許可するモデルでセッションを開始する
 
-`availableModels` に Claude Code のデフォルトモデルが含まれていない場合、デベロッパーが `/model` などでリストにあるモデルを選択するまで、セッションは `400` レスポンスを受け取ります。ゲートウェイセッションでは、デフォルトは `opus` エイリアスが解決される Opus モデルであり、`availableModels` だけではこれは変わりません。
+`availableModels` に Claude Code のデフォルトモデルが含まれていない場合、デベロッパーが `/model` などでリストにあるモデルを選択するまで、リクエストが `400` で失敗することがあります。
 
 これを解決するには、同じ `cli` ブロックで [`enforceAvailableModels: true`](https://code.claude.com/docs/ja/model-config#enforce-the-allowlist-for-the-default-model) を設定し、リストに含まれるエントリの種類を確認します：
 
 * **`sonnet` などのエイリアス、または `claude-sonnet-4-6` などの組み込み ID**：セッションはそれらのモデルのいずれかで開始し、`/model` の Default オプションはそのモデルに解決されます
+* **`best`**：ゲートウェイは `best` をモデルに対応付けないため、`opus` に置き換えてください
 * **リストにエイリアスも組み込み ID もない場合**：セッションは引き続き組み込みのデフォルトで開始する可能性があるため、そのポリシーの `cli` ブロックで [`model`](https://code.claude.com/docs/ja/model-config#control-the-model-users-run-on) もリスト内の ID のいずれかに設定してください
 
 このポリシーは [`models`](#models) で定義された 1 つのカスタム ID をリストし、その ID でセッションを開始します：
@@ -1324,7 +1378,7 @@ managed:
             - "Read(./.env)"
             - "Read(./secrets/**)"
           disableBypassPermissionsMode: disable   # --dangerously-skip-permissions をブロック
-        allowManagedPermissionRulesOnly: true     # ユーザー/プロジェクトの権限ルールを無視
+        allowManagedPermissionRulesOnly: true     # 適用されるユーザー/プロジェクトの権限ルールを制限
 
         # CLI プロセスに送られる環境変数。DISABLE_UPDATES は
         # バックグラウンド更新と手動更新をブロックし、DISABLE_AUTOUPDATER は
@@ -1347,7 +1401,7 @@ managed:
 | [`deniedModels`](https://code.claude.com/docs/ja/settings-reference#deniedmodels)、[`availableModelsMatch`](https://code.claude.com/docs/ja/settings-reference#availablemodelsmatch) | ゲートウェイ + CLI | `availableModels` では本来許可される [特定のモデルやバージョンをブロック](https://code.claude.com/docs/ja/model-config.md#block-specific-models-or-versions) します。ブロックされたモデルは `/v1/messages` で `400` により拒否され、`/v1/models` から除外されます。ゲートウェイ自体のチェックには、ゲートウェイサーバー上の Claude Code v2.1.299 以降が必要です。CLI のチェックにはクライアント上の v2.1.283 以降が必要で、それより前のクライアントは両方のキーを無視します。 |
 | `permissions.allow` / `.deny` | CLI | ツールとコマンドのルール。[権限](https://code.claude.com/docs/ja/permissions.md)と [Bash ルールが一致しないもの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)を参照してください。 |
 | `permissions.disableBypassPermissionsMode` | CLI | `disable` に設定すると、[`bypassPermissions`](https://code.claude.com/docs/ja/permission-modes#skip-all-checks-with-bypasspermissions-mode)（権限プロンプトをスキップするモード）と `--dangerously-skip-permissions` フラグをブロックします |
-| `allowManagedPermissionRulesOnly` | CLI | `true` の場合、管理設定が権限ルールの唯一の設定ソースになります。[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) エントリには、その場合に Claude Code が無視するすべてのソースがリストされています。 |
+| `allowManagedPermissionRulesOnly` | CLI | `true` に設定すると、開発者の設定のうちどの[権限ルール](https://code.claude.com/docs/ja/settings-reference.md#allowmanagedpermissionrulesonly)を適用するかを制限します。 |
 | `env` | CLI | CLI プロセスにマージされる環境変数。テレメトリ、自動更新、モデル名の上書きに使用します。 |
 | `hooks` | CLI | 組織全体の [フック](https://code.claude.com/docs/ja/hooks.md) |
 | `managedMcpServers` | CLI | デベロッパーが自分で追加するサーバーとともに [マッチするすべてのデベロッパーに提供される](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings) リモート MCP サーバー（`http` と `sse` のみ）。[ポリシー内の MCP サーバー](#mcp-servers-in-a-policy) を参照してください。ゲートウェイサーバーとクライアントの両方で Claude Code v2.1.259 以降が必要です。以前のクライアントはキーを無視します。 |
@@ -1594,6 +1648,19 @@ managed:
 
 この変数は、ポリシーがマッチするデベロッパーのターミナルセッションにも届きます。そこで何が変わるかについては、[拡張コンテキスト](https://code.claude.com/docs/ja/model-config.md#extended-context) を参照してください。
 
+#### Claude Code 以外のほとんどのプログラムを拒否する
+
+ゲートウェイで Claude Code 以外のほとんどのプログラムを拒否するには、`policies` と同じ階層に `require_loaded_settings: true` を設定します。これにより、ゲートウェイは、Claude Code が管理設定を読み込んだ後に送信するヘッダーを含まないモデルリクエストに対して `403` を返します。Claude Code の設定を含むポリシーが少なくとも 1 つと、すべてのゲートウェイレプリカでの Claude Code v2.1.340 以降が必要です。
+
+ヘッダーをコピーするプログラムは通過できます。ゲートウェイがチェックするのは、Claude Code の設定を含むポリシーに一致するデベロッパーのみです。より多くのデベロッパーをチェックするためにポリシーを追加する場合は、デベロッパーの [MDM または `managed-settings.json` ポリシー](https://code.claude.com/docs/ja/managed-settings#where-each-mechanism-stores-the-policy)から、必要な拒否ルール、フック、その他の設定をそのポリシーにコピーしてください。ゲートウェイが設定を配信する場合、Claude Code はデフォルトで[それらのソースのほとんどのキーを無視します](#precedence-with-other-managed-sources)。
+
+デベロッパーの作業を妨げないように、この設定をオンにする前に次の手順を順番に完了してください。
+
+1. デベロッパーに Claude Code を v2.1.340 以降に更新してもらいます。
+2. デベロッパーに Claude Desktop を v18.57950.0 以降に更新してもらい、[その設定をこのゲートウェイから提供します](#claude-desktop-overlay)。
+3. Claude Code の設定を含む各ポリシーの `env` に `CLAUDE_CODE_GATEWAY_HINT_HEADERS: "1"` を追加します。その後、開いているセッションがそれを読み込むまで 1 時間待ちます。v2.1.340 より前の Claude Code を使用しているデベロッパーには、この変数を承認するよう求めるプロンプトが表示され、拒否すると Claude Code は終了します。
+4. `claude plugin eval` が動作しなくなることをデベロッパーに伝えます。
+
 #### 他の管理ソースとの優先順位
 
 [ゲートウェイのサインイン](https://code.claude.com/docs/ja/claude-apps-gateway#ci-pipelines-and-remote-machines)を使用する Claude Code セッションは、非対話型の `claude -p` の実行や Agent SDK セッションを含め、ゲートウェイのポリシーを受け取ります。起動時にゲートウェイに到達できない場合、サインイン済みのセッションはエラーで終了します。
@@ -1707,7 +1774,7 @@ protobuf と JSON の両方の OTLP エンコーディングが中継され、Op
 * **`code` ポリシーの下の Code タブセッション**: [`code` 設定が適用される条件](#apply-code-settings-in-the-code-tab) を満たしたうえで、ポリシーの `env` ブロック
 * **`cli` ポリシーの下の Code タブセッション**: セッションを実行するマシン上のクライアント側の管理設定の `env` ブロック。SSH 経由の場合はリモートホストです。
 
-マシンの管理設定に変数を追加する場合は、そのマシン上の優先順位が最も高いソースで [`parentSettingsBehavior: "merge"`](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-opt-in) も設定してください。これがないと、Cowork セッションと `cli` ポリシーの下の Code タブセッションは、Claude Desktop が親設定として渡すエグレス許可リストやその他のポリシーなしで実行されます。
+マシンの管理設定に変数を追加する場合は、そのマシン上の優先順位が最も高いソースで [`parentSettingsBehavior: "merge"`](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-opt-in) も設定してください。そうしないと、`cli` ポリシーの下の Code タブセッションは [エグレス許可リスト](#claude-desktop-overlay) を失い、それらのセッションと Cowork セッションは、Claude Desktop が [親設定](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy) として渡すその他のポリシーを失います。
 
 #### 独自のラベルを追加する
 

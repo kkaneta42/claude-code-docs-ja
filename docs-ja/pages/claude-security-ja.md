@@ -296,7 +296,7 @@ Claude が草案を表示したら、次の手順を行います。
 >
 > このコマンドはリポジトリの `.claude/` の設定やフックを読み込まないため、そこにある拒否ルールは適用されません。サンドボックス内では、組織の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)も適用されません。`--no-sandbox` を追加した場合、スキャンはユーザーのアクセス権限で [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で実行されます。プラグインの[信頼モデル](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/SECURITY.md#trust-model)を参照してください。
 
-サンドボックスが使用しているサインイン方法をサポートしているか確認してください。
+ご自身のサインイン方法をサンドボックスがサポートしているか確認してください。
 
 * **サンドボックスで動作するもの**：Claude Code のログイン、アクティブな `gcloud` アカウント、または環境変数に設定したプロバイダーのアクセスキー、API キー、トークン
 * **Linux では代わりに[セッション内でスキャン](#scan-and-fix-your-codebase)するもの**：AWS プロファイル、AWS SSO、`az login`、Application Default Credentials など、その他のクラウドプロバイダーのサインイン

@@ -82,7 +82,7 @@ Explore と Plan は、調査を高速かつ低コストに保つために、CLA
 > | :- | :- | :- |
 > | claude | 独自のモデルはありません。Claude がサブエージェントとして生成する場合は[モデル順序](#choose-a-model)に従います | タスクがより特化したエージェントに適合しない場合。[サブエージェントで利用可能](#available-tools)なすべてのツールを備えたキャッチオール。また、ディスパッチされた[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)のデフォルトエージェント。[セッションが開始される方法に応じて、開始される権限モード](https://code.claude.com/docs/ja/agent-view.md#permission-mode-model-and-effort)。 |
 > | statusline-setup | Sonnet | `/statusline`を実行してステータスラインを設定する場合 |
-> | claude-code-guide | Haiku | Claude Code 機能について質問する場合 |
+> | claude-code-guide | Haiku。[デフォルトの Haiku](https://code.claude.com/docs/ja/model-config.md#model-aliases) がクラウドプロバイダーアカウントまたは [LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)で利用できず、かつ[モデルを固定](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments)していない場合、このエージェントは切り替わることがあります。その場合は [`CLAUDE_CODE_SUBAGENT_MODEL`](#choose-a-model) 変数の値を使用し、それがなければ会話のモデルを使用します | Claude Code 機能について質問する場合 |
 > | web-fetch | Haiku、または [Haiku を使用できない場合](https://code.claude.com/docs/ja/tools-reference.md#which-model-the-web-fetch-subagent-runs-on)はこれを開始した会話のモデル | [このサブエージェントを使用するセッション](https://code.claude.com/docs/ja/tools-reference.md#web-fetch-subagent)で Claude が Web ページを読み取る場合 |
 
 組み込みサブエージェントは対話セッションでデフォルトで登録されます。拒否ルールまたは環境変数でこれらを制限できます：
@@ -704,8 +704,8 @@ the review preferences and corrections you're given.
 ##### 永続メモリのヒント
 
 * `project` が推奨されるデフォルトのスコープです。サブエージェントの知識をバージョン管理を通じて共有できます。
-* 作業を開始する前にメモリを参照するようサブエージェントに依頼します:「この PR をレビューして。以前に見たパターンがないかメモリを確認して。」
-* タスクの完了後にメモリを更新するようサブエージェントに依頼します:「完了したら、学んだことをメモリに保存して。」
+* [サブエージェントを @ メンション](#invoke-subagents-explicitly)し、作業を開始する前にメモリを参照するよう依頼します: `@agent-code-reviewer Review this PR, and check your memory for patterns you've seen before.`
+* タスクを開始するプロンプトで、メモリを更新するようサブエージェントに依頼します: `@agent-code-reviewer Review this PR, then save what you learned to your memory.`
 * サブエージェントが自らのナレッジベースを積極的に維持するよう、サブエージェントの markdown ファイルにメモリの指示を直接含めます。
 
   ```markdown theme={null}
@@ -1122,18 +1122,18 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 
 ### 同時実行サブエージェントの上限
 
-デフォルトでは、セッション内で少なくとも 20 個のサブエージェントを同時に実行できます。上限に達すると、Agent ツールでさらに生成しようとしても `Concurrent subagent limit reached` で失敗し、そのエラーは Claude に再試行しないよう伝えます。実行中の数が上限を下回ると、再び生成できるようになります。
+Claude Code は、セッション内で Claude が同時に実行できるサブエージェントの数を制限しています。v2.1.349 以降、デフォルト値はマシンのメモリによって異なります。
 
-上限を変更するには、[`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/ja/env-vars) に任意の正の整数を設定します。Claude Code v2.1.217 以降が必要です。[ultracode](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) が有効なセッションは、この上限の対象外です。
+* **4 GB を超える場合**: 64 個のサブエージェント
+* **4 GB 以下の場合**: 32 個のサブエージェント
 
-この上限がブロックするのは Claude が Agent ツールで生成するサブエージェントだけですが、他の実行も同じ枠を占有します。
+`Concurrent subagent limit reached` が表示された場合、実行中のサブエージェントが終了すると、Claude はさらにサブエージェントを開始できるようになります。上限を変更するには、[`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/ja/env-vars) に正の整数を設定します。
 
-* [`/subtask`](#fork-the-current-conversation) で開始したセッション内のフォークは、実行中に枠を 1 つ占有し、上限によってブロックされることはありません。
-* すでに終了した[サブエージェントの再開](#resume-subagents)は、上限を確認せずに新しい枠を占有するため、再開によって実行中の数が上限を超えることがあります。
+一部の実行は異なる扱いになります。
 
-[ワークフロー](https://code.claude.com/docs/ja/workflows.md)のエージェントや[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイトなど、他の機能が実行するエージェントは、代わりにそれぞれ独自の上限に従います。
-
-セッション全体で Claude が生成できるサブエージェントの総数に上限はありません。
+* **[`/subtask`](#fork-the-current-conversation) のフォークと[再開されたサブエージェント](#resume-subagents)**: 上限の数には含まれますが、上限によってブロックされることはありません
+* **[Ultracode](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) セッション**: 上限の対象外です
+* **[ワークフロー](https://code.claude.com/docs/ja/workflows.md)のエージェントと[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイト**: 上限の数には含まれません
 
 ### サブエージェントのコンテキストを管理する
 

@@ -65,7 +65,7 @@ rules:
 | `claude: comments` | Approvals は Claude の承認を投稿しません |
 | `nested: inherit` | このルールは[サブディレクトリ内のポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md#policy-files-in-subdirectories)の配下にも適用されます。親のポリシーファイルは [`nested: bypass`](https://code.claude.com/docs/ja/approvals-policy#rule-keys) でこのルールをバイパスできます |
 | `humans` | [マシンユーザー](https://code.claude.com/docs/ja/approvals-policy.md#whether-a-pull-request’s-author-counts)（スクリプトやエージェントが操作するユーザーアカウント）がこのシートを埋めることができます。特定のマシンユーザーを除外するには、`[humans, "!pr/authors", "!acme-ci"]` のようにそのログイン名を追加します |
-| `"!pr/authors"` | プルリクエストの作成者を除外します。[フォークからのプルリクエスト](https://code.claude.com/docs/ja/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)では、どの承認もこのシートにカウントされません |
+| `"!pr/authors"` | プルリクエストの[既知の作成者](https://code.claude.com/docs/ja/approvals-policy.md#whether-a-pull-request’s-author-counts)を除外します。フォークからのプルリクエストでは、Approvals が誰がプッシュしたかを把握できない場合があります |
 | `advisory` | [自動 Code Review を維持します](https://code.claude.com/docs/ja/approvals.md#keep-automatic-code-reviews) |
 
 より多くの人を必要とするパスについては、ルールをコピーし、`paths` を絞り込んで、`count` を増やしてください。

@@ -109,7 +109,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
       <td>✗</td>
       <td>✗</td>
       <td>✓（[条件付き](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)）</td>
-      <td>✓（[Fable 5.2、条件付き](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform)）</td>
+      <td>✓（[条件付き](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform)）</td>
       <td>✗</td>
     </tr>
 
@@ -301,7 +301,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 > **部分的なサポート：**
 >
 > * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider) 経由。Claude Desktop v19.9903.0 以降が必要
-> * [fast mode](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)：Claude Code v2.1.352 以降での Opus 5.5 と Fable 5.2
+> * [fast mode](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)：Opus 5.5 以降と Fable 5.2
 > * [セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)：このマシン上の自分のセッション間のみ <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)：リクエストに応じて利用可能です。Anthropic のアカウント担当者にお問い合わせください
 >
@@ -317,7 +317,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 >
 > * [Desktop](https://code.claude.com/docs/ja/desktop.md)：[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 経由
 > * [Web 検索](https://code.claude.com/docs/ja/tools-reference.md#websearch-tool-behavior)：Opus 4、Sonnet 4、Haiku 4.5 以降のモデル
-> * [fast mode](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform)：`global`、`us`、`eu` リージョンの Fable 5.2。Agent Platform が fast mode を拒否した場合は標準速度
+> * [fast mode](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-on-agent-platform)：グローバルリージョン、および US と EU のマルチリージョンでの Opus 5.6 と Fable 5.2。Agent Platform が fast mode を拒否した場合は標準速度
 > * [auto モード](https://code.claude.com/docs/ja/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)：Opus 4.6 と Sonnet 4.6 には Claude Code v2.1.328 以降、Haiku 5.5 には v2.1.293 以降が必要
 > * [セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)：このマシン上の自分のセッション間のみ <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md)：Google Cloud との契約に従います
@@ -357,8 +357,9 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | :- | :- | :- | :- | :- | :- |
 | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`/big-bets`](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets) | ✗ | ✓ | ✓ | [Premium シート](https://support.claude.com/en/articles/9266767-what-is-the-team-plan) | Owner が有効化 <sup>[6](#fn6)</sup> |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | Owner が有効化 | Owner が有効化 |
-| 音声通話（[Desktop と claude.ai/code](https://code.claude.com/docs/ja/desktop.md#talk-to-claude-in-a-voice-call)） | ✓ | ✓ | ✓ | ✓ | ✗ |
+| 音声通話（[Desktop、claude.ai/code](https://code.claude.com/docs/ja/desktop.md#talk-to-claude-in-a-voice-call)、および[モバイルのクラウドセッション](https://code.claude.com/docs/ja/mobile.md#start-and-monitor-cloud-sessions)） | ✓ | ✓ | ✓ | ✓ | ✗ |
 | [チャネル](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
 | [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |
 | [MCP イベント](https://code.claude.com/docs/ja/mcp.md#mcp-events) | ✓ | ✓ | ✓ | ✗ | ✗ |

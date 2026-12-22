@@ -94,6 +94,17 @@ Google Cloud の Agent Platform で Claude モデルへのアクセスをリク�
 3. 目的の Claude モデルへのアクセスをリクエストします（例：Claude Sonnet 4.6）
 4. 承認を待ちます（24 ～ 48 時間かかる場合があります）
 
+#### Agent Platform でのデータ共有
+
+デフォルトの Opus モデルである Claude Opus 5.6 は [Covered Model](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) です。プロジェクトでこのモデルをゼロデータ保持で使用できることを Anthropic または Google が確認している場合を除き、このモデルのプロンプトと応答を Anthropic と共有する必要があります。共有されたプロンプトと応答は少なくとも 30 日間保持されます。
+
+プロジェクトが確認されていない場合、データ共有をオンにするまで、Agent Platform はこのモデルへのリクエストを拒否し、`requires data sharing` と示す 403 エラーを返します。
+
+このエラーは次の方法で解決できます。
+
+* **Claude Opus 5.5 に切り替える**：ゼロデータ保持が必要な場合は、[モデルを設定](https://code.claude.com/docs/ja/model-config.md#setting-your-model)して `claude-opus-5-5` にします。プロジェクトで Claude Opus 5.6 をゼロデータ保持で使用できることを Google Cloud または Anthropic のアカウントチームが確認するまで、その設定を維持してください。
+* **データ共有をオンにする**：[Anthropic's Claude on Google Cloud models](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude) から Claude Opus 5.6 のページを開き、使用する各ロケーションについてデータ共有の手順に従います。
+
 ### 3. GCP 認証情報を設定する
 
 Claude Code は標準的な [Google Cloud 認証](https://cloud.google.com/docs/authentication)を使用します。
@@ -145,7 +156,7 @@ export ANTHROPIC_VERTEX_PROJECT_ID=YOUR-PROJECT-ID
 
 リージョン値がリージョンまたはロケーション名のような形状でない場合（スラッシュ、ドット、またはスペースを含む値など）、Claude Code はそれを未設定として扱います。その場合、各変数はそれぞれ異なるソースにフォールバックします。
 
-* `VERTEX_REGION_CLAUDE_*`：`CLOUD_ML_REGION` にフォールバックします
+* `VERTEX_REGION_CLAUDE_*`：[リファレンスの行](https://code.claude.com/docs/ja/env-vars.md#variables)に記載されている変数があればその変数に、次に `CLOUD_ML_REGION` にフォールバックします
 * `CLOUD_ML_REGION`：`us-east5` にフォールバックします
 
 [プロンプトキャッシュ](https://code.claude.com/docs/ja/prompt-caching.md)は自動的に有効になります。これを無効にするには、`DISABLE_PROMPT_CACHING=1` を設定します。デフォルトの 5 分ではなく 1 時間のキャッシュ TTL をリクエストするには、`ENABLE_PROMPT_CACHING_1H=1` を設定します。1 時間の TTL でのキャッシュ書き込みはより高いレートで課金されます。メインの会話と Claude Code がその外部で行うリクエストに異なる TTL を設定するには、[TTL を自分で選択](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself)してください。
@@ -163,9 +174,9 @@ Claude Code は、[MCP ツール検索](https://code.claude.com/docs/ja/mcp.md#s
 >
 > 複数のユーザーにデプロイする場合は、特定のモデルバージョンをピン留めしてください。ピン留めなしでは、`sonnet` および `opus` などのモデルエイリアスは Claude Code の Google Cloud の Agent Platform 用の組み込みデフォルトに解決され、最新リリースより遅れる可能性があり、プロジェクトでまだ有効になっていない可能性があります。Claude Code は、デフォルトが利用できない場合、[スタートアップ時](#startup-model-checks)に前のバージョンまたは下位層のモデルにフォールバックしますが、ピン留めすることで、ユーザーが新しいモデルに移行するタイミングを制御できます。
 
-これらの環境変数を特定の Google Cloud の Agent Platform モデル ID に設定します。
+モデルバージョンをピン留めするには、`ANTHROPIC_DEFAULT_*_MODEL` 環境変数を特定の Agent Platform モデル ID に設定します。
 
-`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、Google Cloud の Agent Platform 上の `opus` エイリアスは Opus 5.5 に解決され、`ANTHROPIC_DEFAULT_SONNET_MODEL` がない場合、`sonnet` エイリアスは Sonnet 5.5 に解決されます。`ANTHROPIC_DEFAULT_HAIKU_MODEL` がない場合、`haiku` エイリアスは Haiku 4.5 に解決されます。Haiku 5.5 を使用するには、v2.1.293 以降でシェルから `claude --model claude-haiku-5-5` を実行します。
+Google Cloud の Agent Platform における各エイリアスのデフォルトバージョンについては、[モデルエイリアス](https://code.claude.com/docs/ja/model-config.md#model-aliases)を参照してください。Haiku 5.5 を使用するには、v2.1.293 以降でシェルから `claude --model claude-haiku-5-5` を実行します。
 
 この例では、各エイリアスを特定のバージョンにピン留めします。
 
@@ -177,14 +188,14 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 
 現在および従来のモデル ID については、[モデル概要](https://platform.claude.com/docs/en/about-claude/models/overview)を参照してください。環境変数の完全なリストについては、[モデル設定](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments)を参照してください。
 
+ピン留めした後は、[`/model` ピッカーから古いバージョンを非表示にする](https://code.claude.com/docs/ja/model-config#model-picker-with-a-pinned-model)こともできます。
+
 Claude Code は、ピン留め変数が設定されていない場合、これらのデフォルトモデルを使用します。
 
 | モデルタイプ | デフォルト値 |
 | :- | :- |
-| プライマリモデル | `claude-opus-5-5` |
-| 小型/高速モデル | `claude-sonnet-5-5` |
-
-v2.1.280 より前は、Google Cloud の Agent Platform 上のプライマリモデルは Opus 5 にデフォルト設定され、`opus` エイリアスは v2.1.219 から Opus 5 に解決されました。
+| プライマリモデル | `claude-opus-5-6` |
+| 小型/高速モデル | `claude-sonnet-5-6` |
 
 v2.1.332 より前は、Google Cloud の Agent Platform 上の `sonnet` エイリアスと小型/高速モデルは Sonnet 4.5 でした。
 
@@ -210,26 +221,27 @@ Claude Code を起動して `/status` を実行し、セットアップを確認
 
 ## 起動時のモデルチェック
 
-Claude Code が Google Cloud の Agent Platform で設定されて起動すると、使用するモデルがプロジェクトでアクセス可能であることを確認します。
+起動時に、Claude Code は実行予定のモデルをプロジェクトで使用できることを確認します。結果は、[モデルバージョンをピン留めした](#5-pin-model-versions)かどうかによって異なります。
 
-現在の Claude Code デフォルトより古いモデルバージョンをピン留めしている場合があります。プロジェクトが新しいバージョンを呼び出せる場合、Claude Code はピンを更新するよう促します。
+* **古いモデルバージョンをピン留めした場合**: プロジェクトが新しいバージョンを呼び出せる場合、Claude Code はピンを更新するよう促します。受け入れると、Claude Code は新しいモデル ID を[ユーザー設定ファイル](https://code.claude.com/docs/ja/settings.md)に書き込み、再起動します。
+* **ピン留めしておらず、デフォルトモデルが利用できない場合**: Claude Code は通知を表示し、そのセッションではモデルの以前のバージョンを使用します。Opus バージョンが利用できない場合は Sonnet モデルを使用します。通知を止めるには、通知に示されたモデルを有効にするか、そのモデルのバージョンをピン留めしてください。
+* **ピン留めしておらず、デフォルトモデルのクォータがない場合**: クォータを引き上げるか[モデルバージョンをピン留め](#5-pin-model-versions)するまで、リクエストが失敗することがあります。
 
-* **受け入れた場合**: Claude Code は新しいモデル ID を[ユーザー設定ファイル](https://code.claude.com/docs/ja/settings.md)に書き込み、再起動します
-* **拒否した場合**: Claude Code は次のデフォルトバージョン変更までその選択を記憶します
+次のピンについては、Claude Code は更新を促しません。
 
-[管理設定](https://code.claude.com/docs/ja/managed-settings.md)の `env` ブロックでのピンについては、Claude Code はチェックを実行せず、確認メッセージも表示しません。このピンに対して更新の確認メッセージが引き続き表示される場合は、Claude Code を v2.1.314 以降に更新してください。v2.1.314 より前は、受け入れた後も管理設定のピンが有効なままだったため、次回の起動時に確認メッセージが再び表示されていました。
-
-モデルをピン留めしていなくて、現在のデフォルトがプロジェクトで利用できない場合、Claude Code は現在のセッション用にフォールバックし、通知を表示します。デフォルトモデルの以前のバージョンを最初に試し、デフォルトが Opus モデルで Opus バージョンが利用できない場合は、デフォルト Sonnet モデルにフォールバックします。フォールバックは永続化されません。[Model Garden](https://console.cloud.google.com/vertex-ai/model-garden)で新しいモデルを有効にするか、[バージョンをピン留めして](#5-pin-model-versions)選択を永続化してください。
+* [管理設定](https://code.claude.com/docs/ja/managed-settings.md)の `env` ブロックでのピン
+* v2.1.354 以降では、プロジェクト設定、ローカル設定、または `--settings` で渡す設定の `env` ブロックでのピン
+* v2.1.354 以降では、[`VERTEX_REGION_CLAUDE_*` 変数](#4-configure-claude-code)が `global`、デフォルトリージョン、新しいバージョンのリージョンのいずれでもないリージョンを指定しているピン
 
 ### 特定のモデルでセッションを開始する
 
-特定の Sonnet または Opus バージョンでセッションを開始する場合（例えば `--model`、`ANTHROPIC_MODEL`、または[`model` 設定](https://code.claude.com/docs/ja/settings-reference#model)を使用）、そのバージョンは一致する `sonnet` または `opus` エイリアスのセッションのピン留めされたデフォルトとして機能します。Claude Code は、設定したモデルが置き換える組み込みデフォルトの可用性チェックをスキップし、設定したモデルで起動します。フォールバック通知はありません。
+特定の Sonnet または Opus バージョンで[セッションを開始する](https://code.claude.com/docs/ja/model-config.md#setting-your-model)場合（例えば `--model` を使用）、Claude Code はそのセッションの間、一致するエイリアスをそのバージョンにピン留めします。また、そのモデルが置き換えるデフォルトの起動時チェックもスキップします。すでにピン留めしたエイリアスは、そのバージョンを維持します。
 
 `opus` などのモデルエイリアス、または Claude Code が認識しないモデル ID でセッションを開始した場合、その値はピンとして機能しません。
 
 ### 記憶されたモデルの拒否
 
-起動時のモデルチェックでプロジェクトが呼び出せないモデルが見つかった場合、Claude Code はこのマシン上でその拒否を最大 1 日間記憶することがあります。最後のチェックから 10 分が経過すると、Claude Code は現在のデフォルトモデルの記憶された拒否を起動時に再度チェックします。これにより、管理者が再度有効にしたデフォルトが戻ります。メモリをオフにするには、[`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/ja/env-vars)を設定してください。
+起動時のモデルチェックでプロジェクトが呼び出せないモデルが見つかった場合、Claude Code はこのマシン上でその拒否を最大 1 日間記憶することがあります。管理者が現在のデフォルトモデルを再度有効にした場合、そのモデルを再び使用するには、最後のチェックから少なくとも 10 分経過してから Claude Code を起動してください。Claude Code が拒否を記憶しないようにするには、[`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/ja/env-vars)を設定してください。
 
 ### 組織がモデル許可リストを強制している場合
 
@@ -284,7 +296,7 @@ Agent Platform がセッションのモデルをプロジェクトまたはリ�
 
 代わりに 200K ウィンドウを維持するには、[`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/ja/model-config#turn-off-1m-context) を設定します。
 
-Opus 4.6 と Sonnet 4.6 は、`[1m]` バリアントを選択すると 100 万ウィンドウを使用できます。[セットアップウィザード](#sign-in-with-agent-platform)は、モデルをピン留めするときに 100 万トークンコンテキストオプションを提供します。代わりに手動でピン留めしたモデルで有効にするには、モデル ID に `[1m]` を追加します。ピン留めを変更せずに 100 万ウィンドウを使用する方法を含む詳細については、[サードパーティデプロイ用のモデルをピン留めする](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments)を参照してください。
+Opus 4.6 と Sonnet 4.6 は、`[1m]` バリアントを選択すると 100 万ウィンドウを使用できます。[セットアップウィザード](#sign-in-with-agent-platform)は、これらのいずれかのモデルをピン留めするときに 100 万トークンコンテキストオプションを提供します。代わりに手動でピン留めしたモデルで有効にするには、モデル ID に `[1m]` を追加します。ピン留めを変更せずに 100 万ウィンドウを使用する方法を含む詳細については、[サードパーティデプロイ用のモデルをピン留めする](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments)を参照してください。
 
 v2.1.287 より前は、Fable モデルと Opus 4.7 以降は Google Cloud の Agent Platform でデフォルトで 200K ウィンドウで実行され、`[1m]` サフィックスによって 100 万ウィンドウを使用していました。
 

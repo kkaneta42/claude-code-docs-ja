@@ -146,7 +146,7 @@ Claude Code からログインを求められる場合、または `/status` の
 
 ### `No workspace ID found`
 
-`ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` に[ワークスペース ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) を設定し、Claude Code を再起動します。メッセージに記載されている `workspaceId` コンストラクターオプションは無視してください。これは自分のコードから Anthropic の SDK を呼び出すユーザー向けのものです。
+`ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` を[ワークスペース ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) に設定してから、Claude Code を再起動してください。メッセージに記載されている `workspaceId` コンストラクタオプションは無視してください。これは、独自のコードから Anthropic の SDK を呼び出す開発者向けのものです。
 
 ### `No project was given`
 

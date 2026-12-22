@@ -260,7 +260,7 @@ Claude Code は、サードパーティデプロイメント上の Claude Deskto
 
 > [!NOTE]
 >
-> `allowManagedMcpServersOnly` は `allowManagedPermissionRulesOnly` とは別のものです。後者は[権限ルール](https://code.claude.com/docs/ja/permissions.md#managed-settings)のみをロックダウンします。このフラグを設定しても MCP 許可リストは強制されません。
+> [権限ルール](https://code.claude.com/docs/ja/permissions.md#managed-settings)を制御する `allowManagedPermissionRulesOnly` キーを設定しても、MCP 許可リストは強制されません。
 
 ### URL、コマンド、または名前でサーバーを照合する
 

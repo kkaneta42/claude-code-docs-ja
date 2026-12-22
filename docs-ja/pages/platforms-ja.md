@@ -18,7 +18,7 @@ Claude Code は、どこでも同じ基盤となるエンジンを実行しま�
 
 ## Claude Code を実行する場所
 
-プロジェクトがどこにあるか、どのように作業したいかに基づいてプラットフォームを選択します。
+どのように作業したいか、プロジェクトがどこにあるかに基づいてプラットフォームを選択します。コードがリモートマシン上にある場合は、そのマシンで CLI を実行するか、Desktop から [SSH セッション](https://code.claude.com/docs/ja/desktop-ssh.md)を開始してください。
 
 | プラットフォーム | 最適な用途 | 提供される機能 |
 | :- | :- | :- |
@@ -56,6 +56,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | [claude.ai/code](https://claude.ai/code) または Claude モバイルアプリからセッションを開始または操作 | 自分のマシン（CLI、Desktop、または VS Code） | [`claude remote-control` または `/remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) を実行 | 別のデバイスから進行中の作業を操舵 |
 | [Channels](https://code.claude.com/docs/ja/channels.md) | Telegram や Discord などのチャットアプリ、またはあなた自身のサーバーからイベントをプッシュ | あなたのマシン（CLI） | [チャネルプラグインをインストール](https://code.claude.com/docs/ja/channels.md#quickstart)するか、[独自に構築](https://code.claude.com/docs/ja/channels-reference.md) | CI 失敗やチャットメッセージなどの外部イベントに対応 |
 | [Self-hosted environments](https://code.claude.com/docs/ja/self-hosted-environments) | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を開始し、組織の環境を選択 | あなたの組織のインフラストラクチャ | [ランナーをデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md)、Team および Enterprise プラン | ネットワーク内で実行する必要があるクラウドセッション |
+| [SSH sessions](https://code.claude.com/docs/ja/desktop-ssh.md) | [Claude Desktop](https://code.claude.com/docs/ja/desktop.md) の **Code** タブからセッションを開始し、リモートマシンを選択 | 開発用マシンやクラウド VM など、`ssh` でログインできるマシン | [SSH 接続を追加](https://code.claude.com/docs/ja/desktop-ssh.md#connect-to-a-remote-machine-and-start-a-session) | リモートマシン上でのコーディング、またはノートパソコンを閉じた後も[実行を継続できる](https://code.claude.com/docs/ja/desktop-ssh.md#leave-a-task-running)タスク |
 | [Scheduled tasks](https://code.claude.com/docs/ja/scheduled-tasks.md) | スケジュールを設定 | [CLI](https://code.claude.com/docs/ja/scheduled-tasks.md)、[Desktop](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)、または[クラウド](https://code.claude.com/docs/ja/routines.md) | 頻度を選択 | 日次レビューなどの定期的な自動化 |
 
 どこから始めるべきか不確かな場合は、[CLI をインストール](https://code.claude.com/docs/ja/quickstart.md)してプロジェクトディレクトリで実行します。ターミナルを使用したくない場合は、[Desktop](https://code.claude.com/docs/ja/desktop-quickstart.md) がグラフィカルインターフェースで同じエンジンを提供します。
@@ -84,5 +85,6 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 ### リモートアクセス
 
 * [Remote Control](https://code.claude.com/docs/ja/remote-control.md)：携帯電話またはブラウザから実行中のセッションを操作
+* [SSH セッション](https://code.claude.com/docs/ja/desktop-ssh.md)：デスクトップアプリからリモートマシン上で Claude Code を実行
 * [チャネル](https://code.claude.com/docs/ja/channels.md)：チャットアプリまたは独自のサーバーからセッションにイベントをプッシュ
 * [スケジュールオプション](https://code.claude.com/docs/ja/scheduled-tasks.md#compare-scheduling-options)：定期的なスケジュールでプロンプトを実行

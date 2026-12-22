@@ -114,7 +114,7 @@ GitHub のマージボックスに表示されているルールを確認しま�
 | **A classifier definition is not valid**、またはポリシーファイルがその分類器を指定している場合の **This change breaks a policy file** | このプルリクエストで定義を修正します。拒否メッセージは **Policy files in this change** の下にあります |
 | **A classifier's definition cannot be used** | デフォルトブランチ上の定義を修正します。定義を変更するプルリクエストで、拒否される理由が表示されます |
 | **Cannot evaluate: classifier outside advisory** | サブディレクトリにポリシーファイルがある場合、一部のカスタム分類器は [`advisory` の下にのみ配置できます](https://code.claude.com/docs/ja/approvals-policy#policy-files-in-subdirectories)。分類器をそこに移動します |
-| 分類器の名前を含む **repo/change\_risk reached its run limit**、または **A classifier reached its run limit** | 差分に変更をプッシュします。または `@claude approvals rerun` とコメントしてもう 1 回実行します。この場合、合格したものを含むすべての分類器の結果が破棄される可能性があります |
+| 分類器の名前を含む **repo/change\_risk reached its run limit**、または **A classifier reached its run limit** | 差分に変更をプッシュします。または `@claude approvals rerun` とコメントしてもう 1 回実行します。再実行すると、合格したものを含むすべての分類器の結果が破棄される可能性があります |
 
 ## 関連リソース
 

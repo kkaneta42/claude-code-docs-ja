@@ -61,7 +61,7 @@ Code Review には、上限が設定されるまで、プランのトライア�
 * **組織の支出上限**：使用クレジットに対する組織全体の月間支出上限です。同じページで引き上げられます。
 * **使用クレジットの残高**：組織の使用クレジットの残高です。同じページでクレジットを追加できます。
 
-また、残りの額が 1 回のレビューの想定コストを下回った時点でも、Code Review はレビューをスキップします。レビューがスキップされると、開発者には原因を示し使用状況の設定へのリンクを含む [PR へのコメント](https://code.claude.com/docs/ja/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message)が表示されます。
+また、残りの額が 1 回のレビューの想定コストを下回った時点でも、Code Review はレビューをスキップします。これらの場合、開発者には [PR へのコメント](https://code.claude.com/docs/ja/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message)が表示されます。
 
 支出を監視するには、[分析ダッシュボード](#view-usage)を使用します。
 

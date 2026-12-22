@@ -333,7 +333,7 @@ Claude Code はこれらの差分を raw git blob コンテンツから計算す
 
 * **`/model`、`/effort`、`/color`、`/rename`**：ターミナルピッカーまたはスライダーを開く代わりに、引数として値を渡します。例えば `/model sonnet` のように使用します。引数形式は各コマンドの[利用可能性に関する注記](https://code.claude.com/docs/ja/commands.md#all-commands)に従います。
 * **`/fast`**：アカウントで[利用可能な場合](https://code.claude.com/docs/ja/fast-mode.md#requirements)、セッションの[ファストモード](https://code.claude.com/docs/ja/fast-mode.md#use-fast-mode-in-cloud-sessions)を切り替えます。セッションの環境で Claude Code v2.1.271 以降が必要です。
-* **`/config`**：ブラウザの claude.ai/code では、値を設定する代わりに **Settings > Code** を開きます。クラウドセッションの設定を変更するには、環境に[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)を設定します。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)のスレッド以外で 1 つのリポジトリを持つセッションでは、代わりにキーをそのリポジトリの `.claude/settings.json` にコミットします。[クラウドセッションの設定](https://code.claude.com/docs/ja/settings.md#settings-in-cloud-sessions)には各セッションが読み込むものが記載されています。
+* **`/config`**：ブラウザの claude.ai/code では、**Settings > Code** を開きます。クラウドセッションの設定を変更するには、環境に[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)を設定します。[リポジトリの `.claude/settings.json` を読み込むセッション](https://code.claude.com/docs/ja/settings#settings-in-cloud-sessions)では、代わりにそのファイルにキーをコミットすることもできます。
 
 [プロジェクトのスレッド](https://code.claude.com/docs/ja/claude-projects.md#choose-models-and-let-claude-manage-context)以外のクラウドセッションでのコンテキスト管理の場合：
 
@@ -364,7 +364,9 @@ Claude は Agent ツールで[サブエージェント](https://code.claude.com/
 
 #### プラグインの提案をオフにする
 
-Claude がプラグインを提案しないようにするには、[権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)で `SearchPlugins` ツールと `SuggestPluginInstall` ツールを拒否します。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)外で 1 つのリポジトリを持つセッションでは、両方のツール名を `permissions.deny` の下に列挙して、ルールをそのリポジトリの `.claude/settings.json` にコミットします：
+Claude がプラグインを提案しないようにするには、[権限ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)で `SearchPlugins` ツールと `SuggestPluginInstall` ツールを拒否します。
+
+[リポジトリの `.claude/settings.json` を読み込むセッション](https://code.claude.com/docs/ja/settings#settings-in-cloud-sessions)では、両方のツール名を `permissions.deny` の下に列挙して、ルールをそのファイルにコミットします：
 
 ```json theme={null}
 {
@@ -439,6 +441,26 @@ Claude は GitHub のレビューコメントスレッドを解決する一環�
 >
 > リポジトリが Atlantis、Terraform Cloud、または `issue_comment` イベントで実行されるカスタム GitHub Actions などのコメントトリガー自動化を使用する場合、Claude の返信がそれらのワークフローをトリガーする可能性があることに注意してください。auto-fix を有効にする前にリポジトリの自動化を確認し、PR コメントがインフラストラクチャをデプロイするか特権操作を実行できるリポジトリでは auto-fix を無効にすることを検討してください。
 
+## `/big-bets` で価値の高い作業を見つける
+
+最も大きな収益を生む、または最もコストを削減できる可能性のある作業を見つけるには、Claude Code のプロンプトまたは[新しいクラウドセッション](https://claude.ai/code?q=/big-bets)で `/big-bets` を実行します。このコマンドは、現在の権限モードにかかわらず [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でクラウドセッションを開始するため、auto モードが利用可能である必要があります。
+
+`/big-bets` は[一部のプラン](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)でパブリックベータとして提供されています。Max、Ultra、Team から順次展開されているため、`/` メニューに表示されるかどうかを確認してください。[HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md#what-developers-see-in-cloud-sessions)の組織では利用できません。
+
+検索対象を絞り込むには、領域やアイデアを追加します。
+
+```text theme={null}
+/big-bets クラウドの請求額を削減する
+```
+
+開いたダイアログには、その実行でリポジトリがアップロードされるかどうかが表示されます。実行を確定すると、Claude はクラウドセッションで約 1 時間作業し、結果を[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)として公開します。Claude は[コネクタ](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)を使用する場合があります。Enterprise の[保持ポリシー](https://code.claude.com/docs/ja/artifacts.md#set-a-retention-policy)によってアーティファクトが削除される場合があります。このポリシーは、クラウドセッションには[通常適用されません](https://support.claude.com/en/articles/10440198-custom-data-retention-controls-for-enterprise-plans)。
+
+Team および Enterprise で `/big-bets` が利用可能な場合、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) の **Big bets** トグルでオンまたはオフにします。Enterprise ではこのトグルはデフォルトでオフです。[カスタムロール](https://support.claude.com/en/articles/13930452)によってアクセスが管理されている場合は、**Big bets** 権限を持つロールも必要です。
+
+> [!NOTE]
+>
+> 組織で [**Allow self-hosted environments** 設定](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations)がオンになっている間は、リポジトリのアップロードが必要な実行は `Your organization doesn’t allow this upload` で停止します。アップロードを回避するには、リポジトリを github.com にプッシュし、そのリポジトリに [Claude GitHub App](#github-authentication-options) をインストールしてください。
+
 ## セキュリティと分離
 
 デフォルトでは、クラウドセッションはシェルコマンドとファイル編集を、分離された Anthropic 管理 VM で実行します。組織が[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)にルーティングするセッションは、代わりに独自のインフラストラクチャで実行され、分離とネットワークの送信はユーザー側のデプロイの責任となります。
@@ -512,15 +534,16 @@ Claude は GitHub のレビューコメントスレッドを解決する一環�
 
 ### 環境の有効期限切れ
 
-クラウドセッションは非アクティブ期間後に停止し、セッションの VM は回収されます。セッションは [MCP コネクタ](https://code.claude.com/docs/ja/cloud-environments.md#network-access)ツール呼び出しを承認するか、MCP サーバーにサインインするのを待っている間、非アクティブとしてカウントされ、その待機中に有効期限が切れる可能性があります。
+Anthropic がホストする環境では、セッションの VM は非アクティブ期間後に[一時停止](https://code.claude.com/docs/ja/cloud-environments.md#time-limits)し、後で回収される可能性があります。セッションは [MCP コネクタ](https://code.claude.com/docs/ja/cloud-environments.md#network-access)ツール呼び出しを承認するか、MCP サーバーにサインインするのを待っている間、非アクティブとしてカウントされます。その待機中にセッションの有効期限が切れる可能性があります。
 
-[claude.ai/code](https://claude.ai/code) からセッションを再度開いて、新しい VM をプロビジョニングしてください。
+VM が回収された場合は、[claude.ai/code](https://claude.ai/code) からセッションを再度開いて、新しい VM をプロビジョニングしてください。
 
 * **復元されるもの**: 会話履歴と、コネクタ上でまだ実行中の [MCP タスク](https://code.claude.com/docs/ja/mcp.md#mcp-task-results-in-the-cloud)の追跡
-* **復元されないもの**: VM が回収されたときにまだ実行中または保留中だったその他のバックグラウンド作業。以下が含まれます。
+* **復元されないもの**: まだ実行中または保留中だったその他のバックグラウンド作業と、回収された VM 上にのみ存在していたファイル。以下が含まれます。
   * **シェルコマンド**: Claude Code は、どのコマンドが停止したかを Claude に伝えます。まだ必要なコマンドを再実行するよう Claude に依頼してください。
   * **サブエージェント**: Claude Code は、どのサブエージェントが停止したか、そしてそのうちどれを最初からやり直す代わりに[再開](https://code.claude.com/docs/ja/sub-agents.md#resume-subagents)できるかを Claude に伝えます。作業を続けるよう Claude に依頼してください。
   * **セッションスコープのスケジュールタスク**: [タスクを再度スケジュール](https://code.claude.com/docs/ja/scheduled-tasks.md)するよう Claude に依頼するか、以前実行した `/loop` コマンドを再実行してください。
+  * **プッシュされていないコミットとファイルの編集**: [リポジトリにプッシュできる](#limitations)セッションを離れる前に、保持したい作業をコミットしてプッシュするよう Claude に依頼してください。
 
 ## 制限事項
 

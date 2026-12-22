@@ -78,7 +78,7 @@ Claude Code は次の場合にメッセージを拒否します。
 受信側のセッションは、届いた各メッセージを自身の[受信制御](#control-inbound-messages)と照合し、そのチェックは次の 3 つの結果のいずれかになります。
 
 * **配信**: Claude Code はメッセージを受信側の Claude に渡します。
-* **保留**: Claude Code はメッセージを配信せずに保留します。保留されたメッセージが Claude に届くのは、ユーザーが承認したとき、または後のモードや設定の変更で許可されたときだけです。
+* **保留**: Claude Code はメッセージを保留し、ユーザーが承認したとき、または後の権限モードや設定の変更で許可されたときに配信します。
 * **拒否**: Claude Code はメッセージを配信せずに破棄します。
 
 配信されたメッセージは、ユーザーが入力するプロンプトと同様に[使用量](https://code.claude.com/docs/ja/costs.md)にカウントされます。受信側の Claude は `SendMessage` で送信元に返信できます。ただし、[他のマシンやクラウドセッションからの返信](#replies-from-other-machines-and-cloud-sessions)と[クロスセッションメッセージをオフにする](#turn-off-cross-session-messaging)で説明する場合を除きます。

@@ -130,7 +130,7 @@ export ANTHROPIC_FOUNDRY_RESOURCE={resource}
 >
 > リソースにデフォルトのモデルのデプロイがない場合、Claude Code は古いモデルに切り替えるか、リクエストが失敗します。切り替えが発生すると、`Switched to <fallback> because <model> is not available` で始まるメッセージが表示されます。Azure デプロイを作成するときは、「最新に自動更新」ではなく、特定のモデルバージョンを選択してください。
 
-`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、Microsoft Foundry の `opus` エイリアスは Opus 5.5 に解決されます。v2.1.332 より前では Opus 4.6 に解決されます。
+Microsoft Foundry での各エイリアスのデフォルトバージョンについては、[モデルエイリアス](https://code.claude.com/docs/ja/model-config.md#model-aliases)を参照してください。
 
 [デプロイ](#1-provision-microsoft-foundry-resource)した各モデルについて、対応する変数（Opus モデルの場合は `ANTHROPIC_DEFAULT_OPUS_MODEL` など）をデプロイ名に設定します。
 
@@ -205,6 +205,10 @@ Opus 4.6 と Sonnet 4.6 は、[サードパーティデプロイ向けにモデ�
 最初のプロンプトで接続エラーが繰り返される場合、リクエストが失敗する場合：
 
 * `ANTHROPIC_FOUNDRY_RESOURCE` がプレースホルダーではなく、実際のリソース名に設定されていることを確認してください。Claude Code はこの値からエンドポイント URL を構築するため、不正な名前は存在しないホストを指します。
+
+API が `The requested model is not available from any serving location permitted for this request` でリクエストを拒否する場合：
+
+* [モデルを設定した場所](https://code.claude.com/docs/ja/model-config.md#setting-your-model)または[モデルを固定した場所](#4-pin-model-versions)で、以前のモデルバージョンのデプロイに切り替えてください。
 
 ## その他のリソース
 

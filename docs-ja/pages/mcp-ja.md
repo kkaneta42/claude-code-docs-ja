@@ -253,12 +253,16 @@ claude mcp remove notion
 
 `claude mcp list` は、一覧表示する各サーバーの横に、`✔ Connected`、`! Needs authentication`、`✘ Failed to connect` などのヘルスステータスを表示します。失敗ステータスは、Claude Code がそのサーバーに接続できなかったことを意味し、list コマンドが失敗したことを意味するものではありません。
 
-次の一覧のステータスは、接続試行ではなく設定上の判断を報告するものであるため、Claude Code はサーバーに接続せずにこれらを出力します。
+次のステータスは設定上の判断を報告するものであるため、`claude mcp get <name>` はサーバーに接続せずにこれらを出力し、`claude mcp list` は `Rejected` 以外のすべてを出力します。
 
-* ``⏸ Pending approval (run `claude` to approve)``: まだ承認していない、`.mcp.json` のプロジェクトスコープのサーバーです。Claude Code は `claude mcp list` と `claude mcp get <name>` の両方にこれを表示します。`claude` を対話的に実行して、確認して承認してください。
-* `✘ Rejected (see disabledMcpjsonServers in settings)`: [`disabledMcpjsonServers`](https://code.claude.com/docs/ja/settings-reference#disabledmcpjsonservers) エントリによって拒否されている `.mcp.json` サーバーです。Claude Code は `claude mcp get <name>` にのみこれを表示します。
-* `⊘ Disabled for this project (re-enable via /mcp)`: プロジェクトの [`disabledMcpServers`](#disable-a-server-without-removing-it) リストに名前が含まれているサーバーです。Claude Code は `claude mcp list` と `claude mcp get <name>` の両方にこれを表示します。`/mcp` パネルからサーバーを再びオンにしてください。
-* `✘ Blocked by enterprise managed policy`: 組織のポリシーのいずれかによって拒否されているサーバーです。Claude Code は `claude mcp list` と `claude mcp get <name>` の両方にこれを表示します。[管理 MCP 設定](https://code.claude.com/docs/ja/managed-mcp.md#how-restrictions-appear-to-users)の許可リスト、拒否リスト、またはその他の制限によってブロックされたサーバーは、このステータスで表示されるのではなく、両方のコマンドで非表示になります。どのポリシーがサーバーをブロックしているかは管理者に確認してください。
+* ``⏸ Pending approval (run `claude` here and approve when asked)``: まだ承認していない、`.mcp.json` のプロジェクトスコープのサーバーです。ターミナルでプロジェクトフォルダーから `claude` を実行し、確認されたらサーバーを承認してください。
+* `Rejected (see disabledMcpjsonServers in settings)`: [`disabledMcpjsonServers`](https://code.claude.com/docs/ja/settings-reference#disabledmcpjsonservers) エントリによって拒否されている `.mcp.json` サーバーです。確認された際にサーバーを拒否した場合は、プロジェクトフォルダーから次のコマンドを実行して、プロジェクトのサーバーに対する承認と拒否をリセットしてください。
+  ```bash theme={null}
+  claude mcp reset-project-choices
+  ```
+  その後、そこで `claude` を実行してサーバーを承認してください。
+* `⊘ Disabled for this project (re-enable via /mcp)`: プロジェクトの [`disabledMcpServers`](#disable-a-server-without-removing-it) リストに名前が含まれているサーバーです。`/mcp` パネルからサーバーを再びオンにしてください。
+* `✘ Blocked by enterprise managed policy`: 組織のポリシーのいずれかによって拒否されているサーバーです。[管理 MCP 設定](https://code.claude.com/docs/ja/managed-mcp.md#how-restrictions-appear-to-users)の許可リスト、拒否リスト、またはその他の制限によってブロックされたサーバーは、このステータスで表示されるのではなく、両方のコマンドで非表示になります。どのポリシーがサーバーをブロックしているかは管理者に確認してください。
 
 #### プロジェクトサーバーの承認とワークスペースの信頼
 
@@ -348,27 +352,32 @@ Claude Code は各サーバーについて 2 つのリストのうちちょう�
 
 ### MCP クライアントランタイム
 
-Claude Code は、2 つのクライアントランタイムのいずれかを通じて MCP サーバーに接続します。v1 ランタイムは MCP TypeScript SDK 1.x 上に構築されています。v2 ランタイムは同じコードを [MCP TypeScript SDK 2.0](https://ts.sdk.modelcontextprotocol.io/v2/) 上で動かしたもので、MCP プロトコルリビジョン 2026-07-28 が追加されています。このページの残りの部分は、セクションで v2 ランタイムと明記されている場合を除き、両方のランタイムに適用されます。
+v2.1.323 以降では、Claude Code は v2 クライアントランタイムを通じてのみ MCP サーバーに接続します。このランタイムは [MCP TypeScript SDK 2.x](https://ts.sdk.modelcontextprotocol.io/v2/) 上に構築されており、MCP プロトコルリビジョン 2026-07-28 をサポートしています。
 
-Claude Code は起動するたびにランタイムを選択し、終了するまでそれを維持します。[機能フラグを取得する](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)セッションでは、Claude Code v2.1.232 以降で v2 ランタイムを使用します。
+v2 ランタイムでは、[互換モード](#compatibility-mode)以外の場合、Claude Code は次のように動作します。
 
-機能フラグを取得しない次のセッションでは、Claude Code v2.1.274 以降でデフォルトで v2 ランタイムを使用します。
-
-* Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry 上のセッション（Claude Code を組み込むホストプラットフォームが [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/ja/env-vars) を設定している場合を除く）
-* [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)経由でサインインしたセッション
-* `DISABLE_TELEMETRY` などを使って、テレメトリまたは機能フラグの取得をオフにしたセッション
-
-v2 では、Claude Code はさらに次のことを行います。
-
-* HTTP、stdio、claude.ai コネクタのサーバーに新しいリビジョンをサポートしているかどうかを問い合わせ、サポートしているサーバーではそれを使用します。これには、クラウドセッションと [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションのコネクタも含まれます。その他のすべてのサーバーには、v1 と同じように接続します。
-* 新しいリビジョンのサーバーから、[開いたまま保持するストリーム](#notification-streams-on-the-v2-runtime)を介して `list_changed` 通知を受信します。
-* 新しいリビジョンで接続する[チャネル](#push-messages-with-channels)サーバーは登録しません。そのリビジョンではチャネルメッセージを伝送できないためです。
+* HTTP、stdio、claude.ai コネクタのサーバーにリビジョン 2026-07-28 をサポートしているかどうかを問い合わせ、サポートしているサーバーではそれを使用します。その他のサーバーは、そのリビジョンより前のハンドシェイクで接続します。
 * 認可レスポンスで予期しない発行者が示された [MCP OAuth サインイン](#authenticate-with-remote-mcp-servers)を失敗させます。
 * [MCP OAuth](#authenticate-with-remote-mcp-servers) の認証情報を、HTTPS で提供されるトークンエンドポイント、または `localhost`、`*.localhost`、`127.0.0.1`、`::1` にあるトークンエンドポイントにのみ送信します。それ以外の場所（ローカルネットワーク上のデバイスなど）でトークンエンドポイントが `http://` を使用しているサーバーでは、サインインが失敗します。[Refusing to send credentials to non-https token endpoint](https://code.claude.com/docs/ja/errors.md#refusing-to-send-credentials-to-non-https-token-endpoint) を参照してください。
 
-Anthropic は、Claude Code が取得する機能フラグによって、特定のサーバーを以前のプロトコルのままにしたり、そのストリームから外したりすることがあります。ランタイムを自分で選択するには、[`MCP_SDK_GENERATION`](https://code.claude.com/docs/ja/env-vars) を `v1` または `v2` に設定します。
+Anthropic は、Claude Code が取得する機能フラグによって、特定のサーバーを以前のハンドシェイクのままにしたり、その[通知ストリーム](#notification-streams-on-the-v2-runtime)から外したりすることがあります。
 
-Claude Code がサーバーに新しいリビジョンについて問い合わせるかどうかを決めるには、[`MCP_PROTOCOL_NEGOTIATION`](https://code.claude.com/docs/ja/env-vars) を `auto` または `legacy` に設定します。この変数が未設定の場合、Claude Code は、たとえば問い合わせた際にサーバーが終了した後などに、stdio サーバーへの問い合わせを 7 日間スキップすることがあります。アップグレードしたサーバーにより早く問い合わせるようにするには、`auto` を設定します。
+アップグレードした stdio サーバーが依然として以前のハンドシェイクで接続する場合は、[`MCP_PROTOCOL_NEGOTIATION`](https://code.claude.com/docs/ja/env-vars) を `auto` に設定します。この変数が未設定の場合、Claude Code は、たとえば問い合わせた際にサーバーが終了した後などに、stdio サーバーへの問い合わせを 7 日間スキップすることがあります。Claude Code がサーバーにリビジョン 2026-07-28 について問い合わせないようにするには、この変数を `legacy` に設定します。
+
+#### 互換モード
+
+Claude Code v2.1.323 以降を [`MCP_SDK_GENERATION=v1`](https://code.claude.com/docs/ja/env-vars) を指定して起動すると、v2 ランタイムが互換モードで実行されます。このモードでは、Claude Code は以前のハンドシェイクと、より緩いサインインチェックを使用します。
+
+* `MCP_PROTOCOL_NEGOTIATION` にどの値を設定していても、すべてのサーバーがプロトコルリビジョン 2026-07-28 より前のハンドシェイクで接続します
+* ツール呼び出しは [MCP タスク](#mcp-tasks-that-run-on-the-server)になりません
+* 認可レスポンスで予期しない発行者が示された場合や、サーバーのメタデータが発行者を示すと約束しているのに認可レスポンスで発行者が示されない場合でも、[MCP OAuth サインイン](#authenticate-with-remote-mcp-servers)が続行されます
+* MCP OAuth のトークンリクエストが、`localhost`、`*.localhost`、`127.0.0.1`、`::1` のいずれにもない `http://` のトークンエンドポイントに送信されることがあります
+
+> [!WARNING]
+>
+> `MCP_SDK_GENERATION=v1` が設定されていると、認可サーバー混同攻撃（mix-up attack）の最中でもサインインが完了する可能性があり、認証情報が暗号化されないままネットワークを通過する可能性があります。この変数がなくてもサーバーが動作するようになったら、変数を削除してください。
+
+MCP サーバーとのセッションが互換モードで実行されているかどうかを確認するには、`claude --debug-file /tmp/claude-debug.log` で起動し、そのファイル内で `mcp runtime arm` を検索します。互換モードでは、その行の末尾が `(source: env_v1_compat)` になります。
 
 ### ツールの動的な更新
 
@@ -381,10 +390,7 @@ MCP サーバーは、接続中に提供するツール、プロンプト、ま�
 
 #### v2 ランタイムでの通知ストリーム
 
-[v2 ランタイム](#mcp-client-runtimes)では、Claude Code は新しいプロトコルリビジョンのサーバーからの `list_changed` 通知を、開いたまま保持するストリームを介して受信します。ストリームが閉じると、Claude Code はそれを再度開きますが、2 つの制限があります。
-
-* **ストリームが 10 秒以内に再び閉じる場合**: Claude Code は最大 3 回まで再度開き、その後はその接続について再オープンを停止します。
-* **ストリームが 10 秒より長く開いたままになった後に閉じる場合**（サーバーレスホストへのストリームでよくあるケース）: 1 時間に 5 回再度開いた後、Claude Code は次の再オープンまで約 6 時間待機します。
+Claude Code は、[プロトコルリビジョン 2026-07-28](#mcp-client-runtimes) のサーバーからの `list_changed` 通知を、開いたまま保持するストリームを介して受信します。ストリームが閉じると、Claude Code はそれを再度開きます。ストリームが閉じ続ける場合、Claude Code は次の試行まで約 6 時間待機するか、その接続については再試行を停止することがあります。
 
 ストリームが再度開かれるまでは、サーバーから最後に取得したツール、プロンプト、リソースが保持されます。変更をより早く反映するには、`/mcp` からサーバーに再接続してください。
 
@@ -415,6 +421,8 @@ HTTP または SSE サーバーの最初の接続が、5xx レスポンス、接
 * WebSocket サーバーの最初の接続。対話型ターミナルセッションで再試行するには、`/mcp` のサーバーのメニューから **Reconnect** を選択します
 * 認証エラーまたは not-found エラー。解決には設定の変更が必要なためです。[`headersHelper`](#use-dynamic-headers-for-custom-authentication) がサーバーの `Authorization` ヘッダーの唯一のソースである場合、Claude Code は試行ごとにヘルパーを再実行して新しい認証情報を取得できるため、認証エラーであっても再試行します
 
+サーバーの起動に 30 秒以上かかる場合は、[`MCP_TIMEOUT`](https://code.claude.com/docs/ja/env-vars) をミリ秒単位で引き上げます。例：`MCP_TIMEOUT=60000 claude`。
+
 #### 終了した、または起動に失敗した stdio サーバー
 
 次の表は、対話セッション、`claude -p` の実行、または Agent SDK セッションで、stdio サーバーが終了したり起動に失敗したりした場合の動作を示しています。
@@ -444,24 +452,7 @@ HTTP または SSE サーバーの最初の接続が、5xx レスポンス、接
 
 MCP サーバーは、セッションに直接メッセージをプッシュすることもでき、これにより Claude は CI の結果、監視アラート、チャットメッセージなどの外部イベントに反応できます。公式にサポートされているチャネルを使用するには[チャネル](https://code.claude.com/docs/ja/channels.md)を、独自のチャネルを作成するには[チャネルリファレンス](https://code.claude.com/docs/ja/channels-reference.md)を参照してください。
 
-[v2 ランタイム](#mcp-client-runtimes)では、MCP プロトコルリビジョン 2026-07-28 をネゴシエートしたチャネルサーバーはチャネルメッセージを配信できないため、Claude Code はそれをチャネルとして登録しません。そのリビジョンをサポートしていないチャネルサーバーは、以前のハンドシェイクで接続し、これまでどおり登録されます。
-
-Claude Code は、デフォルトで stdio サーバーにそのリビジョンを問い合わせます。stdio チャネルサーバーを以前のハンドシェイクのままにするには、[`MCP_PROTOCOL_NEGOTIATION`](https://code.claude.com/docs/ja/env-vars) を `legacy` に設定します。これにより、すべてのサーバーが以前のハンドシェイクのままになります。
-
-> [!TIP]
->
-> ヒント:
->
-> * `-s` または `--scope` フラグを使用して、設定の保存場所を指定します。
->   * `local`（デフォルト）: 現在のプロジェクトで自分だけが利用可能
->   * `project`: `.mcp.json` ファイルを介してプロジェクトの全員と共有
->   * `user`: すべてのプロジェクトで自分が利用可能
-> * `-e` または `--env` フラグで環境変数を設定します（例: `-e KEY=value`）
-> * `--transport` フラグと `--header` フラグは、短縮形の `-t` と `-H` も受け付けます
-> * `MCP_TIMEOUT` 環境変数を使用して、MCP サーバーの起動タイムアウトを設定します（例: `MCP_TIMEOUT=10000 claude` は 10 秒のタイムアウトを設定します）
-> * サーバーの `.mcp.json` エントリにミリ秒単位の `timeout` フィールドを追加して、サーバーごとのツール実行タイムアウトを設定します（例: 10 分の場合は `"timeout": 600000`）。これは、そのサーバーに対してのみ `MCP_TOOL_TIMEOUT` 環境変数を上書きします
-> * ツール出力のサイズの制限については、[MCP の出力の制限と警告](#mcp-output-limits-and-warnings)を参照してください
-> * OAuth 2.0 認証を必要とするリモートサーバーでの認証には、`/mcp` を使用します
+[互換モード](#compatibility-mode)以外の [v2 ランタイム](#mcp-client-runtimes)では、MCP プロトコルリビジョン 2026-07-28 をネゴシエートしたチャネルサーバーはチャネルメッセージを配信できないため、Claude Code はそれをチャネルとして登録しません。チャネルサーバーを以前のハンドシェイクのままにするには、[`MCP_PROTOCOL_NEGOTIATION`](https://code.claude.com/docs/ja/env-vars) を `legacy` に設定します。その場合、Claude Code は他のサーバーに対してもそのリビジョンを問い合わせなくなります。
 
 ### MCP サーバーからのイベントをサブスクライブする
 
@@ -1032,8 +1023,6 @@ Claude Code は `.mcp.json` ファイルの環境変数の展開をサポート�
 * サーバーの `/mcp` 詳細ビューの URL またはコマンドライン
 * `claude mcp list` と `claude mcp get` の出力
 
-`/mcp` 詳細ビューは Claude Code v2.1.268 以降でこの方法で参照を表示します。
-
 組織が `managedMcpServers` 設定を通じて提供するサーバーの場合、これらのサーフェスは[URL のホストのみ](https://code.claude.com/docs/ja/managed-mcp.md#what-users-can-see-and-change)を表示します。
 
 接続が失敗した場合に `claude mcp list`、`claude mcp get`、および `/mcp` が何を表示するかを確認するには、[サーバーステータスの詳細](#server-status-detail)を参照してください。
@@ -1518,12 +1507,10 @@ claude.ai からの Connector は、アクティブな[認証方法](https://cod
 
 一時的なネットワーク問題により、セッション開始時に connector リストが読み込まれない場合、Claude Code はバックグラウンドで最大 3 回再試行し、再試行が成功すると connector が表示されます。まだ表示されていない場合は、Claude Code を再起動してリストを再度取得します。
 
-`/mcp` が connector を `session token rejected` として表示する場合、またはその詳細ビューが [`claude.ai rejected the session token`](https://code.claude.com/docs/ja/errors#claude-ai-rejected-the-session-token) を表示する場合、claude.ai は Claude Code ログインからのトークンを拒否しました。connector を再度認証しても、connector 自体の認証が拒否されたわけではないため、この状態はクリアされません。クリアするには、以下を実行します。
+`/mcp` がコネクタを `session token rejected` として表示する場合、またはその詳細ビューが [`claude.ai rejected the session token`](https://code.claude.com/docs/ja/errors#claude-ai-rejected-the-session-token) を表示する場合、claude.ai は Claude Code ログインからのトークンを拒否しました。コネクタを再度認証しても、claude.ai におけるコネクタ自体の認証が拒否されたわけではないため、この状態はクリアされません。クリアするには、以下を実行します。
 
 1. `/login` を実行して再度サインインします。
 2. `/mcp` から connector を再度接続します。
-
-v2.1.222 より前では、Claude Code は connector を認証が必要として マークしていました。これを認証しても解決しませんでした。
 
 Claude Code で追加したサーバーは、同じ URL を指す claude.ai connector よりも[優先](#scope-hierarchy-and-precedence)されます。これが発生すると、`/mcp` は connector を hidden としてリストし、代わりに connector を使用する場合は重複を削除する方法を表示します。
 
@@ -1643,6 +1630,8 @@ Team または Enterprise プランでは、Owner が組織用にコネクタを
 
 * **ツールが `ask` に設定されている場合**: Claude Code は Claude が行う呼び出しのたびに、`Your organization requires approval for this tool` という理由とともにプロンプトを表示します。このプロンプトは、`acceptEdits`、`auto`、`bypassPermissions` の[権限モード](https://code.claude.com/docs/ja/permissions.md#permission-modes)でも表示されます。ターミナルでは、選択を保存できません。一致する[許可ルール](https://code.claude.com/docs/ja/permissions.md)があってもプロンプトはスキップされません。`dontAsk` モード、またはプロンプトに応答する手段のない `-p` 実行では、Claude Code は代わりに呼び出しを拒否します。
 * **ツールが `blocked` に設定されている場合**: Claude Code は Claude に見える前にツールを除外するため、そのツールが Claude のツールリストに表示されることはありません。Claude Code がコネクタを自ら取得するセッションでは、`/mcp` のツールリストには引き続きそのツールが表示され、`turned off by your organization` とマークされます。
+
+ツールが `ask` に設定されている場合、[クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md#permission-prompts-during-a-run)は承認を待つ代わりに、そのツールを使わずに実行されることがあります。
 
 デスクトップアプリと claude.ai チャットは同じ `blocked` 設定を適用するため、Claude はそこでもブロックされた tool を使用できず、デスクトップアプリのセッションから tool を保留しながらチャットで利用可能に保つことはできません。デスクトップアプリは tool がすべてブロックされている connector をスキップします。
 
@@ -2130,7 +2119,7 @@ MCP スキルをサポートしているクラウドプロバイダーは、Amaz
 
 [ツールごとの制御](#organization-controls-on-connector-tools)はスキルには適用されません。
 
-管理しているデバイスでは、個人プラン、API キー、または長期間有効なトークンでサインインすることもでき、その場合は組織のデフォルトが適用されません。それらのデバイスでスキルをオフにするには、[管理設定ファイルまたは MDM ポリシー](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)で次のキーを `true` に設定します。
+管理しているデバイスでは、開発者が個人プラン、API キー、または長期間有効なトークンでサインインすることもでき、その場合は組織のデフォルトが適用されません。それらのデバイスでスキルをオフにするには、[管理設定ファイルまたは MDM ポリシー](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)で次のキーを `true` に設定します。
 
 * **`disableDirectMcpSkills`**: コネクタ以外のサーバーのスキルをオフにします
 * **[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)**: Claude Code が取得するコネクタを、そのスキルとツールを含めてオフにします
@@ -2223,7 +2212,11 @@ Anthropic が `api.anthropic.com` でホストしている一部の MCP サー�
 
 ツール検索はデフォルトで有効になっています。MCP ツールは遅延読み込みされ、必要に応じて検出されます。
 
-[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/ja/env-vars) を設定すると、ツール検索はオフのままになります。`ENABLE_TOOL_SEARCH` を自分で設定してもこれを上書きすることはできません。Claude Code v2.1.227 以降では、組織は[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を通じて、この変数が設定されていてもツール検索をオンのままにできます。[HIPAA 設定が適用される](https://code.claude.com/docs/ja/hipaa-setup.md#check-how-developers-sign-in-and-connect)セッションでは、ツール検索はオフになり、`ENABLE_TOOL_SEARCH` でも管理設定でも再びオンにすることはできません。上書きが適用される範囲と、この変数によって除去される内容については、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)を参照してください。
+[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)の Code タブ以外では、[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/ja/env-vars) を設定すると、ツール検索はオフのままになります。`ENABLE_TOOL_SEARCH` を自分で設定してもこれを上書きすることはできません。Claude Code v2.1.227 以降では、サインインと接続の方法によっては、組織は[管理設定](https://code.claude.com/docs/ja/managed-settings.md)を通じて、この変数が設定されていてもツール検索をオンのままにできます。上書きが適用される範囲と、この変数によって除去される内容については、[プレリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)を参照してください。
+
+> [!NOTE]
+>
+> `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` 変数には、[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)の Code タブにおける例外があります。この変数を自分で設定し、Claude アカウントでアプリにサインインしている場合、ツール検索はオンのままになることがあります。そこでツール検索をオフにするには、`ENABLE_TOOL_SEARCH` も `false` に[設定](https://code.claude.com/docs/ja/desktop.md#set-environment-variables-for-local-sessions)してください。
 
 Claude Code は、Claude Opus 4、Claude Sonnet 4、Claude Haiku 4.5 以降のモデル、または Google Cloud の Agent Platform 上では Opus 4.5、Sonnet 4.5、Haiku 4.5 以降のモデルでツール検索を使用します。それより前のモデルでは、Claude Code はすべての MCP ツールを事前に読み込み、`ENABLE_TOOL_SEARCH=true` でもこれを上書きすることはできません。
 

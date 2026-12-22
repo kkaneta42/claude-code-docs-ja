@@ -59,7 +59,7 @@ Claude が指示を無視したり、設定した機能が表示されない場�
 
 `/mcp` を実行すると、サーバーとその接続状態を確認できます。サーバーが正しく定義されていても、いくつかのよくある理由でツールが提供されない場合があります。
 
-* `.mcp.json` 内のプロジェクトスコープのサーバーには、一度だけの承認が必要です。プロンプトを閉じた場合、そのサーバーは無効のままになります。プロンプトを再度表示するには、`claude mcp reset-project-choices` を実行して Claude Code を再起動してください。
+* 対話型のターミナルセッションでは、`.mcp.json` 内のプロジェクトスコープのサーバーに一度だけの承認が必要になる場合があります。`/mcp` でサーバーが承認待ちと表示されている場合は、Claude Code を再起動し、確認を求められたらサーバーを承認してください。確認を求められた際にサーバーを拒否した場合は、`claude mcp reset-project-choices` を実行してから Claude Code を再起動し、サーバーを承認してください。
 * 起動に失敗したサーバーは、`/mcp` で失敗として表示されます。`command` または `args` 内の相対ファイルパスはよくある原因です。これらは `.mcp.json` の場所ではなく、Claude Code を起動したディレクトリを基準に解決されるためです。
 * 接続済みと表示されているのにツールが 0 個と表示されるサーバーは、正常に起動しているもののツールリストを返していません。`/mcp` から **Reconnect** を選択してください。それでも数が 0 のままの場合は、`claude --debug=mcp` を実行し、`~/.claude/debug/<session-id>.txt` にあるデバッグログでサーバーの stderr を確認してください。
 
@@ -178,7 +178,7 @@ Claude Code のセッションを実行していない状態のシェルで、�
 | クリーンアップロジックがセッション終了時に実行されない | `SessionEnd` hook が設定されていない | `settings.json` に `SessionEnd` hook を追加してください。[hook イベントリスト](https://code.claude.com/docs/ja/hooks.md#hook-events)を参照してください。 |
 | `.mcp.json` の MCP サーバーが読み込まれない | ファイルが `.claude/` の下にあるか、そのサーバーが VS Code の `mcp.json` のように、`mcpServers` ではなくトップレベルの `servers` キーの下にある | プロジェクト MCP 設定はリポジトリルートの `.mcp.json` に配置され、`.claude/` 内ではなく、`mcpServers` キーの下にサーバーがあります。[MCP 設定](https://code.claude.com/docs/ja/mcp.md)を参照してください。 |
 | `settings.json` の `mcpServers` の下に追加された MCP サーバーが表示されない | `settings.json` が `mcpServers` キーを読み込まない | プロジェクトサーバーをリポジトリルートの `.mcp.json` で定義するか、ユーザースコープのサーバーの場合は `claude mcp add --scope user` を実行してください。[MCP 設定](https://code.claude.com/docs/ja/mcp.md)を参照してください。 |
-| プロジェクト MCP サーバーが追加されたが表示されない | ワンタイム承認プロンプトが却下された | プロジェクトスコープのサーバーは承認が必要です。`claude mcp reset-project-choices` を実行し、Claude Code を再起動して、サーバーを承認してください。 |
+| プロジェクト MCP サーバーを追加したが、そのツールが表示されない | サーバーを承認していない、または確認された際に拒否した | サーバーを承認してください。[MCP サーバーを確認する](#check-mcp-servers)を参照してください。 |
 | MCP サーバーが一部のディレクトリから起動に失敗する | `command` または `args` が相対ファイルパスを使用している | ローカルスクリプトには絶対パスを使用してください。`npx` や `uvx` のような `PATH` 上の実行可能ファイルはそのまま機能します。 |
 | MCP サーバーが予期された環境変数なしで起動する | サーバーの設定エントリがそれらを設定していない、および Claude Code が stdio サーバーに渡す環境に含まれていない。その環境は、[サブプロセスから削除される変数](https://code.claude.com/docs/ja/monitoring-usage.md#administrator-configuration)を除いた独自の環境です | サーバーの `.mcp.json` エントリ内でサーバーごとの `env` を設定してください。これは起動環境またはワークスペーストラストに依存しません。 |
 | `Bash(rm *)` 拒否ルールが `/bin/rm` または `find -delete` をブロックしない | Bash ルールは基になる実行可能ファイルではなく、リテラルコマンド文字列にマッチします。[Bash ルールがマッチしないもの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits)を参照してください | [PreToolUse フック](https://code.claude.com/docs/ja/hooks-guide.md)を使用してください。 |

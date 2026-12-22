@@ -44,7 +44,7 @@ Claude Ship は、チームの GitHub プルリクエストをマージできる
 
 ### PR Steward が修正をプッシュする
 
-[PR Steward](https://code.claude.com/docs/ja/pr-steward.md) は、失敗しているチェック、マージコンフリクト、そして人間や Code Review などのレビューボットからのレビューコメントに対応します。修正を含むコミットをプッシュします。
+[PR Steward](https://code.claude.com/docs/ja/pr-steward.md) は、失敗しているチェック、マージコンフリクト、そして人間のレビュアーや Code Review などのレビューボットからのレビューコメントに対応します。修正を含むコミットをプッシュします。
 
 Steward はプルリクエストを承認したりマージしたりしないように設計されています。何かがマージされる前に必要な承認を求めるには、ブランチ保護を使用してください。[承認とマージに関する制限](https://code.claude.com/docs/ja/pr-steward-security.md#limits-on-approvals-and-merges)を参照してください。
 

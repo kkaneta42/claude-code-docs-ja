@@ -179,7 +179,7 @@ Claude apps ゲートウェイは 2 種類のストリームを stderr に書き
 
 * **監査イベント**: セキュリティに関わるイベントごとに 1 行の JSON を出力します。stderr をログアグリゲーターにパイプしてください。
 
-  出力されるイベントは `config.load`、`session.mint`、`session.refresh`、`device.authorize`、`device.verify`、`device.callback`、`auth.denied`、`access.denied`、`access.public_client`、`inference`、`managed.serve`、`desktop_bootstrap.serve`、`desktop_bootstrap.denied`、`spend.blocked`、`admin.denied`、`admin.limit.upsert`、`admin.limit.delete` です。フィールドはイベントによって異なります。
+  出力されるイベントは `config.load`、`session.mint`、`session.refresh`、`device.authorize`、`device.verify`、`device.callback`、`device.token`、`auth.denied`、`access.denied`、`access.public_client`、`inference`、`managed.serve`、`desktop_bootstrap.serve`、`desktop_bootstrap.denied`、`spend.blocked`、`admin.denied`、`admin.limit.upsert`、`admin.limit.delete` です。フィールドはイベントによって異なります。
 
   * 成功した mint および refresh イベントには `sub`、`email`、`client_ip`、および結果が含まれます
   * `auth.denied` と `access.denied` には理由とクライアント IP が含まれ、`auth.denied` にはさらにリクエストパスが含まれます。これらの拒否の時点ではユーザー ID が存在しないためです。`access.denied` の理由のうち 2 つは、イベントに含まれる内容を変えます。
@@ -201,6 +201,17 @@ Claude apps ゲートウェイは 2 種類のストリームを stderr に書き
 運用ログに記録する量を変更するには、`CLAUDE_GATEWAY_LOG_LEVEL` 環境変数を `debug`、`info`、`warn`、`error` のいずれかに設定します。デフォルトは `info` です。ゲートウェイはどのレベルでも監査イベントを出力します。
 
 `debug` では、サインインとリフレッシュのたびに id\_token に含まれるクレームの名前（値ではありません）もログに記録され、`userinfo_fallback` が何らかのクレームを提供した場合は userinfo クレームの名前も記録されます。これにより、PII をログに残さずに `email_claim` と `groups_claim` の設定を診断できます。
+
+#### 開発者のゲートウェイトークンを使用している他のプログラムを見つける
+
+Claude Code 以外のプログラムが開発者のゲートウェイトークンを使用していないか調べるには、その開発者の `inference` 監査イベントの `user_agent` フィールドを確認します。Claude Code と Claude Desktop は `claude-cli/` で始まるか `Claude/` を含む値を送信するため、それ以外の値は別のプログラムを示しています。ゲートウェイサーバーで Claude Code v2.1.340 以降が必要です。
+
+プログラムは Claude Code と同じ値を送信することができ、[ゲートウェイはどのプログラムがサインインしているかを検証できません](https://code.claude.com/docs/ja/claude-apps-gateway#other-gateway-implementations)。同じ `inference` イベントでは、次のフィールドも別のプログラムを示している可能性があります。
+
+* `client_ip`: その開発者にとって通常とは異なるアドレスを探します。
+* `request_id_from_client`: `true` を探します。Claude Code と Claude Desktop からのリクエストでは、ゲートウェイがリクエスト ID を生成するためです。
+
+他のほとんどのプログラムを拒否するには、[`require_loaded_settings`](https://code.claude.com/docs/ja/claude-apps-gateway-config#reject-most-programs-other-than-claude-code) 設定をオンにします。
 
 #### 運用ログを JSON として書き出す
 
@@ -379,13 +390,21 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 
 ### データフロー
 
+次の表は、各種データの送信先を示しています：
+
 | データ | パス | ゲートウェイによって Anthropic に送信 |
 | - | - | - |
-| 推論（プロンプト、完了） | CLI → ゲートウェイ → 上流 | Anthropic API が設定された上流の場合のみ |
+| 推論（プロンプト、完了） | CLI → ゲートウェイ → 上流 | この表の後で説明するとおり、上流によって異なります |
 | テレメトリ（OTLP メトリクス、プラス [オプトイン ログとトレース](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#telemetry)） | CLI → ゲートウェイ → コレクター | なし |
 | アイデンティティ（メール、グループ、sub） | IdP → ゲートウェイ → CLI。CLI はそれを OTLP エクスポートにスタンプします。[`forward_user_identity`](https://code.claude.com/docs/ja/claude-apps-gateway-config#per-user-identity-headers-for-a-proxy-you-run) をオンにすると、ゲートウェイは開発者のメールと IdP サブジェクトをヘッダーとしてプロキシに送信します | なし |
 | 管理設定 | ゲートウェイ YAML → CLI | なし |
 | 監査ログ | ゲートウェイ stderr → アグリゲーター | なし |
+
+プロンプトを含むモデルリクエストが Anthropic に届くかどうかを確認するには、設定した[上流](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstreams)を確認してください。
+
+* Claude API、Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed）、Microsoft Foundry に送信されたリクエストは Anthropic が処理します。
+* Google Cloud の Agent Platform では、[一部の Claude モデル](https://support.claude.com/en/articles/18466110-compare-cloud-providers)で、Anthropic とのプロンプトと応答の共有をオンにすることも必要です。
+* Agent Platform と Amazon Bedrock のどちらでも、Claude Fable や Mythos モデルなどの Covered Models では、デフォルトで[少なくとも 30 日間のデータ保持](https://support.claude.com/en/articles/15425695-covered-models)が必要です。
 
 ### 脅威モデルの概要
 
@@ -425,8 +444,10 @@ IdP と OTLP コレクターは一般的にプライベート IP 上に存在す
 
 ### コンプライアンス体制
 
-* **データレジデンシー**：ゲートウェイ自体のデータプレーンは、Anthropic API が設定された上流の場合を除き、Anthropic に何も送信しません。その場合、既存のデータ処理契約が推論パスに適用されます。テレメトリ、監査、アイデンティティ、設定は設定した宛先にのみ行きます。
-* **ホストプロセストラフィック**：ホストプロセスは Claude Code CLI です。`claude gateway` は Amazon Bedrock および Google Cloud の Agent Platform デプロイメントと同じサードパーティルールの下で実行され、Anthropic に何も送信しません。v2.1.227 より前では、ホストプロセスは製品バージョンとプラットフォームなどのスタートアップテレメトリを送信していました。これはコンテナ環境で `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` を設定することでオフにできました。これらのリリースはまた、ブート時に本文または認証情報なしで 1 つの `HEAD` リクエストを `https://api.anthropic.com` の `/api/hello` に送信していました。または環境が `ANTHROPIC_BASE_URL` を設定した場合はそれに、環境が `HTTPS_PROXY` などのプロキシ変数または mTLS クライアント証明書も設定していない限り。彼らは応答を無視したため、エグレスファイアウォールでそのリクエストをブロックしてもゲートウェイに影響しませんでした。
+* **データレジデンシー**：[データフロー](#data-flow)に、各種データの送信先を示しています。Anthropic API が設定された上流の場合、既存のデータ処理契約が推論パスに適用されます。
+* **ホストプロセストラフィック**：ホストプロセスは Claude Code CLI です。`claude gateway` は Amazon Bedrock および Google Cloud の Agent Platform のデプロイと同じサードパーティルールの下で実行され、Anthropic にテレメトリを送信しません。v2.1.227 より前では、ホストプロセスは次のものを送信していました：
+  * **スタートアップテレメトリ**（製品バージョンやプラットフォームなど）。コンテナ環境で `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` を設定するとオフになりました。
+  * **ブート時の 1 回の `HEAD` リクエスト**。本文や認証情報を含まず、`https://api.anthropic.com` の `/api/hello`、または環境で `ANTHROPIC_BASE_URL` が設定されている場合はその `/api/hello` に送信されていました。環境で `HTTPS_PROXY` などのプロキシ変数または mTLS クライアント証明書が設定されている場合、ホストプロセスはこのリクエストをスキップしていました。レスポンスは無視されていたため、エグレスファイアウォールでこのリクエストをブロックしてもゲートウェイには影響しませんでした。
 * **クライアント分析**：CLI はゲートウェイにサインインしている間、独自の使用分析とエラー報告を無効にします。最初のサインイン前に、CLI はまだ Anthropic にスタートアップイベントを送信します。これには、管理設定がゲートウェイサインインを強制するマシンも含まれます。これらもオフにするには、ゲートウェイサインインを強制する同じ [クライアント側管理設定](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#client-side-managed-settings) で [`DISABLE_TELEMETRY`](https://code.claude.com/docs/ja/managed-settings#turn-telemetry-off-for-your-organization) を配信します。
 * **エラー報告**：CLI はモデルリクエストが Anthropic のファーストパーティ API 以外のエンドポイント（Amazon Bedrock やカスタム `ANTHROPIC_BASE_URL` など）に行くときはいつでもエラー報告をオフにします。
 * **クライアントマシン**：開発者の CLI は、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` と `skipWebFetchPreflight: true` が設定されていない限り、WebFetch ホスト名チェックとバージョンチェックを Anthropic に送信し続けます。[プラグインマーケットプレイスのリクエスト](#plugin-marketplace-requests) には独自のオフスイッチがあります。[データ使用](https://code.claude.com/docs/ja/data-usage.md) を参照してください。
@@ -493,6 +514,7 @@ gateway の stderr には監査イベントストリームが含まれ、監査�
 | ブート時に終了: `store.postgres_url in <path> is not a URL the gateway can read`、または v2.1.290 より前では単に `Invalid URL` または `URI error` | URL を解析できない。例えば、複数のホストが列挙されている、またはパスワードにエンコードされていない `/`、`?`、`#`、`%` が含まれている | [ホストを 1 つ](#postgres)指定し、パスワードを [`store.password`](https://code.claude.com/docs/ja/claude-apps-gateway-config#store) に移動してください |
 | ブート時に終了: `requires the native binary` | ネイティブバイナリではなく Node で実行されている | Claude Code を[スタンドアロンインストール方法](https://code.claude.com/docs/ja/setup.md)のいずれかでインストールしてください |
 | ブート時に `config.load` の後に OIDC ディスカバリーエラーで終了する | `oidc.issuer` に到達できない、または TLS チェーンが信頼されていない | 発行者がポッドから到達可能で、`/.well-known/openid-configuration` を提供していることを確認してください。プライベート PKI の場合は `ca_cert_pem` を設定してください。ポッドが IdP にフォワードプロキシ経由でのみ到達する場合、[`oidc.use_proxy: true`](https://code.claude.com/docs/ja/claude-apps-gateway-config#idp-requests-through-a-forward-proxy)を設定してください。v2.1.227 より前のバージョンでは、代わりに IdP の各エンドポイントへの直接ルートをポッドに提供してください。ポッドが IdP のホスト名を解決できない場合、またはプロキシが IP アドレスへの `CONNECT` を拒否する場合、[プロキシのみの出口](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#proxy-only-egress)を参照してください。これには v2.1.277 以降が必要です。 |
+| gateway を v2.1.354 以降にアップグレードした後、起動時に次のいずれかのエラーで終了する: `Client network socket disconnected before secure TLS connection was established` `outgoing request timed out after 3500ms` `SSLV3_ALERT_ILLEGAL_PARAMETER` | gateway は X25519 の代わりに P-384 鍵交換で TLS 接続を開き、サーバーまたはプロキシがその接続を閉じるか無視している | X25519 に戻すには、gateway の[環境変数](https://code.claude.com/docs/ja/env-vars.md)に `CLAUDE_GATEWAY_KEY_EXCHANGES=X25519MLKEM768:X25519:P-256:P-384:MLKEM1024` を追加してください |
 | ブート時に Postgres 権限エラーで終了する | データベースロールがそのスキーマに対する DDL 権限を持たない | ロールに gateway のスキーマに対する `CREATE` を付与してください。エラーが `must be owner of table` の場合は、ロールを [gateway のテーブル](#postgres)の所有者にもしてください。 |
 | ログ: PostgreSQL からの `remaining connection slots are reserved` または `sorry, too many clients already`。実行中のレプリカの `postgres connection closed` 警告、または新しいレプリカのブートログに表示されます。 | レプリカが、データベースがゲートウェイ用に残している接続数よりも多くの接続を要求しており、PostgreSQL が余分な接続を拒否している | [接続プールのサイズを決める](#size-the-connection-pool)で説明しているように、合計が収まるようにしてください |
 | ログ: `could not connect to Postgres at boot, attempt 1 of 3`（理由が `remaining connection slots are reserved` 以外のもの） | gateway が起動したときにデータベースがまだ到達可能ではなかった。例えば、ネットワークがまだ起動中のコールドインスタンス | その後 gateway がブートを完了する場合、アクションは不要です。`could not connect to Postgres` で終了する場合、`store.postgres_url`（ホストを 1 つだけ指定していることを含む）とデータベースへのネットワークパスを確認してください。試行が拒否されるのではなくタイムアウトする場合、[`store.connect_timeout_seconds`](https://code.claude.com/docs/ja/claude-apps-gateway-config#store)を上げて各試行に長い時間を与えてください。 |
@@ -531,6 +553,7 @@ gateway の stderr には監査イベントストリームが含まれ、監査�
 | - | - | - |
 | すべての Amazon Bedrock リクエストが 502 を返す。ログに `Could not load credentials from any providers` が表示される | EC2 では、IMDSv2 のデフォルトホップリミット 1 がコンテナ内からのインスタンスメタデータリクエストをブロックする | `aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 2` でホップリミットを上げるか、起動テンプレートで設定してください。変更はインスタンス上のすべてのコンテナに適用されるため、利用可能な場合は ECS タスクロールを優先するか、変更を専用 gateway インスタンスに適用してください。 |
 | ログ: Google 認証情報ファイルのタイプが `external_account` であるアップストリームで、`upstream <name>: Google issued an access token that expires in <N>s` を含む警告が表示される | リクエストはそのアクセストークンの有効期限が切れるまで成功し、その後は、`credential_source` が指すトークンが先に更新されていない限り失敗する。 | プロセスがそのトークンをファイルに書き込んでいる場合は、古いトークンの有効期限が切れる 5 分以上前に新しいトークンを書き込むようにしてください |
+| gateway を v2.1.354 以降にアップグレードした後、リクエストが失敗またはハングする。ログには、例えば次のいずれかのエラーの後に `all upstreams failed` が表示される: `ECONNRESET: The socket connection was closed unexpectedly` `EPROTO: The TLS handshake failed` | gateway は X25519 の代わりに P-384 鍵交換で TLS 接続を開き、アップストリームまたはプロキシがその接続を閉じるか無視している | X25519 に戻すには、gateway の[環境変数](https://code.claude.com/docs/ja/env-vars.md)に `CLAUDE_GATEWAY_KEY_EXCHANGES=X25519MLKEM768:X25519:P-256:P-384:MLKEM1024` を追加してください |
 | ピークロード時に、レスポンスの開始が遅い、またはハングしているように見える、または upstream が健全な場合に 502 `all upstreams failed` で失敗する | レプリカは upstream に一度に送信するよりも多くのリクエストを開いているため、余分なリクエストは gateway 内で待機します。ログは `client requests are open` を含む警告を表示します。 | レプリカを追加するか、各レプリカの制限を上げてください。[同時 upstream リクエスト](#concurrent-upstream-requests)を参照してください。 |
 | `provider: anthropic` 以外のアップストリームで、長い思考の間を含むターンが失敗する。ゲートウェイの前にあるプロキシが、それぞれ約 12.5 分間開いたままのリクエストを 1 件または 2 件記録し、その後 `504` エラーを連続して記録する | Claude Code は、最初のレスポンスイベントを配信した後はキープアライブの ping のみを運んでいたストリームを終了した | 開発者向けに `CLAUDE_STREAM_IDLE_TIMEOUT_MS` を上げてください。[長い思考がプロキシのタイムアウトで終わる](#long-thinking-ends-in-proxy-timeouts)を参照してください。 |
 | `provider: anthropic` で、長い思考の間を含むターンが失敗する。プロキシが、それぞれ約 20 分間開いたままのリクエストを 1 件または 2 件記録し、その後 `502` または `504` エラーを記録する | Claude Code は、最初のレスポンスイベントを配信した後はキープアライブの ping のみを運んでいたストリームを終了しました。リクエストをストリーミングなしで再送信しました。各応答には、ゲートウェイの `timeouts.upstream_ttfb_ms` の待機時間、またはプロキシのタイムアウトより長い時間がかかります。 | 開発者向けに `CLAUDE_STREAM_IDLE_TIMEOUT_MS` を上げてください。[Anthropic API アップストリームでの長い思考](#long-thinking-on-an-anthropic-api-upstream)を参照してください。 |

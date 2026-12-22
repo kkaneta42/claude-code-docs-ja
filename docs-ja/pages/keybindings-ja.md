@@ -124,6 +124,8 @@ v2.1.205 より前では、`Doctor` コンテキストと `/doctor` 診断スク
 | `chat:killAgents` | Ctrl+X Ctrl+K | このセッションで実行中のすべての[バックグラウンドサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)を停止し、セッションの残りの間は[アーティファクトの自動返信](https://code.claude.com/docs/ja/artifacts.md#let-claude-reply-to-comments-on-its-own)をオフにします。確認のため、3 秒以内にショートカットを 2 回押します。バックグラウンドサブエージェントの権限プロンプトが開いている間も押すことができます |
 | `chat:cycleMode` | Shift+Tab\* | 権限モードを順に切り替えます |
 | `chat:modelPicker` | Meta+P | モデルピッカーを開きます |
+| `chat:increaseEffort` | Shift+Up, Ctrl+X =, Ctrl+X Ctrl+= | 現在のセッションの effort レベルを 1 つ上に移動します。[ショートカットの要件](https://code.claude.com/docs/ja/model-config.md#change-the-effort-level-with-keyboard-shortcuts)を参照してください |
+| `chat:decreaseEffort` | Shift+Down, Ctrl+X -, Ctrl+X Ctrl+-, Ctrl+X Ctrl+\_ | 現在のセッションの effort レベルを 1 つ下に移動します。[ショートカットの要件](https://code.claude.com/docs/ja/model-config.md#change-the-effort-level-with-keyboard-shortcuts)を参照してください |
 | `chat:fastMode` | Meta+O | fast mode を切り替えます |
 | `chat:thinkingToggle` | Meta+T | 拡張思考を切り替えます |
 | `chat:workflowKeywordToggle` | Meta+W | 現在のプロンプト内の [`ultracode` キーワード](https://code.claude.com/docs/ja/workflows#dismiss-or-turn-off-the-keyword)を解除するか、元に戻します |

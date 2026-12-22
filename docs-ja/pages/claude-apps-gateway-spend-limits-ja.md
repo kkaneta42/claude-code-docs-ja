@@ -66,7 +66,13 @@ curl -sS https://claude-gateway.internal.example.com/v1/organizations/spend_limi
 
 ## 適用方法
 
-開発者がいずれかの上限を超えると、その開発者の `/v1/messages` リクエストは `429`、`error.type: billing_error`、およびヘッダー `x-should-retry: false` で失敗します。
+開発者がいずれかの上限を超えている場合、その開発者の `/v1/messages` リクエストは次の内容で失敗します。
+
+* **ステータス**: `429`
+* **エラータイプ**: `billing_error`
+* **ヘッダー**: `x-should-retry: false`
+
+上限は 00:00 UTC にリセットされます。週次の上限は月曜日に、月次の上限は毎月 1 日にリセットされます。
 
 `"0"` を超える上限の場合、メッセージにはその上限がリセットされる UTC の日付が示されます。[`admin.blocked_message`](https://code.claude.com/docs/ja/claude-apps-gateway-config#admin) を設定している場合、ゲートウェイは次の例のようにそれをメッセージの末尾に追加します。
 
@@ -77,8 +83,6 @@ spend limit reached · resets Dec 1 · request an increase at https://go.example
 `"0"` の上限はリセットされても解除されないため、メッセージに日付は含まれません。開発者が複数の上限を同時に超えた場合、メッセージは最後にリセットされる上限を示します。レスポンスには `retry-after` ヘッダーも含まれ、その上限の期間が終了するまでの秒数が示されます。
 
 ゲートウェイサーバーの v2.1.319 より前では、メッセージは `spend limit reached (daily; resets 2026-08-08 00:00 UTC)` のように期間とリセット時刻を示していました。v2.1.225 より前では、メッセージは `spend limit reached` で、期間、リセット時刻、`retry-after` ヘッダーはありませんでした。
-
-上限は UTC カレンダー境界でリセットされます。毎日 00:00 UTC、毎週月曜日、毎月 1 日です。gateway は `/v1/messages/count_tokens` をブロックしません。トークンカウントは無料だからです。
 
 ### リクエストの価格設定方法
 
@@ -93,7 +97,7 @@ spend limit reached · resets Dec 1 · request an increase at https://go.example
 
 どの料金が適用されても、メーターは金額に [`pricing.multiplier`](https://code.claude.com/docs/ja/claude-apps-gateway-config#pricing) を乗算します。デフォルトは `1` です。Claude Code v2.1.227 以降を実行しているゲートウェイサーバーが必要です。
 
-アップストリームの最終使用量フレームなしでストリームが終了した場合、メーターはクライアントに既に送信されたテキストについて、出力トークンあたり約 4 文字のフロア推定値を課金します。
+ストリーミングされたレスポンスがアップストリームの最終的なトークン数なしで終了した場合、メーターは 1 トークンあたり約 4 文字として出力を推定します。
 
 #### 長いプロンプトの料金
 

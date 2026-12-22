@@ -58,7 +58,12 @@ Microsoft Foundry と [Claude Platform on AWS](https://code.claude.com/docs/ja/c
 
 ### 任意のエンドポイントと起動時のトラフィック
 
-任意のエンドポイントはトークンカウント用のエンドポイントのみです。これらが存在しない場合、Claude Code はコンテキスト使用量を文字数ベースで推定する方法にフォールバックします。
+トークンカウント用のエンドポイントは任意です。これらを省略した場合、Claude Code はコンテキスト使用量を文字数から推定します。
+
+[Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)では、トークンカウントが `501` を返した場合に、Claude Code がカウントを取得するために課金対象のモデルリクエストを送信することがあります。課金対象のリクエストは次のセッションで送信されます。
+
+* `/login` でサインインしたセッション
+* Claude Desktop のセッション（ゲートウェイポリシーに [`code` 設定](https://code.claude.com/docs/ja/claude-apps-gateway-config#choose-cli-or-code)がある場合）
 
 完全な URL ではなく、パスでマッチさせてください。
 
@@ -112,11 +117,11 @@ InvokeModel でレビューを要求するには、Amazon Bedrock が受け付�
 
 | 動作 | Amazon Bedrock または Agent Platform 形式 | Anthropic Messages 形式 | Claude apps ゲートウェイへのサインイン |
 | :- | :- | :- | :- |
-| リクエスト内のデフォルトのモデル ID | プロバイダーの形式（Amazon Bedrock の `us.anthropic.claude-opus-4-8` など） | Anthropic の ID（`claude-opus-4-8` など） | Anthropic の ID |
+| リクエスト内のデフォルトのモデル ID | プロバイダーの形式（Amazon Bedrock の `us.anthropic.claude-opus-4-8` など） | Anthropic の ID（`claude-opus-4-8` など） | Anthropic の ID。ただし、ゲートウェイがプロバイダーの ID でのみ一覧表示しているモデルについては、そのプロバイダーの ID。v2.1.354 より前は Anthropic の ID |
 | 送信される `anthropic-beta` の値 | Amazon Bedrock と Agent Platform が受け付けるサブセット | [機能のパススルー](#feature-pass-through)で説明しているすべての値（開発者が [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](#disable-pre-release-capabilities) を設定している場合を除く） | Amazon Bedrock と Agent Platform が受け付けるサブセット |
 | Claude Code が認識しないモデル ID（ゲートウェイのエイリアスなど）に対するリクエストフィールド | アダプティブ推論ではなく固定予算での思考を使用し、effort やコンテキスト管理のフィールドは送信しません。[会話途中のシステムメッセージ](#feature-pass-through)は引き続き送信します | 現行の Claude モデルが Claude API で受け付けるすべてのフィールド（アダプティブ推論、effort、コンテキスト管理を含む）。Amazon Bedrock または Agent Platform のアップストリームではこれらが拒否される場合があります | Amazon Bedrock または Agent Platform 形式と同じ |
 | 開発者がオプトインした場合の 1 時間の[プロンプトキャッシュ TTL](https://code.claude.com/docs/ja/prompt-caching.md#choose-the-ttl-yourself) | `cache_control` の `ttl` フィールドでリクエストされ、ベータ値は使用しません | `ttl` フィールドに加えて `anthropic-beta` の `extended-cache-ttl` 値でリクエストされます。この値は転送する必要があります | `ttl` フィールドでリクエストされ、ベータ値は使用しません。[1 時間のプロンプトキャッシュ](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#one-hour-prompt-cache)を参照してください |
-| [バックグラウンドタスク](https://code.claude.com/docs/ja/costs.md#background-token-usage)のモデル（`ANTHROPIC_DEFAULT_HAIKU_MODEL` でモデルを固定している場合を除く） | [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#4-pin-model-versions) と [Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#5-pin-model-versions) のページで説明しているとおり、デフォルトの Sonnet モデル、またはメインモデルが選択されている場合はそのメインモデル | メインモデル。ただし、`ANTHROPIC_API_KEY` または `apiKeyHelper` が Anthropic Console のキーを提供し、`ANTHROPIC_AUTH_TOKEN` が未設定の場合はデフォルトの Haiku モデル | デフォルトの Haiku モデル。ただし、[`availableModels`](https://code.claude.com/docs/ja/settings-reference#availablemodels) リストにデフォルトの Haiku モデルが含まれていない場合、または [`deniedModels`](https://code.claude.com/docs/ja/settings-reference#deniedmodels) にデフォルトの Haiku モデルが含まれている場合はメインモデル。v2.1.295 より前はメインモデル |
+| セッションタイトルなどのバックグラウンドタスクのモデル（`ANTHROPIC_DEFAULT_HAIKU_MODEL` でモデルを固定している場合を除く） | [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#4-pin-model-versions) と [Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#5-pin-model-versions) のページで説明しているとおり、デフォルトの Sonnet モデル、またはメインモデルが選択されている場合はそのメインモデル | メインモデル。ただし、`ANTHROPIC_API_KEY` または `apiKeyHelper` が Anthropic Console のキーを提供し、`ANTHROPIC_AUTH_TOKEN` が未設定の場合はデフォルトの Haiku モデル | ゲートウェイが Haiku 4.5 を提供しており、[`availableModels`](https://code.claude.com/docs/ja/settings-reference#availablemodels) と [`deniedModels`](https://code.claude.com/docs/ja/settings-reference#deniedmodels) の設定で許可されている場合は Haiku 4.5。それ以外の場合は、ゲートウェイが提供し、これらの設定で許可されている最新の Haiku。該当する Haiku がない場合はメインモデル。v2.1.295 から v2.1.353 までは、Haiku 4.5、それ以外の場合はメインモデル |
 
 各接続方法でサポートされる機能と、デフォルトで Anthropic に送信されるテレメトリについては、[機能の利用可能性](https://code.claude.com/docs/ja/feature-availability.md#availability-by-model-provider)と [API プロバイダーごとのデフォルトの動作](https://code.claude.com/docs/ja/data-usage.md#default-behaviors-by-api-provider)を参照してください。
 
@@ -210,7 +215,7 @@ Claude Code は、クライアント名とバージョン、および会話か�
 * リクエストは `api.anthropic.com` に送信され、`ANTHROPIC_BASE_URL` が設定されていないか、そのホストを指定しており、サードパーティプロバイダーが選択されていません。
 * アクティブな認証情報は [Anthropic プロファイルまたはフェデレーション認証情報](https://code.claude.com/docs/ja/authentication.md#anthropic-profiles-and-federation-credentials) ではありません。
 
-分類器リクエストは Claude Code のシステムプロンプトの残りをスキップするため、これらのリクエストではブロックはリクエストボディ内でそれらを Claude Code トラフィックとして識別する唯一のマーカーです。いずれかの条件が失敗した場合、LLM ゲートウェイを通じて、サードパーティプロバイダー上で、またはプロファイルまたはフェデレーション認証情報がアクティブな場合、`0` を設定すると分類器リクエストからもブロックが削除されます。v2.1.229 より前では、この例外は存在しませんでした。`0` を設定するとそれらの分類器リクエストからブロックが削除され、API がリクエストを拒否したときに、auto mode は分類器に送信するすべてのアクションで失敗しました。
+分類器リクエストは Claude Code のシステムプロンプトの残りをスキップするため、これらのリクエストではブロックはリクエストボディ内でそれらを Claude Code トラフィックとして識別する唯一のマーカーです。いずれかの条件が失敗した場合、LLM ゲートウェイを通じて、サードパーティプロバイダー上で、またはプロファイルまたはフェデレーション認証情報がアクティブな場合、`0` を設定すると分類器リクエストからもブロックが削除されます。v2.1.229 より前では、この例外は存在しませんでした。`0` を設定するとそれらの分類器リクエストからブロックが削除され、API がリクエストを拒否したときに、auto モードは分類器に送信するすべてのアクションで失敗しました。
 
 Claude Code v2.1.181 から、リクエストがカスタムベース URL を通じてルーティングされる場合、ブロックは会話の存続期間中安定しているため、完全なリクエストボディをキーとするゲートウェイ側プロンプトキャッシュは無効化せずに機能し、ゲートウェイが転送するすべてのプロバイダーは安定したプロンプトプレフィックスを受け取ります。v2.1.181 より前のバージョンでは、ブロックはリクエストごとのトークンを含み、リクエストのたびにシステムプロンプトの先頭が変わっていました。それらのバージョンでは、ゲートウェイが以下のいずれかを実装する場合は `CLAUDE_CODE_ATTRIBUTION_HEADER=0` を設定してください。
 
@@ -240,7 +245,7 @@ Claude Code は `ANTHROPIC_BASE_URL` ゲートウェイを Anthropic フォー�
 | [ターンごとに設定される effort](https://code.claude.com/docs/ja/prompt-caching.md#changing-effort-level) | Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2、Fable 5.1 などのモデルでは、ベータヘッダーが `role: "system"` エントリ（システムメッセージ、または空のコンテンツを持つエントリ）上の `output_config.effort` と組み合わされます | ゲートウェイが空のエントリからフィールドを削除すると、`messages.N: system content must contain at least one block` を含む `400` | 両方を転送するか、たとえば[管理設定](https://code.claude.com/docs/ja/managed-settings.md)の `env` ブロックで [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) を設定して、フィールドと空のエントリの送信を停止してください |
 | auto モードでの[サーバー側分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review) | レビューを要求する `anthropic-beta` 値（現在は `dangerous-tool-use-2026-09-03`）は `safeguards` ボディフィールドと組み合わされます。レビュー結果はレスポンスの `safeguard_results` フィールドで返されます | ペアまたは結果が削除された場合、ツール使用 ID が書き換えられた場合、または `400` が値やフィールドを挙げる場合、Claude Code は独自の分類器リクエストにフォールバックすることがあります。Claude Code v2.1.345 以降では、[このフォールバックは 2027 年 2 月 16 日に終了します](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#when-the-fallback-ends)。v2.1.319 以降では、変数によって[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)がオフになっている `ANTHROPIC_BASE_URL` セッションは、すでにフォールバックがない場合があります。レスポンスが途中で切れた場合や読み取れない場合は、[判定のない拒否](https://code.claude.com/docs/ja/errors.md#the-server-returned-no-safety-verdict)になります | ヘッダーとフィールドを変更せずに転送してください。ゲートウェイが `anthropic-beta` 値を名前で許可する場合は、その値を許可し、フィールドも引き続き転送してください。`safeguard_results` とツール使用 ID を含め、レスポンスとストリーミングイベントを変更せずに返してください |
 | [プロンプトキャッシング](https://code.claude.com/docs/ja/prompt-caching.md) | ベータペアリングなし。Claude Code は `cache_control` マーカーを `system` ブロックおよび `messages` エントリ（会話の途中で追加される `role: "system"` エントリを含む）に付加します | エラーなし。会話は毎ターン、キャッシュされていない入力として課金されます。`usage` でキャッシュアクティビティがほとんどまたはまったくない高い `input_tokens` として表示されます | `cache_control` が表示される場所ならどこでも変更なしで転送し、ブロック形式の `system` またはメッセージコンテンツをプレーン文字列に変換しないでください |
-| [トークンカウント](https://platform.claude.com/docs/en/build-with-claude/token-counting) | ベータペアリングなし。`count_tokens` エンドポイントを使用します | エラーなし。Claude Code は文字ベースの推定にフォールバックするため、`/context` は概算カウントを表示します | 正確なトークンカウントのためにエンドポイントを公開してください |
+| [トークンカウント](https://platform.claude.com/docs/en/build-with-claude/token-counting) | ベータペアリングなし。`count_tokens` エンドポイントを使用します | エラーなし。Claude Code は文字ベースの推定にフォールバックするため、`/context` は概算カウントを表示します。Claude apps ゲートウェイでは、Claude Code は代わりに[課金対象のリクエストを送信してカウントを取得する](#optional-endpoints-and-startup-traffic)ことがあります | 正確なトークンカウントのためにエンドポイントを公開してください |
 
 `ANTHROPIC_DEFAULT_*_MODEL_SUPPORTED_CAPABILITIES` [変数](https://code.claude.com/docs/ja/model-config.md)は、プロバイダー設定でのみモデル機能を宣言します：`CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_VERTEX`、`CLAUDE_CODE_USE_FOUNDRY`、および [`CLAUDE_CODE_USE_MANTLE`](https://code.claude.com/docs/ja/amazon-bedrock#use-the-mantle-endpoint)。`ANTHROPIC_BASE_URL` ゲートウェイの背後では効果がありません。
 
@@ -334,7 +339,7 @@ Claude Code が `CLAUDE_CODE_ATTRIBUTION_HEADER=0` で実行されている場�
 * `strict` や `defer_loading` などのベータツールスキーマフィールド。標準の `name`、`description`、`input_schema`、`cache_control` ツールフィールドは残ります
 * 構造化出力の `output_config.format` フィールド。Claude Code v2.1.287 以降が必要です
 * `output_config.task_budget` フィールド
-* [MCP ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)。このため、組織が管理設定を通じて有効に保たない限り、すべての MCP ツールが事前に読み込まれます
+* [MCP ツール検索](https://code.claude.com/docs/ja/mcp.md#scale-with-mcp-tool-search)。このため、[ツール検索が有効なまま](https://code.claude.com/docs/ja/mcp.md#configure-tool-search)の場合を除き、すべての MCP ツールが事前に読み込まれます
 
 この変数はすべての `anthropic-beta` 値を削除するわけではありません。そのまま残るものには次のものがあります：
 
@@ -375,7 +380,7 @@ Claude Code が送信する機能セットはリリース全体で増加しま�
 
 変更を行うたびに、Claude Code を再起動してもう一度確認してください。
 
-見つかった問題は、[Claude Code 自体の分類器リクエストが終了する 2027 年 2 月 16 日](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#when-the-fallback-ends)までに修正してください。
+見つかった問題は、[Claude Code 自体の分類器リクエストが終了する 2027 年 2 月 16 日](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#when-the-fallback-ends)より前に修正してください。
 
 ### ログに記録された auto モードのリクエストを比較する
 

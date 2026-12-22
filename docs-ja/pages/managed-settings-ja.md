@@ -24,7 +24,9 @@ agent:
 
 **1. managed-settings.json を作成する**
 
-強制することを決定したキーを保持する `managed-settings.json` を作成します。これは `settings.json` と同じ JSON 形式です。[強制する内容を決定する](https://code.claude.com/docs/ja/admin-setup.md#decide-what-to-enforce) テーブルは各コントロールの背後にあるキーをリストしており、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md) の各エントリは、マネージドソースがそれを設定できるかどうかを示しています。このファイルは 2 つのファイル読み取りをブロックし、バイパスモードをオフにし、Claude Code がユーザー、プロジェクト、ローカルファイルおよび `--allowedTools` からの権限ルールを無視するようにします。
+強制することを決定したキーを含む `managed-settings.json` ファイルを作成します。これは `settings.json` と同じ JSON 形式です。[強制する内容を決定する](https://code.claude.com/docs/ja/admin-setup.md#decide-what-to-enforce) テーブルは各コントロールの背後にあるキーをリストしており、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md) の各エントリは、管理ソースがそれを設定できるかどうかを示しています。
+
+このファイルは 2 つの [`Read` 拒否ルール](https://code.claude.com/docs/ja/permissions#read-and-edit) を追加し、`bypassPermissions` モードをオフにします。また、ユーザー、プロジェクト、ローカルの各ファイルおよび `--allowedTools` からの [権限ルール](https://code.claude.com/docs/ja/settings-reference.md#allowmanagedpermissionrulesonly) のうち、どれが適用されるかを制限します。
 
 ```json managed-settings.json theme={null}
 {
@@ -55,7 +57,7 @@ agent:
 
 ## 配信メカニズムを選択する
 
-上記の手順で作成したファイルは、管理設定をマシンに配置する 4 つの方法のうちの 1 つです。どのメカニズムも `settings.json` ファイルと同じポリシーキーを扱うため、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md)はそのすべてに当てはまります。一部のキーは特定のソースに結び付いており、各エントリの Scope 行にそれが記載されています:
+上記の手順で作成したファイルは、管理設定をマシンに配置する 4 つの方法のうちの 1 つです。どのメカニズムも `settings.json` ファイルと同じポリシーキーを扱うため、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md)はそのすべてに当てはまります。一部のキーは特定のソースに結び付いており、各エントリの「スコープ」行にそれが記載されています:
 
 * **配信制御**: [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper)、[`wslInheritsWindowsSettings`](https://code.claude.com/docs/ja/settings-reference#wslinheritswindowssettings)、[`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior)
 * **ゲートウェイログインキー**: [`forceLoginGatewayUrl`](https://code.claude.com/docs/ja/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/ja/settings-reference#gatewayinternalnetworks)、[`inferenceIdpOidc`](https://code.claude.com/docs/ja/settings-reference#inferenceidpoidc)、[`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) の `"gateway"` 値
@@ -74,7 +76,7 @@ MDM とファイルの行は、まとめてエンドポイント管理設定と�
 | [サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md) | claude.ai 管理コンソール、またはセルフホストの [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) 上で | 起動時に取得され、1 時間ごとにポーリングされます。[承認が必要な変更](#where-and-when-a-policy-applies)を参照してください | 各マシンに触れることなく、claude.ai 組織のポリシーを 1 か所で変更したい場合 |
 | MDM または OS レベルのポリシー | Jamf、Intune、グループポリシー、または同様のツールを通じて、macOS 構成プロファイルまたは Windows `HKLM` レジストリ値として。[各メカニズムがポリシーを保存する場所](#where-each-mechanism-stores-the-policy)を参照してください | 起動時に読み取られ、30 分ごとに変更がチェックされます | すでに MDM またはグループポリシーでデバイスを管理している場合 |
 | ファイルベース | 各マシンのシステムディレクトリ内の `managed-settings.json` として。[各メカニズムがポリシーを保存する場所](#where-each-mechanism-stores-the-policy)を参照してください | 起動時に読み取られ、ファイルが変更されると再読み込みされます | MDM のないマシン、Linux ホスト、または自分でビルドするイメージ |
-| HKCU レジストリ、Windows および WSL | Windows `HKCU` レジストリ値として。[各メカニズムがポリシーを保存する場所](#where-each-mechanism-stores-the-policy)を参照してください | 起動時に読み取られ、30 分ごとに変更がチェックされます。Claude Code がこれを使用するのは、[これより上位の管理ドキュメントが存在せず](#present-admin-documents)、かつ[ホストが提供する親設定](#let-an-embedding-host-add-policy)が制限的なキーを提供していない場合に限られます | マシンレベルの `HKLM` キーに書き込めない場合 |
+| HKCU レジストリ | Windows `HKCU` レジストリ値として。[各メカニズムがポリシーを保存する場所](#where-each-mechanism-stores-the-policy)を参照してください | 起動時に読み取られ、30 分ごとに変更がチェックされます。[Claude Code がこれを選択する場合](#how-claude-code-combines-managed-sources)を参照してください | マシンレベルの `HKLM` キーに書き込めない場合 |
 
 Jamf、Iru、Intune、グループポリシー用のスターターテンプレートは、[MDM サンプルリポジトリ](https://github.com/anthropics/claude-code/tree/main/examples/mdm)にあります。
 
@@ -99,10 +101,9 @@ Jamf、Iru、Intune、グループポリシー用のスターターテンプレ�
 
   [`browserExternalPageTools`](https://code.claude.com/docs/ja/settings-reference#browserexternalpagetools) または [`disableBrowserExternalNavigation`](https://code.claude.com/docs/ja/settings-reference#disablebrowserexternalnavigation) を設定すると、チャット、およびローカル、フル VM サンドボックス、リモートの各 Cowork セッションで、[デスクトップアプリの組み込みブラウザも制限されます](https://code.claude.com/docs/ja/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)。デスクトップアプリは、これら 2 つのキーを Claude Code とは別に、管理コンソール、またはデバイスの MDM ポリシーや管理設定ファイルから自ら読み取ります。
 * **実行中のセッション**: ほとんどの変更は、[配信メカニズムの表](#choose-a-delivery-mechanism)のスケジュールに従い、再起動なしで実行中のセッションに反映されます。
-  * [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/ja/settings-reference#forceremotesettingsrefresh)、[`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion)、および[一部のユーザーが編集可能なキー](https://code.claude.com/docs/ja/settings.md#when-edits-take-effect)への変更は、次回のセッション開始時に有効になります。
+  * [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/ja/settings-reference#forceremotesettingsrefresh)、[`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion)、[一部のサーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)、および[一部のユーザーが編集可能なキー](https://code.claude.com/docs/ja/settings.md#when-edits-take-effect)への変更は、次回のセッション開始時に有効になります。
   * 新規または変更された [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) エントリは、次回の起動時に有効になります。その起動時にサーバー管理設定がヘルパーを覆い隠している場合、取得によってそれらの設定の削除が報告されるとすぐにヘルパーが実行されます。
-* **承認が必要な変更**: フックや `env` 変数など、[承認が必要な](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)サーバー管理の変更は、Claude Code が承認を求める場合、開発者の承認を待ちます。Claude Code がダイアログをスキップする対話型セッションでは確認なしで適用され、IDE 拡張機能または Agent SDK がホストするセッションでは現在の実行に対して適用されます。いずれの場合も、[一部の更新](https://code.claude.com/docs/ja/server-managed-settings.md#fetch-and-caching-behavior)は次回の起動まで待機します。
-* **長期間のセッション**: 数週間開いたままのセッションは、ロールアウトに遅れることがあります。[`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion) は古いバイナリの起動をブロックしますが、すでに実行中のセッションを終了させることはありません。
+* **承認が必要な変更**: フックや `env` 変数など、[承認が必要な](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)サーバー管理の変更は、Claude Code が承認を求める場合、開発者の承認を待ちます。確認なしで変更を適用するセッションについては、[セキュリティ承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)に記載されています。
 
 ### 各メカニズムがポリシーを保存する場所
 
@@ -156,7 +157,7 @@ Claude Code は、優先度の高い順に次の順序でソースを確認し�
    プロバイダーまたは `ANTHROPIC_BASE_URL` を設定している場合は、[マシン上で取得結果を確認](https://code.claude.com/docs/ja/server-managed-settings.md#verify-settings-delivery)して、Claude Code がこのソースをスキップするかどうかを確かめてください
 2. MDM または OS レベルのポリシー：macOS の plist または HKLM レジストリキー
 3. 管理設定ファイル。`managed-settings.d/*.json` と `managed-settings.json` がマージされたもの
-4. HKCU レジストリ。Windows の場合、および WSL では HKLM レジストリまたは Windows の管理設定ファイルが [`wslInheritsWindowsSettings`](https://code.claude.com/docs/ja/settings-reference#wslinheritswindowssettings) をオンにし、かつ HKCU の値でもそれが設定されている場合です。Claude Code がこれを読み取るのは、[それより上位に管理ドキュメントが存在せず](#present-admin-documents)、かつ[ホストが提供する親設定](#let-an-embedding-host-add-policy)が制限的なキーを提供していない場合のみです
+4. HKCU レジストリ。Windows の場合、および WSL では HKLM レジストリまたは Windows の管理設定ファイルが [`wslInheritsWindowsSettings`](https://code.claude.com/docs/ja/settings-reference#wslinheritswindowssettings) をオンにし、かつ HKCU の値でもそれが設定されている場合です。Claude Code がこれを選択するのは、[それより上位に管理ドキュメントが存在せず](#present-admin-documents)、かつ[ホストが提供する親設定](#let-an-embedding-host-add-policy)が制限的なキーを提供していない場合のみです
 
 次の図は、この順位付けと、どちらの設定でも Claude Code が最初の 3 つのソースから読み取るソース横断キーの例を示しています。
 
@@ -164,10 +165,12 @@ Claude Code は、優先度の高い順に次の順序でソースを確認し�
 
 ### 管理ドキュメントが存在するとみなされる場合
 
-[管理ソースの順位付け](#how-claude-code-combines-managed-sources)において、Claude Code は、存在する管理ドキュメントの下位にあるユーザー書き込み可能な HKCU レジストリを適用することはありません。ドキュメントは次の場合に存在するとみなされます。
+[管理ソースの順位付け](#how-claude-code-combines-managed-sources)において、Claude Code は、上位に管理ドキュメントが存在する間は、ユーザー書き込み可能な HKCU レジストリを選択しません。ドキュメントは次の場合に存在するとみなされます。
 
 * いずれかのポリシーキーを `null` 以外の値に設定している場合。Claude Code が読み取れない値であっても該当します
-* 存在するものの読み取れない HKLM の値、管理設定ファイル、または `managed-settings.d` ディレクトリである場合
+* 存在するものの読み取れない管理設定ファイルまたは `managed-settings.d` ディレクトリである場合
+* 大きすぎて読み取れない HKLM の値である場合
+* WSL 以外の環境で、Windows がアクセスを拒否する HKLM の値である場合
 
 WSL では `/etc/claude-code` もユーザーが書き込み可能です。Windows のドキュメントがそれより上位になる条件については、[`wslInheritsWindowsSettings`](https://code.claude.com/docs/ja/settings-reference#wslinheritswindowssettings) の項目を参照してください。
 
@@ -220,9 +223,9 @@ MDM ポリシーまたは管理設定ファイルがあるマシンでは、[リ
 
 ### すべての管理ソースを組み合わせる
 
-組織が配信するすべての管理ソースを Claude Code に適用させるには、デプロイする最上位のソースで [`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior) を `"merge"` に設定します。Claude Code はこのキーを、このキーまたはポリシーキーのいずれかを含む最上位のソースからのみ読み取ります。そのため、下位のソースが自らオプトインして上位のソースとマージすることはできず、サーバー管理設定を一切受け取らないマシンでは MDM プロファイルにもこのキーが必要です。ユーザー書き込み可能な HKCU レジストリが他のソースとマージされることはありません。Claude Code v2.1.242 以降が必要です。
+組織が配信するすべての[管理ソース](#how-claude-code-combines-managed-sources)を Claude Code に適用させるには、デプロイする最上位のソースで [`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior) を `"merge"` に設定します。Claude Code はこのキーを、このキーまたは[ポリシーキー](#how-claude-code-combines-managed-sources)のいずれかを含む最上位のソースからのみ読み取ります。サーバー管理設定を受け取らないマシンでは、その MDM プロファイルにもこのキーを設定してください。Claude Code v2.1.242 以降が必要です。
 
-`"merge"` では、Claude Code は `permissions.allow` ルールやフックなど、下位のソースのリストエントリをポリシーに追加します。そのため、最上位のソースより下位にあるすべてのソースが管理者の管理下にある場合にのみ、これをオンにしてください。
+`"merge"` では、Claude Code は `permissions.allow` ルールやフックなど、下位のソースのリストエントリをポリシーに追加します。最上位のソースより下位にあるすべてのソースが管理者の管理下にある場合にのみ、これをオンにしてください。ユーザー書き込み可能な HKCU レジストリはマージに参加しません。
 
 次の表は、`"merge"` で Claude Code が各種類のキーをどのように組み合わせるかを示しています。
 
@@ -240,7 +243,7 @@ MDM ポリシーまたは管理設定ファイルがあるマシンでは、[リ
 
 [`managedSourcesBehavior` の項目](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior)では、制限用の許可リストのキーをすべて挙げています。
 
-マシンでどのソースが組み合わされたかを確認するには、[`/status` の `Setting sources` 行を読みます](#read-the-source-in-/status)。そのセクションで各ラベルの意味を説明しています。
+マシンでどのソースが組み合わされたかを確認するには、[`/status` の `Setting sources` 行を読みます](#read-the-source-in-/status)。
 
 ### ヘルパープログラムでポリシーを算出する
 
@@ -275,7 +278,9 @@ Claude Code は、親が提供する値に対して、これとは別に次の�
 
 #### 管理ルールのみが適用される場合に Cowork のフォルダアクセスを維持する
 
-Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) は、そのセッションを Claude Code 上で実行し、セッションの起動時に提供する許可ルールを通じて、ユーザーが接続したフォルダなどの作業フォルダへのアクセスを各セッションに付与します。管理ポリシーが [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) を設定している場合、Claude Code は管理ポリシー内の許可ルールのみを保持します。ホストが親設定、`--allowedTools`、または設定ファイルで提供する許可ルールは破棄されるため、それらのフォルダへの書き込みは事前承認を失います。編集前に確認する Cowork セッションでは、Cowork はプロンプトを表示できず、Claude は各書き込みについて、パスが保護された場所、または接続されたフォルダの外にあるパスに解決されるためにブロックされたと報告します。
+Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) セッションは Claude Code 上で実行され、ユーザーが接続したフォルダなどの作業フォルダに対して Cowork が提供する許可ルールが適用されます。
+
+[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) を設定すると、それらのフォルダでのファイル編集は事前承認を失います。編集前に確認する Cowork セッションでは、Cowork は権限プロンプトを表示できません。その結果、Claude は各書き込みをブロックされたものとして報告し、その理由として保護された場所、または接続されたフォルダの外にあるパスを挙げます。
 
 書き込みを復元するには、それらのマシンで Claude Code が[選択する](#precedence-within-the-managed-tier)管理ソースに、それらのフォルダの許可ルールを追加します。MDM で管理されたフリートでは、別の管理設定ファイルではなく MDM ポリシーがそれに該当します。この例ではファイル形式を使用していますが、MDM ポリシーでも同じキーを使用できます。この例では `allowManagedPermissionRulesOnly` を設定したまま、各ユーザーのホームディレクトリにある `CoworkProjects` フォルダ配下の編集を許可しています。パスは、ユーザーが接続するフォルダに置き換えてください。
 
@@ -315,6 +320,9 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 * **リポジトリの API キー**：リポジトリの設定にある Console 組織の API キーを使って Claude Code を実行する開発者は、[サーバー管理設定を失う可能性があります](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)。
 * **その他のツール**：管理設定が適用されるのは Claude Code のみです。別のツールから API を呼び出す開発者は管理設定の対象外です。
 * **許可ルールと許可リスト**：開発者は `permissions.allow` や `allowedMcpServers` などのリストに[エントリを追加](https://code.claude.com/docs/ja/settings.md#lists-merge-instead-of-overriding)できるため、リストに [`allowManaged*Only` キー](#managed-only-settings)がある場合はそれをデプロイしてください。[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) を使用する場合は、依存している拒否ルールと確認ルールも管理設定に移動してください。
+* **サンドボックスを広げる許可ルール**：`allowManagedPermissionRulesOnly` を設定しても、開発者は引き続き次の許可ルールを追加できます。
+  * **`WebFetch(domain:...)` ルール**：これらを止めるには、[`allowManagedDomainsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowmanageddomainsonly) を `true` に設定します
+  * **`Edit` ルール**：開発者のユーザー設定または `--settings` ファイルにあるものは締め出すことができません
 
 ## ポリシーが有効であることを確認する
 
@@ -434,7 +442,7 @@ Claude Code は `permissions`、`autoMode`、`worktree`、および `attribution
 
 Claude Code は以下のキーをマネージドソースからのみ読み込みます。ユーザーまたはプロジェクト設定ファイルに配置しても効果がありません。
 
-これらのほとんどはロックです。ロックが管理する値（権限ルールや `sandbox.network.allowedDomains` など）は、任意のレベルで設定できる通常のキーであり、ロックは Claude Code にマネージド値のみを尊重するよう指示します。
+マネージドのみのキーの中には、別のキーをロックするものがあります。たとえば、`sandbox.network.allowedDomains` は任意のレベルで設定できますが、`sandbox.network.allowManagedDomainsOnly` を設定するとサンドボックスはマネージド値のみを尊重します。
 
 このテーブルは権限、プラグイン、配信制御をカバーしています。ここに記載されていないキーについては、[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md#all-settings)インデックスの Scope 列に、それがマネージドのみかどうかが記載されています。
 
@@ -443,14 +451,14 @@ Claude Code は以下のキーをマネージドソースからのみ読み込�
 | [`allowAllClaudeAiMcps`](https://code.claude.com/docs/ja/settings-reference#allowallclaudeaimcps) | デプロイされた `managed-mcp.json` と一緒に Claude Code が自身で取得する claude.ai コネクタを読み込みます。それ以外の場合は抑制されます |
 | [`allowedChannelPlugins`](https://code.claude.com/docs/ja/settings-reference#allowedchannelplugins) | メッセージをプッシュできるチャネルプラグインの許可リスト。設定時にデフォルトの Anthropic 許可リストを置き換えます。`channelsEnabled: true` が必要です。[チャネルプラグインの実行を制限する](https://code.claude.com/docs/ja/channels.md#restrict-which-channel-plugins-can-run)を参照してください |
 | [`allowManagedHooksOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedhooksonly) | `true` の場合、どのフックが実行されるかを制限します。完全な効果リストについては[`allowManagedHooksOnly` の下で実行されるもの](https://code.claude.com/docs/ja/settings-reference#what-runs-under-allowmanagedhooksonly)を参照してください |
-| [`allowManagedMcpServersOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedmcpserversonly) | `true` の場合、管理設定からの `allowedMcpServers` のみが尊重されます。`deniedMcpServers` はすべてのソースからマージされます。どのマネージドソースがこれを設定できるかについては[すべての管理者ソースから読み込まれるキー](#keys-read-from-every-admin-source)を参照し、[マネージド MCP 設定](https://code.claude.com/docs/ja/managed-mcp.md)を参照してください |
-| [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) | 管理設定を権限ルールの唯一の設定ソースにします。エントリは無視するすべてのソースをリストします |
+| [`allowManagedMcpServersOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedmcpserversonly) | `true` の場合、管理設定からの `allowedMcpServers` のみが尊重されます。どのマネージドソースがこれを設定できるかについては[すべての管理者ソースから読み込まれるキー](#keys-read-from-every-admin-source)を参照し、[マネージド MCP 設定](https://code.claude.com/docs/ja/managed-mcp.md)を参照してください |
+| [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) | 開発者の設定からの権限ルールのうち、どれが適用されるかを制限します |
 | [`blockedMarketplaces`](https://code.claude.com/docs/ja/settings-reference#blockedmarketplaces) | マーケットプレイスソースのブロックリスト。ブロックされたソースはダウンロード前にチェックされるため、ファイルシステムに触れることはありません。[マネージドマーケットプレイス制限](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install)を参照してください |
 | [`channelsEnabled`](https://code.claude.com/docs/ja/settings-reference#channelsenabled) | 組織の[チャネル](https://code.claude.com/docs/ja/channels.md)を許可します。各プランのデフォルトについては[エンタープライズ制御](https://code.claude.com/docs/ja/channels.md#enterprise-controls)を参照してください |
 | [`disableCommandPluginSources`](https://code.claude.com/docs/ja/settings-reference#disablecommandpluginsources) | `true` の場合、[`command` プラグインソース](https://code.claude.com/docs/ja/plugins/marketplace-reference#command-plugin-source)を完全にブロックするため、マーケットプレイスで宣言されたコマンドは実行されません。また、マーケットプレイスの[`headersHelper` コマンド](https://code.claude.com/docs/ja/plugins/host-marketplace#authenticate-archive-downloads)もブロックします。ただし、管理設定自体が宣言するマーケットプレイスは除きます。設定されていない場合は、`allowManagedHooksOnly` に従います。Claude Code v2.1.229 以降が必要であり、`headersHelper` ブロックには v2.1.238 以降が必要です |
 | [`disableDirectMcpSkills`](https://code.claude.com/docs/ja/settings-reference#disabledirectmcpskills) | [claude.ai コネクタ以外の MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#turn-on-skills-for-an-organization)を制御します。`false` に設定すると Team および Enterprise プランまたは[クラウドプロバイダー](https://code.claude.com/docs/ja/mcp.md#mcp-skills-on-cloud-providers)でこれらがオンになります。`true` に設定するとオフになります。MCP サーバーからのスキルには Claude Code v2.1.331 以降が必要です。クラウドプロバイダーでは v2.1.347 以降が必要です |
-| [`disableSideloadFlags`](https://code.claude.com/docs/ja/settings-reference#disablesideloadflags) | 起動時に `--plugin-dir`、`--plugin-url`、`--agents`、`--mcp-config` フラグを拒否します。クラウドセッションでは、Claude Code はセッションを開始し、サーバー配信の `--mcp-config` サーバーをドロップします。ただし、その[リファレンスエントリ](https://code.claude.com/docs/ja/settings-reference.md#disablesideloadflags)がリストする例外は除きます。Claude Code v2.1.193 以降が必要です |
-| [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/ja/settings-reference#forceremotesettingsrefresh) | `true` の場合、リモート管理設定が新たに取得されるまで CLI 起動をブロックし、取得に失敗した場合は終了します。[フェイルクローズ実装](https://code.claude.com/docs/ja/server-managed-settings.md#enforce-fail-closed-startup)を参照してください |
+| [`disableSideloadFlags`](https://code.claude.com/docs/ja/settings-reference#disablesideloadflags) | 起動時に `--plugin-dir`、`--plugin-url`、`--agents`、`--mcp-config` フラグを拒否します。クラウドセッションでは、Claude Code は代わりにセッションを開始し、サーバー配信の `--mcp-config` サーバーを無視します。ただし、[`disableSideloadFlags` のエントリ](https://code.claude.com/docs/ja/settings-reference#disablesideloadflags)に記載されているものなどの例外があります。Claude Code v2.1.193 以降が必要です |
+| [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/ja/settings-reference#forceremotesettingsrefresh) | `true` の場合、サーバー管理設定を取得するセッションは起動時に新たな取得を待機し、取得に失敗した場合は終了します。[フェイルクローズ実装](https://code.claude.com/docs/ja/server-managed-settings.md#enforce-fail-closed-startup)を参照してください |
 | [`managedMcpServers`](https://code.claude.com/docs/ja/settings-reference#managedmcpservers) | すべてのユーザーに自身のサーバーと一緒に提供されるリモート MCP サーバー。何かをロックダウンするのではなく、サーバーを提供します。[管理設定を通じてサーバーを提供する](https://code.claude.com/docs/ja/managed-mcp.md#provide-servers-through-managed-settings)を参照してください。Claude Code v2.1.259 以降が必要です |
 | [`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior) | Claude Code が最優先のマネージドソースのみを適用するか、[すべてのマネージドソースを構成する](#compose-every-managed-source)かどうか |
 | [`parentSettingsBehavior`](https://code.claude.com/docs/ja/settings-reference#parentsettingsbehavior) | ホスト提供の親設定がマネージドポリシーの下でマージされるかどうか |
@@ -458,7 +466,7 @@ Claude Code は以下のキーをマネージドソースからのみ読み込�
 | [`pluginTrustMessage`](https://code.claude.com/docs/ja/settings-reference#plugintrustmessage) | プラグイン信頼警告に追加されるカスタムメッセージ |
 | [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) | 起動時に管理設定を計算する実行可能ファイル。[ポリシーヘルパーで管理設定を計算する](https://code.claude.com/docs/ja/settings-reference.md#policyhelper)を参照してください |
 | [`sandbox.filesystem.allowManagedReadPathsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly) | `true` の場合、管理設定からの `filesystem.allowRead` パスのみが尊重されます。`denyRead` はすべてのソースからマージされます |
-| [`sandbox.network.allowManagedDomainsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowmanageddomainsonly) | マネージドの `allowedDomains` と `WebFetch(domain:...)` 許可ルールのみを尊重します。他のドメインはプロンプトなしでブロックします |
+| [`sandbox.network.allowManagedDomainsOnly`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowmanageddomainsonly) | サンドボックスのネットワーク許可リストで、`allowedDomains` や `WebFetch(domain:...)` 許可ルールなどのマネージドの許可エントリのみを尊重します。サンドボックス化されたコマンドに対しては、その他のドメインを自動的にブロックします |
 | [`strictKnownMarketplaces`](https://code.claude.com/docs/ja/settings-reference#strictknownmarketplaces) | ユーザーが追加してプラグインのインストール元にできるプラグインマーケットプレイスソースを制御します。[マネージドマーケットプレイス制限](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install)を参照してください |
 | [`strictPluginOnlyCustomization`](https://code.claude.com/docs/ja/settings-reference#strictpluginonlycustomization) | ユーザーおよびプロジェクトソースからのスキル、エージェント、フック、MCP サーバーをブロックします。`true` はすべて 4 つをロックし、配列はどれをロックするかを指定します |
 | [`wslInheritsWindowsSettings`](https://code.claude.com/docs/ja/settings-reference#wslinheritswindowssettings) | HKLM レジストリまたは `C:\Program Files\ClaudeCode` の下のファイルに設定されている場合、WSL に Windows ポリシーチェーンを読み込ませ、[Windows 管理ドキュメントが存在しない](#present-admin-documents)場合にのみ `/etc/claude-code` を読み込みます。エントリは順序を指定します |
@@ -485,7 +493,7 @@ Claude Code は、Anthropic API を直接、LLM ゲートウェイを通じて�
 
 Claude Code は `1` の値を [承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#environment-variables-and-the-approval-dialog) を表示せずに適用します。
 
-テレメトリをオフにする場合、Claude Code はポリシーが到達する開発者の組織の [分析ダッシュボード](https://code.claude.com/docs/ja/analytics.md) を供給する使用データの送信を停止します。変数は [フィーチャーフラグフェッチが必要な機能](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching) もオフにします。リモートコントロールについては、[リモートコントロール要件](https://code.claude.com/docs/ja/remote-control.md#requirements) を参照してください。
+テレメトリをオフにする場合、Claude Code はポリシーが適用される開発者について、組織の [分析ダッシュボード](https://code.claude.com/docs/ja/analytics.md) に反映される使用データの送信を停止します。この変数は、それらの開発者の [フィーチャーフラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching) もオフにします。Remote Control については、[Remote Control 要件](https://code.claude.com/docs/ja/remote-control.md#requirements) を参照してください。
 
 [ポリシーが適用される場所と時期](#where-and-when-a-policy-applies) は各サーフェスに到達する配信メカニズムを示し、[プラットフォーム可用性](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability) はどのセッションがサーバーマネージド設定フェッチをスキップするかを示しています。
 

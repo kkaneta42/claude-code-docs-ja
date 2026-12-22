@@ -344,7 +344,7 @@ Pro、Max、および Ultra プランでは、`channelsEnabled` なしでチャ�
 
 空の配列を設定すると、許可リストからすべてのチャネルプラグインをブロックしますが、`--dangerously-load-development-channels` はローカルテストのためにそのブロックを引き続きバイパスできます。Team、Enterprise、Console でのサインインに対して開発フラグもブロックするには、代わりに `channelsEnabled` を設定されていないままにします。
 
-この設定には `channelsEnabled: true` が必要です。ユーザーが `--channels` にリストにないプラグインを渡す場合、Claude Code は通常起動しますが、チャネルは登録されず、スタートアップ通知はプラグインが組織の承認リストにないことを説明します。v2 MCP クライアントランタイムでは、Claude Code が[プロトコルリビジョン 2026-07-28 をネゴシエートするチャネルサーバーを登録しない](https://code.claude.com/docs/ja/mcp.md#push-messages-with-channels)ため、チャネルが登録に失敗することもあります。
+`allowedChannelPlugins` 設定には `channelsEnabled: true` が必要です。ユーザーがリストにないプラグインを `--channels` に渡した場合、Claude Code は通常どおり起動しますが、チャネルは登録されません。リストにあるチャネルでも、そのサーバーが [MCP プロトコルリビジョン 2026-07-28 をネゴシエートする](https://code.claude.com/docs/ja/mcp.md#push-messages-with-channels)場合は登録に失敗します。
 
 ## リサーチプレビュー
 

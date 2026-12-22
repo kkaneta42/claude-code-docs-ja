@@ -157,7 +157,7 @@ rules:
 | `pr/files_changed`、`pr/files_added`、`pr/files_removed` | `"pr/files_changed > 50"` | プルリクエスト全体での件数 |
 | `pr/diff_lines` | `"pr/diff_lines <= 20"` | プルリクエスト全体で変更された行。画像などのバイナリファイルが 1 つあるだけで、設定したどの数値よりも件数が大きくなることがある |
 | `rule/files_changed`、`rule/files_added`、`rule/files_removed` | `"rule/files_changed = pr/files_changed"` | このルールの `paths` に一致するファイルの中での件数 |
-| `pr/authors` | `"ALL pr/authors = bot:dependabot"` | コミットを作成またはプッシュしたアカウント、およびプルリクエストを作成したアカウント |
+| `pr/authors` | `"ALL pr/authors = bot:dependabot"` | [既知の作成者](#whether-a-pull-request’s-author-counts): コミットを作成またはプッシュしたアカウント、およびプルリクエストを作成したアカウント。クラウドセッションからのコミットについては、[人のリスト](#people-lists)を参照 |
 | `pr/opened_by` | `"pr/opened_by = acme/release"` | プルリクエストを作成したアカウント。bot のプルリクエストに他の誰かがプッシュすると、`pr/opened_by = bot:dependabot` に対する上書きは、ルールが求めるものを引き下げなくなる |
 | `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 現在の差分を承認した、書き込みアクセス権を持つアカウント（作成者と Claude を除く）。ボットは、条件の右側にある[ユーザーリスト](#people-lists)に含まれている場合にのみカウントされます。`ANY` や `ALL` を付けずに `= empty` と `!= empty` も指定できます |
 | `pr/base` | `"pr/base = 'release/**'"` | プルリクエストの対象ブランチ |
@@ -208,6 +208,12 @@ rules:
 
 セットの `from` リストが Claude を含む場合（たとえば `bots`、`everyone`、`bot:claude` を通じて）、かつ適用されるすべての判定が `approves` を指定している場合、Approvals は Claude をそのセットにカウントできます。その結果、**Claude Approvals** チェックは人によるレビューなしに合格する可能性があります。
 
+`pr/authors` に対する[条件](#if)では、`bot:claude` は Claude のアプリに一致することがあります。github.com では、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)が作成して署名したコミットにも一致することがあります。`ALL` を使用する場合、リストには、プルリクエストを作成した人など、`pr/authors` に含まれる他のすべてのアカウントも含める必要があります。その場合、条件は、それらのアカウントが Claude なしで作成したプルリクエストにも一致します。
+
+> [!WARNING]
+>
+> 書き込みアクセス権を持つ人は誰でも、クラウドセッションに任意のコードをコミットさせることができ、そのコミットは `bot:claude` に一致することがあります。Approvals は、コミットを作成したクラウドセッションが誰のものかを判別できません。
+
 ### `override`
 
 上書きは、上書き自身の `if` が true の間、そのルールの判定を変更します。Approvals は `override` リストを上から読み取り、最初に true となった上書きが適用されます。
@@ -219,9 +225,10 @@ rules:
 | `reuse`、`findings` | この 3 つのうち少なくとも 1 つ | ルールの値全体を置き換える |
 | `purpose`、`use` | いいえ | ルールの場合と同じ。ここでは `use` で `verdict` と `findings` をコピーできる |
 
-上書きの `if` が分類器を読み取る場合、**Claude Approvals** チェックは分類器の実行を待ちます。
+上書きの `if` が分類器を読み取る場合、**Claude Approvals** チェックは通常、分類器の実行を待ちます。
 
 * **実行がまだ進行中の場合**: チェックは進行中のままです。ルールがまだ選択し得るすべての判定を承認がすでに満たしている場合は早く完了することがありますが、分類器の `tools` に [`reviewers`](https://code.claude.com/docs/ja/approvals-classifiers#reviewers) が含まれている場合を除きます。サブディレクトリにポリシーファイルがある場合は、[そのような分類器は `advisory` の下にのみ記述してください](#policy-files-in-subdirectories)
+* **[1 つの分類器を再実行した](https://code.claude.com/docs/ja/approvals-pull-requests.md#rerun-one-classifier)場合**: 新しい回答が届くまで、以前の回答がカウントされることがあります
 * **実行が回答なしで終了した場合**: 読み取りはその上書きで停止し、ルール自身の `verdict` が適用されます。このため、厳しい判定はルール側に記述してください。
 * **回答がないことを検出したい場合**: 回答を読み取る上書きよりも上に、`= error` または `= incomplete` に対する上書きを置きます
 
@@ -365,9 +372,10 @@ Approvals は、ポリシーファイル、ルール、判定の順に選択し�
 書き込み権限を持つ人がオープンしたプルリクエストでは、作成者は、自分を含むセットで、承認しなくても 1 つの枠を埋めることができます。[フォークや外部コントリビューターからのプルリクエスト](https://code.claude.com/docs/ja/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)を除き、作成者 1 人だけで `seats: 1` を満たせます。`seats: 2` は作成者ともう 1 人で満たせます。
 
 * **作成者の枠を保持する人**: プルリクエストがオープンされた時点のコミットでは、それをオープンした人。その後のプッシュの後は、通常、最新のコミットを作成し、かつプッシュした人。
-* **誰も保持しない場合**: たとえば、ある人が作成し別の人がプッシュしたコミットがプッシュされた後など。**Claude Approvals** チェックの概要に理由が示され、プルリクエストをオープンしたのが自分であれば、その後 [`@claude approve`](https://code.claude.com/docs/ja/approvals-pull-requests#comment-commands-for-approvals) とコメントできます。
-* **作成者を除外するには**: `seats: [{ count: 1, from: [humans, "!pr/authors"] }]` と記述します。名前を指定した人のセットでは、`count` より少なくとも 1 人多く指定してください。そうしないと、作成者自身のプルリクエストが待機状態になることがあります。[フォークからのプルリクエスト](https://code.claude.com/docs/ja/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)では、`pr/authors` を除外するセットに対してはどの承認もカウントされません。
-* **`"!pr/authors"` が基準とするもの**: GitHub が、コミットを作成またはプッシュした、あるいはプルリクエストをオープンしたとして示すアカウント。`Co-authored-by` 行は読み取らず、別のアカウントのもとで行われたエージェントのコミットによって人が作成者になることはありません。
+* **クラウドセッションからのその後のプッシュ**: 自分がオープンしたプルリクエストでは、プルリクエストが[保護されたファイル](#protected-files)を変更する場合を除き、作成者の枠を保持し続けることができます。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)が最新のコミットを作成して署名し、自分の github.com アカウントでプッシュする必要があります。
+* **誰もシートを保持していない場合**: たとえば、ある人が作成したコミットを別の人がプッシュした場合です。**Claude Approvals** チェックのサマリーに理由が表示されます。ユーザー自身がプルリクエストを作成した場合は、その後 [`@claude approve`](https://code.claude.com/docs/ja/approvals-pull-requests#comment-commands-for-approvals) とコメントできます。
+* **作成者を除外するには**: `seats: [{ count: 1, from: [humans, "!pr/authors"] }]` と記述します。名前を指定した人のセットでは、`count` より少なくとも 1 人多く指定してください。そうしないと、作成者自身のプルリクエストが待機状態になることがあります。
+* **`"!pr/authors"` が基準とするもの**: 既知の作成者、つまり GitHub が、コミットを作成またはプッシュした、あるいはプルリクエストをオープンしたとして示すアカウント。`Co-authored-by` 行は読み取らず、別のアカウントのもとで行われたエージェントのコミットによって人が作成者になることはありません。[フォークのプルリクエスト](https://code.claude.com/docs/ja/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)では、Approvals がプッシュした人を把握できないことがあります。
 * **bot**: bot は、自身を含むセットで、かつ自身がオープンし最新のコミットをプッシュしたプルリクエストでのみ枠を埋めます
 * **マシンユーザー**: `claude` 以外のユーザーアカウントのもとで動作するエージェントは、人と同様に枠を保持し、[保護されたファイル](#protected-files)が必要とする 1 人になることができます。これを除外するには、`[humans, "!acme-ci"]` のように `"!"` でルールのセットからそのログイン名を除外します。保護されたファイルについては、そのセットを、それらを `paths` に指定し `nested: inherit` を付けたルールに置いてください。
 
@@ -537,9 +545,13 @@ rules:
 | ファイルが指定するカスタム分類器 | 16 |
 | ファイルが要求する異なる分類器の実行 | 32 |
 
+## プルリクエストのサイズ制限
+
+Approvals は数千の変更ファイルを含むプルリクエストも評価できますが、その場合[分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)の結果が [`incomplete`](https://code.claude.com/docs/ja/approvals-classifiers#what-a-rule-sees-when-a-classifier-run-gives-no-answer) になることがあります。分類器から結果を得るには、プルリクエストを分割してください。
+
 ポリシーが適用されている場合、変更ファイルやコミットが多すぎるプルリクエストでは、GitHub は **Claude Approvals** チェックを **Action required** として表示します。
 
-* **変更ファイル**: 2,000 以上。チェックのタイトルは **Change too large to evaluate** になります。プルリクエストを分割してください。
+* **変更ファイル**: Approvals が一覧化できないほど多い場合です。チェックのタイトルは **Change too large to evaluate** と表示されます。プルリクエストを分割してください。
 * **コミット**: セットが `"!pr/authors"` で作成者を除外している場合に 250 を超えるとき。タイトルは **Too many commits to tell who wrote it** になります。作成者にコミットを 250 以下にスカッシュして強制プッシュしてもらってください。
 
 各プルリクエストに適用されるポリシーファイルは、64 ファイル以下かつ合計 1 MiB 以下に収めてください。これには、変更ファイルのディレクトリとそのすべての上位のディレクトリにあるポリシーファイルが含まれますが、ルートのポリシーファイルは除きます。

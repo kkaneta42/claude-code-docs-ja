@@ -159,7 +159,7 @@ API キーを作成しなくても Console アカウントにサインインで�
 オフにする前に、影響を受ける開発者への準備を行ってください。
 
 * **Console で Claude Code にサインインする開発者**: Security ページで、**Allow creating new API keys** 設定がオンになっていることを確認します。各開発者に [API キーを作成できるロール](#claude-console-authentication)を付与します。Console 組織へのサインインを続けるには、開発者にこの両方が必要です。
-* **他のアプリを使用するユーザー**: API キーなしのサインインをオフにすると、[`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication) と、Console アカウントでの Claude Desktop へのサインインも停止します。[`ant` で API キーを使用](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key)し、[API キーで Claude Desktop を設定](https://claude.com/docs/third-party/claude-desktop/claude-api)してもらってください。
+* **他のアプリを使用するユーザー**: [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication) を使用したり、Console アカウントで Claude Desktop にサインインしたりできなくなります。[`ant` で API キーを使用](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key)し、[API キーで Claude Desktop を設定](https://claude.com/docs/third-party/claude-desktop/claude-api)してもらってください。
 
 オフにした後は、以下のようになります。
 

@@ -155,7 +155,7 @@ Enterprise 組織が[カスタムロール](https://support.claude.com/en/articl
 
 ### CLI から作成する
 
-任意のセッションで `/schedule` を実行すると、会話形式でスケジュールタスクを作成できます。説明を直接渡すこともできます。定期タスクなら `/schedule daily PR review at 9am`、1 回限りなら `/schedule clean up feature flag in one week` のように指定します。Claude は Web ダイアログが収集するのと同じ情報を順に確認し、タスクをアカウントに保存します。このコマンドは `/routines` というエイリアスでも利用できます。
+CLI セッションで `/schedule` を実行すると、会話形式でスケジュールタスクを作成できます。説明を直接渡すこともできます。定期タスクなら `/schedule daily PR review at 9am`、1 回限りなら `/schedule clean up feature flag in one week` のように指定します。Claude は Web ダイアログが収集するのと同じ情報を順に確認し、タスクをアカウントに保存します。このコマンドは `/routines` というエイリアスでも利用できます。
 
 正常に開始されると、会話のように進みます。Claude は保存する前に、スケジュール、リポジトリ、プロンプトについて追加の質問をします。代わりに、認証が必要である、またはリモートの claude.ai アカウントに接続できないと Claude が返答した場合、スケジュールタスクは作成されていません。[トラブルシューティング](#troubleshooting)を参照してください。
 
@@ -408,23 +408,27 @@ Claude は、プロンプトで別のブランチへのプッシュを指示し�
 次のような場合には、実行は引き続き停止して応答を待ちます。
 
 * **auto モードでも確認を求めるアクション**: たとえば、[ask ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)に一致するアクションです。[auto モードがアクションを評価する方法](https://code.claude.com/docs/ja/permission-modes.md#how-auto-mode-evaluates-actions)を参照してください
-* **繰り返しのブロック**: 1 回のブロックで実行が終了することはありません。ブロックが auto モードの[繰り返しブロックのしきい値](https://code.claude.com/docs/ja/permission-modes.md#repeated-block-thresholds)に達すると、実行のセッションに権限プロンプトが表示され、誰かが応答するまで待機します
+* **繰り返しのブロック**: ブロックが auto モードの[繰り返しブロックのしきい値](https://code.claude.com/docs/ja/permission-modes.md#repeated-block-thresholds)に達すると、実行のセッションに権限プロンプトが表示され、誰かが応答するまで待機します
 
 組織が auto モードをオフにしている場合や、タスクのモデルが auto モードをサポートしていない場合など、auto モードが利用できない場合、実行は起動時の権限モードを維持します。待機中のプロンプトに応答するには、タスクの[詳細ページ](#view-and-interact-with-runs)から実行を開きます。
 
-[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)では、実行が新しいセッションを開始する代わりにスレッドを継続することがあります。その実行は、その時点でスレッドが使用している権限モードをそのまま維持します。そのスレッドは作成時に、auto モードが利用できない場合を除き、auto モードで開始されています。そのスレッドで待機中のプロンプトに応答するには、[承認待ちのスレッドのブロックを解除する](https://code.claude.com/docs/ja/claude-projects.md#unblock-a-thread-waiting-on-approval)を参照してください。
+> [!NOTE]
+>
+> 組織が[コネクタツールを `ask` に設定している](https://code.claude.com/docs/ja/mcp#organization-controls-on-connector-tools)場合、スケジュールタスクはユーザーの承認を待つ代わりに、そのツールなしで実行されることがあります。タスクにそのツールが必要な場合は、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) に `ask` の制限を解除するよう依頼してください。
+
+[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)では、実行が新しいセッションを開始する代わりにスレッドを継続することがあります。その実行は、その時点でスレッドが使用している権限モードをそのまま維持します。そのスレッドで待機中の権限プロンプトに応答するには、[承認待ちのスレッドのブロックを解除する](https://code.claude.com/docs/ja/claude-projects.md#unblock-a-thread-waiting-on-approval)を参照してください。
 
 ### 実行が確認なしでアーティファクトを公開する場合
 
 [auto モード](#permission-prompts-during-a-run)での実行中、分類器が公開を許可すると、Claude は確認を求めずに[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)を公開します。たとえば公開が [ask ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)に一致する場合は、引き続き事前に確認が求められます。新しいアーティファクトは、[共有する](https://code.claude.com/docs/ja/artifacts.md#share-an-artifact)まではユーザー本人にのみ表示されます。以下の [Accept edits のルール](#artifacts-in-accept-edits-mode)は auto モードには適用されません。
 
-スケジュールタスクの役割がページを最新の状態に保つことである場合は、すでに公開済みのアーティファクトを渡してください。
+スケジュールタスクでページを最新の状態に保つには、すでに公開済みのアーティファクトをタスクに渡してください。実行でアーティファクトが更新されない場合は、タスクの[詳細ページ](#view-and-interact-with-runs)から実行を開き、権限プロンプトに応答するか、Claude が変更できなかった内容を確認してください。
 
 #### Accept edits モードでのアーティファクト
 
-スケジュールタスクのスケジュールまたは **Run now** によって実行が開始された場合、Claude は確認を求めずに新しい[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)を公開できます。新しいアーティファクトは、[共有する](https://code.claude.com/docs/ja/artifacts.md#share-an-artifact)まではユーザー本人にのみ表示されます。公開時にページのランタイム機能（[コネクタ呼び出し](https://code.claude.com/docs/ja/artifacts.md#pull-live-data-with-mcp-connectors)や[ファイルのダウンロード](https://code.claude.com/docs/ja/artifacts.md#offer-a-file-download)など）を宣言する場合、Claude は事前に確認を求めます。
+スケジュールタスクのスケジュールまたは **Run now** によって実行が開始された場合、Claude は確認を求めずに新しい[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)を公開できます。新しいアーティファクトは、[共有する](https://code.claude.com/docs/ja/artifacts.md#share-an-artifact)まではユーザー本人にのみ表示されます。公開時にページのランタイム機能（[コネクタ呼び出し](https://code.claude.com/docs/ja/artifacts.md#pull-live-data-with-mcp-connectors)や[ファイルのダウンロード](https://code.claude.com/docs/ja/artifacts.md#offer-a-file-download)など）を宣言する場合、Claude は事前に確認を求めるか、それらの機能を追加できないかのいずれかです。
 
-これらの実行では、Claude は以下のすべてが満たされる場合にのみ、確認を求めずに既存のアーティファクトを再公開します。
+これらの実行では、以下のすべてが満たされる場合、Claude は確認を求めずに既存のアーティファクトを再公開できます。
 
 * アーティファクトを編集でき、かつ自分の組織に属している
 * 公開内容にページ以外のもの（サポートファイルなど）が含まれる場合、そのアーティファクトを所有している
@@ -434,7 +438,7 @@ Claude は、プロンプトで別のブランチへのプッシュを指示し�
 * 公開でページのランタイム機能を宣言しない
 * 既存のページに、ページの範囲を超える権限付与（[コネクタ呼び出し](https://code.claude.com/docs/ja/artifacts.md#pull-live-data-with-mcp-connectors)など）がない
 
-API トリガーや GitHub トリガーによって開始された実行を含め、それ以外のすべての場合、Claude は事前に確認を求めます。
+API トリガーや GitHub トリガーによって開始された実行を含め、それ以外の場合、Claude は事前に確認を求めるか、変更を行えないかのいずれかです。
 
 ### 環境とネットワークアクセス
 
@@ -446,7 +450,7 @@ API トリガーや GitHub トリガーによって開始された実行を含�
 
 **Default** 環境は、**Allow package managers** がチェックされた **Limited** アクセスを使用するため、その実行は[デフォルト許可リスト](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)にアクセスできます。ブロックされたホストへのリクエストは、[`403` や `ENOTFOUND` などのエラー](https://code.claude.com/docs/ja/errors#host-not-allowed-in-a-cloud-session)で失敗します。
 
-独自の環境のいずれかで追加のドメインを許可するには、以下の手順に従います。[組織共有環境](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)はここでは読み取り専用で開くため、その場合は Owner が[管理設定](https://claude.ai/admin-settings)の **Cloud environments** ページからネットワークアクセスを変更します。
+自分の環境のいずれかで追加のドメインを許可するには、以下の手順に従います。[組織共有環境](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)はここでは読み取り専用で開くため、その場合は Owner が[管理者設定](https://claude.ai/admin-settings)の **Cloud environments** ページからネットワークアクセスを変更します。
 
 **1. タスクを編集用に開く**
 

@@ -12,11 +12,11 @@ agent:
 
 # セッション出力をアーティファクトとして共有する
 
-> Artifacts は Claude Code の成果物を claude.ai 上のライブでインタラクティブなページに変え、プライベートに保つ、組織と共有する、または公開リンクで公開することができます。
+> アーティファクトは Claude Code の成果物を claude.ai 上のライブでインタラクティブなページに変え、プライベートに保つ、組織と共有する、または公開リンクで公開することができます。
 
 > [!NOTE]
 >
-> Artifacts は Pro、Max、Ultra、Team、Enterprise プランで利用可能で、[`/login`](https://code.claude.com/docs/ja/setup#authenticate) でサインインしたセッションが必要です。要件の完全なセットについては、[利用可能性](#availability)を参照してください。
+> アーティファクトは Pro、Max、Ultra、Team、Enterprise プランで利用可能で、[`/login`](https://code.claude.com/docs/ja/setup#authenticate) でサインインしたセッションが必要です。要件の完全なセットについては、[利用可能性](#availability)を参照してください。
 
 [アーティファクト](https://claude.com/features/artifacts)は、Claude Code がセッションから claude.ai 上のプライベート URL に公開するライブでインタラクティブな Web ページです。ブラウザで開くと、セッションが続く間、その場で更新されます。他の人にも見てもらいたい場合は、ページヘッダーから共有します。
 
@@ -35,9 +35,7 @@ agent:
 
 これらに対応するプロンプトについては [構築できるもの](#what-you-can-build) を参照し、コネクタバックアップボードのプロンプトについては [MCP コネクタを使用してライブデータを取得](#pull-live-data-with-mcp-connectors) を参照してください。
 
-### アーティファクトではないもの
-
-アーティファクトは作業のキャプチャです。バックエンドのない 1 つの自己完結型ページなので、複数のルートを提供することはできません。バックエンドを備えたホストされた内部ツールの場合は、代わりに独自のインフラストラクチャにデプロイしてください。制限の完全なセットについては [ページの制約](#page-constraints) を参照してください。
+バックエンドを必要とする内部ツールの場合は、アーティファクトを公開する代わりに独自のインフラストラクチャにデプロイしてください。アーティファクトのページが読み込めるものについては [ページの制約](#page-constraints) を参照してください。
 
 ## アーティファクトを作成する
 
@@ -66,7 +64,7 @@ Claude が公開できないと応答した場合、またはリンクなしで�
 
 ### 公開前に Claude Code が確認する場合
 
-権限モードによっては、入力したプロンプトに応じて Claude が公開する新しいアーティファクトが、権限プロンプトなしで処理される場合があります。
+権限モードによっては、入力したプロンプトに応じて Claude が公開する新しいアーティファクトが、権限プロンプトなしで処理される場合があります。クラウドのスケジュールタスクについては、[実行が確認なしでアーティファクトを公開する場合](https://code.claude.com/docs/ja/routines.md#when-a-run-publishes-an-artifact-without-asking)を参照してください。
 
 `bypassPermissions` モード以外では、次のような場合に公開にはユーザーの承認が必要になります（[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)では分類器のレビューが必要になります）。
 
@@ -130,7 +128,10 @@ Claude Code は claude.ai アカウントからリストを読み込むため、
 
 新しいアーティファクトは自分だけに表示されます。共有するには、ブラウザでアーティファクトを開き、ページヘッダーの **Share** コントロールを使用してください。
 
-組織内のビューアーは、ページを公開した人を確認できます。組織内で共有されたアーティファクトでは、あなたの名前がタイトルメニューに表示され、公開アーティファクトでは、組織内のサインイン済みビューアーのページヘッダーに表示されます。公開リンクをサインインせずに開いたビューアー、または組織外からアクセスしたビューアーには、あなたの名前の代わりに `Content is user-generated and unverified.` というラベルが表示されます。
+一部のビューアーは、アーティファクトを公開した人を確認できます。
+
+* **組織内のサインイン済みビューアー**: 組織内で共有されたアーティファクトではタイトルメニューに、公開アーティファクトではページヘッダーに、自分の名前が表示されます
+* **公開リンクのその他のビューアー**: アーティファクトを [Claude プロフィール](https://support.claude.com/en/articles/18519800) に追加している場合は、自分のユーザー名が表示されます。それ以外の場合は、自分の名前の代わりに `Content is user-generated and unverified.` が表示されます
 
 共有できる相手はプランによって異なります。
 
@@ -252,12 +253,12 @@ claude.ai アカウントのコネクタを使用してください。`.mcp.json
 
 * **閲覧者がコネクタを接続していない**：閲覧者は [claude.ai/customize/connectors](https://claude.ai/customize/connectors) でコネクタを追加してから、ページを再読み込みできます。
 * **閲覧者が権限の確認を拒否した**：拒否はそのページ読み込みの間だけ有効です。ページを再読み込みすると、権限の確認が再び表示されます。
-* **組織でコネクタ呼び出しが無効になっている**：Owner が管理設定の [**Enable artifact connectors** トグル](#control-connector-calls-from-artifacts)を制御します。
+* **組織でコネクタ呼び出しが無効になっている**：Owner が管理者設定の [**Enable artifact connectors** トグル](#control-connector-calls-from-artifacts)を制御します。
 * **ページが、コネクタの公開していないツール名を呼び出している**：該当するセクションは、自分を含むすべての人に対して空のままになります。これは、独自のツールを少数しか公開していないゲートウェイ型のコネクタについて、その背後にある個々のツールをページが指定している場合に発生することがあります。ページが呼び出すツール名を修正して再度公開するよう Claude に依頼してください。
 
 ## ファイルダウンロードを提供する
 
-アーティファクトは、ページが生成するファイル（テーブルの CSV エクスポートやチャートの PNG など）をユーザーに提供できます。ユーザーは、claude.ai がアーティファクトに提供するダウンロード機能を使用するボタンなどのコントロールを通じてそれを保存します。
+アーティファクトは、ページが生成するファイル（テーブルの CSV エクスポートやチャートの PNG など）を[閲覧者](#share-an-artifact)に提供できます。閲覧者は、claude.ai がアーティファクトに提供するダウンロード機能を使用するボタンなどのコントロールを通じてそれを保存します。
 
 claude.ai のアーティファクトビューアーは、ページ自体が開始するダウンロード（`data:` または `blob:` URL へのリンクを含む）をすべてブロックします。ページにこのような方法で構築されたダウンロードボタンがある場合は、Claude にダウンロード機能を使用して再構築するよう依頼してください。
 
@@ -273,7 +274,7 @@ Team または Enterprise の組織内のユーザーは、**Viewer** ロール�
 
 ## 構築できるもの
 
-アーティファクトは単一の HTML ページであるため、HTML、CSS、およびインラインの JavaScript で表現できるものはすべてスコープ内です。以下のパターンが最も頻繁に発生します。
+アーティファクトは Web ページであるため、HTML、CSS、およびインラインの JavaScript で表現できるものはすべてスコープ内です。以下のパターンが最も頻繁に発生します。
 
 ### 変更を通じて説明する
 
@@ -433,8 +434,7 @@ Claude が同期先を尋ねてきたら、アーティファクトのリンク�
 | 制約 | 効果 |
 | :- | :- |
 | 外部フォントとスクリプト | ページは Google Fonts からタイプフェイスを読み込むことができます。また、[6 つのパブリック CDN ホスト](https://code.claude.com/docs/ja/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries)からスクリプトを読み込むことができます：cdnjs、Tailwind、jQuery、unpkg、Plotly、および jsDelivr 上の `/npm/` などの選択されたパス。 |
-| その他の外部リクエスト | CSP はその他すべてのサードパーティスクリプトをブロックします。自分のサーバーからの画像や、自分の API への `fetch`、XHR、WebSocket 呼び出しは失敗します。そのため Claude は、ページが必要とするライブラリを許可された CDN のいずれかから読み込み、その他すべての CSS と JavaScript をインライン化し、画像をデータ URI として埋め込みます。[コネクタ呼び出し](#pull-live-data-with-mcp-connectors)は claude.ai を経由し、claude.ai がネットワーク呼び出しを自身で実行します。 |
-| バックエンドなし | アーティファクトは静的ページです。ビューアを自身で認証することはできません。 |
+| その他の外部リクエスト | CSP は、ページがその他のホストからスクリプトを読み込むことをブロックします。自分のサーバーからの画像や、自分の API への `fetch`、XHR、WebSocket 呼び出しは失敗します。[コネクタ呼び出し](#pull-live-data-with-mcp-connectors)は claude.ai を経由し、claude.ai がネットワーク呼び出しを自身で実行します。 |
 | ダウンロード | ページが生成するファイルを閲覧者が保存できるようにするために、Claude はダウンロード機能を宣言します。[ファイルダウンロードを提供する](#offer-a-file-download)を参照してください。 |
 | ソースファイルタイプ | Claude は、UTF-8 で保存された HTML ファイルからページを公開します。デコードできないファイル、または置換文字 `U+FFFD` を含むファイルは[拒否されます](https://code.claude.com/docs/ja/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
 | ソースの場所 | ネットワークホストを指すパスにあるファイルは、読み込まれることなく拒否されます。拒否されるパスと、Windows でのマップされたドライブの例外については、[Not published: that file is on a network share](https://code.claude.com/docs/ja/errors.md#not-published-that-file-is-on-a-network-share) を参照してください。 |
@@ -448,25 +448,25 @@ Claude が同期先を尋ねてきたら、アーティファクトのリンク�
 
 ## 利用可能性
 
-Artifacts には以下のすべての条件が必要です。いずれかが満たされていない場合、Claude はローカル HTML ファイルを作成するか、公開できないと述べます。
+アーティファクトには以下のすべての条件が必要です。いずれかが満たされていない場合、Claude はローカル HTML ファイルを作成するか、公開できないと述べます。
 
 | 要件 | 利用可能な場合 |
 | :- | :- |
-| プラン | Pro、Max、Ultra、Team、または Enterprise。Pro、Max、および Ultra プランでは、アーティファクトは共有するまで本人のみがアクセスでき、管理者管理は適用されません。Team および Enterprise プランでは、アーティファクトはデフォルトで有効です。Owner が claude.ai 管理設定で[それらを組織に対して無効にする](#manage-artifacts-for-your-organization)ことができます。 |
+| プラン | Pro、Max、Ultra、Team、または Enterprise。Pro、Max、および Ultra プランでは、アーティファクトは共有するまで本人のみがアクセスでき、管理者管理は適用されません。Team および Enterprise プランでは、アーティファクトはデフォルトで有効です。Owner が claude.ai 管理者設定で[それらを組織に対して無効にする](#manage-artifacts-for-your-organization)ことができます。 |
 | 認証 | セッションが claude.ai アカウントでサポートされています。CLI またはデスクトップアプリで `/login` でサインインします。Claude Tag セッションではサインイン手順は不要です。API キー、[ゲートウェイトークン](https://code.claude.com/docs/ja/llm-gateway)、またはクラウドプロバイダー認証情報を使用するセッションは公開できません。 |
 | モデルプロバイダー | Anthropic API。[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または[Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md)では利用できません。 |
 | 組織ポリシー | カスタマー管理暗号化キー（CMEK）、HIPAA、および[Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md)は組織に対して有効になっていません。 |
 | サーフェス | Claude Code CLI、[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)、Claude デスクトップアプリバージョン 1.13576.0 以降、または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)。[Claude Tag](https://claude.com/docs/claude-tag/overview) セッションは、Claude Tag とアーティファクトの両方が組織に対して有効な場合にもアーティファクトを公開できます。[`claude remote-control`](https://code.claude.com/docs/ja/remote-control) によって提供されるセッションは、自分でセッションを開始した場合にアーティファクトを公開できます。Claude Code v2.1.281 以降が必要です。 |
 
-Artifacts は次の場合にデフォルトで無効です。
+アーティファクトは次の場合にデフォルトで無効です。
 
 * [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md)、GitHub Action、および MCP サーバーコンテキスト
 * 自分のターミナルやスクリプトから [`-p` フラグ](https://code.claude.com/docs/ja/headless) を付けて Claude Code を実行する場合
 * [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/ja/env-vars) 変数が設定されている場合
 
-Artifacts が組織に対して許可されているかどうかは、Claude Code が `api.anthropic.com` から読み込む組織のポリシーから決まります。Claude Code がポリシーを読み込めない場合、Artifacts は利用できません。リクエストすると、Claude がその理由を説明します。
+アーティファクトが組織に対して許可されているかどうかは、Claude Code が `api.anthropic.com` から読み込む組織のポリシーから決まります。Claude Code がポリシーを読み込めない場合、アーティファクトは利用できません。リクエストすると、Claude がその理由を説明します。
 
-プロキシ、VPN、またはウェブフィルターが関係している場合は、それを運用している担当者に `api.anthropic.com` を通過させるよう依頼してください。Claude Code はバックグラウンドで再試行を続け、ポリシーが読み込まれて許可されると、Artifacts が利用可能になります。
+プロキシ、VPN、またはウェブフィルターが関係している場合は、それを運用している担当者に `api.anthropic.com` を通過させるよう依頼してください。Claude Code はバックグラウンドで再試行を続け、ポリシーが読み込まれて許可されると、アーティファクトが利用可能になります。
 
 ## アーティファクトを無効にする
 
@@ -487,7 +487,7 @@ Artifacts が組織に対して許可されているかどうかは、Claude Cod
 
 ## 組織のアーティファクトを管理する
 
-Team プランと Enterprise プランのオーナーは、[claude.ai 管理設定](https://claude.ai/admin-settings/artifacts)からアーティファクトを管理できます。アーティファクトのコンテンツは Anthropic が運用するインフラストラクチャに保存され、アーティファクトが[公開で共有](#control-public-sharing)されていない限り、発行元の組織の認証済みメンバーと共有先の人のみに表示されます。
+Team プランと Enterprise プランの Owner は、[claude.ai 管理者設定](https://claude.ai/admin-settings/artifacts)からアーティファクトを管理できます。アーティファクトのコンテンツは Anthropic が運用するインフラストラクチャに保存され、アーティファクトが[公開で共有](#control-public-sharing)されていない限り、発行元の組織の認証済みメンバーと共有先の人のみに表示されます。
 
 ### アーティファクトを有効または無効にする
 

@@ -18,7 +18,7 @@ agent:
 >
 > advisor ツールは非推奨であり、Anthropic API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、または [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md) が必要です。Claude Platform on AWS または Claude Models on Google Cloud (Anthropic managed) では、Claude Code v2.1.300 以降が必要です。Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry では利用できません。動作、価格設定、および利用可能性は変更される可能性があります。
 
-advisor ツールを使用すると、Claude はタスク中の重要な瞬間（アプローチをコミットする前、繰り返し発生するエラーで行き詰まった場合、またはタスク完了を宣言する前など）に、通常はより強力な 2 番目のモデルに相談できます。advisor は、すべてのツール呼び出しと結果を含む完全な会話を受け取り、Claude が続行する前に適用するガイダンスを返します。
+advisor ツールを使用すると、Claude はタスク中の重要な瞬間（アプローチを決定する前、繰り返し発生するエラーで行き詰まった場合、またはタスク完了を宣言する前など）に、通常はより強力な 2 番目のモデルに相談できます。advisor は、すべてのツール呼び出しと結果を含む完全な会話を受け取り、Claude が続行する前に適用するガイダンスを返します。
 
 > [!WARNING]
 >
@@ -110,9 +110,10 @@ Claude Code はアドバイザーの役割における能力に基づいてモ�
 | Sonnet 4.6 | Fable、Opus、Sonnet、Haiku 5.5 |
 | Opus 4.6 | Fable、Opus、Sonnet 5 以降、Haiku 5.5 |
 | Sonnet 5 または Haiku 5.5 | Fable、Opus 4.7 以降、Sonnet 5 以降、Haiku 5.5 |
-| Opus 4.7 または Opus 4.8 | Fable、Opus 4.7 以降、Sonnet 5.5 |
-| Sonnet 5.5 | Fable、Opus 5 以降、Sonnet 5.5 |
-| Opus 5 または Opus 5.5 | Fable、Opus 5 以降 |
+| Opus 4.7 または Opus 4.8 | Fable、Opus 4.7 以降、Sonnet 5.5 以降 |
+| Sonnet 5.5 | Fable、Opus 5 以降、Sonnet 5.5 以降 |
+| Sonnet 5.6 | Fable、Opus 5 以降、Sonnet 5.6 |
+| Opus 5 以降 | Fable、Opus 5 以降 |
 | Fable 5 | Fable 5.2、Fable 5.1、または Fable 5 |
 | Fable 5.1 | Fable 5.2 または Fable 5.1 |
 | Fable 5.2 | Fable 5.2 |
@@ -152,7 +153,7 @@ Claude Code はリクエストを送信する前にペアリングを検証し�
 
 ## Claude が advisor に相談する場合
 
-Claude は advisor をいつ呼び出すかを決定します。アプローチをコミットする前、エラーが繰り返し発生する場合、およびタスク完了を宣言する前に相談する傾向がありますが、タイミングはルールベースではなくモデル駆動です。
+Claude は advisor をいつ呼び出すかを決定します。アプローチを決定する前、エラーが繰り返し発生する場合、およびタスク完了を宣言する前に相談する傾向がありますが、タイミングはルールベースではなくモデル駆動です。
 
 任意のツールをリクエストするのと同じ方法で、プロンプトで相談をリクエストできます。例えば、`consult the advisor before you continue` のように依頼します。advisor 呼び出しをキャップまたは強制する設定はありません。タスク中に Claude が advisor に相談する頻度を増減したい場合は、指示で言及してください。
 

@@ -137,7 +137,7 @@ Claude Code 内で `/config` を実行し、**Config** タブを開きます。�
 
 ### 設定ファイルを編集する
 
-エディターで必要なスコープの設定ファイルを開き、キーを追加または変更します。設定ファイルは厳密な JSON です。`//` コメントまたは末尾のコンマは構文エラーであり、Claude Code はファイルを[設定エラー](#fix-a-broken-settings-file)として次の開始時に報告します。たとえば、Claude Code が確認なしに lint とテストコマンドを実行し、`.env` ファイルの読み取りを停止するようにするには、これを `~/.claude/settings.json` に追加してください：
+エディターで必要なスコープの設定ファイルを開き、キーを追加または変更します。設定ファイルは厳密な JSON です。`//` コメントまたは末尾のコンマは構文エラーであり、Claude Code はファイルを [Settings Error](#fix-a-broken-settings-file) として次の開始時に報告します。たとえば、Claude Code が確認なしに lint とテストコマンドを実行できるようにし、`.env` ファイルを読み取らないようにするには、これを `~/.claude/settings.json` に追加してください：
 
 ```json ~/.claude/settings.json theme={null}
 {
@@ -206,8 +206,8 @@ Claude Code が拒否した設定エントリをリストするには、[`claude
 
 Claude Code は、壊れた JSON と一部の無効な値をインタラクティブセッションの開始時に報告します：
 
-* **設定エラー**：ユーザー、プロジェクト、またはローカルファイルに無効な JSON またはスキーマが拒否する値があります。インタラクティブセッションの開始時に Claude Code はダイアログを表示し、Claude の助けでファイルを修正するか、終了するか、壊れた設定なしで続行できます。
-* **設定警告**：個別のエントリのみが失敗します。不正な形式の権限ルールまたは不明な hook イベント名など。Claude Code はそれらの値をスキップし、ファイルの残りを有効に保ちます。
+* **Settings Error**：ユーザー、プロジェクト、またはローカルファイルに無効な JSON またはスキーマが拒否する値があります。インタラクティブセッションの開始時に Claude Code はダイアログを表示し、Claude の助けでファイルを修正するか、終了するか、壊れた設定なしで続行できます。
+* **Settings Warning**：個別のエントリのみが失敗します。不正な形式の権限ルールまたは不明なフックイベント名など。Claude Code はそれらの値をスキップし、ファイルの残りを有効に保ちます。
 * **管理設定**：Claude Code はファイルの残りを強制し続けます。[管理設定の無効なエントリ](https://code.claude.com/docs/ja/managed-settings.md#invalid-entries-in-managed-settings)は、それが削除するものと、修正するまでどのキーがより厳密な値にフォールバックするかを説明します。有効な JSON ではない管理設定ドキュメントについては、[Managed settings document could not be parsed](https://code.claude.com/docs/ja/errors.md#managed-settings-document-could-not-be-parsed) を参照してください。
 * **構成エラー**：[`~/.claude.json`](https://code.claude.com/docs/ja/claude-directory#ce-claude-json) を解析できません。`claude -p` の実行は終了します。以前のコピーを復元するには、[Configuration error in \~/.claude.json](https://code.claude.com/docs/ja/errors.md#configuration-error-in-claude-json) を参照してください。Claude Code は壊れたファイルを `~/.claude/backups/.claude.json.corrupted.<timestamp>` にコピーし、インタラクティブセッションでは、終了して修正するか、デフォルト構成にリセットするかを尋ねます。ファイルが空で、復元できるバックアップがない場合、Claude Code はデフォルト設定で起動します。
 
@@ -313,7 +313,7 @@ Claude が作業している間、Claude Code はスピナーの下に「Use /co
 
 `.claude/settings.json` にあるキーが、クローンしたすべての人に適用されない原因は 2 つあります。
 
-* **Claude Code がリポジトリファイル内のそのキーを無視している。** [設定インデックス](https://code.claude.com/docs/ja/settings-reference.md#settings-index)の Scope 列で、`User, local, or managed`、`User or managed`、`User`、`Managed`、または `Global config` を探してください。これらのキーは共有ファイルからは決して適用されません。ただし、リポジトリファイルからでもオフにできるいくつかのキーは例外で、それらの項目の Scope 行にその旨が記載されています。`Global config` のキーは `~/.claude.json` からのみ適用されます。
+* **Claude Code がリポジトリファイル内のそのキーを無視している。** [設定インデックス](https://code.claude.com/docs/ja/settings-reference.md#settings-index)の Scope 列で、`User, local, or managed`、`User or managed`、`User`、`Managed`、または `Global config` を探してください。これらのキーは共有ファイルからは決して適用されません。ただし、リポジトリファイルからでもオフにできるいくつかのキーは例外で、それらの項目のスコープ行にその旨が記載されています。`Global config` のキーは `~/.claude.json` からのみ適用されます。
 
   `env` キー内でも、テレメトリエクスポート変数は、いくつかのオフの値を除き、共有ファイルからは決して適用されません。[Claude Code が `env` で無視する変数](https://code.claude.com/docs/ja/settings-reference#variables-claude-code-ignores-in-env)を参照してください。
 * **キーが信頼を待っている。** `permissions.allow` ルール、`permissions.additionalDirectories`、`extraKnownMarketplaces`、およびほとんどの [`env`](https://code.claude.com/docs/ja/settings-reference#env) の値は、各チームメイトが[フォルダーを信頼](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)した後にのみ適用されます。それまでは、チームメイトには引き続きプロンプトが表示され、ファイルで宣言されたマーケットプレイスからプラグインを取得することもありません。`deny` ルールと `ask` ルールはすぐに適用されます。
@@ -321,7 +321,7 @@ Claude が作業している間、Claude Code はスピナーの下に「Use /co
 #### 権限ルールが想定と異なる方法で組み合わされる
 
 * **権限プロンプトで「Yes, and don't ask again」を選んだのに、同じツールについて引き続きプロンプトが表示される。** その選択によって `allow` ルールがローカルファイルに保存されますが、そこにある `allow` ルールはプロジェクトファイルや管理ファイルからの `ask` ルールより優先されることはありません。順序については[権限ルールの組み合わせ方](https://code.claude.com/docs/ja/permissions.md#settings-precedence)で説明しています。VS Code 拡張機能では、承認カードで保存先のファイルを選択でき、プロジェクトの共有ファイルも選べますが、その場合はすべての人に対してルールが変わります。CLI では、Claude Code はローカルファイルにのみ書き込みます。
-* **組織の許可ルールが自分のルールと並んで引き続き適用される。** これは想定どおりの動作です。組織が [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) を設定していない限り、Claude Code は [`permissions.allow`](https://code.claude.com/docs/ja/settings-reference#permissions-allow) をスコープ間でマージします。
+* **組織の許可ルールが自分のルールと並んで引き続き適用される。** これは想定どおりの動作です。Claude Code は [`permissions.allow`](https://code.claude.com/docs/ja/settings-reference#permissions-allow) をスコープ間でマージします。組織が [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) を設定している場合は、このキーによって自分のルールのうちどれが適用されるかが制限されます。
 
 ### 管理設定の優先順位の例外
 
@@ -353,11 +353,11 @@ Claude Code を内部で実行し、[`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](htt
 [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は、[クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)内でリポジトリの新しいクローン上で実行されます。これにより、どの設定がそこに到達するかが変わります：
 
 * **プロジェクト内のクラウドスレッド**：[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)内のクラウドスレッドでは、プロジェクトに含まれるリポジトリの数にかかわらず、リポジトリの `.claude/settings.json` の権限ルール、フック、`env` はいずれも適用されません。代わりに使用するものについては、[スレッドがリポジトリから取り込むもの](https://code.claude.com/docs/ja/claude-projects.md#what-threads-pick-up-from-your-repositories)に記載されています。
-* **共有プロジェクト設定**（`.claude/settings.json`）：プロジェクトのスレッド外の 1 つのリポジトリを持つセッションで読み込まれます。ファイルはクローンの一部であり、セッションはその内部で開始されるためです。その設定をコミットして、それらのセッションに適用してください。
+* **共有プロジェクト設定**（`.claude/settings.json`）：セッションが 1 つのリポジトリで開始され、その後リポジトリが追加されていない場合に読み込まれます。そこに設定をコミットすると、それらのセッションに適用されます。プロジェクトのスレッドなど一部のセッションでは、[ファイルのうち読み込まれる部分が少なくなります](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)。
 * **複数のリポジトリを持つ共有プロジェクト設定**：Anthropic がホストする環境では、複数のリポジトリを持つセッションはクローンの上位ディレクトリで開始され、各リポジトリの `.claude/settings.json` から `enabledPlugins` と `extraKnownMarketplaces` キーのみを読み込み、権限ルール、フック、`env`、またはその他のキーは読み込みません。リポジトリが宣言するマーケットプレイスは、それでも[クラウドセッションでは追加されません](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)。自己ホスト型環境については、[どのリポジトリの設定が適用されるか](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories)を参照してください。
 * **ユーザーおよびプロジェクトローカル設定**（`~/.claude/settings.json` および `.claude/settings.local.json`）：手元のコピーはクラウド環境では読み込まれません。両方ともマシンに留まり、ローカルファイルはクローンにありません。
 * **管理設定**：デバイスの `managed-settings.json` ファイルまたは MDM プロファイルはクラウドセッションに到達しません。組織の[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)は到達します。[サーフェスカバレッジ](https://code.claude.com/docs/ja/model-config.md#surface-coverage)はどのクラウドセッションがそれらを受け取るかをリストします。[自己ホスト型環境](https://code.claude.com/docs/ja/self-hosted-environments)もランナーイメージの管理設定ファイルを読み込みます。[Claude Code が管理ソースを結合する方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)はそのファイルがいつ適用されるかを説明します。
-* **`/config`**：ブラウザの claude.ai/code では、値を変更する代わりに **Settings > Code** を開きます。クラウドセッションの設定を変更するには、環境で[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)を設定してください。プロジェクトのスレッド外の 1 つのリポジトリを持つセッションでは、代わりにそのリポジトリの `.claude/settings.json` にキーをコミットすることもできます。
+* **`/config`**：ブラウザの claude.ai/code では、**Settings > Code** を開きます。クラウドセッションの設定を変更するには、環境で[環境変数](https://code.claude.com/docs/ja/cloud-environments.md#set-environment-variables)を設定してください。リポジトリの `.claude/settings.json` を読み込むセッションでは、代わりにそのファイルにキーをコミットすることもできます。
 
 [セットアップから何が引き継がれるか](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)は残りをリストします：`CLAUDE.md`、skills、MCP サーバー、plugins、および認証情報。
 

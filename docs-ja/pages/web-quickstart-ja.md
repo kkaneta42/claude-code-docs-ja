@@ -46,7 +46,7 @@ PR の作成とさらなる編集はすべて同じ会話内で行われます�
 
 Claude Code はどこでも同じように動作します。変わるのは、セッションが実行される場所とローカル設定が利用可能かどうかです。
 
-| | クラウドセッション | ローカルセッション | [リモートコントロール](https://code.claude.com/docs/ja/remote-control.md)を使用したローカルセッション |
+| | クラウドセッション | ローカルセッション | [Remote Control](https://code.claude.com/docs/ja/remote-control.md)を使用したローカルセッション |
 | :- | :- | :- | :- |
 | **コードが実行される場所** | クラウド VM、Anthropic 管理（デフォルト） | お客様のマシン | お客様のマシン |
 | **セッションを開始する場所** | claude.ai/code、Claude モバイルアプリ、**Cloud** が選択された Desktop app、または `claude --cloud` | ターミナル、IDE、または **Local** が選択された Desktop app | ターミナル、VS Code 拡張機能、Desktop app、または[スマートフォンやブラウザ](https://code.claude.com/docs/ja/remote-control.md#start-a-new-session-from-your-phone-or-browser) |
@@ -67,21 +67,25 @@ GitHub への接続は 1 回限りのステップです。既に GitHub CLI を�
 >
 > Team および Enterprise プランでは、ブラウザでの github.com の接続は、Claude 組織の [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) で GitHub コネクタをオンにした後にのみ機能します。それまでは、サインインボタンの代わりに「GitHub access is required for Claude Code cloud sessions」と表示される場合があります。コネクタがオンになった後、[claude.ai/code](https://claude.ai/code) をリロードしてください。
 
+ブラウザで GitHub を接続すると、Claude は、自分が所有する GitHub アカウントのうち [Claude GitHub App](https://github.com/apps/claude) がインストールされているものを Claude 組織にもリンクできます。Team および Enterprise プランでは、Claude 組織の Owner は、個人の GitHub アカウントを含め、[リンクされたアカウントを確認](https://code.claude.com/docs/ja/admin-setup.md#connected-github-accounts)できます。
+
+ブラウザで GitHub を接続するには、次の手順に従います：
+
 **1. claude.ai/code にアクセス**
 
 [claude.ai/code](https://claude.ai/code) にアクセスし、claude.ai アカウントでサインインします。
 
 **2. GitHub でサインイン**
 
-サインイン後、claude.ai/code は GitHub を接続するよう促します。プロンプトに従うと、claude.ai/code は GitHub の認可ページに移動します。認可リクエストを承認すると、GitHub は claude.ai/code に戻ります。クラウドセッションは既存の GitHub リポジトリで機能します。新しいプロジェクトを開始するには、まず [GitHub で README 付きのリポジトリを作成](https://github.com/new) してください。
+claude.ai/code から GitHub の接続を求められたら、GitHub に進み、認可リクエストを承認します。
 
-この接続により、セッションは任意のパブリックリポジトリをクローンできますが、プライベートリポジトリで機能するのは Claude GitHub App がインストールされている場合のみです。[Claude GitHub App をインストール](https://github.com/apps/claude/installations/new) してください。使用したいプライベートリポジトリを持つ各 GitHub アカウントまたは Organization に対してインストールします。GitHub Organization では、Organization オーナーがインストールを承認する必要がある場合があります。App をインストールすると、[Auto-fix](https://code.claude.com/docs/ja/claude-code-on-the-web.md#auto-fix-pull-requests) も有効になります。これにより、Claude はこれらのリポジトリの pull request の CI 失敗とレビューコメントに応答できます。
+**3. Claude GitHub App をインストール**
 
-接続すると、Claude は、自分が所有する GitHub アカウントのうち Claude GitHub App がインストールされているものを Claude 組織にもリンクします。Team および Enterprise プランでは、Claude 組織の Owner は [接続済み GitHub アカウントのリスト](https://code.claude.com/docs/ja/admin-setup.md#connected-github-accounts) でそれらのアカウントを確認できます。
+セッションは任意のパブリックリポジトリをクローンできます。プライベートリポジトリで作業するには、それらを所有する各 GitHub アカウントまたは Organization に [Claude GitHub App をインストール](https://github.com/apps/claude/installations/new) してください。GitHub Organization のオーナーがインストールを承認する必要がある場合があります。
 
-オンボーディングがこの時点で Claude GitHub App をインストールするよう促し、後で実行したい場合は、**Skip** をクリックします。
+claude.ai/code から App のインストールを求められ、後で行いたい場合は、**Skip** ボタンをクリックします。
 
-**3. デフォルト環境をセットアップ**
+**4. デフォルト環境をセットアップ**
 
 [クラウド環境](https://code.claude.com/docs/ja/cloud-environments.md)は、セッション中に Claude が持つネットワークアクセスと、セッション開始時に実行される内容を制御する保存された設定です。GitHub を接続した後の動作はプランによって異なります。
 
@@ -195,17 +199,15 @@ Claude が変更をブランチにプッシュすると、チャットの横に�
 
 * パネルが非表示になっているときに表示するには、セッションのタイトルバーにある **Activity panel** または **Show session rail** をクリックします。
   * どちらのボタンも表示されない場合は、タイトルバーの **⋯** メニューを開きます。**View options** または **More > View options** を選択し、**Show session rail** を選択します。
-* [**Changes** をペインとして開く](https://code.claude.com/docs/ja/desktop.md#arrange-your-workspace)こともできます。
-
-差分はデフォルトではセッションの変更をベースブランチと比較します。別のブランチと比較するには、**Compare against** を選択して 1 つを選びます。ベースブランチと比較する場合、差分には[まだプッシュされていない変更が含まれないことがあります](https://code.claude.com/docs/ja/claude-code-on-the-web.md#troubleshoot-a-missing-file-in-the-diff-view)。
+* 別のブランチと比較する方法や、見つからないファイルを探す方法については、[変更のレビュー](https://code.claude.com/docs/ja/claude-code-on-the-web.md#review-changes)を参照してください。
 
 **2. インラインコメントを残す**
 
-差分内の行にカーソルを合わせ、行番号の横に表示される **+** をクリックしてコメントボックスを開き、フィードバックを入力して Enter キーを押します。コメントは次のメッセージを送信するまでキューに入り、その後そのメッセージとまとめて送信されます。Claude は「`src/auth.ts:47` で、ここでエラーをキャッチしないでください」をメインの指示と一緒に見るため、問題がどこにあるかを説明する必要はありません。
+差分内の行にカーソルを合わせ、行番号の横に表示される **+** をクリックしてコメントボックスを開き、フィードバックを入力して Enter キーを押します。次のメッセージを送信すると、コメントが Claude に渡されます。Claude は各コメントをその位置とともに確認します。
 
 **3. プルリクエストを作成**
 
-差分が正しく見えたら、**Changes** カードが表示されていない場合は[パネルを再度表示](https://code.claude.com/docs/ja/claude-code-on-the-web.md#review-changes)し、カードからプルリクエストまたはドラフトを作成します：
+**Changes** カードが表示されていない場合は、[パネルを再度表示](https://code.claude.com/docs/ja/claude-code-on-the-web.md#review-changes)します。カードからプルリクエストまたはドラフトを作成します：
 
 * **Create PR** をクリックします。Claude Code が生成されたタイトルと説明でプルリクエストを作成します。
 * 代わりにドラフトとして開くには、**Create PR** を右クリックし、**Create draft PR** を選択してボタンの動作を変更してから、ボタンをクリックします
@@ -218,7 +220,7 @@ PR が作成された後もセッションはライブのままです。CI 失�
 
 ### GitHub 接続後にリポジトリが表示されない
 
-ブラウザで GitHub を接続した場合、セッションはすべてのパブリックリポジトリをクローンできますが、プライベートリポジトリは Claude GitHub App がそれを所有するアカウントまたは組織にインストールされており、インストールのリポジトリアクセスにそれが含まれている場合にのみ表示されます。[Claude GitHub App をインストール](https://github.com/apps/claude/installations/new)するか、組織の所有者にインストールまたは承認を依頼してください。
+ブラウザで GitHub を接続した場合、プライベートリポジトリは Claude GitHub App がそのリポジトリにアクセスできる場合にのみ表示されます。リポジトリを所有するアカウントまたは組織に[アプリをインストール](https://github.com/apps/claude/installations/new)してそのリポジトリへのアクセス権をアプリに付与するか、組織の所有者にインストールまたは承認を依頼してください。
 
 `/web-setup` で接続した場合、セッションは `gh` トークンがアクセスできるすべてのリポジトリに到達できます。シェルで `gh repo view OWNER/REPO` を実行して、GitHub CLI ログインがリポジトリを見ることができることを確認し、接続以降に `gh` アカウントを切り替えた場合は `/web-setup` を再度実行してください。
 
@@ -228,7 +230,7 @@ PR が作成された後もセッションはライブのままです。CI 失�
 
 ### 「Claude Code isn't available on your account」
 
-選択した組織のシートに Claude Code が含まれていません。別の組織に属している場合は、そのページで **Switch organization** をクリックしてください。それ以外の場合は、組織の所有者に [Claude Code を含むシート](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)を割り当てるよう依頼してください。
+選択した組織のシートに Claude Code が含まれていません。別の組織に属している場合は、そのページで **Switch organization** をクリックしてください。それ以外の場合は、組織の Owner に [Claude Code を含むシート](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)を割り当てるよう依頼してください。
 
 ### `/web-setup` で「Not signed in to Claude」と表示される
 
@@ -244,7 +246,7 @@ PR が作成された後もセッションはライブのままです。CI 失�
 
 Claude Code のコマンドメニューに `No commands match "/web-setup"` と表示される場合、または `/web-setup` を送信すると `Unknown command: /web-setup` が返されるか、利用できないと表示される場合、コマンドは非表示になっています。通常の原因は、API キーまたはサードパーティプロバイダーで認証されていることです。[`/login` サインインより優先される認証情報](https://code.claude.com/docs/ja/authentication#authentication-precedence)をすべて削除し、Claude Code を再起動してから、claude.ai アカウントで `/login` を実行してください。
 
-Team および Enterprise プランでは、コマンドはデフォルトで非表示になっています。[Quick setup トグル](https://code.claude.com/docs/ja/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)は、所有者がオンにするまでオフになっています。オフの間は、代わりに[ブラウザから GitHub を接続](#connect-github)してください。
+Team および Enterprise プランでは、コマンドはデフォルトで非表示になっています。[Quick setup トグル](https://code.claude.com/docs/ja/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)は、Owner がオンにするまでオフになっています。オフの間は、代わりに[ブラウザから GitHub を接続](#connect-github)してください。
 
 コマンドは他の 2 つのケースでも非表示になります。
 
@@ -285,9 +287,9 @@ Team および Enterprise プランでは、コマンドはデフォルトで非
 
 ## 次のステップ
 
-タスクを送信してレビューできるようになったので、これらのページは次に来るものをカバーしています：ターミナルから cloud セッションを開始し、定期的な作業をスケジュールし、Claude に常設の指示を与えます。
+以下のページでは、最初のタスクの後にできることを説明します：
 
-* [Claude Code をクラウドで使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md)：完全なリファレンス。セッションをターミナルにテレポートする、セッション共有、auto-fixing pull requests を含みます
+* [Claude Code をクラウドで使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md)：セッションをターミナルに Teleport する、セッションを共有する、プルリクエストを自動修正する
 * [クラウド環境を設定する](https://code.claude.com/docs/ja/cloud-environments.md)：ネットワークアクセスレベル、環境変数、cloud セッション用のセットアップスクリプト
 * [クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md)：スケジュール、API 呼び出し、または GitHub イベントへの応答で作業を自動化します
 * [CLAUDE.md](https://code.claude.com/docs/ja/memory.md)：すべてのセッションの開始時に読み込まれる永続的な指示とコンテキストを Claude に提供します

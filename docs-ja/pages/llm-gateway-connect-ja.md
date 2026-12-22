@@ -165,9 +165,12 @@ Claude Code をゲートウェイに認証するには、環境変数に認証�
 
 ### 既存のログインとの競合
 
-リクエストには、保存された claude.ai ログインではなく、ゲートウェイ認証情報変数が使用されます。`ANTHROPIC_AUTH_TOKEN` では、変数は直ちに優先されます。`ANTHROPIC_API_KEY` では、キーが引き継ぐ前に、インタラクティブモードで 1 回承認するよう求められます。
+claude.ai にもサインインしている場合は、CLI または [VS Code 拡張機能](#vs-code-extension)用にゲートウェイ変数を設定してから、使用する変数に応じて切り替えを完了します：
 
-`/status` を実行して、どの認証情報ソースがアクティブかを確認します。起動時に 2 つのソースを示す認証競合警告が表示される場合は、[トラブルシューティングテーブル](#troubleshoot-gateway-errors)の最初の行を参照して、どちらを削除するかを確認してください。保存されたログインをクリアしてゲートウェイ認証情報のみを残すには、`/logout` を実行してください。
+* **`ANTHROPIC_API_KEY`**：メッセージを送信する前に、[シェルでこの変数と基本 URL を設定し](#set-as-shell-environment-variables)、[`claude` を実行して](https://code.claude.com/docs/ja/setup)、[確認を求められたら](#troubleshoot-gateway-errors)キーを承認します。それまでは、インタラクティブセッションと拡張機能はログインを使用します。
+* **`ANTHROPIC_AUTH_TOKEN`**：これで完了です。ログインは直ちに置き換えられます。
+
+`/status` を実行して、どの認証情報ソースがアクティブかを確認します。起動時に 2 つのソースを示す認証競合警告が表示される場合は、使用したい認証情報について警告に示された手順に従ってください。保存されたログインをクリアするには、`/logout` を実行します。これにより API キーの承認もクリアされるため、その後キーを再度承認してください。
 
 ## 各サーフェスを設定する
 
@@ -188,10 +191,10 @@ CLI は、[シェルで](#set-as-shell-environment-variables)または[設定フ
 
 ### デスクトップアプリ
 
-デスクトップアプリは、`ANTHROPIC_BASE_URL` または `settings.json` ではなく、[サードパーティ推論設定](https://claude.com/docs/third-party/claude-desktop/gateway)からゲートウェイルーティングを読み取ります。その設定は組織から、またはアプリ自体のフォームから来ることができます：
+デスクトップアプリは、[サードパーティ推論設定](https://claude.com/docs/third-party/claude-desktop/gateway)からゲートウェイルーティングを読み取ります。その設定は組織から、またはアプリ自体のフォームから来ることができます：
 
-* **管理者によって配布される**：組織が[設定を配布](https://code.claude.com/docs/ja/llm-gateway-rollout.md#distribute-through-managed-settings)している場合、デスクトップアプリはゲートウェイを通じてルーティングされ、設定は不要です
-* **ローカルで設定される**：管理者配布設定がないデバイスの場合、Help → Troubleshooting → 開発者モードを有効化を開きます。これはアプリを再起動して開発者メニューを表示します。その後、Developer → Configure Third-Party Inference を開き、ゲートウェイベース URL を入力します。管理者配布設定が優先され、このフォームを読み取り専用にします
+* **管理者によって配布される**：組織が[設定を配布](https://code.claude.com/docs/ja/llm-gateway-rollout.md#distribute-through-managed-settings)している場合、**Configure Third-Party Inference** フォームは読み取り専用です
+* **ローカルで設定される**：管理者配布設定がないデバイスの場合、**Help > Troubleshooting > Enable Developer Mode** を開きます。これによりアプリが **Developer** メニュー付きで再起動します。その後、**Developer > Configure Third-Party Inference** を開き、ゲートウェイのベース URL を入力します
 
 ゲートウェイ設定がアクティブな場合、環境セレクターは Anthropic ホスト型クラウド環境を提供せず、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) は利用できません。
 
@@ -206,32 +209,32 @@ CLI は、[シェルで](#set-as-shell-environment-variables)または[設定フ
 
 ### GitHub Actions
 
-[Claude Code GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) はワークフローの `env` ブロックから `ANTHROPIC_BASE_URL` と `ANTHROPIC_CUSTOM_HEADERS` を読み取ります。認証情報をアクションの `anthropic_api_key` 入力として渡します。アクションはそれを `ANTHROPIC_API_KEY` として設定するため、`x-api-key` ヘッダーでゲートウェイに到達します。
+[Claude Code GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) は環境変数から `ANTHROPIC_BASE_URL`、`ANTHROPIC_API_KEY`、`ANTHROPIC_CUSTOM_HEADERS` を読み取ります。アクションをゲートウェイ経由でルーティングするには、アクションのステップの `env` ブロックでベース URL と認証情報を設定します。
 
-`x-api-key` ゲートウェイの場合、`env` でベース URL を設定し、ゲートウェイキーを入力として渡します：
+アクションのステップから `anthropic_api_key` 入力を削除してください。この入力は `ANTHROPIC_API_KEY` 変数を上書きするためです。その結果ステップに入力が残らない場合は、`with` キーも削除してください。
 
-```yaml theme={null}
-env:
-  ANTHROPIC_BASE_URL: https://llm-gateway.example.com
-
-steps:
-  - uses: anthropics/claude-code-action@v1
-    with:
-      anthropic_api_key: ${{ secrets.GATEWAY_API_KEY }}
-```
-
-bearer token ゲートウェイの場合、同じシークレットをアクションの `anthropic_api_key` 入力とワークフロー `env` ブロックの `ANTHROPIC_AUTH_TOKEN` の両方として渡します。アクションは Claude Code を起動する前に `anthropic_api_key`、`CLAUDE_CODE_OAUTH_TOKEN`、またはワークロード ID フェデレーションが必要で、`ANTHROPIC_AUTH_TOKEN` を読み取らないため、入力はその起動チェックを満たすためだけのものです。env 変数はゲートウェイが読む `Authorization` ヘッダーにキーを入れます。`x-api-key` のコピーは無視されます：
+`x-api-key` ゲートウェイの場合、ベース URL とゲートウェイキーを設定します：
 
 ```yaml theme={null}
-env:
-  ANTHROPIC_BASE_URL: https://llm-gateway.example.com
-  ANTHROPIC_AUTH_TOKEN: ${{ secrets.GATEWAY_API_KEY }}
-
 steps:
   - uses: anthropics/claude-code-action@v1
-    with:
-      anthropic_api_key: ${{ secrets.GATEWAY_API_KEY }}
+    env:
+      ANTHROPIC_BASE_URL: https://llm-gateway.example.com
+      ANTHROPIC_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
 ```
+
+bearer token ゲートウェイの場合、`ANTHROPIC_API_KEY` 変数と `ANTHROPIC_AUTH_TOKEN` 変数の両方にゲートウェイキーを設定します：
+
+```yaml theme={null}
+steps:
+  - uses: anthropics/claude-code-action@v1
+    env:
+      ANTHROPIC_BASE_URL: https://llm-gateway.example.com
+      ANTHROPIC_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+      ANTHROPIC_AUTH_TOKEN: ${{ secrets.GATEWAY_API_KEY }}
+```
+
+bearer token ゲートウェイでは、Claude Code は `ANTHROPIC_AUTH_TOKEN` の値を `Authorization` ヘッダーで送信します。`ANTHROPIC_API_KEY` 変数は、アクションが Claude Code を起動する前に実行する認証情報チェックを通過するために残しておいてください。
 
 アクションの他の認証オプション（`CLAUDE_CODE_OAUTH_TOKEN` やワークロード ID フェデレーションを含む）については、[Claude Code GitHub Actions](https://code.claude.com/docs/ja/github-actions.md) とアクションの [README](https://github.com/anthropics/claude-code-action#readme) を参照してください。
 
@@ -519,7 +522,7 @@ AWS auth skipped
 
 | エラー | 原因 | 修正 |
 | :- | :- | :- |
-| 2 つの認証情報ソースを示す起動警告で、`auth may not work as expected` で終わります。古いバージョンは代わりに `Auth conflict: Both a token (SOURCE) and an API key (SOURCE) are set` を表示します。 | ゲートウェイ認証情報と保存されたログインの両方がアクティブです | 変数を設定解除して保存されたログインを使用するか、`/logout` を実行してゲートウェイ認証情報を使用します |
+| 2 つの認証情報ソースを示す起動警告で、`auth may not work as expected` で終わります。古いバージョンは代わりに `Auth conflict: Both a token (SOURCE) and an API key (SOURCE) are set` を表示します。 | 2 つの認証情報ソースが設定されています | 使用したい認証情報について、警告に記載されている手順に従います |
 | 無効または認識されないトークンを示す `401` エラー | 認証情報はゲートウェイが発行したものではないか、ゲートウェイが読まないヘッダーにあります | [認証情報テーブル](#set-the-credential-variable)で変数が認証情報の種類と一致することを確認し、ゲートウェイで失効した場合はキーを再生成します |
 | `Your apiKeyHelper script is failing`、または非対話型モードで stderr に `apiKeyHelper failed:` | [`apiKeyHelper`](https://code.claude.com/docs/ja/settings-reference#apikeyhelper) 設定のコマンドが使用可能なキーを生成しなかったため、リクエストはプレースホルダーキーを含みます | コマンドを直接実行して失敗の理由を確認し、期限切れセッションを報告する場合は認証情報プロバイダーで再認証します。[エラーリファレンス](https://code.claude.com/docs/ja/errors.md#your-apikeyhelper-script-is-failing)を参照してください |
 | アドレスで何も応答しない場合は `Connection refused — a firewall or proxy may be blocking it (ConnectionRefused)`、またはホスト名が解決しない場合は `Can't reach the API server — check your internet or DNS (ENOTFOUND)`。多くの場合、Claude Code が[バックオフで再試行](https://code.claude.com/docs/ja/errors.md#automatic-retries)している間の静かな一時停止の後です。括弧内のコードは異なります。[Unable to connect to API](https://code.claude.com/docs/ja/errors.md#unable-to-connect-to-api) はコードのスペルと以前の表現をカバーしています | 基本 URL で何も応答しません。アドレスが間違っているか、VPN またはファイアウォールがゲートウェイへのパスをブロックしています | 上記の [curl テスト](#verify-the-connection)を実行します。これは同じ原因で直ちに失敗し、URL とネットワークパスをゲートウェイチームで確認します |

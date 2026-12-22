@@ -65,7 +65,7 @@ Anthropic は、アカウントの種類と設定に基づいて Claude Code の
 
 個々のクラウドセッションはいつでも削除できます。セッションを削除すると、そのセッションのイベントデータは完全に削除されます。セッションの削除方法については、[セッションの削除](https://code.claude.com/docs/ja/claude-code-on-the-web.md#delete-sessions)を参照してください。
 
-claude.ai アカウントを使用して自分のコンピューターで実行したセッションについて、Anthropic が保持するコピーの削除を依頼することもできます。claude.ai の **Settings** で **Delete sessions stored by Anthropic** を検索し、**Delete** を選択します。これにより [Remote Control](https://code.claude.com/docs/ja/remote-control.md) 用に保持されているコピーは削除されません。それらはクラウドセッションと同じ方法で削除します。
+claude.ai アカウントを使用して自分のコンピューターで実行したセッションについて、Anthropic が保持するコピーの削除を依頼することもできます。claude.ai の **Settings** で **Delete sessions stored by Anthropic** を検索し、**Delete** を選択します。**Delete** を選択すると、[claude.ai/code](https://claude.ai/code) から [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションも削除される場合があります。そこ、または[アーカイブ済みのセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#find-an-archived-session)に残っているものがある場合は、クラウドセッションと同じ方法で[削除します](https://code.claude.com/docs/ja/claude-code-on-the-web.md#delete-sessions)。
 
 データ保持の取り組みの詳細については、[Privacy Center](https://privacy.anthropic.com/) をご覧ください。
 

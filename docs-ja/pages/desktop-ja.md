@@ -56,19 +56,22 @@ Code タブでは、各会話は独自のチャット履歴を持つ **セッシ
 * **プロジェクトフォルダ**：環境セレクタの隣にあるプロジェクトフォルダコントロールをクリックして、Claude が作業するフォルダを選択します。
   * **クラウドセッション**：フォルダの代わりに[リポジトリ](#run-long-running-tasks-in-the-cloud)を選択します
   * **[保存済みのローカルまたは SSH 環境](#create-a-saved-environment)**：環境にはすでにフォルダが設定されています。フォルダを変更するには、[環境を編集](#use-edit-or-remove-a-saved-environment)します。
-* **権限モード**：行にある[モードセレクタ](#choose-a-permission-mode)、またはプロンプトボックスの **+** メニューにある **権限モード** オプションを使用して、Claude がどの程度の自律性を持つかを選択します。セッション中に権限モードを変更できます。
+* **権限モード**：行にある[モードセレクタ](#choose-a-permission-mode)、またはプロンプトボックスの **+** メニューにある **Permission mode** オプションを使用して、Claude がどの程度の自律性を持つかを選択します。セッション中に権限モードを変更できます。
 * **モデル**：行の右端寄りにあるモデルピッカーから[モデル](https://code.claude.com/docs/ja/model-config.md#available-models)を選択します。セッション中にモデルを変更できます。
 
 タスクを入力して**Enter**キーを押して開始します。
 
 ### 中央のプロンプトボックスからセッションを開始する
 
-新しいセッションでプロンプトボックスがウィンドウの中央に表示される場合は、プロンプトボックスの下にある 2 つのメニューでフォルダと Claude の実行場所を選択します：
+新しいセッションでプロンプトボックスがウィンドウの中央に表示される場合は、プロンプトボックスの下にあるメニューでフォルダと Claude の実行場所を選択します：
 
-* **プロジェクトフォルダ**：最初のコントロールであるフォルダメニューを開き、最近使用したフォルダまたは **フォルダを開く** オプションを選択します。クラウドセッション用のリポジトリは **リポジトリ** サブメニューに、保存済みの環境は **環境** サブメニューにあります。
-* **Claude の実行場所**：2 番目のコントロールである **実行場所** メニューを開き、**ローカル** または **クラウド** を選択します。
-  * SSH 接続と WSL ディストリビューションは **その他のマシン** サブメニューにあります。
-  * フォルダを 1 つ選択し、それがローカルの Git リポジトリである場合は、**実行場所** メニューの下部に **ブランチ** オプションと **Worktree** スイッチがあります。
+* **プロジェクトフォルダ**：最初のコントロールであるフォルダメニューを開き、最近使用したフォルダまたは **Open a folder** オプションを選択します。クラウドセッション用のリポジトリは **Repositories** サブメニューに、保存済みの環境は **Environments** サブメニューにあります。
+* **Claude の実行場所**：2 番目のコントロールである **Runs on** メニューを開き、**Local** または **Cloud** を選択します。
+  * SSH 接続と WSL ディストリビューションは **Other machines** サブメニューにあります。
+  * フォルダを 1 つ選択し、それがローカルの Git リポジトリである場合は、**Runs on** メニューの下部に **Branch** オプションと **Worktree** スイッチがあります。
+* **Runs on メニューが表示されない場合**：再表示するには、フォルダメニューを開き、選択した環境から別の環境に切り替えます：
+  * **自分のコンピュータ上またはクラウド上の場合**：**Open a folder** を選択してフォルダを選びます
+  * **SSH マシンまたは WSL ディストリビューション上の場合**：**Environments > Other machines** の下でその名前を選択します
 
 ## コードの操作
 
@@ -221,7 +224,7 @@ Browser ペインはタブ付きブラウザなので、ドキュメント、iss
 Claude は[アプリを検証](#preview-your-app)するために使用するのと同じツールを使用して外部ページを読み取り、対話できます。2 つの追加の安全チェックがあります：
 
 * セッションで [auto モードが利用可能](#auto-mode-availability)な場合、その安全分類器が、タイピングなど外部ページでの Claude の書き込みアクションを確認します。この確認はすべての権限モードで適用されますが、Claude Code v2.1.345 以降では [Bypass permissions モードでスキップできます](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。警告されたアクションはブロックされるか、[ブロックが繰り返された](https://code.claude.com/docs/ja/permission-modes.md#when-auto-mode-falls-back)後にユーザーの承認が必要になります。
-* Auto および Bypass permissions 以外の権限モードでは、Claude が新しいサイトに移動する前にドメイン許可リストチェックも適用されます。
+* Claude が新しいサイトを使用する前に、権限カードでそのサイトの承認を求められることがあります。
 
 #### サイトで Claude のアクションを承認する
 
@@ -232,6 +235,8 @@ Auto および Bypass permissions モード以外では、まだ承認してい�
 * **Always allow**：そのサイトの承認をデバイスに保存します。Settings で取り消すことができます
 
 各サイトには個別の承認が必要です。ローカル dev サーバーとプロジェクトファイルには承認は不要です。
+
+金融サイト、高リスクのサイト、および社内サイトでは、Auto および Bypass permissions モードであっても Claude がユーザーの承認を求める場合があり、アクションごとに求めることもあります。
 
 承認されたサイトでも、Claude はユーザーの入力なしに商品を購入したり、アカウントを作成したり、CAPTCHA をバイパスしたりしません。Browser ペインでの閲覧は、[Claude in Chrome 拡張機能](https://code.claude.com/docs/ja/chrome.md)と同じ安全モデルを使用します。Claude が機密サイトとリスクのあるアクションをどのように処理するかについては、[Claude in Chrome を安全に使用する](https://support.claude.com/en/articles/12902428-using-claude-in-chrome-safely)を参照してください。
 
@@ -282,9 +287,9 @@ Claude はコメントを読み取り、要求された変更を加えます。�
 
 Claude に失敗したチェックを修正させる、または GitHub にプルリクエストをマージさせるには、**Auto-fix** または **Merge when ready** をオンにします。プルリクエストを開くと、そのプルリクエストが CI チェックのステータスとともに[セッション詳細パネル](#see-session-details)の **Changes** カードに表示されます。タイトルの横にある **⋯** メニューを開きます：
 
-* **Auto-fix**：ローカルセッションでは、ユーザー以外の人が残した新しいレビューコメントにも Claude が対応します。コメントの作成者は、リポジトリのオーナー、組織のメンバー、コラボレーター、または GitHub App である必要があります。
-* **Merge when ready**：PR に対して GitHub の auto-merge をオンにします。ローカルセッションでは、ベースブランチがマージキューを使用していない限り、Desktop はスカッシュマージを要求します。
-  * **SSH および WSL セッションの場合**：**Merge when ready** は無効になっているため、GitHub でプルリクエストの auto-merge をオンにします
+* **Auto-fix**：ローカル、SSH、または WSL セッションでは、ユーザー以外の人が残した新しいレビューコメントにも Claude が対応します。コメントの作成者は、リポジトリへのプッシュアクセス権を持っているか、GitHub App である必要があります。
+* **Merge when ready**：PR に対して GitHub の auto-merge をオンにします。ローカル、SSH、または WSL セッションでは、リポジトリがスカッシュマージを許可していない場合、またはベースブランチがマージキューを使用している場合を除き、Desktop はスカッシュマージを要求します。
+  * **SSH および WSL セッションの場合**：自分のアカウントが作成者として記載されている github.com 上のプルリクエストでは、**Merge when ready** をオンにできます。その他のプルリクエストでは、GitHub で auto-merge をオンにします。
   * **リポジトリが auto-merge を許可していない場合**：**Merge when ready** はオンにならないため、先に [GitHub リポジトリ設定](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository)で auto-merge を有効にします
 * **[以前のレイアウト](#check-which-layout-you-have)**：セッションにプルリクエストができたら、ステータスバーの **CI** をクリックします。
 
@@ -317,7 +322,15 @@ Code タブはペインを任意のレイアウトで配置できるように構
 
 セッション詳細パネルは、チャットの横に表示されるカードのセットで、セッションの実行場所、変更内容、および実行中の内容を表示します。このパネルはセッションを開始した後、チャットの幅が十分にある場合に表示されます。
 
-ローカルセッションで、パネルの**Environment**カードに**Instructions**と**Memory**が表示されている場合は、フォルダの [`CLAUDE.md`](https://code.claude.com/docs/ja/memory#claude-md-files) と[自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory)を表示および編集できます。Pro、Max、Ultra、Team、または Enterprise プランと、Claude Desktop [v18.19841.0 以降](#check-your-version)が必要です。**Instructions**または**Memory**をクリックするか、保存済みのローカル環境の場合は[**Edit environment**](#use-edit-or-remove-a-saved-environment)を開きます。**Instructions**が空の場合は、**Draft for me**をクリックすると、Claude がフォルダ内のファイルから指示を提案します。
+#### 指示とメモリを表示または編集する
+
+ローカルセッションで、パネルの**Environment**カードに**Instructions**と**Memory**が表示されている場合は、フォルダの [`CLAUDE.md`](https://code.claude.com/docs/ja/memory#claude-md-files) と、コンピューターに保存されている[自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory)を表示および編集できます：
+
+* **要件**：Pro、Max、Ultra、Team、または Enterprise プランと、Claude Desktop [v18.19841.0 以降](#check-your-version)
+* **開き方**：**Instructions**または**Memory**をクリックするか、保存済みのローカル環境の場合は[**Edit environment**](#use-edit-or-remove-a-saved-environment)を開きます
+* **下書きから始める**：**Instructions**が空の場合は、**Draft for me**をクリックすると、Claude がフォルダ内のファイルから指示を提案します
+
+SSH または WSL セッションで、**Environment**カードに**Instructions**と**Memory**が表示されている場合は、両方を表示できます。いずれかが表示専用の場合は、Claude に変更を依頼してください。
 
 #### セッション詳細パネルを表示または非表示にする
 
@@ -327,7 +340,7 @@ mod の[バックドロップ](https://code.claude.com/docs/ja/plugins/mods/inte
 
 ### ペインを最小化する
 
-Terminal、Browser、[iOS Simulator](https://code.claude.com/docs/ja/desktop-ios-simulator.md)、または[サイドチャット](#ask-a-side-question-without-derailing-the-session)を小さいサイズで表示したままにするには、ペインのヘッダーにある**Minimize**をクリックします。このボタンを使用するには Claude Desktop v4.0.0 以降が必要です。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する場合は v5.11492.0 以降が必要なため、[バージョンを確認してください](#check-your-version)。Browser ペインでは、ローカルセッションでのみこのボタンが表示されます。
+Terminal、Browser、[iOS Simulator](https://code.claude.com/docs/ja/desktop-ios-simulator.md)、または[サイドチャット](#ask-a-side-question-without-derailing-the-session)を小さいサイズで表示したままにするには、ペインのヘッダーにある**Minimize**をクリックします。このボタンを使用するには Claude Desktop v4.0.0 以降が必要です。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する場合は v5.11492.0 以降が必要なため、[バージョンを確認してください](#check-your-version)。クラウドセッションでは、Browser ペインにこのボタンはありません。
 
 最小化されたペインは、[セッション詳細パネル](#see-session-details)内に配置されるか、チャットの隅にフローティング表示されます：
 
@@ -354,7 +367,8 @@ Claude が言及したファイルを開くには、チャット内のそのパ�
 ファイルを自分で編集するには、[ファイルペイン](#arrange-your-workspace)を使用します：
 
 * **ローカルセッション**：セッションの作業ディレクトリ内のファイルを編集できます。ただし、`.mcp.json`や`.claude/settings.json`など、一部の表示専用ファイルは除きます。これらを変更するには、[別のアプリで開いてください](#open-files-in-other-apps)。
-* **クラウド、SSH、WSL セッション**：ファイルペインは表示専用のため、Claude に編集を依頼してください。
+* **Linux マシン上の SSH セッション、および WSL セッション**：ほとんどのテキストファイルも編集できます。Claude Desktop v19.28495.1 以降が必要です。
+* **ファイルペインが表示専用の場合**：Claude にファイルの編集を依頼してください。表示専用になるケースには、クラウドセッション、macOS または Windows マシン上の SSH セッション、[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する SSH または WSL セッションが含まれます。
 
 #### ファイルペインで編集内容を保存する
 
@@ -444,7 +458,7 @@ macOS で**Cmd+/**を、Windows で**Ctrl+/**を押して、Code タブで利用
 
 Claude に画面の操作を依頼する前に、コンピューター操作が[設定でオンになっている](#enable-computer-use)ことを確認してください。macOS では、アクセシビリティと画面収録の権限も付与する必要があります。
 
-macOS 15 以降では、コンピューター操作をバックグラウンドで実行することもできます。ユーザーが作業を続けている間に、Claude は承認済みのアプリで作業します。
+macOS 15 以降、および Pro、Max、Ultra プランの Windows では、コンピューター操作をバックグラウンドで実行することもできます。ユーザーが作業を続けている間に、Claude は承認済みのアプリで作業します。
 
 > [!WARNING]
 >
@@ -547,9 +561,13 @@ Claude が初めてアプリを使う必要があるとき、セッション内�
 
 #### セッションを独自の worktree で実行する
 
-Git リポジトリであるプロジェクトでは、セッションを開始する前に **Worktree** をオンにすると、プロジェクトの分離されたコピーである独自の [Git worktree](https://code.claude.com/docs/ja/worktrees.md) でセッションを実行できます。デフォルトでは **Worktree** はオフで、Claude はプロジェクトフォルダ自体で作業します。[現在のレイアウト](#check-which-layout-you-have)では、[プロンプトボックスの下の行](#start-a-session)で **Worktree** をオンにします。
+Git リポジトリであるプロジェクトでは、セッションを開始する前に **Worktree** をオンにすると、プロジェクトの分離されたコピーである独自の [Git worktree](https://code.claude.com/docs/ja/worktrees.md) でセッションを実行できます。デフォルトでは **Worktree** はオフで、Claude はプロジェクトフォルダ自体で作業します。
 
-* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用する場合**：プロンプトボックスの下の行にプロジェクトフォルダのコントロールが表示されていて **Worktree** がない場合は、そのコントロールをクリックして **Worktree** をオンにします
+[現在のレイアウト](#check-which-layout-you-have)では、[プロンプトボックスの下の行](#start-a-session)で **Worktree** を探します。次の場合は、別の場所で設定します：
+
+* **[プロンプトボックスがウィンドウの中央にある](#start-a-session-from-a-centered-prompt-box)場合**：**Runs on** メニューを開き、下部にある **Worktree** をオンにします。保存済みのローカル環境または SSH 環境によってメニューが非表示になっている場合は、**Worktree** を[その環境のデフォルト](#use-edit-or-remove-a-saved-environment)として設定します。
+  * **複数のフォルダがある場合**：**Runs on** メニューで **Branch** を選択し、分離するフォルダを選択して、そのブランチリストの下部にある **Worktree** をオンにします
+* **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)を使用していて、プロンプトボックスが中央にない場合**：行にプロジェクトフォルダのコントロールが表示されていて **Worktree** がない場合は、プロジェクトフォルダのコントロールをクリックして **Worktree** をオンにします
 * **[保存済みのローカル環境または SSH 環境](#create-a-saved-environment)のデフォルトとして設定する場合**：環境を作成または編集するときに **Worktree** を設定します
 * **[以前のレイアウト](#check-which-layout-you-have)**：プロンプトボックスの上にあるブランチ名の横の **worktree** チェックボックスを選択します
 
@@ -566,12 +584,21 @@ gitignored ファイル（`.env`など）を新しい worktrees に含めるに�
 >
 > セッション分離には[Git](https://git-scm.com/downloads)が必要です。ほとんどの Mac には Git がデフォルトで含まれています。Terminal で`git --version`を実行して確認してください。バージョン番号が表示されれば、Git がインストールされています。Git エラーが発生した場合は、[Cowork](https://claude.com/product/cowork) で Claude に助けを求めてセットアップのトラブルシューティングを行ってください。
 
-### セッションにフォルダを追加する
+### セッションでフォルダを追加または削除する
 
 フォルダはセッションの開始前または実行中に追加できます：
 
-* **ローカルセッションの開始前**：[保存済み環境を作成](#create-a-saved-environment)または編集するときに **Folders** の下にフォルダを追加し、[その保存済み環境からセッションを開始](#use-edit-or-remove-a-saved-environment)します。
+* **ローカルセッションまたは SSH セッションの開始前**：[保存済み環境を作成](#create-a-saved-environment)または編集するときに **Folders** の下にフォルダを追加し、[その保存済み環境からセッションを開始](#use-edit-or-remove-a-saved-environment)します。
 * **ローカルまたは [SSH](#ssh-sessions) セッションの実行中**：プロンプトボックスの横の **+** をクリックし、**Add folder** を選択します。Claude は [worktree](#run-a-session-in-its-own-worktree) を使わず、そのフォルダ自体で作業します。
+
+Claude Desktop [v18.57950.1 以降](#check-your-version)で、追加したフォルダをセッションから削除するには、[セッション詳細パネル](#see-session-details)の **Environment** カードでそのフォルダ名を右クリックし、**Remove folder** を選択します。
+
+フォルダを削除できない場合は、状況に応じた手順に従います：
+
+* **フォルダが別の追加済みフォルダの内側にあるために削除に失敗する場合**：外側のフォルダを削除してから、内側のフォルダを削除します。
+* **[プロジェクトフォルダ](#start-a-session)やクラウドセッションのリポジトリなど、その他の場合**：セッションの[保存済み環境](#use-edit-or-remove-a-saved-environment)の **Folders** にそのフォルダが含まれている場合は、そこで削除します。次に、そのフォルダも、それを含むフォルダも含めずに新しいセッションを開始します。
+
+Claude は、削除したフォルダや追加していないフォルダにも引き続きアクセスできます。たとえば、セッション内の親フォルダ、[`permissions.additionalDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-additionaldirectories) 設定、または [Auto または Bypass permissions モード](#choose-a-permission-mode)を通じてアクセスします。
 
 ### セッションをアーカイブする
 
@@ -592,7 +619,8 @@ worktree があるセッションをアーカイブする前に、[セッショ�
 
 セッションのグループ化、並べ替え、検索は、サイドバーのセッションリストにあるアイコンから行います：
 
-* **現在のレイアウト**：セッションリストの見出しにマウスを合わせると **Group and sort** アイコンが表示されるので、それをクリックします。アーカイブ済みセッションを見つけるには、メニューの最後の行である **View all** を選択し、**Archived** タブを開きます。**Archived** タブが表示されない場合は、**Active** メニューを開いて **Archived** を選択します。
+* **現在のレイアウト**：セッションリストの見出しにマウスを合わせると **Group and sort** アイコンが表示されるので、それをクリックします。
+  * アーカイブ済みセッションを見つけるには、**View all** を選択し、**Archived** タブを開きます。このタブが表示されない場合は、**Active** メニューを開いて **Archived** を選択します。
 * **[以前のレイアウト](#check-which-layout-you-have)**：**Filter** アイコンはマウスを合わせなくても表示されます。これをクリックし、**Group by** または **Sort by** でリストを整理します。アーカイブ済みセッションを表示するには、**Status** を選択し、次に **Archived** を選択します。
 
 セッション名を変更するには、セッションを開いてタイトルバーのセッションタイトルをクリックします。
@@ -676,7 +704,9 @@ claude.ai のチャットを **Code** タブで続行するには、チャット
 * **チャットを移動する**：サイドバーのチャット一覧でチャットを右クリックし、**Move to Claude Code** を選択します。移動に成功すると、新しいセッションが開き、元のチャットはアーカイブされます。元に戻すには、[セッションメニュー](#continue-in-another-surface)で **Move back to Chat** を選択します。チャットを元に戻しても、Code セッションは残ります。
 * **チャットを追加する**：ローカルセッションのプロンプトボックスに `@` と入力し、チャットを選択します。元のチャットはそのまま残ります。
 
-Claude Code はチャットのコピーをコンピュータに保存し、以降のセッションはそのコピーを読み取ることができます。チャットを削除してもコピーは残ります。コピーを削除するには、セッションを削除します。[claude.ai/code](https://claude.ai/code) にも表示されている場合は、そこでも削除します。他のコピーが残る場合があります。Anthropic もセッションのコピーを保持します。その使用方法については[データの使用](https://code.claude.com/docs/ja/data-usage.md)を、削除方法については[こちら](https://code.claude.com/docs/ja/data-usage.md#data-retention)を参照してください。
+Claude Code はチャットのコピーをコンピュータに保存し、以降のセッションはそのコピーを読み取ることができます。コピーには、チャットのファイルやツールの結果が含まれる場合があります。チャットを削除してもコピーは残ります。組織でチャットの[カスタムデータ保持期間](https://support.claude.com/en/articles/10440198-configure-custom-data-retention-controls-for-enterprise-plans)が設定されている場合でも、その期間はコピーには適用されません。
+
+コピーを削除するには、セッションを削除します。[claude.ai/code](https://claude.ai/code) にも表示されている場合は、そこでも削除します。他のコピーが残る場合があります。Anthropic もセッションのコピーを保持します。その使用方法については[データの使用](https://code.claude.com/docs/ja/data-usage.md)を、削除方法については[こちら](https://code.claude.com/docs/ja/data-usage.md#data-retention)を参照してください。
 
 ### 他のデバイスに表示するセッションを制御する
 
@@ -865,7 +895,7 @@ Claude は開発サーバーのセットアップを自動的に検出し、セ�
 
 localhost アドレスは、デフォルトのポートアドレスとまったく同じように直接開きます。これには `localhost`、任意の `*.localhost` サブドメイン、`127.0.0.1`、`::1` が含まれます。セキュリティ上の理由から、localhost の `url` はサーバーのオリジンのみで、パスやクエリを含めることはできません。そのポートはエントリのポートと一致している必要があります。特定のページを表示するには、プレビューが開いた後に Claude にそのページへ移動するよう依頼します。パス、クエリ、または一致しないポートを含む localhost の `url` は設定エラーとして報告され、その url と修正方法が表示されます。
 
-それ以外のアドレスは、Claude がプレビューで開く新しいサイトと同じ[サイトの承認](#browse-external-sites)を経由します。外部アドレスにはパスを含めることができます。**Always allow** を選択すると、以降そのサイトについてのプロンプトがスキップされます。プレビューで外部サイトを制限する組織のポリシーは引き続き適用されます。
+それ以外のアドレスは、Claude がプレビューで開く新しいサイトと同じ[サイトの承認](#browse-external-sites)を経由します。外部アドレスにはパスを含めることができます。プレビューで外部サイトを制限する組織のポリシーは引き続き適用されます。
 
 自分ですでに実行しているサーバーをプレビューするには、コマンドを指定せずに `url` を設定します。Claude はサーバーを起動する代わりに、実行中のサーバーにプレビューを接続します。
 
@@ -987,22 +1017,23 @@ localhost アドレスは、デフォルトのポートアドレスとまった�
 
 **1. New environment ダイアログを開く**
 
-ダイアログを開く方法は、画面上のプロンプトボックスの位置によって異なります。
+プロンプトボックスの周囲にあるコントロールを使用してダイアログを開きます。
 
-* **ウィンドウの中央にある場合**は、ボックスの下にあるコントロールを使用します。
-  1. 2 番目のコントロールである **Runs on** メニューを開きます。
-  2. **Runs on** リストで **Cloud** オプションが選択されている場合は、ダイアログがタブ付きで開くように **Local** オプションを選択します。
-  3. 1 番目のコントロールであるフォルダーメニューを開きます。
-  4. **Environments** サブメニューで **New environment** オプションを選択します。
-* **それ以外の場所にある場合**: 環境セレクターを開き、メニューの一番下にある **New environment** を選択します
+* **プロンプトボックスがウィンドウの中央にある場合**は、ボックスの下にあるコントロールを使用します。
+  1. 1 番目のコントロールであるフォルダーメニューを開きます。
+  2. ローカル環境または SSH 環境の場合、**Open a folder** が表示されたら、それを選択してプロジェクトフォルダーを選びます。その後、フォルダーメニューをもう一度開きます。
+  3. **Environments** サブメニューで **New environment** オプションを選択します。
+* **プロンプトボックスがそれ以外の場所にある場合**: 環境セレクターを開き、メニューの一番下にある **New environment** を選択します
 
 **2. Claude の実行場所を選択する**
 
-**Local**、**SSH**、または [**Cloud**](#cloud-sessions) タブを選択し、そのタブのフォームに入力します。**SSH** タブでは、[接続](#ssh-sessions)とリモートマシン上のフォルダーを選択します。
+ダイアログの **Runs on** ドロップダウンで、**Your computer**、**SSH**、または [**Cloud**](#cloud-sessions) を選択します。タブが表示されている場合は、**Local**、**SSH**、または **Cloud** を選択します。
+
+SSH の場合は、[接続](#ssh-sessions)とリモートマシン上のフォルダーを選択します。
 
 **3. 環境を保存する**
 
-**Create environment** を選択します。**Cloud** タブでは **Add environment** を選択します。
+**Create environment** または **Add environment** を選択します。
 
 #### Desktop が自動作成する環境
 
@@ -1043,12 +1074,12 @@ macOS または Linux で、`export` で設定した変数が Claude の実行�
 
 **1. ローカル環境のフォームを開く**
 
-* **保存済みのローカル環境を作成するには**: [**New environment**](#create-a-saved-environment) を選択し、次に **Local** タブを選択します
+* **保存済みのローカル環境を作成するには**: [**New environment**](#create-a-saved-environment) を選択し、次に **Your computer** または **Local** を選択します
 * **既存の環境を変更するには**: [環境セレクター](#start-a-session)で探します。プロンプトボックスがウィンドウの中央にある場合は、ボックスの下にある最初のコントロールであるフォルダーメニューを開き、次に **Environments** サブメニューを開きます。環境にカーソルを合わせ、歯車アイコンをクリックして [**Edit environment**](#use-edit-or-remove-a-saved-environment) を開きます
 
 **2. 変数を入力する**
 
-**Environment variables** を選択し、1 行に 1 つずつ `KEY=value` を入力して、**Done** を選択します。
+**Environment variables** を選択し、1 行に 1 つずつ `KEY=value` を入力します。**Done** が表示されている場合は、それを選択します。
 
 **3. 環境を保存する**
 
@@ -1108,9 +1139,9 @@ v2.1.304 より前の Claude Code はエクスポートされた変数をコマ�
 
 #### 拡張思考をオフにする
 
-[拡張思考](https://code.claude.com/docs/ja/model-config.md#extended-thinking)はデフォルトで有効になっており、複雑な推論タスクのパフォーマンスが向上しますが、追加のトークンを消費します。オフにするには、[保存済みのローカル環境](#set-environment-variables-for-local-sessions)または[ローカル環境エディター](#use-the-local-environment-editor)で `MAX_THINKING_TOKENS` を `0` に設定します。これにより Anthropic API で思考がオフになります。ただし、Opus 5.5、Sonnet 5.5、Haiku 5.5、および Fable モデルは常に拡張思考を使用します。
+[拡張思考](https://code.claude.com/docs/ja/model-config.md#extended-thinking)はデフォルトで有効になっており、複雑な推論タスクのパフォーマンスが向上しますが、追加のトークンを消費します。オフにするには、[保存済みのローカル環境](#set-environment-variables-for-local-sessions)または[ローカル環境エディター](#use-the-local-environment-editor)で `MAX_THINKING_TOKENS` を `0` に設定します。これにより、[思考をオフにできるモデル](https://code.claude.com/docs/ja/model-config.md#where-you-cant-turn-thinking-off)では Anthropic API で思考がオフになります。
 
-Opus 5 では、セッションを開始する前に effort を `high` 以下に選択してください。[現在のレイアウト](#check-which-layout-you-have)では、モデルピッカーを開き、**Effort** の下でレベルを選択します。より高いレベルでセッションを開始した場合は、`high` 以下で新しいセッションを開始してください。
+Opus 5 では、さらに、セッションを開始する前に effort を `high` 以下に選択してください。[現在のレイアウト](#check-which-layout-you-have)では、モデルピッカーを開き、**Effort** の下でレベルを選択します。より高いレベルでセッションを開始した場合は、`high` 以下で新しいセッションを開始してください。
 
 #### 固定の思考予算
 
@@ -1128,7 +1159,7 @@ SSH 接続が構成されている場合、新しいセッションはデフォ�
 
 クラウド環境を追加、編集、または[アーカイブ](https://code.claude.com/docs/ja/cloud-environments.md#archive-an-environment)するには、[環境セレクター](#use-edit-or-remove-a-saved-environment)を開きます。
 
-* **環境を追加する**: [**New environment** ダイアログ](#create-a-saved-environment)を開き、ダイアログにタブがある場合は **Cloud** タブを選択します
+* **環境を追加する**: [**New environment** ダイアログ](#create-a-saved-environment)を開き、環境の実行場所をダイアログで尋ねられた場合は **Cloud** を選択します
 * **自分の環境の 1 つを編集またはアーカイブする**：それにマウスを合わせて、ギアアイコンをクリックします
 
 ネットワークアクセスと環境変数の設定の詳細については、[クラウド環境を設定する](https://code.claude.com/docs/ja/cloud-environments.md)を参照してください。
@@ -1149,7 +1180,7 @@ Team または Enterprise プランの組織は、管理コンソールコント
 
 ### 管理コンソールコントロール
 
-これらの設定は[管理設定コンソール](https://claude.ai/admin-settings/claude-code)を通じて設定されます：
+これらの設定は[管理者設定コンソール](https://claude.ai/admin-settings/claude-code)を通じて設定されます：
 
 * **Desktop**：組織内のユーザーがデスクトップアプリで Claude Code にアクセスできるかどうかを制御します
 * **Cloud sessions**：組織の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を有効または無効にします
@@ -1337,7 +1368,7 @@ Linux では、このキーのみを設定するポリシーファイルは次�
 }
 ```
 
-プレースホルダーを、[claude.ai 管理設定](https://claude.ai/admin-settings/organization)に表示される claude.ai 組織 ID に置き換えてください。これは Claude Code の[`forceLoginOrgUUID`](https://code.claude.com/docs/ja/settings-reference#forceloginorguuid)設定が受け取るものと同じ ID です。このキーを設定する macOS および Windows のサンプルについては、HIPAA 対応組織向け Cowork ガイドの[Deploy the Claude Desktop policy](https://claude.com/docs/cowork/hipaa-setup#deploy-the-claude-desktop-policy)を参照してください。
+プレースホルダーを、[claude.ai 管理者設定](https://claude.ai/admin-settings/organization)に表示される claude.ai 組織 ID に置き換えてください。これは Claude Code の[`forceLoginOrgUUID`](https://code.claude.com/docs/ja/settings-reference#forceloginorguuid)設定が受け取るものと同じ ID です。このキーを設定する macOS および Windows のサンプルについては、HIPAA 対応組織向け Cowork ガイドの[Deploy the Claude Desktop policy](https://claude.com/docs/cowork/hipaa-setup#deploy-the-claude-desktop-policy)を参照してください。
 
 > [!WARNING]
 >
@@ -1461,17 +1492,25 @@ Claude Code CLI を既に使用している場合、Desktop はグラフィカ�
 
 CLI と Desktop は、CLAUDE.md ファイルを通じて設定とプロジェクトメモリを共有します。デフォルトでは、コンピューター上の同じリポジトリまたはフォルダで作業する場合、[自動メモリ](https://code.claude.com/docs/ja/memory.md#storage-location)のメモも両方で利用できます。Windows では、[WSL](https://code.claude.com/docs/ja/desktop-wsl.md) セッションのメモは、通常、WSL 外で保存されたメモとは別に保持されます。
 
-CLI セッションを Desktop に移動するには、ターミナルで `/desktop` を実行します。Claude Code はセッションを保存し、デスクトップアプリで開いてから終了します。
+### CLI セッションを Desktop に移動する
 
-`/desktop` コマンドは、Claude サブスクリプションでサインインしている場合、macOS、Windows、および WSL 外の [Linux](https://code.claude.com/docs/ja/desktop-linux.md) で動作しますが、以下の制限があります：
+CLI セッションを Desktop に移動するには、以下のいずれかのサインイン方法で、ターミナルで `/desktop` を実行します：
+
+* **Claude サブスクリプション**：Claude Code はセッションを保存し、デスクトップアプリで開いてから終了します。
+* **Claude Console アカウントまたは API キー**：Claude Code は、セッションのコピーや新しいセッションなど、アプリで何を開くかを尋ねます。
+
+`/desktop` コマンドは、macOS、Windows、および WSL 外の [Linux](https://code.claude.com/docs/ja/desktop-linux.md) で動作しますが、以下の制限があります：
 
 * **ARM64 Windows**：Claude Code v2.1.334 以降が必要です。
 * **Linux**：Claude Code v2.1.335 以降とグラフィカルデスクトップが必要です。Linux では、Docker 内、SSH 経由、または[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)ではこのコマンドを利用できません。
-* **API キーとクラウドプロバイダー**：API キー認証、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry ではこのコマンドを利用できません。
+* **Console アカウントと API キー**：Claude Code v2.1.347 以降が必要です。または、[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)がオンの場合は v2.1.339 以降が必要です。これらのサインイン方法では、[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)経由ではこのコマンドを利用できません。
+* **その他のプロバイダー**：[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)上、または [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションではこのコマンドを利用できません。
 
 ターミナルセッションを開始せずに現在のディレクトリで Desktop を開くには、シェルで [`claude --desktop`](https://code.claude.com/docs/ja/cli-reference#cli-flags) を実行します。`--desktop` フラグには Claude Code v2.1.285 以降が必要で、`/desktop` コマンドと同じ要件があります。
 
-既存の CLI セッションを Desktop で開くには、現在のディレクトリの最新の会話に対して `--continue` を追加するか、`/status` が表示するセッション ID で `--resume` を追加します：
+Claude サブスクリプションでは、既存の CLI セッションを開くこともできます。現在のディレクトリの最新の会話を開くには `--continue` を追加します。
+
+別のセッションの場合は、`/status` が表示する ID を指定して `--resume` を追加します：
 
 ```bash theme={null}
 claude --desktop --resume <session-id>

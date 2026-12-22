@@ -42,9 +42,9 @@ Claude Code は複数の API プロバイダーのいずれかを通じて Claud
 | Google Cloud の Agent Platform | 既存の GCP コンプライアンス制御と課金を継承したい場合 |
 | Microsoft Foundry | 既存の Azure コンプライアンス制御と課金を継承したい場合 |
 
-一部の Claude Code 機能には claude.ai アカウントが必要です。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)、[クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md)、[Code Review](https://code.claude.com/docs/ja/code-review.md)、[Remote Control](https://code.claude.com/docs/ja/remote-control.md)、および [Chrome 拡張機能](https://code.claude.com/docs/ja/chrome.md) は、Console API キーまたはクラウドプロバイダーの認証情報だけでは利用できません。Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry を通じてデプロイする場合は、開発者が Claude for Teams または Enterprise シートも必要かどうかを検討してください。各機能ページにはプラン要件が記載されています。
+[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)、[クラウドのスケジュールタスク](https://code.claude.com/docs/ja/routines.md)、[Code Review](https://code.claude.com/docs/ja/code-review.md)、[Remote Control](https://code.claude.com/docs/ja/remote-control.md)、および [Chrome 拡張機能](https://code.claude.com/docs/ja/chrome.md) には [Claude サブスクリプション](https://code.claude.com/docs/ja/feature-availability.md#features-that-require-a-claude-subscription) が必要です。Claude Console、Amazon Bedrock、Google Cloud の Agent Platform、または Microsoft Foundry を通じてデプロイする場合は、開発者が Claude for Teams または Enterprise シートも必要かどうかを検討してください。
 
-認証、リージョン、機能パリティをカバーする完全なプロバイダー比較については、[エンタープライズ展開概要](https://code.claude.com/docs/ja/third-party-integrations.md) を参照してください。各プロバイダーの認証セットアップは [認証](https://code.claude.com/docs/ja/authentication.md) にあります。
+課金、リージョン、認証の観点でプロバイダーを比較するには、[エンタープライズデプロイの概要](https://code.claude.com/docs/ja/third-party-integrations.md) を参照してください。各プロバイダーの認証セットアップは [認証](https://code.claude.com/docs/ja/authentication.md) にあります。
 
 [ネットワーク設定](https://code.claude.com/docs/ja/network-config.md) のプロキシとファイアウォール要件は、プロバイダーに関係なく適用されます。複数のプロバイダーの前に単一のエンドポイントを配置したい場合、または集中化されたリクエストログを記録したい場合は、[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を参照してください。
 
@@ -100,7 +100,7 @@ WSL 2 ユーティリティ VM 内のプロセスは、Windows 側のエンド�
 | 制御 | 内容 | 主な設定 |
 | :- | :- | :- |
 | [権限ルール](https://code.claude.com/docs/ja/permissions.md) | 特定のツールやコマンドを許可、確認、または拒否します | `permissions.allow`、`permissions.deny` |
-| [権限のロックダウン](https://code.claude.com/docs/ja/permissions.md#managed-only-settings) | 管理設定を[権限ルールの唯一の設定ソース](https://code.claude.com/docs/ja/settings-reference.md#allowmanagedpermissionrulesonly)にします。`--dangerously-skip-permissions` を無効にします | `allowManagedPermissionRulesOnly`、`permissions.disableBypassPermissionsMode` |
+| [権限のロックダウン](https://code.claude.com/docs/ja/permissions.md#managed-only-settings) | 開発者の設定にある[権限ルール](https://code.claude.com/docs/ja/settings-reference.md#allowmanagedpermissionrulesonly)のうち、どれを適用するかを制限します。`--dangerously-skip-permissions` を無効にします | `allowManagedPermissionRulesOnly`、`permissions.disableBypassPermissionsMode` |
 | [開始時の権限モード](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-session-starts-in) | 組み込みの開始時権限モードの代わりに、開発者のターミナルセッションが開始する権限モードを選択するか、auto モードを削除します。VS Code 拡張機能が設定された `defaultMode` を読み込むタイミングについては、[権限モードの切り替え](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を参照してください | `permissions.defaultMode`、`permissions.disableAutoMode` |
 | [サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md) | ドメイン許可リストを使用した OS レベルのファイルシステムおよびネットワークの分離 | `sandbox.enabled`、`sandbox.network.allowedDomains` |
 | [管理ポリシーの CLAUDE.md](https://code.claude.com/docs/ja/memory.md#deploy-organization-wide-claude-md) | クライアントで強制されるルールではなく、組織全体で Claude に与える動作のガイダンス | 管理ポリシーのパスに置くファイル |
@@ -121,7 +121,7 @@ WSL 2 ユーティリティ VM 内のプロセスは、Windows 側のエンド�
 | [必須バージョン範囲](https://code.claude.com/docs/ja/settings-reference.md#requiredminimumversion) | 実行中のバージョンが組織で承認された範囲外の場合、起動自体を拒否します。ダウングレードのみをブロックする `minimumVersion` よりも強力です | `requiredMinimumVersion`、`requiredMaximumVersion` |
 | [テレメトリのオプトアウト](https://code.claude.com/docs/ja/data-usage.md#telemetry-services) | すべてのデバイスで、Anthropic に送信される使用状況メトリクス、エラーレポート、アンケートをオフにします | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` を `1` に設定した `env`。カテゴリごとの変数はリンク先のセクションに記載されています |
 
-メンバーが claude.ai または Anthropic API 経由でサインインし、Claude Enterprise プランを利用している場合は、何もデプロイせずに組織の管理設定からモデルを管理することもできます。
+メンバーが claude.ai または Anthropic API 経由でサインインし、Claude Enterprise プランを利用している場合は、何もデプロイせずに組織の管理者設定からモデルを管理することもできます。
 
 * [組織のモデル制限](https://code.claude.com/docs/ja/model-config.md#organization-model-restrictions)：個々のモデルを無効にします。サーバー側で強制されます。
 * [組織のデフォルトモデル](https://code.claude.com/docs/ja/model-config.md#organization-default-model)：新しいセッションが開始するモデルを設定します。メンバーは引き続きモデルを切り替えられます。メンバーをデフォルトに戻すには、そのセクションで説明している上書きをオンにします。メンバーが選択できるモデルを制限するには、[組織のモデル制限](https://code.claude.com/docs/ja/model-config.md#organization-model-restrictions)を使用します。
@@ -131,9 +131,9 @@ WSL 2 ユーティリティ VM 内のプロセスは、Windows 側のエンド�
 
 [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)には、claude.ai 上に独自の管理画面があります。
 
-* **クラウド環境ページ**：Owner は、メンバーのクラウドセッションの[ネットワークアクセスレベル](https://code.claude.com/docs/ja/cloud-environments.md#network-access)、環境変数、セットアップスクリプトを設定する[組織共有環境](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)を作成します。Owner はこのページで[個人環境をオフにする](https://code.claude.com/docs/ja/cloud-environments.md#turn-off-personal-environments)こともできます。
+* **Cloud environments ページ**：Owner は、メンバーのクラウドセッションの[ネットワークアクセスレベル](https://code.claude.com/docs/ja/cloud-environments.md#network-access)、環境変数、セットアップスクリプトを設定する[組織共有環境](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments)を作成します。Owner はこのページで[個人環境をオフにする](https://code.claude.com/docs/ja/cloud-environments.md#turn-off-personal-environments)こともできます。
 * **デフォルト環境**：Owner は、組織のデフォルト環境を [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) で別途選択します。
-* **Git プロバイダーページ**：組織にリンクされた GitHub アカウントについては、[接続された GitHub アカウント](#connected-github-accounts)を参照してください。
+* **Git providers ページ**：組織にリンクされた GitHub アカウントについては、[接続された GitHub アカウント](#connected-github-accounts)を参照してください。
 * **Projects ページ**：Owner は組織の [Projects をオンまたはオフにします](https://code.claude.com/docs/ja/claude-projects.md#turn-projects-on-for-your-organization)。
 
 権限ルールとサンドボックス化は異なるレイヤーを対象とします。WebFetch を拒否すると Claude のフェッチツールはブロックされますが、Bash が許可されている場合、`curl` や `wget` は引き続き任意の URL にアクセスできます。Bash のサンドボックス化によってこれらのコマンドがアクセスできるホストを制限できますが、[セキュリティ境界ではありません](https://code.claude.com/docs/ja/sandboxing.md)。
@@ -142,22 +142,23 @@ WSL 2 ユーティリティ VM 内のプロセスは、Windows 側のエンド�
 
 ### 接続された GitHub アカウント
 
-Team プランと Enterprise プランでは、[**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) の GitHub セクションに、[Claude GitHub App](https://github.com/apps/claude) を通じて Claude 組織にリンクされた GitHub 組織と個人アカウントが一覧表示されます。Claude Code、[Claude Tag](https://claude.com/docs/claude-tag/admins/configure-github)、Claude Security はこの一覧を共有します。このページを開くには、Claude 組織の [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)または [Claude Ship Admin 権限](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)が必要です。組み込みの Admin ロールではこのページを開けません。
-
-デフォルトでは、Git プロバイダーページから、または GitHub を Claude に接続することで、アカウントをリンクできます。
-
-* **Owner による接続**：Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)がそのセクションで **Connect** をクリックするか、アカウントが接続済みの場合は **Add organization** をクリックし、GitHub 組織に Claude GitHub App をインストールします。この方法で組織をリンクするには、そのユーザーが GitHub 組織の所有者でもある必要があります。
-* **メンバーによる接続**：メンバーが自分の GitHub アカウントを Claude に接続すると（たとえば[クラウドセッションのセットアップ](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)中）、Claude は、そのメンバーが所有し、Claude GitHub App がすでにインストールされている GitHub アカウントをリンクします。これには、メンバーの個人アカウントや、メンバーが所有する GitHub 組織が含まれる場合があります。
-
-**Not linked** と表示されている行は、自分自身の GitHub サインインに由来する場合があります。これは、GitHub 上で自分が参照でき、Claude GitHub App がインストールされているアカウントです。
-
-[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) としてアカウントのリンクを解除するには、そのアカウントのメニューを開いて **Unlink from this workspace** を選択します。Claude GitHub App は GitHub 上にインストールされたままです。[リンクできるアカウントを制限](#limit-which-github-accounts-can-be-linked)している場合を除き、そのアカウントの所有者のいずれかが次に GitHub を Claude に接続すると、アカウントは再びリンクされます。再びリンクされないようにするには、GitHub 上でそのアカウントから Claude GitHub App をアンインストールしてください。
-
-> [!NOTE]
->
-> 承認していないアカウントへの新しいリンクを防ぐには、またはアプリをアンインストールせずにアカウントのリンク解除状態を維持するには、[リンクできるアカウントを制限](#limit-which-github-accounts-can-be-linked)してください。
+Team プランと Enterprise プランでは、[**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) に、[Claude GitHub App](https://github.com/apps/claude) を通じてリンクされている GitHub 組織が表示されます。Claude Code、[Claude Tag](https://claude.com/docs/claude-tag/admins/configure-github)、Claude Security はこれらのリンクを共有します。このページを開くには、Claude 組織の [Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)または [Claude Ship Admin 権限](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)が必要です。
 
 Enterprise プランでは、リンクおよびリンク解除に対応する [Compliance API](https://platform.claude.com/docs/en/api/compliance/activities/list) のアクティビティタイプは `github_app_installation_linked` と `github_app_installation_unlinked` です。
+
+#### GitHub アカウントをリンクする
+
+デフォルトでは、[Git providers ページ](https://claude.ai/admin-settings/source-control)から、または GitHub を Claude に接続することで、アカウントをリンクできます。
+
+* **Owner による接続**：Owner または [Claude Ship 管理者](https://code.claude.com/docs/ja/claude-ship.md#delegate-claude-ship-administration)が GitHub セクションの **Connect** または **Add organization** ボタンをクリックし、自分が所有する組織にアプリをインストールします。
+* **メンバーによる接続**：メンバーが [GitHub でサインインする](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)と、Claude は、そのメンバーが所有し、アプリがすでにインストールされているアカウントをリンクできます。これにはメンバーの個人アカウントも含まれます。
+
+#### GitHub アカウントへのリンクを解除する
+
+[Owner ロール](https://code.claude.com/docs/ja/server-managed-settings.md#access-control)があれば、これらのリンクを解除できます。
+
+* **GitHub 組織**：[Git providers ページ](https://claude.ai/admin-settings/source-control)で、その組織の行のメニューを開き、**Unlink from this workspace** オプションを選択します。Claude GitHub App はインストールされたままです。その組織が再びリンクされないようにするには、[リンクできるアカウントを制限](#limit-which-github-accounts-can-be-linked)するか、GitHub 上でその組織からアプリをアンインストールしてください。
+* **個人アカウント**：そのアカウントの所有者に、そのアカウントからアプリをアンインストールしてもらいます。[リンクできるアカウントを制限](#limit-which-github-accounts-can-be-linked)している場合は、Git providers ページでリンクされた個人アカウントを確認し、自分でリンクを解除できます。
 
 #### リンクできる GitHub アカウントを制限する
 

@@ -32,7 +32,11 @@ Claude Code に使用するのと同じ claude.ai アカウントでサインイ
 
 **3. Code タブを開く**
 
-アプリのナビゲーションで **Code** をタップするとセッションにアクセスできます。また、スマートフォンで [claude.ai/code/new](https://claude.ai/code/new) を開くと、アプリで新しい Code セッションを開始できます。Code タブが表示されない場合は、ご利用のプランまたは組織にこれらの機能が含まれていない可能性があります。[サブスクリプションプラン別の利用可否](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)を参照してください。
+アプリのナビゲーションで **Code** をタップするとセッションにアクセスできます。また、スマートフォンで [claude.ai/code/new](https://claude.ai/code/new) を開くと、アプリで新しい Code セッションを開始できます。タブがアイコンのみで表示されている場合、Code は `< >` が入った四角形のアイコンです。
+
+Code タブが表示されない場合は、ご利用のプランまたは組織にこれらの機能が含まれていない可能性があります。[サブスクリプションプラン別の利用可否](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)を参照してください。
+
+**Not available in this app** または **Not available in a mobile browser** と表示される場合は、組織が [Claude モバイルアプリへのアクセスを制限している](https://support.claude.com/en/articles/18704443-restrict-access-to-claude-mobile-apps)かどうかを [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) に確認してください。
 
 ## スマートフォンから作業する
 
@@ -44,15 +48,15 @@ Claude Code に使用するのと同じ claude.ai アカウントでサインイ
 | [プロジェクト](https://code.claude.com/docs/ja/claude-projects.md) | Claude が並行する作業スレッドを調整し、結果を報告する会話 | 1 つのタスクではなく関連する一連の作業があり、どのスレッドが完了したか、またはユーザーの対応が必要かを確認したい場合。 |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | コンピューター上で実行されている Claude Code セッション | 作業にローカルのファイルシステム、ツール、または MCP サーバーが必要な場合。 |
 
-コンピューターの電源がオフになる場合は、クラウドセッションまたはプロジェクトを使用してください。これらはクラウドで実行され、ラップトップを閉じても処理が続きます。Remote Control では、マシンの電源を入れたままにし、Claude Code または Desktop アプリを実行しておく必要があります。Remote Control セッション中にマシンがスリープした場合、マシンがオンラインに復帰すると Claude Code が再接続します。
+コンピューターの電源がオフになる場合は、クラウドセッションまたはプロジェクトを使用してください。Remote Control では、マシンの電源を入れたままにし、Claude Code または Desktop アプリを実行しておく必要があります。
 
 その他のオプションについては、[ターミナルから離れているときに作業する](https://code.claude.com/docs/ja/platforms.md#work-when-you-are-away-from-your-terminal)を参照してください。
 
 ### クラウドセッションを開始および監視する
 
-クラウドセッションはクラウドインフラストラクチャ（デフォルトでは Anthropic が管理）でタスクを実行するため、スマートフォンを置いた後もセッションが続行されます。[GitHub を接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)した状態で、Code タブからリポジトリとブランチを選択し、タスクを説明して送信します。ラップトップで開始したクラウドセッションはスマートフォンから確認できる状態になり、スマートフォンから開始したクラウドセッションはデスクに戻ったときに待機しています。
+[GitHub を接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)した状態でクラウドセッションを開始するには、Code タブからリポジトリとブランチを選択し、タスクを説明して送信します。
 
-アプリでセッションを開くと、進行状況の確認、Claude の質問への回答、新しい方向への誘導ができます。また、Claude に[プルリクエストを監視](https://code.claude.com/docs/ja/claude-code-on-the-web.md#auto-fix-pull-requests)させ、CI の失敗やレビューコメントが届いた時点で修正させることもできます。GitHub を接続して環境をセットアップするには[クラウドクイックスタート](https://code.claude.com/docs/ja/web-quickstart.md)に従ってください。クラウドセッションでできることの全体については、[クラウドで Claude Code を使用する](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を参照してください。
+アプリでセッションを開くと、進行状況の確認、Claude の質問への回答、新しい方向への誘導ができます。また、Claude に[プルリクエストを監視](https://code.claude.com/docs/ja/claude-code-on-the-web.md#auto-fix-pull-requests)させ、CI の失敗やレビューコメントが届いた時点で修正させることもできます。[音声通話](https://code.claude.com/docs/ja/desktop.md#talk-to-claude-in-a-voice-call)を開始するには、空のメッセージボックスでマイクの横に音声ボタンが表示されている場合、それをタップします。
 
 ### Remote Control でローカルセッションを続行する
 

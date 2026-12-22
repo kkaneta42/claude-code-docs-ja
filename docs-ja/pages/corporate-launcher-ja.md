@@ -48,6 +48,8 @@ Windows では、変数は無視されます。ランチャーコントラクト
 * `--worktree` と `--tmux` を組み合わせた再起動：ターミナルマルチプレクサーがそのペインを起動し、Claude Code のバイナリではありません。
 * [Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) が登録するネイティブメッセージングホスト：ブラウザーが起動し、Claude Code のバイナリではありません。
 
+VS Code 拡張機能のチャットパネルもランチャーの外で起動します。これを含めるには、VS Code のユーザー設定またはリモート設定で [`claudeProcessWrapper`](https://code.claude.com/docs/ja/vs-code-settings#startup-settings) をランチャーのパス、またはランチャーの引数を追加するスクリプトに設定します。この設定は、開始時の権限モードなど、[その他の動作も変更します](https://code.claude.com/docs/ja/vs-code-settings.md#run-your-own-claude-code-binary)。
+
 ### プロセスモニターのヘルパープロセス名
 
 ランチャーが設定されている場合、`ps` と Activity Monitor は Claude Code の `claude bg-pty-host` と `claude bg-spare` ラベルをバックグラウンドヘルパープロセスに対して表示しなくなります。これはランチャーの `exec` が引数リストを再構築するためです。ラベルを失うことは隠蔽ではなく副作用です。プロセスはそれ以外は変更されず、Claude Code は表示名ではなくバイナリパスで独自のプロセスを識別します。

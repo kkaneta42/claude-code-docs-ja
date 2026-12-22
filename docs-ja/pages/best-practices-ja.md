@@ -295,7 +295,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 }
 ```
 
-動作を確認するには、型を壊す変更を Claude に依頼してください。Claude は終了する代わりにコンパイラのエラーを受け取り、`tsc` が合格するまで作業を続けます。ツール呼び出しを挟まずにフックが[連続 8 回の停止](https://code.claude.com/docs/ja/hooks.md#stop-input)をブロックした場合、Claude Code は次のブロックを上書きしてターンを終了します。上限を引き上げるには [`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`](https://code.claude.com/docs/ja/env-vars) を設定します。
+動作を確認するには、コードに型エラーを入れてから Claude に質問してください。Claude は終了する代わりにコンパイラのエラーを受け取り、`tsc` が合格するまで作業を続けます。ツール呼び出しを挟まずにフックが[連続 8 回の停止](https://code.claude.com/docs/ja/hooks.md#stop-input)をブロックした場合、Claude Code は次のブロックを上書きしてターンを終了します。上限を引き上げるには [`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`](https://code.claude.com/docs/ja/env-vars) を設定します。
 
 ## 例外を許さないルールを強制する
 
@@ -386,7 +386,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 新しいセッションは、すでにいくつかの判断をユーザーに代わって行っています：
 
 * 対話型のターミナルおよび VS Code セッションは auto モードで開始します。
-* ほとんどのプランとプロバイダーで、[medium effort の Claude Opus 5.5](https://code.claude.com/docs/ja/model-config.md#default-model-setting) で実行されます。
+* ほとんどのプランとプロバイダーで、[medium effort の Claude Opus](https://code.claude.com/docs/ja/model-config.md#default-model-setting) で実行されます。
 * 作業をサブエージェントに委譲するかどうかを判断します。
 * 会話が長くなるにつれて圧縮します。
 
@@ -443,14 +443,14 @@ auto モードがアクションをブロックすると、そのアクション
 
 ### モデルと effort を変更する
 
-[effort](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) は Claude が考える長さを制御する主な手段であり、かつてプロンプトの言い回しで行っていたことのほとんどを置き換えます。Claude Fable 5.2、Opus 5.5、Sonnet 5.5、Haiku 5.5 のデフォルトは `medium` で、スコープが明確な日常的な機能開発には十分です。セッション内で `/effort` を使って変更するのは次のような場合です：
+[effort](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) は Claude が考える長さを制御する主な手段です。ほとんどのプランとプロバイダーで、[デフォルトの Opus](https://code.claude.com/docs/ja/model-config.md#default-model-setting) は `medium` で実行され、スコープが明確な日常的な機能開発には十分です。セッション内で `/effort` を使って変更するのは次のような場合です：
 
 * 正しく仕上げられるかどうかが見落としやすいケースにかかっているときは、`/effort high` または `/effort xhigh` で引き上げます。自分が書いていないコードのバグ、不安定なテスト、古い形式を読んでいる箇所を Claude がすべて見つけなければならないスキーマ変更などです。Claude はより多くのエッジケースをチェックし、回答前に自分の作業をより多く検証します。追加の時間とトークンはそこに使われます。
 * 素早くやり取りしながら、いずれにせよ各結果をレビューするときは、`/effort low` で引き下げます。ブレインストーミング、最初のスケッチ、いくつかのファイルにわたる名前変更などです。Claude はより早く出発点を示してくれますし、すべてのステップをユーザーが舵取りしているので、追加の熟考をしても待ち時間以外はあまり変わらなかったでしょう。
 * `max` は、セキュリティ脆弱性の調査のように、ユーザーの手を借りずに Claude にじっくり取り組ませたい難しい問題のために取っておきましょう。通常のタスクでは考えすぎる傾向があるため、回答のコストが高くなり、`high` で得られた回答より良くなるとは限りません。
 * 日常的な作業の途中で難しい質問が 1 つだけあるときのように、次のメッセージだけに必要な場合は、設定を変更する代わりにそのプロンプトに [`ultrathink`](https://code.claude.com/docs/ja/model-config#use-ultrathink-for-one-off-deep-reasoning) を入れます。
 
-モデル自体については、デフォルトの Opus 5.5 がほとんどのコーディングをうまくこなし、Sonnet は日常的な作業でより低コストです。[Claude Fable 5.2](https://code.claude.com/docs/ja/model-config.md#work-with-fable) を使用するには、`/model fable` を実行します。Haiku は単純な仕事をするサブエージェントに適しています。プランとプロバイダーごとの完全なリストは[モデル設定](https://code.claude.com/docs/ja/model-config.md)にあります。
+モデル自体については、デフォルトの Opus がほとんどのコーディングをうまくこなし、Sonnet は日常的な作業でより低コストです。[Claude Fable 5.2](https://code.claude.com/docs/ja/model-config.md#work-with-fable) を使用するには、`/model fable` を実行します。Haiku は単純な仕事をするサブエージェントに適しています。
 
 ### サブエージェントのコストを知る
 

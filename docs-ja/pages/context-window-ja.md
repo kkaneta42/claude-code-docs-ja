@@ -75,7 +75,7 @@ Claude Code のコンテキストウィンドウには、セッションにつ�
 | [Git ステータススナップショット](https://code.claude.com/docs/ja/settings-reference.md#includegitinstructions) | セッション開始時にスナップショットがあった場合、Claude Code はリポジトリから新しいものを読み込みます |
 | [plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)で Claude が作成したプラン | ディスクから再度読み込まれます |
 | `paths:` フロントマターを持つルール | Claude Code が[必要に応じて](https://code.claude.com/docs/ja/memory.md#path-specific-rules)再度読み込みます |
-| サブディレクトリ内のネストされた CLAUDE.md | Claude Code が[必要に応じて](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load)再度読み込みます |
+| サブディレクトリの CLAUDE.md と `.claude/rules/` ファイル | Claude Code が[必要に応じて](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load)再度読み込みます |
 | Claude が読み込んだまたは編集したファイル | v2.1.345 以降では、Claude は最近変更されたファイルのうち最大 5 つのパスを受け取るため、それらを再度読み込むことができます |
 | 呼び出されたスキル本体 | スキルごとおよび合計の[トークン上限](https://code.claude.com/docs/ja/skills.md#skill-content-lifecycle)まで再度追加されます。最も古いものが最初にドロップされます |
 | [バックグラウンドコマンド](https://code.claude.com/docs/ja/interactive-mode.md#background-bash-commands)とバックグラウンド[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background) | 実行を続けます。Claude Code は Claude に対して、どれがまだ実行中であるかを通知し、重複を開始しないようにします |

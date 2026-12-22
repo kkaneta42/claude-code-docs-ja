@@ -138,7 +138,7 @@ Contact sales
 
 * [Claude for Teams または Enterprise](https://code.claude.com/docs/ja/authentication.md#claude-for-teams-or-enterprise)
 * [Anthropic Console](https://code.claude.com/docs/ja/authentication.md#claude-console-authentication)
-* [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway)、Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry、または Anthropic API の前に IdP サインインを追加するセルフホスト型ゲートウェイ
+* [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway)、クラウドプロバイダーまたは Anthropic API の前段に IdP サインインを追加するセルフホスト型ゲートウェイ
 * [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)
 * [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)
 * [Claude Models on Google Cloud（Anthropic 管理）](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)
@@ -184,7 +184,7 @@ Claude Code がコードベースを理解できるように、ドキュメン�
 
 > [!NOTE]
 >
-> Desktop が claude.ai にサインインしている場合、ユーザーのマシン上の Cowork セッションは [`"anthropic"`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) として扱われます。MDM ポリシーまたは管理設定ファイルでこれをこのリストから除外すると、そのセッションは拒否されます。含めた場合は、Anthropic に直接送信されるセッションもこのリストを通過します。
+> Desktop が claude.ai にサインインしている場合、[ユーザーのマシン上で直接実行される](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies) Cowork セッションは [`"anthropic"`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) として扱われます。MDM ポリシーまたは管理設定ファイルで `allowedProviders` から `"anthropic"` を除外すると、そのセッションは拒否されます。含めた場合、このリストは Anthropic に直接送信されるセッションも許可します。
 
 ### 統合に MCP を活用する
 

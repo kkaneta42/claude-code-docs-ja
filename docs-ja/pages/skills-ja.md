@@ -292,7 +292,7 @@ Claude Code は同期スキルをダウンロードするだけで、アップ�
 
 claude.ai から同期されたスキルのうち、別のコマンドと同じ名前を持つものを実行するには、`/` に続けてスキルの完全な名前を入力します。たとえば Anthropic の `pdf` スキルであれば `/anthropic-skills:pdf` です。完全な名前を確認するには、ターミナルで `/skills` を開き、`claude.ai sync` というラベルが付いたスキルの行を確認してください。
 
-共通の名前 `/<name>` を入力すると、別のコマンドが次のようなものである場合、その別のコマンドが実行されます。
+ターミナルで共通の名前 `/<name>` を入力すると、同期スキルではなく次のようなコマンドが実行されます。
 
 * 組み込みコマンドまたは[バンドルスキル](#bundled-skills)
 * いずれかの[ローカルレベル](#where-skills-live)のスキル、または `.claude/commands/` 内のファイル
@@ -324,7 +324,7 @@ Claude Code が同期スキルの本文をどう扱うかは、セッション�
 
 ### MCP サーバーからのスキル
 
-[MCP サーバーはスキルを提供できます](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)。これらを使用するには Claude Code v2.1.331 以降が必要です。[claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)からのスキルには v2.1.347 以降が必要です。Claude は、スキルのサポートファイルを [MCP リソース](https://code.claude.com/docs/ja/mcp.md#use-mcp-resources)としてサーバーから読み取ります。プロンプトとルールについては、[MCP スキルの承認](https://code.claude.com/docs/ja/mcp.md#approvals-for-mcp-skills)を参照してください。
+[MCP サーバーはスキルを提供できます](https://code.claude.com/docs/ja/mcp.md#use-skills-from-mcp-servers)。これらを使用するには Claude Code v2.1.331 以降が必要です。[claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)からのスキルには v2.1.347 以降が必要です。Claude は、スキルのサポートファイルを [MCP リソース](https://code.claude.com/docs/ja/mcp.md#use-mcp-resources)としてサーバーから読み取ります。権限プロンプトとルールについては、[MCP スキルの承認](https://code.claude.com/docs/ja/mcp.md#approvals-for-mcp-skills)を参照してください。
 
 #### Claude Code が MCP スキルで無視する機能
 
@@ -1004,7 +1004,7 @@ Claude Code は、`allow` ルールをスキル自身の名前と Claude の呼�
 * **個人用またはプロジェクトスキル**：[`skillOverrides`](#override-skill-visibility-from-settings) で `"off"` に設定します。
 * **プラグインが提供するスキル**：[`claude plugin eval`](https://code.claude.com/docs/ja/plugin-evals#the-no-plugin-baseline) を使用します。これはプラグインが読み込まれていない状態で各実行を繰り返します。
 
-ベースライン比較を自動化する 2 つのツールがあります。[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md) で配布されるスキルの場合、[`claude plugin eval`](https://code.claude.com/docs/ja/plugin-evals) は各プロンプトを分離されたセッションでプラグインの有無で実行し、定義したグレーダーまたはそれが作成したグレーダーでスコアリングし、閾値以下の場合はゼロ以外で終了するため、CI でそれをゲートできます。Claude Code 会話内の単一スキルを反復する場合、以下のスキル作成者プラグインは独自の `evals/evals.json` 形式で同様のループを実行します。2 つの形式は相互交換可能ではありません。
+ベースライン比較を自動化する 2 つのツールがあります。[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md) で配布されるスキルの場合、[`claude plugin eval`](https://code.claude.com/docs/ja/plugin-evals) は各プロンプトを分離されたセッションでプラグインの有無で実行し、定義したグレーダーまたはそれが作成したグレーダーでスコアリングし、閾値未満の場合はゼロ以外で終了するため、それを CI のゲートとして使用できます。Claude Code 会話内の単一スキルを反復的に改善する場合、以下の skill-creator プラグインは独自の `evals/evals.json` 形式で同様のループを実行します。2 つの形式は相互交換可能ではありません。
 
 ### skill-creator でエバルを実行する
 

@@ -208,6 +208,8 @@ your-project/
 
 [`paths` フロントマター](#path-specific-rules) のないルールは、`.claude/CLAUDE.md` と同じ優先順位で起動時にロードされます。
 
+サブディレクトリの `.claude/rules/` ファイルは、そのサブディレクトリの CLAUDE.md と同様に [オンデマンドで](#how-claude-md-files-load) ロードされます。
+
 [`--setting-sources`](https://code.claude.com/docs/ja/cli-reference) から `project` を除外する場合、プロジェクトルールはスキップされます。v2.1.211 より前では、パススコープ付きルールやネストされた `.claude/rules/` ディレクトリ内のルールを含む、オンデマンドでロードするルールは、`project` が除外されている場合でもロードされました。
 
 #### パススコープ付きルール
@@ -672,9 +674,9 @@ v2.1.309 より前では、Claude Code はオンデマンドで読み込まれ�
 
 ### `/compact` 後に指示が失われたようです
 
-プロジェクトルート CLAUDE.md はコンテキスト圧縮後も保持されます。`/compact` の後、Claude はディスクから再度読み込み、セッションに再度注入します。サブディレクトリ内のネストされた CLAUDE.md ファイルと [`paths:` フロントマター](#path-specific-rules) を持つルールは、オンデマンドで再度読み込まれます。
+プロジェクトルート CLAUDE.md はコンテキスト圧縮後も保持されます。`/compact` の後、Claude はディスクから再度読み込み、セッションに再度注入します。[`paths:` フロントマター](#path-specific-rules) を持つルールはオンデマンドで再度読み込まれ、サブディレクトリの CLAUDE.md と `.claude/rules/` ファイルも同様です。
 
-圧縮後に指示が消えた場合、それは会話でのみ与えられたか、まだ再度読み込まれていないネストされた CLAUDE.md に存在するか、またはまだ再度マッチしたファイルがないパススコープルールです。会話のみの指示を CLAUDE.md に追加して、それらを永続化させます。完全な内訳については、[圧縮後に保持されるもの](https://code.claude.com/docs/ja/context-window.md#what-survives-compaction) を参照してください。
+圧縮後に指示が消えた場合、その指示は会話でのみ与えられたか、オンデマンドで読み込まれるファイルにあってまだ再度読み込まれていないかのいずれかです。会話のみの指示を CLAUDE.md に追加して、それらを永続化させます。[圧縮後に保持されるもの](https://code.claude.com/docs/ja/context-window.md#what-survives-compaction) を参照してください。
 
 サイズ、構造、具体性に関するガイダンスについては、[効果的な指示を書く](#write-effective-instructions) を参照してください。
 

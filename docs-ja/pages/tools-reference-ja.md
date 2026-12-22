@@ -41,6 +41,7 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | `Glob` | パターンマッチングに基づいてファイルを検索します。macOS、Linux、WSL ではデフォルトで存在しません。[Glob ツールの動作](#glob-tool-behavior)を参照してください |
 | `Grep` | ファイルコンテンツ内のパターンを検索します。macOS、Linux、WSL ではデフォルトで存在しません。[Grep ツールの動作](#grep-tool-behavior)を参照してください |
 | `ListAgents` | Claude が `SendMessage` でメッセージを送信できるエージェントとセッションをリストします。`/list-agents` コマンドをサポートします。[Claude が到達できるセッション](https://code.claude.com/docs/ja/cross-session-messaging.md#see-which-sessions-claude-can-reach)を参照してください。[クロスセッションメッセージングが有効](https://code.claude.com/docs/ja/cross-session-messaging.md#availability)なセッションにのみ表示されます |
+| `ListConnectors` | インストール済みの [claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)をリストします。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)のみ |
 | `ListMcpResourcesTool` | 接続された[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)によって公開されたリソースをリストします。[MCP Apps UI リソース](https://code.claude.com/docs/ja/mcp.md#reference-mcp-resources)は除外されます。これらはホストアプリケーションがレンダリングするためのページです |
 | `ListPlugins` | [claude.ai アカウントで有効になっているプラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)をリストします。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)または[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)が必要です。[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)では利用できません |
 | `ListSkills` | [claude.ai アカウントで有効になっているスキル](https://code.claude.com/docs/ja/skills.md#how-synced-skills-behave)をリストします。`ListPlugins` と同じセッションで利用できます |
@@ -53,10 +54,12 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | `PushNotification` | ローカルセッションからデスクトップ通知を送信し、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) の使用時または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では電話へのプッシュ通知を送信します。プッシュ配信は Anthropic ホスト型インフラストラクチャを通じて実行されます。これは Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry からはアクセスできません |
 | `Read` | ファイルの内容を読み取ります。Manual モードでは、[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外のほとんどのファイルを読み取る前に確認します。[Read ツールの動作](#read-tool-behavior)を参照してください |
 | `ReadMcpResourceTool` | URI で特定の MCP リソースを読み取ります |
+| `ReadNotifications` | [MCP イベント](https://code.claude.com/docs/ja/mcp.md#mcp-events)と、[クラウド](https://code.claude.com/docs/ja/claude-code-on-the-web.md)または [Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションのキューに入れられた通知を読み取ります |
 | `RemoteTrigger` | claude.ai で[クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)（旧ルーティン）を作成、更新、実行、リストします。`/schedule` コマンドをサポートします。タスクの作成、変更、実行には、Claude Code v2.1.317 以降では権限が必要です。[`RemoteTrigger` 入力リファレンス](https://code.claude.com/docs/ja/agent-sdk/typescript#remotetrigger)は、そのアクションと、ツールを削除する組織ポリシーを文書化しています。Pro、Max、Ultra、Team、または Enterprise プランが必要です。Amazon Bedrock、Claude Platform on AWS、Google Cloud の Agent Platform、または Microsoft Foundry では利用できません |
 | `REPL` | [Code Mode](https://code.claude.com/docs/ja/code-mode.md) で Claude が書いた JavaScript を実行します。Code Mode がオンの場合にのみ利用できます。そのコード内のツール呼び出しを Claude Code がどのようにチェックするかについては、[権限チェック](https://code.claude.com/docs/ja/code-mode.md#permission-checks)を参照してください |
 | `ReportFindings` | コードレビューの検出結果を構造化リストとしてレポートします。検出結果ごとにファイル、概要、失敗シナリオを含め、Claude Code がそれらをレンダリングできるようにします。Claude はアクティブなコードレビュー指示がこれを呼び出すように指示する場合に呼び出します。Claude は検出結果に、`correctness` や `test-coverage` などのオプションの `category` スラッグを付けることもできます |
 | `ScheduleWakeup` | [自分のペースで進む `/loop`](https://code.claude.com/docs/ja/scheduled-tasks#let-claude-choose-the-interval) の次の反復をスケジュールし直します。Claude は各反復の終了時にこれを呼び出して、次の反復をいつ実行するかを 1 分後から 1 時間後の間で選択します。代わりにループを終了するには、Claude はこれを `stop: true` で呼び出します。これは保留中のウェイクアップをキャンセルします。保留中のウェイクアップは[Stop フックの入力](https://code.claude.com/docs/ja/hooks.md#stop-input)の `session_crons` に表示されます |
+| `SearchMcpRegistry` | キーワードで claude.ai コネクタを検索します。クラウドセッションのみ |
 | `SearchPlugins` | claude.ai のプラグインカタログを検索します。`ListPlugins` と同じセッションで利用できます |
 | `SearchSkills` | claude.ai のスキルを検索します。`ListPlugins` と同じセッションで利用できます |
 | `SendFeedback` | 2026 年 12 月 7 日に削除されました。以前は、ユーザーがレビューして送信するためのフィードバックレポートを作成していました。[SendFeedback ツールの動作](#sendfeedback-tool-behavior)を参照してください |
@@ -65,6 +68,7 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 | `ShareOnboardingGuide` | `ONBOARDING.md` をアップロードし、チームメイトが Claude Code で開くことができる共有リンクを返します。ガイドが作成された後、`/team-onboarding` から呼び出されます。Team および Enterprise プランの claude.ai サブスクライバーが利用できます |
 | `Skill` | [スキル](https://code.claude.com/docs/ja/skills.md#control-who-invokes-a-skill)を実行します。`allowed-tools`、`disallowed-tools`、または `hooks` を設定するスキル、または [MCP サーバーからのスキル](https://code.claude.com/docs/ja/mcp.md#approvals-for-mcp-skills)を実行する前に、ユーザーの承認を求める場合があります |
 | `SubagentHandback` | サブエージェントの最終レポートを、そのサブエージェントの結果を受け取る会話に配信します。[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でのみ、[フォーク](https://code.claude.com/docs/ja/sub-agents.md#fork-the-current-conversation)以外のほとんどのサブエージェントに提供されます。分類器はレポートが配信される前にレビューします。Claude Code v2.1.271 以降が必要です |
+| `SuggestConnectors` | `SearchMcpRegistry` の結果からコネクタを提案します。クラウドセッションのみ |
 | `SuggestPluginInstall` | 追加できる[推奨プラグインのカード](https://code.claude.com/docs/ja/claude-code-on-the-web.md#plugin-suggestions-in-the-conversation)を表示します。`ListPlugins` と同じセッションで利用できます |
 | `SuggestSkills` | 追加できる claude.ai スキルのカードを表示します。`ListPlugins` と同じセッションで利用できます |
 | `TaskCreate` | タスクリストに新しいタスクを作成します。[タスクツール利用可能性](#task-tool-availability)の下にリストされているモデルでのみデフォルトで提供され、他のモデルではオプトインした場合に提供されます |
@@ -154,7 +158,14 @@ Claude は `AskUserQuestion` を使用して、決定や確認が必要な場合
 
 ## Bash ツールの動作
 
-Bash ツールは各コマンドを別々のプロセスで実行します。
+Bash ツールを使用すると、Claude はビルド、テスト、`git` コマンドなどのシェルコマンドを実行できます。個々のコマンドはシェルプロセスを共有しないため、[コマンド間で保持される状態](#what-persists-between-commands)は一部のみです。
+
+コマンドの制限と実行方法は変更できます。
+
+* コマンドがタイムアウトした場合や出力が途中で切れた場合は、[タイムアウトと出力制限](#timeout-and-output-limits)を確認してください
+* 開発サーバーなどの長時間実行プロセスの場合、Claude は[バックグラウンドコマンド](#background-commands)を開始できます
+* コマンドが使用できるメモリに上限を設けるには、[Linux と WSL のメモリ制限](#memory-limit-on-linux-and-wsl)を設定します
+* Claude Code が開始するプロセスを監査する場合は、[Windows での読み取り専用コマンド](#read-only-commands-on-windows)の実行方法を参照してください
 
 ### コマンド間で保持されるもの
 
@@ -262,6 +273,10 @@ Claude Code は、開始する他の種類のプロセスも同じ制限に対�
 * **変数が設定されていない**: Claude Code は、Anthropic がサーバーから配信する設定から他のキャップされた種類のセットを取得し、そのセットは時間とともに変わる可能性があるため、変更されないセットが必要な場合は変数を設定します。
 * **権限ゲーティングフック**: すべての種類がキャップされている場合でも、Claude Code はアクションをブロックまたはその結果を変更できるフック、およびそのようなフックが呼び出す MCP サーバーを上限から除外するため、カーネルが権限ゲーティングフックを強制終了してもブロックしていたアクションを許可することはできません。
 
+### Windows での読み取り専用コマンド
+
+Windows では、`cat notes.txt | grep TODO` などの一部の読み取り専用 Bash コマンドは、コマンドで指定されたプログラムを起動せずに Claude Code 内で実行できます。セキュリティツールや監査ツールでこれらのコマンドを [Git Bash](https://code.claude.com/docs/ja/setup.md#set-up-on-windows) で実行する必要がある場合は、[`CLAUDE_CODE_DISABLE_IN_PROCESS_SHELL_READS`](https://code.claude.com/docs/ja/env-vars#variables) 環境変数を `1` に設定してください。
+
 ## Edit ツールの動作
 
 Edit ツールは正確な文字列置換を実行します。`old_string` と `new_string` を受け取り、最初のものを 2 番目のものに置き換えます。
@@ -321,7 +336,7 @@ Claude がインタラクティブセッションを終了した後、セッシ�
 
 EnterWorktree ツールは、分離された [git worktree](https://code.claude.com/docs/ja/worktrees.md) を作成し、その中に切り替えます。`path` を指定すると、新しい worktree を作成する代わりに既存の worktree に切り替えます。
 
-* **`path` で指定できる worktree**: 初回の切り替えでは、対象は現在のリポジトリの worktree にできます。他のリポジトリを含むリポジトリでは、その中にネストされたリポジトリの worktree も指定できます。
+* **`path` で指定できる worktree**: 初回の切り替えでは、対象は現在のリポジトリの worktree にできます。他のリポジトリを含むリポジトリでは、その中にネストされたリポジトリの worktree も指定できます。v2.1.352 以降では、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)がネストされたリポジトリを拒否できます。
 * **`.claude/worktrees/` の外にあるパス**: セッションの作業ディレクトリと書き込みアクセスがその場所に移るため、Claude がそこにある worktree に切り替える前に、Claude Code はユーザーに承認を求めます。
 * **worktree 内から**: worktree セッション内からは `path` 形式のみが使用でき、対象はセッションのリポジトリの `.claude/worktrees/` 配下にある必要があります。[`isolation: worktree`](https://code.claude.com/docs/ja/sub-agents#supported-frontmatter-fields) など、作業ディレクトリが固定されたサブエージェントにも同じことが当てはまります。
 * **ツールがない場合**: [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockwritesoutsideworkingdirectories) が有効になると、Claude Code は `EnterWorktree` と `ExitWorktree` を削除するか、それらの呼び出しを拒否します。worktree での作業を続けるには、[Claude に `EnterWorktree` ツールがない](https://code.claude.com/docs/ja/worktrees#claude-has-no-enterworktree-tool)を参照してください。
@@ -662,8 +677,8 @@ Claude は WebFetch を使用して Web ページ上の情報を調べます。U
 | 許可したドメインのフェッチが失敗する | URL は [WebFetch ドメイン安全性チェック](https://code.claude.com/docs/ja/data-usage.md#webfetch-domain-safety-check)にも合格する必要があります。ただし、[`skipWebFetchPreflight`](https://code.claude.com/docs/ja/settings-reference#skipwebfetchpreflight) でチェックをオフにした場合を除きます。[WebFetch domain safety check failed](https://code.claude.com/docs/ja/errors.md#webfetch-domain-safety-check-failed) を参照してください。 |
 | auto モードでフェッチがブロックされ、プロンプトが表示されない | ドメインの許可ルールを追加します。分類器がフェッチをブロックした場合は、ターミナルで `/permissions` を開き、**Recently blocked** タブで[フェッチを承認](https://code.claude.com/docs/ja/auto-mode-config.md#review-denials)して、Claude が再試行できるようにすることもできます。 |
 | `claude -p` または Agent SDK でフェッチが拒否される | これらの実行は [Manual モードで開始し](https://code.claude.com/docs/ja/permission-modes.md#which-mode-a-non-interactive-run-starts-in)、承認が必要な呼び出しは拒否されます。許可ルールを追加するか、auto モードで開始します。 |
-| 自分の設定ファイルのルールが効果を持たない | 組織が [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) を設定している場合、Claude Code はそのルールを無視します。管理者に管理設定への追加を依頼してください。 |
-| サンドボックスの [`allowedDomains`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-alloweddomains) にドメインを追加した後もプロンプトが表示され続ける | WebFetch はそのリストを読み取らないため、WebFetch 許可ルールを追加します |
+| 自分の設定ファイルのルールが効果を持たない | 組織が [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) を設定している場合、Claude Code は `WebFetch` 呼び出しに対してそのルールを無視します。管理者に管理設定への追加を依頼してください。 |
+| サンドボックスの [`allowedDomains`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-alloweddomains) にドメインを追加した後も権限プロンプトが表示され続ける | そのリストはフェッチを承認しないため、WebFetch 許可ルールを追加します |
 | 許可していないドメインでプロンプトが表示されない | Claude Code は、事前承認済みドキュメンテーションドメインの組み込みセットに対して、また `auto` モードと `bypassPermissions` モードでは、プロンプトをスキップします。それでもプロンプトを必須にするには、そのドメインの `ask` ルールを追加します。サンドボックス化された Bash コマンドは事前承認セットを継承しません。 |
 | claude.ai のアーティファクトリンクで別のプロンプトが表示される | [共有されたアーティファクトを読む](https://code.claude.com/docs/ja/artifacts.md#read-an-artifact-shared-with-you)を参照してください |
 
@@ -763,7 +778,7 @@ WebSearch 権限ルールは指定子を取りません。`allow` または `den
 
 > [!NOTE]
 >
-> WebSearch は Claude API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)、Microsoft Foundry で利用可能です。Google Cloud の Agent Platform では Opus 4、Sonnet 4、Haiku 4.5 以降のモデルで動作します。Amazon Bedrock はサーバー側ウェブ検索ツールを公開していません。
+> WebSearch は Claude API、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)、Microsoft Foundry で利用可能です。Google Cloud の Agent Platform では Opus 4、Sonnet 4、Haiku 4.5 以降のモデルで動作します。WebSearch は Amazon Bedrock では利用できません。
 
 ### セッション検索制限
 

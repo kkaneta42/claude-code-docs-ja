@@ -135,7 +135,7 @@ v2.1.225 以降では、VS Code は `initialPermissionMode` をユーザー設�
 
 ### キーボードとセッションの設定
 
-これらの設定は、キーボードショートカットと、アイドル状態または中断されたセッションの扱いを制御します。
+これらの設定は、キーボードショートカット、通知、およびアイドル状態または中断されたセッションの扱いを制御します。
 
 | 設定 | デフォルト | 説明 | 最小バージョン |
 | :- | :- | :- | :- |
@@ -145,6 +145,7 @@ v2.1.225 以降では、VS Code は `initialPermissionMode` をユーザー設�
 | `enableReopenClosedSessionShortcut` | `true` | Cmd/Ctrl+Shift+T で[最後に閉じた Claude セッションタブを再度開きます](#vs-code-commands-and-shortcuts)。 | - |
 | `archiveInactiveSessions` | `14` | アクティビティがないまま指定した日数が経過すると、[セッションを自動的にアーカイブ](https://code.claude.com/docs/ja/vs-code-guide.md#archive-or-restore-a-session)します: `1`、`2`、`7`、または `14`。オフにするには `0` を設定します | v2.1.265 |
 | `continueAfterReload` | `true` | ウィンドウの再読み込み後、Claude は復元されたセッションで[中断されたステップを続行](https://code.claude.com/docs/ja/vs-code-guide.md#continue-conversations-after-a-reload)します | v2.1.274 |
+| `systemNotifications` | `false` | 別のウィンドウにいる間に Claude が完了したとき、または回答を必要としているときに、オペレーティングシステムから通知を受け取ります。[**New Look** 設定](#turn-the-new-look-on-or-off)がオンになっている必要があります | v2.1.354 |
 
 ### 起動の設定
 

@@ -241,10 +241,12 @@ Claude Code で Amazon Bedrock を有効にする場合、以下の点に注意�
 > [!WARNING]
 >
 > 複数のユーザーにデプロイする場合、特定のモデルバージョンをピンしてください。ピンしない場合、`sonnet` や `opus` などのモデルエイリアスは Claude Code の Amazon Bedrock 用の組み込みデフォルトに解決されます。これは最新リリースより遅れる可能性があり、アカウントでまだ利用できない場合があります。Claude Code はスタートアップ時にデフォルトが利用できない場合、[以前のモデルまたは下位層のモデルにフォールバック](#startup-model-checks)しますが、ピンすることでユーザーが新しいモデルに移行するタイミングを制御できます。
+>
+> Claude Opus 5.6 にはデータ保持の要件があります。デプロイする前に、[Amazon Bedrock でのデータ保持](#data-retention-on-amazon-bedrock)をお読みください。
 
-これらの環境変数を特定の Amazon Bedrock モデル ID に設定してください。
+モデルバージョンをピンするには、`ANTHROPIC_DEFAULT_*_MODEL` 環境変数を特定の Amazon Bedrock モデル ID に設定してください。
 
-`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、Amazon Bedrock の `opus` エイリアスは Opus 5.5 に解決されます。`ANTHROPIC_DEFAULT_SONNET_MODEL` がない場合、`sonnet` エイリアスは Sonnet 4.5 に解決されます。[Mantle](#use-the-mantle-endpoint) のみを使用するセッションでは Sonnet 5 に解決されます。`ANTHROPIC_DEFAULT_HAIKU_MODEL` がない場合、`haiku` エイリアスは Haiku 4.5 に解決されます。v2.1.293 以降の Invoke API で Haiku 5.5 を使用するには、その [Anthropic モデル ID](#map-each-model-version-to-an-inference-profile) を渡します: `claude --model claude-haiku-5-5`。
+Amazon Bedrock での各エイリアスのデフォルトバージョンについては、[モデルエイリアス](https://code.claude.com/docs/ja/model-config.md#model-aliases)を参照してください。v2.1.293 以降の Invoke API で Haiku 5.5 を使用するには、その [Anthropic モデル ID](#map-each-model-version-to-an-inference-profile) を渡します: `claude --model claude-haiku-5-5`。
 
 この例では各エイリアスを特定のバージョンにピンしています。
 
@@ -261,18 +263,20 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='us.anthropic.claude-haiku-4-5-20251001-v1:
 | 設定内容 | `opus` エイリアスが解決する内容 |
 | :- | :- |
 | `ANTHROPIC_DEFAULT_OPUS_MODEL='us.anthropic.claude-opus-4-8'` | `us.anthropic.claude-opus-4-8`、ピンした正確な ID |
-| `ANTHROPIC_BEDROCK_REGION_PREFIX=eu` | `eu.anthropic.claude-opus-5-5`、優先プレフィックス付きの組み込みデフォルト |
+| `ANTHROPIC_BEDROCK_REGION_PREFIX=global` | `global.anthropic.claude-opus-5-6`、優先プレフィックス付きの組み込みデフォルト |
 
 現在および従来のモデル ID については、[Models overview](https://platform.claude.com/docs/en/about-claude/models/overview) を参照してください。ピン環境変数の完全なリストについては、[モデル設定](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments) を参照してください。
+
+ピンした後は、[`/model` ピッカーから古いバージョンを非表示にする](https://code.claude.com/docs/ja/model-config#model-picker-with-a-pinned-model)こともできます。
 
 ピン変数が設定されていない場合、Claude Code はこれらのデフォルトモデルを使用します。
 
 | モデルタイプ | デフォルトモデル |
 | :- | :- |
-| プライマリモデル | Opus 5.5、例えば `us-*` リージョンの `us.anthropic.claude-opus-5-5` |
-| 小型/高速モデル | Invoke API では Sonnet 4.5、例えば `us-*` リージョンの `us.anthropic.claude-sonnet-4-5-20250929-v1:0` |
+| プライマリモデル | Opus 5.6、例えば Invoke API の `us-*` リージョンでは `us.anthropic.claude-opus-5-6` |
+| 小型/高速モデル | Invoke API では Sonnet 5.6、例えば `us-*` リージョンの `us.anthropic.claude-sonnet-5-6` |
 
-v2.1.280 より前では、Amazon Bedrock のプライマリモデルは Opus 5 にデフォルト設定され、`opus` エイリアスは v2.1.219 から Opus 5 に解決されました。
+Invoke API では、リージョンによっては古いモデルバージョンのままになる場合があります。[デフォルトモデルがリージョン外で実行される場合](#when-a-default-model-would-run-outside-your-region)を参照してください。
 
 セッションタイトル生成などのバックグラウンドタスクは、小型/高速モデル（通常は Haiku クラスモデル）を使用します。Invoke API では、一部のアカウントまたはリージョンでは Haiku が有効になっていない可能性があるため、Claude Code はバックグラウンドタスクにデフォルト Sonnet モデルを使用します。[Mantle](#use-the-mantle-endpoint) のみを使用するセッションでは、バックグラウンドタスクはプライマリモデルを使用します。2 つの選択がどのモデルがそれらを実行するかを変更します。
 
@@ -281,7 +285,10 @@ v2.1.280 より前では、Amazon Bedrock のプライマリモデルは Opus 5 
 
 > [!WARNING]
 >
-> Opus モデルは Sonnet モデルよりトークンあたりの価格が高いため、プライマリモデルをピンしない場合は Opus のレートで請求されます。Sonnet 4.5 をプライマリモデルとして使用するには、`ANTHROPIC_MODEL` をその完全なモデル ID に設定してください。Invoke API では、`ANTHROPIC_DEFAULT_SONNET_MODEL` でデフォルトを指定し、`ANTHROPIC_DEFAULT_OPUS_MODEL` を設定していないデプロイでは、[`enforceAvailableModels`](https://code.claude.com/docs/ja/model-config#enforce-the-allowlist-for-the-default-model) が有効になっている場合を除き、指定した Sonnet モデルがデフォルトとして維持されます。
+> Opus モデルは Sonnet モデルよりトークンあたりの価格が高いため、プライマリモデルをピンしない場合は Opus のレートで請求されます。Sonnet をプライマリモデルとして使用するには、次のいずれかを行ってください。
+>
+> * `ANTHROPIC_MODEL` を Sonnet の完全なモデル ID に設定します。
+> * Invoke API では、`ANTHROPIC_DEFAULT_SONNET_MODEL` を設定し、`ANTHROPIC_DEFAULT_OPUS_MODEL` は未設定のままにします。これは [Default モデルに対する許可リストの強制](https://code.claude.com/docs/ja/model-config.md#enforce-the-allowlist-for-the-default-model)がオフの場合にのみ機能します。
 
 モデルをさらにカスタマイズするには、以下のいずれかの方法を使用してください。
 
@@ -306,6 +313,17 @@ export ANTHROPIC_MODEL='arn:aws:bedrock:us-east-2:your-account-id:application-in
 >
 > プロンプトキャッシングは一部の Amazon Bedrock リージョンで利用できない場合があります。キャッシュトークンカウントがゼロのままの場合、Amazon Bedrock ドキュメントの [サポートされているモデル、リージョン、および制限](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html#prompt-caching-models)を確認してください。
 
+#### Amazon Bedrock でのデータ保持
+
+Claude Opus 5.6 は、AWS リージョンで提供されている場合の[デフォルトの Opus モデル](https://code.claude.com/docs/ja/model-config.md#model-aliases)であり、[Covered Model](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) です。Anthropic または AWS が、アカウントでゼロデータ保持のもとでこのモデルを使用できることを確認している場合を除き、このモデルはプロンプトと応答を保持する[データ保持モード](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html)でのみ実行されます。
+
+* Claude Fable を使用するためなど、アカウントですでにデータ保持がオンになっている場合、Claude Code がこのモデルの使用を開始すると、プロンプトと応答が保持されます。
+* データ保持がオフで、かつアカウントがゼロデータ保持の確認を受けていない場合、Amazon Bedrock はこのモデルへのリクエストを拒否します。
+
+データ保持ありでこのモデルを使用するには、使用する各 AWS リージョンで [`aws_review` モードをオンにします](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html)。このモードでは、AWS がプロンプトと応答をレビューできます。AWS GovCloud (US) については、代わりに[そこでこのモデルを使用できるユーザー](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy#data-retention)を参照してください。
+
+ゼロデータ保持が必要な場合は、AWS または Anthropic のアカウントチームがアカウントを確認するまで Claude Opus 5.5 を使い続けてください。ユーザー向けにこれをピンするには、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で `ANTHROPIC_DEFAULT_OPUS_MODEL` 変数を `us.anthropic.claude-opus-5-5` などの ID に設定します。[Mantle](#select-a-mantle-model) では、`us.` プレフィックスを省略してください。
+
 #### 各モデルバージョンを推論プロファイルにマップする
 
 `ANTHROPIC_DEFAULT_*_MODEL` 環境変数は、モデルファミリーごとに 1 つの推論プロファイルを設定します。組織が同じファミリーの複数のバージョンを `/model` ピッカーで公開し、それぞれを独自のアプリケーション推論プロファイル ARN にルーティングする必要がある場合は、[設定ファイル](https://code.claude.com/docs/ja/settings.md#where-settings-live)の `modelOverrides` 設定を使用してください。
@@ -329,22 +347,36 @@ export ANTHROPIC_MODEL='arn:aws:bedrock:us-east-2:your-account-id:application-in
 
 ## スタートアップモデルチェック
 
-Claude Code が Amazon Bedrock で設定されて起動する場合、使用予定のモデルがアカウントでアクセス可能であることを確認します。
+起動時に、Claude Code は使用予定のモデルをアカウントで使用できるかどうかを確認します。結果は、[モデルバージョンをピン留め](#4-pin-model-versions)しているかどうかによって異なります。
 
-現在の Claude Code デフォルトより古いモデルバージョンをピン留めしている場合があります。アカウントが新しいバージョンを呼び出せる場合、Claude Code はピンを更新するよう促します。受け入れると、新しいモデル ID が[ユーザー設定ファイル](https://code.claude.com/docs/ja/settings.md)に書き込まれ、Claude Code が再起動します。拒否すると、次のデフォルトバージョン変更まで記憶されます。
+* **古いモデルバージョンをピン留めしている場合**: アカウントが、ピンと同じ[プレフィックス](#cross-region-inference-profile-prefixes)（`eu.` など）で新しいバージョンを呼び出せる場合、Claude Code はピンを更新するよう促します。受け入れると、Claude Code は新しいモデル ID を[ユーザー設定ファイル](https://code.claude.com/docs/ja/settings.md)に書き込み、再起動します。
+* **ピン留めしておらず、デフォルトモデルが利用できない場合**: Claude Code は通知を表示し、そのセッションでは以前のモデルバージョンを使用します。Opus バージョンが利用できない場合は Sonnet モデルを使用します。通知を止めるには、通知に示されたモデルを有効にするか、そのモデルのバージョンをピン留めしてください。
+* **ピン留めしておらず、デフォルトモデルのクォータがない場合**: クォータを引き上げるか[モデルバージョンをピン留め](#4-pin-model-versions)するまで、リクエストが失敗することがあります。
 
 Claude Code は、次のピンについてはチェックも更新の促しも行いません。
 
 * [管理設定](https://code.claude.com/docs/ja/managed-settings.md)の `env` ブロック内のピン
+* v2.1.354 以降では、プロジェクト設定、ローカル設定、または `--settings` で渡す設定の `env` ブロック内のピン
 * [アプリケーション推論プロファイル ARN](#map-each-model-version-to-an-inference-profile) を指すピン（管理者が管理しているため）
 
-管理設定のピンについて更新の促しが引き続き表示される場合は、Claude Code を v2.1.314 以降に更新してください。v2.1.314 より前では、受け入れた後も管理設定のピンが有効なままだったため、次回の起動時に再び促しが表示されていました。
+### デフォルトモデルがリージョン外で実行される場合
 
-モデルをピン留めしておらず、現在のデフォルトがアカウントで利用できない場合、Claude Code は現在のセッションについてフォールバックし、通知を表示します。デフォルトモデルの以前のバージョンを最初に試し、デフォルトが Opus モデルで Opus バージョンが利用できない場合、デフォルト Sonnet モデルにフォールバックします。フォールバックは保持されません。Amazon Bedrock アカウントで新しいモデルを有効にするか、[バージョンをピン留めして](#4-pin-model-versions)選択を永続的にしてください。
+Invoke API では、Claude Code はリージョンの[プレフィックス](#cross-region-inference-profile-prefixes)で古いモデルバージョンを維持することがあります。
+
+* **EU またはアジア太平洋のプレフィックスの場合**: アカウントがリージョンのプレフィックスで 5.6 バージョンを一覧表示するまで、Opus 5.5 と Sonnet 4.5 はそれぞれデフォルトのままです。
+* **`<model> would run outside your AWS region` と表示される場合**: セッションは古いバージョンを使用します。
+
+リクエストは引き続き `global.` 推論プロファイルに送られることがあります。例えば次の場合です。
+
+* ユーザーまたは設定が、Anthropic モデル ID で新しいモデルバージョンを選択している
+* アカウントが Opus 5.5 と 5.6、または Sonnet 4.5 と 5.6 を `global.` でのみ一覧表示している
+* [スタートアップチェック](#startup-model-checks)がタイムアウトし、プレフィックスが EU またはアジア太平洋のものではない
+
+ターミナルセッションでプレフィックスを制御するには、[モデル ID をピン留め](#4-pin-model-versions)してください。
 
 ### 特定のモデルでセッションを開始する
 
-特定の Sonnet または Opus バージョンでセッションを開始する場合（例えば `--model`、`ANTHROPIC_MODEL`、または[`model` 設定](https://code.claude.com/docs/ja/settings-reference#model)を使用）、そのバージョンは一致する `sonnet` または `opus` エイリアスのセッションのピン留めされたデフォルトとして機能します。Claude Code は、設定したモデルが置き換える組み込みデフォルトの可用性チェックをスキップし、設定したモデルで起動し、フォールバック通知はありません。
+`--model` などで特定の Sonnet または Opus バージョンで[セッションを開始](https://code.claude.com/docs/ja/model-config.md#setting-your-model)すると、Claude Code はそのセッションの間、一致するエイリアスをそのバージョンにピン留めします。また、そのモデルが置き換えるデフォルトのスタートアップチェックもスキップします。すでにピン留めしているエイリアスは、そのバージョンを維持します。
 
 次のものでセッションを開始しても、ピンとしては機能しません。
 
@@ -353,7 +385,7 @@ Claude Code は、次のピンについてはチェックも更新の促しも�
 
 ### 記憶されたモデルの拒否
 
-スタートアップモデルチェックでアカウントが呼び出せないモデルが見つかった場合、Claude Code はこのマシンで最大 1 日間その拒否を記憶できます。最後のチェックから 10 分が経過すると、Claude Code は現在のデフォルトモデルについて記憶された拒否を起動時に再度チェックします。これにより、管理者が再度有効にしたデフォルトが戻ります。メモリをオフにするには、[`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/ja/env-vars)を設定してください。
+スタートアップモデルチェックでアカウントが呼び出せないモデルが見つかった場合、Claude Code はこのマシンで最大 1 日間その拒否を記憶できます。管理者が現在のデフォルトモデルを再度有効にした場合は、最後のチェックから少なくとも 10 分経過してから Claude Code を起動すると、そのモデルを再び使用できます。Claude Code が拒否を記憶しないようにするには、[`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/ja/env-vars)を設定してください。
 
 ### 組織がモデルの許可リストを強制する場合
 
@@ -407,9 +439,8 @@ Amazon Bedrock の [Invoke API](https://docs.aws.amazon.com/bedrock/latest/APIRe
 
 ```bash theme={null}
 export ANTHROPIC_BEDROCK_REGION_PREFIX=global
-# us-* リージョンでは、プライマリモデルは
-# us.anthropic.claude-opus-5-5 の代わりに
-# global.anthropic.claude-opus-5-5 に解決されます
+# us-* リージョンでは、プライマリモデルは us.anthropic.claude-opus-5-6 の代わりに
+# global.anthropic.claude-opus-5-6 に解決されるようになります
 ```
 
 優先プレフィックスは保証ではなく、リージョンから来ているか変数から来ているかに関わらず、単なる優先度です。Claude Code がそれを適用する方法は、アカウント内のプロファイル可用性を確認できるかどうかによって異なります。
@@ -488,7 +519,7 @@ Claude Code に必要な権限を持つ IAM ポリシーを作成します。
 
 Haiku 5.5 も、Invoke API ではデフォルトで 1M ウィンドウで実行されます。アプリケーション推論プロファイル ARN は、[`modelOverrides`](#map-each-model-version-to-an-inference-profile) のエントリがそのモデルを ARN にマッピングしている場合に 1M ウィンドウを使用します。代わりに 200K ウィンドウを維持するには、[`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/ja/model-config#turn-off-1m-context) を設定します。
 
-Invoke API 上の Opus 4.6 と Sonnet 4.6 は、`[1m]` バリアントを選択すると 1M ウィンドウを使用します。[セットアップウィザード](#sign-in-with-bedrock)は、モデルをピン留めするときに 1M コンテキストオプションを提供します。代わりに手動でピン留めしたモデルで有効にするには、モデル ID に `[1m]` を追加します。ピンを変更せずに 1M ウィンドウを使用する方法を含む詳細については、[サードパーティデプロイ用にモデルをピン留めする](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments)を参照してください。
+Invoke API 上の Opus 4.6 と Sonnet 4.6 は、`[1m]` バリアントを選択すると 1M ウィンドウを使用します。[セットアップウィザード](#sign-in-with-bedrock)は、これらのいずれかのモデルをピン留めするときに 1M コンテキストオプションを提供します。代わりに手動でピン留めしたモデルで有効にするには、モデル ID に `[1m]` を追加します。ピンを変更せずに 1M ウィンドウを使用する方法を含む詳細については、[サードパーティデプロイ用にモデルをピン留めする](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments)を参照してください。
 
 v2.1.287 より前は、Fable モデルと Opus 4.7 以降は Invoke API ではデフォルトで 200K ウィンドウで実行され、`[1m]` サフィックスを付けることで 1M ウィンドウを使用していました。
 

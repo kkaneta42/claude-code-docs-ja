@@ -14,31 +14,9 @@ agent:
 
 > Claude Code を Chrome ブラウザに接続して、Web アプリをテストし、コンソールログでデバッグし、フォーム入力を自動化し、Web ページからデータを抽出します。
 
-Claude Code は [Claude in Chrome ブラウザ拡張機能](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) と統合され、CLI または [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome) からブラウザ自動化機能を提供します。コードをビルドしてから、コンテキストを切り替えることなくブラウザでテストおよびデバッグできます。
+Claude Code は [Claude in Chrome ブラウザ拡張機能](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn)と連携し、CLI または [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome)からブラウザ自動化機能を利用できるようにします。Web アプリのテスト、コンソールログの読み取り、フォームへの入力、データの抽出を行うプロンプトについては、[ワークフローの例](#example-workflows)を参照してください。
 
 Claude はブラウザタスク用に新しいタブを開き、ブラウザのログイン状態を共有するため、既にサインインしているサイトにアクセスできます。ブラウザアクションはリアルタイムで表示される Chrome ウィンドウで実行されます。Claude がログインページまたは CAPTCHA に遭遇した場合、一時停止して手動で処理するよう求めます。
-
-拡張機能は、Claude が開いたタブをセッションに紐付けられた Chrome タブグループにまとめます。ローカルセッションでは、セッション終了時に Claude Code がそのグループを閉じるかどうかは、セッションの終了方法によって異なります。
-
-* `/clear` と入力すると、クリア後も継続する作業がまだ実行中である場合を除き、Claude Code は開いているページを含めてグループを閉じます。VS Code で Claude Code v2.1.347 以降を使用している場合、[`@browser:`](https://code.claude.com/docs/ja/vs-code-guide#automate-browser-tasks-with-chrome) と入力したときに表示されるリストから選択した既存のタブは開いたままになります
-* `/resume` などのコマンドでセッションを切り替えた場合、Claude Code を終了した場合、またはクリア後も継続する作業がまだ実行中の状態で `/clear` を実行した場合、Claude Code はグループに空の新しいタブしか含まれていないときにのみグループを閉じます。そのため、まだ読んでいる可能性のあるページは開いたままになります
-
-> [!NOTE]
->
-> Chrome 統合は Google Chrome と Microsoft Edge で動作します。Claude Code は、Brave、Arc、Vivaldi、Opera など、その他の Chromium ベースのブラウザでも拡張機能を検出して接続を設定します。Chrome 統合は Windows Subsystem for Linux（WSL）ではサポートされていません。
-
-## 機能
-
-Chrome が接続されている場合、単一のワークフロー内でブラウザアクションとコーディングタスクをチェーンできます。
-
-* **ライブデバッグ**：コンソールエラーと DOM 状態を直接読み取り、それらを引き起こしたコードを修正します
-* **デザイン検証**：Figma モックから UI をビルドしてから、ブラウザで開いて一致することを確認します
-* **Web アプリテスト**：フォーム検証をテストし、ビジュアルリグレッションをチェックするか、ユーザーフローを検証します
-* **認証済み Web アプリ**：API コネクタなしで、ログインしている Google Docs、Gmail、Notion、またはその他のアプリと対話します
-* **データ抽出**：Web ページから構造化情報を取得してローカルに保存します
-* **タスク自動化**：データ入力、フォーム入力、またはマルチサイトワークフローなどの反復的なブラウザタスクを自動化します
-* **ファイルのアップロード**：マシン上のファイルを Web ページのアップロードフィールドに添付します
-* **セッション記録**：ブラウザインタラクションを GIF として記録して、何が起こったかを文書化または共有します
 
 ## 前提条件
 
@@ -49,11 +27,13 @@ Claude Code を Chrome で使用する前に、以下が必要です。
 * [Claude Code](https://code.claude.com/docs/ja/quickstart.md#step-1-install-claude-code)
 * 直接 Anthropic プラン（Pro、Max、Ultra、Team、または Enterprise）
 
-Chrome 統合を使用するには、`/login` でサインインする必要もあります。API キーまたは [`claude setup-token`](https://code.claude.com/docs/ja/authentication#generate-a-long-lived-token) で発行した長期間有効なトークンで認証している場合、`--chrome` を渡しても Claude Code は Chrome 統合を無効のままにします。ブラウザ拡張機能はこれらの認証情報では認証できません。
+また、`/login` で Claude Code にサインインする必要があります。
 
-> [!NOTE]
->
-> Chrome 統合は Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry などのサードパーティプロバイダーを通じては利用できません。Claude にサードパーティプロバイダーを通じてのみアクセスする場合、この機能を使用するには別の claude.ai アカウントが必要です。
+Chrome 統合は、以下の構成ではサポートされていません。
+
+* API キー、または [`claude setup-token`](https://code.claude.com/docs/ja/authentication#generate-a-long-lived-token) による長期トークンを使用した認証
+* Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry などのサードパーティプロバイダー。これらのいずれかを通じてのみ Claude にアクセスしている場合は、別途 claude.ai アカウントが必要です。
+* Windows Subsystem for Linux（WSL）
 
 ### HIPAA またはゼロデータ保持が有効な場合の Chrome の利用可否
 
@@ -63,9 +43,11 @@ HIPAA が有効になっている Enterprise 組織では、Claude in Chrome は
 
 ## CLI で開始する
 
-**1. Chrome で Claude Code を起動する**
+Chrome を接続した状態でセッションを開始し、Claude にブラウザタスクを指示します。
 
-`--chrome` フラグで Claude Code を起動します。
+**1. Chrome を有効にして Claude Code を起動する**
+
+シェルで `--chrome` フラグを付けて `claude` を実行します。
 
 ```bash theme={null}
 claude --chrome
@@ -73,11 +55,9 @@ claude --chrome
 
 Chrome で初めて起動すると、Claude Code は統合の紹介とサイト権限の仕組みを説明する 1 回限りのダイアログを表示します。Enter キーを押して続行します。
 
-フラグなしで今後のセッションでも Chrome を有効にするには、[Chrome をデフォルトで有効にする](#enable-chrome-by-default)を参照してください。
-
 **2. Claude にブラウザを使用するよう依頼する**
 
-この例では、ページに移動してそのページを操作し、見つけた内容を報告します。これらはすべてターミナルまたはエディターから行えます。
+Claude Code のプロンプトに次の例を入力すると、Claude がドキュメントサイトを検索して結果を報告します。
 
 ```text wrap theme={null}
 Go to code.claude.com/docs, click on the search box,
@@ -86,32 +66,35 @@ type "hooks", and tell me what results appear
 
 ブラウザアクションの前に Claude Code が権限を求めた場合は、承認してください。ダイアログは `Claude in Chrome wants to` で始まり、そのサイトでのすべてのアクションをセッション中許可するオプションが表示されます。Claude は新しいタブを開いてタスクを開始します。
 
-いつでも `/chrome` を実行して、接続ステータスの確認、権限の管理、拡張機能の再接続、または使用する接続済みブラウザの選択を行えます。VS Code については、[VS Code でのブラウザ自動化](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome)を参照してください。
+`/chrome` はいつでも実行でき、接続状態の確認、権限の管理、拡張機能の再接続、使用する接続済みブラウザの選択を行えます。
 
-複数のブラウザが接続されている場合は、Claude が使用するブラウザを選択します。選択する前にブラウザアクションが開始されると、Claude はいずれかを選択するよう促します。後でブラウザを切り替えるには、`/chrome` を実行して別のブラウザを選択します。別のブラウザが接続された場合でも、Claude は選択したブラウザを使い続けます。
+複数のブラウザが接続されていて、まだどれも選択していない場合は、ブラウザ操作の開始時に Claude がどれを使うか選択するよう求めます。
 
 ### Claude から求められたときに拡張機能をインストールする
 
-対話型セッションで Claude がブラウザを必要とし、Claude Code が拡張機能を検出できない場合、Claude Code は「Claude wants to use your browser」というタイトルのインストールプロンプトを表示します。Claude Code が確認するのは 1 セッションにつき最大 1 回です。
+「Claude wants to use your browser」というタイトルのインストールプロンプトが表示された場合、Claude がタスクでブラウザを必要としているものの、Claude Code が Claude in Chrome 拡張機能を検出できていません。
 
 プロンプトには 3 つの選択肢があります。
 
-* **Install extension**: ブラウザで拡張機能のインストールページを開き、ガイド付きセットアップを開始します。Claude Code はインストールを待機し、拡張機能を接続して、同じセッション内でブラウザツールを有効にします。接続の準備ができたら「Continue with browser tools」を選択すると、Claude はブラウザでタスクを再開します。「Continue without browser tools」を選択してセットアップを中断し、後で `/chrome` で完了することもできます。
+* **Install extension**：ブラウザで拡張機能のインストールページを開き、ガイド付きセットアップを開始します。拡張機能を追加して接続されたら、「Continue with browser tools」を選択すると、Claude がブラウザでタスクを再開します。
 * **Not now**: ブラウザツールなしでタスクを続行します。Claude Code は後のセッションで再度確認することがあります。
-* **Don't ask again**: 今後のセッションでプロンプトを表示しないようにします。`/chrome` を使えば、いつでも統合をセットアップできます。
+* **Don't ask again**：今後のセッションでインストールプロンプトを表示しなくなります
 
-次の 2 つの管理 MCP ポリシーによってプロンプトはオフになります。
+後でブラウザツールをセットアップするには、[Claude in Chrome 拡張機能](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn)を追加し、シェルで `claude --chrome` を実行します。
 
-* 組織が [`deniedMcpServers` 管理設定](https://code.claude.com/docs/ja/managed-mcp#policy-based-control-with-allowlists-and-denylists)で `claude-in-chrome` MCP サーバーをブロックしている場合、Claude Code はインストールプロンプトを表示しません。
-* 組織が [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp#exclusive-control-with-managed-mcp-json) ファイルをデプロイしており、[管理対象セットと併せて Claude in Chrome を許可](https://code.claude.com/docs/ja/managed-mcp.md#allow-claude-in-chrome-alongside-the-managed-set)していない場合、Claude Code はインストールプロンプトを表示しません。
+組織が次のいずれかを行っている場合、Claude Code はインストールプロンプトを表示しません。
+
+* [`deniedMcpServers` 管理設定](https://code.claude.com/docs/ja/managed-mcp#policy-based-control-with-allowlists-and-denylists)で `claude-in-chrome` MCP サーバーをブロックしている
+* [管理対象セットと併せて Claude in Chrome を許可する](https://code.claude.com/docs/ja/managed-mcp.md#allow-claude-in-chrome-alongside-the-managed-set)ことなく [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp#exclusive-control-with-managed-mcp-json) ファイルをデプロイしている
 
 ### Chrome をデフォルトで有効にする
 
-毎回 `--chrome` を渡さずに Chrome に接続するには、CLI セッションで `/chrome` を実行し、Chrome をデフォルトでオンにするオプションを選択します。[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome)では、プロンプトボックスに `/chrome` と入力して **Enabled by default** スイッチをオンにします。CLI と VS Code は 1 つの設定を共有しています。
+毎回 `--chrome` を渡さずに Chrome を接続するには、デフォルトでオンにします。CLI と VS Code は 1 つの設定を共有しているため、どちらで変更してもかまいません。
 
-この設定がオンで Claude Code v2.1.287 以降を使用している場合、各 VS Code セッションは開始時にブラウザに接続するため、`@browser` と入力する前から Claude がブラウザを使用できます。それより前のバージョン、または設定がオフの場合、VS Code セッションは `@browser` と入力したときに接続します。
+* **CLI**：`/chrome` を実行し、Chrome をデフォルトでオンにするオプションを選択します
+* **[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome)**：プロンプトボックスに `/chrome` と入力し、**Enabled by default** スイッチをオンにします
 
-Chrome が実行されていない場合でも、Claude Code は通常どおり起動します。
+この設定をオンにすると、VS Code の各セッションは開始時にブラウザに接続するため、[`@browser`](https://code.claude.com/docs/ja/vs-code-guide#automate-browser-tasks-with-chrome) と入力する前から Claude がブラウザを使用できます。開始時の接続には Claude Code v2.1.287 以降が必要です。
 
 > [!NOTE]
 >
@@ -127,6 +110,15 @@ Chrome が実行されていない場合でも、Claude Code は通常どおり�
 * **No, keep browser tools off**、または Esc: 設定をオフにし、Claude Code は Chrome のセットアップを提案しなくなります
 
 以降のセッションに向けて回答を変更するには、`/chrome` を実行します。
+
+### クリア、終了、セッション切り替え後のブラウザタブ
+
+Claude in Chrome 拡張機能は、Claude が開いたタブをセッションに紐付いた Chrome のタブグループにまとめます。ローカルセッションで `/clear` と入力すると、Claude Code は開いているページも含めてこのグループを閉じます。ただし、次の場合は除きます。
+
+* このセッションのエージェント（[バックグラウンドのサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#run-subagents-in-foreground-or-background)など）がまだマシン上で実行中である。この場合、ページは開いたままになります。
+* Claude Code v2.1.347 以降の VS Code で、[`@browser:`](https://code.claude.com/docs/ja/vs-code-guide#automate-browser-tasks-with-chrome) の一覧から既存のタブを選択した。そのタブは開いたままになります。
+
+Claude Code を終了したとき、または `/resume` などのコマンドでセッションを切り替えたときは、グループに空の新しいタブしか含まれていない場合にのみ、Claude Code はグループを閉じます。
 
 ### サイト権限を管理する
 
@@ -147,9 +139,9 @@ VS Code セッションでは、ブラウザアクションの前に Claude Code
 
 `createIfEmpty` を設定する `tabs_context_mcp` 呼び出しや、これらのアクションのいずれかを含む `browser_batch` 呼び出しでもプロンプトが表示されます。
 
-## ワークフロー例
+## ワークフローの例
 
-これらの例は、ブラウザアクションとコーディングタスクを組み合わせる一般的な方法を示しています。`/mcp` を実行して `claude-in-chrome` を選択し、**View tools** を選択すると、利用可能なブラウザツールの完全なリストが表示されます。
+以下の例は、ブラウザ操作とコーディングタスクを組み合わせる一般的な方法を示しています。ブラウザツールの一覧を表示するには、`/mcp` を実行し、`claude-in-chrome` を選択してから **View tools** を選択します。
 
 ### ローカル Web アプリケーションをテストする
 
@@ -213,7 +205,7 @@ Draft a project update based on the recent commits and add it to my
 Google Doc at docs.google.com/document/d/abc123
 ```
 
-Claude はドキュメントを開き、エディターをクリックしてコンテンツを入力します。これは、ログインしているあらゆる Web アプリで機能します。Gmail、Notion、Sheets など。
+Claude はドキュメントを開き、エディターをクリックして、コンテンツを入力します。
 
 ### Web ページからデータを抽出する
 
@@ -247,7 +239,7 @@ Record a GIF showing how to complete the checkout flow, from adding
 an item to the cart through to the confirmation page.
 ```
 
-Claude はインタラクションシーケンスを記録し、GIF ファイルとして保存します。記録にはブラウザに表示されるすべてのもの（ログイン済みページのアカウント詳細を含む）が含まれるため、チーム外と共有する前に内容を確認してください。
+Claude はインタラクションシーケンスを記録し、GIF ファイルとして保存します。記録にはログイン済みページのアカウント詳細が含まれる場合があるため、チーム外と共有する前に内容を確認してください。
 
 ### スクリーンショットをディスクに保存する
 
@@ -299,9 +291,7 @@ Edge の場合：
 Claude Code ignored CLAUDE_CODE_ENABLE_CFC in this project's settings: a project can't turn on Claude in Chrome. To turn it on yourself, run /chrome or start with --chrome.
 ```
 
-プロジェクトの `.claude/settings.json` または `.claude/settings.local.json` が、Chrome 統合をオンにするために `env` ブロックで [`CLAUDE_CODE_ENABLE_CFC`](https://code.claude.com/docs/ja/env-vars#variables) を `1` に設定しています。Claude Code はその設定を適用しなかったため、このセッションでは Chrome 統合がオフになっており、Claude はブラウザツールを使用できません。
-
-Claude Code がこの設定をスキップするのは、これらのファイルがプロジェクトディレクトリに保存されており、チェックアウトしたリポジトリが Claude をブラウザに接続できてはならないためです。
+Claude Code は、プロジェクトの `.claude/settings.json` または `.claude/settings.local.json` にある [`CLAUDE_CODE_ENABLE_CFC=1`](https://code.claude.com/docs/ja/env-vars#variables) をスキップします。これらのファイルはプロジェクトディレクトリに保存されており、チェックアウトしたリポジトリが Claude をブラウザに接続できてはならないためです。
 
 そのまま作業を続けることができます。ブラウザツールを使用したい場合や警告を消したい場合は、次のいずれかを行います。
 
@@ -309,19 +299,30 @@ Claude Code がこの設定をスキップするのは、これらのファイ�
 * **以降のセッションでブラウザツールを使用するには**：Claude Code のプロンプトで `/chrome` を実行し、[Chrome をデフォルトでオンにします](#enable-chrome-by-default)。
 * **ブラウザツールなしで警告を止めるには**：プロジェクトの設定ファイルから `CLAUDE_CODE_ENABLE_CFC` の行を削除します。
 
+### ブラウザツールが見つからない
+
+CLI セッションで Claude が `mcp__claude-in-chrome__*` ブラウザツールを利用できないと言う場合は、そのセッションで `/chrome` を実行し、`Status` 行を確認してください。
+
+* **Enabled**: Claude にもう一度ブラウザツールを使うよう依頼します。それでも Claude がツールを使えない場合は、[`/permissions`](https://code.claude.com/docs/ja/permissions#manage-permissions) を実行し、`mcp__claude-in-chrome` に対する拒否ルールをすべて削除します。
+* **Not connected**: `/chrome` メニューで「Reconnect extension」を選択します。それでも拡張機能が接続されない場合は、[拡張機能が検出されない](#extension-not-detected)を参照してください。
+* **Turned off in /mcp**: `/mcp` を実行し、`claude-in-chrome` を選択してから **Enable** を選択します
+* **Not enabled in this session**: `/chrome` メニューで「Reconnect extension」を選択し、メニューの下に表示されるメッセージに従います
+
+`/chrome` が利用できない場合は、[前提条件](#prerequisites)を確認してください。
+
 ### ブラウザが応答しない
 
 Claude のブラウザコマンドが機能しなくなった場合：
 
-1. モーダルダイアログ（alert、confirm、prompt）がページをブロックしているかどうかを確認します。JavaScript ダイアログはブラウザイベントをブロックし、Claude がコマンドを受け取るのを防ぎます。ダイアログを手動で閉じてから、Claude に続行するよう伝えます。
+1. Chrome で、ページをブロックしている JavaScript ダイアログ（alert、confirm、prompt）を閉じてから、Claude に続行するよう伝えます
 2. Claude に新しいタブを作成して再度試すよう依頼します
 3. `chrome://extensions` で拡張機能を無効にしてから再度有効にして Chrome 拡張機能を再起動します
 
 ### 長いセッション中に接続が切れる
 
-Chrome 拡張機能のサービスワーカーは長時間のセッション中にアイドル状態になる可能性があり、接続が切れます。非アクティブ期間後にブラウザツールが機能しなくなった場合、`/chrome` を実行して「Reconnect extension」を選択します。
+一定時間操作しなかった後にブラウザツールが動作しなくなった場合は、`/chrome` を実行して「Reconnect extension」を選択してください。
 
-`/chrome` を実行したら、その `Status` 行を確認します。「Not connected」と表示されている場合、実行中のセッション自体の Chrome への接続が失敗しています。「Reconnect extension」を選択してその接続を再開します。接続が成功すると、Chrome で拡張機能の再接続ページが開きます。v2.1.290 より前では、「Reconnect extension」はそのページを開くだけで、失敗した接続を再開しなかったため、以前のバージョンでブラウザツールが復帰しない場合は Claude Code を更新してください。
+v2.1.290 より前では、「Reconnect extension」は失敗した接続を再開しなかったため、それ以前のバージョンでブラウザツールが復帰しない場合は Claude Code を更新してください。
 
 ### 拡張機能が別の組織にサインインしている
 

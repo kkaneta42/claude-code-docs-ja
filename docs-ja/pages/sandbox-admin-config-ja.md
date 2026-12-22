@@ -139,6 +139,7 @@ Claude Code のプロンプトで `/status` を実行します。`Setting source
 
 * `excludedCommands`
 * [`filesystem.allowWrite`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-allowwrite)
+* [`filesystem.ask`](https://code.claude.com/docs/ja/settings-reference#sandbox-filesystem-ask)
 * [`network.allowUnixSockets`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowunixsockets)
 * [`network.allowMachLookup`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-allowmachlookup)
 * [`ignoreViolations`](https://code.claude.com/docs/ja/settings-reference#sandbox-ignoreviolations)

@@ -14,7 +14,7 @@ agent:
 
 > デバイス管理インフラストラクチャを必要とせずに、サーバー配信設定を通じて組織全体で Claude Code を一元的に構成します。
 
-サーバー管理設定により、組織の所有者は claude.ai コンソールの [**Organization settings > Claude Code > Managed settings**](https://claude.ai/admin-settings/claude-code) から Claude Code を一元的に構成できます。Claude Code クライアントは、ユーザーが対象となる認証情報を使用して、サーバー管理配信がサポートされているプラットフォームで認証すると、これらの設定を自動的に取得します。対象となる認証情報とプラットフォームについては、[プラットフォームの可用性](#platform-availability)を参照してください。
+サーバー管理設定により、組織の Owner は claude.ai コンソールの [**Organization settings > Claude Code > Managed settings**](https://claude.ai/admin-settings/claude-code) から Claude Code を一元的に構成できます。Claude Code クライアントは、ユーザーが対象となる認証情報を使用して、サーバー管理配信がサポートされているプラットフォームで認証すると、これらの設定を自動的に取得します。対象となる認証情報とプラットフォームについては、[プラットフォームの可用性](#platform-availability)を参照してください。
 
 > [!NOTE]
 >
@@ -53,7 +53,7 @@ Team または Enterprise の組織で、このページにアクセス権がな
 
 設定を JSON として追加します。OS レベルのポリシー配信に限定された設定を除き、[`settings.json` で使用できるすべての設定](https://code.claude.com/docs/ja/settings-reference#all-settings)がサポートされます。その短いリストについては[現在の制限事項](#current-limitations)を参照してください。これには、[フック](https://code.claude.com/docs/ja/hooks.md)、[環境変数](https://code.claude.com/docs/ja/env-vars.md)、および `allowManagedPermissionRulesOnly` などの[管理設定専用の設定](https://code.claude.com/docs/ja/managed-settings.md#managed-only-settings)が含まれます。
 
-この例では、権限の拒否リストを強制し、ユーザーが権限をバイパスできないようにし、権限ルールを管理設定で定義されたものに制限します。`Bash(curl *)` ルールは [Claude が記述するとおりの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits) `curl` にマッチし、`/usr/bin/curl` や `sh -c 'curl …'` にはマッチしません。コマンドのテキストに依存しないネットワークの強制には、[`allowManagedDomainsOnly` を含む `sandbox` ブロック](https://code.claude.com/docs/ja/sandboxing#configure-the-sandbox-for-your-organization)を追加してください。
+この例では、権限の拒否リストを強制し、`bypassPermissions` モードをオフにし、開発者の設定のうちどの[権限ルール](https://code.claude.com/docs/ja/settings-reference.md#allowmanagedpermissionrulesonly)が適用されるかを制限します。
 
 ```json theme={null}
 {
@@ -69,6 +69,8 @@ Team または Enterprise の組織で、このページにアクセス権がな
   "allowManagedPermissionRulesOnly": true
 }
 ```
+
+最初の拒否ルールは [Claude が記述するとおりの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits) `curl` にマッチし、`sh -c 'curl …'` にはマッチしません。コマンドのテキストに依存しないネットワークの強制には、[`allowManagedDomainsOnly` を含むサンドボックスブロック](https://code.claude.com/docs/ja/sandbox-admin-config)を追加してください。
 
 フックは `settings.json` と同じ形式を使用します。
 
@@ -356,10 +358,11 @@ Claude Code は、サーバーから配信された値をキャッシュされ�
 
 ### セキュリティ承認ダイアログ
 
-承認ダイアログを表示できる対話型セッションでは、次の両方が当てはまる場合、Claude Code v2.1.315 以降はダイアログをスキップし、確認せずに配信された設定を適用します。
+承認ダイアログを表示できる対話型セッションでは、次のすべてが当てはまる場合、Claude Code v2.1.315 以降はダイアログをスキップし、確認せずに配信された設定を適用します。
 
 * Claude Code が、`/login` または `claude auth login` で保存された Team または Enterprise の claude.ai ログインを使用して `api.anthropic.com` から設定をフェッチする
 * マシンの [MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#which-managed-source-supplies-login-keys)にある [`forceLoginOrgUUID`](https://code.claude.com/docs/ja/settings-reference#forceloginorguuid) 設定が未設定であるか、ログインの組織を含んでいる
+* v2.1.337 以降では、マシンが `forceLoginOrgUUID` を設定していない場合、その [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/ja/settings-reference#allowedadminconsoleorguuids) 設定が未設定であるか、ログインの組織を含んでいる
 
 ダイアログを表示できるその他の対話型セッションでは、Claude Code は承認が必要な設定を適用する前にユーザーに確認します。これには、API キー、`CLAUDE_CODE_OAUTH_TOKEN` 変数、または [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)のサインインを使用して設定をフェッチするセッションが含まれます。このドキュメントでダイアログが表示されると記載している箇所は、これらのセッションについて説明しています。
 
@@ -379,30 +382,27 @@ Claude Code は、サーバーから配信された値をキャッシュされ�
 
 Claude Code は承認を設定ディレクトリに記録します。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) を設定していない場合、このディレクトリは `~/.claude` です。何が記録されるかは、設定フェッチが使用する認証情報によって異なります。
 
-* **`/login` または `claude auth login` で保存された claude.ai ログイン、または[キーレスの Console サインイン](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key)**: 組織ごとに 1 つの承認で、最後に承認したアカウントが保持します。
+* **`/login` または `claude auth login` で保存された claude.ai ログイン、または[キーレスの Console サインイン](https://code.claude.com/docs/ja/authentication.md#sign-in-without-an-api-key)**: 組織ごとに 1 つの承認で、最後に承認したアカウントが保持します。Claude Code が[承認を求める](#security-approval-dialogs)セッションでは、承認が必要な設定が変更されたとき、または別のアカウントがその組織にサインインしたときに、ダイアログが再表示されます。
 * **[Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)のサインイン**: ゲートウェイごとに 1 つの承認です。
 
-  同じゲートウェイからサインアウトして再度サインインした場合、承認が必要な設定が変更されていない間は、Claude Code はダイアログを再表示しません。Claude Code は、それらの設定が変更されたとき、別のゲートウェイにサインインしたとき、同じゲートウェイの新しい証明書を受け入れたときに、ダイアログを再表示します。
+  承認が必要な設定が変更されたとき、別のゲートウェイにサインインしたとき、または同じゲートウェイの新しい証明書を受け入れたときに、ダイアログが再表示されます。
 
   プレーン HTTP で到達するループバックの開発用ゲートウェイについては、Claude Code は承認を保存しないため、サインインするたびにダイアログが再表示されます。
 * **その他の認証情報**（API キーや `CLAUDE_CODE_OAUTH_TOKEN` など）: 配信された設定に対する 1 つの承認で、その設定ディレクトリ内の設定のキャッシュコピーとともに保持されます。Claude Code は、承認が必要な設定が変更されたとき、および `/logout` または `claude auth logout` を実行した後にダイアログを再表示します。これらのコマンドはいずれもキャッシュコピーを削除します。
 
 `sandbox.credentials` または `sandbox.network.tlsTerminate` の承認は、同じ配信された設定内の [`sandbox.network.allowedDomains`](https://code.claude.com/docs/ja/settings-reference#sandbox-network-alloweddomains) エントリも対象とします。どちらの設定もその許可リストに作用するためです。`sandbox.network.allowedDomains` 自体は承認を必要としませんが、管理者がこれらのエントリのいずれかを追加または削除すると、ダイアログが再表示されます。
 
-v2.1.315 より前のバージョンなど、Claude Code が承認を求めるセッションで保存された claude.ai ログインを使用している場合:
+#### 承認ダイアログに応答できない場合
 
-* サインアウトして再度サインインした場合、または別の組織に切り替えて後で戻った場合、それらの設定が変更されていない間は、Claude Code はダイアログを再表示しません。ただし、その間に同じ設定ディレクトリで別のアカウントがその組織の設定を承認した場合は除きます。
-* 別のアカウントで同じ組織にサインインした場合、設定が変更されていなくても Claude Code はダイアログを再表示します。以前の承認がそのアカウントの承認に置き換わるため、元のアカウントに戻すと、Claude Code はもう一度ダイアログを表示します。
-
-Claude Code は常にダイアログを表示できるとは限りません。たとえば、次のようなケースがあります。
+以下の例は、ダイアログに応答できない場合に、承認が必要な設定がどうなるかを示しています。
 
 * **ダイアログを表示できない対話型セッション**: Claude Code は配信された設定を適用せず、最後に承認された設定を維持します。ダイアログは、表示可能な次のセッションで表示されます。
 * **`claude install` または `claude update`**: Claude Code はどちらのコマンドの実行中もダイアログを表示しません。コマンドは最後に承認された設定で実行され、ダイアログは次の対話型セッションで表示されます。[`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup) が設定されている場合や [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)のデプロイなど、Claude Code が起動時に設定フェッチを待機する場合は、代わりにコマンドの実行中にダイアログを表示し、パイプから実行したインストールは失敗します。[インストール中の `Raw mode is not supported`](https://code.claude.com/docs/ja/troubleshoot-install#raw-mode-is-not-supported-during-install) を参照してください。v2.1.246 より前では、Claude Code はこれらのコマンドの実行中にもダイアログの表示を試みていました。
 * **ターミナルに出力するがキーボードから読み取れない `claude plugin` コマンド**: Claude Code が起動時に設定フェッチを待機しない場合、コマンドは配信された設定を適用しません。[キャッシュされた設定](#fetch-and-caching-behavior)がない場合、プラグインやマーケットプレイスを変更するコマンドは[エラーで停止します](https://code.claude.com/docs/ja/errors.md#managed-settings-need-your-approval)。キャッシュされた設定がある場合は、最後に承認された設定で実行されます。ダイアログは、次にターミナルで `claude` を実行したときに表示されます。
 
-  コマンドがキーボードから読み取れないのは、Windows で入力をパイプまたはリダイレクトした場合、または macOS と Linux で入力をパイプまたはリダイレクトし、かつ `/dev/tty` も開けない場合です。出力もパイプまたはリダイレクトしている場合、その実行は代わりに非対話型となり、配信された設定はその実行に適用されます。
+  コマンドがキーボードから読み取れないのは、Windows で入力をパイプまたはリダイレクトした場合、または macOS と Linux で入力をパイプまたはリダイレクトし、かつ `/dev/tty` も開けない場合です。出力もパイプまたはリダイレクトしている場合、そのコマンドは非対話型の実行として扱われます。
 * **ユーザーが応答する前にエラーによってダイアログが閉じられた場合**: Claude Code は配信された設定を適用せず、最後に承認された設定を維持します。ダイアログは、表示可能な次のセッションで再表示されます。
-* **非対話型の実行**（`claude -p`、Agent SDK セッション、VS Code 拡張機能のチャットパネルやデスクトップアプリの Code タブでのセッションなど）：Claude Code はダイアログを表示できません。配信された設定が承認を必要とする場合、その設定はその実行に適用されます。
+* **非対話型の実行**（`claude -p`、Agent SDK セッション、VS Code 拡張機能のチャットパネルやデスクトップアプリの Code タブでのセッションなど）：Claude Code はダイアログを表示できません。承認が必要となる設定は、ゲートウェイから送信された場合、またはそれを送信した組織が [`forceLoginOrgUUID` と `allowedAdminConsoleOrgUUIDs` の条件](#security-approval-dialogs)を満たしている場合、通常はその実行に適用されます。
 
   Claude Code は設定を承認済みとして記録しません。また、通常は設定を[キャッシュしない](#fetch-and-caching-behavior)ため、次回の実行では設定を再度フェッチする必要があります。
 

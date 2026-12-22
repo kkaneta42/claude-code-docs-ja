@@ -20,7 +20,7 @@ agent:
 >
 > 別のバージョン管理システムまたはデスクトップアプリを使用している場合は、ご自身の環境に応じた手順に従ってください。
 >
-> * **その他のバージョン管理システム**：worktree には git リポジトリが必要です。[git のロジックを置き換えるフックを設定](#non-git-version-control)してください
+> * **その他のバージョン管理システム**：[git のロジックを置き換えるフックを設定](#non-git-version-control)してください
 > * **デスクトップアプリ**：[セッションを独自の worktree で実行する](https://code.claude.com/docs/ja/desktop.md#run-a-session-in-its-own-worktree)を参照してください
 
 worktree は Claude を並列で実行するいくつかの方法の 1 つで、ファイル編集を分離します。[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)は 1 つのセッション内で作業を分割し、[セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)を使用すると、Claude は worktree 内のセッション間で調査結果を受け渡せます。アプローチを比較するには [エージェントを並列で実行する](https://code.claude.com/docs/ja/agents.md) を参照するか、worktree とサブエージェントを一緒に使用するには [worktree でサブエージェントを分離する](#isolate-subagents-with-worktrees) に進んでください。
@@ -37,7 +37,7 @@ claude --worktree feature-auth
 
 別のターミナルで異なる名前を使用してコマンドを再度実行すると、2 つ目の分離されたセッションを開始できます。名前を省略すると、Claude は `bright-running-fox` などの名前を生成します。
 
-対話実行には[ワークスペースの信頼](https://code.claude.com/docs/ja/security.md)が必要です。そのディレクトリでこれまで Claude を実行したことがない場合は、そこで `claude` を 1 回実行して信頼ダイアログを受け入れてください。そうしないと、`--worktree` はエラーで終了し、それを行うよう求めます。`-p` を使用した非対話実行は信頼チェックをスキップするため、`claude -p --worktree` はそれなしで進行します。
+信頼していないディレクトリで `--worktree` を使用して対話セッションを開始する前に、そこで `claude` を 1 回実行して[信頼ダイアログ](https://code.claude.com/docs/ja/permissions.md#project-allow-rules-and-workspace-trust)を受け入れてください。この信頼がないと、Claude Code はエラーで終了します。`claude -p --worktree` ではこの手順を省略できますが、`--restricted` も渡す場合は除きます。
 
 > [!TIP]
 >
@@ -115,7 +115,7 @@ VS Code 拡張機能で worktree セッションを再開するには、[会話�
 
 ### トランスクリプトの場所
 
-Claude Code が git で作成した worktree に Claude が入るか出ると、トランスクリプトもそれに追従します。Claude Code は [`/cd`](https://code.claude.com/docs/ja/commands) と同じ方法で、セッションの新しい作業ディレクトリの下にセッションを記録するため、`/desktop` と `--resume` はそこでセッションを見つけます。終了すると同じ方法で元に戻ります。[`WorktreeCreate` フック](#non-git-version-control)によって作成された worktree は、トランスクリプトを起動ディレクトリに保持します。
+Claude Code が git で作成した worktree に Claude が入るか出ると、トランスクリプトもそれに追従します。Claude Code は [`/cd`](https://code.claude.com/docs/ja/commands) と同じ方法で、セッションの新しい作業ディレクトリの下にセッションを記録するため、`/desktop` と `--resume` はそこでセッションを見つけます。終了すると同じ方法で元に戻ります。
 
 ## Claude Code が分離を強制する仕組み
 
@@ -191,10 +191,10 @@ Claude Code の worktree 作成のデフォルトは、ほとんどのセッシ�
 
 ### ベースブランチを選択する
 
-新しい worktree はリポジトリのデフォルトブランチからブランチします。代わりに現在の作業からブランチするには、[設定](https://code.claude.com/docs/ja/settings-reference.md#worktree)で `worktree.baseRef` を設定します。この設定は 2 つの値を受け入れます。
+新しい worktree はリポジトリのデフォルトブランチからブランチします。代わりにローカルの `HEAD` からブランチするには、[設定](https://code.claude.com/docs/ja/settings-reference.md#worktree)で `worktree.baseRef` を設定します。この設定は 2 つの値を受け入れます。
 
 * `"fresh"`（デフォルト）: リモート上のリポジトリのデフォルトブランチ（通常は `main`）からブランチするため、worktree はリモートと一致するクリーンなツリーから開始します。
-* `"head"`: 現在のローカル `HEAD` からブランチするため、worktree はプッシュされていないコミットと機能ブランチの状態を保持します。進行中の作業で動作する必要があるサブエージェントを分離する場合に使用します。worktree 内では、`"head"` はメインチェックアウトの `HEAD` ではなく、その worktree の `HEAD` に解決されます。
+* `"head"`: 現在のローカル `HEAD` からブランチするため、worktree はプッシュされていないコミットを保持します。worktree 内では、`"head"` はその worktree の `HEAD` に解決されます。
 
 `worktree.baseRef` をブランチ名に設定することはできません。特定の既存ブランチから worktree を開始するには、[git で直接作成](#manage-worktrees-manually)してください。
 
@@ -204,7 +204,7 @@ Claude Code の worktree 作成のデフォルトは、ほとんどのセッシ�
 * このフェッチはターミナルでの入力を待機しません。git または ssh がパスワード、鍵のパスフレーズ、または新しい SSH ホストの確認を求める場合も、失敗として扱われます。
 * リモートが設定されていない場合、または `origin/HEAD` がローカルにキャッシュされておらずフェッチできない場合、worktree は現在のローカル `HEAD` にフォールバックします。
 
-この例では、すべての新しい worktree が現在の作業からブランチするようにします。
+この例では、新しい worktree がローカルの `HEAD` からブランチするように設定します。
 
 ```json theme={null}
 {
@@ -276,7 +276,7 @@ Claude Code は、worktree の状態を検証できない場合や、名前が�
 worktree は独自のファイルとブランチを持ちますが、以下をメインチェックアウトと共有します。
 
 * **リポジトリの `.git` ディレクトリ**: worktree 内の git コマンドは、メインリポジトリの共有 `.git` ディレクトリに書き込みます。[サンドボックス](https://code.claude.com/docs/ja/sandbox-reference.md#filesystem-isolation)が有効な場合、`git commit` などのコマンドは worktree のルートで実行されるセッションで動作します。`--worktree` はこのルートでセッションを開始します。デフォルトでは、[worktree のサブディレクトリで `claude` を実行すると、これらのコマンドは `index.lock` エラーで失敗します](https://code.claude.com/docs/ja/sandbox-troubleshooting#git-index-lock)。
-* **プラグイン**: メインチェックアウトから[プロジェクトスコープ](https://code.claude.com/docs/ja/plugins/loading.md#find-where-a-plugin-is-enabled)でインストールされたプラグインは、同じリポジトリの worktree でも読み込まれます。
+* **プラグイン**: CLI セッションでは、メインチェックアウトから[プロジェクトスコープ](https://code.claude.com/docs/ja/plugins/loading.md#find-where-a-plugin-is-enabled)でインストールされたプラグインは、worktree の `.claude/settings.json` ファイルでそれらが有効になっている場合、同じリポジトリの worktree でも読み込まれます。
 * **権限の承認**: worktree セッションで Bash コマンドに対して「Yes, and don't ask again」を選択すると、そのルールはメインのチェックアウトの `.claude/settings.local.json` に保存されます。このルールはメインのチェックアウトとリポジトリの他のすべての worktree に適用され、worktree を削除した後も残ります。
 
   Windows や、Claude Code が[リポジトリルートを使用しない](https://code.claude.com/docs/ja/settings.md#where-claude-code-looks-for-each-file)その他のケースでは、ルールはその worktree に残ります。[承認が保存される場所](https://code.claude.com/docs/ja/permissions.md#permission-system)を参照してください。

@@ -62,6 +62,7 @@ agent:
 | `running scripts is disabled on this system` または `PSSecurityException` | [npm のシムの実行を許可する](#running-scripts-is-disabled-on-this-system) |
 | `Error: claude native binary not installed` | [npm でのインストールを完了する](#native-binary-not-found-after-npm-install) |
 | `npm skipped the install script` | [npm 12 でのインストールを修正する](#fix-an-npm-12-install) |
+| npm でのインストールまたは更新中に `Native package "<name>" not found in full` | インストールを再実行する。ディスクがいっぱいの場合は、先に空き容量を確保する |
 | 更新または再インストール中に `npm error code ENOTEMPTY` | [残っているパッケージディレクトリを削除する](#npm-enotempty-during-update-or-reinstall) |
 | Windows で更新直後に `'claude' is not recognized` | [バックアップから `claude.exe` を復元する](#claude-exe-missing-after-an-update-on-windows) |
 | Windows で、インストールコマンドがスクリプトのテキストを表示するだけで何もインストールされない | [完全なインストールコマンドを実行する](#wrong-install-command-on-windows) |

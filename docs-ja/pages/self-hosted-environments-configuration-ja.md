@@ -197,11 +197,11 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 * **セッションが結果をプッシュするリポジトリ**：ランナーはセッションを失敗させ、0 以外の終了時にスクリプトの stderr の末尾をユーザーに表示します。理由は短い 1 行として stderr に書き込み、最後に書き込んでから 0 以外で終了してください。stderr にシークレットを出力せず、フックをデプロイする前に `set -x` を削除してください。
 
   git の `couldn't find remote ref` がフックの stderr の末尾約 4 KB 以内に現れた場合、ランナーは代わりにブランチが見つからないものとして報告します。そのブランチが存在する場合は、[セッションが `couldn't be found in the remote repository` または `couldn't find remote ref` で失敗する](https://code.claude.com/docs/ja/self-hosted-environments-deploy#no-longer-exists-on-the-remote)を参照してください。
-* **セッションが読み取りのみを行うリポジトリ**（実行中のセッションに追加されたリポジトリなど）：ランナーはそのリポジトリをスキップし、残りのリポジトリで続行します。ランナーは `Skipped` ステップをセッションにポストし、フックがチェックアウトパスに残したものを削除します。
+* **セッションが読み取りのみを行うリポジトリ**（実行中のセッションに追加されたリポジトリなど）：ランナーはそのリポジトリをスキップし、残りのリポジトリで続行します。ランナーは `Skipped` ステップをセッションにポストし、フックがチェックアウトパスに残したものの削除を試みます。
 
   `Skipped` ステップがチェックアウトフックに言及している場合は、ランナーのログの `[runner:warn] checkout hook failed` 行で失敗の詳細を確認してください。ステップがソース ref が `no longer exists on remote` であると示している場合は、[セッションが `couldn't be found in the remote repository` または `couldn't find remote ref` で失敗する](https://code.claude.com/docs/ja/self-hosted-environments-deploy#no-longer-exists-on-the-remote)を参照してください。スキップによってセッションにリポジトリがまったくなくなった場合、ランナーはとにかくセッションを失敗させます。
 
-フックが成功した場合、ランナーはセッション終了後にチェックアウトパスを削除します。
+ランナーは、セッション終了後にチェックアウトパスを削除、移動、またはそのまま残すことがあります。
 
 ### post-session
 
@@ -378,7 +378,7 @@ claude self-hosted-runner orchestrator \
    * **終了 1、または `--hook-timeout` の終了時点でまだ実行中**：再試行可能な失敗。セッションはバックオフして再度提供されます。10 回連続で要求が失敗すると、終了 2 以上の場合と同様にブロックされます。
    * **終了 2 以上**：再試行不可の失敗。ユーザーがセッションに新しいメッセージを送信するか、[Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) が環境の **Activity** タブでそのセッションに対して **Retry** を選択するまで、セッションは再度スポーンされることがブロックされます。
 
-   セッションがバックオフしている間は、**Activity** タブにスポーンエラーなしで **Queued** と表示されるため、フックの出力はオーケストレーターのログで確認してください。ブロックされると、セッションには **Failed** と表示されます。展開すると、フックの stderr の末尾 512 文字から取得されたスポーンエラーを確認できます。対処可能なエラーを stderr に書き込み、シークレットは書き込まないでください。シェルフックでは、[一時的な失敗を再試行可能なままにしてください](#keep-transient-failures-retryable-in-a-shell-hook)。
+   セッションがバックオフしている間は、**Activity** タブに **Queued** と表示されます。ブロックされると、**Failed** と表示されます。どちらの状態でも、セッションを展開すると、フックの stderr の末尾 512 文字から取得されたスポーンエラーを確認できます。対処可能なエラーを stderr に書き込み、シークレットは書き込まないでください。シェルフックでは、[一時的な失敗を再試行可能なままにしてください](#keep-transient-failures-retryable-in-a-shell-hook)。
 
    事前ウォーミング要求には失敗するセッションがありません。オーケストレーターはゼロ以外の終了をローカルでのみログに記録し、サーバーは `--expected-spawn-seconds` のリースが期限切れになった後にスポーンを再要求します。
 4. **`--expected-spawn-seconds` を、スポーン要求からランナー登録までの p99 時間以上に設定します。** オーケストレーターがスポーン要求を受け取った時点から測定し、ブート時間に加えて、プラットフォームでのキャパシティ待ちの時間も含めてください。この値はサーバー側のリースであり、ワークオーダーもこれと同時に期限切れになるため、ワークロードにこれより長い時間がかかるランナーは登録できません。すべてのオーケストレーターレプリカは同じ値を使用する必要があります。
@@ -663,7 +663,7 @@ env | grep -E 'CLAUDE_CODE_USE_(BEDROCK|VERTEX)'
 
 * **claude.ai からのポリシー**：[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)はこれらのセッションに届きません。Owner が Claude Code の管理者設定で設定する組織ポリシーも届かないため、Claude Code はセッション内でそれらを適用しません。依存するルールは、ランナーイメージの[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)に記述してください。
 * **アカウントのスキルとプラグイン**：これらのセッションは、各ユーザーの claude.ai アカウントで有効になっているスキルやプラグインをダウンロードしません。[各セッションの設定の組み立て方](#how-each-session’s-config-is-assembled)を参照してください。
-* **ファイル**：claude.ai やモバイルアプリ、デスクトップアプリでセッションに添付されたファイルはセッションに届かず、Claude は [`SendUserFile` ツール](https://code.claude.com/docs/ja/tools-reference)でファイルを送り返すこともできません。代わりに、入力ファイルはリポジトリまたはランナー上に配置してください。
+* **ファイル**: 開発者が claude.ai またはモバイルアプリやデスクトップアプリでセッションに添付したファイルはセッションに届かず、Claude は [`SendUserFile` ツール](https://code.claude.com/docs/ja/tools-reference)でファイルを送り返すことができません。入力ファイルは代わりにリポジトリ内またはランナー上に配置してください。
 * **モデルの選択**：Anthropic のコントロールプレーンが各セッションのモデルを送信し、モデルが指定されずにセッションが開始された場合、Claude Code はそのプロバイダーのデフォルトを使用します。ランナーの環境で `ANTHROPIC_MODEL` や `ANTHROPIC_DEFAULT_MODEL` を使ってモデルを選択することはできませんが、エイリアスの解決先を固定することはできます。
   * **`ANTHROPIC_MODEL` と `ANTHROPIC_DEFAULT_MODEL`**：プロバイダーのページの例では `ANTHROPIC_MODEL` を設定していますが、ランナーはセッションに渡す環境からこれらを削除します。
   * **ファミリーごとの固定用変数**：[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md#4-pin-model-versions) と [Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md#5-pin-model-versions) の「モデルバージョンを固定する」に記載されている変数はセッションに届きます。これらは `opus` などのエイリアスの解決先を決定するものであり、完全なモデル ID の解決先を決定するものではありません。

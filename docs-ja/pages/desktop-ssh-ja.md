@@ -46,7 +46,7 @@ SSH セッションを開始するには、手元のコンピューターのタ�
 
 **1. Add SSH connection ダイアログを開く**
 
-Desktop の **Code** タブで、ツールチップに **Runs on** または **Environment** と表示される[環境セレクター](https://code.claude.com/docs/ja/desktop.md#start-a-session)を開きます。
+Desktop の **Code** タブで、ツールチップに **Runs on** または **Environment** と表示される[環境セレクター](https://code.claude.com/docs/ja/desktop.md#start-a-session)を開きます。セレクターが表示されていない場合は、プロンプトボックスの下にある最初のコントロールであるフォルダーメニューを開き、次に **Environments** サブメニューを開きます。
 
 **Add SSH connection** を選択します。表示されない場合は、先に **Other machines** サブメニューを開きます。
 

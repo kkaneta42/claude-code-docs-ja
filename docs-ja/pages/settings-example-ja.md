@@ -242,8 +242,9 @@ agent:
 
 * `forceLoginMethod` と `forceLoginOrgUUID` は、ログイン方法と組織を固定します
 * `availableModels` と `enforceAvailableModels` は、セッションで使用できるモデルを制限します
-* `permissions.deny` は、2 つのファイル読み取りと、[Claude が記述する形式での](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits) `curl` コマンドを拒否します。また、`disableBypassPermissionsMode` はバイパス権限モードを削除します
-* [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) と [`allowManagedMcpServersOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedmcpserversonly) は、管理対象の権限と MCP の許可リストのみが適用されるようにします
+* `permissions.deny` は、2 つの[ファイル読み取りルール](https://code.claude.com/docs/ja/permissions.md#read-and-edit)を列挙し、[Claude が記述する形式での](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits) `curl` コマンドを拒否します
+* `disableBypassPermissionsMode` は、バイパス権限モードを削除します
+* [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) キーは、開発者の設定からの権限ルールのうち適用されるものを制限し、[`allowManagedMcpServersOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedmcpserversonly) は、管理対象の MCP 許可リストを適用される唯一の許可リストにします
 * `allowedMcpServers` は、MCP サーバーを URL で固定します
 * `strictKnownMarketplaces` は、1 つのプラグインマーケットプレイスを許可します
 * `sandbox` は、固定のネットワーク許可リストを使用し、サンドボックス外での再試行なしでコマンドをサンドボックス化します。その `failIfUnavailable` キーは、Anthropic がホストする環境を除き、[サンドボックスを実行できない環境で Claude Code が起動しないようにします](https://code.claude.com/docs/ja/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)
@@ -336,7 +337,7 @@ agent:
 >     // すべてのセッションからバイパス権限モードを削除
 >     "disableBypassPermissionsMode": "disable"
 >   },
->   // ユーザー、プロジェクト、ローカルの設定からの権限ルールを無視
+>   // ユーザー、プロジェクト、ローカルの設定からの権限ルールのうち、適用されるものを制限
 >   "allowManagedPermissionRulesOnly": true,
 >   // GitHub MCP サーバーのみ。ユーザーは任意のサーバーに "github" という名前を付けられるため、
 >   // 名前ではなく URL で照合する。一致しないユーザー追加サーバーは読み込まれない。リストに

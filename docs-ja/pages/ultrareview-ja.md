@@ -35,6 +35,9 @@ ultrareview は Anthropic のインフラストラクチャ上でクラウドセ
 * **Team プランと Enterprise プラン**：Claude Code v2.1.321 以降、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)へのアクセス、および組織で[使用クレジットが有効になっている](#pricing-and-free-runs)ことが必要です。それより前のバージョンでは、`/code-review ultra` は代わりにセッション内でローカルレビューを実行します。
 * **Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry**：ultrareview は利用できず、`/code-review ultra` は代わりにセッション内でローカルレビューを実行します
 * **コンプライアンス設定**：組織で Zero Data Retention が有効になっている場合、Claude Code と Cowork に [HIPAA 設定](https://code.claude.com/docs/ja/hipaa-setup.md)が適用されている場合、または[顧客管理の暗号化キー](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）を使用している場合は、ultrareview を実行できません
+* **セルフホスト環境**：組織で [**Allow self-hosted environments** 設定](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations)が有効になっている間は、Claude Code は ultrareview の開始を拒否します
+
+[フィーチャーフラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)も必要です。`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` などの環境変数を設定すると、Claude Code はこの取得をスキップします。
 
 ultrareview を実行できない場合は、`/code-review` を実行して変更をローカルでレビューしてください。
 

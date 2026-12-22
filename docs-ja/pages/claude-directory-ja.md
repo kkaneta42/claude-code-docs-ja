@@ -318,7 +318,7 @@ Claude Code は、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings
 | `projects/<project>/<session>.jsonl` | 会話トランスクリプト：メッセージ、ツール呼び出し、ツール結果、および Claude Code がモデルに送信したリクエストのシステムプロンプト、ツール定義、パラメータ |
 | `projects/<project>/<session>.orphaned-<timestamp>-<suffix>.jsonl`、`projects/<project>/<session>.jsonl.superseded-<timestamp>` | Claude Code が上書きまたは削除する代わりに脇に置いたセッションの前のトランスクリプト。セッションピッカーには表示されません |
 | `projects/<project>/<session>/subagents/` | セッショントランスクリプトと同じ形式の[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)トランスクリプト。親セッションのトランスクリプトが経過時間で削除されるときに一緒に削除されます |
-| `projects/<project>/<session>/tool-results/` | 別ファイルにこぼれた大きなツール出力、および [MCP ツールが返す画像](https://code.claude.com/docs/ja/mcp.md#images-in-tool-results)のフルサイズコピー |
+| `projects/<project>/<session>/tool-results/` | 別ファイルにこぼれた大きなツール出力、長すぎて全体を送信できなかったメッセージ、および [MCP ツールが返す画像](https://code.claude.com/docs/ja/mcp.md#images-in-tool-results)のフルサイズコピー |
 | `projects/<project>/<session>/mcp-tasks/` | 再開したセッションが実行中の [MCP タスク](https://code.claude.com/docs/ja/mcp.md#mcp-tasks-that-run-on-the-server)を再び追跡するために必要な情報、および Claude がまだ読み取っていない完了済みタスクの結果 |
 | `projects/<project>.<hash>/connector-downloads/` | Claude が[コネクタから保存した](https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them#h_4c5bd074f6)ファイル |
 | `file-history/<session>/` | Claude が変更したファイルの編集前スナップショット。[チェックポイント復元](https://code.claude.com/docs/ja/checkpointing.md)に使用されます。最新 100 個のチェックポイントのスナップショットを保持します。保持されたチェックポイントが参照していないスナップショットファイルは削除されます。ただし、各ファイルの最初のスナップショットは除きます |
@@ -327,7 +327,7 @@ Claude Code は、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings
 | `child-logs/` | [`claude remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) のセッションごとのログ。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) 変数を設定した場合も、このディレクトリは `~/.claude` に残ります。 |
 | `paste-cache/` | 大きな貼り付けの内容 |
 | `image-cache/<session>/` | Claude Code v2.1.274 以前で保存された添付画像。それ以降のバージョンでは、貼り付けた画像と添付画像を、[`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/ja/env-vars) が制御する一時ディレクトリの下にあるセッションごとの `images/` ディレクトリに保存します。スイープは、`cleanupPeriodDays` の閾値を待たずに、`image-cache/` 内にある他のセッションの残されたディレクトリを削除します。 |
-| `uploads/<session>/` | Web またはモバイルアプリから添付したファイル、およびモバイルアプリから添付した写真。[リモートコントロール](https://code.claude.com/docs/ja/remote-control.md)セッションにメッセージを送信する場合。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)への添付は、代わりにそのセッション自身のクラウド環境に保存され、マシン上には保存されません |
+| `uploads/<session>/` | [Remote Control](https://code.claude.com/docs/ja/remote-control.md)セッションにメッセージを送信するときに、Web またはモバイルアプリから添付したファイル、およびモバイルアプリから添付した写真。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)への添付は、代わりにそのセッション自身のクラウド環境に保存され、マシン上には保存されません |
 | `dev-mods/<session>/` | [Claude が作成した Mods](https://code.claude.com/docs/ja/plugins/mods/create.md#ask-claude-for-a-mod)。セッション中に作成されたもの |
 | `session-env/` | セッションごとの環境メタデータ |
 | `tasks/` | タスクツールで書き込まれたタスクリスト。リストごとに 1 つのディレクトリ |
@@ -340,11 +340,13 @@ Claude Code は、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings
 | `plugins/installed_plugins.set-aside.<date>.<hash>.json`、`plugins/installed_plugins.unreadable.<date>.<hash>.kept` | 日付付きコピー。Claude Code が [`installed_plugins.json`](https://code.claude.com/docs/ja/plugins/loading#find-plugins-on-disk) を書き直す前に作成します。削除したインストールレコード、および読み込めなかったファイルの内容 |
 | `plugins/data/.set-aside/` | 組織が同じ名前の別のマーケットプレイスに置き換えたマーケットプレイスのプラグインのデータディレクトリ。経過日数は Claude Code がそれらを移動した日から数え、プロジェクト設定でより短い `cleanupPeriodDays` を指定しても適用されません。保持するには、スイープが削除する前に別の場所に移動してください |
 | `plugins/mcpb/` | プラグインが宣言する [MCP バンドル](https://code.claude.com/docs/ja/plugins/components.md#include-a-packaged-mcpb-server)から Claude Code が展開したファイル。バンドルの経過日数は、それを最後に使用したセッションから数えます |
-| `todos/`、`statsig/`、`logs/` | 古いバージョンのレガシーディレクトリ。現在は書き込まれていません。スイープはその内容を削除してから、空のディレクトリを削除します |
+| `todos/`、`statsig/`、`logs/` | Claude Code が書き込まなくなったレガシーディレクトリ。 |
 
 `sessions/` のセッションファイル、自動メモリ、Claude Desktop および Cowork トランスクリプトは、それぞれ独自の保持ルールに従います：
 
-* **`sessions/`**：実行中の各セッションに 1 つの小さいファイルを保持します。同時実行セッションとクラッシュを検出するために使用されます。Claude Code は、セッションが終了するときに各ファイルを削除し、後のセッションが開始されたときにクラッシュの残りをクリアすることがあります。
+* **`sessions/`**：実行中の各セッションの小さなファイルが含まれます。その中には、同時実行セッションとクラッシュの検出に使用されるファイルもあります。Claude Code は、セッションが終了するときに各ファイルを削除し、後のセッションが開始されたときにクラッシュの残りをクリアすることがあります。
+
+  Claude Code は、これらのファイルから、別のマシンまたは別のコンテナ上のセッションが実行中かどうかを判断できません。複数のマシンまたはコンテナ間で `~/.claude` を共有している場合、実行中のセッションが [`claude agents --json`](https://code.claude.com/docs/ja/agent-view#list-sessions-as-json) に表示されないことがあります。
 * **`seed-admin/`**：[ultrareview](https://code.claude.com/docs/ja/ultrareview.md) または[クラウドセッションのアップロード](https://code.claude.com/docs/ja/claude-code-on-the-web.md#send-local-repositories-without-github)のためにリポジトリをパッケージ化する際に、Claude Code が作成する一時的な git ディレクトリです。アップロードが終了したとき、または中断された場合は後のセッションで、Claude Code はそのアップロードのディレクトリを削除し、`seed-admin/` 自体はそのまま残します。
 * **自動メモリ**：スイープは、プロジェクトの[自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory)ディレクトリ `projects/<project>/memory/` 内のメモリファイルを削除しません。Claude Code は、保持期間全体が空だった場合にのみそのディレクトリを削除します。v2.1.228 より前では、スイープはメモリディレクトリ内のフォルダをセッションデータとして扱い、その下の古いファイルを削除できました。
 * **Claude Desktop および Cowork トランスクリプト**：Claude Code は、Claude Desktop または Cowork で開始または最後に続行したセッションのトランスクリプトを経過期間にかかわらず保持します。これらのトランスクリプトに保持期限を設けるには、[`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) を設定します。Claude Code v2.1.248 以降が必要です。それより前のバージョンでは、`cleanupPeriodDays` の後に削除します。
@@ -483,7 +485,7 @@ claude purge ~/work/my-repo --yes
 | `~/.claude/projects/` | 過去のセッションの再開、続行、巻き戻し、およびすべてのプロジェクトの自動メモリ |
 | `~/.claude/history.jsonl` | 上矢印プロンプトリコール、`Ctrl+R` 履歴検索、`!` シェルコマンド補完 |
 | `~/.claude/paste-cache/` | リコールされたプロンプトで貼り付けたテキスト。[大きなコンテンツを貼り付ける](https://code.claude.com/docs/ja/terminal-config.md#paste-large-content)を参照 |
-| `~/.claude/uploads/` | 過去の[リモートコントロール](https://code.claude.com/docs/ja/remote-control.md)セッションがパスで参照する添付ファイル |
+| `~/.claude/uploads/` | 過去の[Remote Control](https://code.claude.com/docs/ja/remote-control.md)セッションがパスで参照する添付ファイル |
 | `~/.claude/file-history/` | 過去のセッションのチェックポイント復元 |
 | `~/.claude/stats-cache.json` | `/usage` で表示される履歴合計 |
 | `~/.claude/usage-data/` | 過去の [`/insights`](https://code.claude.com/docs/ja/costs#analyze-your-usage-patterns) レポートと、それらを構築するために使用されるキャッシュされた分析データ |

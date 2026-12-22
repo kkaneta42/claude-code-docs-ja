@@ -41,7 +41,7 @@ ZDR は Claude for Enterprise 上の Claude Code 推論をカバーします。
 
 ### Claude Code トラフィックを ZDR 組織にルーティングする
 
-ZDR は ZDR が有効化された組織に認証するリクエストに適用されます。開発者が個人アカウントまたは別の組織の API キーで Claude Code にサインインした場合、これらのセッションはカバーされません。開発者の claude.ai ログインが ZDR 組織に属することを要求するには、`forceLoginMethod` および `forceLoginOrgUUID` マネージド設定をデプロイしてください。[組織へのログインを制限する](https://code.claude.com/docs/ja/authentication.md#restrict-login-to-your-organization)を参照してください。このセクションでは、これらのキーが Claude Console ログインをどのように扱うかについても説明しています。
+ZDR は ZDR が有効化された組織に認証するリクエストに適用されます。開発者が個人アカウントまたは別の組織の API キーで Claude Code にサインインした場合、これらのセッションはカバーされません。開発者の claude.ai ログインが ZDR 組織に属することを要求するには、`forceLoginMethod` および `forceLoginOrgUUID` 管理設定をデプロイしてください。[ログインを組織に制限する](https://code.claude.com/docs/ja/authentication.md#restrict-login-to-your-organization)を参照してください。このセクションでは、これらのキーが Claude Console ログインをどのように扱うかについても説明しています。
 
 ### ZDR がカバーする内容
 
@@ -82,7 +82,11 @@ Claude for Enterprise 上の Claude Code 組織に対して ZDR が有効化さ�
 
 Claude Fable 5.2、Fable 5.1、Fable 5 は、[対象モデル](https://support.claude.com/en/articles/15425695-covered-models)であり、デフォルトで[データ保持が必要](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)です。ZDR 組織またはワークスペースがそれらを使用できるかどうかは、Claude Code ではなく対象モデルポリシーによって管理されます。組織がそれらを使用できない場合、モデルは `/model` ピッカーに表示されないか、無効化として表示され、クライアント設定に関係なくサーバーはそれに対するリクエストを拒否します。
 
-その他のモデルは ZDR の下で利用可能なままです。Fable モデルはデフォルトではなく、`best` エイリアスは Opus に解決されます。
+ほとんどのプランで[デフォルトモデル](https://code.claude.com/docs/ja/model-config.md#default-model-setting)である Claude Opus 5.6 も対象モデルです。Anthropic が、組織が自社の内部利用のために ZDR の下でこのモデルを使用する資格があることを確認し、かつお客様が必要な規約に同意した場合を除き、データ保持が必要です。資格を確認するには、Anthropic のアカウントチームに問い合わせるか、[モデル固有のデータ保持要件](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)を参照してください。その他のモデルは ZDR の下で利用可能なままです。
+
+#### ZDR の下で利用可能なモデルに切り替える
+
+`In order to access this model, your organization or workspace must have data retention enabled.` と表示された場合は、`/model claude-opus-5-5` を実行して Opus 5.5 に切り替えてください。メッセージが再び表示される場合は、[モデルを設定している場所](https://code.claude.com/docs/ja/model-config.md#setting-your-model)でモデルを変更してください。組織で使用する Opus のバージョンを選択するには、[ユーザーが使用するモデルを制御する](https://code.claude.com/docs/ja/model-config.md#control-the-model-users-run-on)を参照してください。
 
 ## ポリシー違反のためのデータ保持
 

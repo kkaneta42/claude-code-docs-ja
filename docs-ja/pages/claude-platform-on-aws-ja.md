@@ -107,7 +107,7 @@ Claude Platform on AWS は、環境に AWS 認証情報が存在する場合で�
 
 Claude Platform on AWS は、直接 Claude API と同じモデル ID を使用します。
 
-デフォルトのエイリアス `fable`、`opus`、`sonnet`、`haiku` は Claude Code の Claude Platform on AWS 用の組み込みデフォルトに解決されます。これは最新リリースより遅れる可能性があります。`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、`opus` エイリアスは Opus 5.5 に解決されます。v2.1.280 より前は、v2.1.219 以降では Opus 5 に解決されていました。
+`opus` などのモデルエイリアスは、Claude Code の Claude Platform on AWS 用の組み込みデフォルトに解決されます。これは最新リリースより遅れる可能性があります。各エイリアスのデフォルトバージョンについては、[モデルエイリアス](https://code.claude.com/docs/ja/model-config.md#model-aliases) を参照してください。
 
 Claude Code をチームにデプロイする場合、モデル ID を明示的にピン留めして、新しいリリースがすべてのユーザーを一度に移動しないようにします。
 

@@ -77,7 +77,7 @@ Code Review をセットアップする前に、以下の要件を確認して�
 * **チェック実行**：**Claude Code Review** という名前で、結果はその[詳細](https://code.claude.com/docs/ja/code-review-pull-requests.md#check-run-output)に一覧表示されます
 * **結果の代わりのメモ**：チェック実行のタイトルが **Code review found no issues** となる場合に投稿されます
 
-Code Review はレビューを実行する Claude モデルを選択し、その管理設定にモデルの選択肢はありません。レビューの徹底度を上げたり下げたりするには、[レビューレベル](#review-levels)を変更します。
+Code Review はレビューを実行する Claude モデルを選択し、その管理者設定にモデルの選択肢はありません。レビューの徹底度を上げたり下げたりするには、[レビューレベル](#review-levels)を変更します。
 
 Code Review をオンにした後、Owner は各リポジトリの[レビューを実行するタイミング](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)の設定を変更できます。どのオプションが設定されていても、リポジトリへの書き込みアクセス権を持つユーザーは、プルリクエストに `@claude review` とコメントして[レビューを開始](https://code.claude.com/docs/ja/code-review-pull-requests.md#comment-commands)できます。
 

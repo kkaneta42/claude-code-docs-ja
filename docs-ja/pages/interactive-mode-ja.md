@@ -46,8 +46,9 @@ agent:
 | `Ctrl+Enter` または `Ctrl+X Ctrl+S` | キューに入れたメッセージを今すぐ送信 | [キューに入れたメッセージ](#queue-messages-while-claude-works)とドラフトを直ちに送信します。[キューに入れたものを Claude Code が送信するとき](#when-claude-code-sends-what-you-queued)は、Claude が作業中のターンに何が起こるかについて説明しています。[シェルモード](#shell-mode-with-prefix)では、キーはコマンドをキューに入れるだけです。拡張キーを報告しないターミナルでは、`Ctrl+Enter` は通常の `Enter` として到着します。`Ctrl+X Ctrl+S` はすべてのターミナルで機能します。Claude Code v2.1.275 以降が必要です |
 | `Shift+Tab`、または Node または Bun ランタイムが VT 入力モードを有効にしない場合は Windows で `Alt+M` | 権限モードを循環 | `default`（モードインジケーターでは Manual と表示）と `acceptEdits` を切り替え、利用可能な場合はさらに `plan`、`bypassPermissions`、`auto` も順に切り替えます。[権限モード](https://code.claude.com/docs/ja/permission-modes.md)を参照してください。ファイルの権限プロンプトでは、同じキーで開いている[コメントフィールド](https://code.claude.com/docs/ja/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)を閉じます。フィールドが開いていない場合は、プロンプトにセッションの残りの間その操作を許可するオプションがあれば、そのオプションを選択します。プランの承認プロンプトでは、プランを承認します |
 | `Option+P`（macOS）または `Alt+P`（Windows/Linux） | モデルを切り替え | プロンプトをクリアせずにモデルを切り替え |
-| `Option+T`（macOS）または `Alt+T`（Windows/Linux） | 拡張思考を切り替え | 拡張思考モードを有効または無効にします。Opus 5.5、Sonnet 5.5、Haiku 5.5、または Fable モデルには効果がありません。これらは常に拡張思考を使用します。macOS で Option を Meta として設定せずに動作します |
+| `Option+T`（macOS）または `Alt+T`（Windows/Linux） | 拡張思考を切り替え | 拡張思考モードを有効または無効にします。[Opus 5.5 などのモデル](https://code.claude.com/docs/ja/model-config.md#where-you-cant-turn-thinking-off)では、思考は常にオンのままです。macOS で Option を Meta として設定せずに動作します |
 | `Option+O`（macOS）または `Alt+O`（Windows/Linux） | 高速モードを切り替え | [高速モード](https://code.claude.com/docs/ja/fast-mode.md)を有効または無効にします |
+| `Shift+Up` / `Shift+Down`、または `Ctrl+X` の後に `=` / `-` | effort レベルを変更 | 現在のセッションの effort レベルを 1 段階上または下に変更します。[ショートカットの要件](https://code.claude.com/docs/ja/model-config.md#change-the-effort-level-with-keyboard-shortcuts)を参照してください |
 
 ### テキスト編集
 

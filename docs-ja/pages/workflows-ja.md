@@ -201,7 +201,7 @@ CLI では、実行ごとのプロンプトは計画されたフェーズとこ�
 * **フック**: [`PreToolUse`](https://code.claude.com/docs/ja/hooks#pretooluse) フックから呼び出しに対して `"allow"` を返します。[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)では、フックの承認だけではワークフローは開始されないため、代わりに権限ルールまたはホストの承認を使用します。
 * **ホスト**: [`--permission-prompt-tool`](https://code.claude.com/docs/ja/cli-reference#cli-flags)、または Agent SDK では [`canUseTool`](https://code.claude.com/docs/ja/agent-sdk/permissions) コールバックがそれを承認します。
 
-デスクトップアプリでは、承認カードはワークフロー名、フェーズリスト、トークン使用量の注意を表示し、**Once**、**Always**、**Deny** アクションを表示します。進行状況ビューは、バックグラウンドタスクサイドペインに表示されます。
+デスクトップアプリでは、ワークフロー名を表示するカードから実行を承認します。進行状況ビューは、バックグラウンドタスクサイドペインに表示されます。
 
 ワークフローが生成するサブエージェントは、[権限ルール](https://code.claude.com/docs/ja/settings-reference.md#permission-settings)を使用し、Claude Code は[サブエージェントが実行される権限モード](https://code.claude.com/docs/ja/sub-agents.md#permission-modes)の下のルールによって権限モードを選択します。長い実行でプロンプトを避けるには、エージェントが必要とするツールを開始する前に許可ルールに追加します。
 
@@ -235,13 +235,13 @@ Claude Code は書き込み前に保存場所にシンボリックリンクが�
 
 保存されたワークフローは `args` パラメーターを通じて入力を受け入れることができます。スクリプトは `args` という名前のグローバルとして読み込みます。スクリプトを編集するのではなく、呼び出し時に研究質問、ターゲットパスのリスト、または構成オブジェクトを提供するために使用します。
 
-次のプロンプトは、問題番号のリストを使用して保存されたワークフローを実行します。
+次のコマンドは、issue 番号の JSON 配列を渡して保存されたワークフローを実行します。これにより、スクリプトは `args` グローバルに対して配列メソッドを呼び出せます。
 
 ```text wrap theme={null}
-Run /triage-issues on issues 1024, 1025, and 1030
+/triage-issues [1024, 1025, 1030]
 ```
 
-Claude はリストを構造化データとして渡すため、スクリプトは `args` に対して配列やオブジェクトのメソッドを直接呼び出せます。`args` が省略された場合、スクリプト内でこのグローバル変数は `undefined` になります。
+`args` が省略された場合、スクリプト内でこのグローバル変数は `undefined` になります。
 
 ## ワークフローの実行例プロンプト
 

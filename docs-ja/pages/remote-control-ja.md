@@ -33,7 +33,7 @@ Remote Control は [claude.ai/code](https://claude.ai/code) または Claude ア
 
 Remote Control を使用する前に、環境が以下の条件を満たしていることを確認してください。
 
-* **サブスクリプション**: Pro、Max、Ultra、Team、および Enterprise プランで利用可能です。API キーはサポートされていません。Team および Enterprise では、Owner が [Claude Code 管理設定](https://claude.ai/admin-settings/claude-code) で Remote Control トグルを最初に有効にする必要があります。
+* **サブスクリプション**: Pro、Max、Ultra、Team、および Enterprise プランで利用可能です。API キーはサポートされていません。Team および Enterprise では、Owner が [Claude Code 管理者設定](https://claude.ai/admin-settings/claude-code) で Remote Control トグルを最初に有効にする必要があります。
 * **カスタムロール**: Enterprise 組織が [カスタムロール](https://support.claude.com/en/articles/13930452) でアクセスを管理している場合、ロールにはクラウドセッション権限と **Claude Code remote control** 権限の両方が含まれている必要があります。どちらかが欠けていると、`/remote-control` に [`Remote Control is disabled by your organization's policy`](#remote-control-is-disabled-by-your-organizations-policy) と表示されます。Owner にロールを確認してもらい、[**Organization settings > Roles**](https://claude.ai/admin-settings/roles) で不足しているものを追加するよう依頼してください。
 * **認証**: `claude` を実行し、まだサインインしていない場合は `/login` を使用して claude.ai 経由でサインインします。適格なログインがない場合、`claude remote-control` はエラーで終了しますが、`claude --remote-control` は Remote Control がオフの状態で対話型セッションを開始します。
 * **API エンドポイント**: 以下のいずれかの構成では利用できません。
@@ -180,7 +180,7 @@ Remote Control セッションがアクティブになったら、別のデバ�
 
 * 任意のブラウザで **Claude Code が表示する URL を開く**と、[claude.ai/code](https://claude.ai/code) に移動します。
 * URL と一緒に表示される **QR コードをスキャンする**と、Claude アプリで開きます。`claude remote-control` では、スペースバーを押すと QR コードの表示を切り替えられます。
-* **[claude.ai/code](https://claude.ai/code) または Claude アプリを開き**、セッション一覧から名前でセッションを見つけます。Claude モバイルアプリでは、ナビゲーションの **Code** をタップするとセッション一覧に移動できます。Remote Control セッションは、オンライン時に緑色のステータスドット付きのコンピューターアイコンで表示されます。
+* **[claude.ai/code](https://claude.ai/code) または Claude アプリを開き**、セッション一覧から名前でセッションを見つけます。Claude モバイルアプリでは、[Code タブ](https://code.claude.com/docs/ja/mobile.md#get-the-app)を開くとセッション一覧に移動できます。
 
 接続すると、デバイスにはセッションがすでにバックグラウンドで実行しているサブエージェントとワークフローが表示されます。デバイスからそのいずれかを停止すると、Claude Code はマシン上のそのタスクを停止します。
 
@@ -204,7 +204,7 @@ Remote Control セッションがアクティブになったら、別のデバ�
 * **`/resume` による会話の切り替え**：接続されたデバイスは切り替え先の会話のタイトルや過去の履歴を受け取りませんが、双方向の新しいメッセージはターミナルで開いている会話との間でやり取りされます。デバイスから元の会話で再び作業するには、ターミナルで `/resume` を実行して元の会話に切り替えます。
 * **`/teleport` によるセッションの取り込み**：`/teleport` で[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#from-cloud-to-terminal)をターミナルに取り込むと、接続されたデバイスは取り込んだ会話の過去の履歴を受け取りません。双方向の新しいメッセージは、現在ターミナルで開いている取り込んだ会話との間でやり取りされます。
 * **自分の他のセッションからのメッセージ**：[セッション間メッセージング](https://code.claude.com/docs/ja/cross-session-messaging.md)を使用すると、同じ接続で異なるマシン上の自分のセッション間のメッセージもやり取りされます。
-* **変更の差分**：セッションのディレクトリが git リポジトリ内にある場合、接続されたデバイスの差分ペインに変更が表示されます。リポジトリのデフォルトブランチより先行するコミットがあるブランチでは、ペインにはデフォルトブランチから分岐して以降の変更が、コミットされていない編集も含めて表示されます。デフォルトブランチ自体、またはデフォルトブランチより先行していないブランチでは、コミットされていない変更のみが表示されます。
+* **変更の差分**: セッションのディレクトリが git リポジトリ内にある場合、接続されたデバイスの差分ペインに変更内容が表示されます。リポジトリのデフォルトブランチから分岐し、デフォルトブランチより先行するコミットがあるブランチでは、ペインには分岐以降の変更が、コミットされていない編集も含めて表示されます。デフォルトブランチそのもの、またはデフォルトブランチより先行していないブランチでは、ペインにはコミットされていない変更のみが表示されます。
 * **モデル**：接続されたデバイスから[モデル](https://code.claude.com/docs/ja/model-config.md)を選択すると、Claude Code はそのモデルでセッションを実行します。Claude Code v2.1.238 以降が必要です。デバイスのモデルコントロールで選択したモデルは現在のセッションにのみ適用されます。デバイスからインタラクティブセッションに `/model <name>` を送信すると、Claude Code は新しいセッションのデフォルトも設定します。
 * **effort レベル**：接続されたデバイスから `/effort` またはデバイスの effort コントロールで [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)を設定すると、Claude Code はそれをマシン上のセッションに適用します。`CLAUDE_CODE_EFFORT_LEVEL` でレベルを固定している場合、セッションはそのレベルを維持します。effort コントロールからレベルを選択するには、マシン上で Claude Code v2.1.234 以降が必要です。
 * **接続失敗後の再接続**：`/remote-control` を実行して再接続します。その間にコンテキスト圧縮によって会話が書き換えられたか、`/resume` で会話を切り替えた場合、Claude Code は使用していたサーバーセッションをアーカイブします。そのセッションは、claude.ai/code の[アーカイブされたセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#find-an-archived-session)から引き続き見つけられます。
@@ -346,11 +346,11 @@ Chrome などの一部のブラウザは、Device Bound Session Credentials（DB
 
 メンバーがサインインできない場合、管理者は管理コンソールで **Sign out everywhere** を使用してそのメンバーのすべてのセッションと登録されたデバイスを取り消すことができます。その後、メンバーは保持しているデバイスを再登録します。
 
-## リモートコントロール対クラウドセッション
+## Remote Control 対クラウドセッション
 
-リモートコントロールと[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は、どちらも claude.ai/code インターフェースを使用します。主な違いは、セッションが実行される場所です。リモートコントロールはお客様のマシン上で実行されるため、ローカル MCP サーバー、ツール、プロジェクト設定が利用可能なままです。クラウドセッションはクラウドインフラストラクチャ上で実行され、デフォルトでは Anthropic が管理します。
+Remote Control と[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)は、どちらも claude.ai/code インターフェースを使用します。主な違いは、セッションが実行される場所です。Remote Control はお客様のマシン上で実行されるため、ローカル MCP サーバー、ツール、プロジェクト設定が利用可能なままです。クラウドセッションはクラウドインフラストラクチャ上で実行され、デフォルトでは Anthropic が管理します。
 
-ローカル作業の途中で別のデバイスから続行したい場合は、リモートコントロールを使用してください。ローカルセットアップなしでタスクを開始したい場合、クローンしていないリポジトリで作業したい場合、または複数のタスクを並行して実行したい場合は、クラウドセッションを使用してください。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)は両者を組み合わせたもので、そのスレッドはクラウドで実行され、お客様がそこで要求した場合、リモートコントロールを使用して[スレッドをお客様のコンピュータで実行](https://code.claude.com/docs/ja/claude-projects.md#run-a-thread-on-your-own-computer)します。
+ローカル作業の途中で別のデバイスから続行したい場合は、Remote Control を使用してください。ローカルセットアップなしでタスクを開始したい場合、クローンしていないリポジトリで作業したい場合、または複数のタスクを並行して実行したい場合は、クラウドセッションを使用してください。[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)は両者を組み合わせたもので、そのスレッドはクラウドで実行され、お客様がそのように要求した場合、Remote Control を使用して[スレッドをお客様のコンピュータで実行](https://code.claude.com/docs/ja/claude-projects.md#run-a-thread-on-your-own-computer)します。
 
 Claude Code は、ターミナルにいない時に作業するための複数の方法を提供しています。これらは、何が作業をトリガーするか、Claude がどこで実行されるか、そしてセットアップにどの程度の手間が必要かが異なります。
 
@@ -359,11 +359,12 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | [claude.ai/code](https://claude.ai/code) または Claude モバイルアプリからセッションを開始または操作 | 自分のマシン（CLI、Desktop、または VS Code） | [`claude remote-control` または `/remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) を実行 | 別のデバイスから進行中の作業を操舵 |
 | [Channels](https://code.claude.com/docs/ja/channels.md) | Telegram や Discord などのチャットアプリ、またはあなた自身のサーバーからイベントをプッシュ | あなたのマシン（CLI） | [チャネルプラグインをインストール](https://code.claude.com/docs/ja/channels.md#quickstart)するか、[独自に構築](https://code.claude.com/docs/ja/channels-reference.md) | CI 失敗やチャットメッセージなどの外部イベントに対応 |
 | [Self-hosted environments](https://code.claude.com/docs/ja/self-hosted-environments) | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を開始し、組織の環境を選択 | あなたの組織のインフラストラクチャ | [ランナーをデプロイ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md)、Team および Enterprise プラン | ネットワーク内で実行する必要があるクラウドセッション |
+| [SSH sessions](https://code.claude.com/docs/ja/desktop-ssh.md) | [Claude Desktop](https://code.claude.com/docs/ja/desktop.md) の **Code** タブからセッションを開始し、リモートマシンを選択 | 開発用マシンやクラウド VM など、`ssh` でログインできるマシン | [SSH 接続を追加](https://code.claude.com/docs/ja/desktop-ssh.md#connect-to-a-remote-machine-and-start-a-session) | リモートマシン上でのコーディング、またはノートパソコンを閉じた後も[実行を継続できる](https://code.claude.com/docs/ja/desktop-ssh.md#leave-a-task-running)タスク |
 | [Scheduled tasks](https://code.claude.com/docs/ja/scheduled-tasks.md) | スケジュールを設定 | [CLI](https://code.claude.com/docs/ja/scheduled-tasks.md)、[Desktop](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)、または[クラウド](https://code.claude.com/docs/ja/routines.md) | 頻度を選択 | 日次レビューなどの定期的な自動化 |
 
 ## モバイルプッシュ通知
 
-リモートコントロールがアクティブな場合、Claude はお客様の電話にプッシュ通知を送信できます。
+Remote Control がアクティブな場合、Claude はお客様の電話にプッシュ通知を送信できます。
 
 プッシュは、長時間実行されるタスクが完了したときや、Claude がユーザーの判断を必要とするときに届くことがあります。プロンプトでプッシュを求めることもできます。例えば `notify me when the tests finish` のようにです。以下の 2 つのオン/オフトグルを除いて、イベントごとの設定はありません。
 
@@ -387,7 +388,7 @@ Claude Code は、ターミナルにいない時に作業するための複数�
 
 通知が届かない場合：
 
-* `/config` に **No mobile registered** と表示されている場合は、Claude アプリをお客様の電話で開いて、アプリがプッシュトークンをリフレッシュできるようにしてください。リモートコントロールが次に接続するときに警告がクリアされます。
+* `/config` に **No mobile registered** と表示されている場合は、Claude アプリをお客様の電話で開いて、アプリがプッシュトークンをリフレッシュできるようにしてください。Remote Control が次に接続するときに警告がクリアされます。
 * iOS では、フォーカスモードと通知サマリーがプッシュを抑制または遅延させることができます。設定 → 通知 → Claude を確認してください。
 * Android では、積極的なバッテリー最適化により配信が遅延することがあります。システム設定で Claude アプリをバッテリー最適化から除外してください。
 
@@ -417,6 +418,9 @@ Claude Code は、ターミナルにいない時に作業するための複数�
   * `/advisor`（v2.1.260 以降）: モデルを引数として渡すか（例: `/advisor opus`）、`off` を渡してアドバイザーをオフにします。どちらの形式も現在のセッションにのみ適用され、保存済みのデフォルトは変更されません。引数なしの場合、ピッカーを開く代わりに現在のアドバイザーをテキストとして出力します。
   * `/output-style`（v2.1.269 以降）: スタイル名を引数として渡すか（例: `/output-style concise`）、引数なしで実行してスタイルを一覧表示します。モバイルと Web からは、[組み込みスタイル](https://code.claude.com/docs/ja/output-styles.md#built-in-output-styles)のみを一覧表示・選択できます。[カスタムスタイル](https://code.claude.com/docs/ja/output-styles.md#create-a-custom-output-style)を使用するには、セッション自体で選択してください。
   * `/focus`（v2.1.281 以降）: `on` または `off` を引数として渡すか（例: `/focus on`）、引数なしで実行して[フォーカスビュー](https://code.claude.com/docs/ja/commands.md#all-commands)を切り替えます。どちらの形式も現在のセッションにのみ適用され、保存済みの選択は変更されません。
+  * `/plan` と `/subtask`（v2.1.345 以降、[フィーチャーフラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)が有効な場合）: タスクを引数として渡します（例: `/plan fix the auth bug`）。
+  * [`/autofix-pr`](https://code.claude.com/docs/ja/claude-code-on-the-web#auto-fix-pull-requests)（v2.1.345 以降、フィーチャーフラグの取得が有効な場合）: アプリで確認を求められたら **Start auto-fix** を選択し、開始されたクラウドセッションで指示を入力します。
+  * [`/ultrareview`](https://code.claude.com/docs/ja/ultrareview)（モバイルアプリのみ、v2.1.345 以降、フィーチャーフラグの取得が有効な場合）: アプリで確認を求められたら **Run ultrareview** を選択します。
 
 ## シェルからコネクタを再度認可する
 
@@ -465,7 +469,10 @@ claude.ai アカウントでサインインしていないか、別の認証情�
 * サインアウト状態で `claude remote-control` から：`You must be logged in to use Remote Control. Remote Control is only available with claude.ai subscriptions.`
 * サインイン状態だが API キーまたはトークンが使用中：`Remote Control requires claude.ai subscription auth.` の後に、使用中の認証情報（例：`ANTHROPIC_API_KEY is set, so this session is using API-key auth`）が続きます。`apiKeyHelper` 設定と `ANTHROPIC_AUTH_TOKEN` も同じ方法で名前が示されます。
 
-`claude auth login` を実行して claude.ai オプションを選択してください。メッセージが `ANTHROPIC_API_KEY` または `ANTHROPIC_AUTH_TOKEN` を名前に挙げている場合は、それが設定されている場所（シェル環境または [設定ファイル](https://code.claude.com/docs/ja/settings-reference.md#env) の `env` ブロック）から削除してください。`apiKeyHelper` を名前に挙げている場合は、その設定を削除してください。
+シェルで `claude auth login` を実行してください。メッセージが別の認証情報を名前に挙げている場合は、それを削除して Claude Code を再起動してください。
+
+* **`ANTHROPIC_API_KEY` または `ANTHROPIC_AUTH_TOKEN`**：それが設定されている場所（シェル環境または設定ファイルの [`env` ブロック](https://code.claude.com/docs/ja/settings-reference#env)）から削除してください
+* **`apiKeyHelper`**：その設定を削除してください
 
 ### "Remote Control requires a full-scope login token"
 
@@ -510,7 +517,7 @@ Claude Code は、Remote Control がアカウントに対して有効になっ�
   * **確認するには**：`/status` を実行し、`Organization configuration` 行に `HIPAA` があるかを確認してください
   * **オンにするには**：Owner に [HIPAA 設定下でのクラウドセッションと Remote Control](https://code.claude.com/docs/ja/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) の手順に従うよう依頼してから、Claude Code を再起動してください
 * **組織内の他のユーザーは Remote Control を使用できるが、自分は使用できない**：Enterprise 組織が [カスタムロール](https://support.claude.com/en/articles/13930452) でアクセスを管理している場合、ロールが原因である可能性があります。Remote Control には、クラウドセッションの権限と **Claude Code remote control** 権限の両方が必要です。Owner に、ロールに両方が含まれているかを確認し、不足しているものを [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) で追加するよう依頼してください。
-* **Owner に [管理設定](https://claude.ai/admin-settings/claude-code) で [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) バナーが表示される**：組織では Remote Control を利用できず、Owner もオンにすることはできません。
+* **Owner に [管理者設定](https://claude.ai/admin-settings/claude-code) で [Zero Data Retention](https://code.claude.com/docs/ja/zero-data-retention.md) バナーが表示される**：組織では Remote Control を利用できず、Owner もオンにすることはできません。
 * **それ以外の場合、Owner が組織に対して有効にしていない**：Remote Control は Team および Enterprise プランではデフォルトでオフです。Owner は [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) で **Remote Control** トグルをオンにすることで有効にできます。このトグルはサーバー側の組織設定です。
 
 v2.1.281 より前では、このメッセージは Claude Code がこのマシンで組織のポリシーを読み込んでいない場合（例えば、オフラインで開始した後）にも表示されていました。後のバージョンではその状態を [`Couldn't verify your organization's policy for remote control`](#couldnt-verify-your-organizations-policy-for-remote-control) として報告します。

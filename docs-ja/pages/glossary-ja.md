@@ -62,7 +62,7 @@ Claude がすべてのタスクで実行するサイクル: コンテキスト�
 
 ### Artifact
 
-Claude Code がセッションから claude.ai 上のプライベート URL に公開するライブでインタラクティブな Web ページ。出力を視覚的に確認したり、ターミナルテキストを読む代わりに共有したりできます。セッションがページを再公開すると、ページはその場で更新されます。Claude Code から作成した Artifact は、claude.ai の会話から作成した Artifact と同じギャラリーに表示されます。共有オプションはプランに依存します: [アーティファクトを共有する](https://code.claude.com/docs/ja/artifacts.md#share-an-artifact) を参照してください。
+Claude Code がセッションから claude.ai 上のプライベート URL に公開するライブでインタラクティブな Web ページ。出力を視覚的に確認したり、ターミナルテキストを読む代わりに共有したりできます。セッションがページを再公開すると、ページはその場で更新されます。Claude Code から作成したアーティファクトは、claude.ai の会話から作成したアーティファクトと同じギャラリーに表示されます。共有オプションはプランに依存します: [アーティファクトを共有する](https://code.claude.com/docs/ja/artifacts.md#share-an-artifact) を参照してください。
 
 詳細情報: [セッション出力をアーティファクトとして共有する](https://code.claude.com/docs/ja/artifacts.md)
 

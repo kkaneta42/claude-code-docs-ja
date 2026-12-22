@@ -20,7 +20,7 @@ agent:
 
 iOS シミュレータペインは、Claude Code Desktop の会話の横に Apple の iOS シミュレータで実行されているアプリを表示します。Claude がシミュレータでアプリをビルド、インストール、起動、またはチェックするときに、ペインが自動的に開き、デバイス画面がライブでストリーミングされます。Claude がアプリを実行してテストするのを見守ったり、Claude が作業を続けている間に自分でアプリをタップして操作したりできます。
 
-シミュレータペインはシミュレータを直接操作するため、[コンピュータの使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer)を必要とせず、画面を乗っ取ったり他のウィンドウを隠したりすることはありません。CLI からは、Claude は [コンピュータの使用](https://code.claude.com/docs/ja/computer-use.md#test-a-simulator-flow)を通じて iOS シミュレータに到達し、マウスで操作するのと同じ方法で画面上のシミュレータを制御します。
+デスクトップアプリでは Claude がシミュレータを直接操作するため、[コンピュータの使用](https://code.claude.com/docs/ja/desktop.md#let-claude-use-your-computer)は不要で、画面を引き続き使用できます。CLI からは、Claude は代わりに[コンピュータの使用](https://code.claude.com/docs/ja/computer-use.md#test-a-simulator-flow)を通じて iOS シミュレータにアクセスします。
 
 ## 要件
 
@@ -37,7 +37,7 @@ iOS シミュレータペインは、Claude Code Desktop の会話の横に Appl
 >
 > このページでは、「デバイス」はシミュレートされた iPhone または iPad を指し、物理ハードウェアではありません。これらのシミュレータデバイスは、Xcode 27 では Device Hub で、Xcode 26 以前では **Window > Devices and Simulators** で管理します。
 
-シミュレータペインはローカルセッションでのみ利用可能です。[クラウド](https://code.claude.com/docs/ja/desktop.md#run-long-running-tasks-in-the-cloud)および [SSH](https://code.claude.com/docs/ja/desktop-ssh.md) セッションでは、Claude は Mac 上のシミュレータに到達できないマシン上で実行されます。
+Claude がシミュレータペインを使用するには、[ローカルセッション](https://code.claude.com/docs/ja/desktop.md#environment-configuration)が必要です。
 
 ### シミュレータペインが使用する Xcode を選択する
 
@@ -97,6 +97,14 @@ Claude が起動したデバイスは Apple の Simulator アプリにも表示�
 * ペイン上部のデバイス名をクリックして **Detach simulator** を選択し、デバイスをシャットダウンせずにストリーミングを停止します。ペインは **Attach simulator** 状態に戻ります
 
 ペインの **View** メニューに **Frame rate** と **Resolution** が表示されている場合は、それらを使用してシミュレータからのビデオストリームを調整できます。ペインによって Mac に負荷がかかっている場合は、いずれかの設定を下げます。どちらの設定も、ペインがデバイスを表示する方法を変更し、アプリの実行方法は変更しません。
+
+アプリの画面のどの要素（ボタンやラベルなど）を指しているかを Claude に示すには、その要素をメッセージに追加します。これらの手順には Claude Desktop v18.58791.0 以降が必要です。
+
+1. デバイスの下にあるコントロールで、**Select element** ボタンをクリックします。ペインの幅が狭くてボタンが表示されない場合は、デバイスの下にある **More actions** メニューを開き、**Select element** オプションをクリックします。
+2. デバイス画面上の要素をクリックし、開いたカードの **Add to chat** ボタンをクリックします。
+3. アプリで再びタップやスワイプを行うには、**Select element** ボタンまたはメニューオプションをもう一度クリックします。
+
+メッセージを送信すると、Claude は追加した各要素の詳細（要素の画像、アクセシビリティラベルと値など）を受け取ります。
 
 あなたと Claude は同じデバイスを操作するため、あなたのタップは Claude が見るアプリの状態を変更します。Claude に特定の画面をチェックさせるには、タップして移動してから依頼します。Claude がデバイスを操作している間、ペインは画面の上に **Claude is using this device** バッジを表示します。バッジが消えるまでタップを控えて、結果があなたの入力ではなくアプリを反映するようにします。
 

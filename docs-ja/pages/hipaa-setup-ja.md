@@ -165,7 +165,7 @@ Claude Code は、起動時と、セッションが使用されている間は�
 | キー | 設定値 | Claude Code が適用する内容 |
 | :- | :- | :- |
 | [`forceLoginMethod`](https://code.claude.com/docs/ja/settings-reference#forceloginmethod) | `"claudeai"` | Claude Code は開発者を Claude Console ではなく claude.ai のサインインに誘導します |
-| [`forceLoginOrgUUID`](https://code.claude.com/docs/ja/settings-reference#forceloginorguuid) | 組織 ID。[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [claude.ai の管理設定](https://claude.ai/admin-settings/organization)からコピーできます | claude.ai のサインインが別の組織に属している場合、Claude Code は起動時に終了します |
+| [`forceLoginOrgUUID`](https://code.claude.com/docs/ja/settings-reference#forceloginorguuid) | 組織 ID。[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [claude.ai の管理者設定](https://claude.ai/admin-settings/organization)からコピーできます | claude.ai のサインインが別の組織に属している場合、Claude Code は起動時に終了します |
 | [`allowedProviders`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) | `["anthropic"]` | Claude Code はクラウドプロバイダーまたはゲートウェイ上での起動を拒否します |
 | [`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) | 記録管理ポリシーでコンピューターがセッションデータを保持できる日数 | すべてのコンピューターが同じ日数の経過後に古いセッションデータを削除します |
 
@@ -322,7 +322,7 @@ Owner がクラウドセッションをオンにした後も、次の制限が�
 | `claude --cloud` がローカルリポジトリのアップロードを拒否する | ローカルリポジトリのアップロードはオフになっています。GitHub からセッションを開始するには、開発者がまだ接続していなければ [GitHub を接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)します。これには Owner が [GitHub をオンにする](#decide-on-github-and-network-access)必要があります。その後、リポジトリに Claude GitHub App をインストールしてもらい、ブランチをプッシュします |
 | `/web-setup` が利用できない | クイックセットアップはオフになっています。開発者は代わりにブラウザで GitHub を接続します |
 | WebFetch ツールが利用できない | クラウドセッションでも WebFetch はオフになっています |
-| [Code Review](https://code.claude.com/docs/ja/code-review.md)、[ultrareview](https://code.claude.com/docs/ja/ultrareview.md)、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)が利用できない | これらをオンにする設定はありません |
+| [`/big-bets`](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets)、[Code Review](https://code.claude.com/docs/ja/code-review.md)、[ultrareview](https://code.claude.com/docs/ja/ultrareview.md)、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)が利用できない | これらをオンにする設定はありません |
 | クラウドセッションを共有できない | Owner が [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) で **Share cloud sessions** をオンにするまで、セッションの共有はオフになっています |
 
 ## Claude Code で開発者に表示される内容
@@ -335,7 +335,6 @@ HIPAA 設定が適用されると、ターミナルで一部の Claude Code 機�
 | `--cloud`、`/teleport`、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) が拒否される | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)と Remote Control はオフです。[統合 HIPAA 設定](#cloud-sessions-and-remote-control-under-the-hipaa-configuration)が適用されると、Owner はこれらをオンにできます |
 | `/feedback` と `/bug` が使用できない | フィードバックの送信はオフです |
 | Claude が[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)を公開できない | アーティファクトの公開はオフです |
-| MCP ツールが最初からコンテキストに読み込まれる | [MCP ツール検索](https://code.claude.com/docs/ja/mcp.md#configure-tool-search)はオフです。`ENABLE_TOOL_SEARCH` でも管理設定でも再びオンにすることはできません |
 | `ANTHROPIC_API_KEY` を読み取る MCP サーバーやフックが認証できなくなる | Claude Code は、自身が起動するプロセスから [Anthropic の認証情報を削除します](#anthropic-credentials-in-commands-hooks-and-mcp-servers) |
 | 別の組織に `/login` した後も制限が残る | HIPAA ステータスは Claude Code が再起動するまで維持されます |
 

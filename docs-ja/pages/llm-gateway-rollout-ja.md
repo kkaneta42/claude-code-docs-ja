@@ -95,7 +95,7 @@ agent:
 
 > [!NOTE]
 >
-> ゲートウェイをリダイレクトの背後で提供することは避けてください。リダイレクトはリクエストボディを削除したり、推論リクエストの認証情報ヘッダーを削除したりする可能性があり、[モデルディスカバリー](https://code.claude.com/docs/ja/llm-gateway-protocol.md#model-discovery)はリダイレクトを失敗として扱うため、認証情報がリダイレクトターゲットに漏洩することはありません。
+> ゲートウェイをリダイレクトの背後で提供することは避けてください。リダイレクトにより、推論リクエストでリクエストボディが失われたり、認証情報ヘッダーが取り除かれたりする可能性があります。また、[モデル検出](https://code.claude.com/docs/ja/llm-gateway-protocol.md#model-discovery)は、認証情報がリダイレクト先に漏洩しないよう、あらゆるリダイレクトを失敗として扱います。
 
 ### 開発者認証情報を発行する
 
@@ -195,13 +195,17 @@ claude -p "Reply with one word: connected"
 
 テーブルから条件付き変数を同じ `env` ブロックに追加します。
 
+> [!NOTE]
+>
+> 組織でサーバー管理設定も使用している場合、サーバー管理設定が[管理設定ファイルより優先される](https://code.claude.com/docs/ja/server-managed-settings.md#settings-precedence)ことがあります。その場合、ファイルの `apiKeyHelper` と [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/ja/server-managed-settings#per-key-exceptions-across-managed-sources) が適用されなくなる可能性があります。claude.ai のログインが保存されている開発者からのプロンプトを Claude Code が拒否する場合は、[マシンの `apiKeyHelper` が有効になっていない場合](https://code.claude.com/docs/ja/server-managed-settings#machine-apikeyhelper-not-in-effect)を参照してください。
+
 マネージドセッティングにゲートウェイ認証情報と一緒に `forceLoginMethod`、`forceLoginOrgUUID`、または `forceLoginGatewayUrl` を含めないでください。`forceLoginMethod` または `forceLoginOrgUUID`（どちらのキーでも、任意の値で）は起動時に `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、および `apiKeyHelper` をブロックし、開発者は進行できません。`This machine's managed settings require a first-party login` または `forceLoginMethod` を `"gateway"` に設定するか `forceLoginGatewayUrl` を設定する場合は [`Administrator policy requires a Cloud gateway sign-in`](https://code.claude.com/docs/ja/errors#administrator-policy-requires-a-cloud-gateway-sign-in) が表示されます。
 
 認証情報については、上記のように示されているマネージドセッティングファイルで 1 つの [`apiKeyHelper`](https://code.claude.com/docs/ja/llm-gateway-connect#rotate-credentials-with-apikeyhelper)コマンドを配布します。コマンドはローカル開発者としてシークレットストアに認証するため、各マシンは独自のキーを受け取ります。または、既存のシークレットプロセスを通じて各開発者にキーを配布し、自分で `ANTHROPIC_AUTH_TOKEN` を設定させます。
 
 一部の環境には個別の配布が必要です。
 
-* デスクトップアプリはマネージドセッティングではなく、サードパーティ推論設定からゲートウェイルーティングを読み取ります。マネージドセッティングと一緒に MDM を通じてそのファイルをデプロイし、デスクトップセッションもゲートウェイを通じてルーティングするようにしてください。[デスクトップサードパーティ設定ドキュメント](https://claude.com/docs/third-party/claude-desktop/configuration)と[デスクトップゲートウェイドキュメント](https://claude.com/docs/third-party/claude-desktop/gateway)を参照してください。
+* デスクトップアプリは、サードパーティ推論設定からゲートウェイルーティングを読み取ります。管理設定と一緒に MDM を通じてそのファイルをデプロイし、デスクトップセッションもゲートウェイを通じてルーティングするようにしてください。[デスクトップサードパーティ設定ドキュメント](https://claude.com/docs/third-party/claude-desktop/configuration)と[デスクトップゲートウェイドキュメント](https://claude.com/docs/third-party/claude-desktop/gateway)を参照してください。
 * CI ランナーは [ランナーの環境](https://code.claude.com/docs/ja/llm-gateway-connect.md#configure-each-surface)で `ANTHROPIC_BASE_URL` と認証情報を設定する必要があります。
 * マネージドされた Windows マシン上の WSL は、[`wslInheritsWindowsSettings`](https://code.claude.com/docs/ja/settings-reference#wslinheritswindowssettings)が `true` の場合のみ Windows マネージドセッティングを読み取ります。
 
@@ -213,20 +217,27 @@ claude -p "Reply with one word: connected"
 
 **1. ID プロバイダーに Claude Code を登録する**
 
-Claude Code をネイティブクライアントまたはパブリッククライアントとして登録し、クライアント ID をコピーします。ゲートウェイを使用できるユーザーまたはグループにアプリケーションを割り当てます。Microsoft Entra ID では、[アプリケーションを制限する](https://learn.microsoft.com/entra/identity-platform/howto-restrict-your-app-to-a-set-of-users)までテナント内の全員がサインインできます。
+Claude Code をネイティブクライアントまたはパブリッククライアントとして登録し、クライアント ID をコピーします。Claude Desktop 用のクライアントを既に登録している場合は、各アプリのサインインを個別にオフにできるよう、Claude Code 用に別のクライアントを登録してください。
 
-**2. リダイレクトアドレスを追加する**
+**2. サインインできるユーザーを選択する**
+
+ゲートウェイを使用できるユーザーまたはグループにアプリケーションを割り当てます。Microsoft Entra ID では、[アプリケーションを制限する](https://learn.microsoft.com/entra/identity-platform/howto-restrict-your-app-to-a-set-of-users)までテナント内の全員がサインインできます。
+
+**3. リダイレクトアドレスを追加する**
 
 開発者がサインインした後に ID プロバイダーが開発者を戻すアドレスを追加します。
 
 * **Microsoft Entra ID**：**Mobile and desktop applications** で `http://127.0.0.1/gateway-sign-in/callback` を追加します。ポータルがこのアドレスを受け付けない場合は、アプリマニフェストでパブリッククライアントのリダイレクト URI として追加します
 * **Okta、または正確なポートを必要とする別のプロバイダー**：`53180` などのポートを選び、`http://127.0.0.1:53180/gateway-sign-in/callback` を追加します
 
-**3. ゲートウェイで各トークンを確認させる**
+**4. ゲートウェイで各トークンを確認させる**
 
-ID プロバイダーのトークンを、その対象者（`aud` クレーム）がクライアント ID である場合にのみ受け入れるようにゲートウェイを設定します。この確認がないと、ゲートウェイは ID プロバイダーが他のアプリケーション向けに発行したトークンも受け入れてしまいます。
+ID プロバイダーからのすべてのトークンについて、署名、発行者、有効期限、および対象者（`aud` クレーム）をゲートウェイで確認させます。他のアプリケーション向けに発行されたトークンを排除するため、次の対象者のみを受け入れます。
 
-**4. サインイン設定を記述する**
+* **ID トークン**：Claude Code のクライアント ID。ゲートウェイが両方に対応する場合は Claude Desktop のクライアント ID
+* **アクセストークン**（**送信するトークンを選択する** でアクセストークンに切り替えた場合）：ゲートウェイに割り当てられた対象者
+
+**5. サインイン設定を記述する**
 
 Claude Code がゲートウェイと ID プロバイダーを参照するように、次の例のようにゲートウェイのアドレスと [`inferenceIdpOidc`](https://code.claude.com/docs/ja/settings-reference#inferenceidpoidc) を設定します。
 
@@ -245,18 +256,18 @@ Claude Code がゲートウェイと ID プロバイダーを参照するよう�
 
 Microsoft Entra ID の場合は、`redirectPort` を省略し、`issuer` を `https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0` に設定します。
 
-**5. 送信するトークンを選択する**
+**6. 送信するトークンを選択する**
 
 Claude Code は `Authorization: Bearer` ヘッダーで ID トークンをゲートウェイに送信します。ゲートウェイがアクセストークンを必要とする場合は、`inferenceIdpOidc` に [`bearerTokenType` と `scopes`](https://code.claude.com/docs/ja/settings-reference#inferenceidpoidc) を追加し、ゲートウェイで自身の対象者を確認させます。
 
-**6. サインイン設定をデプロイする**
+**7. サインイン設定をデプロイする**
 
 サインインを有効にするには、1 つの[管理設定ファイルまたはデバイス全体の MDM ポリシー](https://code.claude.com/docs/ja/managed-settings.md#delivery-mechanisms)に設定をデプロイします。どちらにするかは次のケースで決まります。
 
 * **Claude Code 用のデバイス全体の MDM ポリシーが既にある場合**：そのポリシーに追加します。その場合、Claude Code は `inferenceIdpOidc` をそこからのみ読み取るためです
 * **[ポリシーヘルパー](https://code.claude.com/docs/ja/settings-reference.md#policyhelper)を使用する場合**：それを指定している MDM ポリシーまたは管理設定ファイルに追加します
 
-**7. 開発者にサインイン方法を伝える**
+**8. 開発者にサインイン方法を伝える**
 
 各コンピューターで、開発者は次のようにサインインします。
 

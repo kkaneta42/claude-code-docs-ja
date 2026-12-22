@@ -461,7 +461,7 @@ matcher によってフックのスコープが `ExitPlanMode` のみに限定�
 
 フックが承認すると、Claude Code は plan モードを終了し、plan モードに入る前に有効だった権限モードを復元します。トランスクリプトには、ダイアログが表示されるはずだった場所に「Allowed by PermissionRequest hook」と表示されます。フック経由の場合は常に現在の会話が維持されます。ダイアログのようにコンテキストをクリアして新しい実装セッションを開始することはできません。
 
-代わりに特定の権限モードを設定するには、フックの出力に `setMode` エントリを含む `updatedPermissions` 配列を含めることができます。`mode` の値には `default`、`acceptEdits`、`bypassPermissions` などの任意の権限モードを指定でき、`destination: "session"` を指定すると現在のセッションにのみ適用されます。
+代わりに特定の権限モードを設定するには、フックの出力の `updatedPermissions` 配列で [`setMode` エントリ](https://code.claude.com/docs/ja/hooks#when-a-setmode-entry-is-ignored)を返します。設定ファイルに保存せずにモードを適用するには、エントリに `destination: "session"` を設定します。
 
 > [!NOTE]
 >
@@ -469,7 +469,7 @@ matcher によってフックのスコープが `ExitPlanMode` のみに限定�
 >
 > Claude Code がこれを `defaultMode` として保存することはありません。
 
-セッションを `acceptEdits` に切り替えるには、そのフックの `command` 行を次の行に置き換えます。
+ターミナルセッションを `acceptEdits` に切り替えるには、そのフックの `command` 行を次の行に置き換えます。
 
 ```json theme={null}
 "command": "jq -c '{hookSpecificOutput: {hookEventName: \"PermissionRequest\", decision: {behavior: \"allow\", updatedInput: .tool_input, updatedPermissions: [{type: \"setMode\", mode: \"acceptEdits\", destination: \"session\"}]}}}'"
@@ -910,7 +910,7 @@ Claude Code の実行中に設定ファイルを直接編集した場合、通�
         "hooks": [
           {
             "type": "agent",
-            "prompt": "Verify that all unit tests pass. Run the test suite and check the results. $ARGUMENTS",
+            "prompt": "Verify that all unit tests pass. Run `npm test` and check the results. $ARGUMENTS",
             "timeout": 120
           }
         ]

@@ -35,13 +35,11 @@ Claude apps gateway は Anthropic 独自の[ゲートウェイ](https://code.cla
 * **認証情報**：アップストリーム API キーまたはクラウド認証情報は、インフラストラクチャ内にのみ存在します。開発者は企業 SSO で認証し、[短期間有効なベアラートークン](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#session)を受け取ります。
 * **アクセス制御**：IdP グループはモデル許可リスト、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)ポリシー、および[アップストリーム](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)にマップされます。ゲートウェイはモデルアクセスをサーバー側で強制し、各グループの管理設定ポリシーを選択します。CLI は[管理設定層](https://code.claude.com/docs/ja/settings.md#settings-precedence)でこれを適用します。
 * **テレメトリ**：各設定先は、デフォルトではトークン数、モデル、ユーザーアイデンティティを含む[OpenTelemetry Protocol（OTLP）メトリクス](https://code.claude.com/docs/ja/monitoring-usage.md)を受け取り、ログとトレースは宛先ごとのオプトインです。
-* **アップストリームルーティング**：クライアントは Anthropic Messages API をゲートウェイに話しかけ、ゲートウェイは各アップストリーム（Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、Google Cloud の Agent Platform、Microsoft Foundry、または Anthropic API）に対して変換し、それらの間でフェイルオーバーします。開発者が気付いたり再設定したりすることなく、リージョン、プロバイダー、またはフェイルオーバー順序を変更できます。
+* **アップストリームルーティング**：クライアントはゲートウェイに対して Anthropic Messages API で通信し、ゲートウェイは各アップストリーム向けに変換を行い、それらの間でフェイルオーバーします。アップストリームには、Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-models-on-google-cloud-anthropic-managed)、Google Cloud の Agent Platform、Microsoft Foundry、または Anthropic API を使用できます。開発者が気付いたり再設定したりすることなく、リージョン、プロバイダー、またはフェイルオーバー順序を変更できます。
 
 ![Claude Code クライアントと Claude Desktop がベアラートークンを使用して HTTPS 経由でインフラストラクチャ内の自己ホスト型 Claude apps gateway に接続し、ゲートウェイが IdP に対してユーザーをサインインさせ、PostgreSQL に認証状態を保存し、テレメトリを OTLP コレクターにリレーし、Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry、または Anthropic API に推論を転送する図](https://mintcdn.com/claude-code/VbyXug8hBU9UK6oT/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=VbyXug8hBU9UK6oT\&q=85\&s=9e4f1190fc56718144190a3db61c63af)
 
-> [!NOTE]
->
-> ゲートウェイ独自のデータプレーンは、Anthropic API が設定されたアップストリームでない限り、Anthropic インフラストラクチャに何も送信しません。テレメトリ、監査ログ、管理設定、および開発者の IdP アイデンティティがどこに行くかを制御し、ゲートウェイはそれらのいずれも Anthropic に送信しません。CLI プロセスが送信しうる残りのトラフィックと、それを遮断する方法については、[コンプライアンスポスチャ](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#compliance-posture)を参照してください。
+どのデータが Anthropic に届くかについては、[データフロー](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#data-flow)を参照してください。
 
 ### その他のゲートウェイ実装
 
@@ -57,7 +55,7 @@ Claude apps gateway は Anthropic 独自の[ゲートウェイ](https://code.cla
 
 ## クイックスタート
 
-このクイックスタートでは、最小限の手順を説明します。IdP で OAuth クライアントを登録し、`gateway.yaml` を作成し、Docker Compose で Postgres と一緒にゲートウェイを実行し、エンドツーエンドでサインインを確認します。ここでは Amazon Bedrock アップストリームを使用します。Claude Platform on AWS、Google Cloud の Agent Platform、Microsoft Foundry、または Anthropic API を使用するには、[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstreams)に示されているように `upstreams` ブロックを置き換えてください。
+このクイックスタートでは、最小限の手順を説明します。IdP で OAuth クライアントを登録し、`gateway.yaml` を作成し、Docker Compose で Postgres と一緒にゲートウェイを実行し、エンドツーエンドでサインインを確認します。ここでは Amazon Bedrock アップストリームを使用します。別のアップストリームを使用するには、[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#upstreams)に示されているように `upstreams` ブロックを置き換えてください。
 
 > [!NOTE]
 >
@@ -123,14 +121,13 @@ upstreams:
     auth: {} # 空：AWS デフォルト認証情報チェーン
 # （IRSA、EC2/ECS タスクロール、環境変数、~/.aws）
 
-# モデルはアップストリームごとに自動的に変換されます。組み込みカタログ
-# は claude-opus-4-8 を us.anthropic.claude-opus-4-8 にマップし、
-# Bedrock がサポートするすべての Claude モデルに対して同様にマップします。false に設定し、
-# `models:` リストを追加して、特定のモデルのみを公開します。
+# モデルはアップストリームごとに自動的に変換されます。たとえば組み込みカタログは
+# claude-opus-4-8 を us.anthropic.claude-opus-4-8 にマップします。
+# false に設定して `models:` リストを追加すると、特定のモデルのみを公開できます。
 auto_include_builtin_models: true
 ```
 
-ゲートウェイはシークレットを `${ENV_VAR}` 展開経由で読み取るため、このファイルはバージョン管理に含めることができます。プロビジョニング済みスループット ARN または米国以外のリージョンを使用する場合は、[`models`](https://code.claude.com/docs/ja/claude-apps-gateway-config#models) ブロックを追加します。
+ゲートウェイはシークレットを `${ENV_VAR}` 展開経由で読み取るため、このファイルはバージョン管理に含めることができます。プロビジョニング済みスループット ARN、米国以外のリージョン、または [Opus 5.6 と Sonnet 5.6](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#offer-a-later-opus-or-sonnet) を使用する場合は、[`models`](https://code.claude.com/docs/ja/claude-apps-gateway-config#models) ブロックを追加します。
 
 > [!NOTE]
 >
@@ -395,7 +392,12 @@ Claude Desktop は埋め込みの Claude Code セッション上で各タブを�
 
 #### オプトインが必要なマシン
 
-Claude Desktop だけを実行するマシンでは、オプトインが必要です。Claude Desktop はモデルリストと無効化ツールのリストを埋め込みセッションに自ら適用しますが、送信先許可リストは `WebFetch` のドメインルールとサンドボックスのネットワークルールという形で、親設定としてのみセッションに届きます。オプトインがないと、それらのセッションは送信先の制限なしで実行され、何の警告も表示されません。ただし、ポリシーで許可されていないモデルへの推論リクエストは、引き続きゲートウェイが拒否します。
+Claude Desktop だけを実行するマシンでは、`parentSettingsBehavior: "merge"` のオプトインが必要です。[`cli` ポリシー](https://code.claude.com/docs/ja/claude-apps-gateway-config#choose-cli-or-code)下の Code タブのセッションは、[送信先許可リスト](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-desktop-overlay)を[親設定](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)としてのみ受け取ることができ、その形式は次の 2 つです。
+
+* `WebFetch` のドメインルール: 列挙されたホストを許可しますが、それ以外のホストはブロックしません
+* サンドボックスのネットワークルール: [サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)が実行される場所でシェルコマンドを制限します
+
+Claude Code が親設定を無視すると、`cli` ポリシー下の Code タブのセッションでは、この両方の種類のルールが失われます。Claude Desktop は引き続きモデルリストと無効化ツールのリストを埋め込みセッションに適用します。ポリシーで許可されていないモデルへの推論リクエストは、引き続きゲートウェイが拒否します。
 
 プラグインマーケットプレイスの許可リストも、親設定としてのみ埋め込みセッションに届きます。Claude Desktop の管理設定でユーザーが追加したプラグインマーケットプレイスをオフにすると、Claude Desktop 2.16120.0 以降は、組織がプロビジョニングしていないマーケットプレイスを非表示にし、そこからのインストールを拒否します。それらのマーケットプレイスからすでにインストールされているプラグインを埋め込みセッションが読み込まないようにするため、Claude Desktop は `strictKnownMarketplaces` リストを親設定としてセッションに送信します。オプトインがないと、Claude Code はそのリストを無視し、それらのプラグインは引き続き読み込まれます。
 
@@ -404,7 +406,7 @@ Claude Desktop だけを実行するマシンでは、オプトインが必要�
 * **Cowork セッション、および [`cli` ポリシー](https://code.claude.com/docs/ja/claude-apps-gateway-config#choose-cli-or-code)下の Code タブのセッション**: オプトインを設定します。SSH 経由の Code タブのセッションの場合は、リモートホストで設定します。
 * **開発者が `/login` でサインインするセッション**: 各セッションは、オプトインなしでゲートウェイからポリシーを取得します。
 
-[`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) が管理設定を提供するフリートでは、オプトインを使用できません。そのようなフリートでは、Claude Code は管理設定をヘルパーの出力だけから読み取るため、親設定を一切マージしません。
+[`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) が管理設定を提供するフリートでは、オプトインを使用できません。そのようなフリートでは、Claude Code は親設定をマージしません。
 
 #### オプトインを設定する
 
@@ -478,7 +480,7 @@ HKLM のレジストリポリシーや管理対象設定の plist などの OS �
 
 フックのロックと、開発者自身のルールに対する `allowManagedPermissionRulesOnly` の効果は、デフォルトでは優先されるソースで設定されている必要があります。[Claude Code が管理ソースを組み合わせる方法](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)で説明されている `managedSourcesBehavior` のマージのオプトインを使用すると、Claude Code はすべてのロックについて、いずれかのソースが設定している最も厳格な値を適用します。[`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) のフリートでは、Claude Code はロックをヘルパーの出力だけから読み取ります。
 
-各ロックを設定すると、Claude Code はその設定に関する開発者自身のエントリを無視します。そのため、ロックと併せて組織の許可リストも含めてください。
+ロックと併せて組織の許可リストも含めてください。
 
 * **ネットワークドメイン**: 管理対象のドメインリストが空のままロックすると、サンドボックス化されたすべての送信トラフィックがブロックされます。
 * **MCP サーバー**: このロックがサーバーをブロックするのは、管理ソースまたは親が提供する設定に `allowedMcpServers` リストが含まれている場合だけです。

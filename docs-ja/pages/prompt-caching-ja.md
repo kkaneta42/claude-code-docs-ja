@@ -41,7 +41,7 @@ API は各リクエストの開始部分（プリフィックスと呼ばれま�
 レイヤーテーブルに表示されないが、キャッシュされたままになるものに影響する 2 つの設定があります。
 
 * **モデル**：各モデルには独自のキャッシュがあります。モデルを切り替えると、コンテンツが同じであってもリクエスト全体が再計算されます。以下の [モデルの切り替え](#switching-models) を参照してください。
-* **effort レベル**：ほとんどのモデルでは、各 effort レベルには独自のキャッシュがあるため、セッション中に effort を変更するとリクエスト全体が再計算されます。API キーまたは Claude サブスクリプションを使用した Fable 5.1 以降、Opus 5.5、Sonnet 5.5、および Haiku 5.5 では、デフォルトではキャッシュはそのままです。以下の [effort レベルの変更](#changing-effort-level) を参照してください。
+* **effort レベル**：ほとんどのモデルでは、各 effort レベルには独自のキャッシュがあるため、セッション中に effort を変更するとリクエスト全体が再計算されます。キャッシュが維持されるモデルについては、[effort レベルの変更](#changing-effort-level) を参照してください。
 
 > [!TIP]
 >
@@ -90,9 +90,10 @@ Claude Code は会話中にシステムコンテキスト（ファイル変更�
 
 [PreModelSwitch フック](https://code.claude.com/docs/ja/hooks.md#premodelswitch-decision-control) を使用して、この確認を必須にするか、スキップすることもできます。
 
-[`opusplan` モデル設定](https://code.claude.com/docs/ja/model-config#opusplan-model-setting) は、plan モード中は Opus に、実行中は Sonnet に解決されるため、各 plan モード切り替えはモデルスイッチであり、新しいキャッシュを開始します。
+以下の機能もモデルを切り替えるため、次のリクエストは新しいキャッシュを開始します。
 
-Fable モデル、Opus 5.5、Sonnet 5.5、および Opus 5 の [自動モデルフォールバック](https://code.claude.com/docs/ja/model-config.md#automatic-model-fallback) もモデルスイッチです。安全分類器がフォールバックモデルを持つカテゴリーでリクエストにフラグを立て、Claude Code がそのモデルでリクエストを再実行した場合、セッションはそこで続行されます。
+* **[`opusplan`](https://code.claude.com/docs/ja/model-config#opusplan-model-setting)**: plan モードを切り替えるたびに、Opus と Sonnet を切り替えます
+* **[自動モデルフォールバック](https://code.claude.com/docs/ja/model-config.md#automatic-model-fallback)**: フラグが立てられたリクエストの後、セッションをフォールバックモデルに移行します
 
 #### モデルを設定するスキルとコマンド
 
@@ -102,7 +103,13 @@ Fable モデル、Opus 5.5、Sonnet 5.5、および Opus 5 の [自動モデル�
 
 ほとんどのモデルでは、セッション中に [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) を変更すると、次のリクエストはキャッシュヒットなしで会話履歴全体を読み込みます。キャッシュがまだ温かい間、Claude Code は最初に変更を確認するよう求めます。
 
-API キーまたは Claude サブスクリプションを使用する場合、Fable 5.1 以降、Opus 5.5、Sonnet 5.5、および Haiku 5.5 では、effort を変更してもキャッシュが保持されます。Claude Code は確認なしに [新しいレベルを適用](https://code.claude.com/docs/ja/model-config.md#when-a-new-effort-level-starts) します。Amazon Bedrock、Google Cloud の Agent Platform、または [Claude アプリゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway) を使用する場合、あるいは [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/ja/llm-gateway-protocol#disable-pre-release-capabilities) を設定した場合や組織が HIPAA 構成を持つ場合は、ほとんどのモデルと同じように動作します。
+#### effort の変更時にキャッシュされたコンテキストを保持するモデル
+
+Fable 5.1 以降、Opus 5.5 以降、Sonnet 5.5 以降、および Haiku 5.5 では、effort の変更でキャッシュが保持されるかどうかは使用環境によって決まります。
+
+* **API キーまたは Claude サブスクリプション**: デフォルトでは、キャッシュはそのまま保持され、Claude Code は確認なしに [新しいレベルを適用](https://code.claude.com/docs/ja/model-config.md#when-a-new-effort-level-starts) します
+* **Amazon Bedrock、Google Cloud の Agent Platform、または [Claude アプリゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)**: キャッシュを保持するには Claude Code v2.1.347 以降が必要です
+* **[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/ja/llm-gateway-protocol#disable-pre-release-capabilities) を設定した場合、または組織が HIPAA 構成を持つ場合**: 次のリクエストではキャッシュヒットがありません
 
 ### fast mode のオン
 
@@ -376,11 +383,21 @@ Claude Code では、キャッシュは事実上 1 つのマシンとディレ�
 
 `DISABLE_PROMPT_CACHING_HAIKU` はデフォルトの Haiku モデル、`haiku` エイリアスが解決するモデルに適用されます。そのモデルがメインモデルである場合のメイン会話を含め、そのモデルが実行される場所ならどこでもキャッシングを無効にします。メイン会話をカバーするには Claude Code v2.1.283 以降が必要です。
 
-メインモデルとしてピン留めした別の Haiku バージョンはキャッシングを保持します。それに対してキャッシングを無効にするには `DISABLE_PROMPT_CACHING` を設定してください。
+Sonnet と Opus の変数は、そのモデルの[デフォルトバージョン](https://code.claude.com/docs/ja/model-config.md#model-aliases)のみを対象とします。たとえば、デフォルトの Sonnet が Sonnet 5.6 の場合、`DISABLE_PROMPT_CACHING_SONNET` を設定しても Sonnet 5 のキャッシングはオンのままです。別のバージョンのキャッシングをオフにするには、`DISABLE_PROMPT_CACHING` を設定してください。
 
-`DISABLE_PROMPT_CACHING_SONNET` と `DISABLE_PROMPT_CACHING_OPUS` はそれぞれ、`sonnet` または `opus` エイリアスが解決するモデルに適用されます。別の Sonnet または Opus モデル ID をメインモデルとして設定した場合、そのモデルはキャッシングを保持します。たとえば、`claude-sonnet-5` でのセッションはキャッシングを保持しますが、`sonnet` は `claude-sonnet-5-5` に解決されます。そのモデルに対してキャッシングを無効にするには、`DISABLE_PROMPT_CACHING` を設定してください。
+### 組織のキャッシングポリシーを設定する
 
-組織全体でキャッシングポリシーを設定するには、これらのいずれかまたは [TTL 変数](#cache-lifetime)を [管理設定](https://code.claude.com/docs/ja/managed-settings.md)の `env` ブロックに入れます。通常の使用では、キャッシングを有効のままにしてください。
+組織のキャッシングをオフにするには、[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で `DISABLE_PROMPT_CACHING` を設定します。
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "DISABLE_PROMPT_CACHING": "1"
+  }
+}
+```
+
+代わりに[メイン会話のキャッシュの持続時間](#choose-the-ttl-yourself)を設定するには、管理設定の `env` ブロックで `CLAUDE_CODE_PROMPT_CACHE_TTL` を設定します。
 
 ## 関連リソース
 

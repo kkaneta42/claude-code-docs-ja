@@ -180,11 +180,11 @@ RUN git config --system user.name "Claude" && \
 
 ID がない場合、`git commit` は `Please tell me who you are` で失敗し、セッションは進行できません。代わりに独自のボット ID を使用できます。ランナーはこれらの値をオーバーライドしません。
 
-長期的または広くスコープされたプッシュ認証情報を共有ランナーイメージに組み込まないでください：イメージの認証情報は、イメージが実行するすべてのセッションで利用可能です。誰が開始したかに関係なく。代わりに、セッション JWT からデコードされたセッション作成者の ID を使用して、[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)からセッションごとに短期的で最小スコープのトークンをミントしてください。エフェメラルなセッションごとのコンテナと組み合わせます。これには `--capacity 1` が必要です。認証情報がセッションを超えて存続しないようにします。[強化セクション](#harden-your-deployment)を参照してください。
+長期的または広くスコープされたプッシュ認証情報を共有ランナーイメージに組み込まないでください。イメージ内の認証情報は、誰が開始したかに関係なく、そのイメージが実行するすべてのセッションで利用可能になります。代わりに、[ラッパースクリプト](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#wrapper-scripts)でセッション JWT を独自のトークンサービスと交換し、[セッションの作成者に基づいた](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#provision-credentials-scoped-to-the-session-creator)短期的で最小スコープのトークンを取得してください。これを[エフェメラルなセッションごとのコンテナ](#harden-your-deployment)と組み合わせます。これには `--capacity 1` が必要です。
 
 > [!NOTE]
 >
-> セルフホスト型 Agent Proxy の背後では、セッション JWT をデコードするには、[Anthropic に直接登録する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)ランナーが必要です。
+> セルフホスト型 Agent Proxy の背後では、セッション JWT の交換には、[Anthropic に直接登録する](https://code.claude.com/docs/ja/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)ランナーが必要です。
 
 イメージレベルでプッシュ認証情報を設定する必要がある場合（例えば、読み取り専用デプロイキーの場合）、git ホストが許可する限りスコープを厳しくしてください：
 
@@ -402,7 +402,7 @@ GitHub 以外の git ホストにあるリポジトリでセッションを実�
 
 * **Git 認証情報とネットワーク**：ランナーがクローンするアドレスである `https://<host>/<owner>/<name>` に対して、[プロンプトなしで動作する](#git-must-work-without-a-prompt)[認証情報を提供](#ship-git-config-in-your-image)し、[ネットワーク要件](#network-requirements)に記載されているとおり、ランナーが git ホストに到達できるようにしてください。SSH のみを受け入れる git ホストについては、[`--git-ssh-rewrite`](#rewrite-git-urls-for-private-networks) を参照してください。
 * **Git プロキシ**：環境のランナーが Anthropic git プロキシを使用している場合は、[オフにしてください](#turn-the-anthropic-git-proxy-off)。
-* **リポジトリのアドレス**：チェックアウトの `origin` リモートを確認してください。ホストは `git.example.com` のようなドメイン名である必要があり、パスは `<owner>/<name>` の形式である必要があります。`group/subgroup/name` のようなネストされたパスは条件を満たしません。
+* **リポジトリのアドレス**：チェックアウトの `origin` リモートを確認してください。ホストは `git.example.com` のようなドメイン名、またはドメイン名を指す SSH エイリアスである必要があり、パスは `<owner>/<name>` の形式である必要があります。`group/subgroup/name` のようなネストされたパスは条件を満たしません。SSH エイリアスには Claude Code v2.1.329 以降が必要です。
 * **ブランチ**：ランナーは現在のブランチをクローンするため、そのブランチを git ホストにプッシュしてください。
 
 チェックアウト内で、[CI から認証する](https://code.claude.com/docs/ja/self-hosted-environments-testing.md#authenticate-from-ci)の説明に従って claude.ai にサインインした状態で、[`--environment`](https://code.claude.com/docs/ja/self-hosted-environments-testing#run-the-test-loop) と環境の `ccpool_...` ID を指定して `claude -p` を実行します：
@@ -628,7 +628,7 @@ spec:
 kubectl create namespace claude-runners
 ```
 
-管理 UI の [**環境キーをコピー**ステップ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-manually)でコピーした値を保持するローカルファイルからバッキング Secret を作成してください。シークレットはシェル履歴に表示されません。`(umask 077 && cat > ./environment-secret)` を実行し、シークレットを貼り付け、Enter キーを押してから Ctrl-D を押してください。次に Secret を作成してファイルを削除してください：
+管理 UI の [**Copy environment key** ステップ](https://code.claude.com/docs/ja/self-hosted-environments-quickstart.md#set-up-manually)でコピーした値を保持するローカルファイルからバッキング Secret を作成してください。シークレットはシェル履歴に表示されません。`(umask 077 && cat > ./environment-secret)` を実行し、シークレットを貼り付け、Enter キーを押してから Ctrl-D を押してください。次に Secret を作成してファイルを削除してください：
 
 ```bash theme={null}
 kubectl create secret generic claude-runner-environment-secret -n claude-runners --from-file=environment-secret=./environment-secret
@@ -767,17 +767,21 @@ secrets:
 再利用パスが保証するもの、しないもの：
 
 * **クローンの深さ**: クローンは `--depth` なしでビルドしてください。`--single-branch` の有無は問いません。ランナーは `origin` リモートを持つクローンにフェッチするとき、[`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/ja/self-hosted-environments-reference#environment-variable-only-settings) を設定していても `--depth` を渡しません。完全なクローンでは、各セッションはクローンに欠けているコミットのみをダウンロードします。シャロークローンでは、クローンの最も古いコミットより前に分岐したブランチ上のセッションは、そのブランチの履歴全体をダウンロードします。
-* **追跡された変更はリセットされ、追跡されていないファイルは保持される**: `--capacity 1` では、各セッションはハードリセットから開始され、前のセッションの追跡された変更は削除されます。ランナーがクローンを保持している場合、ロックされたオーナーの以前のセッションからの追跡されていないファイルはツリーに残ります。
-* **セッションごとのディレクトリも保持される**: チェックアウトの横に、ランナーは実行するすべてのセッションに対して `<base-dir>/_sessions/` の下にセッションごとのエントリを作成します。セッションの Claude 設定ディレクトリは、会話トランスクリプトのローカルコピーを保持します。その横には、セッションにアップロードされたファイルがある場合、それらのファイルが配置されます。セッションディレクトリもそこに配置されます。セッションの実行中はセッションごとの worktrees と `checkout` フックチェックアウトを保持し、Claude がそこに書き込んだ他のすべてのものは残します。
+* **追跡されていないファイルは保持される**: `--capacity 1` では、ランナーがクローンを保持している場合、ロックされたオーナーの以前のセッションからの追跡されていないファイルはリセット後もクローンに残ります。
+* **セッションごとのディレクトリも保持される**: チェックアウトの横に、ランナーはセッションごとに `<base-dir>/_sessions/` の下に次のようなエントリを作成します。
+
+  * セッションの Claude 設定ディレクトリ（会話トランスクリプトのローカルコピーを含む）
+  * セッションにアップロードされたファイル（ある場合）
+  * セッションディレクトリ（Claude がそこに書き込んだものと、残っている worktree または `checkout` フックのチェックアウトを含む）
 
   デフォルトでは、ランナーはセッションが終了したときにこれらをそのまま残すため、ランナープロセスより長く存続するディスク上に蓄積されます。すべてのセッションはランナー自身のユーザーとして実行されるため、そのディスクが提供する後続のセッションはそれらを読み取ることができます。永続的な `--base-dir` を保持する場合は、その成長に対応するようにボリュームのサイズを設定してください。同じことは、[Docker Compose レシピ](#docker-compose) を含む、同じファイルシステム上でランナーを再起動するすべてのセットアップに適用されます。
 * **`--remove-session-state` を使用する場合、セッションごとのディレクトリは保持されない**: [`--remove-session-state`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) でランナーを起動して、セッションが終了するときに各セッションのセッションごとのディレクトリを削除させます。削除はベストエフォートです。ランナーがクリーンアップ実行前に強制終了された場合、ディレクトリは残ります。正規クローンとセッションがホスト上の他の場所（一時ディレクトリなど）に書き込んだファイルは、いずれにせよ残ります。
 * **git プロキシを使用する場合、リセットはチェックアウトになる**: [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) を使用すると、ランナーは各セッションの前にクローンの `.git/` をサニタイズします。オブジェクトストアとシャロー状態は保持し、インデックスは削除します。インデックスがないため、各セッションはほぼ瞬時のリセットではなく、完全なワーキングツリーチェックアウトから開始されます。それでもランナーは、リポジトリを再度クローンするのではなく、既存のクローンにフェッチします。プロキシの下ではサブモジュールプリウォームはサポートされていません。
 * **git プロキシを使用する場合、`reftable` のプリウォームは ref を失う**: ランナーは各セッションの前に `.git/` をサニタイズする際、`.git/refs/` を保持し、`.git/reftable/` ディレクトリを削除します。git の `reftable` ref 形式でプリウォームされたクローンはこの処理によって ref を失うため、代わりに git の `files` ref 形式でクローンをプリウォームしてください。
-* **self-hosted Agent Proxy の背後では、別のセッションを引き受けるランナーは再度クローンする**: これは `--use-anthropic-git-proxy` を使用せず、`--capacity 1` で `--drain-grace-sec` がデフォルトの `0` より大きい場合に適用されます。次のセッションが開始すると、ランナーは `--base-dir` 内の HTTPS クローンを、追跡されていないファイルや自分で用意したクローンも含めて削除します。その後、[self-hosted Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を経由して再度クローンします。
+* **セルフホスト型 Agent Proxy の背後では、別のセッションを引き受けるランナーは再度クローンする**: これは `--use-anthropic-git-proxy` を使用せず、`--capacity 1` で `--drain-grace-sec` がデフォルトの `0` より大きい場合に適用されます。次のセッションが開始すると、ランナーは `--base-dir` 内の HTTPS クローンを、追跡されていないファイルや自分で用意したクローンも含めて削除します。その後、[セルフホスト型 Agent Proxy](https://code.claude.com/docs/ja/self-hosted-agent-proxy) を経由して再度クローンします。
   * セッションが終了する前に、セッションに作業をプッシュさせてください。
   * クローンを保持するには、クローンを `--base-dir` の外に移動し、そのパスをランナーの [`--repository-folder` フラグ](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) に渡してください。
-* **長いクローンは回避策を必要としない**: ランナーは各 git 操作を 120 秒の無進捗ウォッチドッグと 30 分のハードキャップで制限し、フラットタイムアウトではないため、進捗を報告し続けるスローコールドクローンは完了します。
+* **長いクローンはタイムアウトする**: クローンまたはフェッチに 30 分を超える時間がかかると、セッションの起動に失敗します。
 
 ### ランナーがクローンを使用していることを確認する
 
@@ -803,7 +807,7 @@ secrets:
 
 セッションが実行するバージョンと、それを変更するタイミングを選択します。
 
-* **バージョンをピンする前に**：セッションが使用するすべてのモデルについて [モデルが必要とする Claude Code バージョン](https://code.claude.com/docs/ja/model-config.md#available-models) を確認してください。モデルがセッションで実行されるバージョンより新しいバージョンを必要とする場合、サーバーはそのモデルのリクエストを [Claude Code does not support this model](https://code.claude.com/docs/ja/errors.md#claude-code-does-not-support-this-model) で拒否します。
+* **バージョンをピンする前に**：セッションが使用するすべてのモデルをそのバージョンがサポートしていることを確認してください（例：[5.6 モデルには v2.1.354 以降](https://code.claude.com/docs/ja/model-config.md#model-aliases)）。モデルがより新しいバージョンを必要とする場合、サーバーはそのモデルのリクエストを [Claude Code does not support this model](https://code.claude.com/docs/ja/errors.md#claude-code-does-not-support-this-model) で拒否し、その際に必要な最小バージョンが示されます。
 * **フリートを 1 つのバージョンに保持するには**：ピンされたバージョンでイメージをビルドするか、ベアホストで[特定のバージョンをインストール](https://code.claude.com/docs/ja/setup.md#install-a-specific-version)し、[オートアップデートを無効にしてください](https://code.claude.com/docs/ja/setup.md#disable-auto-updates)
 * **固定フリートをアップグレードするには**：現在のバージョンとインストールするバージョンの間の[変更履歴](https://code.claude.com/docs/en/changelog.md)のエントリを確認してから、新しいバージョンをインストールするか、イメージを再ビルドしてランナーを再起動してください
 * **オンデマンドランナーをアップグレードするには**：現在のバージョンとインストールするバージョンの間の[変更履歴](https://code.claude.com/docs/en/changelog.md)のエントリを確認してから、[`spawn-runner` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#the-spawn-runner-hook)が起動するイメージを変更してください。新しいランナーにはそれぞれ新しいバージョンが適用されます。すでに起動しているランナー（[`--min-idle`](https://code.claude.com/docs/ja/self-hosted-environments-reference#orchestrator-cli-flags) によって起動されたスタンバイランナーを含む）は、終了するまでそのバージョンを維持します。その作業指示は一度しか使用できないため、再起動しないでください。
@@ -1059,7 +1063,7 @@ claude self-hosted-runner doctor
 
   取得に失敗すると、ランナーはいつ再試行するかを示す `inference_token refresh failed` 行をログに記録し、セッションが実行されている間は再試行を続けます。
 
-  セッション開始から約 30 分後にすべての呼び出しが失敗し始める場合は、ラッパースクリプトがセッションの stdin を切断しているため、トークンのローテーションが届いていない可能性があります。[stdin とファイル記述子 3 を接続したままにする](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)を参照してください。
+  セッション開始から約 30 分後にすべての呼び出しが失敗し始める場合は、ラッパースクリプトがセッションの stdin を切断しているため、トークンのローテーションが届いていない可能性があります。stdin が切断されているかを確認するには、ランナーのログで `NOT delivered` または `reports that its stdin has closed` を含む `WARNING:` 行を検索してください。ランナーとセッションの両方で Claude Code v2.1.352 以降が必要です。[stdin とファイル記述子 3 を接続したままにする](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)を参照してください。
 
   v2.1.274 より前は、ランナーは失敗した取得の再試行を数回で停止し、次の予定された取得を待っていました。失敗したターンでは取得がトリガーされなかったため、次の予定された取得まですべてのターンが 401 で失敗していました。
 * **セッションに `The server has refused to renew this session's access to the model` と表示される**: セッションの [`CLAUDE_CODE_OAUTH_TOKEN`](https://code.claude.com/docs/ja/self-hosted-environments-configuration#wrapper-scripts) の有効期限が切れており、ランナーは新しいトークンの要求に対して HTTP 400 の応答を受け取っています。ランナーは `the server has refused to renew the inference_token` をログに記録します。そのセッションのターンは失敗します。ランナーは、セッションのプロセスが実行されている間、新しいトークンの要求を続けます:
@@ -1068,8 +1072,10 @@ claude self-hosted-runner doctor
   * **ターンが失敗し続ける場合**: プロセスは最終的に終了し、セッションに `The session process exited with code 1` などの失敗が表示されます
 
   新しいトークンを待たずに作業を続けるには、新しいセッションを開始してください。新しいセッションも失敗する場合は、自社のプロキシまたはゲートウェイが HTTP 400 の応答を返したかどうかを確認してください。どれも返していない場合は、最初のセッションの ID を添えて [Anthropic のアカウントチームに連絡](#report-an-issue)してください。
-* **claude.ai/code でターンが `This model needs a newer version of Claude Code` で失敗する**: ランナーがセッションの開始に使用する Claude Code のバージョンが、セッションのモデルが必要とするバージョンより古いため、API が[リクエストを拒否します](https://code.claude.com/docs/ja/errors.md#claude-code-does-not-support-this-model)。[バージョンを固定する](#pin-the-version)で説明しているとおり、メッセージが求めるバージョン以降にランナーをアップグレードしてください。それまでは、セッション内で別のモデルを選択できます。
+* **claude.ai/code でターンが `This model needs a newer version of Claude Code` で失敗する**：ランナーがセッションを開始する際の Claude Code のバージョンが、そのセッションのモデルが必要とするバージョンより古いため、API が[リクエストを拒否します](https://code.claude.com/docs/ja/errors.md#claude-code-does-not-support-this-model)。[バージョンを固定する](#pin-the-version)の説明に従って、ランナーをメッセージで求められているバージョン以降にアップグレードしてください。それまでの間は、開発者はセッション内で別のモデルを選択できます。
 * **ドレイン中に Pod が強制終了される**: `terminationGracePeriodSeconds` を、ランナーが起動時にログに記録する値以上に引き上げてください。[シャットダウンのタイミング](#shutdown-timing)を参照してください。
+* **セッションが `Out of memory. The kernel killed` で失敗する**: ランナーにより多くのメモリを割り当ててください。[セッション用の CPU とメモリのサイズを決める](#size-cpu-and-memory-for-sessions)を参照してください。
+* **セッションが `No error output reached the runner` で失敗する**: ランナーのログにそのセッションについて `child debug log preserved at` が表示されている場合は、その行にあるパスのファイルを読んでください。ラッパースクリプトまたは [`command` フック](https://code.claude.com/docs/ja/self-hosted-environments-configuration#command)を使用している場合は、次にセッションが失敗したときにエラー出力を確認できるように、[その stderr を接続したままにしてください](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)。
 * **ランナーが `was paused or too slow` で終わる `[runner:log]` 行をログに記録する**: ランナーは実行を続けており、再起動は不要です。行に示された stdout または stderr ストリームが再び読み取られるまで、ランナーはそのストリームの最新 256 KiB 分の行以外をすべて破棄しました。[`--log-file`](https://code.claude.com/docs/ja/self-hosted-environments-reference#runner-cli-flags) を渡していた場合は、破棄された行をそこで確認してください。
 * **ランナーが `Nobody can read this process's stdout anymore` をログに記録する**: ランナーの stdout を読み取っていたものがなくなったため、ランナーは残りの実行期間中そこへの書き込みを停止し、実行を続けます。stderr がまだ開いている間は、この行とランナーのその後のステータス行（`[runner:fatal]` 行を含む）は stderr に出力されるため、そちらで読んでください。
 

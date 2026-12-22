@@ -78,7 +78,7 @@ claude
 }
 ```
 
-Claude Desktop アプリでは、Code タブセッションは[各種 Desktop セッションに到達する](https://code.claude.com/docs/ja/desktop.md#managed-settings)ソースからこれらの管理設定を読み込みます。管理コンソールの[データとプライバシー設定](https://claude.ai/admin-settings/data-privacy-controls)の**監視**下にある Cowork の OpenTelemetry フォームは Cowork セッションのみに適用されるため、ターミナル CLI も Code タブも、そこで設定したコレクターにはエクスポートしません。
+Claude Desktop アプリでは、Code タブセッションは[各種 Desktop セッションに到達する](https://code.claude.com/docs/ja/desktop.md#managed-settings)ソースからこれらの管理設定を読み込みます。管理コンソールの[データとプライバシー設定](https://claude.ai/admin-settings/data-privacy-controls)の **Monitoring** の下にある Cowork の OpenTelemetry フォームは Cowork セッションのみに適用されるため、ターミナル CLI も Code タブも、そこで設定したコレクターにはエクスポートしません。
 
 Claude Code は、リポジトリの `.claude/settings.json` と `.claude/settings.local.json` の [OpenTelemetry エクスポーター変数](https://code.claude.com/docs/ja/settings-reference.md#variables-claude-code-ignores-in-env)を無視するため、リポジトリはそれらを使用してテレメトリをオンにしたり、送信先を選択したり、コンテンツをキャプチャしたりすることはできません。管理設定で設定するか、各開発者がシェルまたは `~/.claude/settings.json` で設定してください。リポジトリは、`OTEL_LOGS_EXPORTER` などのエクスポーターセレクターを `none` に設定することでシグナルをオフにすることはできますが、管理設定、`--settings` ファイル、または Claude Code を起動する環境がその変数を設定している場合を除きます。
 
@@ -335,8 +335,8 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | - | - | - |
 | `tool_name` | ツール名 | |
 | `tool_name_safe` | ユーザーが選んだ名前を含まない形式の `tool_name`。組み込みツール名はそのまま渡されます。MCP ツール名は `mcp_other` として表示されますが、`browser_*` という名前の `playwright` ツールなど、いくつかの固定された形式に一致するツール名はそのまま渡されます。Claude Code v2.1.268 以降が必要です | |
-| `bash_command_class` | Bash ツールの場合: 固定リストに基づくコマンドの最初のプログラムのカテゴリ（`vcs` や `package_manager` など）。リスト外のプログラムの場合は `other`、行を解析できない場合は `unparsed` です。Claude Code v2.1.268 以降が必要です | |
-| `bash_argv0` | Bash ツールの場合: コマンドの最初のプログラムが同じ固定リストに含まれている場合はそのプログラム（`git` や `npm` など）。リスト外のプログラムの場合は `other` です。Claude Code v2.1.268 以降が必要です | |
+| `bash_command_class` | Bash ツールの場合: `sudo` などのラッパーを除いたコマンドの最初のプログラムについて、固定リストに基づくカテゴリ（`vcs` や `package_manager` など）。リスト外のプログラムの場合は `other`、行を解析できない場合は `unparsed` です。Claude Code v2.1.268 以降が必要です | |
+| `bash_argv0` | Bash ツールの場合: `sudo` などのラッパーを除いたコマンドの最初のプログラム（`git` など）。`bash_command_class` のリスト外のプログラムの場合は `other` です。Claude Code v2.1.268 以降が必要です | |
 | `duration_ms` | 権限の待機と実行を含む実時間 | |
 | `agent_id` | ツールを実行したサブエージェントまたはチームメイトの識別子。メインセッションでは付与されません | |
 | `parent_agent_id` | このエージェントを起動したエージェントの識別子。メインセッションと、メインセッションから直接起動されたエージェントでは付与されません | |
@@ -643,7 +643,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 * **Claude Tag セッションを識別する**: [メトリクスカーディナリティ制御](#metrics-cardinality-control) で説明されているように、`OTEL_METRICS_INCLUDE_ENTRYPOINT=true` を設定します。メトリクスとイベントは `app.entrypoint` を含むようになり、Claude Tag セッションの値は `claude-in-slack` です。
 * **カスタム属性を追加する**: これらのセッションの他の `OTEL_*` 変数を設定する場所と同じ場所に [`OTEL_RESOURCE_ATTRIBUTES`](#multi-team-organization-support) を設定します。代わりに環境の [セットアップスクリプト](https://code.claude.com/docs/ja/cloud-environments.md#setup-scripts) でそれを `export` する場合、値は Claude Code に到達しません。セットアップスクリプトは Claude Code が起動する前に実行される別の Bash スクリプトであり、それがエクスポートする変数はそれで終わります。
 
-Claude Tag チャネルセッションでは、Claude はメンバーではなく組織の [共有 ID](https://code.claude.com/docs/ja/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) として機能するため、`user.*` 属性に依存して Claude にタグを付けたユーザーを識別しないでください。
+Claude Tag チャネルセッションでは、Claude は組織の [共有 ID](https://claude.com/docs/claude-tag/concepts/agent-identity) として機能するため、`user.*` 属性では Claude にタグを付けたユーザーを識別できない場合があります。
 
 ## 利用可能なメトリクスとイベント
 
@@ -734,7 +734,7 @@ Claude Code は以下のメトリクスをエクスポートします。単位�
 
 #### セッションカウンター
 
-各セッションの開始時にインクリメントされます。代わりに人数をカウントするには、[使用状況のモニタリング](#usage-monitoring)を参照してください。
+各セッションの開始時にインクリメントされます。代わりにアクティブユーザー数をカウントするには、[使用状況のモニタリング](#usage-monitoring)を参照してください。
 
 **属性**：
 
@@ -1620,7 +1620,12 @@ Claude Code v2.1.274 以降が必要です。
   * `"gateway_rejected"`: [Claude apps ゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)が管理設定の読み込みに HTTP 403 で応答した
   * `"version_below_minimum"`: このバージョンの Claude Code が [`requiredMinimumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredminimumversion) より低い、または [`requiredMaximumVersion`](https://code.claude.com/docs/ja/settings-reference#requiredmaximumversion) より高い
   * `"_OTHER"`: 専用の値を持たない原因。ゲートウェイ設定の読み込みが別の理由で失敗した場合など
-* `managed_settings.sources`: 少なくとも 1 つの[ポリシーキー](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を提供するすべての管理ソース。優先度の高い順に並び、`first-wins` の下でキーが有効にならないソースも含まれます。値は、`"remote"` のほか、MDM または OS レベルのポリシーについては `"plist"` または `"hklm"`、管理設定ファイルとドロップインについては `"file"`、[埋め込みホスト](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が設定を提供する場合は `"parent"`、Claude Code が[読み取る](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)場合の [Windows HKCU レジストリ値](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)については `"hkcu"` です。制御キーのみを含むソース、または Claude Code が読み取れなかったソースは列挙されません。文字列の配列として出力され、ポリシーキーを提供する管理ソースがない場合は空になります
+* `managed_settings.sources`: 少なくとも 1 つの[ポリシーキー](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を提供するすべての管理ソース。優先度の高い順に並び、`first-wins` ではキーが有効にならないソースも含まれます。制御キーのみを含むソースや、Claude Code が読み取れなかったソースは含まれません。文字列の配列として出力され、ポリシーキーを提供する管理ソースがない場合は空になります。値は次のとおりです。
+  * `"remote"`: サーバー管理設定またはゲートウェイから提供される設定
+  * `"plist"` または `"hklm"`: MDM または OS レベルのポリシー
+  * `"file"`: 管理設定ファイルとドロップイン
+  * `"parent"`: [埋め込みホスト](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が提供する設定
+  * `"hkcu"`: Claude Code が[それを選択した](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)場合の [Windows HKCU レジストリ値](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)
 * `managed_settings.source_behavior`: Claude Code が読み取った [`managedSourcesBehavior`](https://code.claude.com/docs/ja/settings-reference#managedsourcesbehavior) の値。`"first-wins"` または `"merge"`。どのソースもこのキーを設定していない場合は `"first-wins"`
 * `managed_settings.helper.state`: 選択された MDM またはファイルソースが設定するポリシーヘルパーの状態。
   * `"ok"`: ヘルパーの出力が管理設定として使用されている
@@ -1744,7 +1749,7 @@ OpenTelemetry イベントは Claude Code アクティビティの監査デー�
 
 各イベントの [標準属性](#standard-attributes) には、認証されたユーザーの ID が含まれます：`user.email`、`user.account_uuid`、`user.account_id`、および `organization.id`（Claude アカウントでサインインしている場合、または [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) でセッション自体の認証情報がそれらを持つ場合）、さらに `user.id` とセッションごとの `session.id`。`user.id` はインストールスコープの識別子です。ただし、[Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションでは `/login` を通じてサインインしている場合、ゲートウェイが発行したトークンからの IdP サブジェクトです。
 
-開発者が開始したセッションでは、MCP ツール呼び出し、Bash コマンド、ファイル編集はその開発者に帰属します。このようなセッションでは、Claude Code は個別のサービスアカウントとして動作することはありません。各イベントに記録される ID は、開発者自身の Claude アカウント、または [Claude apps gateway](https://code.claude.com/docs/ja/claude-apps-gateway) セッションでの開発者の IdP ID です。Claude Tag チャネルセッションでは、Claude は代わりにあなたの組織の [共有 ID](https://code.claude.com/docs/ja/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) として機能します。
+開発者が開始したセッションでは、MCP ツール呼び出し、Bash コマンド、ファイル編集はその開発者に帰属します。このようなセッションでは、Claude Code は個別のサービスアカウントとして動作することはありません。Claude Tag チャネルセッションでは、Claude は代わりに組織の [共有 ID](https://claude.com/docs/claude-tag/concepts/agent-identity) として機能します。
 
 #### API キーおよびクラウドプロバイダーのセッションにユーザー ID を追加する
 

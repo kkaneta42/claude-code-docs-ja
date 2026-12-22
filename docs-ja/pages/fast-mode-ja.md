@@ -20,48 +20,42 @@ agent:
 
 fast mode はサポートされているモデル向けの高速な設定で、モデルを最大 2.5 倍高速化しますが、トークンあたりのコストは高くなります。迅速な反復やライブデバッグなどのインタラクティブな作業で速度が必要な場合は `/fast` でオンにし、コストがレイテンシーより重要な場合はオフにします。
 
-fast mode は同じモデルを、コスト効率よりも速度を優先する異なる API 設定で使用するため、品質と機能は変わりません。Anthropic API では、fast mode は Fable 5.2、Opus 5.5、および Opus 5 でサポートされています。Google Cloud 上のモデルについては、[Agent Platform](#use-fast-mode-on-agent-platform) および [Claude Models on Google Cloud（Anthropic 管理）](#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)のセクションを参照してください。
+Anthropic API では、fast mode は Fable 5.2、Opus 5.5、および Opus 5 でサポートされています。[Opus 5.6](#opus-5-6-and-fast-mode) では一般提供されていません。サブスクリプションプランでは、fast mode は使用クレジットのみに課金されます。[要件](#requirements)と[価格](#understand-the-cost-tradeoff)を参照してください。
 
 > [!WARNING]
 >
 > Opus 4.8 の fast mode は 2026 年 10 月 30 日に非推奨となり、2026 年 11 月 30 日に削除されました。fast mode をオンにした状態で引き続き Opus 4.8 を使用している場合、API はリクエストを拒否します。Opus 5.5 に切り替えるか、セッションで fast mode をオフにしてください：
 >
-> * **fast mode を維持する場合**：[`/model`](https://code.claude.com/docs/ja/model-config#setting-your-model) を使用して [Opus 5.5](https://code.claude.com/docs/ja/model-config.md#model-aliases) に切り替えます。これには Claude Code v2.1.280 以降が必要です。切り替え後も fast mode はオンのままです。新しいセッションが引き続き Opus 4.8 で開始される場合は、[選択したモデルとは異なるモデルで新しいセッションが開始される](https://code.claude.com/docs/ja/model-config.md#a-new-session-starts-on-a-different-model-than-you-picked)を参照してください。
+> * **fast mode を維持する場合**：[`/model claude-opus-5-5`](https://code.claude.com/docs/ja/model-config#setting-your-model) を実行して Opus 5.5 に切り替えます。これには Claude Code v2.1.280 以降が必要です。新しいセッションが引き続き Opus 4.8 で開始される場合は、[選択したモデルとは異なるモデルで新しいセッションが開始される](https://code.claude.com/docs/ja/model-config.md#a-new-session-starts-on-a-different-model-than-you-picked)を参照してください。
 > * **標準速度で Opus 4.8 を使い続ける場合**：[`/fast off`](https://code.claude.com/docs/ja/commands) を実行します
-
-Opus 4.7 は高速モードをサポートしていないため、それに切り替えると高速モードがオフになります。Opus 4.7 の高速モードは 2026 年 6 月 25 日に非推奨となり、2026 年 7 月 24 日に削除されました。
-
-知っておくべきこと：
-
-* Claude Code CLI で `/fast` を使用して fast mode をオンにします。[VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)は、選択したモデルが fast mode をサポートしている場合、**Toggle fast mode** コマンドを提供します。Anthropic API では、Claude Code はそのトグルを [`fastMode` 設定](#toggle-fast-mode)に保存します。
-* Anthropic の fast mode の価格は、MTok あたりの入力/出力で Fable 5.2 が \$16/\$80、Opus 5.5 が \$8/\$40、Opus 5 が \$10/\$50 です。
-* サブスクリプションプラン（Pro/Max/Ultra/Team/Enterprise）の Claude Code ユーザー、Claude Console、および[条件付き](#requirements)で Google Cloud で利用可能です。Team および Enterprise 組織は Owner が最初に有効にする必要があり、Console 組織は Opus 5 で使用するために、最初にアクセスをプロビジョニングする必要があります。どちらも[要件](#requirements)に記載されています。
-* サブスクリプションプラン（Pro/Max/Ultra/Team/Enterprise）の Claude Code ユーザーの場合、fast mode は使用クレジットのみで利用可能であり、サブスクリプションのレート制限には含まれていません。
 
 ## 高速モードの切り替え
 
 Google Cloud では、`/fast` と `fastMode` 設定の動作が異なるため、代わりに [Agent Platform](#use-fast-mode-on-agent-platform) または [Claude Models on Google Cloud (Anthropic managed)](#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed) のセクションの手順に従ってください。
 
-CLI では、次のいずれかの方法で高速モードを切り替えます：
+次のいずれかの方法で fast mode を切り替えます：
 
 * `/fast` を実行して、Space キーを押してオンまたはオフに切り替えてから、Enter キーを押して確認します
-* fast mode をサポートしているモデルで、[ユーザー設定ファイル](https://code.claude.com/docs/ja/settings.md)に `"fastMode": true` を設定します。[Opus 4.8](#switch-models-while-fast-mode-is-on) 以外のサポートされていないモデルで設定した場合、そのモデルのまま fast mode はオフになります。Fable 5.2 では、Fable 5.2 の使用中に `/fast` を実行するまで、その設定だけでは効果がありません。
+* [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)で、**Toggle fast mode** コマンドを使用します
+* fast mode をサポートしているモデルで、[ユーザー設定ファイル](https://code.claude.com/docs/ja/settings.md)に `"fastMode": true` を設定します。Fable 5.2 では、Fable 5.2 の使用中に `/fast` を実行するまで、その設定だけでは効果がありません。
 
 Anthropic API では、デフォルトで、対話セッションで有効にした fast mode は、サポートされているモデルであればセッションをまたいで保持されます。Fable 5.2 では、[Fable 5.2 の使用中にオンにした](#switch-models-while-fast-mode-is-on)場合にのみ保持されます。fast mode を各セッションでリセットするように構成できます。詳細は[セッションごとのオプトインが必要](#require-per-session-opt-in)を参照してください。
 
-[クラウドセッション](#use-fast-mode-in-cloud-sessions)の外では、[非インタラクティブモード](https://code.claude.com/docs/ja/headless.md)で `-p` フラグを使用する場合、`/fast` は [`--settings`](https://code.claude.com/docs/ja/cli-reference#cli-flags) 値で高速モードを使用して起動されたセッションでのみ機能します。例えば `claude -p --settings '{"fastMode": true}'` のように使用します。その場合、切り替えはそのセッションにのみ適用され、デフォルトとして保存されません。`-p` 形式には Claude Code v2.1.205 以降が必要です。非インタラクティブモードの他の場所では、コマンドが高速モードが利用できないことを報告します。
+[クラウドセッション](#use-fast-mode-in-cloud-sessions)の外で[非対話モード](https://code.claude.com/docs/ja/headless.md)で `/fast` を使用するには、[`--settings`](https://code.claude.com/docs/ja/cli-reference#cli-flags) 値に fast mode を含めてセッションを開始します。その後 fast mode を切り替えた場合、変更はそのセッションにのみ適用されます。
+
+次の例では、Opus 5.5 の fast mode で 1 つのプロンプトを実行します：
+
+```bash theme={null}
+claude -p "Summarize this project" --model claude-opus-5-5 --settings '{"fastMode": true}'
+```
 
 最高のコスト効率を得るには、会話の途中で切り替えるのではなく、セッションの開始時に高速モードを有効にします。詳細は[コストのトレードオフを理解する](#understand-the-cost-tradeoff)を参照してください。
 
 `/fast` で fast mode を有効にすると：
 
-* Anthropic API では、現在のモデルが fast mode をサポートしておらず、[Opus 4.8](#switch-models-while-fast-mode-is-on) でもない場合、Claude Code は Opus に切り替わります
-* Fable 5.2 での fast mode には Claude Code v2.1.321 以降が必要です
+* Anthropic API では、Claude Code はデフォルトで、fast mode をサポートしていないほとんどのモデルから Opus 5.5 に切り替えます
 * 確認メッセージが表示されます：「Fast mode ON」
 * 高速モードがアクティブな間、プロンプトの横に小さい `↯` アイコンが表示されます
-* いつでも `/fast` を再度実行して、高速モードがオンかオフかを確認できます
-
-Anthropic API では、Opus 5.5 は Claude Code v2.1.280 以降の fast mode のデフォルトです。v2.1.280 より前では、fast mode のデフォルトは v2.1.219 以降 Opus 5 でした。
 
 `/fast` を再度実行して fast mode を無効にすると、現在のモデルに留まります。別のモデルに切り替えるには、`/model` を使用します。
 
@@ -73,12 +67,20 @@ Claude が処理中でも `/fast` を実行でき、速度の変更は次のタ�
 
 fast mode はモデルの切り替えに追従します：
 
-* **切り替える**：Opus 4.7 など、Opus 4.8 以外のサポートされていないモデルに切り替えると、Claude Code は fast mode をオフにします。
-* **戻す**：保存された設定がオンの場合、サポートされている Opus モデルに戻すと fast mode が再度オンになります。[セッションごとのオプトイン](#require-per-session-opt-in)を使用している場合は、代わりに `/fast` を実行してください。
+* **切り替える**：Opus 4.7 など、サポートされていないほとんどのモデルに切り替えると、fast mode はオフになります。
+* **戻す**：fast mode がオフになった場合、保存された設定がオンであれば、サポートされている Opus モデルに戻すと fast mode が再度オンになります。[セッションごとのオプトイン](#require-per-session-opt-in)を使用している場合は、代わりに `/fast` を実行してください。
 * **Anthropic API で Opus 4.8 に切り替える**：fast mode がオンの間はリクエストが失敗します。fast mode は切り替え後もオンのままになるか、保存された設定がオンで[セッションごとのオプトイン](#require-per-session-opt-in)が設定されていない場合は再度オンになります。Opus 4.8 を標準速度で使用するには、`/fast off` を実行してください。
 * **Fable 5.2 に切り替える**：Fable 5.2 の使用中にオンにした場合を除き、fast mode はオフになります。オンにするには、Fable 5.2 で `/fast` を実行します。[セッションごとのオプトイン](#require-per-session-opt-in)を設定していない限り、オフにするか別のモデルでオンにするまで、その状態は Anthropic API 上でセッションをまたいで保持されます。
 
-モデル切り替えが高速モードをオンまたはオフにするたびに、Claude Code は `Fast mode ON` または `Fast mode OFF` の確認を表示し、高速モードがオンの間は `↯` アイコンが表示されます。これは `/model` で切り替える場合、[`/config model=<model>`](https://code.claude.com/docs/ja/settings)で切り替える場合、または [Remote Control](https://code.claude.com/docs/ja/remote-control.md)を通じて接続されたデバイスから切り替える場合に当てはまります。
+### Opus 5.6 と fast mode
+
+サブスクリプションプランを含む Anthropic API では、Opus 5.6 の fast mode は一般提供されていません。fast mode がオンの場合、Claude Code は可能な限り Opus 5.5 を使用します：
+
+* **新しいセッション**：ターミナル、VS Code、Agent SDK のセッションは、Opus 5.6 を選択するまで、fast mode の料金で Opus 5.5 で開始されます。これは、アカウントの[デフォルトモデル](https://code.claude.com/docs/ja/model-config.md#default-model-setting)または保存された `opus` エイリアスによって Opus 5.6 で開始される場合に適用されます。
+* **Opus 5.6 を選択した場合**：`/fast` に **ON** と表示されていても、標準速度で実行されます。fast mode に戻るには、`/model claude-opus-5-5` を実行します。
+* **[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)**：これらは Opus 5.5 に切り替わらないため、Opus 5.6 は標準速度で実行されます。
+
+[フラグが付けられたリクエスト](https://code.claude.com/docs/ja/model-config.md#automatic-model-fallback)の後、Claude Code はセッションを Opus 5.6 から Opus 5 などの fast mode 対応モデルに移すことがあります。その場合、fast mode がオンであれば、以降のターンは fast mode の料金で課金される可能性があります。
 
 ### クラウドセッションで高速モードを使用する
 
@@ -95,6 +97,7 @@ fast mode は標準速度よりもトークンあたりの価格が高くなり�
 | モデル | 入力（MTok） | 出力（MTok） |
 | - | - | - |
 | Fable 5.2 | \$16 | \$80 |
+| [Claude Models on Google Cloud（Anthropic 管理）](#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)上の Opus 5.6 | \$8 | \$40 |
 | Opus 5.5 | \$8 | \$40 |
 | Opus 5 | \$10 | \$50 |
 
@@ -110,7 +113,7 @@ fast mode の支出がどこに表示されるかは、サインイン方法に�
 
 * **Pro、Max、Ultra**：使用クレジットから fast mode の料金を支払います。claude.ai の [**Settings > Usage**](https://claude.ai/settings/usage) に移動します。ここで、**Usage credits** セクションに今月の使用クレジットの支出額が表示されます。この数字には fast mode が含まれていますが、別途に分類されていません。
 * **Team と Enterprise**：組織が使用クレジットから高速モード使用の料金を支払います。自分の使用クレジット支出を確認するには、[`/usage`](https://code.claude.com/docs/ja/costs#check-your-usage-credits-spend)を実行してください。組織がその支出をどこで確認するかについては、[Claude for Teams および Enterprise](https://code.claude.com/docs/ja/costs.md#claude-for-teams-and-enterprise) を参照してください。
-* **Claude Console**：組織が API 使用の残りの部分と一緒に fast mode の料金を支払います。Console の[使用状況](https://platform.claude.com/usage)ページと[コスト](https://platform.claude.com/cost)ページで、**グループ化**メニューの **速度** を選択して、fast mode を標準速度の使用から分離します。選択した日付範囲に fast mode の使用が含まれている場合にのみ、このオプションが表示されます。
+* **Claude Console**：組織が他の API 使用分と一緒に fast mode の料金を支払います。Console の [Usage](https://platform.claude.com/usage) ページと [Cost](https://platform.claude.com/cost) ページで、**Group by** メニューの **Speed** を選択して、fast mode を標準速度の使用から分離します。選択した日付範囲に fast mode の使用が含まれている場合にのみ、このオプションが表示されます。
 
 ## 高速モードの使用時期を判断する
 
@@ -155,7 +158,7 @@ fast mode の支出がどこに表示されるかは、サインイン方法に�
 * **有料 Console 組織**：Claude Console アカウントは使用量クレジットを使用せず、組織は API 使用量の残りと同じようにトークンごとに高速モードの料金を支払います。Console の無料 Evaluation プランでは、`/fast` は「Fast mode unavailable during evaluation. Please purchase credits.」と表示されます。これをクリアするには、[Console 請求設定](https://platform.claude.com/settings/billing)でクレジットを購入します。
 
   Fable 5.2 または Opus 5.5 での fast mode は、組織の[使用量ティア](https://platform.claude.com/docs/en/api/rate-limits)にも依存します。
-* **Team および Enterprise の所有者による有効化**：高速モードは Team および Enterprise 組織ではデフォルトで無効になっています。ユーザーがアクセスできるようにするには、所有者が明示的に[高速モードを有効にする](#enable-fast-mode-for-your-organization)必要があります。
+* **Team および Enterprise の Owner による有効化**：高速モードは Team および Enterprise 組織ではデフォルトで無効になっています。ユーザーがアクセスできるようにするには、Owner が明示的に[高速モードを有効にする](#enable-fast-mode-for-your-organization)必要があります。
 
 > [!NOTE]
 >
@@ -179,34 +182,45 @@ Claude Opus 5 を使用する Console 組織は、[Claude API の fast mode](htt
 
 ### Agent Platform で fast mode を使用する
 
-[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md) では、Fable 5.2 で fast mode をオンにできます。対話セッションでは `/fast` で、[非対話モード](https://code.claude.com/docs/ja/headless.md)では起動フラグでオンにします。Claude Code v2.1.322 以降が必要です。
+[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md) では、Opus 5.6 と Fable 5.2 で fast mode をオンにできます。Fable 5.2 には Claude Code v2.1.322 以降、Opus 5.6 には v2.1.354 以降が必要です。このプロバイダーでは、[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) の Code タブで Opus 5.6 は標準速度で実行されます。
 
-fast mode を使用するには、Fable 5.2 の[リージョン](https://code.claude.com/docs/ja/google-vertex-ai.md#region-configuration)が `global`、`us`、または `eu` である必要があります。その他のリージョンでは、`/fast` は `Fast mode needs Vertex region global, us or eu` と表示し、`claude -p` は標準速度で実行されます。Claude Code を起動する前に、シェルでリージョンを設定します。例えば `global` に設定する場合：
+fast mode を使用するには、Opus 5.6 または Fable 5.2 を global [リージョン](https://code.claude.com/docs/ja/google-vertex-ai.md#region-configuration)、または US か EU のマルチリージョンで実行します。その他のリージョンでは、`/fast` は `Fast mode needs Vertex region global, us or eu` と表示し、非対話セッションは標準速度で実行されます。
+
+Claude Code を起動する前に、シェルでリージョンを設定します。例えば両方のモデルで `global` に設定する場合：
 
 ```bash theme={null}
+export VERTEX_REGION_CLAUDE_5_6_OPUS=global
 export VERTEX_REGION_CLAUDE_FABLE_5_2=global
 ```
 
 次に、fast mode をオンにします：
 
-* **対話セッションの場合**：`/fast` を実行します。Opus モデル、または Agent Platform で fast mode に対応していない別のモデルから Fable 5.2 に切り替わります。fast mode はデフォルトとして保存されません。
-* **非対話モードの場合**：Fable 5.2 を [`--model`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に、fast mode を [`--settings`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に渡します。例：`claude -p "Summarize this project" --model claude-fable-5-2 --settings '{"fastMode": true}'`
+* **対話セッションの場合**：各セッションで `/fast` を実行します。ターミナルでは、先に `/model` で Opus 5.6 または Fable 5.2 を選択します。Agent Platform で fast mode に対応していないモデルからは、`/fast` によってこの 2 つのいずれかに切り替わります。
+* **[非対話モード](https://code.claude.com/docs/ja/headless.md)の場合**：Opus 5.6 または Fable 5.2 を [`--model`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に、fast mode を [`--settings`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に渡します。例：
+
+  ```bash theme={null}
+  claude -p "Summarize this project" --model claude-fable-5-2 --settings '{"fastMode": true}'
+  ```
 
 Agent Platform では、ユーザー、プロジェクト、ローカル、または管理設定の `"fastMode": true` は効果がありません。
 
 Agent Platform が fast mode を拒否した場合、Claude Code は標準速度にフォールバックします。その後、対話セッションでは次のいずれかのターミナルメッセージが表示されます：
 
-* `Using standard speed on Fable 5.2 · fast mode wasn't available`：`/fast on` を実行して fast mode を再試行します
+* `Using standard speed on <model> · fast mode wasn't available`：`/fast on` を実行して fast mode を再試行します
 * `Fast mode paused: your cloud provider refused a fast request · trying again in 30m`：Agent Platform が fast mode リクエストに 403 または 404 エラーで応答しました。より早く再試行するには、`/fast on` を実行します。Claude Code v2.1.323 以降が必要です。
 
 ### Claude Models on Google Cloud（Anthropic managed）で fast mode を使用する
 
-[Claude Models on Google Cloud（Anthropic managed）](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)では、Opus 5.5 と Fable 5.2 で fast mode をオンにできます。Claude Code v2.1.352 以降が必要です。料金については、[fast mode の料金](https://platform.claude.com/docs/en/about-claude/pricing#fast-mode-pricing)を参照してください。このプロバイダーでは、[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) の Code タブで fast mode は利用できません。
+[Claude Models on Google Cloud（Anthropic managed）](https://code.claude.com/docs/ja/claude-models-on-google-cloud-anthropic-managed.md)では、Opus 5.5 以降と Fable 5.2 で fast mode をオンにできます。Claude Code v2.1.352 以降が必要です。Opus 5.6 では v2.1.354 以降を使用してください。料金については、[fast mode の料金](https://platform.claude.com/docs/en/about-claude/pricing#fast-mode-pricing)を参照してください。このプロバイダーでは、[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) の Code タブで fast mode は利用できません。
 
 fast mode は次の方法でオンにできます：
 
 * **対話セッションの場合**：各セッションで `/fast` を実行します。このプロバイダーで fast mode に対応していないモデルから Opus 5.5 に切り替わります。
-* **[非対話モード](https://code.claude.com/docs/ja/headless.md)の場合**：Opus 5.5 または Fable 5.2 を [`--model`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に、fast mode を [`--settings`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に渡します。例：`claude -p "Summarize this project" --model claude-opus-5-5 --settings '{"fastMode": true}'`
+* **[非対話モード](https://code.claude.com/docs/ja/headless.md)の場合**：Opus 5.5 以降または Fable 5.2 を [`--model`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に、fast mode を [`--settings`](https://code.claude.com/docs/ja/cli-reference#cli-flags) に渡します。例：
+
+  ```bash theme={null}
+  claude -p "Summarize this project" --model claude-opus-5-5 --settings '{"fastMode": true}'
+  ```
 
 このプロバイダーでは、ユーザー、プロジェクト、ローカル、または管理設定に保存された `"fastMode": true` を Claude Code は無視します。
 

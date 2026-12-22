@@ -589,8 +589,8 @@ WebFetch ルールは `domain:` プレフィックスを使用し、要求され
 
 | ルール | `allow` の場合 | `deny` の場合 |
 | :- | :- | :- |
-| `WebFetch` | Claude は確認なしで取得します。サンドボックス化されたコマンドが到達できるホストは変わりません。 | Claude Code は `WebFetch` ツールを削除します。サンドボックス化されたコマンドが到達できるホストは変わりません。 |
-| `WebFetch(domain:*)` | Claude は確認なしで取得し、サンドボックス化されたコマンドは任意のホストに到達できます。 | Claude Code はツールを保持したまま各取得を拒否し、サンドボックス化されたコマンドはどのホストにも到達できません。 |
+| `WebFetch` | Claude は権限プロンプトなしでフェッチします。サンドボックス化されたコマンドがアクセスできるホストは変わりません。 | Claude Code は `WebFetch` ツールを削除します。サンドボックス化されたコマンドが到達できるホストは変わりません。 |
+| `WebFetch(domain:*)` | Claude は確認なしで取得し、サンドボックス化されたコマンドは、[サンドボックス設定](https://code.claude.com/docs/ja/sandbox-reference.md#hosts-outside-your-allowed-domains)が拒否しない任意のホストに到達できます。 | Claude Code はツールを保持したまま各取得を拒否し、サンドボックス化されたコマンドはどのホストにも到達できません。 |
 
 2 つの形式は、Artifact ツールが claude.ai に公開するページである[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)の読み取りについても異なります。単独の `WebFetch` 拒否ルールまたは確認ルールは、Artifact ツールによる読み取りには適用されません。`WebFetch(domain:claude.ai)` や `WebFetch(domain:*)` のように、`claude.ai` または `*.claudeusercontent.com` コンテンツホストをカバーする `domain:` ルールは、各読み取りを拒否するか、その前に確認を求めます。
 
@@ -831,7 +831,7 @@ Claude Code は、サンドボックス設定のパスとドメイン、およ�
 
 一元的な制御が必要な組織の場合、管理者は管理設定をデプロイします。管理設定はユーザー設定およびプロジェクト設定よりも上位に位置します。それでも開発者は[一部の値を変更したり、値に項目を追加したり](https://code.claude.com/docs/ja/managed-settings.md#what-a-developer-can-change)できます。サーバー管理設定はクライアント側の制御です。セッションがこれを適用しないケースについては[セキュリティに関する考慮事項](https://code.claude.com/docs/ja/server-managed-settings.md#security-considerations)に記載されています。[管理設定をデプロイする](https://code.claude.com/docs/ja/managed-settings.md)では、配信メカニズム、管理層内での優先順位、および[管理設定のみが設定できるキー](https://code.claude.com/docs/ja/managed-settings.md#managed-only-settings)について説明しています。
 
-これらのキーの 1 つである[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly)は、管理設定を権限ルールの唯一の設定ソースにします。そのエントリには、Claude Code がその後無視するすべてのソースが記載されています。
+管理者は、管理設定専用の [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/ja/settings-reference#allowmanagedpermissionrulesonly) キーを設定して、開発者の設定に含まれる権限ルールのうちどれを適用するかを制限できます。
 
 `disableBypassPermissionsMode` は通常、組織ポリシーを強制するために管理設定に配置されますが、任意のスコープから機能します。ユーザーは独自の設定で設定して、自分自身をバイパスモードからロックアウトできます。
 

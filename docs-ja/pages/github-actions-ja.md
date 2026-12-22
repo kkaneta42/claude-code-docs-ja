@@ -76,7 +76,7 @@ Claude Code は、シークレットを使用するよう設定済みのワー�
 
 セットアップを途中で停止するには、Claude Code で Esc を押します。Claude Code は、リポジトリに既に書き込み中の変更を完了し、新しい変更は開始しません。終了メッセージには、プッシュされたブランチや保存されたシークレットなど、リポジトリで既に発生したことがリストされます。
 
-レビューワークフローを選択した場合、Claude は各レビューをプルリクエスト自体に投稿します。見つかった各イシューのインラインコメントとして、または見つからない場合は 1 つの概要コメントとして投稿します。Claude は下書きなどの一部のプルリクエストをスキップします。[レビューワークフロー例](#run-a-skill)は同じスキルを使用し、それらをリストします。v2.1.229 より前では、Claude はレビューをワークフロー実行ログにのみ書き込みました。
+レビューワークフローを選択した場合、Claude は各レビューをプルリクエストに投稿します。Claude は下書きなどの[一部のプルリクエストをスキップします](#run-a-skill)。
 
 v2.1.229 より前に作成されたレビューワークフローファイルを更新するには、以下を追加します。
 
@@ -185,7 +185,7 @@ Claude Code GitHub Action がこれらの権限で何ができるかを制限す
 Claude Code GitHub Action はワークフロー設定から実行方法を検出します。
 
 * **インタラクティブモード**：ワークフローが `prompt` 入力を提供しない場合、Claude はトリガーフレーズ（デフォルトは `@claude`）をイシューまたはプルリクエストコメント、プルリクエストレビュー、または新しく開かれたイシューの本文またはタイトルで待機し、そのリクエストに応答します。進捗と結果は、トリガーするイシューまたは PR のコメントとして表示されます。
-* **自動化モード**：ワークフローが `prompt` 入力を提供する場合、Claude は [実行をトリガーできるユーザーのチェック](#who-can-trigger-runs) のみに従って、待機せずに実行します。デフォルトでは、結果はコメントではなくワークフロー実行ログに表示されます。Claude は、プロンプトが指示し、[コード レビュー例](#run-a-skill) のようにツールがある場合、イシューまたはプルリクエストに投稿できます。
+* **自動化モード**：ワークフローが `prompt` 入力を提供する場合、Claude はメンションを待たずに実行します。ただし、[実行をトリガーできるユーザーのチェック](#who-can-trigger-runs) の対象となります。Claude は、プロンプトが指示し、かつ投稿できるツールを持っている場合、[コードレビューの例](#run-a-skill) のように、イシューまたはプルリクエストに投稿できます。
 
 ### 実行をトリガーできるユーザー
 
@@ -284,7 +284,7 @@ jobs:
 
 このワークフローの 2 つの行がレビューの場所を制御します。
 
-* **`--comment`**：Claude はプルリクエストにレビューを投稿します。見つかった各イシューのインラインコメントとして、または見つからない場合は 1 つの概要コメントとして投稿します。これがないと、Claude は何も投稿せず、ワークフロー実行ログで結果を読みます。
+* **`--comment`**：レビューをプルリクエストに投稿させるには、このフラグを残します。レビューは、Claude が見つけた各問題へのインラインコメントとして、または何も見つからない場合は 1 つの概要コメントとして投稿されます。
 * **`claude_args`**：スキル自体の `allowed-tools` frontmatter が同じツールを名前付けしていても、この行を保持します。Claude Code GitHub Action はインラインコメントを投稿する MCP サーバーを開始するのは、`claude_args` の `--allowedTools` がそれを名前付けしている場合のみです。
 
 Claude は下書きおよび閉じられたプルリクエスト、レビューが不要と判断するプルリクエスト（自動化されたものや些細なものなど）、および Claude からのコメントが既にあるプルリクエストをスキップします。
@@ -293,7 +293,7 @@ Claude は下書きおよび閉じられたプルリクエスト、レビュー�
 
 cron スケジュールで Claude Code GitHub Action を実行するには、`schedule` トリガーと `prompt` 入力を追加します。GitHub はスケジュール済みワークフローをデフォルトブランチからのみ実行し、パブリックリポジトリではリポジトリアクティビティがない状態が 60 日続くとスケジュールを無効にします。
 
-このワークフローは毎日 09:00 UTC にワークフロー実行ログでレポートを生成します。その `claude_args` 行は [CLI 引数を渡す](#pass-cli-arguments) ことで、モデルを選択し、2 つの GitHub MCP ツールを許可します。Claude はこれらのツールで GitHub API を通じてコミットとイシューを読み取るため、チェックアウトステップを省略できます。
+このワークフローは毎日 09:00 UTC にレポートを生成します。Claude が読み取るコミットとイシューを書くすべての人を信頼できる場合は、`with:` の下に `display_report: "true"` を追加すると、実行のサマリーでレポートを確認できます。実行を閲覧できる人は誰でもそのレポートを読むことができます。
 
 ```yaml theme={null}
 name: Daily Report
@@ -316,6 +316,8 @@ jobs:
             --model claude-opus-5-5
             --allowedTools "mcp__github__list_commits,mcp__github__list_issues"
 ```
+
+ワークフローの `claude_args` 行は [CLI 引数を渡す](#pass-cli-arguments) ことで、モデルを選択し、2 つの GitHub MCP ツールを許可します。Claude はこれらのツールで GitHub API を通じてコミットとイシューを読み取るため、チェックアウトステップを省略できます。
 
 ## ベストプラクティス
 
@@ -393,7 +395,7 @@ jobs:
 | - | - | - |
 | `prompt` | Claude への指示。プレーン テキストまたは[スキル](https://code.claude.com/docs/ja/skills.md)呼び出しとして指定します。省略した場合、Claude は[トリガー フレーズ](#interactive-and-automation-modes)に応答します | いいえ |
 | `claude_args` | Claude Code に渡される CLI 引数 | いいえ |
-| `anthropic_api_key` | Claude API キー | Claude API の場合は必須です。ただし、`claude_code_oauth_token` または[ワークロード ID フェデレーション](#set-up-for-an-organization)を使用する場合は不要です。Bedrock、Agent Platform、または Foundry では使用されません |
+| `anthropic_api_key` | Claude API キー | Claude API の場合は必須です。ただし、`claude_code_oauth_token` または[ワークロード ID フェデレーション](#set-up-for-an-organization)を使用する場合は不要です。Bedrock、Agent Platform、または Foundry では不要です。[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway-connect.md#github-actions)の場合は、ステップの `env` ブロックで認証情報を設定します |
 | `claude_code_oauth_token` | Claude サブスクリプションで認証するための OAuth トークン。`claude setup-token` で生成されます | いいえ |
 | `github_token` | GitHub 操作用のトークン。省略した場合、Claude Code GitHub Action は Claude GitHub App として認証されます | いいえ |
 | `plugin_marketplaces` | プラグイン マーケットプレイス Git URL の改行区切りリスト | いいえ |
@@ -417,7 +419,7 @@ claude_args: "--max-turns 5 --model claude-sonnet-5 --mcp-config /path/to/config
 一般的な引数:
 
 * `--max-turns`: 会話ターン数を制限します
-* `--model`: 使用するモデル。例えば `claude-sonnet-5`。この引数がない場合、Claude Code GitHub Action は Claude Code の[デフォルト モデル](https://code.claude.com/docs/ja/model-config.md)を使用します
+* `--model`: 使用するモデル。例えば `claude-sonnet-5`。この引数がない場合、Claude Code は、アカウントの種類とアクションがインストールするバージョンに応じた[デフォルト モデル](https://code.claude.com/docs/ja/model-config.md#default-model-setting)を使用します。このバージョンは最新リリースより古い場合があります
 * `--mcp-config`: [MCP 設定](https://code.claude.com/docs/ja/mcp.md)へのパス
 * `--allowedTools`: 事前承認するツールのカンマ区切りリスト。`--allowed-tools` エイリアスも機能します
 * `--debug`: デバッグ出力を有効にします

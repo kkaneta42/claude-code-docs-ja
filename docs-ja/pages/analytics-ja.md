@@ -25,7 +25,7 @@ Code Review には専用のダッシュボードがあります。レビュー�
 
 ## Team と Enterprise の分析にアクセスする
 
-[claude.ai/analytics/claude-code](https://claude.ai/analytics/claude-code) に移動してください。管理者とオーナーがダッシュボードを表示できます。
+[claude.ai/analytics/claude-code](https://claude.ai/analytics/claude-code) に移動してください。Admin と Owner がダッシュボードを表示できます。
 
 Team と Enterprise ダッシュボードには以下が含まれます。
 
@@ -44,7 +44,7 @@ Team と Enterprise ダッシュボードには以下が含まれます。
 
 使用状況と採用データは、すべての Claude for Teams と Claude for Enterprise アカウントで利用可能です。貢献メトリクスには、GitHub 組織を接続するための追加セットアップが必要です。
 
-分析設定を構成するには、オーナーロールが必要です。GitHub 管理者が GitHub アプリをインストールする必要があります。
+分析設定を構成するには、Owner ロールが必要です。GitHub 管理者が GitHub アプリをインストールする必要があります。
 
 > [!WARNING]
 >
@@ -56,7 +56,7 @@ GitHub 管理者が、[github.com/apps/claude](https://github.com/apps/claude) �
 
 **2. Claude Code 分析を有効にする**
 
-Claude オーナーが [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) に移動し、Claude Code 分析機能を有効にします。
+Claude Owner が [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) に移動し、Claude Code 分析機能を有効にします。
 
 **3. GitHub 分析を有効にする**
 
@@ -175,7 +175,7 @@ PR マージ日の 21 日前から 2 日後のセッションが帰属マッチ�
 
 #### プログラムでデータにアクセスする
 
-Enterprise プランでは、[Claude Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) は、Claude Code を含む Claude サーフェス全体で、組織のユーザーごとのエンゲージメント、使用状況、コストレポートを返します。プライマリオーナーが [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys) で `read:analytics` スコープを持つキーを作成します。API は Teams プランでは利用できません。
+Enterprise プランでは、[Claude Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) は、Claude Code を含む Claude サーフェス全体で、組織のユーザーごとのエンゲージメント、使用状況、コストレポートを返します。Primary Owner が [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys) で `read:analytics` スコープを持つキーを作成します。API は Teams プランでは利用できません。
 
 ## API カスタマー向けの分析にアクセスする
 

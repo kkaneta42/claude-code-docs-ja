@@ -271,7 +271,7 @@ claude.ai で Agent Proxy キーを発行し、プロキシの VM 上のファ�
 
 > [!WARNING]
 >
-> セルフホスト環境の最初の Agent Proxy キーを発行する前に、プロキシを使用しないランナーも含め、すべてのランナーを Claude Code v2.1.352 以降に更新してください。環境にキーができると、古い Claude Code で起動したランナー上の新しいセッションは `Required update to continue` で失敗することがあります。実行中のセッションも失敗することがあります。
+> セルフホスト環境の最初の Agent Proxy キーを発行する前に、プロキシを使用しないランナーも含め、その環境のすべてのランナーを Claude Code v2.1.352 以降に更新してください。環境にキーができると、古い Claude Code で起動したランナー上の新しいセッションは `Required update to continue` で失敗することがあります。実行中のセッションも失敗することがあります。
 >
 > ランナーを置き換えたり停止したりするとそのセッションが中断され、[プッシュされていない作業が失われる](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#resumed-sessions-lose-unpushed-work)可能性があります。ランナーを更新するには、次の手順に従います。
 >

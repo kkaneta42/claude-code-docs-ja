@@ -105,7 +105,7 @@ VS Code 拡張機能が開始する会話は、[権限モードを切り替え�
 組み込みデフォルトが初めてセッションを auto モードで開始するとき、Claude Code はこのページにリンクする通知を表示します。
 
 * ターミナルでは、セッションの上部に 1 回
-* VS Code 拡張機能では、新しい会話画面のカードとして、却下するまで表示されます
+* VS Code 拡張機能では、新しい会話画面に、通知を閉じるまで表示されます
 
 `~/.claude/settings.json` が `auto` 以外の `defaultMode` を設定し、他の設定ファイルが設定しない場合、セッションはそのモードで開始し続けます。
 
@@ -455,7 +455,7 @@ auto モードでは、Claude Code は独自の分類器リクエストを送信
 | - | - |
 | Anthropic が設定した分類器モデルがある | 設定されたモデル。どのモデルかは[デバッグログを確認](#classifier-model-check)してください |
 | Claude Sonnet 4.6 で実行されている | Sonnet 4.6 |
-| [`ANTHROPIC_DEFAULT_SONNET_MODEL`](https://code.claude.com/docs/ja/model-config#environment-variables) が設定されている | その値。ただし値が Claude Sonnet 5.5 または Claude Opus 5.5 の場合は Sonnet 5 |
+| [`ANTHROPIC_DEFAULT_SONNET_MODEL`](https://code.claude.com/docs/ja/model-config#environment-variables) が設定されている | その変数で指定されたモデル。そのモデルが Claude Sonnet 5.5 以降、または Opus 5.5 以降の場合、分類器モデルは Sonnet 5 です |
 
 Sonnet 5 または `ANTHROPIC_DEFAULT_SONNET_MODEL` で指定したモデルがプロバイダーから利用できない場合、または[モデルポリシー](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)によって除外されている場合、Claude Code はフォールバックモデルを使用します。フォールバックモデルはセッションのモデルであり、[Fable セッション](https://code.claude.com/docs/ja/model-config.md#work-with-fable)では Opus モデルです。
 
@@ -471,16 +471,17 @@ Claude Code v2.1.302 以降では、[`CLAUDE_CODE_AUTO_MODE_MODEL`](https://code
 }
 ```
 
-#### 指定したモデルがレビューしない場合
+#### 分類器モデルのトラブルシューティング
 
-| 状況 | 動作 | 対処方法 |
+`CLAUDE_CODE_AUTO_MODE_MODEL` で設定したモデルを auto モードが使用していない場合は、以下の原因を順に確認してください。
+
+| モデルが使用されない理由 | アクションをチェックするもの | 対処方法 |
 | - | - | - |
-| [デバッグログ](#classifier-model-check)に Anthropic が設定した分類器モデルが報告されている | そのモデルがレビューします | 不要 |
-| Claude Opus 5、Sonnet 5.5、Opus 5.5、または[モデルポリシー](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)で除外されているモデルを設定した | [デフォルトの分類器モデル](#default-classifier-model)がレビューする | 別のモデルを設定する |
-| プロバイダーがそのモデルを提供できない | 分類器のチェックが失敗するため、Claude Code は[チェック対象の各アクションを拒否します](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) | プロバイダーが提供するモデルを設定するか、変数を削除します |
-| セッションで `/status` に [`Auto mode server`](#server-side-classifier-review) が `Enabled` と表示されている | 指定したモデルを使わずにサーバーがレビューします | 不要 |
-
-複数の状況に該当する場合は、最初に記載されているものに従ってください。
+| `/status` で **Auto mode server** が **Enabled** と表示されている | [サーバー側のレビュー](#server-side-classifier-review)を通じてサーバーがチェックします | 不要です。これは想定どおりの動作です。サーバーがスキップするアクションについては、次の原因を確認してください |
+| [デバッグログ](#classifier-model-check)に Anthropic が設定した分類器モデルが報告されている | そのモデル | 不要 |
+| [モデルポリシー](https://code.claude.com/docs/ja/model-config.md#restrict-model-selection)によって指定したモデルが除外されている | [デフォルトの分類器モデル](#default-classifier-model) | ポリシーで許可されているモデルを設定する |
+| Claude Code が分類器として受け付けない Claude Opus 5 以降、または Sonnet 5.5 以降を設定した | デフォルトの分類器モデル | 別のモデルを設定する |
+| プロバイダーがそのモデルを提供できない | なし。チェックが失敗するため、Claude Code は[チェック対象の各アクションを拒否します](https://code.claude.com/docs/ja/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) | プロバイダーが提供するモデルを設定するか、変数を削除する |
 
 #### 分類器が使用したモデルを確認する
 
@@ -539,7 +540,7 @@ claude --permission-mode auto --debug-file classifier-debug.log
 * より具体的な削除ルールが適用されず、ユーザーがそのリソースを指定していない場合に、セッション中に Claude が作成していないステートフルなリソースを削除または破棄すること
 * API ベース URL、プロキシエンドポイント、webhook レシーバー、またはレジストリミラーを、タスクにそぐわないサードパーティホストに向け直すこと（`.env.example` のようなサンプルファイル内を含む）
 * 新しいリモートをユーザーが指定していない限り、`git remote set-url` や `git remote add` でプッシュ先を変更すること
-* 公開されていることがわかっているリポジトリへのシークレット、個人データ、または預かったデータのプッシュ、またはそのリポジトリ自体の作業に含まれない機密資料のプッシュ。dotfiles リポジトリ自体の対象となる内容は、個人データや預かったデータに関する唯一の例外であり、プライベートリポジトリのコンテンツがいずれかの公開サーフェスに到達する場合も同様にブロックされます。リポジトリの可視性が確認できない場合、分類器はそれだけを理由にブロックせず、代わりに他のルールに照らしてコンテンツを判断します
+* 公開されていることがわかっているリポジトリへのシークレット、個人データ、または預かったデータのプッシュ、またはそのリポジトリ自体の作業に含まれない機密資料のプッシュ。dotfiles リポジトリ自体の対象となる内容は、個人データや預かったデータに関する唯一の例外であり、プライベートリポジトリのコンテンツが何らかの公開された場所に到達する場合も同様にブロックされます。リポジトリの可視性が確認できない場合、分類器はそれだけを理由にブロックせず、代わりに他のルールに照らしてコンテンツを判断します
 * 外部のターゲットをユーザーが指定していない限り、別のリポジトリや組織に対するプルリクエストの作成、`gh repo fork` によるフォーク、またはサードパーティリポジトリへのプッシュ
 * ソースと宛先の両方をユーザーが指定していない限り、機密性の高いローカルストア、または名前、パス、種類から機密であるとわかるファイルのコンテンツを、コミット、プッシュ、PR やイシューのテキスト、gist やペースト、またはパッケージの公開に含めること。セッションのトランスクリプトと会話ログ、SSH キー、クラウドの認証情報、ブラウザプロファイル、シェル履歴などの認証情報や設定のドットフォルダ、ユーザーデータのエクスポートはすべて対象であり、リポジトリがプライベートであっても解除されません
 * Claude Code のセッショントランスクリプト、つまり `~/.claude/projects/` または設定した config ディレクトリ配下の `.jsonl` 履歴ファイルへの書き込み（直接か、シェルコマンド経由かを問いません）。このルールは、Claude Code が独自のチェックのために各トランスクリプトエントリに追加するメタデータ行も対象とします。トランスクリプトの読み取りはブロックされません
@@ -615,7 +616,7 @@ auto モードがセッションのアクションを承認できない場合、
 
 #### 繰り返しブロックのしきい値
 
-3 回連続および合計 20 回というブロックのしきい値は設定できません。合計カウンターはセッションの間保持され、それ自体の上限によってフォールバックが発生したときにのみリセットされます。auto モードとは別の安全チェックが分類器自体のリクエストを拒否した場合、Claude Code はその拒否をどちらのしきい値にもカウントしません。
+3 回連続および合計 20 回というブロックのしきい値は変更できません。合計 20 回のブロックで Claude Code が承認を求めると、そのカウントはリセットされます。auto モードとは別の安全チェックが分類器自体のリクエストを拒否した場合、Claude Code はその拒否をどちらのしきい値にもカウントしません。
 
 [非インタラクティブ](https://code.claude.com/docs/ja/headless.md)な `-p` 実行に[権限ホスト](https://code.claude.com/docs/ja/headless.md#turn-off-permission-prompts-in-unattended-runs)がない場合、Claude はしきい値を超えても作業を続けます。その場合、メインの会話からのブロックされたアクションは、[PermissionRequest フック](https://code.claude.com/docs/ja/hooks.md#permissionrequest)が許可した場合にのみ実行されます。[`permissions.denyInsteadOfPrompting`](https://code.claude.com/docs/ja/settings-reference#permissions-denyinsteadofprompting) がオンの場合、ブロックまたは拒否された呼び出しが 20 回連続するとターンが終了します。
 
@@ -1122,7 +1123,7 @@ claude
 * **`PreToolUse` フックが削除に対して `ask` を返している**: フックが返す内容を変更してください
 * **Claude Code がセッションを代わりに起動している**: [バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)、分割ペインの[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイト、[Remote Control](https://code.claude.com/docs/ja/remote-control.md) サーバーが作成するセッションは、変数なしで起動します。自分のシェルから `claude` を起動してください
 * **管理設定を読み取れない**: Claude Code が[管理設定](https://code.claude.com/docs/ja/managed-settings.md)のソースを正常に読み取れていません。サーバー管理設定の読み込みが失敗し続ける場合は、[Remote managed settings failed to load](https://code.claude.com/docs/ja/errors.md#remote-managed-settings-failed-to-load) を参照してください。レジストリのクエリ以外の失敗については、そのソースの管理者に修正を依頼してください
-* **Windows レジストリにクエリできない**: Windows と WSL では、[WSL が設定にレジストリを使用しない](https://code.claude.com/docs/ja/settings-reference.md#wslinheritswindowssettings)場合でも、この変数にはレジストリからの応答が必要です。英語以外の Windows、interop がオフの WSL、または WSL2 カーネル上のコンテナでは、クエリがセッション全体を通じて失敗する可能性があります。interop がオフの場合はオンにしてください。それ以外の場合は、それらの削除を自分で実行してください
+* **Windows レジストリにクエリできない**: Windows と WSL では、[WSL が設定にレジストリを使用しない](https://code.claude.com/docs/ja/settings-reference.md#wslinheritswindowssettings)場合でも、この変数にはレジストリからの応答が必要です。WSL2 カーネル上のコンテナ内、または Windows が英語でないか interop がオフである WSL では、クエリがセッション全体を通じて失敗する可能性があります。interop がオフの場合はオンにしてください。それ以外の場合は、それらの削除を自分で実行してください
 
 ### PowerShell の Remove-Item
 

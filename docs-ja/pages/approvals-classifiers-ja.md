@@ -203,7 +203,7 @@ rules:
 
 | エントリ | 実行でできること | 制限 |
 | :- | :- | :- |
-| `findings` | プルリクエストのレビュースレッドの一部を読み取り、指摘を新規として報告し、自身の指摘を解決または再オープンする | 未解決スレッド 16 件 |
+| `findings` | プルリクエストのレビュースレッドの一部を読み取り、指摘を新しいスレッドとして報告し、自身のスレッドを解決または再オープンする | 未解決スレッド 16 件 |
 | `comment` | コメントを 1 件投稿する | 5,000 文字 |
 | `code` | 差分以外のファイルを読み取る | 読み取り専用 |
 | `labels` | リポジトリに既存のラベルを追加し、自身が追加したラベルを削除する | ラベル 8 個。名前が `approvals:` または `claude-` で始まるものは不可 |
@@ -223,7 +223,7 @@ observe モードでは、実行は `tools` のうち `findings` と `code` の�
 
 誰を追加するかを、ログイン名でプロンプトに記述します。[適用される](https://code.claude.com/docs/ja/approvals-policy.md#how-rules-combine-into-one-verdict)ルールが[分類器の回答を読み取る](#read-a-classifier’s-answer-from-a-rule)場合、**Claude Approvals** チェックは [`seats`](https://code.claude.com/docs/ja/approvals-policy#verdict) に加えて、それらの人の承認を待つことがあります。書き込み権限を持つ人を指定してください。サブディレクトリにポリシーファイルがある場合は、[分類器を `advisory` の下にのみ記載します](https://code.claude.com/docs/ja/approvals-policy#policy-files-in-subdirectories)。
 
-承認できないレビュアーを外すには、まずプロンプトにその人の名前が記載されている場合はプロンプトへの変更をマージし、5 分待ちます。その後、プルリクエストに [`@claude approvals rerun`](https://code.claude.com/docs/ja/approvals-pull-requests#comment-commands-for-approvals) とコメントします。
+承認できないレビュアーを外すには、まず分類器のプロンプトへの変更をマージしてその人を追加しないようにし、5 分待ちます。その後、プルリクエストに [`@claude approvals rerun`](https://code.claude.com/docs/ja/approvals-pull-requests#comment-commands-for-approvals) とコメントします。
 
 ### `budget`
 
@@ -249,6 +249,7 @@ Approvals は推定支出額が `cost` に達した時点で実行を停止し�
 * **定義を変更すると以前の回答は無効になる**: `def.yml` または `prompt.md` への編集は、デフォルトブランチに反映された時点で有効になります。未解決のプルリクエストは、プッシュや再実行などの次の評価までチェックを保持します。その評価で以前の回答は破棄され、分類器が再度実行されることがあります。
 * **差分を変更するプッシュの後**: [`reuse`](https://code.claude.com/docs/ja/approvals-policy#reuse) が保持する場合、またはプッシュが分類器を指定していないルールの対象ファイルのみを変更する場合は、以前の回答が引き続き有効になることがあります
 * **コミットメッセージを読み取った実行の後**: どのプッシュでも別の実行が開始されることがあります
+* **同じ差分で 3 回回答した後**: `repo/` 分類器は通常、最後の回答を繰り返します。分類器を再度実行できるようにするには、差分を変更するコミットをプッシュするか、その定義またはプロンプトへの変更をマージしてください
 * **順序**: デフォルトの `run: sequential` では、上書きの分類器は通常、それより上にある上書きを待ちます。`run: parallel` では、すべてが同時に開始できますが、どの判定にも必要なかった実行が課金される可能性があります。
 
 ### 分類器の実行で読み取れるものと変更できるもの

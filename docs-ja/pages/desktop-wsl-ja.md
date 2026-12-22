@@ -28,10 +28,10 @@ Windows では、Code タブは Windows 自体ではなく WSL 2 ディストリ
 
 **1. ディストリビューションを選択する**
 
-Code タブで新しいセッションを開始し、インストール済みの WSL 2 ディストリビューションを 1 つ選択します。表示される場所は、画面上のプロンプトボックスの位置によって異なります。
+Code タブで新しいセッションを開始し、インストール済みの WSL 2 ディストリビューションを 1 つ選択します。
 
-* **ウィンドウの中央にある場合**：ボックスの下にある 2 番目のコントロールである **Runs on** メニューを開き、**Other machines** サブメニューを開きます
-* **それ以外の場所にある場合**：プロンプトボックスの下（[以前のレイアウト](https://code.claude.com/docs/ja/desktop.md#check-which-layout-you-have)ではその上）にある[環境セレクター](https://code.claude.com/docs/ja/desktop.md#start-a-session)を開き、**WSL** の下を確認します
+* **プロンプトボックスがウィンドウの中央にある場合**：ボックスの下にある 2 番目のコントロールである **Runs on** メニューを開き、**Other machines** サブメニューを開きます。**Runs on** メニューが表示されていない場合は、最初のコントロールであるフォルダメニューを開き、**Environments > Other machines** の下を確認します。
+* **プロンプトボックスがそれ以外の場所にある場合**：ボックスの下（[以前のレイアウト](https://code.claude.com/docs/ja/desktop.md#check-which-layout-you-have)ではその上）にある[環境セレクター](https://code.claude.com/docs/ja/desktop.md#start-a-session)を開き、**WSL** の下を確認します
 
 **2. フォルダを選択する**
 
@@ -51,14 +51,14 @@ Desktop の機能が WSL セッションで利用できない、または制限�
 
 * **ターミナルとコネクタ**: セッションで[統合ターミナル](https://code.claude.com/docs/ja/desktop.md#run-commands-in-the-terminal)、[コネクタ](https://code.claude.com/docs/ja/desktop.md#connect-external-tools)、またはその両方が利用できない場合があります。[ターミナルまたはコネクタが利用できない場合](#check-for-the-terminal-and-connectors)を参照してください。
 * **[プラグイン](https://code.claude.com/docs/ja/desktop.md#install-plugins)**: WSL セッションでは利用できません
-* **ファイル編集**: [ファイルペイン](https://code.claude.com/docs/ja/desktop.md#open-and-edit-files)でファイルを表示することはできますが、そこで編集することはできないため、変更は Claude に依頼してください
+* **ファイル編集**: [ファイルペイン](https://code.claude.com/docs/ja/desktop.md#open-and-edit-files)が表示専用の場合は、Claude にファイルの編集を依頼してください
 * **添付ファイル**: **+** メニューに **Add files or photos** の代わりに **Add image** が表示される場合、添付できるのは画像のみです。[プロンプトにファイルとコンテキストを追加する](https://code.claude.com/docs/ja/desktop.md#add-files-and-context-to-prompts)を参照してください。
 
 ### ターミナルまたはコネクタが利用できない場合
 
 WSL セッションの統合ターミナルやコネクタを設定でオンにすることはできません。
 
-* **Claude アカウント**: [Desktop を更新](https://code.claude.com/docs/ja/desktop.md#check-your-version)してください。ターミナルは現在も段階的に展開中のため、更新後も表示されない場合があります。
+* **Claude アカウント**: [Desktop を更新](https://code.claude.com/docs/ja/desktop.md#check-your-version)してください
 * **[サードパーティプロバイダー](https://code.claude.com/docs/ja/third-party-integrations.md)**: Claude Desktop v7.37095.0 より前では、WSL セッションの **+** メニューにある **Connectors** 項目はグレーアウトされており、このバージョン以降では使用できます。[使用しているバージョン](https://code.claude.com/docs/ja/desktop.md#check-your-version)がそれより前の場合は、**Help > Check for Updates…** を選択してください。その項目が表示されない場合は、管理者に Desktop の更新を依頼してください。Microsoft Store からインストールした場合は、Store で更新してください。
 
 ## 管理対象デバイス

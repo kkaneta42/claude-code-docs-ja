@@ -321,7 +321,7 @@ Claude Code はセッションのトランスクリプトを `/srv/tenant-a/proj
 * **1 ～ 64 文字の英字、数字、ハイフン、またはアンダースコアを使用してください**: `con` などの Windows デバイス名を使用しないでください。Claude Code は他の値を無視し、導出された名前を使用します。
 * **`claude` を開始するシェル環境で設定してください**: Claude Code はスタートアップ時にその環境から一度だけ読み込むため、設定ファイルの `env` ブロックはそれを設定できません。
 
-設定ディレクトリのプロジェクトディレクトリに名前を付けたら、その名前でローンチし続けてください。同じ `CLAUDE_CONFIG_DIR` で Claude Code を開始しても `CLAUDE_CODE_PROJECT_DIR_NAME` がない場合、導出されたディレクトリを再度読み書きします。指定した名前の下に保存されたセッションはディスク上に残ります。[セッションピッカー](#use-the-session-picker) で `Ctrl+A` を押して、その設定ディレクトリの下のすべてのプロジェクトディレクトリ（ピン留めされたものを含む）からセッションをリストアップし、どのようにローンチしても、[`claude --resume <session-id>`](#resume-a-session) はどちらの名前の下に保存されたセッションでも見つけます。
+その `CLAUDE_CONFIG_DIR` で Claude Code を開始するたびに、同じ `CLAUDE_CODE_PROJECT_DIR_NAME` の値を設定してください。省略すると、Claude Code は導出された名前のディレクトリを再び読み書きします。指定した名前の下に保存されたインタラクティブセッションを一覧表示するには、[セッションピッカー](#use-the-session-picker)で `Ctrl+A` を押します。どちらの名前の下に保存されたセッションを再開するにも、[`claude --resume <session-id>`](#resume-a-session) を実行します。
 
 ## 関連項目
 

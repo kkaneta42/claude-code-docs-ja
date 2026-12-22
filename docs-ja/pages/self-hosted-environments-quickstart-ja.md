@@ -29,7 +29,7 @@ agent:
 claude.ai 側には以下が必要です。
 
 * **Allow self-hosted environments** は、[**Cloud environments** 管理ページ](https://claude.ai/admin-settings/cloud-environments)で [Owner](https://code.claude.com/docs/ja/cloud-environments.md#organization-shared-environments) によってオンにされます。**New** ボタンはそれがオンになるまで表示されません。ロールを保持していない場合、保持している人が環境を作成してシークレットを渡すことができます。このページのランナーとターミナルのステップには claude.ai ロールは不要です。ステップが管理 UI でステータスをチェックする場合、ランナー自身のログ行が同じシグナルを提供します。
-* オーナーによってオンにされた [GitHub コネクタ](https://claude.ai/admin-settings/connectors)と、各開発者自身の [GitHub 接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)。これにより、開発者はセッションを開始するときに github.com のリポジトリを選択できます。
+* Owner によってオンにされた [GitHub コネクタ](https://claude.ai/admin-settings/connectors)と、各開発者自身の [GitHub 接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)。これにより、開発者はセッションを開始するときに github.com のリポジトリを選択できます。
 
 ### ホストとネットワーク
 
@@ -81,9 +81,9 @@ claude.ai で環境を作成し、ホスト上のターミナルからランナ�
 
 **1. 環境を作成する**
 
-管理設定の [**Cloud environments** ページ](https://claude.ai/admin-settings/cloud-environments) に移動します。**Self-hosted environments** の下で、**New** を選択し、環境に名前を付けて、**Create** を選択します。
+管理者設定の [**Cloud environments** ページ](https://claude.ai/admin-settings/cloud-environments) に移動します。**Self-hosted environments** の下で、**New** を選択し、環境に名前を付けて、**Create** を選択します。
 
-ウィザードの 2 番目のステップで、**Copy environment key** を選択して環境シークレットをコピーします。管理 UI はこれを環境キーとしてラベル付けしています。claude.ai はシークレットを 1 回だけ表示し、シークレットは作成から 365 日後に期限切れになります。紛失した場合は、[シークレットを置き換えて](#replace-the-environment-secret)ください。
+ウィザードの 2 番目のステップで、**Copy environment key** を選択して環境シークレットをコピーします。管理 UI はこれを environment key としてラベル付けしています。claude.ai はシークレットを 1 回だけ表示し、シークレットは作成から 365 日後に期限切れになります。紛失した場合は、[シークレットを置き換えて](#replace-the-environment-secret)ください。
 
 **2. ランナーを起動する**
 

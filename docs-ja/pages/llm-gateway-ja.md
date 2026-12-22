@@ -53,7 +53,7 @@ agent:
 
 > [!NOTE]
 >
-> Desktop が claude.ai にサインインしている場合、ユーザーのマシン上の Cowork セッションは [`"anthropic"`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) として扱われます。MDM ポリシーまたは管理設定ファイルでこのリストから除外すると、そのセッションは拒否されます。含めると、Anthropic に直接送信されるセッションもこのリストを通過します。
+> Desktop が claude.ai にサインインしている場合、[ユーザーのマシン上で直接実行される](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies) Cowork セッションは [`"anthropic"`](https://code.claude.com/docs/ja/settings-reference#allowedproviders) として扱われます。MDM ポリシーまたは管理設定ファイルで `allowedProviders` から `"anthropic"` を除外すると、そのセッションは拒否されます。含めると、このリストは Anthropic に直接送信されるセッションも許可します。
 
 ## サブスクリプションとゲートウェイ
 
