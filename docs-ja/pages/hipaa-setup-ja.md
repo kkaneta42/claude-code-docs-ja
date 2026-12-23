@@ -320,7 +320,7 @@ Owner がクラウドセッションをオンにした後も、次の制限が�
 | github.com リポジトリへのプッシュが拒否される | リポジトリが公開されているか、組織が **Git providers** でリンクした Claude GitHub App のインストールがそのリポジトリを対象としていません |
 | クラウドセッションがドメインにアクセスできない | クラウドセッションがアクセスできるドメインは Owner が設定します。正確な名前で [Owner にドメインの許可を依頼](https://code.claude.com/docs/ja/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)してください。クラウドセッションは、ワイルドカードのエントリや、`.internal` や `.local` で終わる名前などの内部名をスキップします |
 | `claude --cloud` がローカルリポジトリのアップロードを拒否する | ローカルリポジトリのアップロードはオフになっています。GitHub からセッションを開始するには、開発者がまだ接続していなければ [GitHub を接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)します。これには Owner が [GitHub をオンにする](#decide-on-github-and-network-access)必要があります。その後、リポジトリに Claude GitHub App をインストールしてもらい、ブランチをプッシュします |
-| `/web-setup` が利用できない | クイックセットアップはオフになっています。開発者は代わりにブラウザで GitHub を接続します |
+| `/web-setup` が利用できない | Quick setup はオフになっています。開発者は代わりにブラウザで GitHub を接続します |
 | WebFetch ツールが利用できない | クラウドセッションでも WebFetch はオフになっています |
 | [`/big-bets`](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets)、[Code Review](https://code.claude.com/docs/ja/code-review.md)、[ultrareview](https://code.claude.com/docs/ja/ultrareview.md)、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)が利用できない | これらをオンにする設定はありません |
 | クラウドセッションを共有できない | Owner が [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) で **Share cloud sessions** をオンにするまで、セッションの共有はオフになっています |

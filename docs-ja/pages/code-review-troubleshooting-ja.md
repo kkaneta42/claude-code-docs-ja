@@ -26,6 +26,7 @@ agent:
 | **Code review found no issues** | レビューが完了し、指摘事項は投稿されませんでした | プルリクエストに以前のレビューがあった場合は、レビュー本文で[レビューが除外した指摘事項](https://code.claude.com/docs/ja/code-review-pull-requests.md#what-a-later-review-covers)の件数を確認してください |
 | 問題が見つかったことを示すタイトル | レビューが完了し、指摘事項があります | 差分上に表示されない場合は、[インラインコメントとして表示されない問題を見つける](#find-issues-that-aren’t-showing-as-inline-comments)を参照してください |
 | **Code review skipped — no new changes** | 最新のプッシュ後、Code Review は以前のレビューの結果を維持しました | それでもレビューを受けたい場合は、`@claude review` とコメントします |
+| **Code review skipped: PR Steward's own push** | 組織が [PR Steward のプッシュで Code Review をスキップする](https://code.claude.com/docs/ja/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes)よう設定しているため、このプッシュはレビューされませんでした | それでもレビューを受けたい場合は、`@claude review` とコメントします |
 | **Code review not repeated — earlier findings still open** | 最新のプッシュ後、Code Review は以前のレビューの結果を維持しており、そのレビューの Important の指摘事項がまだ未解決です | 修正をプッシュするか、それでもレビューを受けたい場合は `@claude review` とコメントします。[プッシュ後も以前の結果が維持される場合](https://code.claude.com/docs/ja/code-review-pull-requests.md#when-a-push-keeps-the-earlier-result)を参照してください |
 | **Code review failed** または **Code review timed out** | レビューが完了しませんでした | 再実行するには、[失敗またはタイムアウトしたレビューを再トリガーする](#retrigger-a-failed-or-timed-out-review)を参照してください |
 | **Code review not run: no policy rule uses it** | リポジトリの Claude Approvals ポリシーにより、自動レビューが実行されませんでした | [Code review not run: no policy rule uses it](#code-review-not-run-no-policy-rule-uses-it) を参照してください |

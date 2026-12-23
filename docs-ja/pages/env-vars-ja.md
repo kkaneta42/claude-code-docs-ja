@@ -654,6 +654,7 @@ Claude Code の一部の機能は、Anthropic から取得する機能フラグ�
 * [`/access`](https://code.claude.com/docs/ja/commands) を実行する
 * [`/project` または `/tags`](https://code.claude.com/docs/ja/commands) を実行する
 * [`/notifications`](https://code.claude.com/docs/ja/commands) を実行するか、[`showNotificationPreviews`](https://code.claude.com/docs/ja/settings-reference#shownotificationpreviews) でプレビューをオンにする
+* セッションピッカーから[セッションをアーカイブする](https://code.claude.com/docs/ja/sessions.md#archive-a-session)
 * claude.ai アカウントで有効にした[スキル](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)と[プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)をターミナルセッションに自動的に同期する。`DISABLE_TELEMETRY` または `DO_NOT_TRACK` のみで取得をオフにした場合は、v2.1.341 以降であれば引き続き同期できます。[スキル](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)と[プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#sign-in-requirements-for-terminal-sync)の同期に関するその他の要件を確認してください
 * ターミナルまたは VS Code から[クラウドセッション用の自動圧縮ウィンドウを保存する](https://code.claude.com/docs/ja/model-config.md#save-a-window-for-cloud-sessions)
 * [You should know mod](https://code.claude.com/docs/ja/interactive-mode.md#you-should-know-suggestions) をオンにする

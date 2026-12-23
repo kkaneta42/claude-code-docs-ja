@@ -140,7 +140,7 @@ v2.1.217 より前では、すべての変数は独立してキーごとの設�
 | `OTEL_LOG_USER_PROMPTS` | ユーザープロンプトの内容のログ記録を有効にします（デフォルト: 無効） | 有効にするには `1` |
 | `OTEL_LOG_ASSISTANT_RESPONSES` | `assistant_response` イベントでのアシスタント応答テキストのログ記録を有効にします（デフォルト: 無効）。未設定の場合は `OTEL_LOG_USER_PROMPTS` の値にフォールバックします | 有効にするには `1`、秘匿化したままにするには `0` |
 | `OTEL_LOG_TOOL_DETAILS` | ツールイベントとスパン属性におけるツールパラメーターのログ記録を有効にします。対象は Bash コマンド、[MCP サーバー名とツール名](#audit-mcp-activity)、スキル名、ユーザーが作成したワークフロー名、ツール入力です（デフォルト: 無効）。`tool_name` など一部のスパン属性は、設定にかかわらず MCP サーバー名とツール名を保持します。[Claude Desktop が所有するセッション](#tool-decision-event)では、`tool_decision`/`tool_result` イベントに、Claude Desktop のプロセス内サーバーについての `mcp_server_name`/`mcp_tool_name` が引き続き含まれます。[この変数が追加するその他の詳細](#security-and-privacy)を参照してください | 有効にするには `1`、未設定時に [`plugin.name` と `skill.name`](#cost-counter) に表示される可能性のあるサードパーティのプラグイン名とスキル名を非表示にするには `0` |
-| `OTEL_LOG_TOOL_CONTENT` | [`tool.output` スパンイベント](#tool-output-span-event)でのツールコンテンツのログ記録を有効にします（デフォルト: 無効）。スパン属性は[独自のゲート](#new-context-gates)のもとでツールコンテンツを保持します。[トレース](#traces-beta)が必要です。コンテンツはコンテンツ上限（デフォルトで 60 KB）で切り詰められます | 有効にするには `1` |
+| `OTEL_LOG_TOOL_CONTENT` | [`tool.output` スパンイベント](#tool-output-span-event)でのツールコンテンツのログ記録を有効にします（デフォルト: 無効）。スパン属性は[独自の制御変数](#new-context-gates)に従ってツールコンテンツを保持します。[トレース](#traces-beta)が必要です。コンテンツはコンテンツ上限（デフォルトで 60 KB）で切り詰められます | 有効にするには `1` |
 | `OTEL_LOG_MANAGED_SETTINGS` | 秘匿化された管理設定と、秘匿化前の設定の SHA-256 ダイジェストを[管理設定の解決](#managed-settings-resolved-event)イベントに追加します（デフォルト: 無効）。プロジェクト設定またはローカル設定の値ではオンになりません。Claude Code v2.1.274 以降が必要です | 有効にするには `1` |
 | `OTEL_LOG_RAW_API_BODIES` | Anthropic Messages API のリクエストとレスポンスの完全な JSON を `api_request_body` / `api_response_body` ログイベントとして出力します（デフォルト: 無効）。ボディには会話履歴全体が含まれる場合があります。これを有効にすることは、`OTEL_LOG_USER_PROMPTS`、`OTEL_LOG_TOOL_DETAILS`、`OTEL_LOG_TOOL_CONTENT` によって公開されるすべての内容への同意を意味します。[Code Mode](https://code.claude.com/docs/ja/code-mode.md#trace-calls-from-code) では、ボディには含まれない出力を、後者 2 つの変数を通じてバックエンドが受け取ることがあります | コンテンツ上限（デフォルトで 60 KB）で切り詰められたインラインのボディには `1`、切り詰められていないボディをディスクに保存し、イベントに `body_ref` ポインターを含めるには `file:<dir>` |
 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` | コンテンツ上限: モデルの応答、ツールコンテンツ、システムプロンプト、生の API ボディなど、コンテンツを保持する属性の最大長（切り詰めマーカーを含む、UTF-16 コード単位、デフォルト: 61440、つまり 60 KB）。デフォルト値は属性値を 64 KB に制限するバックエンドに合わせたサイズです。バックエンドがより大きな値を受け付ける場合にのみ引き上げるか、テレメトリ量を削減するために引き下げてください。OpenTelemetry SDK の属性上限である `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT` またはその logrecord 版や span 版のいずれかがより小さく設定されている場合、Claude Code はその小さい値で切り詰め、`[TRUNCATED ...]` マーカーが SDK の上限内に収まるようにします | `262144` |
@@ -283,9 +283,9 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 
 **`claude_code.interaction`**
 
-| 属性 | 説明 | ゲート |
+| 属性 | 説明 | 制御変数 |
 | - | - | - |
-| `user_prompt` | プロンプトのテキスト。ゲートが設定されていない限り、値は `<REDACTED>` です | `OTEL_LOG_USER_PROMPTS` |
+| `user_prompt` | プロンプトのテキスト。制御変数が設定されていない限り、値は `<REDACTED>` です | `OTEL_LOG_USER_PROMPTS` |
 | `user_prompt_length` | プロンプトの長さ（文字数） | |
 | `interaction.sequence` | インタラクションの 1 から始まるカウンター。[`event.sequence`](#event-correlation-attributes) の説明のとおり、セッションごとではなく Claude Code プロセスごとにカウントされます | |
 | `parent.source` | スパンがトレースの親をどのように取得したか。受信した `TRACEPARENT` の下に親付けされた場合は `env`、独自のトレースを開始した場合は `none` です。Claude Code v2.1.268 以降が必要です | |
@@ -293,7 +293,7 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 
 **`claude_code.llm_request`**
 
-| 属性 | 説明 | ゲート |
+| 属性 | 説明 | 制御変数 |
 | - | - | - |
 | `model` | モデル識別子 | |
 | `gen_ai.system` | 常に `anthropic`。OpenTelemetry GenAI セマンティック規約 | |
@@ -303,7 +303,7 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `agent_id` | リクエストを発行したサブエージェントまたはチームメイトの識別子。メインセッションでは付与されません | |
 | `parent_agent_id` | このエージェントを起動したエージェントの識別子。メインセッションと、メインセッションから直接起動されたエージェントでは付与されません | |
 | `workflow.run_id` | このエージェントを起動した [Workflow](https://code.claude.com/docs/ja/workflows.md) ツール実行の実行識別子（接頭辞 `wf_`）。ワークフローによって起動されていないエージェントでは付与されません | |
-| `workflow.name` | このエージェントを起動したワークフローの名前。ゲートが設定されていない限り、ユーザーが作成した名前は `custom` に置き換えられます | `OTEL_LOG_TOOL_DETAILS` |
+| `workflow.name` | このエージェントを起動したワークフローの名前。制御変数が設定されていない限り、ユーザーが作成した名前は `custom` に置き換えられます | `OTEL_LOG_TOOL_DETAILS` |
 | `speed` | `fast` または `normal` | |
 | `effort` | リクエストに適用された [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level): `low`、`medium`、`high`、`xhigh`、または `max`。Claude Code が effort レベルを送信しない場合（effort をサポートしていないモデルの場合など）は付与されません。Claude Code v2.1.274 以降が必要です | |
 | `llm_request.context` | 親スパンに応じて `interaction`、`tool`、または `standalone` | |
@@ -331,7 +331,7 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 
 **`claude_code.tool`**
 
-| 属性 | 説明 | ゲート |
+| 属性 | 説明 | 制御変数 |
 | - | - | - |
 | `tool_name` | ツール名 | |
 | `tool_name_safe` | ユーザーが選んだ名前を含まない形式の `tool_name`。組み込みツール名はそのまま渡されます。MCP ツール名は `mcp_other` として表示されますが、`browser_*` という名前の `playwright` ツールなど、いくつかの固定された形式に一致するツール名はそのまま渡されます。Claude Code v2.1.268 以降が必要です | |
@@ -341,7 +341,7 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `agent_id` | ツールを実行したサブエージェントまたはチームメイトの識別子。メインセッションでは付与されません | |
 | `parent_agent_id` | このエージェントを起動したエージェントの識別子。メインセッションと、メインセッションから直接起動されたエージェントでは付与されません | |
 | `workflow.run_id` | このエージェントを起動した Workflow ツール実行の実行識別子（接頭辞 `wf_`）。ワークフローによって起動されていないエージェントでは付与されません | |
-| `workflow.name` | このエージェントを起動したワークフローの名前。ゲートが設定されていない限り、ユーザーが作成した名前は `custom` に置き換えられます | `OTEL_LOG_TOOL_DETAILS` |
+| `workflow.name` | このエージェントを起動したワークフローの名前。制御変数が設定されていない限り、ユーザーが作成した名前は `custom` に置き換えられます | `OTEL_LOG_TOOL_DETAILS` |
 | `tool_use_id` | この呼び出しに対するモデルの `tool_use` ブロック ID、または Code Mode での[コードからの呼び出し](https://code.claude.com/docs/ja/code-mode.md#monitor-code-mode-with-opentelemetry)に対して Claude Code が生成する ID。[tool\_result](#tool-result-event) イベントと [tool\_decision](#tool-decision-event) イベント、およびフックのペイロードにある `tool_use_id` と一致するため、スパンをそれらのレコードと結合できます | |
 | `gen_ai.tool.call.id` | `tool_use_id` と同じ値。OpenTelemetry GenAI セマンティック規約 | |
 | `file_path` | Read、Edit、Write ツールの対象ファイルパス | `OTEL_LOG_TOOL_DETAILS` |
@@ -362,9 +362,9 @@ Claude Code はツール呼び出しが正常に戻ったときにこのイベ�
 * `OTEL_LOG_TOOL_DETAILS=1` も設定していない場合の Edit または Write の呼び出し
 * 待機中のメッセージが Claude に届くよう、実行中に Claude Code がバックグラウンドに移した WebFetch または WebSearch の呼び出し。後から届く結果も記録されません。Claude Code が呼び出しを移すタイミングについては、ターミナルの場合は[キューに入れた内容を Claude Code が送信するタイミング](https://code.claude.com/docs/ja/interactive-mode.md#when-claude-code-sends-what-you-queued)を、Agent SDK セッションの場合は [`priority` フィールド](https://code.claude.com/docs/ja/agent-sdk/typescript#sdkusermessage)を参照してください
 
-このイベントには以下の属性が付与され、それぞれコンテンツ上限（デフォルトで 60 KB）で切り詰められます。`ゲート`は `OTEL_LOG_TOOL_CONTENT=1` に加えて属性に必要な変数を示します。Edit と Write については、その変数は属性ではなくイベント自体のゲートとなります。
+このイベントには以下の属性が付与され、それぞれコンテンツ上限（デフォルトで 60 KB）で切り詰められます。`制御変数`は `OTEL_LOG_TOOL_CONTENT=1` に加えて属性に必要な変数を示します。Edit と Write については、その変数は属性ではなくイベント自体を制御します。
 
-| 属性 | 説明 | ゲート |
+| 属性 | 説明 | 制御変数 |
 | - | - | - |
 | `content` | Read ツールが返したテキスト、または Write の呼び出しで書き込みを指示されたテキスト | Write ツールの場合は `OTEL_LOG_TOOL_DETAILS` |
 | `output` | Bash ツールの場合は、stderr が stdout に混在したコマンドの結合出力。MCP ツール、WebFetch、WebSearch の場合は、ツールが返した結果（テキストブロックを改行で連結し、画像やドキュメントは `[image]` などのプレースホルダーに置き換えたもの） | |
@@ -376,7 +376,7 @@ Claude Code はツール呼び出しが正常に戻ったときにこのイベ�
 
 **`claude_code.tool.blocked_on_user`**
 
-| 属性 | 説明 | ゲート |
+| 属性 | 説明 | 制御変数 |
 | - | - | - |
 | `duration_ms` | 権限の決定を待っていた時間 | |
 | `decision` | `accept`、`reject`、または `cancelled`。`cancelled` は、Claude Code がツール呼び出しに対する権限の決定を待つのをやめ、そのツールを実行しなかったことを意味します | |
@@ -386,13 +386,13 @@ Claude Code はツール呼び出しが正常に戻ったときにこのイベ�
 
 **`claude_code.tool.execution`**
 
-| 属性 | 説明 | ゲート |
+| 属性 | 説明 | 制御変数 |
 | - | - | - |
 | `duration_ms` | ツール本体の実行に費やした時間 | |
 | `tool_use_id` | 親の `claude_code.tool` スパンと同じ値 | |
 | `gen_ai.tool.call.id` | `tool_use_id` と同じ値。OpenTelemetry GenAI セマンティック規約 | |
 | `success` | `true` または `false` | |
-| `error` | 実行が失敗した場合のエラーカテゴリ文字列（`Error:ENOENT` や `ShellError` など）。ゲートが設定されている場合は、代わりに完全なエラーメッセージが含まれます | `OTEL_LOG_TOOL_DETAILS` |
+| `error` | 実行が失敗した場合のエラーカテゴリ文字列（`Error:ENOENT` や `ShellError` など）。制御変数が設定されている場合は、代わりに完全なエラーメッセージが含まれます | `OTEL_LOG_TOOL_DETAILS` |
 | `error_class` | 識別子形式のエラーカテゴリ。英字、数字、アンダースコア以外の文字は `_` に置き換えられます（`Error_ENOENT` や `ShellError` など）。`error` に完全なメッセージが含まれる場合でもカテゴリを保持します。Claude Code v2.1.268 以降が必要です | |
 
 **`claude_code.hook`**
@@ -405,7 +405,7 @@ Claude Code はツール呼び出しが正常に戻ったときにこのイベ�
 >
 > `ENABLE_BETA_TRACING_DETAILED` はデバッグ目的でのみ設定し、本番環境では設定しないでください。詳細ベータトレースはエクスポート量が多く、その[コンテンツ属性](#new-context-gates)は安定したスパンスキーマには含まれません。
 
-| 属性 | 説明 | ゲート |
+| 属性 | 説明 | 制御変数 |
 | - | - | - |
 | `hook_event` | フックイベントの種類（`PreToolUse` など） | |
 | `hook_name` | 完全なフック名（`PreToolUse:Write` など） | |
@@ -423,9 +423,9 @@ Claude Code はツール呼び出しが正常に戻ったときにこのイベ�
 >
 > `new_context`、`system_reminders`、`system_prompt_preview`、`user_system_prompt`、`tool_input`、`response.model_output` など、コンテンツを保持する追加の属性は、詳細ベータトレースが有効な場合にのみ出力されます。これらは安定したスパンスキーマには含まれません。
 
-これらの属性は以下のスパンに付与され、`ゲート`は詳細ベータトレースに加えて属性に必要な変数を示します。コンテンツ上限（デフォルトで 60 KB）を超える値は切り詰められます。
+これらの属性は以下のスパンに付与され、`制御変数`は詳細ベータトレースに加えて属性に必要な変数を示します。コンテンツ上限（デフォルトで 60 KB）を超える値は切り詰められます。
 
-| 属性 | スパン | 説明 | ゲート |
+| 属性 | スパン | 説明 | 制御変数 |
 | - | - | - | - |
 | `new_context` | `claude_code.interaction` | ユーザープロンプト | `OTEL_LOG_USER_PROMPTS` |
 | `new_context` | `claude_code.llm_request` | リクエストとともに送信された新しいユーザーメッセージとツール結果 | `OTEL_LOG_USER_PROMPTS` |
@@ -1233,7 +1233,7 @@ Claude Code は `claude_code.safety_event` の送信を停止しました：
 
 #### 権限モード変更イベント
 
-権限モードが変更されたときにログに記録されます。たとえば、`Shift+Tab` による切り替え、plan モードの終了、auto モードのゲートチェックなどによる変更が該当します。
+権限モードが変更されたときにログに記録されます。たとえば、`Shift+Tab` による切り替え、plan モードの終了、auto モードが利用可能かどうかのチェックなどによる変更が該当します。
 
 各ツール呼び出しがチェックされた権限モードごとにツール呼び出しをグループ化するには、[ツール決定イベント](#tool-decision-event)の `permission_mode` を使用します。
 
@@ -1946,7 +1946,7 @@ Claude Code は生のイベントストリームのみを出力します。異�
   * `user_prompt` イベントには、カスタムコマンド、プラグインコマンド、MCP コマンドの `command_name` がそのまま含まれます
   * [コストとトークンのカウンター](#cost-counter)、および `api_request`、`api_error`、`api_refusal` イベントは、通常は隠されているエージェント名、スキル名、プラグイン名、MCP サーバー名とツール名を保持します
   * `claude_code.tool` スパンは、`file_path` などの入力から派生した属性を保持します。詳細なベータトレースでは、[`tool_input`](#new-context-gates) 属性も保持します
-* ツールのコンテンツは、デフォルトではトレーススパンに記録されません。これを含めるには、`OTEL_LOG_TOOL_CONTENT=1` を設定します。すると、`claude_code.tool` スパンは、生のファイル内容、Bash コマンドの出力、および MCP ツール、WebFetch、WebSearch が返す内容を含む [`tool.output` スパンイベント](#tool-output-span-event)を保持します。これらは属性ごとにコンテンツ制限（デフォルトは 60 KB）で切り詰められます。MCP ツール、WebFetch、WebSearch の結果には Claude Code v2.1.283 以降が必要です。ツールのコンテンツは、[スパンごとにゲートが異なる `new_context`](#new-context-gates) を通じてもスパンに含まれます。必要に応じてテレメトリバックエンドでこれらの属性をフィルタリングまたは秘匿化するよう設定してください
+* ツールのコンテンツは、デフォルトではトレーススパンに記録されません。これを含めるには、`OTEL_LOG_TOOL_CONTENT=1` を設定します。すると、`claude_code.tool` スパンは、生のファイル内容、Bash コマンドの出力、および MCP ツール、WebFetch、WebSearch が返す内容を含む [`tool.output` スパンイベント](#tool-output-span-event)を保持します。これらは属性ごとにコンテンツ制限（デフォルトは 60 KB）で切り詰められます。MCP ツール、WebFetch、WebSearch の結果には Claude Code v2.1.283 以降が必要です。ツールのコンテンツは、[スパンごとに制御変数が異なる `new_context`](#new-context-gates) を通じてもスパンに含まれます。必要に応じてテレメトリバックエンドでこれらの属性をフィルタリングまたは秘匿化するよう設定してください
 * 生の Anthropic Messages API のリクエストボディとレスポンスボディは、デフォルトではログに記録されません。これらを含めるには、シェル、ユーザー設定、または管理設定で `OTEL_LOG_RAW_API_BODIES` を設定します。[プロジェクト設定とローカル設定](https://code.claude.com/docs/ja/settings-reference.md#variables-claude-code-ignores-in-env)では無視されます。
 
   ボディには、システムプロンプト、これまでのすべてのユーザーとアシスタントのターン、ツール結果を含む会話履歴全体が含まれる可能性があります。これを有効にすることは、他の `OTEL_LOG_*` コンテンツフラグで明らかになるすべての内容に同意することを意味します。Claude Code は、他の設定にかかわらず、これらのボディから Claude の拡張思考の内容を常に秘匿化します。設定する値によって、Claude Code がボディを配信する方法が決まります。

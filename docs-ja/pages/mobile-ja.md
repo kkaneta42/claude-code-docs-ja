@@ -107,7 +107,7 @@ https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20
 
 モバイルクライアントはセッションに必要な機能のほとんどをカバーしていますが、いくつかの制限があります。
 
-* **ローカル専用コマンド**: `/plugin` や `/resume` など、ターミナルインターフェースでのみ実行されるコマンドはアプリからは動作しません。モバイルから動作するコマンドとその動作の違いについては、[Remote Control の制限事項](https://code.claude.com/docs/ja/remote-control.md#limitations)に一覧があります。
+* **ローカル専用コマンド**: `/resume` などのコマンドはアプリからは動作しません。モバイルから動作するコマンドとその動作の違いについては、[Remote Control の制限事項](https://code.claude.com/docs/ja/remote-control.md#limitations)に一覧があります。
 * **権限モード**: クラウドセッションでは Accept edits、Plan、Auto を、Remote Control セッションでは Manual、Accept edits、Plan、Auto を選択できます。どちらの場合でも、アプリから Bypass permissions を選択することはできません。Auto が利用可能な条件については、[権限モードを切り替える](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)を参照してください。
 
 ## 関連リソース

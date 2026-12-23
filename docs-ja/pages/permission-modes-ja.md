@@ -590,6 +590,10 @@ Claude Code v2.1.261 以降では、以下もデフォルトでブロックさ�
 
 auto モードでは、デフォルトで、Claude は[ネットワークパス](https://code.claude.com/docs/ja/permissions.md#network-paths)上のファイルを除き、[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外のファイルをプロンプトなしで読み取ります。Claude のファイルツールが作業ディレクトリ外の読み取りを拒否するようにするには、[`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories) を `true` に設定します。
 
+### コネクタツールを使用する前に Claude に確認させる
+
+auto モードでは、Claude は[コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)ツールを **Needs approval** に設定していても、確認せずに使用できます。開始した[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)で Claude に先に確認させるには、利用可能な場合、[コネクタ設定](https://claude.ai/customize/connectors)でそのツールを **Always ask** に設定します。
+
 ### 会話で伝えた境界
 
 分類器は、会話で伝えた境界をブロックのシグナルとして扱います。Claude に「プッシュしないで」や「デプロイする前に私のレビューを待って」と伝えると、デフォルトのルールでは許可されるアクションであっても、分類器は[分類器がレビューする](#how-the-classifier-evaluates-actions)アクションのうち該当するものをブロックします。境界は、後のメッセージで解除するまで有効です。条件が満たされたという Claude 自身の判断では解除されません。

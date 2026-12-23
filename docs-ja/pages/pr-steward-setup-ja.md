@@ -103,9 +103,9 @@ Claude Ship Admin 権限のみを持っている場合は、先に進む前に�
 
 **6. PR Steward をテストする**
 
-書き込みアクセス権があり、かつ **Runs for** の対象となっているアカウントからプルリクエストを作成します。`@claude steward` とコメントします。`claude-pr-steward-watching` ラベルと、**Claude PR Steward** という見出しのコメントが表示されます。
+書き込みアクセス権があり、かつ **Runs for** の対象となっているアカウントからプルリクエストを作成します。`@claude steward` とコメントします。`claude-pr-steward-watching` ラベルが表示されます。[PR Steward をミュート](https://code.claude.com/docs/ja/pr-steward-pull-requests.md#mute-pr-steward’s-comments)していない限り、**Claude PR Steward** という見出しのコメントも表示されます。
 
-これらが表示されない場合は、[PR Steward のトラブルシューティング](https://code.claude.com/docs/ja/pr-steward-troubleshooting.md)を参照してください。
+ラベルが表示されない場合は、[PR Steward のトラブルシューティング](https://code.claude.com/docs/ja/pr-steward-troubleshooting.md)を参照してください。
 
 ## PR Steward をより多くのプルリクエストに展開する
 
@@ -267,6 +267,36 @@ PR Steward は、すでに `claude-pr-steward-watching` ラベルが付いてい
 * **ボットのプルリクエストに対する上限**：[ボットからのプルリクエストの支出上限](#spending-limit-for-pull-requests-from-bots)を参照してください
 
 支出できる使用クレジットが残っていない場合、PR Steward は開始せず、**Claude Ship** ページに **Steward cannot start on pull requests** と表示されます。**Usage** ページで使用クレジットを追加するか、上限を引き上げてください。
+
+## PR Steward のプッシュで Code Review をスキップする
+
+レビュー回数を減らして費用を抑えるには、**Skip reviews of Steward's own pushes** スイッチを使って、[Code Review](https://code.claude.com/docs/ja/code-review.md) に PR Steward のプッシュをスキップさせることができます。デフォルトでは、これらのプッシュのたびに[課金対象のレビュー](https://code.claude.com/docs/ja/code-review-costs.md#how-often-reviews-run)が開始される可能性があります。
+
+> [!WARNING]
+>
+> これらのレビューをスキップすると、必須の **Claude Code Review** チェックは引き続きパスするため、PR Steward のコミットがレビューされないままマージされる可能性があります。スキップする前に、[ブランチルールで各プッシュ後の承認を必須にしてください](#require-reviews-with-branch-rules)。[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) を使用している場合は、[ポリシーが人によるレビューなしのマージを許可しているかどうか](https://code.claude.com/docs/ja/approvals-github-rules.md#merges-without-human-review)も確認してください。
+
+Code Review と PR Steward の両方がオンの状態で、[**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) に移動し、次のいずれかの場所で **Skip reviews of Steward's own pushes** スイッチをオンにします。
+
+* **組織全体の場合**: **Steward** スイッチの下にあります。
+* **1 つのリポジトリの場合**: リポジトリの横にある **Edit** をクリックします。リポジトリでの選択は組織の設定を上書きします。
+
+Code Review が PR Steward のプッシュをスキップすると、チェック実行のタイトルは **Code review skipped: PR Steward's own push** になります。スキップされたコミットをレビューするには、[`@claude review`](https://code.claude.com/docs/ja/code-review-pull-requests#comment-commands) とコメントします。
+
+### PR Steward のプッシュ後にも実行される可能性があるレビュー
+
+**Skip reviews of Steward's own pushes** スイッチがオンでも、PR Steward からのプッシュによって課金対象のレビューが開始される場合があります。例:
+
+* **レビューが進行中の場合**: プルリクエストのレビューがキューに入っているか実行中のときに PR Steward がプッシュした場合
+* **他のユーザーのコミットが未レビューの場合**: 他のユーザーがプッシュし、Code Review がまだレビューを完了していないコミットの上に PR Steward がプッシュした場合
+
+### Code Review が PR Steward のプッシュをスキップした後の Claude Approvals
+
+Claude Approvals ポリシーの条件で Code Review の結果を使用している場合、Approvals はスキップされたレビューに対していくつかの方法で対応できます。例:
+
+* ポリシーの [`reuse`](https://code.claude.com/docs/ja/approvals-policy#reuse) キーで保持されている結果など、以前のレビューの結果を使用します。この場合、Code Review がスキップしたコミットでも **Claude Approvals** チェックがパスすることがあります。
+* 自ら課金対象のレビューを開始します。
+* **Claude Approvals** チェックを失敗させます。ポリシーに新しい結果を与えるには、`@claude review` とコメントします。
 
 ## PR Steward のビルド環境をセットアップする
 

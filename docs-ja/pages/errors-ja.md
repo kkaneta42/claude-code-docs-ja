@@ -130,7 +130,7 @@ agent:
 | `Failed to authenticate: OAuth token revoked` | [認証](#oauth-token-revoked-or-expired) |
 | `Your account does not have access to Claude. Please login again or contact your administrator.` | [認証](#oauth-token-revoked-or-expired) |
 | `API Error: 401 Invalid authentication credentials` | [認証](#api-error-401-invalid-authentication-credentials) |
-| `Login expired · Please run /login` | [認証](#login-expired) |
+| `Login expired · Please run /login` / `Login expired · Sign in again to continue` | [認証](#login-expired) |
 | クラウドセッションでの `Authentication error · This may be a temporary network issue` | メッセージを再送信してください。 |
 | エージェントビューでの `login required — run /login` | その後にこの表に記載されたメッセージが続く場合は、その行を参照してください。それ以外の場合は `/login` を実行してください。 |
 | `Warning: this sign-in` | [保存されたログインの終了日時を確認する](https://code.claude.com/docs/ja/authentication.md#check-when-a-stored-login-ends) |
@@ -238,6 +238,7 @@ agent:
 | `Prompt is too long · automatic compaction failed:` | [リクエストエラー](#prompt-is-too-long) |
 | `Prompt is too long · this conversation is a single exchange` / `A single-exchange conversation cannot be compacted` | [リクエストエラー](#prompt-is-too-long) |
 | `Prompt is too long · the provider said:` | [リクエストエラー](#prompt-is-too-long) |
+| `Prompt is too long · compacted` / `Compacted, but the messages alone are still` / `Compacted, but nothing more can be compacted` | [リクエストエラー](#prompt-is-too-long) |
 | `Context limit reached · /compact or /clear to continue` | [リクエストエラー](#prompt-is-too-long) |
 | `Context limit reached · /clear to continue` | [リクエストエラー](#prompt-is-too-long) |
 | `Could not compact` | メッセージで示されたコマンドを実行してください。コマンドが示されていない場合は、表示されたエラーを修正してから `/compact` を実行してください。 |
@@ -434,6 +435,7 @@ agent:
 | `No conversation found with session ID: <session-id>` | [コマンドラインエラー](#no-conversation-found-with-the-session-id) |
 | `This conversation is also open in` の後に `can't see each other's work` が続く | [セッションを分岐する](https://code.claude.com/docs/ja/sessions.md#branch-a-session) |
 | `The original session is still open and keeps its goal` | [目標に向けて Claude に作業を続けさせる](https://code.claude.com/docs/ja/goal.md) |
+| `Every session you can continue here is archived` | [セッションをアーカイブする](https://code.claude.com/docs/ja/sessions.md#archive-a-session) |
 | `Windows reported an error (EBADF) when Claude Code read this session's transcript file` | [コマンドラインエラー](#windows-reported-an-error-ebadf) |
 | `Failed to resolve base branch "HEAD"` / `Failed to resolve HEAD in <folder>` | [worktree で並列セッションを実行する](https://code.claude.com/docs/ja/common-workflows.md#run-parallel-sessions-with-worktrees) |
 | `points to a bare repository` | [worktree を手動で管理する](https://code.claude.com/docs/ja/worktrees.md#manage-worktrees-manually) |
@@ -742,6 +744,7 @@ agent:
 | `hook needs quotes around a path with a space` | [設定の警告](#hook-needs-quotes-around-a-path-with-a-space) |
 | `Instruction file not loaded` | [設定の警告](#instruction-file-not-loaded) |
 | `~/.claude/CLAUDE.md and ~/.claude/rules no longer load here because CLAUDE_CONFIG_DIR is set` / `~/.claude/CLAUDE.md no longer loads` | [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars#variables) ディレクトリ内の `CLAUDE.md` ファイルに `@~/.claude/CLAUDE.md` を追加し、ルールを維持するために、そのディレクトリの `rules` フォルダを `~/.claude/rules` へのシンボリックリンクにしてください。 |
+| `CLAUDE_CONFIG_DIR needs a full path` | [設定ファイルで変数を設定する](https://code.claude.com/docs/ja/env-vars.md#in-settings-files) |
 | `Not loaded: rename <path>, then restart — its name uses "<name>", a name reserved for the skills synced from your claude.ai account` | [設定の警告](#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved) |
 | `N skill or command names refused: run with --debug to see which ([names]), rename, then restart` | [設定の警告](#skill-or-command-name-refused) |
 | `Ignoring N permissions.allow entries from ... this workspace has not been trusted` | [設定の警告](#workspace-has-not-been-trusted) |
@@ -795,6 +798,7 @@ agent:
 | `headersHelper not run — this workspace has no persisted trust` | [設定の警告](#headershelper-not-run) |
 | `Invalid permission rule "..." was skipped: Malformed Tool(content) rule` | [設定の警告](#malformed-tool-content-rule) |
 | `matches no tool · check for typos` / `matches no known tool — check for typos` | [設定の警告](#matches-no-tool) |
+| `Parentheses in an MCP rule work only in deny and ask rules on one tool` | [MCP ツールのパラメーターを照合する](https://code.claude.com/docs/ja/permissions.md#match-a-parameter-on-an-mcp-tool) |
 | `lets <tool> run without asking only in the working directories` / `adds nothing to <tool>'s default` | [作業ディレクトリ外でファイルツールを許可する](https://code.claude.com/docs/ja/permissions.md#allow-a-file-tool-outside-the-working-directories) |
 | `The parentheses need a parameter and a value` / `reads <letter> as a parameter name, not a drive` | メッセージに示された修正方法に従ってください。 |
 | `... is not matched by file permission checks` | [設定の警告](#is-not-matched-by-file-permission-checks) |
@@ -846,7 +850,7 @@ v2.1.227 より前は、`Connection lost before a response was produced` は `Co
 
 Claude Code は次の障害を再試行しません。
 
-* TLS 検査を行うプロキシ、`NODE_EXTRA_CA_CERTS` バンドルの欠落、期限切れの証明書など、ほとんどの TLS 証明書検証エラー。Claude Code は最初の試行でエラーを報告するため、証明書の設定をすぐに修正できます。[SSL certificate errors](#ssl-certificate-errors) を参照してください。Claude Code は、ハンドシェイクのタイムアウトなどの一時的な TLS の状態については引き続き再試行します。v2.1.199 より前は、Claude Code は証明書エラーを再試行の上限まですべて再試行してから、エラーを表示していました。
+* TLS 検査を行うプロキシ、`NODE_EXTRA_CA_CERTS` バンドルの欠落、期限切れの証明書など、ほとんどの TLS 証明書検証エラー。Claude Code は最初の試行でエラーを報告するため、証明書の設定をすぐに修正できます。[SSL 証明書エラー](#ssl-certificate-errors) を参照してください。Claude Code は、ハンドシェイクのタイムアウトなどの一時的な TLS の状態については引き続き再試行します。v2.1.199 より前は、Claude Code は証明書エラーを再試行の上限まですべて再試行してから、エラーを表示していました。
 * Claude がテキストのブロックまたはツール呼び出しを完了した後、または思考を終えた後にそれらを開始した後、応答を終える前に発生したサーバーエラー、切断された接続、または停止したストリーム。同じツール呼び出しが 2 回実行される可能性があるため、Claude Code はリクエストを再実行しません。Claude が完了した内容を保持し、Claude が完了したツール呼び出しを実行して、その結果からターンを継続します。対話型セッションおよび非対話型セッションで表示される内容については、[The response above may be incomplete](#the-response-above-may-be-incomplete) を参照してください。v2.1.199 より前は、ストリームの途中でサーバーエラーが発生すると、Claude Code は部分的な出力を破棄し、ターン全体をエラーとして報告していました。
 * Claude が応答を終えた後に発生したサーバーエラー、切断された接続、または停止したストリーム。Claude Code は完全な応答を保持し、ターンを通常どおり終了します。
 * [予期しない content-type を持つ Amazon Bedrock のストリーミングレスポンス](#bedrock-streaming-response-has-an-unexpected-content-type)。レスポンスを書き換えているゲートウェイやプロキシは、再試行も同じように書き換えるためです。Claude Code v2.1.208 以降が必要です。
@@ -1808,13 +1812,17 @@ Claude Code が保存済みの claude.ai ログインを更新しようとした
 Login expired · Please run /login
 ```
 
+代わりに `Login expired · Sign in again to continue` と表示される場合もあります。
+
 [非対話モード](https://code.claude.com/docs/ja/headless.md)（`-p`）と [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) では、メッセージは次のようになり、構造化エラーコードは `authentication_failed` です：
 
 ```text theme={null}
 Failed to authenticate: OAuth session expired and could not be refreshed
 ```
 
-ログインが時間制限に達した場合、Claude Code v2.1.318 以降では、どちらのメッセージも代わりに `reached its time limit` と表示されます。`or re-authenticate your Anthropic profile` で終わる `Login expired` メッセージについては、[Anthropic profile login expired](#anthropic-profile-login-expired) を参照してください。
+ログインが制限時間に達した場合、Claude Code v2.1.318 以降では、`/login` と非対話モードのメッセージには代わりに `reached its time limit` と表示されます。
+
+`or re-authenticate your Anthropic profile` で終わる `Login expired` メッセージについては、[Anthropic profile login expired](#anthropic-profile-login-expired) を参照してください。
 
 アカウント自体が停止されているために更新が失敗した場合、Claude Code は代わりに [Your account is on hold](#your-account-is-on-hold) を表示します。
 
@@ -2963,7 +2971,7 @@ API は、モデルが処理できないものとしてリクエストを拒否�
 API Error: 400 Request rejected as unprocessable by the model (too many or oversized images, or unsupported parameters)
 ```
 
-Claude Code は、拒否されたリクエストから最も古い画像とドキュメントを削除して再送信できます。v2.1.290 より前は、この拒否に対して Claude Code が画像を削除しなかったため、数百枚の画像が蓄積された長いセッションではターンごとにこのエラーで失敗することがありました。
+Claude Code v2.1.290 以降では、拒否されたリクエストから古い画像とドキュメントを削除して再送信できます。それより前のバージョンでは、数百枚の画像を含むセッションがターンごとにこのエラーで失敗することがありました。
 
 **対処方法：**
 
@@ -5137,7 +5145,7 @@ HTTP [MCP サーバー](https://code.claude.com/docs/ja/mcp.md) または [claud
 MCP server "<name>" connection closed before the tool call was answered. The tool may have run: check whether it did before running it again.
 ```
 
-呼び出しを繰り返すと、2 つ目の issue の作成など、ツールのアクションが繰り返される可能性があります。そのため Claude Code は、サーバーがそのツールを繰り返しても安全であるとマークしている場合に限り、呼び出しを自動的に 1 回だけ繰り返します。
+呼び出しを繰り返すと、2 つ目の issue の作成など、ツールのアクションが繰り返される可能性があります。
 
 **What to do:**
 

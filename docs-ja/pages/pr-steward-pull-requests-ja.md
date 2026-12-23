@@ -36,7 +36,7 @@ PR Steward はそれぞれを次のタイミングで追加します。
 | 進捗コメント | 作業の前後 |
 | 作成者とコミッターが `Claude <noreply@anthropic.com>` のコミット | 修正をプッシュしたとき |
 
-[プッシュを元に戻す](#undo-a-fix-that-pr-steward-pushed)には、そのプッシュ後の進捗コメントで revert するコミットを確認します。
+[プッシュを元に戻す](#undo-a-fix-that-pr-steward-pushed)には、そのプッシュ後の進捗コメントで revert するコミットを確認します。[PR Steward のコメントをミュートした](#mute-pr-steward’s-comments)場合は、プルリクエストのコミット一覧で修正を探してください。
 
 ### 失敗したチェックの修正例
 
@@ -147,6 +147,17 @@ Owner がドラフトを含めるように設定したリポジトリで PR Stew
 
 **Failing CI and merge conflicts** トグルがオンの間は、PR Steward がベースブランチをユーザーのブランチにマージするタイミングも指定できます。**Update your branch from the base** を **When it falls behind**、**Only on conflicts**、または **Never** に設定します。
 
+### PR Steward のコメントをミュートする
+
+PR Steward に作業を続けさせたまま、PR Steward からのコメントを減らすには、ミュートします。ミュートすると、PR Steward は最初のコメントやプルリクエストのマージ後のコメントなど、進捗を報告するだけのコメントの大部分を省略します。
+
+ミュートされた PR Steward も、レビュースレッドでの返信、質問への回答、およびユーザーの対応が必要な場合のコメントは引き続き行います。
+
+PR Steward は、1 つのプルリクエスト、または自分が作成するすべてのプルリクエストでミュートできます。
+
+* **1 つのプルリクエスト**：トップレベルのコメントに `@claude steward mute` だけを書いて投稿します。リポジトリへの書き込みアクセス権が必要です。PR Steward は `claude-pr-steward-muted` ラベルを追加します。このラベルは自分で追加することもできます。ミュートを解除するには、`@claude steward unmute` とコメントするか、ラベルを削除します。
+* **自分が作成するすべてのプルリクエスト**：claude.ai の **Settings > Code** にある [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) に移動し、**Mute Steward's progress comments** スイッチをオンにします。**Off** オプションを選択している場合は、スイッチを表示するために[別のオプションを選択します](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)。PR Steward は次にプルリクエストで開始したときからミュートされ、`@claude steward unmute` とコメントした後もミュートされたままです。
+
 ### 自分が作成するすべてのプルリクエスト向けに PR Steward の指示を保存する
 
 自分が作成するすべてのプルリクエストで PR Steward に同じ指示を与えるには、claude.ai の **Settings > Code** にある [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward) に移動します。
@@ -200,6 +211,7 @@ PR Steward は、リポジトリのルートにある `CLAUDE.md`、`.claude/CLA
 
 * **PR Steward が開始するかどうか**：[選択したオプション](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)と [**Include your draft PRs**](#choose-what-pr-steward-works-on) は、PR Steward が指示を読み込む前に確認されます
 * **開始後の PR Steward の動作**：ユーザー自身の設定とリポジトリの [`.claude/skills/steward/SKILL.md`](#save-pr-steward-instructions-for-everyone-in-a-repository) が食い違う場合は、そのファイルが適用されます。プルリクエスト上のユーザーのコメントはユーザー自身の設定を上書きし、PR Steward に停止や保留を求めるコメントはそのファイルも上書きします
+* **PR Steward が[ミュート](#mute-pr-steward’s-comments)されるかどうか**：PR Steward の開始時に **Mute Steward's progress comments** スイッチがオンになっている場合、`@claude steward unmute` とコメントした後もミュートされたままです
 
 ## PR Steward を開始または停止する
 

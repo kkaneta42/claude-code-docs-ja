@@ -119,6 +119,8 @@ gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq '
 * **`normal` が 0 より大きい**: マージをゲートしたい場合はジョブを失敗させます。`normal` キーには Important の指摘の件数が入っているため、Claude がマージ前に修正すべきバグを少なくとも 1 件見つけたことを意味します。この件数のみを出力するには、閉じの単一引用符の前に `| .normal` を追加します。
 * **行が存在しない**: コマンドは件数の代わりに `no severity line` を含むエラーを出力し、0 以外のステータスで終了します。これは指摘 0 件ではなく、判定なしとして扱います。
 
+タイトルが `Code review skipped: PR Steward's own push` の場合、件数は前回のレビューからコピーされたものです。その後 PR Steward が修正した指摘が含まれることがあり、[Code Review がスキップしたコミット](https://code.claude.com/docs/ja/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes)内の問題は含まれません。件数を更新するには、`@claude review` とコメントします。マージ前にそれらのコミットのレビューを必須にするには、このタイトルの場合にジョブを失敗させます。
+
 ## レビューをリクエストする
 
 プルリクエストがドラフトである場合やフォークからのものである場合、自動レビューはスキップされるため、[コメントコマンドでレビューをリクエスト](#review-drafts-and-pull-requests-from-forks)してください。プルリクエストのレビューを受けるには、次のいずれかを行います。

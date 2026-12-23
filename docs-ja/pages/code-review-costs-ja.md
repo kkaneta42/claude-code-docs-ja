@@ -40,6 +40,8 @@ Code Review は、プランに含まれる使用量とは別に、[使用クレ�
 
 [Claude Approvals](https://code.claude.com/docs/ja/approvals-setup.md#what-approvals-costs) のポリシーファイルがあるリポジトリでは、**Review runs** 設定では開始されないレビューが開始されることがあり、[自動レビューが停止することもあります](https://code.claude.com/docs/ja/approvals-policy.md#advisory)。
 
+[PR Steward](https://code.claude.com/docs/ja/pr-steward.md) が修正をプッシュする場合に支払うレビューを減らすには、[そのプッシュで Code Review をスキップする](https://code.claude.com/docs/ja/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes)ことができます。
+
 ## 支出を見積もる
 
 本格的に展開する前に、小規模なパイロットを実施して、自組織のプルリクエストから月間の支出を見積もります。

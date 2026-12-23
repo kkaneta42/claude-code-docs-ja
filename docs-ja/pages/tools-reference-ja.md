@@ -320,13 +320,12 @@ Claude がインタラクティブセッションを終了した後、セッシ�
 
 [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)はこのツールを取得しません。メインの会話のツールリストを共有するバックグラウンドタスクはそれを見ますが、そこでそれを呼び出しても何も終了しません。
 
-このツールは以下のすべてが当てはまる場合にのみ表示されます。
+CLI では、このツールは以下のすべてが当てはまる場合にのみ表示されます。
 
 * **モデル**: セッションのモデルが Claude Opus 4.8、Claude Sonnet 5、Claude Fable 5、またはこれらのファミリーの後続バージョンです。
-* **サーフェス**: インタラクティブターミナルセッション。IDE の統合ターミナルの `claude` セッションを含みます。これは [JetBrains プラグイン](https://code.claude.com/docs/ja/jetbrains.md)がそれを実行する方法です。他のサーフェスはこのツールを含みません。例えば：
-  * 非インタラクティブな `-p` 実行
+* **サーフェス**: 対話ターミナルセッション。IDE の統合ターミナルの `claude` セッションを含みます。これは [JetBrains プラグイン](https://code.claude.com/docs/ja/jetbrains.md)がそれを実行する方法です。次のようなセッションではこのツールは利用できません。
+  * 非対話の `-p` 実行
   * [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) TypeScript および Python パッケージを通じたセッション
-  * [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code.md)パネル。独自の CLI をバンドルしています
   * [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md)
   * [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
 * **スタートアップモード**: [`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) セッションではありません。ベアモードはシェルとファイルツールのみをロードするため、このツールはそこに登録されません。
@@ -801,7 +800,7 @@ Write ツールは新しいファイルを作成するか、既存のファイ�
 一部のモデルやファイルでは、Claude は既存のファイルを上書きする前に、現在の会話内でそのファイルを読み込む必要があります：
 
 * Claude Opus 4.6、Claude Haiku 4.5、およびそれ以前のモデルは常に読み込みが必要なため、読み込まれていない既存ファイルへの Write は エラーで失敗します。
-* より新しいモデルは、[read-before-edit](#edit-tool-behavior) と同じ条件下で、このセッション中に読み込んだことのないファイルを上書きできます。読み込みが権限プロンプトを必要とせず、Read ツールが利用可能な場合です。
+* その他のモデルは、ファイルの読み込みに権限プロンプトが必要なく、Read ツールが利用可能な場合、読み込んでいないファイルを上書きできます。ただし、[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外のファイルについては、Claude が先に読み込む必要がある場合があります。
 * 一部のファイルは、すべてのモデルで読み込みが必要です。たとえば、Jupyter ノートブックや、Claude が [`PARTIAL view` 通知](#large-files)付きで部分的にのみ読み込んだファイルなどです。
 
 この制約は新しいファイルには適用されません。

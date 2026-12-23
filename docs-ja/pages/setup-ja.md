@@ -48,7 +48,7 @@ Claude Code をインストールするには、ターミナルを開いてシ�
 >
 > **macOS、Linux、WSL：**
 >
-> ```bash theme={null}
+> ```bash theme={null} theme={null} theme={null}
 > curl -fsSL https://claude.ai/install.sh | bash
 > ```
 >
@@ -56,13 +56,13 @@ Claude Code をインストールするには、ターミナルを開いてシ�
 >
 > **Windows PowerShell：**
 >
-> ```powershell theme={null}
+> ```powershell theme={null} theme={null} theme={null}
 > irm https://claude.ai/install.ps1 | iex
 > ```
 >
 > **Windows CMD：**
 >
-> ```batch theme={null}
+> ```batch theme={null} theme={null} theme={null}
 > curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd
 > ```
 >
@@ -80,7 +80,7 @@ Claude Code をインストールするには、ターミナルを開いてシ�
 
 > [tab] Homebrew
 >
-> ```bash theme={null}
+> ```bash theme={null} theme={null} theme={null}
 > brew install --cask claude-code
 > ```
 >
@@ -92,7 +92,7 @@ Claude Code をインストールするには、ターミナルを開いてシ�
 
 > [tab] WinGet
 >
-> ```powershell theme={null}
+> ```powershell theme={null} theme={null} theme={null}
 > winget install Anthropic.ClaudeCode
 > ```
 >
@@ -248,7 +248,7 @@ Claude Code に `~/.local/bin/claude` を再度管理させるには、カスタ
 }
 ```
 
-この設定では、ネイティブインストールは stable バージョンが現在のバージョンより古い場合でも、そのバージョンに更新されます。ダウングレードを避けるには、あわせて[最小バージョンをピン留め](#pin-a-minimum-version)してください。
+stable チャネルを選択すると、ネイティブインストールが現在のバージョンより古いバージョンに移行する場合があります。ダウングレードを避けるには、あわせて[最小バージョンをピン留め](#pin-a-minimum-version)してください。
 
 新しくリリースされたモデルでは、stable チャネルが提供するバージョンよりも新しい Claude Code バージョンが必要になる場合があります。そのモデルをすぐに使用するには、latest チャネルに移行してください。
 

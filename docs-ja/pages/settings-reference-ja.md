@@ -845,7 +845,7 @@ Claude が何を確認なしで実行できるか、新しいセッションの�
 
 ユーザー、プロジェクト、ローカル、`--settings` の各ファイルおよび `--allowedTools` から適用される権限ルールを制限します。このキーは許可ルール、確認ルール、拒否ルールを対象とするため、依存しているルールは管理設定に移動してください。
 
-サンドボックスが有効な場合でも、これらのファイル内の開発者の `Edit` および `WebFetch(domain:...)` 許可ルールによって、シェルコマンドが書き込み可能な場所や接続可能な先が広がる可能性があります。ロックできる設定については、[開発者が変更できるサンドボックス設定を制限する](https://code.claude.com/docs/ja/sandbox-admin-config.md#keep-developers-from-widening-the-policy)を参照してください。
+サンドボックスが有効な場合、これらのファイル内の開発者の `Edit` および `WebFetch(domain:...)` 許可ルールによって、シェルコマンドが書き込み可能な場所や接続可能な先が依然として広がる可能性があります。ロックできる設定については、[開発者が変更できるサンドボックス設定を制限する](https://code.claude.com/docs/ja/sandbox-admin-config.md#keep-developers-from-widening-the-policy)を参照してください。
 
 [埋め込みホストからの親設定](https://code.claude.com/docs/ja/managed-settings.md#let-an-embedding-host-add-policy)が適用される場合、Claude Code はそれらを管理層の一部として扱います。それらの `allow` ルールと `additionalDirectories` を削除し、`deny` および `ask` ルールは保持します。ただし、パターンが `!` で始まる `Read` および `Edit` ルールは除きます。このキーを設定しているかどうかに関わらず、ホストは `!` ルールで管理ルールからパスを除外することはできません。
 
@@ -963,7 +963,9 @@ Claude が確認なしで使用できるツール、プロンプトを表示す�
 Claude Code が plan モード中にシェルコマンドを確認するために auto モードの分類器を使用するかどうかを選択します。`/config` に **Use auto mode during plan** として表示されます。
 
 * **スコープ**: [`User, local, or managed`](#scopes)。
-  * これらのファイルのいずれか、または `--settings` で `false` が設定されていると、オフになります。ただし、[`--setting-sources`](https://code.claude.com/docs/ja/cli-reference#cli-flags) などのオプションでそのユーザーまたはローカルファイルを除外した場合は除きます。除外されたファイルを無視するには Claude Code v2.1.314 以降が必要です
+  * 管理設定または `--settings` で `false` が設定されていると、分類器による確認がオフになります
+  * ユーザーファイルまたはローカルファイルで `false` が設定されている場合もオフにできます。ただし、[`--setting-sources`](https://code.claude.com/docs/ja/cli-reference#cli-flags) などのオプションでそのファイルを除外した場合は除きます。除外されたファイルを無視するには Claude Code v2.1.314 以降が必要です
+  * [クラウドセッション](https://code.claude.com/docs/ja/settings.md#settings-in-cloud-sessions)では、ユーザーファイルまたはローカルファイルの `false` が無視される場合があります
 * **型**: ブール値
   * `true`: 未設定と同じです。auto モードが利用可能な場合、分類器は[計画中にシェルコマンドを確認できます](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)
   * `false`: 組み込みの読み取り専用セット外のすべてのコマンドに対して権限プロンプトが表示されます
@@ -1441,7 +1443,7 @@ Bash 呼び出しが次のような形式の場合、Claude Code はその呼び
 
 たとえば、`cd build && docker compose up` は `docker *` エントリの下でサンドボックス化されたままであり、`cd` エントリを追加してもそれは変わりません。`git *` エントリの下では、`git clone <url> vendor/lib` はサンドボックスの外で実行されますが、`git clone <url> ~/tools` はサンドボックス化されたままです。クローンは、宛先パスが指す場所に、実行可能なものを含む可能性のあるファイルツリー全体を書き込みます。
 
-除外されたコマンドも、引き続き通常の権限フローを経由します。`excludedCommands` リストはセキュリティ境界ではありません。除外されたコマンドは[サンドボックスなしで実行され](https://code.claude.com/docs/ja/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)、ユーザーと同じファイル、認証情報、ホストへのアクセス権を持ちます。ツールが特定の場所に書き込むだけでよい場合は、[`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) を使えばサンドボックス化したままにできます。
+除外されたコマンドも、引き続き通常の権限フローを経由します。`excludedCommands` リストはセキュリティ境界ではありません。除外されたコマンドは[サンドボックスなしで実行される可能性があり](https://code.claude.com/docs/ja/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)、その場合はユーザーと同じファイル、認証情報、ホストへのアクセス権を持ちます。ツールが特定の場所に書き込むだけでよい場合は、[`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) を使えばサンドボックス化したままにできます。
 
 ### `sandbox.allowUnsandboxedCommands`
 
@@ -1450,7 +1452,7 @@ Bash 呼び出しが次のような形式の場合、Claude Code はその呼び
 * **スコープ**: [`Any file`](#scopes)。ユーザー設定、`--settings`、または管理設定で `false` を設定すると、プロジェクトの `true` を上書きします。ユーザー設定の場合、これには v2.1.285 以降が必要です。管理設定または `--settings` で `false` にすると、Claude Code は[一部のリポジトリ設定を無視する](https://code.claude.com/docs/ja/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)こともあります。
 * **型**: ブール値
   * `true`: Claude は `dangerouslyDisableSandbox` パラメータを使ってサンドボックスの外でコマンドを再試行できます
-  * `false`: Claude Code はそのパラメータを無視するため、サンドボックスが動作している間、Claude が実行するコマンドは [`excludedCommands`](#sandbox-excludedcommands) エントリに一致する場合を除きサンドボックス化されます
+  * `false`: 有効な値がユーザー設定、`--settings`、または管理設定に由来する場合、Claude Code は `dangerouslyDisableSandbox` パラメータを無視します。デフォルトでは、有効な値がプロジェクトファイルまたはローカルファイルに由来する場合も同様です。その場合、サンドボックスが動作している間、Claude が実行するコマンドは [`excludedCommands`](#sandbox-excludedcommands) エントリに一致する場合を除きサンドボックス化されます
 * **デフォルト**: `true`
 
 [再試行時にプロンプトが表示されるかどうか](https://code.claude.com/docs/ja/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)は、権限モードと権限ルールによって決まります。auto モードと `bypassPermissions` モードで Bash の再試行時にプロンプトを表示するには、`Bash(dangerouslyDisableSandbox:true)` に対する[確認ルール](https://code.claude.com/docs/ja/permissions.md#match-by-input-parameter)を追加してください。
@@ -1478,7 +1480,7 @@ Bash 呼び出しが次のような形式の場合、Claude Code はその呼び
 * `--add-dir`、`/add-dir`、または `permissions.additionalDirectories` で追加したディレクトリ
 * `/tmp/claude` と `~/.npm/_logs`
 
-**タイプ** の下にあるパスの配列でこのアクセスを広げたり狭めたりするか、`disabled` キーでファイルシステムの分離をオフにします。
+**型** の下にあるパスの配列でこのアクセスを広げたり狭めたりするか、`disabled` キーでファイルシステムの分離をオフにします。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: `allowWrite`、`denyWrite`、`denyRead`、`allowRead`、`ask` 配列を含むオブジェクト、および `allowManagedReadPathsOnly` と `disabled` ブール値
@@ -5017,8 +5019,8 @@ Claude Code が[エージェントチーム](https://code.claude.com/docs/ja/age
 
 Claude Code が `--worktree`、`EnterWorktree` ツール、および分離されたサブエージェントとバックグラウンドセッションの [git worktree](https://code.claude.com/docs/ja/worktrees.md) を作成および管理する方法を設定します。
 
-* **スコープ**: [`Any file`](#scopes)
-* **型**: `baseRef`、`symlinkDirectories`、`sparsePaths`、および `bgIsolation` を含むオブジェクト
+* **スコープ**: [`Any file`](#scopes)（[`location`](#worktree-location) を除く）
+* **型**: `baseRef`、`symlinkDirectories`、`sparsePaths`、`bgIsolation`、および `location` を含むオブジェクト
 * **デフォルト**: 未設定
 
 この例は、現在の `HEAD` から新しい worktree をブランチし、各 worktree に `node_modules` をシンボリックリンクします：
@@ -5830,7 +5832,7 @@ Claude Code は `/config` の **Auto-update channel** で選択すると、ユ�
 
 * **スコープ**: [`Any file`](#scopes)。ユーザー設定およびプロジェクト設定で上書きできない、組織全体の最小値をピン留めするには、このキーを管理設定で設定します。
 * **型**: 文字列、`"2.1.323"` などのバージョン番号。有効なバージョンではない値は無視されます
-* **デフォルト**: 未設定の場合、更新はチャネルが提供するすべてのバージョンをインストールできる
+* **デフォルト**: 未設定
 
 この例は stable チャネルに従い、2.1.323 より下のバージョンをインストールするのを拒否します：
 

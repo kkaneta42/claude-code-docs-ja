@@ -2255,7 +2255,9 @@ Monitor コマンドを許可または書き換えるには、[Monitor コマン
 
 #### auto モードでの PreToolUse の `updatedInput`
 
-[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でフックが `permissionDecision` なしで `updatedInput` を返すと、Claude Code は変更された呼び出しを拒否することがあります。[サーバーがレビューした](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)のは Claude が書いた入力であり、フックが返した入力ではないためです。Anthropic API に直接接続している対話ターミナルセッションと VS Code セッションでは、拒否に次のテキストが含まれます。
+[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でフックが `permissionDecision` フィールドなしで `updatedInput` フィールドを返すと、[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)が変更された入力をカバーしていない場合、Claude Code はその呼び出しを拒否することがあります。
+
+Anthropic API に直接接続している対話ターミナルセッションと VS Code セッションでは、拒否に次のテキストが含まれます。
 
 ```text theme={null}
 a hook changed this call's input after auto mode reviewed it

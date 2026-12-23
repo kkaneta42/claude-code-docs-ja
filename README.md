@@ -17,6 +17,300 @@ Claude Code公式ドキュメントの日本語版を自動更新・管理する
 <!-- UPDATE_LOG_START -->
 
 <details>
+<summary>2026-12-23</summary>
+
+**変更ファイル:**
+
+```
+ docs-ja/pages/changelog.md                      | 12 +++++++++
+ docs-ja/pages/code-review-costs-ja.md           |  2 ++
+ docs-ja/pages/code-review-pull-requests-ja.md   |  2 ++
+ docs-ja/pages/code-review-troubleshooting-ja.md |  1 +
+ docs-ja/pages/env-vars-ja.md                    |  1 +
+ docs-ja/pages/errors-ja.md                      | 18 +++++++++----
+ docs-ja/pages/github-actions-ja.md              |  2 +-
+ docs-ja/pages/hipaa-setup-ja.md                 |  2 +-
+ docs-ja/pages/hooks-ja.md                       |  4 ++-
+ docs-ja/pages/llm-gateway-rollout-ja.md         |  2 +-
+ docs-ja/pages/managed-settings-ja.md            |  6 ++---
+ docs-ja/pages/mobile-ja.md                      |  2 +-
+ docs-ja/pages/monitoring-usage-ja.md            | 34 +++++++++++------------
+ docs-ja/pages/overview-ja.md                    | 10 +++----
+ docs-ja/pages/permission-modes-ja.md            |  4 +++
+ docs-ja/pages/permissions-ja.md                 | 36 ++++++++++++++++++++-----
+ docs-ja/pages/pr-steward-pull-requests-ja.md    | 14 +++++++++-
+ docs-ja/pages/pr-steward-setup-ja.md            | 34 +++++++++++++++++++++--
+ docs-ja/pages/prompt-caching-ja.md              |  2 +-
+ docs-ja/pages/remote-control-ja.md              |  2 +-
+ docs-ja/pages/sandbox-setup-ja.md               |  9 ++++++-
+ docs-ja/pages/sessions-ja.md                    | 11 ++++++++
+ docs-ja/pages/settings-ja.md                    |  2 +-
+ docs-ja/pages/settings-reference-ja.md          | 18 +++++++------
+ docs-ja/pages/setup-ja.md                       | 12 ++++-----
+ docs-ja/pages/tools-reference-ja.md             |  9 +++----
+ docs-ja/pages/troubleshoot-install-ja.md        |  2 +-
+ docs-ja/pages/troubleshooting-ja.md             |  4 ---
+ 28 files changed, 185 insertions(+), 72 deletions(-)
+```
+
+<details>
+<summary>changelog.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/changelog.md b/docs-ja/pages/changelog.md
+index 7af54d8..9b17a25 100644
+--- a/docs-ja/pages/changelog.md
++++ b/docs-ja/pages/changelog.md
+@@ -1,4 +1,16 @@
+ # Changelog
+ 
++## 2.1.357
++
++- Bug fixes and reliability improvements
++
++## 2.1.356
++
++- Bug fixes and reliability improvements
++
++## 2.1.355
++
++- Bug fixes and reliability improvements
++
+ ## 2.1.354
+ 
+```
+
+</details>
+
+<details>
+<summary>code-review-costs-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/code-review-costs-ja.md b/docs-ja/pages/code-review-costs-ja.md
+index e265dc0..a069344 100644
+--- a/docs-ja/pages/code-review-costs-ja.md
++++ b/docs-ja/pages/code-review-costs-ja.md
+@@ -41,4 +41,6 @@ Code Review は、プランに含まれる使用量とは別に、[使用クレ
+ [Claude Approvals](https://code.claude.com/docs/ja/approvals-setup.md#what-approvals-costs) のポリシーファイルがあるリポジトリでは、**Review runs** 設定では開始されないレビューが開始されることがあり、[自動レビューが停止することもあります](https://code.claude.com/docs/ja/approvals-policy.md#advisory)。
+ 
++[PR Steward](https://code.claude.com/docs/ja/pr-steward.md) が修正をプッシュする場合に支払うレビューを減らすには、[そのプッシュで Code Review をスキップする](https://code.claude.com/docs/ja/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes)ことができます。
++
+ ## 支出を見積もる
+ 
+```
+
+</details>
+
+<details>
+<summary>code-review-pull-requests-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/code-review-pull-requests-ja.md b/docs-ja/pages/code-review-pull-requests-ja.md
+index dcfe4d6..1dc4b68 100644
+--- a/docs-ja/pages/code-review-pull-requests-ja.md
++++ b/docs-ja/pages/code-review-pull-requests-ja.md
+@@ -120,4 +120,6 @@ gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq '
+ * **行が存在しない**: コマンドは件数の代わりに `no severity line` を含むエラーを出力し、0 以外のステータスで終了します。これは指摘 0 件ではなく、判定なしとして扱います。
+ 
++タイトルが `Code review skipped: PR Steward's own push` の場合、件数は前回のレビューからコピーされたものです。その後 PR Steward が修正した指摘が含まれることがあり、[Code Review がスキップしたコミット](https://code.claude.com/docs/ja/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes)内の問題は含まれません。件数を更新するには、`@claude review` とコメントします。マージ前にそれらのコミットのレビューを必須にするには、このタイトルの場合にジョブを失敗させます。
++
+ ## レビューをリクエストする
+ 
+```
+
+</details>
+
+<details>
+<summary>code-review-troubleshooting-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/code-review-troubleshooting-ja.md b/docs-ja/pages/code-review-troubleshooting-ja.md
+index 33145d9..a72da69 100644
+--- a/docs-ja/pages/code-review-troubleshooting-ja.md
++++ b/docs-ja/pages/code-review-troubleshooting-ja.md
+@@ -27,4 +27,5 @@ agent:
+ | 問題が見つかったことを示すタイトル | レビューが完了し、指摘事項があります | 差分上に表示されない場合は、[インラインコメントとして表示されない問題を見つける](#find-issues-that-aren’t-showing-as-inline-comments)を参照してください |
+ | **Code review skipped — no new changes** | 最新のプッシュ後、Code Review は以前のレビューの結果を維持しました | それでもレビューを受けたい場合は、`@claude review` とコメントします |
++| **Code review skipped: PR Steward's own push** | 組織が [PR Steward のプッシュで Code Review をスキップする](https://code.claude.com/docs/ja/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes)よう設定しているため、このプッシュはレビューされませんでした | それでもレビューを受けたい場合は、`@claude review` とコメントします |
+ | **Code review not repeated — earlier findings still open** | 最新のプッシュ後、Code Review は以前のレビューの結果を維持しており、そのレビューの Important の指摘事項がまだ未解決です | 修正をプッシュするか、それでもレビューを受けたい場合は `@claude review` とコメントします。[プッシュ後も以前の結果が維持される場合](https://code.claude.com/docs/ja/code-review-pull-requests.md#when-a-push-keeps-the-earlier-result)を参照してください |
+ | **Code review failed** または **Code review timed out** | レビューが完了しませんでした | 再実行するには、[失敗またはタイムアウトしたレビューを再トリガーする](#retrigger-a-failed-or-timed-out-review)を参照してください |
+```
+
+</details>
+
+<details>
+<summary>env-vars-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/env-vars-ja.md b/docs-ja/pages/env-vars-ja.md
+index 56e9eaf..80ac0e7 100644
+--- a/docs-ja/pages/env-vars-ja.md
++++ b/docs-ja/pages/env-vars-ja.md
+@@ -655,4 +655,5 @@ Claude Code の一部の機能は、Anthropic から取得する機能フラグ
+ * [`/project` または `/tags`](https://code.claude.com/docs/ja/commands) を実行する
+ * [`/notifications`](https://code.claude.com/docs/ja/commands) を実行するか、[`showNotificationPreviews`](https://code.claude.com/docs/ja/settings-reference#shownotificationpreviews) でプレビューをオンにする
++* セッションピッカーから[セッションをアーカイブする](https://code.claude.com/docs/ja/sessions.md#archive-a-session)
+ * claude.ai アカウントで有効にした[スキル](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)と[プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#synced-plugins)をターミナルセッションに自動的に同期する。`DISABLE_TELEMETRY` または `DO_NOT_TRACK` のみで取得をオフにした場合は、v2.1.341 以降であれば引き続き同期できます。[スキル](https://code.claude.com/docs/ja/skills.md#where-synced-skills-load)と[プラグイン](https://code.claude.com/docs/ja/plugins/loading.md#sign-in-requirements-for-terminal-sync)の同期に関するその他の要件を確認してください
+ * ターミナルまたは VS Code から[クラウドセッション用の自動圧縮ウィンドウを保存する](https://code.claude.com/docs/ja/model-config.md#save-a-window-for-cloud-sessions)
+```
+
+</details>
+
+<details>
+<summary>errors-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/errors-ja.md b/docs-ja/pages/errors-ja.md
+index a33ffef..5db34c4 100644
+--- a/docs-ja/pages/errors-ja.md
++++ b/docs-ja/pages/errors-ja.md
+@@ -131,5 +131,5 @@ agent:
+ | `Your account does not have access to Claude. Please login again or contact your administrator.` | [認証](#oauth-token-revoked-or-expired) |
+ | `API Error: 401 Invalid authentication credentials` | [認証](#api-error-401-invalid-authentication-credentials) |
+-| `Login expired · Please run /login` | [認証](#login-expired) |
++| `Login expired · Please run /login` / `Login expired · Sign in again to continue` | [認証](#login-expired) |
+ | クラウドセッションでの `Authentication error · This may be a temporary network issue` | メッセージを再送信してください。 |
+ | エージェントビューでの `login required — run /login` | その後にこの表に記載されたメッセージが続く場合は、その行を参照してください。それ以外の場合は `/login` を実行してください。 |
+@@ -239,4 +239,5 @@ agent:
+ | `Prompt is too long · this conversation is a single exchange` / `A single-exchange conversation cannot be compacted` | [リクエストエラー](#prompt-is-too-long) |
+ | `Prompt is too long · the provider said:` | [リクエストエラー](#prompt-is-too-long) |
++| `Prompt is too long · compacted` / `Compacted, but the messages alone are still` / `Compacted, but nothing more can be compacted` | [リクエストエラー](#prompt-is-too-long) |
+ | `Context limit reached · /compact or /clear to continue` | [リクエストエラー](#prompt-is-too-long) |
+ | `Context limit reached · /clear to continue` | [リクエストエラー](#prompt-is-too-long) |
+@@ -435,4 +436,5 @@ agent:
+ | `This conversation is also open in` の後に `can't see each other's work` が続く | [セッションを分岐する](https://code.claude.com/docs/ja/sessions.md#branch-a-session) |
+ | `The original session is still open and keeps its goal` | [目標に向けて Claude に作業を続けさせる](https://code.claude.com/docs/ja/goal.md) |
++| `Every session you can continue here is archived` | [セッションをアーカイブする](https://code.claude.com/docs/ja/sessions.md#archive-a-session) |
+ | `Windows reported an error (EBADF) when Claude Code read this session's transcript file` | [コマンドラインエラー](#windows-reported-an-error-ebadf) |
+ | `Failed to resolve base branch "HEAD"` / `Failed to resolve HEAD in <folder>` | [worktree で並列セッションを実行する](https://code.claude.com/docs/ja/common-workflows.md#run-parallel-sessions-with-worktrees) |
+@@ -743,4 +745,5 @@ agent:
+ | `Instruction file not loaded` | [設定の警告](#instruction-file-not-loaded) |
+ | `~/.claude/CLAUDE.md and ~/.claude/rules no longer load here because CLAUDE_CONFIG_DIR is set` / `~/.claude/CLAUDE.md no longer loads` | [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars#variables) ディレクトリ内の `CLAUDE.md` ファイルに `@~/.claude/CLAUDE.md` を追加し、ルールを維持するために、そのディレクトリの `rules` フォルダを `~/.claude/rules` へのシンボリックリンクにしてください。 |
++| `CLAUDE_CONFIG_DIR needs a full path` | [設定ファイルで変数を設定する](https://code.claude.com/docs/ja/env-vars.md#in-settings-files) |
+ | `Not loaded: rename <path>, then restart — its name uses "<name>", a name reserved for the skills synced from your claude.ai account` | [設定の警告](#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved) |
+ | `N skill or command names refused: run with --debug to see which ([names]), rename, then restart` | [設定の警告](#skill-or-command-name-refused) |
+@@ -796,4 +799,5 @@ agent:
+```
+
+</details>
+
+<details>
+<summary>github-actions-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/github-actions-ja.md b/docs-ja/pages/github-actions-ja.md
+index 49c8cfd..cb060b6 100644
+--- a/docs-ja/pages/github-actions-ja.md
++++ b/docs-ja/pages/github-actions-ja.md
+@@ -57,5 +57,5 @@ Claude Code GitHub Action は 2 つの方法のいずれかでセットアップ
+ **Set up GitHub Actions workflows** を選択します。アプリのインストールのみで停止するには、ワークフローのセットアップを断り、後で `/install-github-app` を再度実行します。
+ 
+-ワークフローの一覧で、両方が不要な場合は、`@claude` メンションワークフローまたはプルリクエストレビューワークフローの選択を解除します。
++ワークフローの一覧で、どちらか一方だけでよい場合は、`@claude` メンションワークフローまたはプルリクエストレビューワークフローの選択を解除します。
+ 
+ リポジトリに既に `claude.yml` ワークフローファイルがある場合は、ワークフローの一覧の代わりに更新プロンプトが表示されます。既存のファイルを保持するには、**Skip workflow update (configure secrets only)** を選択し、プルリクエストのステップはスキップします。
+```
+
+</details>
+
+<details>
+<summary>hipaa-setup-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/hipaa-setup-ja.md b/docs-ja/pages/hipaa-setup-ja.md
+index 699f0cf..90e267f 100644
+--- a/docs-ja/pages/hipaa-setup-ja.md
++++ b/docs-ja/pages/hipaa-setup-ja.md
+@@ -321,5 +321,5 @@ Owner がクラウドセッションをオンにした後も、次の制限が
+ | クラウドセッションがドメインにアクセスできない | クラウドセッションがアクセスできるドメインは Owner が設定します。正確な名前で [Owner にドメインの許可を依頼](https://code.claude.com/docs/ja/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)してください。クラウドセッションは、ワイルドカードのエントリや、`.internal` や `.local` で終わる名前などの内部名をスキップします |
+ | `claude --cloud` がローカルリポジトリのアップロードを拒否する | ローカルリポジトリのアップロードはオフになっています。GitHub からセッションを開始するには、開発者がまだ接続していなければ [GitHub を接続](https://code.claude.com/docs/ja/web-quickstart.md#connect-github)します。これには Owner が [GitHub をオンにする](#decide-on-github-and-network-access)必要があります。その後、リポジトリに Claude GitHub App をインストールしてもらい、ブランチをプッシュします |
+-| `/web-setup` が利用できない | クイックセットアップはオフになっています。開発者は代わりにブラウザで GitHub を接続します |
++| `/web-setup` が利用できない | Quick setup はオフになっています。開発者は代わりにブラウザで GitHub を接続します |
+ | WebFetch ツールが利用できない | クラウドセッションでも WebFetch はオフになっています |
+ | [`/big-bets`](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets)、[Code Review](https://code.claude.com/docs/ja/code-review.md)、[ultrareview](https://code.claude.com/docs/ja/ultrareview.md)、[セルフホスト環境](https://code.claude.com/docs/ja/self-hosted-environments)が利用できない | これらをオンにする設定はありません |
+```
+
+</details>
+
+<details>
+<summary>hooks-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/hooks-ja.md b/docs-ja/pages/hooks-ja.md
+index 73486a6..f18931c 100644
+--- a/docs-ja/pages/hooks-ja.md
++++ b/docs-ja/pages/hooks-ja.md
+@@ -2256,5 +2256,7 @@ Monitor コマンドを許可または書き換えるには、[Monitor コマン
+ #### auto モードでの PreToolUse の `updatedInput`
+ 
+-[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でフックが `permissionDecision` なしで `updatedInput` を返すと、Claude Code は変更された呼び出しを拒否することがあります。[サーバーがレビューした](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)のは Claude が書いた入力であり、フックが返した入力ではないためです。Anthropic API に直接接続している対話ターミナルセッションと VS Code セッションでは、拒否に次のテキストが含まれます。
++[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でフックが `permissionDecision` フィールドなしで `updatedInput` フィールドを返すと、[サーバー側の分類器レビュー](https://code.claude.com/docs/ja/permission-modes.md#server-side-classifier-review)が変更された入力をカバーしていない場合、Claude Code はその呼び出しを拒否することがあります。
++
++Anthropic API に直接接続している対話ターミナルセッションと VS Code セッションでは、拒否に次のテキストが含まれます。
+ 
+ ```text theme={null}
+```
+
+</details>
+
+<details>
+<summary>llm-gateway-rollout-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/llm-gateway-rollout-ja.md b/docs-ja/pages/llm-gateway-rollout-ja.md
+index c5d49d1..b79ea65 100644
+--- a/docs-ja/pages/llm-gateway-rollout-ja.md
++++ b/docs-ja/pages/llm-gateway-rollout-ja.md
+@@ -235,5 +235,5 @@ Claude Code をネイティブクライアントまたはパブリッククラ
+ ID プロバイダーからのすべてのトークンについて、署名、発行者、有効期限、および対象者（`aud` クレーム）をゲートウェイで確認させます。他のアプリケーション向けに発行されたトークンを排除するため、次の対象者のみを受け入れます。
+ 
+-* **ID トークン**：Claude Code のクライアント ID。ゲートウェイが両方に対応する場合は Claude Desktop のクライアント ID
++* **ID トークン**：Claude Code のクライアント ID。ゲートウェイが両方に対応する場合は Claude Desktop のクライアント ID も
+ * **アクセストークン**（**送信するトークンを選択する** でアクセストークンに切り替えた場合）：ゲートウェイに割り当てられた対象者
+ 
+```
+
+</details>
+
+<details>
+<summary>managed-settings-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/managed-settings-ja.md b/docs-ja/pages/managed-settings-ja.md
+index 38a4ae8..6346ec4 100644
+--- a/docs-ja/pages/managed-settings-ja.md
++++ b/docs-ja/pages/managed-settings-ja.md
+@@ -196,5 +196,5 @@ WSL では `/etc/claude-code` もユーザーが書き込み可能です。Windo
+ * `sandbox.filesystem.disabled` と `sandbox.network.strictAllowlist`
+ * [`useAutoModeDuringPlan`](https://code.claude.com/docs/ja/settings-reference#useautomodeduringplan)、[`syncClaudeAiSkills`](https://code.claude.com/docs/ja/settings-reference#syncclaudeaiskills)、[`syncClaudeAiPlugins`](https://code.claude.com/docs/ja/settings-reference#syncclaudeaiplugins)。いずれかの管理ソースからの `false` でその動作がオフになります。各キーは拒否することしかできません。
+-  * 開発者のユーザー設定またはローカル設定の `false` でもオフになります
++  * 開発者の[ユーザー設定またはローカル設定](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)にある `false` でも、その開発者自身のマシン上でその動作をオフにできます
+   * `useAutoModeDuringPlan` については、開発者が [`--setting-sources`](https://code.claude.com/docs/ja/cli-reference#cli-flags) などのオプションで除外したユーザーファイルまたはローカルファイルの `false` はカウントされません。除外されたファイルを無視するには Claude Code v2.1.314 以降が必要です
+ * [`enableArtifact`](https://code.claude.com/docs/ja/settings-reference#enableartifact)。いずれかの管理ソースからの `false` で [Artifact ツール](https://code.claude.com/docs/ja/artifacts.md)がオフになります。開発者のユーザー設定、プロジェクト設定、またはローカル設定の `false` でもオフになり、どのソースからも再びオンにすることはできません。[下位レベルのどの値が引き続き有効か](https://code.claude.com/docs/ja/settings.md#exceptions-to-managed-settings-precedence)を参照してください。Claude Code v2.1.242 以降が必要です
+@@ -338,5 +338,5 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) 
+ * `(remote + file, merged)` または別のリスト（`, merged` で終わる）：組織が[すべての管理対象ソースを構成](#compose-every-managed-source)し、Claude Code がリストされたソースをポリシーにマージしました。下位のソースは、リストに表示されなくても `env` 変数を提供できます。Claude Code v2.1.242 以降が必要です
+ * `(HKCU)`：ユーザー書き込み可能なレジストリ フォールバック
+-* `(parent process)`：[埋め込みホスト](#let-an-embedding-host-add-policy)が制限的な設定を提供しました
++* `(parent process)`：[埋め込みホスト](#let-an-embedding-host-add-policy)が設定を提供しました
+ * `(helper)`：選択した MDM またはファイル ソースによって構成された [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper)
+ 
+@@ -406,5 +406,5 @@ Claude Code は `permissions`、`autoMode`、`worktree`、および `attribution
+ | `allowedChannelPlugins` | 値を修正するまで空のアローリストとして適用されるため、`--channels` に渡されるチャネル プラグインは許可されません。個別のエントリが無効なだけの場合、それを削除し、残りを適用します。 |
+ | `strictKnownMarketplaces` | 値が修正されるまで空のアローリストとして適用されるため、[マーケットプレイス ソース](https://code.claude.com/docs/ja/plugins/org.md#restrict-what-users-can-install)は許可されません。無効なエントリ、または `hostPattern` 正規表現がコンパイルされないなど適用できないエントリは削除され、有効なサブセットが適用されます。 |
+-| `availableModels` | 修正されるまで空のアローリストとして適用されるため、デフォルト モデルのみが利用可能です。文字列以外のエントリは削除され、有効なサブセットが適用されます。 |
++| `availableModels` | 修正されるまで空のアローリストとして適用されるため、Default モデルのみが利用可能です。文字列以外のエントリは削除され、有効なサブセットが適用されます。 |
+ | [`availableModelsMatch`](https://code.claude.com/docs/ja/settings-reference#availablemodelsmatch) | 値が修正されるまで `exact` として扱われます。 |
+ | [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/ja/settings-reference#allowedadminconsoleorguuids) | 値が修正されるまで空のリストとして扱われます。 |
+```
+
+</details>
+
+*...以降省略*
+
+</details>
+
+
+<details>
 <summary>2026-12-22</summary>
 
 **変更ファイル:**
@@ -2892,546 +3186,5 @@ index 0ddcd8c..c613adf 100644
 ```
 
 </details>
-
-<details>
-<summary>approvals-policy-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/approvals-policy-ja.md b/docs-ja/pages/approvals-policy-ja.md
-index eb9568e..3e816c5 100644
---- a/docs-ja/pages/approvals-policy-ja.md
-+++ b/docs-ja/pages/approvals-policy-ja.md
-@@ -468,5 +468,5 @@ rules:
- **Organization policy** スイッチがオフの間、ポリシーファイルのないリポジトリでは、デフォルトブランチで必須になっている **Claude Approvals** チェックは通常 neutral で終了します。GitHub はこれを合格として扱います。
- 
--組織のポリシーファイルを削除した場合、または構成リポジトリから Claude GitHub App を削除した場合も、組織のルールは適用されなくなります。いずれかを行う前に手順 1 と 2 を完了し、その後に手順 4 を行ってください。
-+組織のポリシーファイルを削除した場合、または構成リポジトリから Claude GitHub App を削除した場合も、組織のルールは適用されなくなります。いずれかを行う前に手順 1 と 2 を完了し、その操作の後に手順 4 を行ってください。
- 
- ### 複数の GitHub ホストのユーザーを指定する
-```
-
-</details>
-
-<details>
-<summary>approvals-pull-requests-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/approvals-pull-requests-ja.md b/docs-ja/pages/approvals-pull-requests-ja.md
-index efa0b71..fc31d72 100644
---- a/docs-ja/pages/approvals-pull-requests-ja.md
-+++ b/docs-ja/pages/approvals-pull-requests-ja.md
-@@ -15,5 +15,5 @@ agent:
- > Claude Approvals のチェックのタイトルが何を意味し、次に何をすべきかを確認し、コメントコマンドを使い、Claude やフォークからのプルリクエストに対応します
- 
--[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) が有効になっている場合、評価対象のプルリクエストに **Claude Approvals** という名前のチェックが追加されます。このチェックは、リポジトリ内の[ポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md)に従って、まだ誰がプルリクエストを承認する必要があるかを報告します。リポジトリでこのチェックが必須になっている場合、GitHub はチェックが成功するまでマージをブロックできます。ドラフトであるなどの理由でプルリクエストにチェックがない場合は、[No Claude Approvals check appeared](https://code.claude.com/docs/ja/approvals-troubleshooting.md#no-claude-approvals-check-appeared) を参照してください。
-+[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) が有効になっている場合、評価対象のプルリクエストに **Claude Approvals** という名前のチェックが追加されます。このチェックは、リポジトリ内の[ポリシーファイル](https://code.claude.com/docs/ja/approvals-policy.md)に従って、まだ誰がプルリクエストを承認する必要があるかを報告します。リポジトリでこのチェックが必須になっている場合、GitHub はチェックが成功するまでマージをブロックできます。ドラフトであるなどの理由でプルリクエストにチェックがない場合は、[Claude Approvals チェックが表示されない](https://code.claude.com/docs/ja/approvals-troubleshooting.md#no-claude-approvals-check-appeared) を参照してください。
- 
- ## Claude Approvals を通過させる
-```
-
-</details>
-
-*...以降省略*
-
-</details>
-
-
-<details>
-<summary>2026-12-11</summary>
-
-**変更ファイル:**
-
-```
- docs-ja/pages/accessibility-ja.md                  |   8 ++
- docs-ja/pages/admin-setup-ja.md                    |  10 +-
- docs-ja/pages/advisor-ja.md                        |   8 ++
- docs-ja/pages/agent-teams-ja.md                    |   8 ++
- docs-ja/pages/agent-view-ja.md                     |  12 +-
- docs-ja/pages/agents-ja.md                         |   8 ++
- docs-ja/pages/amazon-bedrock-ja.md                 |  20 +++-
- docs-ja/pages/analytics-ja.md                      |  10 +-
- docs-ja/pages/approvals-classifiers-ja.md          |   8 ++
- docs-ja/pages/approvals-github-rules-ja.md         |  12 +-
- docs-ja/pages/approvals-ja.md                      |  10 +-
- docs-ja/pages/approvals-policy-ja.md               | 133 ++++++++++++++++++---
- docs-ja/pages/approvals-pull-requests-ja.md        |   9 +-
- docs-ja/pages/approvals-setup-ja.md                |  14 ++-
- docs-ja/pages/approvals-troubleshooting-ja.md      |  10 ++
- docs-ja/pages/artifacts-ja.md                      |  16 ++-
- docs-ja/pages/authentication-ja.md                 |  18 ++-
- docs-ja/pages/auto-mode-classifier-billing-ja.md   |   8 ++
- docs-ja/pages/auto-mode-config-ja.md               |   8 ++
- docs-ja/pages/best-practices-ja.md                 |   8 ++
- docs-ja/pages/champion-kit-ja.md                   |  10 +-
- docs-ja/pages/changelog.md                         | 108 +++++++++++++++++
- docs-ja/pages/channels-ja.md                       |  20 +++-
- docs-ja/pages/channels-reference-ja.md             |  10 +-
- docs-ja/pages/checkpointing-ja.md                  |   8 ++
- docs-ja/pages/chrome-ja.md                         |   8 ++
- docs-ja/pages/claude-apps-gateway-config-ja.md     |  24 ++--
- docs-ja/pages/claude-apps-gateway-deploy-ja.md     |  12 +-
- docs-ja/pages/claude-apps-gateway-ja.md            |  10 +-
- docs-ja/pages/claude-apps-gateway-on-aws-ja.md     |   8 ++
- docs-ja/pages/claude-apps-gateway-on-gcp-ja.md     |   8 ++
- .../pages/claude-apps-gateway-spend-limits-ja.md   |   8 ++
- docs-ja/pages/claude-code-on-the-web-ja.md         |  15 ++-
- docs-ja/pages/claude-directory-ja.md               |  14 +++
- ...-models-on-google-cloud-anthropic-managed-ja.md |   8 ++
- docs-ja/pages/claude-platform-on-aws-ja.md         |  16 ++-
- docs-ja/pages/claude-projects-ja.md                |  37 +++---
- docs-ja/pages/claude-security-ja.md                |   8 ++
- docs-ja/pages/claude-ship-ja.md                    |   8 ++
- docs-ja/pages/cli-reference-ja.md                  |   8 ++
- docs-ja/pages/cloud-environments-ja.md             |  35 ++++--
- docs-ja/pages/code-mode-ja.md                      |   8 ++
- docs-ja/pages/code-review-costs-ja.md              |   8 ++
- docs-ja/pages/code-review-customize-ja.md          |   8 ++
- docs-ja/pages/code-review-ja.md                    |   8 ++
- docs-ja/pages/code-review-local-ja.md              |   8 ++
- docs-ja/pages/code-review-pull-requests-ja.md      |   8 ++
- docs-ja/pages/code-review-setup-ja.md              |  10 +-
- docs-ja/pages/code-review-troubleshooting-ja.md    |  14 ++-
- docs-ja/pages/commands-ja.md                       |   8 ++
- docs-ja/pages/common-workflows-ja.md               |   8 ++
- docs-ja/pages/communications-kit-ja.md             |   8 ++
- docs-ja/pages/computer-use-ja.md                   |   9 +-
- docs-ja/pages/context-window-ja.md                 |   8 ++
- docs-ja/pages/corporate-launcher-ja.md             |   8 ++
- docs-ja/pages/costs-ja.md                          |  10 +-
- docs-ja/pages/cross-session-messaging-ja.md        |   8 ++
- docs-ja/pages/data-usage-ja.md                     |   8 ++
- docs-ja/pages/debug-your-config-ja.md              |  10 +-
- docs-ja/pages/deep-links-ja.md                     |  11 +-
- docs-ja/pages/desktop-ios-simulator-ja.md          |  19 ++-
- docs-ja/pages/desktop-ja.md                        |  69 +++++------
- docs-ja/pages/desktop-linux-ja.md                  |  10 +-
- docs-ja/pages/desktop-quickstart-ja.md             |   8 ++
- docs-ja/pages/desktop-scheduled-tasks-ja.md        |   8 ++
- docs-ja/pages/desktop-wsl-ja.md                    |   8 ++
- docs-ja/pages/devcontainer-ja.md                   |   8 ++
- docs-ja/pages/env-vars-ja.md                       |  13 +-
- docs-ja/pages/errors-ja.md                         |  87 +++++++++-----
- docs-ja/pages/fast-mode-ja.md                      |   8 ++
- docs-ja/pages/feature-availability-ja.md           |  15 ++-
- docs-ja/pages/features-overview-ja.md              |   9 +-
- docs-ja/pages/fullscreen-ja.md                     |   8 ++
- docs-ja/pages/gateways-ja.md                       |   8 ++
- docs-ja/pages/github-actions-cloud-providers-ja.md |   8 ++
- docs-ja/pages/github-actions-ja.md                 |  14 ++-
- docs-ja/pages/github-enterprise-server-ja.md       |   8 ++
- docs-ja/pages/gitlab-ci-cd-ja.md                   |   8 ++
- docs-ja/pages/glossary-ja.md                       | 107 +++++++++++++++--
- docs-ja/pages/goal-ja.md                           |  14 ++-
- docs-ja/pages/google-vertex-ai-ja.md               |  20 +++-
- docs-ja/pages/headless-ja.md                       |  10 +-
- docs-ja/pages/hipaa-setup-ja.md                    |   8 ++
- docs-ja/pages/hooks-guide-ja.md                    |  26 +++-
- docs-ja/pages/hooks-ja.md                          | 119 ++++++++++++++----
- docs-ja/pages/how-claude-code-works-ja.md          |   8 ++
- docs-ja/pages/interactive-mode-ja.md               |  10 +-
- docs-ja/pages/jetbrains-ja.md                      |   8 ++
- docs-ja/pages/keybindings-ja.md                    |   8 ++
- docs-ja/pages/large-codebases-ja.md                |   8 ++
- docs-ja/pages/legal-and-compliance-ja.md           |   8 ++
- docs-ja/pages/llm-gateway-connect-ja.md            |  14 ++-
- docs-ja/pages/llm-gateway-ja.md                    |   8 ++
- docs-ja/pages/llm-gateway-protocol-ja.md           |   8 ++
- docs-ja/pages/llm-gateway-rollout-ja.md            |   8 ++
- docs-ja/pages/managed-mcp-ja.md                    |  18 ++-
- docs-ja/pages/managed-settings-ja.md               |  21 ++--
- docs-ja/pages/mcp-ja.md                            |  51 +++++---
- docs-ja/pages/mcp-quickstart-ja.md                 |   8 ++
- docs-ja/pages/memory-ja.md                         |  10 +-
- docs-ja/pages/microsoft-foundry-ja.md              |  24 ++--
- docs-ja/pages/mobile-ja.md                         |  24 ++--
- docs-ja/pages/model-config-ja.md                   |   8 ++
- docs-ja/pages/monitoring-usage-ja.md               |  14 ++-
- docs-ja/pages/network-config-ja.md                 |   8 ++
- docs-ja/pages/output-styles-ja.md                  |   8 ++
- docs-ja/pages/overview-ja.md                       |  19 ++-
- docs-ja/pages/permission-modes-ja.md               |  34 ++++--
- docs-ja/pages/permissions-ja.md                    |  40 ++++---
- docs-ja/pages/platforms-ja.md                      |  16 ++-
- docs-ja/pages/plugin-evals-ja.md                   |  22 ++--
- docs-ja/pages/pr-steward-ja.md                     |   8 ++
- docs-ja/pages/pr-steward-pull-requests-ja.md       |  26 ++--
- docs-ja/pages/pr-steward-security-ja.md            |   8 ++
- docs-ja/pages/pr-steward-setup-ja.md               |  12 +-
- docs-ja/pages/pr-steward-troubleshooting-ja.md     |  10 +-
- docs-ja/pages/prompt-caching-ja.md                 |   8 ++
- docs-ja/pages/prompt-library-ja.md                 |  92 +++++++++++++-
- docs-ja/pages/quickstart-ja.md                     |   8 ++
- docs-ja/pages/remote-control-ja.md                 |  11 +-
- docs-ja/pages/routines-ja.md                       |  10 +-
- docs-ja/pages/sandbox-environments-ja.md           |   8 ++
- docs-ja/pages/sandboxing-ja.md                     |  16 ++-
- docs-ja/pages/scheduled-tasks-ja.md                |   8 ++
- docs-ja/pages/security-guidance-ja.md              |  10 +-
- docs-ja/pages/security-ja.md                       |   8 ++
- .../self-hosted-environments-configuration-ja.md   |   8 ++
- .../pages/self-hosted-environments-deploy-ja.md    |  76 +++++++++++-
- .../pages/self-hosted-environments-identity-ja.md  |   8 ++
- docs-ja/pages/self-hosted-environments-ja.md       |   8 ++
- .../self-hosted-environments-quickstart-ja.md      |  10 +-
- .../pages/self-hosted-environments-reference-ja.md |   8 ++
- .../pages/self-hosted-environments-testing-ja.md   |   8 ++
- docs-ja/pages/server-managed-settings-ja.md        |   8 ++
- docs-ja/pages/sessions-ja.md                       |  10 +-
- docs-ja/pages/settings-example-ja.md               |  14 ++-
- docs-ja/pages/settings-ja.md                       |  12 +-
- docs-ja/pages/settings-reference-ja.md             |  72 ++++++-----
- docs-ja/pages/setup-ja.md                          |  12 +-
- docs-ja/pages/share-sessions-ja.md                 |  10 +-
- docs-ja/pages/ship-command-ja.md                   |   8 ++
- docs-ja/pages/ship-command-troubleshooting-ja.md   |   8 ++
- docs-ja/pages/skills-ja.md                         |  16 ++-
- docs-ja/pages/statusline-ja.md                     |  10 +-
- docs-ja/pages/sub-agents-ja.md                     |   8 ++
- docs-ja/pages/terminal-config-ja.md                |   8 ++
- docs-ja/pages/third-party-integrations-ja.md       |   8 ++
- docs-ja/pages/tools-reference-ja.md                |  10 +-
- docs-ja/pages/troubleshoot-install-ja.md           |  30 ++---
- docs-ja/pages/troubleshooting-ja.md                |  12 +-
- docs-ja/pages/ultrareview-ja.md                    |  30 +++--
- docs-ja/pages/voice-dictation-ja.md                |  10 +-
- docs-ja/pages/vs-code-guide-ja.md                  |  14 ++-
- docs-ja/pages/vs-code-ja.md                        | 107 +++++++++++++++++
- docs-ja/pages/vs-code-settings-ja.md               |  12 +-
- docs-ja/pages/vs-code-troubleshooting-ja.md        |   8 ++
- docs-ja/pages/web-quickstart-ja.md                 |  14 ++-
- docs-ja/pages/workflows-ja.md                      |  10 +-
- docs-ja/pages/worktrees-ja.md                      |  10 +-
- docs-ja/pages/zero-data-retention-ja.md            |   8 ++
- 160 files changed, 2324 insertions(+), 446 deletions(-)
-```
-
-<details>
-<summary>accessibility-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/accessibility-ja.md b/docs-ja/pages/accessibility-ja.md
-index 8ba8ffd..35a5f7f 100644
---- a/docs-ja/pages/accessibility-ja.md
-+++ b/docs-ja/pages/accessibility-ja.md
-@@ -1,2 +1,10 @@
-+---
-+agent:
-+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
-+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
-+  method: GET
-+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
-+---
-+
- > ## Documentation Index
- > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
-```
-
-</details>
-
-<details>
-<summary>admin-setup-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/admin-setup-ja.md b/docs-ja/pages/admin-setup-ja.md
-index 72dcd4d..92bcb75 100644
---- a/docs-ja/pages/admin-setup-ja.md
-+++ b/docs-ja/pages/admin-setup-ja.md
-@@ -1,2 +1,10 @@
-+---
-+agent:
-+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
-+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
-+  method: GET
-+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
-+---
-+
- > ## Documentation Index
- > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
-@@ -226,5 +234,5 @@ Team、Enterprise、Claude API、およびクラウドプロバイダープラ
- * 更新後にターミナルを再起動する
- 
--開発者が「You haven't been added to your organization yet」というメッセージを見た場合、そのシートには Claude Code アクセスが含まれておらず、管理コンソールで更新する必要があります。
-+開発者に「You haven't been added to your organization yet」と表示された場合は、[プロビジョニングモード](https://support.claude.com/en/articles/13133195-set-up-jit-or-scim-provisioning) が求める方法でその開発者を追加したこと、および利用可能なシートがあることを確認してください。
- 
- ## 次のステップ
-```
-
-</details>
-
-<details>
-<summary>advisor-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/advisor-ja.md b/docs-ja/pages/advisor-ja.md
-index c42ee78..fab6796 100644
---- a/docs-ja/pages/advisor-ja.md
-+++ b/docs-ja/pages/advisor-ja.md
-@@ -1,2 +1,10 @@
-+---
-+agent:
-+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
-+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
-+  method: GET
-+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
-+---
-+
- > ## Documentation Index
- > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
-```
-
-</details>
-
-<details>
-<summary>agent-teams-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agent-teams-ja.md b/docs-ja/pages/agent-teams-ja.md
-index c8e2907..5214691 100644
---- a/docs-ja/pages/agent-teams-ja.md
-+++ b/docs-ja/pages/agent-teams-ja.md
-@@ -1,2 +1,10 @@
-+---
-+agent:
-+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
-+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
-+  method: GET
-+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
-+---
-+
- > ## Documentation Index
- > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
-```
-
-</details>
-
-<details>
-<summary>agent-view-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agent-view-ja.md b/docs-ja/pages/agent-view-ja.md
-index f6179f1..29b592c 100644
---- a/docs-ja/pages/agent-view-ja.md
-+++ b/docs-ja/pages/agent-view-ja.md
-@@ -1,2 +1,10 @@
-+---
-+agent:
-+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
-+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
-+  method: GET
-+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
-+---
-+
- > ## Documentation Index
- > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
-@@ -73,5 +81,5 @@ claude agents
- **1. 設定をオンにする**
- 
--通常の `claude` セッションで `/config` を実行し、**デフォルトでエージェントビューを開く**をオンにします。メニューをスキップするには、[`defaultToAgentsView`](https://code.claude.com/docs/ja/settings-reference#defaulttoagentsview) キーを直接設定します。
-+通常の `claude` セッションで `/config` を実行し、**Open agents view by default** をオンにします。メニューを使わずに設定するには、[`defaultToAgentsView`](https://code.claude.com/docs/ja/settings-reference#defaulttoagentsview) キーを直接設定します。
- 
- ```text theme={null}
-@@ -379,5 +387,5 @@ Completed
- | 入力 | 効果 |
- | :- | :- |
--| `<agent-name> <prompt>` | 最初の単語がカスタム [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) 名と一致する場合、そのサブエージェントがフロントマターの設定でセッションのメインエージェントとして実行されます |
-+| `<agent-name> <prompt>` | 最初の単語がカスタム [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) 名と一致する場合、そのサブエージェントがセッションのメインエージェントとして実行されます |
- | `@<agent-name>` | プロンプト内の任意の場所でカスタムサブエージェントをメンションして、メインエージェントとして実行します |
- | `@<repo>` | リポジトリをメンションして、そこでセッションを実行します。どのリポジトリがリストされるかについては [特定のディレクトリにディスパッチする](#dispatch-to-a-specific-directory) を参照してください |
-```
-
-</details>
-
-<details>
-<summary>agents-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agents-ja.md b/docs-ja/pages/agents-ja.md
-index c13774f..2d673d8 100644
---- a/docs-ja/pages/agents-ja.md
-+++ b/docs-ja/pages/agents-ja.md
-@@ -1,2 +1,10 @@
-+---
-+agent:
-+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
-+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
-+  method: GET
-+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
-+---
-+
- > ## Documentation Index
- > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
-```
-
-</details>
-
-<details>
-<summary>amazon-bedrock-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/amazon-bedrock-ja.md b/docs-ja/pages/amazon-bedrock-ja.md
-index e03a6e5..12b532f 100644
---- a/docs-ja/pages/amazon-bedrock-ja.md
-+++ b/docs-ja/pages/amazon-bedrock-ja.md
-@@ -1,2 +1,10 @@
-+---
-+agent:
-+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
-+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
-+  method: GET
-+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
-+---
-+
- > ## Documentation Index
- > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
-@@ -54,5 +62,5 @@ AWS への認証方法を選択します。`~/.aws` ディレクトリから検
- ウィザードの代わりに環境変数を使用して Amazon Bedrock を設定する場合（例えば CI やスクリプト化されたエンタープライズロールアウト）、以下の手順に従ってください。
- 
--### ユースケースの詳細を送信する
-+### 1. ユースケースの詳細を送信する
- 
- Anthropic モデルを初めて呼び出す前に、ユースケースの詳細を送信してください。これは AWS アカウントごとに 1 回行います。
-@@ -65,5 +73,5 @@ Anthropic モデルを初めて呼び出す前に、ユースケースの詳細
- AWS Organizations を使用している場合、[`PutUseCaseForModelAccess` API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_PutUseCaseForModelAccess.html) を使用して管理アカウントからフォームを 1 回送信できます。この呼び出しには `bedrock:PutUseCaseForModelAccess` IAM 権限が必要です。承認は自動的に子アカウントに拡張されます。
- 
--### AWS 認証情報を設定する
-+### 2. AWS 認証情報を設定する
- 
- Claude Code は AWS SDK のデフォルト認証情報チェーンを使用します。Amazon EC2 インスタンスプロファイルや Amazon ECS タスク認証情報など、マシンがすでにそのチェーンに認証情報を提供している場合は、[ステップ 3](#3-configure-claude-code) に進んでください。
-@@ -191,5 +199,5 @@ Claude Code は AWS SSO および企業 ID プロバイダーの自動認証情
-```
-
-</details>
-
-<details>
-<summary>analytics-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/analytics-ja.md b/docs-ja/pages/analytics-ja.md
-index 980ce64..800ff3e 100644
---- a/docs-ja/pages/analytics-ja.md
-+++ b/docs-ja/pages/analytics-ja.md
-@@ -1,2 +1,10 @@
-+---
-+agent:
-+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
-+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
-+  method: GET
-+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
-+---
-+
- > ## Documentation Index
- > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
-@@ -24,5 +32,5 @@ Team と Enterprise ダッシュボードには以下が含まれます。
- * **使用メトリクス**：受け入れられたコード行数、提案受け入れ率、日次アクティブユーザー数とセッション数
- * **貢献メトリクス**：[GitHub 統合](#enable-contribution-metrics)を使用した Claude Code 支援による PR とシップされたコード行数
--* **リーダーボード**：Claude Code 使用量でランク付けされたトップコントリビューター
-+* **リーダーボード**：プルリクエスト数またはコード行数によるトップコントリビューター
- * **データエクスポート**：カスタムレポート用に貢献データを CSV としてダウンロード
- 
-```
-
-</details>
-
-*...以降省略*
-
-</details>
-
-
-<details>
-<summary>2026-12-10</summary>
-
-**変更ファイル:**
-
-```
- docs-ja/pages/accessibility-ja.md                  |    2 +-
- docs-ja/pages/admin-setup-ja.md                    |    8 +-
- docs-ja/pages/agent-view-ja.md                     |    2 +-
- docs-ja/pages/amazon-bedrock-ja.md                 |   10 +-
- docs-ja/pages/artifacts-ja.md                      |    2 +-
- docs-ja/pages/auto-mode-classifier-billing-ja.md   |    6 +-
- docs-ja/pages/auto-mode-config-ja.md               |    2 +-
- docs-ja/pages/best-practices-ja.md                 |    8 +-
- docs-ja/pages/champion-kit-ja.md                   |    8 +-
- docs-ja/pages/changelog.md                         |   93 ++
- docs-ja/pages/checkpointing-ja.md                  |    9 +
- docs-ja/pages/chrome-ja.md                         |   12 +-
- docs-ja/pages/claude-apps-gateway-config-ja.md     |   58 +-
- docs-ja/pages/claude-apps-gateway-ja.md            |   44 +-
- docs-ja/pages/claude-code-on-the-web-ja.md         |   18 +-
- docs-ja/pages/claude-directory-ja.md               |    2 +-
- docs-ja/pages/claude-projects-ja.md                |   36 +-
- docs-ja/pages/claude-security-ja.md                |    2 +-
- docs-ja/pages/cloud-environments-ja.md             |   13 +-
- docs-ja/pages/code-review-costs-ja.md              |    2 +-
- docs-ja/pages/common-workflows-ja.md               |    2 +-
- docs-ja/pages/communications-kit-ja.md             |   22 +-
- docs-ja/pages/computer-use-ja.md                   |    2 +-
- docs-ja/pages/context-window-ja.md                 |   19 +-
- docs-ja/pages/costs-ja.md                          |    4 +-
- docs-ja/pages/data-usage-ja.md                     |    2 +-
- docs-ja/pages/deep-links-ja.md                     |    2 +-
- docs-ja/pages/desktop-ja.md                        |   47 +-
- docs-ja/pages/desktop-linux-ja.md                  |    1 -
- docs-ja/pages/desktop-quickstart-ja.md             |   13 +-
- docs-ja/pages/desktop-scheduled-tasks-ja.md        |    4 +-
- docs-ja/pages/env-vars-ja.md                       |   17 +-
- docs-ja/pages/errors-ja.md                         |   65 +-
- docs-ja/pages/fast-mode-ja.md                      |    4 +-
- docs-ja/pages/fullscreen-ja.md                     |    2 -
- docs-ja/pages/github-enterprise-server-ja.md       |    2 +-
- docs-ja/pages/gitlab-ci-cd-ja.md                   |   20 +-
- docs-ja/pages/glossary-ja.md                       |   14 +-
- docs-ja/pages/google-vertex-ai-ja.md               |   11 +-
- docs-ja/pages/headless-ja.md                       |    6 +
- docs-ja/pages/hooks-guide-ja.md                    |   18 +-
- docs-ja/pages/hooks-ja.md                          |   64 +-
- docs-ja/pages/how-claude-code-works-ja.md          |    2 +-
- docs-ja/pages/interactive-mode-ja.md               |   14 +-
- docs-ja/pages/jetbrains-ja.md                      |    4 +-
- docs-ja/pages/keybindings-ja.md                    |    6 +-
- docs-ja/pages/large-codebases-ja.md                |    4 +-
- docs-ja/pages/llm-gateway-connect-ja.md            |    4 +-
- docs-ja/pages/managed-mcp-ja.md                    |   38 +-
- docs-ja/pages/managed-settings-ja.md               |    4 +-
- docs-ja/pages/mcp-ja.md                            |   65 +-
- docs-ja/pages/mcp-quickstart-ja.md                 |    2 +-
- docs-ja/pages/microsoft-foundry-ja.md              |    2 +-
- docs-ja/pages/mobile-ja.md                         |    2 +-
- docs-ja/pages/model-config-ja.md                   |   23 +-
- docs-ja/pages/monitoring-usage-ja.md               |    4 +-
- docs-ja/pages/network-config-ja.md                 |    3 +-
- docs-ja/pages/output-styles-ja.md                  |    4 +-
- docs-ja/pages/overview-ja.md                       |   12 +-
- docs-ja/pages/permission-modes-ja.md               |   21 +-
- docs-ja/pages/permissions-ja.md                    |   13 +-
- docs-ja/pages/plugin-evals-ja.md                   |   22 +-
- docs-ja/pages/pr-steward-setup-ja.md               |    8 +-
- docs-ja/pages/pr-steward-troubleshooting-ja.md     |    2 +-
- docs-ja/pages/prompt-caching-ja.md                 |   31 +-
- docs-ja/pages/remote-control-ja.md                 |    6 +-
- docs-ja/pages/routines-ja.md                       |   15 +-
- docs-ja/pages/sandboxing-ja.md                     |  131 ++-
- docs-ja/pages/security-guidance-ja.md              |    4 +-
- docs-ja/pages/security-ja.md                       |    2 +-
- .../self-hosted-environments-configuration-ja.md   |    4 +-
- docs-ja/pages/server-managed-settings-ja.md        |   11 +-
- docs-ja/pages/sessions-ja.md                       |    6 +-
- docs-ja/pages/settings-reference-ja.md             |  146 ++-
- docs-ja/pages/setup-ja.md                          |    2 +-
- docs-ja/pages/ship-command-troubleshooting-ja.md   |    1 +
- docs-ja/pages/skills-ja.md                         |    7 +-
- docs-ja/pages/sub-agents-ja.md                     |   21 +-
- docs-ja/pages/tools-reference-ja.md                |    6 +-
- docs-ja/pages/troubleshoot-install-ja.md           |    5 +
- docs-ja/pages/troubleshooting-ja.md                |    2 +-
- docs-ja/pages/voice-dictation-ja.md                |    2 +-
- docs-ja/pages/vs-code-ja.md                        | 1236 ++------------------
- docs-ja/pages/web-quickstart-ja.md                 |    2 +-
- docs-ja/pages/worktrees-ja.md                      |    8 +
- 85 files changed, 1003 insertions(+), 1582 deletions(-)
-```
-
-**新規追加:**
-
 
 <!-- UPDATE_LOG_END -->
