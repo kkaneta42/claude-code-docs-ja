@@ -161,7 +161,7 @@ Claude Code は、優先度の高い順に次の順序でソースを確認し�
 
 次の図は、この順位付けと、どちらの設定でも Claude Code が最初の 3 つのソースから読み取るソース横断キーの例を示しています。
 
-![4 つの管理設定ソースを、最上位のリモート設定から MDM、管理設定ファイルを経て最下位の HKCU レジストリまで順位付けして示した図。デフォルトでは、ポリシーキーを持つ最初のソースがポリシーを提供し、残りはスキップされます。managedSourcesBehavior を merge に設定すると、ポリシーキーを持つすべての管理ソースがキーの種類ごとに組み合わされて反映され、HKCU レジストリは対象外のままです。サイドパネルには、サンドボックスのロック、forceRemoteSettingsRefresh、変数ごとの env マージなどのソース横断キーが、HKCU レジストリを除くすべての管理ソースから読み取られることが示されています。](https://mintcdn.com/claude-code/zuWID2B-Rxm8DEC8/images/managed-source-precedence.svg?fit=max\&auto=format\&n=zuWID2B-Rxm8DEC8\&q=85\&s=53f6be49f06eff48e01422c8ae1bc2e6)
+![4 つの管理設定ソースを、最上位のリモート設定から MDM、管理設定ファイルを経て最下位の HKCU レジストリまで順位付けして示した図。デフォルトでは、ポリシーキーを持つ最初のソースがポリシーを提供し、残りはスキップされます。managedSourcesBehavior を merge に設定すると、ポリシーキーを持つすべての管理ソースがキーの種類ごとに組み合わされて反映され、HKCU レジストリは対象外のままです。サイドパネルには、サンドボックスのロック、forceRemoteSettingsRefresh、変数ごとの env マージなどのソース横断キーが、HKCU レジストリを除くすべての管理ソースから読み取られることが示されています。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/managed-source-precedence.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=e5f64cac69f2fbe65599ae3572133e40)
 
 ### 管理ドキュメントが存在するとみなされる場合
 

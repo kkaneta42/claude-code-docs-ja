@@ -244,7 +244,7 @@ Claude Code は、コードについて推論するモデルと、ファイル�
 
 各機能はセッション内の異なるポイントでロードされます。以下のタブは、各機能がいつロードされるか、およびコンテキストに何が入るかを説明しています。
 
-![コンテキストロード：CLAUDE.md はセッション開始時にロードされ、すべてのリクエストに留まります。MCP ツール名は開始時にロードされ、完全なスキーマは使用時に遅延されます。スキルは開始時に説明をロードし、呼び出し時に完全なコンテンツをロードします。サブエージェントは独立したコンテキストを取得します。フックは外部で実行されます。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/context-loading.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=aab139e750494a237ae2e0c8f9139b0a)
+![コンテキストロード：CLAUDE.md はセッション開始時にロードされ、すべてのリクエストに留まります。MCP ツール名は開始時にロードされ、完全なスキーマは使用時に遅延されます。スキルは開始時に説明をロードし、呼び出し時に完全なコンテンツをロードします。サブエージェントは独立したコンテキストを取得します。フックは外部で実行されます。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/context-loading.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=58de81c4e5e3037d22826e38819f4244)
 
 > [tab] CLAUDE.md
 >

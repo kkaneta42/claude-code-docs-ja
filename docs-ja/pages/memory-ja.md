@@ -164,7 +164,7 @@ Claude はまた、現在の作業ディレクトリの下のサブディレク�
 
 この図は、これらの各ファイルの場所とロードされるタイミングを示しています。
 
-![ネストされたディレクトリ shop、api、tests の図。api で起動すると、起動時に 3 つのファイルが最上位のディレクトリから順にロードされる。tests 内のファイルは、Claude がそこでファイルを読み取り、書き込み、または編集した時点でロードされる。](https://mintcdn.com/claude-code/ZNZmIlCWqdNcjk7m/images/claude-md-load-order.svg?fit=max\&auto=format\&n=ZNZmIlCWqdNcjk7m\&q=85\&s=1536891041de9e323ea3387fe592a716)
+![ネストされたディレクトリ shop、api、tests の図。api で起動すると、起動時に 3 つのファイルが最上位のディレクトリから順にロードされる。tests 内のファイルは、Claude がそこでファイルを読み取り、書き込み、または編集した時点でロードされる。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-md-load-order.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=698853fa3c591719fc431f6c2481a59f)
 
 大規模なモノレポで他のチームの CLAUDE.md ファイルが取得される場合は、[`claudeMdExcludes`](#exclude-specific-claude-md-files) を使用してそれらをスキップしてください。ルートおよびディレクトリごとの CLAUDE.md ファイルとルールの完全なレイアウトについては、[モノレポと大規模リポジトリ](https://code.claude.com/docs/ja/large-codebases.md) を参照してください。
 

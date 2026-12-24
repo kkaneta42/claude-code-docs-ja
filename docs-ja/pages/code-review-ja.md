@@ -18,7 +18,7 @@ agent:
 
 結果は該当する行へのインラインコメントとして届き、[重大度](https://code.claude.com/docs/ja/code-review-pull-requests.md#severity-levels)でランク付けされ、プルリクエストにはチェック実行が追加されます。レビュー自体がプルリクエストを承認またはブロックすることはありません。レビュー結果に基づいて誰が承認する必要があるかを設定するには、[Claude Approvals](https://code.claude.com/docs/ja/approvals.md) のポリシーファイルを使用します。
 
-![4 段階のレビューの図。GitHub 上のプルリクエストが、Anthropic インフラストラクチャ上で並行して探索する複数のエージェントに渡されます。検証ステップで偽陽性が除外され、残った結果は重複排除されて重大度でランク付けされ、レビューはインラインコメント、概要、チェック実行を GitHub に投稿します。](https://mintcdn.com/claude-code/gLJVaPQEgKC8ZyUD/images/code-review-pipeline.svg?fit=max\&auto=format\&n=gLJVaPQEgKC8ZyUD\&q=85\&s=0351c96df9efa3105172eb00a672f130)
+![4 段階のレビューの図。GitHub 上のプルリクエストが、Anthropic インフラストラクチャ上で並行して探索する複数のエージェントに渡されます。検証ステップで偽陽性が除外され、残った結果は重複排除されて重大度でランク付けされ、レビューはインラインコメント、概要、チェック実行を GitHub に投稿します。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/code-review-pipeline.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=536ed72154271e9f16d87ecc91d7d854)
 
 > [!NOTE]
 >

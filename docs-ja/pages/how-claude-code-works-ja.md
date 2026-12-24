@@ -22,7 +22,7 @@ Claude Code はターミナルで実行されるエージェント型アシス�
 
 Claude にタスクを与えると、Claude は**コンテキストの収集**、**アクションの実行**、**結果の検証**という 3 つのフェーズを経て作業を進めます。これらのフェーズは互いに重なり合っています。Claude は全体を通してツールを使用します。たとえば、コードを理解するためにファイルを検索したり、変更を加えるために編集したり、作業を確認するためにテストを実行したりします。
 
-![エージェント型ループの図：プロンプトを起点に、Claude がコンテキストを収集し、アクションを実行し、結果を検証し、タスクが完了するまでこれを繰り返します。ユーザーはいつでも割り込むことができます。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/agentic-loop.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=4a30fb7ce2815012a9f27c955e2c6bb0)
+![エージェント型ループの図：プロンプトを起点に、Claude がコンテキストを収集し、アクションを実行し、結果を検証し、タスクが完了するまでこれを繰り返します。ユーザーはいつでも割り込むことができます。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/agentic-loop.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=dfb74e217ab2560761b3813e66d2998f)
 
 このループは依頼内容に応じて変化します。コードベースに関する質問であれば、コンテキストの収集だけで済む場合があります。バグ修正では 3 つのフェーズすべてを繰り返し循環します。リファクタリングでは広範な検証が必要になる場合があります。Claude は前のステップで得た情報をもとに各ステップで何が必要かを判断し、数十ものアクションを連鎖させながら、途中で軌道修正を行います。
 
@@ -115,7 +115,7 @@ Claude は現在のブランチのファイルを見ます。ブランチを切�
 
 `claude --continue` または `claude --resume` でセッションを再開すると、同じセッション ID のままセッションが再び開かれ、新しいメッセージは既存の会話に追加されます。`--fork-session` または `/branch` でフォークすると、履歴が新しいセッション ID にコピーされ、元のセッションは変更されません。
 
-![セッションの継続性を示す図：再開は同じセッションを継続し、フォークは新しい ID を持つ新しい分岐を作成します。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/session-continuity.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=04ed0984a58e4127e05b3640265241a3)
+![セッションの継続性を示す図：再開は同じセッションを継続し、フォークは新しい ID を持つ新しい分岐を作成します。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/session-continuity.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=958e2fd66c1ea78c8f6f0c3125ffe986)
 
 再開用のフラグ、`/resume` ピッカー、名前の付け方、同じセッションを 2 つのターミナルで開いた場合の動作については、[セッションを管理する](https://code.claude.com/docs/ja/sessions.md)を参照してください。
 

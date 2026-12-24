@@ -22,7 +22,7 @@ PR Steward は、チームのオープンな GitHub プルリクエストに取�
 
 PR Steward は GitHub 上の問題を検出し、クラウドセッションで作業して、プルリクエスト上で結果を報告します。
 
-![PR Steward の図：失敗したチェック、レビューコメント、またはマージコンフリクトがクラウドセッション内の PR Steward に渡され、そのコミットと返信が GitHub に表示される。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/pr-steward-flow.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=4a1de46fbee43c2a00ef78c3dca36e59)
+![PR Steward の図：失敗したチェック、レビューコメント、またはマージコンフリクトがクラウドセッション内の PR Steward に渡され、そのコミットと返信が GitHub に表示される。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/pr-steward-flow.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=a5b5e575774aafae25ddc3ca868108a1)
 
 プルリクエスト上で PR Steward を停止するには、`claude-pr-steward-watching` ラベルを削除するか、[`@claude stop` とコメントします](https://code.claude.com/docs/ja/pr-steward-pull-requests#start-or-stop-pr-steward-on-one-pull-request)。
 

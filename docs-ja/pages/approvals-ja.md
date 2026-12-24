@@ -22,7 +22,7 @@ Claude Approvals は、GitHub のプルリクエストに対するチェック�
 
 プルリクエストを評価するために、Approvals はポリシーを読み取り、適用されるルールを見つけ、承認の数を数えます。
 
-![Claude Approvals がプルリクエストを評価する仕組みの図。Approvals はデフォルトブランチ上のポリシーを読み取り、適用されるルールを見つけて最も厳しいものを採用し、承認の数を数えます。プルリクエストにチェックとコメントが表示されます。ポリシーが許可する場合は、承認レビューも表示されます。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/approvals-flow.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=29bc7cd0a0a49c1986cab5afdf57ca3b)
+![Claude Approvals がプルリクエストを評価する仕組みの図。Approvals はデフォルトブランチ上のポリシーを読み取り、適用されるルールを見つけて最も厳しいものを採用し、承認の数を数えます。プルリクエストにチェックとコメントが表示されます。ポリシーが許可する場合は、承認レビューも表示されます。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/approvals-flow.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=9055354de5c1cb55a80d9b17dd717d8c)
 
 Approvals を使用すると、変更の承認に必要な人数を設定できます。リスクの高い変更では人数を増やし、日常的な変更では減らせます。たとえば、請求関連のコードには 2 人の承認を必須にし、テストフィクスチャには [Code Review](https://code.claude.com/docs/ja/code-review.md) を通過した後に 1 人の承認を必須にできます。
 

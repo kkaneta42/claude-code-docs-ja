@@ -32,7 +32,7 @@ Claude Ship は、チームの GitHub プルリクエストをマージできる
 
 次の図は、プルリクエストにおける各エージェントの役割と、ユーザーと GitHub に委ねられる部分を示しています。
 
-![3 つの Claude Ship エージェントをすべてオンにしたプルリクエストの図：Code Review が問題を見つけ、PR Steward が修正をプッシュし、修正によって別のレビューが始まることがあります。Claude Approvals がポリシーを適用し、マージはブランチルールに従います。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/claude-ship-overview.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=6c972cdcb9dfc1c7a9a54e421bcf35a5)
+![3 つの Claude Ship エージェントをすべてオンにしたプルリクエストの図：Code Review が問題を見つけ、PR Steward が修正をプッシュし、修正によって別のレビューが始まることがあります。Claude Approvals がポリシーを適用し、マージはブランチルールに従います。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-ship-overview.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=a124a17e9398c54813ed77f2147a1d41)
 
 > [!NOTE]
 >

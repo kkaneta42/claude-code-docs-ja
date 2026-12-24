@@ -20,7 +20,7 @@ agent:
 
 `/ship` と入力すると、変更は次の手順を経ます。
 
-![/ship と入力した後に起こることを示す図。セッション内で Claude Code がプルリクエストを開き、/code-review でレビューします。続いてウォッチが始まります。Claude はブランチに修正をプッシュし、チェック、コメント、コンフリクトに対応します。プルリクエストの準備ができたら、ユーザーがマージします。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/ship-flow.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=ccfa7e5848711d691b8cdf65ac22b26e)
+![/ship と入力した後に起こることを示す図。セッション内で Claude Code がプルリクエストを開き、/code-review でレビューします。続いてウォッチが始まります。Claude はブランチに修正をプッシュし、チェック、コメント、コンフリクトに対応します。プルリクエストの準備ができたら、ユーザーがマージします。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/ship-flow.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=821ce37cf6a0fe5206f2e6714c6a866c)
 
 1. **プルリクエスト**: `/ship` はユーザーとして[作業をコミットし、ブランチをプッシュし、プルリクエストを開く](#what-%2Fship-commits-and-pushes)ことができます
 2. **レビュー**: Claude が [`/code-review`](https://code.claude.com/docs/ja/code-review-local) で変更をレビューします

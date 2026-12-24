@@ -28,7 +28,7 @@ Anthropic トークンとは、Anthropic API が直接受け付けるランナ�
 
 次の図は、プロキシを通るトラフィックと、各経路で運ばれるものを示しています。
 
-![ランナーとそのセッション、セルフホスト型 Agent Proxy、Anthropic、GitHub、その他のサービスやホストの間のデータフローを示す図。矢印 A から H については、続く表で説明します。](https://mintcdn.com/claude-code/3UF4C8bFzuw5Vn6B/images/self-hosted-agent-proxy-data-flow.svg?fit=max\&auto=format\&n=3UF4C8bFzuw5Vn6B\&q=85\&s=72f1aac3ded755b4ca8ff9e131d58b40)
+![ランナーとそのセッション、セルフホスト型 Agent Proxy、Anthropic、GitHub、その他のサービスやホストの間のデータフローを示す図。矢印 A から H については、続く表で説明します。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/self-hosted-agent-proxy-data-flow.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=8f44c60a6566151482455c55e4f2ce11)
 
 次の表は、図中の各矢印について、その経路と運ばれるものを示しています。
 

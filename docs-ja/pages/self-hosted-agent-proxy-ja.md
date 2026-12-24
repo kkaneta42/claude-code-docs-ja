@@ -28,7 +28,7 @@ agent:
 
 次の図は、オンデマンドランナーを起動するオプションの[オーケストレーター](https://code.claude.com/docs/ja/self-hosted-environments-configuration.md#on-demand-runners)を含め、各構成要素がどこで実行され、何が Anthropic に送られるかを示しています。
 
-![Agent Proxy を備えたセルフホスト型環境の図：ランナーとそのセッションはリクエストをプロキシに送信し、プロキシはそれらを Anthropic に確認したうえで、API 呼び出しを Anthropic に転送し、許可されたリクエストをセッションが呼び出すホストに転送します。オプションのオーケストレーターはランナーを起動し、Anthropic を直接ポーリングします。](https://mintcdn.com/claude-code/3UF4C8bFzuw5Vn6B/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=3UF4C8bFzuw5Vn6B\&q=85\&s=53e747968fbd715910f74a365fdcda5c)
+![Agent Proxy を備えたセルフホスト型環境の図：ランナーとそのセッションはリクエストをプロキシに送信し、プロキシはそれらを Anthropic に確認したうえで、API 呼び出しを Anthropic に転送し、許可されたリクエストをセッションが呼び出すホストに転送します。オプションのオーケストレーターはランナーを起動し、Anthropic を直接ポーリングします。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=9fdd7f88abf431cc9e306eb6ea9058b5)
 
 ### Agent Proxy を通るセッションのリクエストの経路
 

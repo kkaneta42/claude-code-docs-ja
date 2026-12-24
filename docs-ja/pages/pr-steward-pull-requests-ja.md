@@ -24,7 +24,7 @@ github.com では、PR Steward は [Claude GitHub App](https://github.com/apps/c
 
 PR Steward はプルリクエストに次のラベル、コメント、コミットを追加します。
 
-![PR Steward がプルリクエストに残すものの図：PR Steward が監視している間の claude-pr-steward-watching ラベル、最初に開始したときの Claude PR Steward という見出しのコメント、作業の前後の進捗コメント、Claude によるブランチへの通常のコミット。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/pr-steward-pull-request.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=2c76cf9593743c0a05718e7a90c45796)
+![PR Steward がプルリクエストに残すものの図：PR Steward が監視している間の claude-pr-steward-watching ラベル、最初に開始したときの Claude PR Steward という見出しのコメント、作業の前後の進捗コメント、Claude によるブランチへの通常のコミット。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/pr-steward-pull-request.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=2c8616824d830b668e74be663f7b05bc)
 
 PR Steward はそれぞれを次のタイミングで追加します。
 

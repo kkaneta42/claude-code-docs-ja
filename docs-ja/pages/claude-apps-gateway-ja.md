@@ -37,7 +37,7 @@ Claude apps gateway は Anthropic 独自の[ゲートウェイ](https://code.cla
 * **テレメトリ**：各設定先は、デフォルトではトークン数、モデル、ユーザーアイデンティティを含む[OpenTelemetry Protocol（OTLP）メトリクス](https://code.claude.com/docs/ja/monitoring-usage.md)を受け取り、ログとトレースは宛先ごとのオプトインです。
 * **アップストリームルーティング**：クライアントはゲートウェイに対して Anthropic Messages API で通信し、ゲートウェイは各アップストリーム向けに変換を行い、それらの間でフェイルオーバーします。アップストリームには、Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#claude-models-on-google-cloud-anthropic-managed)、Google Cloud の Agent Platform、Microsoft Foundry、または Anthropic API を使用できます。開発者が気付いたり再設定したりすることなく、リージョン、プロバイダー、またはフェイルオーバー順序を変更できます。
 
-![Claude Code クライアントと Claude Desktop がベアラートークンを使用して HTTPS 経由でインフラストラクチャ内の自己ホスト型 Claude apps gateway に接続し、ゲートウェイが IdP に対してユーザーをサインインさせ、PostgreSQL に認証状態を保存し、テレメトリを OTLP コレクターにリレーし、Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry、または Anthropic API に推論を転送する図](https://mintcdn.com/claude-code/VbyXug8hBU9UK6oT/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=VbyXug8hBU9UK6oT\&q=85\&s=9e4f1190fc56718144190a3db61c63af)
+![Claude Code クライアントと Claude Desktop がベアラートークンを使用して HTTPS 経由でインフラストラクチャ内の自己ホスト型 Claude apps gateway に接続し、ゲートウェイが IdP に対してユーザーをサインインさせ、PostgreSQL に認証状態を保存し、テレメトリを OTLP コレクターにリレーし、Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry、または Anthropic API に推論を転送する図](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=ee639bd50f643e8f461a1fa9be3a6274)
 
 どのデータが Anthropic に届くかについては、[データフロー](https://code.claude.com/docs/ja/claude-apps-gateway-deploy.md#data-flow)を参照してください。
 

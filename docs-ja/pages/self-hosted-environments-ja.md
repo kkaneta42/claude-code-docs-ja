@@ -41,7 +41,7 @@ agent:
 
 次の図は、セルフホスト型 Agent Proxy を使用しない場合のネットワーク経路を示しています。
 
-![セルフホスト環境のアーキテクチャ図：ネットワーク境界の内側にはランナー、その中の 2 つの Claude Code セッションプロセス、および Git ホストがあり、外側の api.anthropic.com にはキュー、セッションストリーム、推論があります。ランナーはキューをポーリングして Git ホストにアクセスし、各セッションプロセスはそれぞれ独自のストリーム、推論、Git の接続を開きます。すべての接続はネットワークからのアウトバウンドであり、インバウンドの接続はありません。](https://mintcdn.com/claude-code/Y0sJ2uDoOVbOVZrQ/images/self-hosted-network-paths.svg?fit=max\&auto=format\&n=Y0sJ2uDoOVbOVZrQ\&q=85\&s=8056103fc1c5564c7f0ef219d260b99d)
+![セルフホスト環境のアーキテクチャ図：ネットワーク境界の内側にはランナー、その中の 2 つの Claude Code セッションプロセス、および Git ホストがあり、外側の api.anthropic.com にはキュー、セッションストリーム、推論があります。ランナーはキューをポーリングして Git ホストにアクセスし、各セッションプロセスはそれぞれ独自のストリーム、推論、Git の接続を開きます。すべての接続はネットワークからのアウトバウンドであり、インバウンドの接続はありません。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/self-hosted-network-paths.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=bb83788f86eaf972040adde36f8b4474)
 
 図中の 2 つの Claude Code ボックスはセッションプロセスです。1 つのランナーが、設定された容量の上限まで、2 つのセッションを同時に実行しています。ランナーは一度に 1 つの[オーナー](#key-concepts)にのみ対応し、最初のセッションを取得した時点でそのオーナーに固定されるため、チェックアウトされたコードがオーナー間で混在することはありません。このルールについては[ランナーのライフサイクル](#runner-lifecycle)で説明しています。
 
@@ -150,7 +150,7 @@ kill の時点を過ぎても続くターンは失われます。マージンの
 
 次の図は、セルフホスト Agent Proxy を使用する場合のネットワーク経路を示しています。
 
-![Agent Proxy を使用するセルフホスト環境の図：ランナーとそのセッションはリクエストをプロキシに送信し、プロキシはそれらを Anthropic で確認したうえで、API 呼び出しを Anthropic に転送し、許可されたリクエストをセッションが呼び出すホストに転送します。オプションのオーケストレーターはランナーを起動し、Anthropic を直接ポーリングします。](https://mintcdn.com/claude-code/3UF4C8bFzuw5Vn6B/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=3UF4C8bFzuw5Vn6B\&q=85\&s=53e747968fbd715910f74a365fdcda5c)
+![Agent Proxy を使用するセルフホスト環境の図：ランナーとそのセッションはリクエストをプロキシに送信し、プロキシはそれらを Anthropic で確認したうえで、API 呼び出しを Anthropic に転送し、許可されたリクエストをセッションが呼び出すホストに転送します。オプションのオーケストレーターはランナーを起動し、Anthropic を直接ポーリングします。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=9fdd7f88abf431cc9e306eb6ea9058b5)
 
 セルフホスト Agent Proxy が [Anthropic 管理の Git](https://code.claude.com/docs/ja/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) および企業のエグレスプロキシとどのように連携するかを確認してください。
 
