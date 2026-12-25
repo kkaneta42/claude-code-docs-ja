@@ -144,7 +144,7 @@ Team プランと Enterprise プランでは、セッションのサイドバー
 自分のマシン上のセッションも、[Remote Control](https://code.claude.com/docs/ja/remote-control.md#start-a-remote-control-session) で接続すると、claude.ai/code で同じサイドバーメニューが使えるようになります。アカウントで [**Require trusted devices**](https://code.claude.com/docs/ja/remote-control.md#trusted-devices) 設定がオンの間に接続したセッションについては、Claude はプロジェクトからそのトランスクリプトを読み取れません。この設定がオフの場合は、次の手順を実行します。
 
 1. セッションがまだ接続されていない場合は、そのセッションで `/remote-control` を実行します。この設定がオンの間に接続した場合は、まず切断してから再接続してください。
-2. ブラウザで [claude.ai/code](https://claude.ai/code) のサイドバーにあるセッションの行を見つけ、そのメニューを開いて、**Continue in project** サブメニューから選択します。
+2. ブラウザで [claude.ai/code](https://claude.ai/code) のサイドバーにあるセッションの行を見つけ、そのメニューを開いて、**Move > Continue in project** サブメニューから選択します。
 
 #### セッションの作業を自分でプロジェクトに取り込む
 

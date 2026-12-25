@@ -376,9 +376,9 @@ claude auto-mode reset
 
 > [!NOTE]
 >
-> デスクトップアプリでは、`/permissions` に **Recently blocked** タブはありません。意図していたアクションがブロックされたのにアプリにプロンプトが表示されない場合は、次のメッセージで[そのアクションと詳細を指定](https://code.claude.com/docs/ja/permission-modes.md#approvals-you-state-in-conversation)して、Claude に再試行させてください。
+> [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)では、次のメッセージで[そのアクションと詳細を指定](https://code.claude.com/docs/ja/permission-modes.md#approvals-you-state-in-conversation)して、Claude に再試行させることもできます。
 
-ターミナルに `Blocked by auto mode` プロンプトが表示されない場合、またはプロンプトにアクションを許可する方法がない場合は、`/permissions` の **Recently blocked** タブを使用します。
+ターミナルでは、`/permissions` の **Recently blocked** タブからブロックされたアクションを承認することもできます。
 
 **1. タブを開く**
 
@@ -413,7 +413,7 @@ Claude にすぐに再試行させたくない場合は、アクションを後�
 
 通知は `bash blocked by auto mode · /permissions · Auto mode: [Data Exfiltration]` のように表示されます。通知の背後にあるコマンドまたは URL を確認するには、**Recently blocked** タブ、フック、または会話を使用します。
 
-* **Recently blocked タブ**：アクションの行をハイライトします。[スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md)では、すべてのコマンドと入力がリストの前に表示されます。
+* **Recently blocked タブ**：ターミナルで、アクションの行をハイライトします。[スクリーンリーダーモード](https://code.claude.com/docs/ja/accessibility.md)では、すべてのコマンドと入力がリストの前に表示されます。
 * **フック**：拒否の正確な入力をプログラムで取得するには、[`PermissionDenied` フック](https://code.claude.com/docs/ja/hooks#permissiondenied)を追加します。これは `tool_input` として入力を受け取ります。フックが `reason` を読み取る場合、`Auto mode:` プレフィックスは付かず、`No reason provided` の代わりに `Blocked by classifier` のようなテキストが入ることに注意してください。
 * **会話**：ツール呼び出しを見つけます。呼び出しが短縮されているか、概要行に折りたたまれている場合は、`Ctrl+O` を押して[トランスクリプトビューア](https://code.claude.com/docs/ja/interactive-mode.md#transcript-viewer)を開きます。
 

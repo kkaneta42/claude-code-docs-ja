@@ -127,7 +127,7 @@ v2.1.229 より前に作成されたレビューワークフローファイル�
 * 認証シークレットを組織レベルの Actions シークレットとして保存し、各リポジトリが独自のコピーを必要としないようにします
 * Claude Code GitHub Action を実行する各リポジトリにワークフローファイルを追加するか、ジョブを [再利用可能なワークフロー](https://docs.github.com/en/actions/using-workflows/reusing-workflows) として 1 回定義し、各リポジトリが呼び出すようにします
 
-リポジトリ間で共有されるシークレットの場合、OAuth トークンは `claude setup-token` を実行した人のサブスクリプションに関連付けられているため、[Claude Console](https://platform.claude.com) から API キーで認証します。
+リポジトリ間で共有するシークレットには、作成者が組織を離れた後も機能し続ける Claude Console API キーを使用します。たとえば、1 つの [Console ワークスペース](https://platform.claude.com/docs/en/manage-claude/workspaces) にスコープされた [サービスアカウントキー](https://platform.claude.com/docs/en/manage-claude/api-keys#key-types) などです。OAuth トークンは `claude setup-token` を実行した人のサブスクリプションに関連付けられているため、使用は避けてください。
 
 長期シークレットを保存することを完全に回避するには、ワークロード ID フェデレーション経由で認証します。Claude Code GitHub Action はワークフローの GitHub OpenID Connect（OIDC）トークンを Claude Console サービスアカウント経由で Claude API アクセスと交換します。これらの入力を設定します。
 

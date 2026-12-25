@@ -86,14 +86,14 @@ v2.1.286 より前は、これらの制限は部分的にしか適用されて�
 
 Claude がターンを終え、stdin が閉じられた後も、`claude -p` の実行は Claude が開始したバックグラウンド作業を待つために開いたままになることがあります。
 
-メイン会話が開始したバックグラウンドコマンドがまだ実行中でない限り、Claude Code はデフォルトで 10 分間の継続的なアイドル待機後に実行中のすべてを停止し、その部分的な結果を破棄します。10 分の上限を変更するには、[`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`](https://code.claude.com/docs/ja/env-vars) を設定するか、`0` に設定して上限なしで待機します。
+デフォルトでは、Claude Code は Claude の直近のターンから 10 分後にバックグラウンド作業を停止し、その作業の部分的な結果を破棄します。[自己ペースの `/loop` ウェイクアップ](https://code.claude.com/docs/ja/scheduled-tasks#let-claude-choose-the-interval) が保留中の間、またはメイン会話からの [バックグラウンドコマンド](https://code.claude.com/docs/ja/tools-reference.md#background-commands) が実行中の間は、作業はこの 10 分の上限を超えて続行できます。上限を変更するには、[`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`](https://code.claude.com/docs/ja/env-vars) をミリ秒単位で設定するか、上限をなくす場合は `0` に設定します。
 
 実行は、バックグラウンドコマンド、サブエージェントとワークフロー、Monitor ウォッチ、保留中の `/loop` ウェイクアップなどのバックグラウンド作業を待機します。
 
 * **[バックグラウンドコマンド](https://code.claude.com/docs/ja/tools-reference.md#background-commands)**: メイン会話が開始したコマンド（例えば開発サーバーやウォッチビルド）の場合、実行はコマンドが終了するか [時間制限](https://code.claude.com/docs/ja/tools-reference.md#time-limit-for-background-commands) に達するまで待機します。その後、Claude はその結果を受けてもう 1 ターン実行します。コマンドの実行中は、10 分の上限によって待機が終了することはありません。
 * **バックグラウンドの [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) とワークフロー**: 実行は、それぞれが完了するか、10 分の上限によって待機が終了するまで開いたままになります。
 * **[Monitor](https://code.claude.com/docs/ja/tools-reference.md#monitor-tool) ウォッチ**: 実行は、ウォッチがタイムアウトするか 10 分の上限が待機を終了するか、どちらか先に来た方まで待機します。待機中、Claude はウォッチが報告することに応答し続けます。デフォルトでは、ウォッチは Claude が開始してから 5 分後にタイムアウトします。
-* **保留中のウェイクアップ**: プロンプトを `--input-format stream-json` ではなくテキストとして渡した実行で、Claude が [自己ペースの `/loop` ウェイクアップ](https://code.claude.com/docs/ja/scheduled-tasks#let-claude-choose-the-interval) をスケジュールした場合、実行は各ウェイクアップが発生するのを待ち、[ループが終了する](https://code.claude.com/docs/ja/scheduled-tasks.md#stop-a-loop) までその反復を実行します。これは 10 分の上限を超えても続きます。
+* **保留中のウェイクアップ**: デフォルトの `--input-format text` を使用している場合、Claude Code は Claude がスケジュールした各 [自己ペースの `/loop` ウェイクアップ](https://code.claude.com/docs/ja/scheduled-tasks#let-claude-choose-the-interval) を待機します。ウェイクアップは、10 分の上限を超えても [ループが終了する](https://code.claude.com/docs/ja/scheduled-tasks.md#stop-a-loop) まで続きます。ウェイクアップが保留中の間にその他のバックグラウンド作業に上限を設けるには、`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` を明示的に設定します（例えば 10 分にする場合は `600000`）。
 
 stderr がターミナルで、実行が 5 秒間待機した場合、Claude Code は `Waiting for background work to finish` で始まり、待機中の作業を示す行を stderr に出力します。[`json` または `stream-json` 出力](#get-structured-output) では、この行は stdout がターミナルでない場合にのみ出力されるため、スクリプトが読み取る JSON にこの行が含まれることはありません。
 

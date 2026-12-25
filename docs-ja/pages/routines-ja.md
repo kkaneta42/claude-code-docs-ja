@@ -405,10 +405,10 @@ Claude は、プロンプトで別のブランチへのプッシュを指示し�
 
 実行が Anthropic のクラウド上で新しいセッションを開始すると、auto モードが利用できない場合を除き、そのセッションは [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で開始されます。auto モードでは、本来であればユーザーの承認を待つことになるアクションを、分類器モデルが許可またはブロックします。
 
-次のような場合には、実行は引き続き停止して応答を待ちます。
+それでも実行が停止し、権限プロンプトへの応答を待つことがあります。たとえば次のような場合です。
 
 * **auto モードでも確認を求めるアクション**: たとえば、[ask ルール](https://code.claude.com/docs/ja/permissions.md#manage-permissions)に一致するアクションです。[auto モードがアクションを評価する方法](https://code.claude.com/docs/ja/permission-modes.md#how-auto-mode-evaluates-actions)を参照してください
-* **繰り返しのブロック**: ブロックが auto モードの[繰り返しブロックのしきい値](https://code.claude.com/docs/ja/permission-modes.md#repeated-block-thresholds)に達すると、実行のセッションに権限プロンプトが表示され、誰かが応答するまで待機します
+* **繰り返しのブロック**: ブロックが auto モードの[繰り返しブロックのしきい値](https://code.claude.com/docs/ja/permission-modes.md#repeated-block-thresholds)に達すると、実行のセッションに権限プロンプトが表示されることがあります
 
 組織が auto モードをオフにしている場合や、タスクのモデルが auto モードをサポートしていない場合など、auto モードが利用できない場合、実行は起動時の権限モードを維持します。待機中のプロンプトに応答するには、タスクの[詳細ページ](#view-and-interact-with-runs)から実行を開きます。
 
