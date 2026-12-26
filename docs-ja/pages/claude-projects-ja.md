@@ -364,6 +364,18 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 
 claude.ai/code またはデスクトップアプリで **Project settings > General** を開き、**Let this project and other projects message each other** をオフにします。これにより、そのプロジェクトの **Always allow** の選択もクリアされます。
 
+### 別のプロジェクトを Claude に読み取らせる
+
+自分のプロジェクトの 1 つへのアクセスをオンにすると、自分の他のすべてのプロジェクトの Claude が、そのプロジェクトの[プロジェクト会話](#how-a-project-is-organized)、スレッド、ファイル、指示を読み取れるようになります。場合によっては[プロジェクトメモリ](#give-a-project-standing-context)も読み取れます。Claude はそのプロジェクトのスレッドを停止、名前変更、アーカイブ、復元することもできます。アクセスは Pro、Max、Ultra プランで利用でき、デフォルトでは各プロジェクトでオフになっています。
+
+Claude に別のプロジェクトを読み取らせるには、プロジェクトの会話でそのプロジェクト名を挙げ、必要なことを伝えます。たとえば「Payments API プロジェクトで再試行をどのように処理しているか確認して」のようにします。すると Claude はアクセスを求めます。**Always allow** を選択すると、そのプロジェクトの **Let Claude access this project from elsewhere** 設定がオンになります。以降、その設定をオフにするまで、他のすべてのプロジェクトの Claude がそのプロジェクトにアクセスできます。
+
+#### プロジェクトへの Claude のアクセスをオンまたはオフにする
+
+claude.ai/code またはデスクトップアプリで、Claude に読み取らせたいプロジェクトの **Project settings > General** を開き、**Let Claude access this project from elsewhere** をオンまたはオフにします。オンの場合、[Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) もそのプロジェクトにアクセスできます。
+
+Claude Duet でプロジェクトへのアクセスを許可すると、そのプロジェクトの設定をオフにした場合を除き、他のプロジェクトの Claude もそのプロジェクトにアクセスできます。Claude Duet の設定で **Access all my projects** をオンにすると、設定をオフにしたプロジェクトを除き、すべてのプロジェクトが互いにアクセス可能になります。後でこのスイッチをオフにしても、それによってアクセス可能になったプロジェクトはアクセス可能なままです。
+
 ## プロジェクトに常時コンテキストを付与する
 
 プロジェクトメモリ、プロジェクト指示、そしてプロジェクトのリポジトリ、ファイル、環境は、スレッドをまたいでコンテキストを引き継ぎます。それぞれの設定は一度だけで済みます。
@@ -480,6 +492,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 | 使用量 | Usage | スレッド別の [トークン使用量](#usage-and-cost) |
 | Memory | Memory | プロジェクトの [メモリファイル](#give-a-project-standing-context) |
 | 使用制限のリセット時にスレッドを自動的に続行 | General | [使用制限で停止した](#usage-limit-reached)スレッドまたはプロジェクト会話が、制限のリセット時に自動的に続行するかどうか。デフォルトでオンです。 |
+| 他の場所からこのプロジェクトへの Claude のアクセスを許可 | General | [自分の他のプロジェクト](#read-another-project)の Claude がこのプロジェクトを読み取り、そのスレッドを管理できるかどうか。デフォルトでオフです。ただし、Claude Duet でアクセスを許可した場合を除きます。 |
 | このプロジェクトと他のプロジェクトが相互にメッセージを送信できるようにする | General | このプロジェクトが[他のプロジェクトにメッセージを送信](#message-another-project)し、他のプロジェクトからメッセージを受信できるかどうか。デフォルトでオンです。 |
 | Claude を再起動 | Advanced | プロジェクト会話で [Claude が応答しなくなった](#claude-hasnt-responded) 場合に、プロジェクト会話を再起動します |
 | 一時停止 | Advanced | プロジェクトを一時停止します。[プロジェクトを一時停止、アーカイブ、削除する](#pause-archive-or-delete-a-project) を参照してください |

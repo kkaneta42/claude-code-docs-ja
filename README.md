@@ -17,6 +17,54 @@ Claude Code公式ドキュメントの日本語版を自動更新・管理する
 <!-- UPDATE_LOG_START -->
 
 <details>
+<summary>2026-12-26</summary>
+
+**変更ファイル:**
+
+```
+ docs-ja/pages/claude-projects-ja.md | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+```
+
+<details>
+<summary>claude-projects-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/claude-projects-ja.md b/docs-ja/pages/claude-projects-ja.md
+index 6377be1..f0ca706 100644
+--- a/docs-ja/pages/claude-projects-ja.md
++++ b/docs-ja/pages/claude-projects-ja.md
+@@ -365,4 +365,16 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ
+ claude.ai/code またはデスクトップアプリで **Project settings > General** を開き、**Let this project and other projects message each other** をオフにします。これにより、そのプロジェクトの **Always allow** の選択もクリアされます。
+ 
++### 別のプロジェクトを Claude に読み取らせる
++
++自分のプロジェクトの 1 つへのアクセスをオンにすると、自分の他のすべてのプロジェクトの Claude が、そのプロジェクトの[プロジェクト会話](#how-a-project-is-organized)、スレッド、ファイル、指示を読み取れるようになります。場合によっては[プロジェクトメモリ](#give-a-project-standing-context)も読み取れます。Claude はそのプロジェクトのスレッドを停止、名前変更、アーカイブ、復元することもできます。アクセスは Pro、Max、Ultra プランで利用でき、デフォルトでは各プロジェクトでオフになっています。
++
++Claude に別のプロジェクトを読み取らせるには、プロジェクトの会話でそのプロジェクト名を挙げ、必要なことを伝えます。たとえば「Payments API プロジェクトで再試行をどのように処理しているか確認して」のようにします。すると Claude はアクセスを求めます。**Always allow** を選択すると、そのプロジェクトの **Let Claude access this project from elsewhere** 設定がオンになります。以降、その設定をオフにするまで、他のすべてのプロジェクトの Claude がそのプロジェクトにアクセスできます。
++
++#### プロジェクトへの Claude のアクセスをオンまたはオフにする
++
++claude.ai/code またはデスクトップアプリで、Claude に読み取らせたいプロジェクトの **Project settings > General** を開き、**Let Claude access this project from elsewhere** をオンまたはオフにします。オンの場合、[Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) もそのプロジェクトにアクセスできます。
++
++Claude Duet でプロジェクトへのアクセスを許可すると、そのプロジェクトの設定をオフにした場合を除き、他のプロジェクトの Claude もそのプロジェクトにアクセスできます。Claude Duet の設定で **Access all my projects** をオンにすると、設定をオフにしたプロジェクトを除き、すべてのプロジェクトが互いにアクセス可能になります。後でこのスイッチをオフにしても、それによってアクセス可能になったプロジェクトはアクセス可能なままです。
++
+ ## プロジェクトに常時コンテキストを付与する
+ 
+@@ -481,4 +493,5 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
+ | Memory | Memory | プロジェクトの [メモリファイル](#give-a-project-standing-context) |
+ | 使用制限のリセット時にスレッドを自動的に続行 | General | [使用制限で停止した](#usage-limit-reached)スレッドまたはプロジェクト会話が、制限のリセット時に自動的に続行するかどうか。デフォルトでオンです。 |
++| 他の場所からこのプロジェクトへの Claude のアクセスを許可 | General | [自分の他のプロジェクト](#read-another-project)の Claude がこのプロジェクトを読み取り、そのスレッドを管理できるかどうか。デフォルトでオフです。ただし、Claude Duet でアクセスを許可した場合を除きます。 |
+ | このプロジェクトと他のプロジェクトが相互にメッセージを送信できるようにする | General | このプロジェクトが[他のプロジェクトにメッセージを送信](#message-another-project)し、他のプロジェクトからメッセージを受信できるかどうか。デフォルトでオンです。 |
+ | Claude を再起動 | Advanced | プロジェクト会話で [Claude が応答しなくなった](#claude-hasnt-responded) 場合に、プロジェクト会話を再起動します |
+```
+
+</details>
+
+</details>
+
+
+<details>
 <summary>2026-12-25</summary>
 
 **変更ファイル:**
@@ -2591,51 +2639,6 @@ index 9137c87..1bbbc96 100644
  * Claude に提供したタスクがチームを必要とするほど十分複雑であることを確認してください。Claude はタスクに基づいてチームメンバーを生成するかどうかを決定します。
 -* 明示的に分割ペインをリクエストした場合は、tmux がインストールされ、PATH で利用可能であることを確認してください。
 +* 明示的に分割ペインをリクエストした場合は、macOS、Linux、または WSL で tmux がインストールされ、PATH で利用可能であることを確認してください。
-```
-
-</details>
-
-<details>
-<summary>agent-view-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/agent-view-ja.md b/docs-ja/pages/agent-view-ja.md
-index be7ba42..19e6a1e 100644
---- a/docs-ja/pages/agent-view-ja.md
-+++ b/docs-ja/pages/agent-view-ja.md
-@@ -782,5 +782,5 @@ claude agents --settings ./ci-settings.json --add-dir ../shared-lib
- | `claude stop <id>` | セッションを停止する。`claude kill` も受け入れます |
- | `claude respawn <id>` | セッションを再開する。実行中または停止状態のセッションを再開します。例えば、更新された Claude Code バイナリを取得するため。保存された会話があるセッションはその会話を再開します |
--| `claude respawn --all` | すべての実行中のセッションを再開する。例えば、すべてのセッションを一度に更新された Claude Code バイナリに移動するため |
-+| `claude respawn --all` | 実行中のセッションを再開する。例えば、セッションを更新された Claude Code バイナリに移動するため |
- | `claude rm <id>` | セッションをリストから削除します。削除が安全な場合、Claude が作成した worktree も削除します。Claude Code が worktree を理由にセッションの削除を拒否した場合は、[Claude Code が拒否した後にセッションを削除する](#delete-a-session-after-claude-code-refuses)を参照してください。会話トランスクリプトはローカルマシンに保存され、`claude --resume` を通じて利用可能なままです |
- | `claude rm <id> --discard-unpushed <commit>@<worktree-id>` | プッシュされていないコミットを理由に Claude Code が拒否した後、セッションの削除を再試行し、その worktree を破棄します。このコマンドを提示する `claude rm` のメッセージからコマンドをコピーしてください。[Worktree has commits that are not pushed anywhere](https://code.claude.com/docs/ja/errors.md#worktree-has-commits-that-are-not-pushed-anywhere) を参照してください。v2.1.260 以降が必要です |
-@@ -922,5 +922,5 @@ Claude はこの通知を確認して自動的に返信します。Claude の返
-   セッションの保存された会話を再開するには、行で `Enter` を押し、フッターに `resume this session` が表示されたらもう一度 `Enter` を押します。セッションに返信するか、`claude attach <id>` を実行することもできます。
- 
--[トランスクリプトクリーンアップ](https://code.claude.com/docs/ja/settings-reference.md#cleanupperioddays)が停止したセッションの保存された会話を削除した場合、Claude Code は行を開くことを拒否します。メッセージは再開するものがないことを示しています。`claude rm <id>` は行を削除し（ただし [Claude Code が拒否する](#what-deleting-a-session-removes)場合を除きます）、`claude respawn <id>` は元のプロンプトを再度実行します。[このセッションの保存された会話はディスク上にもはやありません](https://code.claude.com/docs/ja/errors.md#this-sessions-saved-conversation-is-no-longer-on-disk)を参照してください。
-+[トランスクリプトクリーンアップ](https://code.claude.com/docs/ja/settings-reference.md#cleanupperioddays)が停止したセッションの保存された会話を削除した場合、Claude Code は行を開くことを拒否します。メッセージは再開するものがないことを示しています。`claude rm <id>` は行を削除し（ただし [Claude Code が拒否する](#what-deleting-a-session-removes)場合を除きます）、`claude respawn <id>` は元のプロンプトを再度実行します。[This session's saved conversation is no longer on disk](https://code.claude.com/docs/ja/errors.md#this-sessions-saved-conversation-is-no-longer-on-disk) を参照してください。
- 
- ### セッションを開くと、会話が既に開いていると表示される
-```
-
-</details>
-
-<details>
-<summary>analytics-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/analytics-ja.md b/docs-ja/pages/analytics-ja.md
-index 1bbc1e2..45dc9e3 100644
---- a/docs-ja/pages/analytics-ja.md
-+++ b/docs-ja/pages/analytics-ja.md
-@@ -180,5 +180,5 @@ Enterprise プランでは、[Claude Enterprise Analytics API](https://platform.
- ## API カスタマー向けの分析にアクセスする
- 
--Claude Console を使用している API カスタマーは、[platform.claude.com/claude-code](https://platform.claude.com/claude-code) で分析にアクセスできます。ダッシュボードにアクセスするには UsageView 権限が必要です。これは Developer、Billing、Admin、Owner、Primary Owner ロールに付与されます。日次のユーザーごとのメトリクスをプログラムで取得するには、Admin API キーを使用して [Claude Code Analytics API](https://platform.claude.com/docs/ja/build-with-claude/claude-code-analytics-api) を使用してください。
-+Claude Console を使用している API カスタマーは、[platform.claude.com/claude-code](https://platform.claude.com/claude-code) で分析にアクセスできます。Developer、Billing、Admin、Owner、Primary Owner ロールがダッシュボードを開くことができます。日次のユーザーごとのメトリクスをプログラムで取得するには、Admin API キーを使用して [Claude Code Analytics API](https://platform.claude.com/docs/ja/build-with-claude/claude-code-analytics-api) を使用してください。
- 
- > [!NOTE]
 ```
 
 </details>
