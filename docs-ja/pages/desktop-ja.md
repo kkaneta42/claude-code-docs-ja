@@ -584,6 +584,12 @@ gitignored ファイル（`.env`など）を新しい worktrees に含めるに�
 >
 > セッション分離には[Git](https://git-scm.com/downloads)が必要です。ほとんどの Mac には Git がデフォルトで含まれています。Terminal で`git --version`を実行して確認してください。バージョン番号が表示されれば、Git がインストールされています。Git エラーが発生した場合は、[Cowork](https://claude.com/product/cowork) で Claude に助けを求めてセットアップのトラブルシューティングを行ってください。
 
+#### worktree セッションで MCP サーバーが起動する場所
+
+**Worktree** をオンにすると、`.mcp.json`、`~/.claude.json`、およびプラグインからの stdio [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)はメインのチェックアウトで起動します。これらのセッションの一部では、代わりに worktree で起動します（リポジトリのサブフォルダで開いた SSH セッションなど）。各サーバーの `CLAUDE_PROJECT_DIR` 変数は、そのサーバーが起動するフォルダを指します。
+
+サーバーを worktree で実行するには、[`claude --worktree`](https://code.claude.com/docs/ja/worktrees#start-claude-in-a-worktree) を使用してターミナルからセッションを開始します。
+
 ### セッションでフォルダを追加または削除する
 
 フォルダはセッションの開始前または実行中に追加できます：
@@ -1565,6 +1571,8 @@ SSH セッションについては、[SSH セッションでプラグイン、MC
 #### Claude Desktop チャットアプリからの MCP サーバー
 
 Desktop アプリは、`claude_desktop_config.json` から MCP サーバーをローカルコードタブセッションに読み込み、`~/.claude.json` および `.mcp.json` のサーバーと並行して実行します。`claude_desktop_config.json` のサーバーは、セッションに[コネクタがない](https://code.claude.com/docs/ja/desktop-wsl.md#check-for-the-terminal-and-connectors)場合を除き、[WSL セッション](https://code.claude.com/docs/ja/desktop-wsl.md)でも読み込まれます。WSL セッションでは、これらのサーバーは Windows 上で実行されます。SSH セッションでは、そのほとんどがリモートマシン上で起動します：[Desktop からのプラグイン、コネクタ、MCP サーバー](https://code.claude.com/docs/ja/desktop-ssh.md#plugins-connectors-and-mcp-servers-from-desktop)を参照してください。
+
+Desktop は、`claude_desktop_config.json` のサーバーの複数のコピーを同時に実行できます。たとえば、チャット用に 1 つ、Cowork とコードタブ用に別の 1 つを実行します。サーバーが固定ポート、ロックファイル、データファイル、またはバックグラウンド同期を使用する場合は、複数のコピーを並行して実行できることを確認してください。
 
 > [!NOTE]
 >

@@ -41,6 +41,8 @@ agent:
 }
 ```
 
+`Read` ルールだけでは、[スクリプト](https://code.claude.com/docs/ja/permissions.md#what-read-and-edit-rules-cover) や [MCP サーバー](https://code.claude.com/docs/ja/permissions.md#limit-file-access-through-mcp-servers) などのプログラムは、拒否されたファイルを引き続き開くことができます。開発者が実行できる MCP サーバーを制限するには、[マネージド MCP 許可リストを設定します](https://code.claude.com/docs/ja/managed-mcp.md#restrict-the-allowlist-to-managed-settings-only)。
+
 ログイン方法、モデル、MCP サーバー、マーケットプレイスを含むより多くのマネージドキーの形状を示すより完全な例については、[組織のマネージド設定](https://code.claude.com/docs/ja/settings-example.md#an-organizations-managed-settings) を参照してください。
 
 **2. ファイルを各マシンに配置する**

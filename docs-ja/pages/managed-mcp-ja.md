@@ -287,7 +287,7 @@ Claude Code は、サードパーティデプロイメント上の Claude Deskto
 
 > [!WARNING]
 >
-> `serverName` エントリは、どちらのリストにおいてもセキュリティ制御ではありません。名前は、ユーザーが `claude mcp add` を実行したり設定ファイルを編集したりする際に割り当てるラベルであり、基盤となるサーバーそのものではないため、ユーザーはどのサーバーにも `github` という名前を付けることができます。claude.ai コネクタの場合、名前は claude.ai から返される表示名であり、変更される可能性があります。実際に実行されるサーバーを強制的に制限するには、`serverCommand` または `serverUrl` エントリを追加してください。
+> `serverName` エントリは、どちらのリストにおいてもセキュリティ制御ではありません。ユーザーはどのサーバーにも `github` という名前を付けることができます。claude.ai コネクタの場合、エントリは表示名と照合されますが、表示名は変更される可能性があります。実行できるサーバーを制限するには、[管理許可リスト](#restrict-the-allowlist-to-managed-settings-only)で `serverCommand` エントリと `serverUrl` エントリを使用してください。
 
 `serverName` の検証は 2 つのリストで異なります。
 
@@ -304,6 +304,10 @@ Claude Code 自身が取得するすべての claude.ai コネクタをオフに
   * `-y` を省いた `["npx", "@modelcontextprotocol/server-filesystem", "."]`
   * 引数を追加した `["npx", "-y", "@modelcontextprotocol/server-filesystem", ".", "--flag"]`
 * **`env` ブロックは比較されません。** `["node", "server.js"]` は、そのコマンドを任意の `env` 値で実行するサーバーに一致します。一部の環境変数は、起動時に `node` が読み込む内容を変更します。`env` の値を自分で設定するには、[`managed-mcp.json`](#exclusive-control-with-managed-mcp-json) でサーバーを定義してください。
+
+`deniedMcpServers` 内の `serverCommand` エントリは、記載されたコマンドと完全に一致するものだけをブロックするため、同じサーバーでも別のコマンドであれば読み込まれます。実行できるサーバーを制限するには、許可する各ローカルサーバーをコマンドで、各リモートサーバーを URL で `allowedMcpServers` に追加し、そのうえで[許可リストを管理設定のみに制限](#restrict-the-allowlist-to-managed-settings-only)してください。
+
+[一部のサーバーは許可リストのチェックをスキップします](#servers-that-skip-the-allowlist-check)。また、許可リストはデスクトップアプリのローカルセッションおよび SSH セッションでは claude.ai コネクタをフィルタリングしません。クラウドセッションでは、コネクタの URL が異なり、`serverUrl` エントリに一致しない場合があります。[コネクタが Claude Code に届く仕組み](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)を参照してください。
 
 #### `serverUrl` エントリの照合方法
 

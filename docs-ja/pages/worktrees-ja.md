@@ -286,7 +286,14 @@ worktree は独自のファイルとブランチを持ちますが、以下を�
 
 これらはすべて、worktree を `--worktree` で作成した場合も、`git worktree add` で作成した場合も適用されます。
 
-[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#run-a-session-in-its-own-worktree)から開始した worktree セッションでは、Claude Code は設定、フック、スキル、エージェント、コマンド、[`.mcp.json`](https://code.claude.com/docs/ja/mcp#project-scope) サーバーなどのプロジェクト設定を、メインチェックアウトのルートから読み込みます。フックのコマンドはそのルートで実行され、`${CLAUDE_PROJECT_DIR}` はそのルートを指します。Claude が作業しているファイルにアクセスするには、フックの [`cwd` 入力フィールド](https://code.claude.com/docs/ja/hooks#common-input-fields)から worktree のパスを読み取ってください。`CLAUDE.md` ファイルと `.claude/rules/` は引き続き worktree から読み込まれます。
+### デスクトップアプリからの worktree セッション
+
+[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md#run-a-session-in-its-own-worktree)から開始した worktree セッションでは、Claude Code はメインチェックアウトと worktree の両方を使用します。
+
+* **メインチェックアウトのルート**: Claude Code は、設定、フック、スキル、エージェント、コマンド、[`.mcp.json`](https://code.claude.com/docs/ja/mcp#project-scope) サーバーなどのプロジェクト設定をこのフォルダから読み込みます。フックのコマンドはこのフォルダで実行され、`${CLAUDE_PROJECT_DIR}` はこのフォルダを指します。[MCP サーバーが起動する場所](https://code.claude.com/docs/ja/desktop.md#where-mcp-servers-start-in-a-worktree-session)を参照してください。
+* **worktree**: `CLAUDE.md` ファイルと `.claude/rules/` は引き続きこのフォルダから読み込まれます。Claude が作業しているファイルにアクセスするには、フックの [`cwd` 入力フィールド](https://code.claude.com/docs/ja/hooks#common-input-fields)から worktree のパスを読み取ってください。
+
+これらのセッションの中には、リポジトリのサブフォルダで開いた SSH セッションのように、代わりに worktree でプロジェクト設定を読み込み、フックのコマンドを実行するものもあります。その場合、`${CLAUDE_PROJECT_DIR}` は worktree を指します。
 
 ## worktree を手動で管理する
 

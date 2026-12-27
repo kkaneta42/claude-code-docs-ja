@@ -70,7 +70,10 @@ Team または Enterprise の組織で、このページにアクセス権がな
 }
 ```
 
-最初の拒否ルールは [Claude が記述するとおりの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits) `curl` にマッチし、`sh -c 'curl …'` にはマッチしません。コマンドのテキストに依存しないネットワークの強制には、[`allowManagedDomainsOnly` を含むサンドボックスブロック](https://code.claude.com/docs/ja/sandbox-admin-config)を追加してください。
+これらの拒否ルールには制限があります。
+
+* **`Bash(curl *)`**: [Claude が記述するとおりの](https://code.claude.com/docs/ja/permissions.md#bash-rule-limits) `curl` にマッチし、`sh -c 'curl …'` にはマッチしません。コマンドのテキストに依存しないネットワークの強制には、[`allowManagedDomainsOnly` を含むサンドボックスブロック](https://code.claude.com/docs/ja/sandbox-admin-config)を追加してください。
+* **`Read` ルール**: これらのルールだけでは、[スクリプト](https://code.claude.com/docs/ja/permissions.md#what-read-and-edit-rules-cover)や [MCP サーバー](https://code.claude.com/docs/ja/permissions.md#limit-file-access-through-mcp-servers)などのプログラムは引き続き拒否されたファイルを開くことができます。開発者が実行できる MCP サーバーを制限するには、[管理された MCP 許可リストを設定してください](https://code.claude.com/docs/ja/managed-mcp.md#restrict-the-allowlist-to-managed-settings-only)。
 
 フックは `settings.json` と同じ形式を使用します。
 

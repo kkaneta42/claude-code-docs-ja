@@ -419,6 +419,14 @@ Claude Code は v2.1.290 以降で、貼り付けられた画像パスとディ�
 >
 > サンドボックス化されたシェルコマンドにオペレーティングシステムによる制限を追加するには、[サンドボックスを有効にし](https://code.claude.com/docs/ja/sandboxing.md)、[サンドボックス外での再試行をオフにしてください](https://code.claude.com/docs/ja/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。
 
+#### MCP サーバーを介したファイルアクセスを制限する
+
+Read ルールと Edit ルールは、[MCP サーバー](https://code.claude.com/docs/ja/mcp.md)自身が開くファイルには適用されません。Claude がサーバーを介してアクセスできるファイルを制限するには、次の制御を使用してください。
+
+* **MCP のファイルツールを拒否する**: ツールごとに拒否ルールを追加します。`read_file` という名前のツールの場合、`mcp__*__read_file` を拒否すると、すべてのサーバーでそのツールがブロックされます。[サーバー名を指定する](#mcp)ルールは、誰かがサーバーの名前を変更するとマッチしなくなります。
+* **リソースの読み取りを拒否する**: サーバーはファイルを[リソース](https://code.claude.com/docs/ja/mcp.md#use-mcp-resources)として提供することもできます。`ReadMcpResourceTool` を拒否してください。Claude はこのツールを使って、リソースや MCP スキルのサポートファイルを読み取ります。
+* **各呼び出しのパスをチェックする**: [PreToolUse コマンドフック](https://code.claude.com/docs/ja/hooks.md#match-mcp-tools)を使用して、パスが拒否したパスに解決される呼び出しをブロックします。[失敗したフック](https://code.claude.com/docs/ja/hooks.md#block-the-action-when-a-hook-fails)でも呼び出しがブロックされるよう、`"onFailure": "block"` を設定してください。フォルダ全体の検索のように、ファイル名を指定せずにファイルに到達する呼び出しは引き続き実行されます。
+
 #### `Write(path)`、`Glob(path)`、`Grep(path)` ルールはマッチしない
 
 Claude Code は、ファイル権限を `Edit(path)` ルールと `Read(path)` ルールに対してチェックします。以下のいずれかのツールに対して `*` 以外のパスを持つルールを書くと、Claude Code はそのルールを受け入れますが、読み取り、検索、編集をそのルールにマッチさせることはありません。`Grep(docs/**)` 拒否ルールでは、Grep による `docs` の検索は止まりません。代わりに `Edit` ルールまたは `Read` ルールを書いてください。
@@ -764,7 +772,7 @@ macOS のバックグラウンドセッションでは、セッションホス�
 
 `bypassPermissions` を含むすべての権限モードで、Claude のファイルツールが作業ディレクトリ外のパスを拒否するようにするには、次のキーの一方または両方を `true` に設定します。
 
-* **[`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories)**：Claude Code 自体が必要とするファイルを除き、ファイルツールはそこでの読み取りを拒否します。
+* **[`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockreadsoutsideworkingdirectories)**：Claude Code 自体が必要とするファイルを除き、ファイルツールはそこでの読み取りを拒否します。このキーは、[MCP サーバーが開く](#limit-file-access-through-mcp-servers)ファイルを制限しません。
 * **[`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/ja/settings-reference#permissions-blockwritesoutsideworkingdirectories)**：`Write`、`Edit`、`NotebookEdit` ツールは、プランファイルなど Claude Code 自身の一部のファイルを除き、作業ディレクトリ外への書き込みを拒否します。このキーはシェルコマンド、MCP ツール、フックが実行するプログラムを制限しないため、シェルコマンドが書き込む場所を制限するには[サンドボックス化](https://code.claude.com/docs/ja/sandboxing.md)を使用してください。Claude Code v2.1.314 以降が必要です。
 
 いずれかのキーが `true` の間も外部のディレクトリの 1 つにアクセスできるようにするには、[そのディレクトリを作業ディレクトリとして追加](https://code.claude.com/docs/ja/settings-reference.md#let-one-directory-through-the-read-or-write-block)します。
