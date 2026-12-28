@@ -180,29 +180,39 @@ Claude Code を起動する前に virtualenv または conda 環境をアクテ�
 
 ### タイムアウトと出力制限
 
-各コマンドはタイムアウト下で実行され、Claude がそれを管理します。コマンドにデフォルトより長い時間が必要な場合、その呼び出しで `timeout` パラメータを渡します。
+各フォアグラウンドコマンドはタイムアウト下で実行されます。コマンドにデフォルトより長い時間が必要な場合、Claude はその呼び出しで `timeout` パラメータを渡します。
 
-2 つの[環境変数](https://code.claude.com/docs/ja/env-vars.md)が、フォアグラウンドで実行されるコマンドに対して Claude が取得するものを制御します。
+フォアグラウンドのタイムアウトを変更するには、次の[環境変数](https://code.claude.com/docs/ja/env-vars.md)をミリ秒単位で設定します。
 
-* `BASH_DEFAULT_TIMEOUT_MS` — Claude がタイムアウトを渡さない場合のデフォルト。デフォルトでは 2 分です。
-* `BASH_MAX_TIMEOUT_MS` — デフォルト値とあわせて、Claude が要求するものを上限で制限します。有効な上限は 2 つの値の大きい方です。デフォルトでは 10 分です。
+* `BASH_DEFAULT_TIMEOUT_MS`: Claude がタイムアウトを渡さない場合のタイムアウト。デフォルトでは 2 分です
+* `BASH_MAX_TIMEOUT_MS`: Claude が要求するタイムアウトを制限する上限。デフォルトでは 10 分です。`BASH_DEFAULT_TIMEOUT_MS` の方が大きい場合は、その値が上限になります。
 
-[バックグラウンドコマンドの時間制限](#time-limit-for-background-commands)があるセッションでは、Claude がバックグラウンドで開始するコマンドの `timeout` は、代わりにコマンドがそこで実行できる期間を設定し、その制限独自のデフォルトと最大値が適用されます。[PowerShell ツール](#powershell-tool)は同じタイムアウトルールに従い、同じ 2 つの変数を読み取ります。
+[PowerShell ツール](#powershell-tool)は同じタイムアウトルールに従い、同じ 2 つの変数を読み取ります。無人で実行されるセッションのバックグラウンドコマンドには、別の[時間制限](#time-limit-for-background-commands)があります。
 
 #### 出力制限
 
-Claude Code はコマンドの出力をコマンド実行中に作業ファイルにストリーミングします。出力が 5 GB を超えるコマンドは強制終了されます。コマンドが完了すると、Claude Code はそのファイルから出力を、以下で説明する読み戻しウィンドウを上限として読み戻します。出力のどの程度が Claude にインラインで到達するかは、Claude Code が結果を失敗として扱うかどうかによって異なります。
+Claude Code は、コマンドの出力のうち Claude にインラインで届く量を制限しており、有効な結果と失敗とで別々の制限があります。
 
 | 結果 | Claude が取得するもの |
 | :- | :- |
-| 有効 | デフォルトでは約 30,000 文字までインライン。それ以上の場合、セッションディレクトリに保存され 64 MiB を超える部分が切り詰められたファイルのパスと、最大 2,000 文字のプレビュー。プレビューには出力の先頭が表示されます。一部の[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では先頭と末尾が表示されます。残りが必要なときは、Claude がファイルを読み取るか検索します。 |
+| 有効 | デフォルトでは約 30,000 文字までインライン。それ以上の場合、セッションディレクトリに保存され 64 MiB を超える部分が切り詰められたファイルのパスと、最大 2,000 文字のプレビュー。残りについては、Claude がファイルを読み取るか検索できます |
 | 失敗 | 約 10,000 文字までインライン。それ以上の場合、そのサイズの先頭と末尾の抜粋。ファイルパスはありません。 |
 
-終了コード 1 で終了するコマンドは、Claude Code がそのコマンドに対して終了コード 1 を良好な結果として認識する場合にのみ、Bash ツールの有効な結果としてカウントされます。`grep`、`rg`、`egrep`、`fgrep`、`find`、`diff`、`test`、`[`、および `git diff` と `git grep` です。終了コード 1 で終了する他のすべてのコマンドは失敗としてカウントされます。終了コード 1 が良好な情報結果である場合でも同様です。`pgrep` と `jq -e` の一致なし、`cmp` の異なるファイルなど。
+終了コード 0 で終了するコマンドは有効な結果です。Bash ツールでは、終了コード 1 が有効とみなされる可能性があるのは次のコマンドのみです。
 
-Claude Code が作業ファイルの先頭から読み戻す文字数を変更するには、[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/ja/env-vars) 変数を設定します。デフォルトは 30,000 文字で、最大 150,000 文字です。[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)以外では、Claude Code は失敗したコマンドの抜粋をこの読み戻しウィンドウから切り出します。詳細なビルドや完全なテストスイートのログで、この抜粋がより先まで届くようにするには、この変数の値を上げてください。
+* `grep`、`rg`、`egrep`、`fgrep`、および `git grep`
+* `find`
+* `diff` および `git diff`
+* `test` および `[`
 
-有効な結果の Claude が受け取るインラインの量を変更するには、代わりに [`bashOutputMaxChars`](https://code.claude.com/docs/ja/settings-reference#bashoutputmaxchars) 設定を設定してください。最大 128,000 文字まで設定できます。これはインラインの上限と読み戻しウィンドウのサイズを一緒に設定し、Claude Code は `BASH_MAX_OUTPUT_LENGTH` を無視します。Claude Code v2.1.261 以降が必要です。
+詳細なビルドや完全なテストスイートのログなど、長い出力を Claude がより先まで確認できるようにするには、次のいずれかを変更します。
+
+* **有効な結果**: [`bashOutputMaxChars`](https://code.claude.com/docs/ja/settings-reference#bashoutputmaxchars) 設定に、Claude がインラインで受け取る文字数を設定します。最大 128,000 文字です。
+* **失敗**: [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)以外では、[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/ja/env-vars) 変数の値を上げます。最大 150,000 です。抜粋は出力の先頭からその文字数分の範囲から切り出されます。デフォルトは 30,000 です。
+
+両方を設定した場合は、`bashOutputMaxChars` が変数を上書きします。
+
+Claude Code は、出力が 5 GB を超えるコマンドを停止します。
 
 ### バックグラウンドコマンド
 
@@ -218,8 +228,6 @@ Claude Code が作業ファイルの先頭から読み戻す文字数を変更�
 
 `-p` フラグを使用した実行、Agent SDK アプリケーション、CI ジョブ、クラウドセッションなど、無人で実行されるセッションでは、バックグラウンドの Bash および PowerShell コマンドに時間制限があります。ターミナル、デスクトップアプリ、または VS Code 拡張機能から作業するローカルセッションでは、バックグラウンドコマンドに時間制限はありません。
 
-時間制限には Claude Code v2.1.285 以降が必要です。v2.1.288 より前は、すべてのセッションで適用されていました。
-
 時間制限は、コマンドがバックグラウンドに入った時点からカウントされます。
 
 * Claude がバックグラウンドで開始するコマンドは 30 分、または Claude が `run_in_background` で渡す `timeout` を取得します。最大 2 時間まで。
@@ -227,7 +235,7 @@ Claude Code が作業ファイルの先頭から読み戻す文字数を変更�
 
 プロンプトを `--input-format stream-json` ではなくテキストとして渡す `-p` フラグ付きの実行では、両方のデフォルトが 30 分ではなく 10 分になります。
 
-バックグラウンドコマンドが時間制限に達すると、Claude Code はそれを停止し、Claude に理由を伝えます。Claude は、作業がまだ必要な場合、より長い `timeout` でコマンドを再度開始できます。停止通知は `Background command "<description>" was stopped after reaching its background time limit` と表示されます。
+バックグラウンドコマンドが時間制限に達すると、Claude Code は `Background command "<description>" was stopped after reaching its background time limit` という通知とともにそれを停止します。Claude は、より長い `timeout` でコマンドを再度開始できます。
 
 #### バックグラウンドコマンドの時間制限を上げる
 
@@ -363,11 +371,9 @@ Glob は再帰的なディレクトリマッチングのための `**` を含む
 
 Glob はデフォルトでは `.gitignore` を尊重しないため、gitignore されたファイルと追跡されたファイルの両方を検索します。これは gitignore されたファイルをスキップする [Grep](#grep-tool-behavior) とは異なります。Glob が `.gitignore` を尊重するようにするには、Claude Code を起動する前に `CLAUDE_CODE_GLOB_NO_IGNORE=false` を設定してください。
 
-### Glob の権限と入力のチェック
+### Glob の権限チェック
 
 Claude Code は Glob 呼び出しの権限を決定してから、検索ディレクトリが存在するかどうかを確認します。[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外の存在しない `path` に対しても読み取り権限チェックを実行するため、パスの権限プロンプトはそのパスが存在することを意味しません。
-
-null バイトを含む `pattern` または `path` 値はエラーを返し、Claude にそれを削除するよう求めます。
 
 ## Grep ツールの動作
 
@@ -386,6 +392,11 @@ Claude は `glob` パラメータ（例：`**/*.tsx`）でファイルごとに�
 Grep は `.gitignore` を尊重するため、gitignore されたファイルはスキップされます。gitignore されたファイルを検索するには、Claude はそのパスを直接渡します。
 
 Claude Code は Grep 呼び出しの権限を、検索 `path` が存在するかどうかを確認する前に決定します。[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories) 外の存在しない `path` に対して読み取り権限チェックを実行するため、パスの権限プロンプトはそのパスが存在することを意味しません。
+
+存在することがわかっているテキストに対して Bash ツールでの Claude の `grep` が一致を見つけられない場合、そのファイルがスキップされている可能性があります。
+
+* macOS、Linux、WSL ではデフォルトで、Claude のシェルの `grep` は[組み込みの `ugrep`](#glob-tool-behavior) です。再帰検索ではバイナリファイルと gitignore されたファイルが除外されます。
+* これらのファイルを検索するには、システムの `grep` を実行する `command grep -ra` を使用するよう Claude に依頼してください。
 
 ## LSP ツールの動作
 
@@ -517,14 +528,19 @@ Claude Code は PowerShell をプロセススコープのみで `-ExecutionPolic
 
 ### Bash の拒否ルールは PowerShell ツールもオフにする
 
-Git Bash がインストールされている Windows では、Bash を拒否すると、そのセッションでは PowerShell ツールもオフになります。これは単独の `Bash` だけでなく `Bash(git push *)` のようなスコープ付きルールにも適用され、いずれかの設定ファイルのルールにも `--disallowedTools` のルールにも適用されます。Claude Code がこのように動作するのは、`Bash` ルールでは PowerShell ツールが制限されないためです。PowerShell ツールには[独自の権限ルール](https://code.claude.com/docs/ja/permissions.md#powershell)があります。PowerShell がオンのままだと、Claude はルールで Bash において拒否されている操作を PowerShell で実行できてしまいます。
+Git Bash がインストールされている Windows では、いずれかの設定ファイルで、または `--disallowedTools` で Bash を拒否すると、そのセッションでは PowerShell ツールもオフになります。
+
+PowerShell ツールには[独自の権限ルール](https://code.claude.com/docs/ja/permissions.md#powershell)があり、`Bash` ルールでは制限されません。そのため、PowerShell ツールをオンのままにすると、ルールで Bash において拒否されている操作を Claude が実行できてしまう可能性があります。
 
 Bash の拒否ルールと併せて PowerShell ツールをオンのままにするには、次のいずれかを行います。
 
 * [PowerShell ツールを有効にする](#enable-the-powershell-tool)に示すように、環境または設定ファイルの `env` ブロックで `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` を設定します。
 * `PowerShell(git push *)` 拒否ルールなど、スコープ付きの [`PowerShell` 権限ルール](https://code.claude.com/docs/ja/permissions#powershell)を設定ファイルに追加します。
 
-これらのいずれも行わない場合、スコープ付きの Bash 拒否ルールでは Bash ツールは利用可能なままですが、Claude Code は警告なしに PowerShell をオフにします。Bash ツール全体を除外するルールの場合、そのセッションで Claude が使えるシェルツールはなくなります。
+これらのいずれも行わない場合、Bash の拒否ルールによって何がオフになるかはルールによって異なります。
+
+* **`Bash(git push *)` などのスコープ付きルール**: PowerShell のみが、警告なしにオフになります。
+* **単独の `Bash` など、Bash ツール全体を除外するルール**: 両方のシェルツールがオフになり、そのセッションで Claude が使えるシェルツールはなくなります。
 
 ### 設定、フック、スキルでのシェル選択
 
@@ -548,12 +564,13 @@ PowerShell ツールは、`grep`、`rg`、`egrep`、`fgrep`、`findstr`、`git g
 
 ### Windows エンコーディングと終了コード
 
-* `>` と `>>` でのリダイレクトは PowerShell 5.1 で UTF-8 ファイルを書き込みます
-* Claude Code はネイティブコマンドの標準入力にパイプされたテキストを UTF-8 としてエンコードします
-* Claude Code は ANSI エスケープシーケンスなしでエラー出力をキャプチャします
-* 子プロセスが標準入力で待機するコマンドは、ハングするのではなくファイルの終わりを受け取ります
-* `where.exe` で一致が見つからない場合、または `fc.exe` や `diff.exe` でファイルが異なると判定された場合、コマンドは失敗していなくても結果に `Error: Exit code 1` が表示されることがあります。対処は不要です。
-* `robocopy` の終了コード 1 から 7 がエラーとして表示された場合でも、コピーは失敗しておらず、対処は不要です。`robocopy` は、コピーされたファイルなどの結果を報告するために終了コード 0 から 7 で終了し、失敗した場合は 8 以上で終了します。
+PowerShell ツールが PowerShell 5.1 を使用する場合、`>` と `>>` によるリダイレクトは UTF-8 ファイルを書き込みます。
+
+PowerShell ツールで次のいずれかのエラーが表示された場合でも、コマンドは失敗していません。
+
+* **`where.exe`**: 一致が見つからない場合の `Error: Exit code 1`
+* **`fc.exe` と `diff.exe`**: ファイルが異なる場合の `Error: Exit code 1`
+* **`robocopy`**: 1 から 7 までの終了コード。これはコピーされたファイルなどの結果を報告するものです。コピーが失敗した場合は 8 以上で終了します。
 
 ### プレビューの制限事項
 
@@ -564,23 +581,35 @@ PowerShell ツールには、プレビュー中に以下の既知の制限事項
 
 ## Read ツールの動作
 
-Read ツールはファイルパスを受け取り、行番号付きでコンテンツを返します。
+Read ツールはファイルパスを受け取り、行番号付きでコンテンツを返します。画像、PDF、Jupyter ノートブックも読み込みます。
 
-空のファイルを読み込むと、ファイルは存在するがコンテンツが空であることを示す通知が返され、最後の行を超えた `offset` はファイルの行数を示す通知を返します。
+### 画像の読み込み
 
-Read は平文テキスト以外のいくつかのファイルタイプを処理します。
+Read は PNG、JPEG、GIF、WebP ファイルを、Claude が見ることができるビジュアルコンテンツとして返します。Claude は大きなスクリーンショットのダウンスケール版を見る可能性があります。Claude が細かい詳細を見落とした場合は、Bash で ImageMagick を使用するなどして関心のある領域をトリミングするよう指示し、トリミングした画像を読み込ませてください。
 
-* **画像**: PNG、JPEG、GIF、WebP ファイルは、生バイトではなく Claude が見ることができるビジュアルコンテンツとして返されます。Claude Code は大きな画像をモデルの画像サイズ制限に合わせるようにリサイズして再圧縮してから送信するため、Claude は大きなスクリーンショットのダウンスケール版を見る可能性があります。
+Read は 128 MB を超える画像ファイルの読み込みを拒否します。[File is too large to read as an image](https://code.claude.com/docs/ja/errors.md#file-is-too-large-to-read-as-an-image) を参照してください。
 
-  Claude が大きな画像の細かいピクセルレベルの詳細を見落とした場合は、Bash で ImageMagick を使用するなどして関心のある領域をトリミングするよう指示し、トリミングした画像を読み込ませてください。
+### PDF の読み込み
 
-  Read は 128 MB を超える画像ファイルの読み込みを拒否し、画像をリサイズするか小さいコピーをエクスポートしてからそのコピーを読み込むよう Claude に指示するエラーを返します。Claude がそうせずにエラーで止まってしまう場合は、[File is too large to read as an image](https://code.claude.com/docs/ja/errors.md#file-is-too-large-to-read-as-an-image) を参照してください。
-* **PDF**: Claude は短い `.pdf` ファイルを全体として読み込みます。10 ページを超える PDF の場合、`pages` パラメータ（例：`"1-5"`）を使用して範囲で読み込み、一度に最大 20 ページまで読み込みます。ページ範囲の読み込みは poppler-utils の `pdftoppm` でページをレンダリングするため、macOS では `brew install poppler` でインストールし、Debian および Ubuntu では `apt-get install poppler-utils` でインストールしてください。Windows およびその他のプラットフォームでは、`pdftoppm` を `PATH` に配置する poppler ビルドをインストールしてください。これがない場合、ページ範囲の読み込みは `pdftoppm is not installed` というエラーで失敗します。
-* **Jupyter ノートブック**: `.ipynb` ファイルは、コード、マークダウン、ビジュアライゼーションを含むすべてのセルとその出力を返します。セルの合計が 256 KB を超えるノートブック、または[トークン制限](#large-files)を超えるノートブックは、代わりにエラーを返します。v2.1.346 以降では、その後 Claude は `offset` と `limit` を使用してセルの範囲を読み込むことができます。Read は 100 MB を超えるノートブックファイルの読み込みを拒否します。
+Claude は短い `.pdf` ファイルを全体として読み込みます。10 ページを超える PDF の場合、`pages` パラメータ（例：`"1-5"`）を使用して範囲で読み込み、一度に最大 20 ページまで読み込みます。
 
-Read はファイルのみを読み込み、ディレクトリは読み込みません。Claude は `ls` などのシェルコマンドを使用してディレクトリコンテンツをリストします。
+ページ範囲の読み込みが `pdftoppm is not installed` で失敗する場合は、プラットフォームに応じて poppler-utils をインストールしてください。
 
-Read は、`.xlsx`、`.parquet`、`.heic`、`.zip` など、バイナリとして扱う拡張子を持つファイルの読み込みを拒否します。拒否された後も Claude は作業を続けます。エラーは、そのファイルタイプに対応するスキルがあればそれを提案し、なければその形式を読み込めるシェルコマンドまたはスクリプトを提案します。Read が拒否するファイルを [`@` メンション](https://code.claude.com/docs/ja/common-workflows#reference-files-and-directories)した場合、Claude はファイルのパスを受け取りますが、その内容は受け取りません。
+* **macOS**: `brew install poppler`
+* **Debian および Ubuntu**: `apt-get install poppler-utils`
+* **Windows およびその他のプラットフォーム**: `pdftoppm` を `PATH` に配置する poppler ビルド
+
+### Jupyter ノートブックの読み込み
+
+`.ipynb` ファイルの場合、Read はすべてのセルとその出力を返します。
+
+セルの合計が 256 KB を超えるノートブック、または[トークン制限](#large-files)を超えるノートブックは、代わりにエラーを返します。v2.1.346 以降では、その後 Claude は `offset` と `limit` を使用してセルの範囲を読み込むことができます。Read は 100 MB を超えるノートブックファイルの読み込みを拒否します。
+
+### Read が拒否するバイナリファイル
+
+Read は、`.xlsx`、`.parquet`、`.heic`、`.zip` など、バイナリとして扱う拡張子を持つファイルの読み込みを拒否します。エラーは、そのファイルタイプに対応するスキルがあればそれを Claude に示し、なければその形式を読み込めるシェルコマンドまたはスクリプトを示します。
+
+Read が拒否するファイルを [`@` メンション](https://code.claude.com/docs/ja/common-workflows#reference-files-and-directories)した場合、Claude はファイルのパスを受け取りますが、その内容は受け取りません。
 
 ### 大きなファイル
 
@@ -601,31 +630,35 @@ Claude が作成したフィードバックは、SendFeedback ツール、ドラ
 
 ## Task ツールの利用可能性
 
-Task トラッキングツール（`TaskCreate`、`TaskGet`、`TaskUpdate`、`TaskList`、および `TodoWrite`）は、デフォルトでは Opus 4.7、Sonnet 4.6、Haiku 4.5、およびそれ以前のモデルでのみ利用可能です。ツールが利用可能な場所では、4 つの Task ツール、または [`CLAUDE_CODE_ENABLE_TASKS=0`](https://code.claude.com/docs/ja/env-vars) を設定した場合は `TodoWrite` が提供されます。
+Task トラッキングツールは次のとおりです：
 
-他のすべてのモデルでは、Claude Code はオプトインしない限りツールを除外します。Claude Code が認識しないモデル ID（[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway) を通じて提供されるカスタムモデル名など）にも同じことが当てはまります。新しいモデルでは、Claude は書かれたチェックリストなしで複数ステップの作業を追跡でき、ツールの定義とリマインダーはコンテキストを占有します。ツールがない場合、Claude は作業中に[タスクリスト](https://code.claude.com/docs/ja/interactive-mode.md#task-list)に何も追加しません。
+* 4 つの Task ツール：`TaskCreate`、`TaskGet`、`TaskUpdate`、`TaskList`
+* `TodoWrite`。[`CLAUDE_CODE_ENABLE_TASKS=0`](https://code.claude.com/docs/ja/env-vars) を設定すると Task ツールの代わりに使用されます
 
-デフォルトではこれらのツールを持たないモデルでこれらのツールを使用したい場合は、以下のいずれかを実行してください：
+Claude Code は、次の場合にデフォルトでこれらを提供します：
 
-* Claude Code を開始する前に [`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`](https://code.claude.com/docs/ja/env-vars) をエクスポートします。例えば `CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude`。Claude Code はすべてのモデルとすべてのプロバイダーで同じツールを提供します
+* Opus 4.7、Sonnet 4.6、Haiku 4.5、またはそれ以前のモデルを使用している場合
+* [バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md)または[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)で作業している場合（モデルを問いません）
+
+それ以外の場合、オプトインするまでツールはオフになっており、Claude は作業中に[タスクリスト](https://code.claude.com/docs/ja/interactive-mode.md#task-list)に何も追加しません。これには、Claude Code が認識しないモデル ID（[LLM ゲートウェイ](https://code.claude.com/docs/ja/llm-gateway)を通じて提供されるカスタムモデル名など）の場合も含まれます。
+
+新しいモデルでは、Claude は書かれたチェックリストなしで複数ステップの作業を追跡でき、ツールの定義とリマインダーはコンテキストを占有します。オプトインするには、以下のいずれかを実行してください：
+
+* Claude Code を開始する前に [`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`](https://code.claude.com/docs/ja/env-vars) をエクスポートします。例えば `CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude`
 * [`--allowedTools`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で、例えば `claude --allowedTools TaskCreate` のようにツールの 1 つを指定します
 * [`--tools`](https://code.claude.com/docs/ja/cli-reference#cli-flags) でツールをリストします。これはセッションの組み込みツールを指定されたものに制限します。使用する他の組み込みツールと一緒に必要なツールを含めます
 * Agent SDK では、[`allowedTools` と `tools` オプション](https://code.claude.com/docs/ja/agent-sdk/todo-tracking#model-availability) は 2 つのフラグと同じように機能します
 
-[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md) および[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)では、Claude Code はリストされているかどうかに関わらず、すべてのモデルで同じツールを提供します。
-
-ここで説明されているデフォルトセットは Claude Code v2.1.268 以降に適用されます。
-
 ### サブエージェントとエージェントチームにおける Task トラッキングツール
 
-サブエージェントが Task トラッキングツールを持つのは、サブエージェントがどのモデルを実行しているかに関わらず、セッションがそれらを持っている場合のみです。プロセス内の[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイトは、セッションが Task トラッキングツールを持っている場合にそれらを持ちます。[分割ペイン](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)のチームメイトは別の Claude Code プロセスであり、`--allowedTools` ではなく `--tools` リストと拒否ルールを[継承](https://code.claude.com/docs/ja/agent-teams.md#permissions)するため、設定内容を確認してください：
+サブエージェントが Task トラッキングツールを持つのは、セッションがそれらを持っている場合のみです。プロセス内の[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイトは、セッションが Task トラッキングツールを持っている場合にそれらを持ちます。
+
+[分割ペイン](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)のチームメイトは別の Claude Code プロセスであり、`--allowedTools` ではなく `--tools` リストと拒否ルールを[継承](https://code.claude.com/docs/ja/agent-teams.md#permissions)するため、設定内容を確認してください：
 
 * **`--tools` リストも拒否ルールもなく、チームメイトに対して `CLAUDE_CODE_ENABLE_TODO_TOOLS` が未設定の場合**：チームメイトは、自身のモデルがデフォルトで持つ Task トラッキングツールを持ちます。
-* **シェルで `CLAUDE_CODE_ENABLE_TODO_TOOLS` をエクスポートしている場合**：Claude Code はチームメイトに固定された環境変数のセットを渡しますが、その中にエクスポートした変数は含まれません。チームメイトにも設定するには、シェルで `claude --settings '{"env":{"CLAUDE_CODE_ENABLE_TODO_TOOLS":"1"}}'` を実行してセッションを開始します。チームメイトには [`--settings`](https://code.claude.com/docs/ja/settings#change-a-setting-for-one-session) の値も渡されます。
+* **シェルで `CLAUDE_CODE_ENABLE_TODO_TOOLS` をエクスポートしている場合**：Claude Code はこの変数をチームメイトに渡しません。チームメイトにも設定するには、セッションの開始時に [`--settings`](https://code.claude.com/docs/ja/settings#change-a-setting-for-one-session) で渡します：`claude --settings '{"env":{"CLAUDE_CODE_ENABLE_TODO_TOOLS":"1"}}'`。
 * **`--tools` で Task トラッキングツールを指定している場合**：チームメイトはどのモデルでもそれらを持ちます。
 * **Task トラッキングツールが `--tools` に含まれていない、または拒否ルールで指定されている場合**：チームメイトはそのツールを持ちません。
-
-Task ツールがない場合、エージェントは[共有タスクリスト](https://code.claude.com/docs/ja/agent-teams.md#assign-and-claim-tasks)の代わりにメッセージを通じてチームと調整します。
 
 ## WebFetch ツールの動作
 
@@ -803,11 +836,7 @@ Write ツールは新しいファイルを作成するか、既存のファイ�
 * その他のモデルは、ファイルの読み込みに権限プロンプトが必要なく、Read ツールが利用可能な場合、読み込んでいないファイルを上書きできます。ただし、[作業ディレクトリ](https://code.claude.com/docs/ja/permissions.md#working-directories)外のファイルについては、Claude が先に読み込む必要がある場合があります。
 * 一部のファイルは、すべてのモデルで読み込みが必要です。たとえば、Jupyter ノートブックや、Claude が [`PARTIAL view` 通知](#large-files)付きで部分的にのみ読み込んだファイルなどです。
 
-この制約は新しいファイルには適用されません。
-
 Bash でファイルを表示することも、[Edit ツールの動作](#edit-tool-behavior)で説明されている同じルールの下でこの要件を満たす場合があります。
-
-既存ファイルへの部分的な変更の場合、Claude は Write ではなく Edit を使用します。
 
 ## 利用可能なツールを確認する
 

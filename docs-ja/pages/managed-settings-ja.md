@@ -55,7 +55,15 @@ agent:
 
 **3. ポリシーが適用されたことを確認する**
 
-1 つのマシンで、Claude Code 内で `/status` を実行します。`Setting sources` 行は `Enterprise managed settings (file)` を表示します。その後、フリートの残りにロールアウトします。[ポリシーが有効であることを確認する](#check-that-a-policy-is-in-force) では、行に `Enterprise managed settings (file)` が表示されない場合に何を確認すべきかを説明しています。
+1 つのマシンで、ターミナルの Claude Code 内で `/status` を実行します。
+
+ファイルが適用されている場合、出力にはそのファイルが設定ソースとして表示されます。
+
+```text theme={null}
+Setting sources: Enterprise managed settings (file)
+```
+
+ファイルが表示されていれば、フリートの残りにロールアウトします。表示されていない場合は、[ポリシーが有効であることを確認する](#check-that-a-policy-is-in-force) を参照してください。
 
 ## 配信メカニズムを選択する
 
@@ -332,7 +340,9 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 
 ### /status でソースを読む
 
-開発者のマシンで Claude Code 内で `/status` を実行し、`Setting sources` 行を読みます。管理対象ソースが有効な場合、その行は `Enterprise managed settings` をリストし、括弧内に Claude Code が選択したソースを表示します。
+Claude Code が選択した管理対象ソースを確認するには、開発者のマシンのターミナルで [Claude Code CLI](https://code.claude.com/docs/ja/quickstart.md) 内から `/status` を実行し、`Setting sources` 行を読みます。[Claude Desktop](https://code.claude.com/docs/ja/desktop.md) の Code タブでは、このコマンドはこの行を表示しないカードを開きます。
+
+管理対象ソースが有効な場合、その行は `Enterprise managed settings` をリストし、括弧内に Claude Code が選択したソースを表示します。
 
 * `(remote)`：claude.ai またはゲートウェイからのサーバー管理設定
 * `(plist)` または `(HKLM)`：MDM または OS ポリシー
@@ -347,7 +357,10 @@ Claude Desktop アプリの [Cowork](https://claude.com/docs/cowork/overview) �
 * `Skipped sources`：Claude Code が別のソースを選択しました。順序については [Claude Code が管理対象ソースを組み合わせる方法](#how-claude-code-combines-managed-sources)を参照してください。Claude Code v2.1.242 以降が必要です。
 * `Partly applied sources`：開発者が Enterprise Admin Console の組織にサインインしており、そのソースの設定の一部が[組織の設定と併せて適用されます](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)。Claude Code v2.1.336 以降が必要です
 
-v2.1.242 以降で、管理対象設定ファイルまたは MDM ポリシーを名前で示す `/status` 行がない場合は、それが [OS に対応する場所](#where-each-mechanism-stores-the-policy)に配置されていることを確認してください。また、制御キーのみではなく[ポリシー キー](#how-claude-code-combines-managed-sources)が含まれていることも確認してください。サーバー管理設定を名前で示す行がない場合は、`claude doctor` を実行します。これは[フェッチ結果](https://code.claude.com/docs/ja/server-managed-settings.md#verify-settings-delivery)を報告します。
+v2.1.242 以降で、デプロイしたソースを名前で示す `/status` 行がない場合は、そのソースを確認してください。
+
+* **管理対象設定ファイルまたは MDM ポリシー**：[OS に対応する場所](#where-each-mechanism-stores-the-policy)に配置されていること、および[ポリシー キー](#how-claude-code-combines-managed-sources)が含まれていることを確認します
+* **サーバー管理設定**：v2.1.248 以降では、開発者のマシンのシェルで `claude doctor` を実行して[フェッチ結果](https://code.claude.com/docs/ja/server-managed-settings.md#verify-settings-delivery)を確認します
 
 ### Claude Code がドロップしたエントリを見つける
 

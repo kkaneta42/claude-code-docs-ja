@@ -527,7 +527,7 @@ Claude が初めてアプリを使う必要があるとき、セッション内�
 
 ### セッションで並列に作業する
 
-サイドバーの **+ New** をクリックするか、macOS で **Cmd+N** を、Windows で **Ctrl+N** を押して、複数のタスクを並列で作業します。**Ctrl+Tab** と **Ctrl+Shift+Tab** を押してセッションを切り替えます。
+サイドバーの **+ New** または **New session** をクリックするか、macOS で **Cmd+N** を、Windows で **Ctrl+N** を押して、複数のタスクを並列で作業します。**Ctrl+Tab** と **Ctrl+Shift+Tab** を押してセッションを切り替えます。
 
 2 つ目のセッションを、現在のセッションの横または独自のウィンドウで開くこともできます：
 
@@ -1072,7 +1072,7 @@ macOS または Linux で、`export` で設定した変数が Claude の実行�
 
 #### ローカルセッションの環境変数を設定する
 
-保存済みのローカル環境に変数を追加し、その環境からセッションを開始します。Desktop は `API_TIMEOUT_MS` などの[一部の変数を自身で設定する](#environment-variables-desktop-sets-itself)ため、それらの変数についてはユーザーの値ではなく Desktop の値がセッションに渡されます。
+ローカルセッションに独自の環境変数を渡すには、保存済みのローカル環境に変数を追加し、その環境からセッションを開始します。`API_TIMEOUT_MS` など [Desktop が自身で設定する](#environment-variables-desktop-sets-itself)変数については、Desktop の値がユーザーの値を置き換える場合があります。
 
 > [!NOTE]
 >
@@ -1112,7 +1112,7 @@ macOS または Linux で、`export` で設定した変数が Claude の実行�
 * **プロンプトボックスの下にあるセレクター**: **Local** の下の最初にある、自分のコンピューターのエントリにカーソルを合わせます。歯車アイコンが表示されたらクリックします。表示されない場合、エディターは利用できないため、[ローカルセッション](#set-environment-variables-for-local-sessions)または[開発サーバー](#set-environment-variables-for-dev-servers)の変数を別の方法で設定してください。
 * **プロンプトボックスの上にあるセレクター**: **Local** にカーソルを合わせ、歯車アイコンをクリックします
 
-1 行に 1 つずつ `KEY=value` を入力し、**Save changes** を選択します。ここで保存した変数は、マシン上に暗号化されて保存されます。ローカルセッションにはこれらの変数が渡されますが、`API_TIMEOUT_MS` など [Desktop が自身で設定する](#environment-variables-desktop-sets-itself)変数は除きます。開発サーバーに変数を渡すには、Desktop を再起動します。
+1 行に 1 つずつ `KEY=value` のペアを入力し、**Save changes** ボタンをクリックします。ここで保存した変数は、マシン上に暗号化されて保存されます。ローカルセッションにはこれらの変数が渡されますが、[Desktop が自身で設定する値](#environment-variables-desktop-sets-itself)がユーザーの値を置き換える場合があります。開発サーバーに変数を渡すには、Desktop を再起動します。
 
 #### Claude が実行するコマンドでエクスポートした変数が見つからない、または値が正しくない
 
@@ -1138,10 +1138,11 @@ v2.1.304 より前の Claude Code はエクスポートされた変数をコマ�
 
 #### Desktop が自身で設定する環境変数
 
-`API_TIMEOUT_MS` や `ANTHROPIC_BASE_URL` を設定してもローカルセッションで何も変わらなかった場合、それは Desktop がこれらの[変数](https://code.claude.com/docs/ja/env-vars.md#variables)などを自身で設定しているためです。シェルプロファイル、Windows のユーザー変数またはシステム変数、ローカル環境エディター、保存済み環境のいずれで値を設定しても、ローカルセッションには Desktop の値が渡されます。値を設定ファイルに移しても効果はありません。ローカルセッションでは Claude Code が[その値を無視する](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)ためです。
+`API_TIMEOUT_MS` や `ANTHROPIC_BASE_URL` を設定してもローカルセッションで何も変わらなかった場合、それは Desktop がこれらの[変数](https://code.claude.com/docs/ja/env-vars.md#variables)などを自身で設定しているためです。ローカルセッションでは、設定ファイルでこれらのいずれかの変数に設定した値も Claude Code は[無視します](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)。
 
-* `API_TIMEOUT_MS`: ローカルセッションには `900000`（15 分）が渡されます。より長いタイムアウトが必要な場合は、[Claude Code CLI をインストール](https://code.claude.com/docs/ja/quickstart.md)し、Desktop の代わりに使用してください。[シェルで変数を設定](https://code.claude.com/docs/ja/env-vars.md#set-variables-in-your-shell)し、ターミナルで `claude` を実行します。
+* `API_TIMEOUT_MS`: ローカルセッションには `900000`（15 分）が渡されます。より長いタイムアウトが必要な場合は、[Claude Code CLI をインストール](https://code.claude.com/docs/ja/quickstart.md)し、[シェルで変数を設定](https://code.claude.com/docs/ja/env-vars.md#set-variables-in-your-shell)して、ターミナルで `claude` を実行します。
 * `ANTHROPIC_BASE_URL`: Claude アカウントでサインインしている場合、ローカルセッションには Anthropic の API ホストが渡されます。ゲートウェイを使用するには、代わりに Desktop の[サードパーティ推論設定](https://code.claude.com/docs/ja/llm-gateway-connect.md#desktop-app)をセットアップしてください。
+* `OTEL_RESOURCE_ATTRIBUTES` と `OTEL_SERVICE_NAME`: [Desktop のローカルセッションでカスタム属性を設定する](https://code.claude.com/docs/ja/monitoring-usage.md#set-custom-attributes-in-desktop-local-sessions)を参照してください
 
 #### 拡張思考をオフにする
 

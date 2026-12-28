@@ -373,7 +373,7 @@ Claude Code は、コマンドが stdout に書き込んだプレーンテキス
 
 matcher は設定の種類でフィルタリングします。`user_settings`、`project_settings`、`local_settings`、`policy_settings`、`skills` のいずれかです。入力スキーマと、フックが実行されない変更については、[ConfigChange リファレンス](https://code.claude.com/docs/ja/hooks.md#configchange)を参照してください。
 
-フックが変更を記録していることを確認するには、セッションの実行中に別のエディタで設定ファイルを編集してから、`~/claude-config-audit.log` を開きます。フックは変更ごとに、タイムスタンプ、ソース、ファイルパスを含む JSON を 1 行追記します。
+フックが変更を記録していることを確認するには、セッションの実行中に別のエディタで設定ファイルを編集してから、`~/claude-config-audit.log` を開きます。フックは、タイムスタンプ、ソース、ファイルパスを含む JSON 行を追記します。
 
 ### ディレクトリやファイルが変更されたときに環境を再読み込みする
 

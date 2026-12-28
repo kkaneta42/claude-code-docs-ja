@@ -16,9 +16,9 @@ agent:
 
 > [!NOTE]
 >
-> Projects は Pro、Max、Ultra、Team、Enterprise プランでパブリックベータとして提供されています。[claude.ai/code](https://claude.ai/code) のサイドバー、または[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)の Code タブで **Projects** 項目を探してください。そこに表示されない場合は、**More** メニューを開いてください。
+> Projects は Pro、Max、Ultra、Team、Enterprise プランでパブリックベータとして提供されています。[claude.ai/code](https://claude.ai/code) のサイドバー、または[デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)の Code タブで **Projects** 項目を探してください。そこに表示されない場合は、**More** メニューまたは **Your library** のタブを確認してください。
 >
-> * **Pro、Max、Ultra**: Projects は段階的に展開されています。**Projects** 項目が表示されない場合は、[ウェイトリストに登録してください](https://claude.com/form/projects)。
+> * **Pro、Max、Ultra**: **Projects** 項目が表示されない場合、Anthropic がアカウントで Projects をオンにしていない可能性があります。
 > * **Team および Enterprise**: **Projects** 項目が表示されない場合は、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) に [Projects をオンにする](#turn-projects-on-for-your-organization)よう依頼してください。「Project coordinator is off for your organization」または「Projects aren't available to you right now」と表示される場合も同様です。カスタムロールを使用している場合は、[ロールに必要な権限](#give-custom-roles-access-to-projects)を確認するよう Owner に依頼してください。
 > * **Enterprise の Standard シートおよび Chat シート**: [claude.ai](https://claude.ai) のサイドバーで **Projects** を選択してください。このシートには Claude Code が含まれていないため、Code タブは利用できません。
 >
@@ -94,8 +94,8 @@ agent:
 
 プロジェクトを作成する前に、プランと GitHub のセットアップ、および作業が到達する必要があるものを確認してください。
 
-* **プラン**：Pro、Max、Ultra、または Team プランを利用しているか、**Lite** 以外の Enterprise シートを持っている必要があります。そのうえで、**New project** ボタンが表示されることを確認します。
-  * **Pro、Max、Ultra**：claude.ai/code またはデスクトップアプリの Code タブで、サイドバーの **Projects** を選択し、ボタンを探します。サイドバーにも、サイドバーの **More** メニューにも **Projects** 項目が表示されない場合は、[ウェイトリストに登録](https://claude.com/form/projects)してください。
+* **プラン**：Pro、Max、Ultra、または Team プランを利用しているか、**Lite** 以外の Enterprise シートを持っている必要があります。そのうえで、**New project** または **New** ボタンが表示されることを確認します。
+  * **Pro、Max、Ultra**：ブラウザで [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) を開き、ボタンを探します。「Page not found」と表示される場合は、Anthropic がアカウントで Projects をオンにしていない可能性があります。
   * **Team と Enterprise**：[組織で Projects がオンになっている必要があります](#turn-projects-on-for-your-organization)。claude.ai のチャットまたは Cowork の **Projects** ページに **New project** ボタンがあっても、Projects がオンになっている証拠にはなりません。このボタンは[クラシックプロジェクト](#classic-projects)も作成するためです。確認するには、ブラウザで [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) を開いてください。このページは Enterprise の **Standard** シートと **Chat** シートでも開きます。そこに **New project** ボタンが表示されない場合は、Owner に問い合わせてください。
 * **GitHub（プロジェクトでコードを扱う場合）**：コードが GitHub Enterprise Server、GitLab、Bitbucket ではなく github.com 上にある必要があります。接続した GitHub アカウントがリポジトリへのプッシュ権限を持ち、そのリポジトリに Claude GitHub App がインストールされている必要があります。手順については、[GitHub アクセスを設定する](#set-up-github-access)を参照してください。
 * **ネットワークアクセス、シークレット、ツール**：クラウドスレッドの場合、これらはプロジェクトの [クラウド環境](#choose-an-environment-for-threads)から取得されます。デフォルト環境は既に [一般的なパッケージレジストリ](https://code.claude.com/docs/ja/cloud-environments.md#default-allowed-domains)に到達しているため、作業が他のドメイン、シークレット、またはプリインストールされていないツールを必要とする場合のみ確認してください。作業が MCP サーバーを必要とする場合は、[claude.ai connectors](https://claude.ai/customize/connectors)で接続済みとして表示されていることを確認してください。
@@ -106,7 +106,9 @@ agent:
 
 **1. Projects を開く**
 
-[claude.ai/code](https://claude.ai/code) またはデスクトップアプリの Code タブで、左サイドバーの **Projects** を選択します。そこに表示されない場合は、**More** メニューを開いて **Projects** を選択します。ブラウザでは、[claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) に直接アクセスすることもできます。次に **New project** を選択します。
+ブラウザで [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) にアクセスします。デスクトップアプリの Code タブでは、左サイドバー、その **More** メニュー、または **Your library** のタブで **Projects** を選択します。
+
+そのページで **New project** または **New** を選択します。
 
 **2. New project ダイアログに入力する**
 
@@ -344,7 +346,7 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 
 ### 別のプロジェクトにメッセージを送る
 
-あるプロジェクトの Claude は、自分の別のプロジェクトの Claude にメッセージを送り、決定事項を伝えたり、質問したり、作業を引き渡したりできます。プロジェクト間のメッセージは、Pro、Max、Ultra プランで利用できます。
+あるプロジェクトの Claude は、自分の別のプロジェクトの Claude にメッセージを送り、決定事項を伝えたり、質問したり、作業を引き渡したりできます。プロジェクト間のメッセージは、Pro、Max、Ultra プランで利用できます。Team プランと Enterprise プランでは、まず [Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Projects**](https://claude.ai/admin-settings/projects) で **Messages between projects** 設定をオンにする必要があります。
 
 プロジェクトの会話で、送信する内容と送信先のプロジェクト名を伝えます。たとえば、次のようにします。
 
@@ -362,7 +364,7 @@ Team プランと Enterprise プランでは、[組織で Remote Control がオ�
 
 #### プロジェクト間のメッセージを停止する
 
-claude.ai/code またはデスクトップアプリで **Project settings > General** を開き、**Let this project and other projects message each other** をオフにします。これにより、そのプロジェクトの **Always allow** の選択もクリアされます。
+claude.ai/code またはデスクトップアプリで **Project settings > General** を開き、**Let this project and other projects message each other** をオフにします。これにより、そのプロジェクトのメッセージに関する **Always allow** の選択もクリアされます。
 
 ### 別のプロジェクトを Claude に読み取らせる
 
@@ -483,19 +485,19 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 | 設定 | セクション | 制御するもの |
 | :- | :- | :- |
 | 名前とアイコン | General | サイドバーのプロジェクトの名前とアイコン |
-| 初期目標 | Memory | プロジェクトの 1 行の目標 |
-| コーディネーター | General | プロジェクト会話の Claude のモデル |
-| スレッド | General | 新しいスレッドのモデルと [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) |
-| プロジェクト指示 | General | すべての新しいスレッドが受け取る[常設ルール](#give-a-project-standing-context) |
+| Initial goal | Memory | プロジェクトの 1 行の目標 |
+| Coordinator | General | プロジェクト会話の Claude のモデル |
+| Threads | General | 新しいスレッドのモデルと [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) |
+| Project instructions | General | すべての新しいスレッドが受け取る[常設ルール](#give-a-project-standing-context) |
 | すべてのスレッドのリポジトリ | Environment | 新しいクラウドスレッドがクローンするリポジトリ |
-| クラウド環境 | Environment | 新しいクラウドスレッドが実行される [クラウド環境](#choose-an-environment-for-threads) |
-| 使用量 | Usage | スレッド別の [トークン使用量](#usage-and-cost) |
+| Cloud environment | Environment | 新しいクラウドスレッドが実行される [クラウド環境](#choose-an-environment-for-threads) |
+| Usage | Usage | スレッド別の [トークン使用量](#usage-and-cost) |
 | Memory | Memory | プロジェクトの [メモリファイル](#give-a-project-standing-context) |
-| 使用制限のリセット時にスレッドを自動的に続行 | General | [使用制限で停止した](#usage-limit-reached)スレッドまたはプロジェクト会話が、制限のリセット時に自動的に続行するかどうか。デフォルトでオンです。 |
-| 他の場所からこのプロジェクトへの Claude のアクセスを許可 | General | [自分の他のプロジェクト](#read-another-project)の Claude がこのプロジェクトを読み取り、そのスレッドを管理できるかどうか。デフォルトでオフです。ただし、Claude Duet でアクセスを許可した場合を除きます。 |
-| このプロジェクトと他のプロジェクトが相互にメッセージを送信できるようにする | General | このプロジェクトが[他のプロジェクトにメッセージを送信](#message-another-project)し、他のプロジェクトからメッセージを受信できるかどうか。デフォルトでオンです。 |
-| Claude を再起動 | Advanced | プロジェクト会話で [Claude が応答しなくなった](#claude-hasnt-responded) 場合に、プロジェクト会話を再起動します |
-| 一時停止 | Advanced | プロジェクトを一時停止します。[プロジェクトを一時停止、アーカイブ、削除する](#pause-archive-or-delete-a-project) を参照してください |
+| Continue threads automatically when usage limits reset | General | [使用制限で停止した](#usage-limit-reached)スレッドまたはプロジェクト会話が、制限のリセット時に自動的に続行するかどうか。デフォルトでオンです。 |
+| Let Claude access this project from elsewhere | General | [自分の他のプロジェクト](#read-another-project)の Claude がこのプロジェクトを読み取り、そのスレッドを管理できるかどうか。デフォルトでオフです。ただし、Claude Duet でアクセスを許可した場合を除きます。 |
+| Let this project and other projects message each other | General | このプロジェクトが[他のプロジェクトにメッセージを送信](#message-another-project)し、他のプロジェクトからメッセージを受信できるかどうか。デフォルトでオンです。 |
+| Restart Claude | Advanced | プロジェクト会話で [Claude が応答しなくなった](#claude-hasnt-responded) 場合に、プロジェクト会話を再起動します |
+| Pause | Advanced | プロジェクトを一時停止します。[プロジェクトを一時停止、アーカイブ、削除する](#pause-archive-or-delete-a-project) を参照してください |
 
 ### プロジェクトを一時停止、アーカイブ、削除する
 

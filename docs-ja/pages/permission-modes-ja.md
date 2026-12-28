@@ -1018,7 +1018,12 @@ claude
 
 ### 各権限モードでの重要なパスの削除
 
-`auto` モードでは、`rm -rf "$DIR"/*` のように Claude Code がコマンドの実行前にターゲットをチェックできない場合、[分類器](#eliminate-prompts-with-auto-mode)が削除を承認またはブロックできます。デフォルトでは、これには[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)、または Claude Code v2.1.340 以降と[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)を備えた macOS、Linux、WSL 上で実行されるセッションが必要です。
+`auto` モードでは、`rm -rf "$DIR"/*` のように Claude Code がターゲットを事前にチェックできない一部の[重要なパス](#other-targets-that-count-as-critical-paths)の `rm` コマンドを、[分類器](#eliminate-prompts-with-auto-mode)が承認またはブロックできます。デフォルトでは、分類器がこれらのコマンドを承認またはブロックするのは、次のセッションのみです。
+
+* [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
+* Claude Code v2.1.340 以降と[機能フラグの取得](https://code.claude.com/docs/ja/env-vars.md#features-that-need-feature-flag-fetching)を備えた macOS、Linux、WSL 上のセッション
+* Claude Code v2.1.358 以降と機能フラグの取得を備え、ネイティブ Windows 上の Git Bash で `rm` を実行するセッション
+* [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) のローカルセッションで、[Claude Code](https://code.claude.com/docs/ja/desktop.md#claude-code-version-in-the-code-tab) が macOS または Linux では v2.1.347 以降、Windows では v2.1.358 以降のもの
 
 分類器が判断しない重要なパスの削除の場合、結果は権限モードによって異なります。
 

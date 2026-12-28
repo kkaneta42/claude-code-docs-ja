@@ -464,12 +464,7 @@ Claude Code はツール呼び出しが正常に戻ったときにこのイベ�
 echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api-key.sh)\"}"
 ```
 
-ヘルパーが失敗するか、これらの要件を満たさない出力を表示した場合、エクスポートは失敗し、ヘルパーが再び動作するまでテレメトリバックエンドはそのセッションから何も受信しません。Claude Code は次の場所で失敗を報告します。
-
-* 対話型セッションでの警告通知 [`otelHeadersHelper failed; telemetry is not being exported`](https://code.claude.com/docs/ja/errors#otelheadershelper-failed)。ヘルパーが最初に失敗したときに、セッションごとに 1 回表示されます
-* `/status` の出力
-* [`--debug`](https://code.claude.com/docs/ja/cli-reference#cli-flags) 付きで実行した場合、またはセッション内で `/debug` を実行した後のデバッグログ
-* `-p` で開始した非対話型セッションでの stderr
+ヘルパーが失敗するか、これらの要件を満たさない出力を表示した場合、ヘルパーが再び動作するまでテレメトリバックエンドはそのセッションから何も受信しません。原因を特定して修正するには、[`otelHeadersHelper failed` 警告](https://code.claude.com/docs/ja/errors#otelheadershelper-failed)を参照してください。
 
 #### 更新の動作
 
@@ -477,40 +472,53 @@ echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api
 
 ### 複数チームの組織のサポート
 
-複数のチームや部門を持つ組織は、`OTEL_RESOURCE_ATTRIBUTES` 環境変数を使用してカスタム属性を追加し、異なるグループを区別できます。
+テレメトリでチームや部門を区別するには、`OTEL_RESOURCE_ATTRIBUTES` 環境変数を使用してカスタム属性を追加します。
 
 ```bash theme={null}
 # チーム識別用のカスタム属性を追加
 export OTEL_RESOURCE_ATTRIBUTES="department=engineering,team.id=platform,cost_center=eng-123"
 ```
 
-Claude Code は、これらの値を OTLP リソースブロックで送信するだけでなく、すべてのメトリクスのデータポイントとイベントレコードに属性として付与します。カスタムキーが `user.id` や `session.id` など、Claude Code が設定する[標準属性](#standard-attributes)と一致する場合、データポイントとイベントでは組み込みの値が保持されます。カスタム値で置き換えられるのは、`client.platform` 属性と `vcs.*` [リポジトリ属性](#repository-attributes)です。
+デフォルトでは、Claude Code はこれらの属性を OTLP リソースブロックで送信するとともに、メトリクスのデータポイントとイベントにも付与します。データポイント上のカーディナリティの高い値は、メトリクスバックエンドのストレージコストを増加させます。カスタム属性をリソースブロックでのみ送信するには、[`OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false`](#metrics-cardinality-control) を設定します。
 
-各カスタムキーはすべてのメトリクス系列のラベルになるため、カーディナリティの高い値はメトリクスバックエンドのストレージコストを増加させます。カスタム属性をリソースブロックでのみ送信し、データポイントのラベルから除外するには、`OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false` を設定します。[メトリクスのカーディナリティ制御](#metrics-cardinality-control)を参照してください。
+カスタムキーが `user.id` など、Claude Code が設定する[標準属性](#standard-attributes)と一致する場合、Claude Code はデータポイントとイベントで組み込みの値を保持します。ただし、`client.platform` と[リポジトリ属性](#repository-attributes)はカスタム値で置き換えることができます。
 
-> [!WARNING]
->
-> `OTEL_RESOURCE_ATTRIBUTES` 環境変数は、厳密なフォーマット要件を持つカンマ区切りの key=value ペアを使用します。
->
-> * **スペース不可**: 値にスペースを含めることはできません。たとえば、`user.organizationName=My Company` は無効です
-> * **フォーマット**: カンマ区切りの key=value ペアである必要があります: `key1=value1,key2=value2`
-> * **使用可能な文字**: 制御文字、空白、二重引用符、カンマ、セミコロン、バックスラッシュを除く US-ASCII 文字のみ
-> * **特殊文字**: 使用可能な範囲外の文字はパーセントエンコードする必要があり、値の中の `=` は `%3D` と記述する必要があります
->
-> スペースが必要な値には、代わりにアンダースコアまたはキャメルケースを使用してください。以下の例では、それぞれの形式で `org.name` を設定しています。
->
-> ```bash theme={null}
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=Johns_Organization"
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=JohnsOrganization"
-> ```
->
-> 除外された文字に限らず、任意の文字をパーセントエンコードできます。この例では、スペースとアポストロフィの両方をエンコードしています。
->
-> ```bash theme={null}
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=John%27s%20Organization"
-> ```
->
-> 値を引用符で囲んでもスペースはエスケープされません。
+#### カスタム属性のフォーマット
+
+`OTEL_RESOURCE_ATTRIBUTES` は、次のルールに従うカンマ区切りの key=value ペアとして記述します。
+
+* **使用可能な文字**: 制御文字、空白、二重引用符、カンマ、セミコロン、バックスラッシュを除く US-ASCII 文字のみ
+* **特殊文字**: 値の中では、使用可能な範囲外の文字をパーセントエンコードし、`=` は `%3D` と記述します
+
+値にスペースを含めるには、`%20` と記述します。
+
+```bash theme={null}
+export OTEL_RESOURCE_ATTRIBUTES="org.name=Example%20Organization"
+```
+
+### Desktop のローカルセッションでカスタム属性を設定する
+
+ローカルの [Code タブ](https://code.claude.com/docs/ja/desktop.md)セッションからのテレメトリにラベルを付けるには、Claude Code の [MDM ポリシーまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#choose-a-delivery-mechanism)の `env` ブロックで、カスタム属性、サービス名、またはその両方を設定します。
+
+たとえば、部門とサービス名を設定するには:
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering",
+    "OTEL_SERVICE_NAME": "engineering-claude-code"
+  }
+}
+```
+
+ローカルセッションは、次の両方が当てはまる場合に、その `env` ブロックからこれら 2 つの変数を使用します。
+
+* ポリシーまたはファイルで [`policyHelper`](https://code.claude.com/docs/ja/settings-reference#policyhelper) キーが設定されていない
+* 開発者が Claude アカウントで Claude Desktop v4.20458.0 以降を使用している
+
+複数の管理ソースを使用する場合にどの値が適用されるかを確認するには、[それらの組み合わせ方](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)を参照してください。
+
+どの管理ソースもいずれの変数も設定していない場合、Claude Code はユーザー、プロジェクト、ローカルの設定ファイル内のこれらの変数を[無視します](https://code.claude.com/docs/ja/settings-reference.md#how-env-values-interact-with-your-shell)。これは、ローカルの Code タブセッションでは Desktop が両方を自身で設定するためです。
 
 ### Desktop SSH セッションにテレメトリを関連付ける
 
@@ -1872,37 +1880,12 @@ Claude Code は生のイベントストリームのみを出力します。異�
 
 イベントが到着したことを確認するには、この設定で実行されているセッションでプロンプトを送信し、SIEM で `claude_code.user_prompt` イベントを確認します。何も到着しない場合は、`claude --debug-file <path>` で Claude Code を起動し、そのログで `[3P telemetry]` エクスポートエラーを確認します。
 
-## バックエンドに関する考慮事項
-
-メトリクス、ログ、トレースバックエンドの選択により、実行できる分析のタイプが決まります:
-
-### メトリクス用のバックエンド
-
-* **時系列データベース**: レート計算、集約メトリクス
-* **カラムナーストア**: 複雑なクエリ、一意のユーザー分析
-* **フル機能の可観測性プラットフォーム**: 高度なクエリ、可視化、アラート
-
-### イベントとログ用のバックエンド
-
-* **ログ集約システム**: 全文検索、ログ分析
-* **カラムナーストア**: 構造化イベント分析
-* **フル機能の可観測性プラットフォーム**: メトリクスとイベント間の相関
-
-### トレース用のバックエンド
-
-分散トレースストレージとスパン相関をサポートするバックエンドを選択します:
-
-* **分散トレースシステム**: スパン可視化、リクエストウォーターフォール、レイテンシー分析
-* **フル機能の可観測性プラットフォーム**: トレース検索とメトリクスおよびログとの相関
-
-日次/週次/月次アクティブユーザー (DAU/WAU/MAU) メトリクスが必要な組織の場合は、効率的な一意値クエリをサポートするバックエンドを検討してください。
-
 ## サービス情報
 
-すべてのメトリクスとイベントは、以下のリソース属性でエクスポートされます:
+Claude Code は、以下のリソース属性とともにメトリクスとイベントをエクスポートします。
 
-* `service.name`: ターミナルセッションの場合は `claude-code`、[Claude Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)のコードタブから開始されたローカルセッションの場合は `claude-code-desktop`
-* `service.version`: 現在の Claude Code バージョン、またはローカルのコードタブセッションの場合は Desktop アプリバージョン
+* `service.name`: ターミナルセッションではデフォルトで `claude-code` です。[Claude Desktop アプリ](https://code.claude.com/docs/ja/desktop.md)の Code タブからのローカル、SSH、WSL セッションは、デフォルトで `claude-code-desktop` を報告します。
+* `service.version`: Claude Code のバージョン。ローカルの Code タブセッションは、デフォルトで Desktop アプリのバージョンを報告します。
 * `os.type`: オペレーティングシステムタイプ (例: `linux`、`darwin`、`windows`)
 * `os.version`: オペレーティングシステムバージョン文字列
 * `host.arch`: ホストアーキテクチャ (例: `amd64`、`arm64`)
@@ -1910,7 +1893,7 @@ Claude Code は生のイベントストリームのみを出力します。異�
 * `wsl.version`: WSL バージョン番号 (Windows Subsystem for Linux で実行している場合のみ存在)
 * メーター名: `com.anthropic.claude_code`
 
-`service.name = claude-code` でフィルタリングするコレクターパイプラインまたはダッシュボードがある場合は、ローカルのコードタブセッションからのテレメトリもキャプチャするために、フィルターに `claude-code-desktop` を追加してください。
+コレクターパイプラインやダッシュボードが `service.name = claude-code` でフィルタリングしている場合は、Code タブセッションからのテレメトリも取得できるよう、フィルターに `claude-code-desktop` を追加してください。
 
 ## ROI 測定リソース
 

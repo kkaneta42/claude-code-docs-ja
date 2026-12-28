@@ -87,11 +87,11 @@ Desktop は WSL セッションが開始されるたびにポリシーを読み�
 WSL セッションが有効になった後、管理設定をそれらに拡張します。
 
 * HKLM レジストリまたは `C:\Program Files\ClaudeCode` ファイルを通じて `wslInheritsWindowsSettings: true` をデプロイして、WSL セッションがホストセッションと同じポリシーを継承するようにしてください。
-* WSL セッション内で `/status` を実行して検証し、`Setting sources` 行を読んでください。それを解釈する方法については、[/status で出力を読む](https://code.claude.com/docs/ja/managed-settings.md#read-the-source-in-/status)を参照してください。
+* 設定が適用されていることを検証するには、WSL ディストリビューション内の [Claude Code CLI](https://code.claude.com/docs/ja/quickstart.md) で `/status` を実行し、`Setting sources` 行を読んでください。この行を解釈する方法については、[/status で出力を読む](https://code.claude.com/docs/ja/managed-settings.md#read-the-source-in-/status)を参照してください。
 
-Claude Desktop の [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) リストが設定されたデバイスで WSL セッションが開始される場合、`~` エントリはディストリビューション内のホームディレクトリを意味します。
+Claude Desktop の [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) キーを設定している場合は、そのリストが WSL セッションにどのように適用されるかについて、その `path` フィールドの詳細を参照してください。
 
-WSL 2 ユーティリティ VM 内のプロセスは、Windows 側のエンドポイント検出センサーに表示されません。ディストリビューション内のプロセスとファイルアクティビティを観察するには、エンドポイント検出ベンダーの WSL ガイダンスで、ディストリビューション内で実行できる Linux センサーと、それが必要とする除外を確認してください。Claude Code の [OpenTelemetry ツール実行テレメトリ](https://code.claude.com/docs/ja/monitoring-usage.md)は WSL とネイティブセッションで同じように出力されます。
+WSL 2 ユーティリティ VM 内のプロセスは、Windows 側のエンドポイント検出センサーに表示されません。ディストリビューション内のプロセスとファイルアクティビティを観察するには、エンドポイント検出ベンダーの WSL ガイダンスで、ディストリビューション内で実行できる Linux センサーと、それが必要とする除外を確認してください。WSL セッションでの Claude Code のツール呼び出しを記録するには、[OpenTelemetry イベント](https://code.claude.com/docs/ja/monitoring-usage.md#administrator-configuration)を設定してください。
 
 ## 適用する内容を決める
 
@@ -194,8 +194,6 @@ Team または Enterprise プランでは、[Owner](https://code.claude.com/docs
 
 ## 使用状況の可視性をセットアップする
 
-必要なレポート内容に基づいて監視を選択してください。ダッシュボード、API、支出管理は Claude for Teams または Enterprise プランと Claude Console 組織で異なります。
-
 次の表は、各監視機能で得られる内容と、その機能が利用可能な場所を示しています。
 
 | 機能 | 取得内容 | 利用可能性 | 開始場所 |
@@ -222,7 +220,7 @@ Team、Enterprise、Claude API、およびクラウドプロバイダープラ�
 
 ## 検証とオンボード
 
-マネージド設定を設定した後、開発者に Claude Code 内で `/status` を実行させてください。**Status** タブの `Setting sources` 行に `Enterprise managed settings` が表示され、その後に優先されたソースが括弧内に続きます。[アクティブな設定を検証](https://code.claude.com/docs/ja/managed-settings.md#verify-enforcement) にラベルが記載されています。
+管理設定を設定した後、開発者にターミナルの Claude Code 内で `/status` を実行させてください。**Status** タブで、[設定ソースの一覧](https://code.claude.com/docs/ja/managed-settings.md#read-the-source-in-/status) に `Enterprise managed settings` があることを確認します。
 
 開発者が開始するのに役立つこれらのリソースを共有してください。
 

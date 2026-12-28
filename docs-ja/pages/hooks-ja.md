@@ -3413,6 +3413,8 @@ matcher は設定のソースでフィルタリングします。
 }
 ```
 
+Git ブランチを切り替えたときなど、複数のスキル、コマンド、またはエージェントのファイルが同時に変更された場合、フックはそれらすべてに対して 1 回だけ実行されることがあります。その場合、`file_path` フィールドには、それらのファイルのいずれか 1 つ、またはそれらを含むフォルダーが示されます。
+
 #### ConfigChange の決定制御
 
 変更の後に続く[設定](https://code.claude.com/docs/ja/settings.md#when-edits-take-effect)または[スキル](https://code.claude.com/docs/ja/skills.md#live-change-detection)の再読み込みをブロックするには、`ConfigChange` フックを終了コード 2 で終了させるか、`"decision": "block"` を返します。設定の変更を破棄するには、ディスク上で変更を元に戻し、実行中の各セッションを再起動します。
