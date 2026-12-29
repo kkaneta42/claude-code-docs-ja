@@ -271,7 +271,7 @@ claude --continue --fork-session
 * **`/compact [instructions]`**：履歴を概要に置き換え、オプションで指定した内容に焦点を当てます
 * **`/context`**：現在コンテキストを消費しているものを表示します
 
-コンテキスト圧縮が CLAUDE.md、スキル、およびルールとどのように相互作用するかについては、[コンテキストウィンドウガイド](https://code.claude.com/docs/ja/context-window.md)を参照してください。クリアと圧縮のどちらを使用するかについての戦略については、[ベストプラクティス](https://code.claude.com/docs/ja/best-practices.md#keep-cost-and-context-down)を参照してください。
+コンテキスト圧縮が CLAUDE.md、スキル、およびルールとどのように相互作用するかについては、[コンテキストウィンドウガイド](https://code.claude.com/docs/ja/context-window.md#what-survives-compaction)を参照してください。クリアと圧縮のどちらを使用するかについての戦略については、[ベストプラクティス](https://code.claude.com/docs/ja/best-practices.md#keep-cost-and-context-down)を参照してください。
 
 ## セッションデータをエクスポートして見つける
 
@@ -296,7 +296,7 @@ claude -p --resume <session-id> --output-format json "summarize what we changed"
 
 デフォルトでは、Claude Code はトランスクリプトを `~/.claude/projects/<project>/<session-id>.jsonl` に JSONL として保存します。ここで `<project>` は作業ディレクトリパスで、英数字以外の文字が `-` に置き換えられています。作業ディレクトリの変換後の名前が 200 文字を超える場合、Claude Code は名前を 200 文字に切り詰め、フルパスのハッシュを追加するため、ディレクトリ名はファイルシステムの制限内に留まります。
 
-各行は JSON オブジェクトで、メッセージ、ツール使用またはその結果、Claude Code がモデルに送信したリクエストの記録、またはメタデータエントリのいずれかです。エントリ形式は Claude Code の内部形式であり、バージョン間で変更されるため、これらのファイルを直接解析するスクリプトはリリースごとに破損する可能性があります。セッションデータを構築するには、代わりに `/export` または [スクリプトインターフェース](#access-conversations-from-scripts) を使用してください。
+各行は JSON オブジェクトで、メッセージ、ツール使用またはその結果、Claude Code がモデルに送信したリクエストの記録、またはメタデータエントリのいずれかです。エントリ形式は Claude Code の内部形式であり、バージョン間で変更されるため、これらのファイルを直接解析するスクリプトはどのリリースでも動作しなくなる可能性があります。セッションデータを利用するには、代わりに `/export` または [スクリプトインターフェース](#access-conversations-from-scripts) を使用してください。
 
 場所、保持期間、および書き込み動作は設定可能です。
 
@@ -305,10 +305,10 @@ claude -p --resume <session-id> --output-format json "summarize what we changed"
 | `~/.claude` からストレージを移動する | [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) | 環境変数 |
 | [`<project>` ディレクトリに自分で名前を付ける](#name-the-project-directory-yourself) | [`CLAUDE_CODE_PROJECT_DIR_NAME`](https://code.claude.com/docs/ja/env-vars) | 環境変数 |
 | 30 日間の保持期間を変更する | [`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#cleanupperioddays) | `settings.json` |
-| [Claude Desktop と Cowork トランスクリプト](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically) の保持期限を設定する | [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) | ユーザー設定、管理設定、または `--settings` |
+| [Claude Desktop の Code タブのトランスクリプト](https://code.claude.com/docs/ja/claude-directory.md#code-tab-transcript-retention)の保持期限を設定する | [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) | ユーザー設定、管理設定、または `--settings` |
 | `-p` または Agent SDK セッションのトランスクリプトファイルが大きくなるサイズを制限する | [`CLAUDE_CODE_TRANSCRIPT_LOCAL_GC`](https://code.claude.com/docs/ja/env-vars) | 環境変数 |
-| すべてのモードでトランスクリプト書き込みを抑制する | [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/ja/env-vars) | 環境変数 |
-| 1 つの非インタラクティブ実行の書き込みを抑制する | [`--no-session-persistence`](https://code.claude.com/docs/ja/cli-reference) | `claude -p` を使用した CLI フラグ |
+| インタラクティブ、`-p`、および Agent SDK セッションでトランスクリプト書き込みを抑制する | [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/ja/env-vars) | 環境変数 |
+| 1 回の非対話型実行でトランスクリプトの書き込みを抑制する | [`--no-session-persistence`](https://code.claude.com/docs/ja/cli-reference) | `claude -p` を使用した CLI フラグ |
 
 ### セッションデータを削除する
 

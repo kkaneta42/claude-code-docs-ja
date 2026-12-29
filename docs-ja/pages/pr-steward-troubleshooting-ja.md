@@ -92,6 +92,7 @@ PR Steward が自動的に開始しなかった場合は、プルリクエスト
 | :- | :- |
 | `PR Steward didn't start: only someone with write access` | 書き込み権限を持つユーザーに、`claude-pr-steward-watching` ラベルを追加するか `@claude steward` とコメントしてもらいます |
 | `PR Steward hasn't started: your organization has no extra usage available` | Owner に、[**Organization settings > Usage**](https://claude.ai/admin-settings/usage) で使用クレジットを追加するか、支出上限を引き上げるよう依頼します。PR Steward に開始を依頼していた場合は、もう一度依頼すると開始します。それ以外の場合は、次のプッシュ時に開始します。ボットのプルリクエストでは、代わりに `@claude steward` とコメントします |
+| `PR Steward hasn't started: this repository has reached its monthly spend limit` | Owner に[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)を引き上げるよう依頼するか、月初（UTC）まで待ちます。その後、`@claude steward` とコメントします |
 | `PR Steward hasn't started: billing for PR Steward isn't set up` | Owner または Claude Ship 管理者に、PR Steward がオンになっているリポジトリを 1 つ選び、その [**Steward** 設定を](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository) **Off** 以外のオプションに変更するよう依頼します。変更後すぐに元に戻してもかまいません |
 | `PR Steward hasn't started: your Claude organization hasn't picked where it runs yet` | Owner に [PR Steward の環境を選択する](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-the-environment-pr-steward-runs-in)よう依頼し、その後 `@claude steward` とコメントします |
 | `PR Steward hasn't started: it can't use the environment that your Claude organization picked for it` | Owner に [PR Steward 用に別の環境を選択する](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-the-environment-pr-steward-runs-in)よう依頼し、その後 `@claude steward` とコメントします |
@@ -119,6 +120,8 @@ PR Steward が停止または一時停止した場合に投稿するコメント
 
 | コメントの内容 | 意味 | 対処方法 |
 | :- | :- | :- |
+| `PR Steward is paused on this pull request: this repository has reached its monthly spend limit` | PR Steward の支出が[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)に達しました | Owner に上限を引き上げるよう依頼するか、月初（UTC）まで待ちます。その後、プルリクエストにプッシュするかコメントします |
+| `Claude PR Steward: I've stopped watching this pull request because this repository has reached its monthly spend limit` | PR Steward はセルフホスト環境で実行されており、その支出が[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)に達しました | Owner に上限を引き上げるよう依頼するか、月初（UTC）まで待ちます。その後、コメントの指示に従って PR Steward を再度開始します |
 | `PR Steward is paused on this pull request` | コメントに記載されているとおり、PR Steward の作業中に使用クレジットが尽きたか、請求のセットアップが完了していません | Owner に、使用クレジットを追加するか支出上限を引き上げるよう、またはコメントの説明に従って請求のセットアップを完了するよう依頼します。PR Steward は次のプッシュまたはコメント時に作業を再開します |
 | `Claude PR Steward stopped watching this pull request: this session's spend reached the repository's PR Steward budget` | このセッションが、リポジトリに設定された[支出上限](https://code.claude.com/docs/ja/pr-steward-setup.md#set-pr-steward’s-spend-limits)に達しました | 残りの作業を自分で完了するか、`claude-pr-steward-watching` ラベルを再度追加して新しいセッションを開始します |
 | `Claude PR Steward stopped watching this pull request because several of its requests to the model were declined` | 拒否され続けているリクエストを送信し続けないよう、PR Steward が停止しました | 残りの作業を自分で完了するか、コメントに方法が記載されている場合は PR Steward を再度開始します。新しいセッションは[通常どおり課金され](https://code.claude.com/docs/ja/pr-steward.md#what-pr-steward-costs)、リクエストが拒否され続ける場合はそのセッションも停止することがあります |

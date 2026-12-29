@@ -54,7 +54,7 @@ Steward はプルリクエストを承認したりマージしたりしないよ
 
 > [!WARNING]
 >
-> 人間の承認を必要としないポリシーで GitHub の自動マージやマージキューを使用すると、誰も操作しないまま変更がマージされる可能性があります。[人間のレビューなしのマージ](https://code.claude.com/docs/ja/approvals-github-rules.md#merges-without-human-review)を参照してください。
+> 人間の承認を必要としないポリシーで GitHub の自動マージやマージキューを使用すると、誰も操作しないまま変更がマージされる可能性があります。[自動マージとマージキュー](https://code.claude.com/docs/ja/approvals-github-rules.md#auto-merge-and-merge-queues)を参照してください。
 
 ## Claude Ship のセットアップ
 

@@ -1355,7 +1355,7 @@ Claude Code が予期しない内部エラーを捕捉したときにログに�
 * `skill_path_count`: プラグインが宣言しているスキルディレクトリの数
 * `command_path_count`: プラグインが宣言しているコマンドディレクトリの数
 * `agent_path_count`: プラグインが宣言しているエージェントディレクトリの数
-* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。セーフモードでは、読み込まれないプラグインについてもこのイベントが発生します。Claude Code v2.1.169 以降が必要です
+* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で開始された場合は `"true"`、それ以外の場合は `"false"`。セーフモードでは、読み込まれないプラグインについてもこのイベントが発生します。Claude Code v2.1.169 以降が必要です
 
 #### スキル有効化イベント
 
@@ -1427,7 +1427,7 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * `hook_event`: フックイベントの種類。`"PreToolUse"` や `"PostToolUse"` など
 * `hook_type`: フックの実装の種類。`"command"`、`"prompt"`、`"mcp_tool"`、`"http"`、または `"agent"`
 * `hook_source`: フックが定義されている場所。`"userSettings"`、`"projectSettings"`、`"localSettings"`、`"flagSettings"`、`"policySettings"`、または `"pluginHook"`
-* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。Claude Code v2.1.169 以降が必要です
+* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で開始された場合は `"true"`、それ以外の場合は `"false"`。Claude Code v2.1.169 以降が必要です
 * `hook_matcher`（`OTEL_LOG_TOOL_DETAILS=1` の場合）: フック設定の matcher 文字列（設定されている場合）
 * `plugin.name`（`hook_source` が `"pluginHook"` の場合）: フックを提供するプラグインの名前。公式マーケットプレイスおよび組み込みバンドル以外のプラグインの場合、`OTEL_LOG_TOOL_DETAILS=1` でない限り、値は `"third-party"` になります
 * `plugin_id_hash`（`hook_source` が `"pluginHook"` の場合）: プラグイン名とマーケットプレイスの決定論的ハッシュ。設定したエクスポーターにのみ送信されます。名前を記録せずに、フックを提供する個別のプラグインの数をカウントできます。Claude Code は[プラグイン読み込みイベント](#plugin-loaded-event)で説明している方法でこれを計算します
@@ -1449,7 +1449,7 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * `num_hooks`: 一致したフックコマンドの数
 * `managed_only`: 管理ポリシーのフックのみが許可されている場合は `"true"`
 * `hook_source`: `"policySettings"` または `"merged"`
-* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。Claude Code v2.1.169 以降が必要です
+* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で開始された場合は `"true"`、それ以外の場合は `"false"`。Claude Code v2.1.169 以降が必要です
 * `hook_definitions`: JSON シリアライズされたフック設定。詳細なベータトレースと `OTEL_LOG_TOOL_DETAILS=1` の両方が有効な場合にのみ含まれます
 
 #### フック実行完了イベント
@@ -1479,7 +1479,7 @@ API リクエストが複数回の試行の後に失敗したときに 1 回ロ�
 * `num_outputs_persisted`: [10,000 文字の上限](https://code.claude.com/docs/ja/hooks.md#json-output)を超えたため Claude Code がファイルに保存したフック出力の数。Claude Code v2.1.280 以降が必要です
 * `managed_only`: 管理ポリシーのフックのみが許可されている場合は `"true"`
 * `hook_source`: `"policySettings"` または `"merged"`
-* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference) で開始された場合は `"true"`、それ以外の場合は `"false"`。Claude Code v2.1.169 以降が必要です
+* `safe_mode`: セッションが [`--safe-mode`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で開始された場合は `"true"`、それ以外の場合は `"false"`。Claude Code v2.1.169 以降が必要です
 * `hook_definitions`: JSON シリアライズされたフック設定。詳細なベータトレースと `OTEL_LOG_TOOL_DETAILS=1` の両方が有効な場合にのみ含まれます
 
 #### フックプラグインメトリクスイベント

@@ -802,7 +802,7 @@ curl -d "yes <id>" -H "X-Sender: dev" localhost:8788
 
 チャネルをインストール可能で共有可能にするには、[プラグイン](https://code.claude.com/docs/ja/plugins/overview.md)でラップして[マーケットプレイス](https://code.claude.com/docs/ja/plugins/overview.md)に公開します。ユーザーは `/plugin install` でインストールし、`--channels plugin:<name>@<marketplace>` でセッションごとに有効化します。
 
-独自のマーケットプレイスに公開されたチャネルは、[承認許可リスト](https://code.claude.com/docs/ja/channels.md#supported-channels)にないため、実行するには `--dangerously-load-development-channels` が必要です。デフォルトの許可リストは `claude-plugins-official` のチャネルプラグインです。管理者はプラグインを組織の独自の [`allowedChannelPlugins`](https://code.claude.com/docs/ja/channels#restrict-which-channel-plugins-can-run) リストに含めることができます。これはデフォルトの Anthropic 許可リストを置き換えます。
+独自のマーケットプレイスに公開されたチャネルは、[承認許可リスト](https://code.claude.com/docs/ja/channels.md#research-preview)にないため、実行するには `--dangerously-load-development-channels` が必要です。デフォルトの許可リストは `claude-plugins-official` のチャネルプラグインです。管理者はプラグインを組織の独自の [`allowedChannelPlugins`](https://code.claude.com/docs/ja/channels#restrict-which-channel-plugins-can-run) リストに含めることができます。これはデフォルトの Anthropic 許可リストを置き換えます。
 
 ## 関連項目
 

@@ -179,7 +179,7 @@ Approvals は、ポリシーが開始するモデル実行に対して組織の�
 
 リセラーが組織に請求している場合は、リセラーに制限を依頼してください。
 
-Code Review の制限に達すると、Claude のレビューを必要とするチェックがパスしなくなる可能性があります。制限を引き上げるか、[次の請求期間](https://code.claude.com/docs/ja/code-review-costs.md#limit-your-spend)まで待ってください。
+Code Review が[組織の制限](https://code.claude.com/docs/ja/code-review-costs.md#limit-your-spend)または[リポジトリの制限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)に達すると、Claude のレビューを必要とするチェックがパスしなくなる可能性があります。制限を引き上げるか、制限がリセットされるまで待ってください。
 
 ## Approvals をオフにする
 

@@ -112,7 +112,7 @@ Claude Code で設定されたプログラムは、ユーザーがコンピュ�
 
 * コマンド[フック](https://code.claude.com/docs/ja/hooks.md)
 * ローカルの [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)
-* [プラグイン](https://code.claude.com/docs/ja/plugins/security.md)の LSP サーバーとモニター
+* [プラグイン](https://code.claude.com/docs/ja/plugins/security.md#understand-what-a-plugin-can-do)の LSP サーバーとモニター
 * [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md#what-a-mod-can-reach)
 * [ステータスライン](https://code.claude.com/docs/ja/statusline.md)のコマンドと [`apiKeyHelper`](https://code.claude.com/docs/ja/settings-reference#apikeyhelper) スクリプト
 

@@ -45,20 +45,21 @@ MCP サーバーが接続されている場合、Claude Code に以下のこと�
 
 **1. プラグインをインストールする**
 
-VS Code 拡張機能またはデスクトップアプリでは、この手順の代わりに[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の手順に従ってください。ターミナルでは、`claude` を実行して Claude Code を起動し、そのプロンプトで以下を入力します：
+VS Code 拡張機能またはデスクトップアプリでインストールするには、[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の手順に従ってください。
+
+ターミナルでは、`claude` を実行し、Claude Code のプロンプトに次のコマンドを貼り付けます：
 
 ```
 /plugin install mcp-server-dev@claude-plugins-official
 ```
 
-インストールが失敗した場合は、Claude Code が報告するメッセージに該当する項目を確認してください：
+開いたパネルで **Install for you (user scope)** を選択すると、すべてのプロジェクトに対してインストールされます。`Plugin is now active.` と表示されたらインストールは完了です。
 
-* `Marketplace "claude-plugins-official" not found`：`/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行してください。
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`：マーケットプレイスカタログのローカルコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行してください。再試行しても同じメッセージが表示される場合は、[Plugin not found in marketplace](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace) を参照してください。
-
-インストール概要が `Run /reload-plugins to apply.` を報告する場合、Claude Code はその後、そのリロードを実行します。リロードが次のメッセージが会話を再度読み込むことになると警告する場合は、`/reload-plugins --force` を実行してください。
+インストールエラーを解決するには、[プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md)でそのメッセージを検索してください。
 
 **2. ビルドスキルを実行する**
+
+サーバーの構築を開始するには、Claude Code のプロンプトでプラグインの build スキルを実行します。
 
 ```
 /mcp-server-dev:build-mcp-server
@@ -1081,45 +1082,39 @@ orders テーブルのスキーマを表示してください
 
 ## リモート MCP サーバーで認証する
 
-多くのクラウドベースの MCP サーバーは認証が必要です。Claude Code は安全な接続のために OAuth 2.0 をサポートしています。
+OAuth 2.0 を使用する HTTP または SSE サーバーにサインインするには、[インタラクティブセッションで](#sign-in-to-an-mcp-server-from-a-session) `/mcp` を実行するか、[シェルで](#authenticate-from-the-command-line) `claude mcp login <name>` を実行します。`claude -p` または Agent SDK で実行する場合は、実行を開始する前に同じマシン上でサインインしてください。一部のサーバーでは先に[事前設定された認証情報](#use-pre-configured-oauth-credentials)が必要です。また、[一部の Anthropic がホストするコネクタ](#use-mcp-servers-from-claude-ai)は、代わりに claude.ai で接続します。
 
 Claude Code は、サーバーが `401 Unauthorized` または `403 Forbidden` で応答するとき、リモートサーバーが認証を必要としていることをマークします。Claude Code が表示する内容はサーバーによって異なります。
 
 * サインインしていないサーバーの場合、どちらのステータスコードでも `/mcp` でそのサーバーが警告表示されるため、OAuth フローを完了できます。
 * [claude.ai コネクタ](#use-mcp-servers-from-claude-ai)の場合、claude.ai がセッショントークンを拒否することによる `401` ではコネクタは警告表示されません。コネクタを再認可してもログインを修正できないためです。Claude Code は代わりに[セッショントークン拒否状態](https://code.claude.com/docs/ja/errors.md#claude-ai-rejected-the-session-token)を表示します。
-* `headers` または [`headersHelper`](#use-dynamic-headers-for-custom-authentication) を通じて `Authorization` ヘッダーを設定したサーバーの場合、接続中の `401` または `403` ではサーバーは警告表示されません。修正すべき認証情報は設定した認証情報だからです。Claude Code は代わりに接続が失敗したことを報告します。そのヘッダーを `${VAR}` 参照から設定している場合は、その変数が Claude Code が[空として読み込む](#credential-variables-that-read-as-empty)変数の 1 つであるかどうかを確認してください。
-* [クラウドセッションに配信されたコネクタ](#how-connectors-reach-claude-code)の場合、Claude Code はサインインフローを実行しません。セッションのプロキシが claude.ai で付与した認可を使用してコネクタに認証するためです。そこでコネクタが再度認可を必要とする場合は、セッションからではなく [claude.ai/customize/connectors](https://claude.ai/customize/connectors) で再接続してください。
-
-既にサインインした OAuth サーバーが保存されたトークンを `401 Unauthorized` で拒否するとき、Claude Code は新しいトークンの有無に応じて再接続します。
-
-* **保存されたログインにリフレッシュトークンがある場合**：トークンをリフレッシュし、再接続して、リクエストを 1 回再試行します。その再試行も失敗した場合にのみ、`/mcp` でサーバーが警告表示されます。
-* **保存されたログインにリフレッシュトークンがない場合**：トークンなしで 1 回接続します。サーバーが応答した場合、サインアウトした状態でもそのサーバーのツールが機能し、拒否されたトークンは削除されます。サーバーがその接続も拒否した場合は、`/mcp` にそのサーバーが認証を必要としていることが表示されます。
-
-再度サインインするには、`/mcp` を実行し、サーバーを選択して、そのメニューからサインインしてください。
-
-macOS 上の `claude -p` または Agent SDK の実行では、Claude Code が保存されたトークンを読み取れない間に送信したリクエストは、[保存された認証情報のエラー](https://code.claude.com/docs/ja/errors.md#couldnt-read-the-stored-credentials-for-mcp-server)で失敗します。
-
-認可サーバーを指す `WWW-Authenticate` ヘッダーを返すカスタムサーバーも、他のリモートサーバーと同じ自動検出の対象になります。
+* 接続中に、設定した `Authorization` ヘッダーをサーバーが拒否した場合は、OAuth へのフォールバックなしで接続が失敗します。`headers` または [`headersHelper`](#use-dynamic-headers-for-custom-authentication) の設定で次の修正を試してください。
+  * トークンが MCP エンドポイントに対して有効であることを確認する
+  * ヘッダーを `${VAR}` 参照から設定している場合は、Claude Code が[その変数を空として読み込んでいる](#credential-variables-that-read-as-empty)かどうかを確認する
+  * ヘッダーを削除して OAuth フローを使用する
+* [クラウドセッションに配信されたコネクタ](#how-connectors-reach-claude-code)の場合、再度認可が必要になったときは [claude.ai/customize/connectors](https://claude.ai/customize/connectors) で再接続してください。セッションは claude.ai で付与した認可を使用します。
 
 Claude Code は、1 つ以上の設定されたサーバーが認証を必要とするときにスタートアップ通知も表示するため、`/mcp` を開いてサインインが必要なサーバーを確認する必要がありません。この通知は Claude Code からサインインできるサーバーのみをカウントします。v2.1.218 より前は、claude.ai で接続されていない [claude.ai コネクタ](#use-mcp-servers-from-claude-ai)もカウントされていました。これらは claude.ai の設定からのみ接続できます。
 
 通知は各サーバーを 1 回アナウンスし、そのサーバーが接続して再度サインインが必要になるまで、後の起動時のカウントから除外します。`/mcp` は依然としてサインインが必要なすべてのサーバーをリストします。
 
-`claude -p` または Agent SDK の実行には `/mcp` パネルがないため、Claude Code はそこで OAuth フローを実行できません。認証が必要なサーバーを使用するには、まず対話セッションからサインインを完了してください。セッション内で `/mcp` を実行するか、シェルで `claude mcp login <name>` を実行します。[ツール検索](#scale-with-mcp-tool-search)が有効な `claude -p` または Agent SDK の実行中に、設定されたサーバーが認証を必要とする場合、Claude Code はそのサーバーのツールが認可されるまで利用できないことを Claude に伝えます。
+### セッションから MCP サーバーにサインインする
 
-サーバーに `headers.Authorization` を設定し、サーバーがそのヘッダーを拒否する場合、Claude Code は OAuth にフォールバックする代わりに接続が失敗したことを報告します。トークンが MCP エンドポイントに対して有効であることを確認するか、ヘッダーを削除して OAuth フローを使用してください。
+Sentry の MCP サーバーを追加して OAuth でサインインするには、次の手順に従います。
 
 **1. 認証が必要なサーバーを追加する**
 
-[MCP クイックスタート](https://code.claude.com/docs/ja/mcp-quickstart.md#connect-a-server-that-requires-sign-in)で既に `sentry` サーバーを追加した場合、このステップをスキップしてください。同じサーバー名で同じスコープで `claude mcp add` を再度実行すると、`MCP server sentry already exists in local config` で失敗します。それ以外の場合は、以下を実行してください。
+[MCP クイックスタート](https://code.claude.com/docs/ja/mcp-quickstart.md#connect-a-server-that-requires-sign-in)で既に `sentry` サーバーを追加した場合、このステップをスキップしてください。同じ名前を同じスコープで再度追加すると、`MCP server sentry already exists in local config` で失敗します。
+
+シェルでサーバーを追加します。
 
 ```bash theme={null}
 claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 ```
 
-**2. Claude Code 内で /mcp コマンドを使用する**
+**2. /mcp メニューからサインインする**
 
-Claude Code で、以下のコマンドを使用します。
+Claude Code のプロンプトで、サーバーの一覧を開きます。
 
 ```text wrap theme={null}
 /mcp
@@ -1132,10 +1127,8 @@ Claude Code で、以下のコマンドを使用します。
 > ヒント：
 >
 > * 認証トークンは安全に保存され、自動的にリフレッシュされます
-> * `/mcp` メニューの「Clear authentication」を使用してアクセスを取り消します
 > * ブラウザーが自動的に開かない場合は、提供された URL をコピーして手動で開いてください
 > * 認証後、ブラウザーリダイレクトが接続エラーで失敗する場合は、ブラウザーのアドレスバーから完全なコールバック URL を貼り付けて、Claude Code に表示される URL プロンプトに入力してください
-> * OAuth 認証は HTTP サーバーで機能します
 
 ### コマンドラインから認証する
 
@@ -1152,6 +1145,23 @@ claude mcp login sentry
 ```bash theme={null}
 claude mcp login sentry --no-browser
 ```
+
+### サーバーがトークンを拒否した後に再度サインインする
+
+OAuth サーバーに再度サインインするには、`/mcp` を実行してサーバーを選択し、そのメニューからサインインします。
+
+サーバーが保存済みのトークンを `401 Unauthorized` で拒否した場合、Claude Code はもう一度試行します。
+
+* **保存済みのログインにリフレッシュトークンがある場合**：Claude Code はトークンを更新して再接続し、リクエストを 1 回再試行します。
+* **保存済みのログインにリフレッシュトークンがない場合**：Claude Code はトークンなしで 1 回接続します。サーバーが応答した場合、サインアウトした状態でそのツールが動作し、拒否されたトークンは削除されます。
+
+サーバーがその試行も拒否した場合、`/mcp` にはそのサーバーで認証が必要であることが表示されます。
+
+### MCP サーバーからサインアウトする
+
+サーバーからサインアウトするには、`/mcp` でサーバーを選択し、**Clear authentication** オプションを選択します。Claude Code はそのサーバーの保存済みトークンを削除します。認可サーバーが失効をサポートしている場合、Claude Code はトークンの失効も認可サーバーに要求します。サインインしたサービスがアカウントに接続されたアプリを一覧表示している場合は、そこからも Claude Code を削除してください。
+
+claude.ai のコネクタからサインアウトするには、[claude.ai/customize/connectors](https://claude.ai/customize/connectors) で接続を解除します。
 
 ### 固定 OAuth コールバックポートを使用する
 
@@ -1259,6 +1269,8 @@ Claude Code が特定の OAuth 認可サーバーメタデータ URL を参照�
 ```
 
 URL は `https://` を使用する必要があります。メタデータ URL の `scopes_supported` は、アップストリームサーバーがアドバタイズするスコープを上書きします。
+
+認可サーバーを指す `WWW-Authenticate` ヘッダーを返すカスタムサーバーでは、他のリモートサーバーと同じ自動検出が行われます。
 
 ### OAuth スコープを制限する
 
@@ -2119,7 +2131,7 @@ MCP スキルをサポートしているクラウドプロバイダーは、Amaz
 
 [ツールごとの制御](#organization-controls-on-connector-tools)はスキルには適用されません。
 
-管理しているデバイスでは、開発者が個人プラン、API キー、または長期間有効なトークンでサインインすることもでき、その場合は組織のデフォルトが適用されません。それらのデバイスでスキルをオフにするには、[管理設定ファイルまたは MDM ポリシー](https://code.claude.com/docs/ja/server-managed-settings.md#platform-availability)で次のキーを `true` に設定します。
+管理しているデバイスでは、開発者が個人プラン、API キー、または長期間有効なトークンでサインインすることもでき、その場合は組織のデフォルトが適用されません。それらのデバイスでスキルをオフにするには、[管理設定ファイルまたは MDM ポリシー](https://code.claude.com/docs/ja/managed-settings.md#choose-a-delivery-mechanism)で次のキーを `true` に設定します。
 
 * **`disableDirectMcpSkills`**: コネクタ以外のサーバーのスキルをオフにします
 * **[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)**: Claude Code が取得するコネクタを、そのスキルとツールを含めてオフにします

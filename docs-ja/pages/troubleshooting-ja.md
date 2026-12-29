@@ -86,7 +86,7 @@ Claude Code はほとんどの開発環境で動作するように設計され�
 4. Claude Code のプロンプトで `/autocompact` を実行します。`auto (400k tokens)` と表示される場合は、`/autocompact 1M` を実行して[自動圧縮ウィンドウを 1M に引き上げ](https://code.claude.com/docs/ja/model-config.md#compaction-near-400k-on-a-1m-model)、プロンプトを再送信します
 5. 以前の会話がもう必要ない場合は `/clear` を実行します
 
-`/clear` の後にエラーが再発する場合は、[`/context`](https://code.claude.com/docs/ja/debug-your-config) を実行し、`Messages` 行とその上の行を比較します：
+`/clear` の後にエラーが再発する場合は、[`/context`](https://code.claude.com/docs/ja/debug-your-config#see-what-loaded-into-context) を実行し、`Messages` 行とその上の行を比較します：
 
 * **`Messages` が最大の行である場合**：新しい会話内のファイルまたはツール出力がウィンドウを再び満杯にしているため、手順 1〜3 をもう一度実行します
 * **他の行の合計のほうが大きい場合**：セッション開始時に読み込まれるものによって作業の余地がほとんど残っていないため、[起動時に読み込まれるものを削減します](https://code.claude.com/docs/ja/errors.md#prompt-is-too-long)
@@ -179,7 +179,7 @@ Search ツールまたは `@file` メンションがファイルを見つけら�
 > winget install BurntSushi.ripgrep.MSVC
 > ```
 
-その後、`USE_BUILTIN_RIPGREP` を `0` に設定します。シェル[環境](https://code.claude.com/docs/ja/env-vars.md)または [`settings.json`](https://code.claude.com/docs/ja/settings-reference#all-settings) の `env` ブロックで設定します：
+その後、`USE_BUILTIN_RIPGREP` を `0` に設定します。シェル[環境](https://code.claude.com/docs/ja/env-vars.md#set-variables-in-your-shell)または [`settings.json`](https://code.claude.com/docs/ja/settings-reference#env) の `env` ブロックで設定します：
 
 ```json theme={null}
 {

@@ -67,6 +67,26 @@ Code Review には、上限が設定されるまで、プランのトライア�
 
 支出を監視するには、[分析ダッシュボード](#view-usage)を使用します。
 
+### リポジトリの月間支出上限を設定する
+
+Owner はリポジトリの月間支出上限を設定できます。Code Review と [PR Steward](https://code.claude.com/docs/ja/pr-steward.md) には別々の上限があり、どちらか一方または両方を設定できます。組織のその他の上限も引き続き適用されます。金額は割引適用前の定価による米ドル建てで、支出は毎月 1 日（UTC）にリセットされます。
+
+リポジトリの上限は、その **Edit** ダイアログで設定します。
+
+1. [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) で、リポジトリの横にある **Edit** をクリックします。
+2. **Monthly spend limit** 行で、**Add limit** または **Change** をクリックします。
+3. **Code review** または **Steward** フィールドに金額を入力します。
+4. **Save** をクリックします。
+
+すべてのリポジトリに共通のデフォルト上限を 1 つ設定するには、**Repositories** テーブルの下にある **Monthly spend limit per repository** 行を使用します。各リポジトリにはその金額全体が割り当てられます。特定のリポジトリにも上限を設定した場合は、その上限がデフォルトを上書きします。
+
+リポジトリの上限を削除するには、そのフィールドをクリアして **Save** をクリックします。デフォルト上限を設定している場合は、それが適用されます。
+
+Code Review と PR Steward では、上限の扱い方が異なります。
+
+* **Code Review**：残りの額が 1 回分に満たなくなると、[有料のレビューをスキップします](https://code.claude.com/docs/ja/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message)
+* **PR Steward**：[一時停止または停止し、その前に上限を超えて支出する場合があります](https://code.claude.com/docs/ja/pr-steward-setup.md#set-pr-steward’s-spend-limits)
+
 ## 使用状況を確認する
 
 [claude.ai/analytics/code-review](https://claude.ai/analytics/code-review) に移動すると、組織全体の Code Review のアクティビティを確認できます。

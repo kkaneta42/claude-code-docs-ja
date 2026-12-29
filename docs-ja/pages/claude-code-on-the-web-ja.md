@@ -226,7 +226,7 @@ View: https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ?from=cli&m=0
 >
 > Claude Code がクラウドセッションを[コンパクト化](https://code.claude.com/docs/ja/context-window.md#what-survives-compaction)している場合（長いセッションでは自動的に行われます）、要約された以前のメッセージはターミナルにコピーされません。Claude は要約から続行します。元のメッセージを読むには、claude.ai または Claude モバイルアプリのクラウドセッションで上にスクロールしてください。
 
-ターミナルはセッションの独自のコピーを取得します。そこで行った新しい作業はローカルにとどまり、claude.ai や Claude モバイルアプリのクラウドセッションには表示されません。teleport 後もスマートフォンから操作を続けるには、ローカルセッションで [`/remote-control`](https://code.claude.com/docs/ja/remote-control) を開始してください。
+ターミナルはセッションの独自のコピーを取得します。そこで行った新しい作業はローカルにとどまり、claude.ai や Claude モバイルアプリのクラウドセッションには表示されません。teleport 後もスマートフォンから操作を続けるには、ローカルセッションで [`/remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) を開始してください。
 
 #### Teleport の要件
 
@@ -417,7 +417,7 @@ Claude はプルリクエストを監視し、CI 失敗とレビューコメン�
 PR がどこから来たか、どのデバイスを使用しているかに応じて、auto-fix をオンにするにはいくつかの方法があります：
 
 * **クラウドセッションで作成された PR**：claude.ai/code でセッションを開き、[**Changes** カード](#review-changes)でプルリクエストを見つけます。プルリクエストのタイトルの横にある **⋯** メニューを開き、**Auto-fix** をオンにします
-* **ターミナルから**：PR のブランチにいる間に [`/autofix-pr`](https://code.claude.com/docs/ja/commands) を実行します。Claude Code は `gh` で開いている PR を検出し、クラウドセッションをスポーンし、1 ステップで auto-fix をオンにします
+* **ターミナルから**：PR のブランチにいる間に [`/autofix-pr`](https://code.claude.com/docs/ja/commands#all-commands) を実行します。Claude Code は `gh` で開いている PR を検出し、クラウドセッションをスポーンし、1 ステップで auto-fix をオンにします
 * **モバイルアプリから**：Claude に PR を auto-fix するよう指示します。例えば「watch this PR and fix any CI failures or review comments」
 * **既存の PR**：PR URL をセッションに貼り付けて、Claude に auto-fix するよう指示します
 
@@ -443,23 +443,38 @@ Claude は GitHub のレビューコメントスレッドを解決する一環�
 
 ## `/big-bets` で価値の高い作業を見つける
 
-最も大きな収益を生む、または最もコストを削減できる可能性のある作業を見つけるには、Claude Code のプロンプトまたは[新しいクラウドセッション](https://claude.ai/code?q=/big-bets)で `/big-bets` を実行します。このコマンドは、現在の権限モードにかかわらず [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)でクラウドセッションを開始するため、auto モードが利用可能である必要があります。
+`/big-bets` は、新機能やコストの改善など、最も大きな収益を生む、または最もコストを削減できる可能性のある大規模な作業を見つけてランク付けします。Claude はクラウドセッションで、コード、issue、git 履歴、Web などの情報源を使用してリポジトリやアイデアを調査します。各作業の価値の見積もりが表示され、Claude にどの作業を行わせるかを選択できます。
 
-`/big-bets` は[一部のプラン](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)でパブリックベータとして提供されています。Max、Ultra、Team から順次展開されているため、`/` メニューに表示されるかどうかを確認してください。[HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md#what-developers-see-in-cloud-sessions)の組織では利用できません。
+業務用または個人のプロジェクトで、次に取り組む大規模な作業を決める際に `/big-bets` を使用します。たとえば次のような場合です。
 
-検索対象を絞り込むには、領域やアイデアを追加します。
+* **コストが増え続けている**：最も大きな請求のひとつを削減する作業を見つける
+* **収益を失っている**：請求していない収益を回収する作業や、顧客の離脱を防ぐ作業を見つける
+* **目標が達成できそうにない**：Claude が何を構築できるか、また人間のチームと比べて Claude がどれくらいの時間を要するかを確認する
+* **アイデアがある（リポジトリの有無を問わない）**：アイデアを説明して、その価値と他の作業と比べたランクを確認する
+
+> [!NOTE]
+>
+> `/big-bets` は[一部のプラン](https://code.claude.com/docs/ja/feature-availability.md#availability-by-subscription-plan)でパブリックベータとして提供されています。[HIPAA 構成](https://code.claude.com/docs/ja/hipaa-setup.md#what-developers-see-in-cloud-sessions)の組織では利用できません。
+>
+> Team プランで `Ask your admin to turn on /big-bets` と表示された場合は、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) に [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) の **Big bets** トグルをオンにするよう依頼してください。
+
+### `/big-bets` を実行する
+
+Claude に価値の高い作業を見つけてランク付けさせるには、Claude Code のプロンプトまたは[新しいクラウドセッション](https://claude.ai/code?q=/big-bets)で `/big-bets` を入力します。このコマンドを使用するには、[auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)へのアクセスが必要です。
+
+検索対象を目標やアイデアに絞り込むには、コマンドの後にプロンプトを追加します。
 
 ```text theme={null}
 /big-bets クラウドの請求額を削減する
 ```
 
-開いたダイアログには、その実行でリポジトリがアップロードされるかどうかが表示されます。実行を確定すると、Claude はクラウドセッションで約 1 時間作業し、結果を[アーティファクト](https://code.claude.com/docs/ja/artifacts.md)として公開します。Claude は[コネクタ](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)を使用する場合があります。Enterprise の[保持ポリシー](https://code.claude.com/docs/ja/artifacts.md#set-a-retention-policy)によってアーティファクトが削除される場合があります。このポリシーは、クラウドセッションには[通常適用されません](https://support.claude.com/en/articles/10440198-custom-data-retention-controls-for-enterprise-plans)。
+開いたダイアログには、その実行でリポジトリがアップロードされるかどうかが表示されます。実行を確定すると、auto モードでクラウドセッションが開始されます。ほとんどの実行は 1 時間以内に完了します。
 
-Team および Enterprise で `/big-bets` が利用可能な場合、[Owner](https://code.claude.com/docs/ja/server-managed-settings.md#access-control) が [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) の **Big bets** トグルでオンまたはオフにします。Enterprise ではこのトグルはデフォルトでオフです。[カスタムロール](https://support.claude.com/en/articles/13930452)によってアクセスが管理されている場合は、**Big bets** 権限を持つロールも必要です。
+Claude がより多くの作業を見つけられるようにするには、クラウドセッションの開始後にそのセッションを開き、プロジェクトの請求書や使用量データを添付してください。Claude は、設定済みの[コネクタ](https://code.claude.com/docs/ja/mcp.md#how-connectors-reach-claude-code)も使用できます。特定のコネクタを Claude に使わせるには、セッション内のメッセージでそのコネクタ名を指定してください。
 
-> [!NOTE]
->
-> 組織で [**Allow self-hosted environments** 設定](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations)がオンになっている間は、リポジトリのアップロードが必要な実行は `Your organization doesn’t allow this upload` で停止します。アップロードを回避するには、リポジトリを github.com にプッシュし、そのリポジトリに [Claude GitHub App](#github-authentication-options) をインストールしてください。
+### `/big-bets` の結果から作業を開始する
+
+`/big-bets` の実行が完了すると、Claude はクラウドセッションに結果を投稿します。Claude に作業を行わせるには、セッションでその作業の番号を返信します。[アーティファクトが利用可能](https://code.claude.com/docs/ja/artifacts.md#availability)な場合は、リンクされたアーティファクトを開き、作業の **Start** をクリックして、用意されたメッセージを送信することもできます。
 
 ## セキュリティと分離
 
@@ -508,6 +523,10 @@ Team および Enterprise で `/big-bets` が利用可能な場合、[Owner](htt
 `claude --cloud` が `Branch <name> is not on GitHub` で始まる行を出力した場合でも、クラウドセッションは開始されますが、そのブランチからは開始されません。この行には、代わりにセッションが開始される場所が示されます。ブランチの履歴にあるプッシュ済みのコミット、またはリポジトリのデフォルトブランチのいずれかです。ローカルマシンにのみ存在するコミットや、コミットされていない変更はセッションに含まれません。
 
 この行は、たとえばブランチを一度もプッシュしていない場合や、プルリクエストのマージ後に GitHub がブランチを削除した場合に表示されます。行に示された開始点にタスクに必要なものが含まれている場合は、そのままセッションを使用してください。そうでない場合は、ブランチをプッシュしてから新しいセッションを開始し、セッションがそのブランチをクローンするようにしてください。
+
+### Your organization doesn't allow this upload
+
+組織で [**Allow self-hosted environments** 設定](https://code.claude.com/docs/ja/self-hosted-environments#availability-and-limitations)がオンになっている間は、リポジトリのアップロードを必要とする [`/big-bets`](#big-bets) の実行は `Your organization doesn’t allow this upload` で停止します。アップロードを回避するには、リポジトリを github.com にプッシュし、そのリポジトリに [Claude GitHub App](#github-authentication-options) をインストールしてください。
 
 ### Remote Control セッションの有効期限切れまたはアクセス拒否
 

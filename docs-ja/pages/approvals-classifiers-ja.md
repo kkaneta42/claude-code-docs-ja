@@ -89,8 +89,10 @@ Claude Approvals には、事前構築済みの分類器 `claude/code_review` �
 
 これは任意の条件で読み取ることも、[`advisory`](https://code.claude.com/docs/ja/approvals-policy#advisory) の下に記載することもできます。
 
+レビューの指摘を扱うこともできます。
+
 * **未解決の指摘の重大度を読み取るには**: `claude/code_review.severity` と記述します。値は `none`、`minimal`、`high` のいずれかです
-* **`fail` を `pass` に変更できる人を指定するには**: ポリシーの [`findings`](https://code.claude.com/docs/ja/approvals-policy#findings) リストにその人を指定します。指定された人は Important の指摘をクローズすることでこれを行います
+* **Important の指摘をクローズして `fail` を `pass` に変更できる人を選ぶには**: ポリシーの [`findings`](https://code.claude.com/docs/ja/approvals-policy#findings) リストにその人を指定します
 
 ### `claude/diff`
 
@@ -247,7 +249,7 @@ Approvals は推定支出額が `cost` に達した時点で実行を停止し�
 * **実行を開始できるもの**: プルリクエストがレビュー可能な状態で開かれる、レビュー可能としてマークされる、または再オープンされる場合です。差分を変更するプッシュ、ベースブランチの変更、[Claude Approvals チェックの再実行](https://code.claude.com/docs/ja/approvals-pull-requests.md#comment-commands-for-approvals)によっても開始されることがあります。ポリシーファイルの変更（[observe モードを終了する](https://code.claude.com/docs/ja/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)変更など）をマージすると、Approvals は一部の未解決のプルリクエストを自動的に評価し、それぞれで実行が開始されることがあります。
 * **どの定義が実行されるか**: デフォルトブランチにある定義とプロンプトのコピーです。プルリクエスト自体のコピーは実行されません。このフォルダーのファイルは[保護されたファイル](https://code.claude.com/docs/ja/approvals-policy.md#protected-files)です。
 * **定義を変更すると以前の回答は無効になる**: `def.yml` または `prompt.md` への編集は、デフォルトブランチに反映された時点で有効になります。未解決のプルリクエストは、プッシュや再実行などの次の評価までチェックを保持します。その評価で以前の回答は破棄され、分類器が再度実行されることがあります。
-* **差分を変更するプッシュの後**: [`reuse`](https://code.claude.com/docs/ja/approvals-policy#reuse) が保持する場合、またはプッシュが分類器を指定していないルールの対象ファイルのみを変更する場合は、以前の回答が引き続き有効になることがあります
+* **差分を変更するプッシュの後**: [`reuse` キー](https://code.claude.com/docs/ja/approvals-policy#reuse)に記載されているケース、またはプッシュが分類器を指定していないルールの[対象となる](https://code.claude.com/docs/ja/approvals-policy.md#how-rules-combine-into-one-verdict)ファイルのみを変更する場合は、以前の回答が引き続き有効になることがあります
 * **コミットメッセージを読み取った実行の後**: どのプッシュでも別の実行が開始されることがあります
 * **同じ差分で 3 回回答した後**: `repo/` 分類器は通常、最後の回答を繰り返します。分類器を再度実行できるようにするには、差分を変更するコミットをプッシュするか、その定義またはプロンプトへの変更をマージしてください
 * **順序**: デフォルトの `run: sequential` では、上書きの分類器は通常、それより上にある上書きを待ちます。`run: parallel` では、すべてが同時に開始できますが、どの判定にも必要なかった実行が課金される可能性があります。

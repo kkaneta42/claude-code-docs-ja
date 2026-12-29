@@ -115,7 +115,7 @@ VS Code 拡張機能で worktree セッションを再開するには、[会話�
 
 ### トランスクリプトの場所
 
-Claude Code が git で作成した worktree に Claude が入るか出ると、トランスクリプトもそれに追従します。Claude Code は [`/cd`](https://code.claude.com/docs/ja/commands) と同じ方法で、セッションの新しい作業ディレクトリの下にセッションを記録するため、`/desktop` と `--resume` はそこでセッションを見つけます。終了すると同じ方法で元に戻ります。
+Claude Code が git で作成した worktree に Claude が入るか出ると、トランスクリプトもそれに追従します。Claude Code は [`/cd`](https://code.claude.com/docs/ja/permissions#move-the-session-to-another-directory) と同じ方法で、セッションの新しい作業ディレクトリの下にセッションを記録するため、`/desktop` と `--resume` はそこでセッションを見つけます。終了すると同じ方法で元に戻ります。
 
 ## Claude Code が分離を強制する仕組み
 
@@ -191,7 +191,7 @@ Claude Code の worktree 作成のデフォルトは、ほとんどのセッシ�
 
 ### ベースブランチを選択する
 
-新しい worktree はリポジトリのデフォルトブランチからブランチします。代わりにローカルの `HEAD` からブランチするには、[設定](https://code.claude.com/docs/ja/settings-reference.md#worktree)で `worktree.baseRef` を設定します。この設定は 2 つの値を受け入れます。
+新しい worktree はリポジトリのデフォルトブランチからブランチします。代わりにローカルの `HEAD` からブランチするには、[設定](https://code.claude.com/docs/ja/settings-reference.md#worktree-baseref)で `worktree.baseRef` を設定します。この設定は 2 つの値を受け入れます。
 
 * `"fresh"`（デフォルト）: リモート上のリポジトリのデフォルトブランチ（通常は `main`）からブランチするため、worktree はリモートと一致するクリーンなツリーから開始します。
 * `"head"`: 現在のローカル `HEAD` からブランチするため、worktree はプッシュされていないコミットを保持します。worktree 内では、`"head"` はその worktree の `HEAD` に解決されます。

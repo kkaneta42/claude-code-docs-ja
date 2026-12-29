@@ -462,7 +462,7 @@ session_id=$(claude -p "Start a review" --output-format json | jq -r '.session_i
 claude -p "Continue that review" --resume "$session_id"
 ```
 
-2 つのコマンドは異なるディレクトリから実行できます。Claude Code はこのマシン上の任意のプロジェクトから[ID でセッションを検索します](https://code.claude.com/docs/ja/sessions.md#where-the-session-picker-looks)。
+2 つのコマンドは異なるディレクトリから実行できます。Claude Code はこのマシン上の任意のプロジェクトから[ID でセッションを検索します](https://code.claude.com/docs/ja/sessions.md#resume-by-session-id-or-name)。
 
 セッション ID の代わりに、`--resume` にセッションの `.jsonl` [トランスクリプトファイル](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)への絶対パスを渡すこともでき、Claude Code はそのファイルに保存されている会話を続けます。
 

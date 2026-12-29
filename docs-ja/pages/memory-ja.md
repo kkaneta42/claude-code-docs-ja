@@ -166,7 +166,7 @@ Claude はまた、現在の作業ディレクトリの下のサブディレク�
 
 ![ネストされたディレクトリ shop、api、tests の図。api で起動すると、起動時に 3 つのファイルが最上位のディレクトリから順にロードされる。tests 内のファイルは、Claude がそこでファイルを読み取り、書き込み、または編集した時点でロードされる。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-md-load-order.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=698853fa3c591719fc431f6c2481a59f)
 
-大規模なモノレポで他のチームの CLAUDE.md ファイルが取得される場合は、[`claudeMdExcludes`](#exclude-specific-claude-md-files) を使用してそれらをスキップしてください。ルートおよびディレクトリごとの CLAUDE.md ファイルとルールの完全なレイアウトについては、[モノレポと大規模リポジトリ](https://code.claude.com/docs/ja/large-codebases.md) を参照してください。
+大規模なモノレポで他のチームの CLAUDE.md ファイルが取得される場合は、[`claudeMdExcludes`](#exclude-specific-claude-md-files) を使用してそれらをスキップしてください。ルートおよびディレクトリごとの CLAUDE.md ファイルとルールの完全なレイアウトについては、[モノレポと大規模リポジトリ](https://code.claude.com/docs/ja/large-codebases.md#layer-claude-md-files-by-directory) を参照してください。
 
 CLAUDE.md ファイル内のブロックレベル HTML コメント（`<!-- maintainer notes -->`）は、コンテンツが Claude のコンテキストに注入される前に削除されます。コンテキストトークンを消費せずに、人間のメンテナーのためのメモを残すために使用してください。コードブロック内のコメントは保持されます。Read ツールで CLAUDE.md ファイルを直接開くと、コメントは表示されたままになります。
 
@@ -491,7 +491,7 @@ ln -s AGENTS.md CLAUDE.md
 
 ### 他のツールから指示を移行する
 
-[`/init`](https://code.claude.com/docs/ja/commands) を実行すると、他のツールの指示ファイルが読み込まれ、関連する部分が生成された `CLAUDE.md` に組み込まれます。
+[`/init`](https://code.claude.com/docs/ja/commands#all-commands) を実行すると、他のツールの指示ファイルが読み込まれ、関連する部分が生成された `CLAUDE.md` に組み込まれます。
 
 * `.cursor/rules/` または `.cursorrules` の Cursor ルール
 * `.github/copilot-instructions.md` の Copilot ルール

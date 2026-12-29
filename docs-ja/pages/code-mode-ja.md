@@ -282,7 +282,7 @@ auto モードで承認すると、分類器がブロックしたはずの場合
 
 ### 実行中のコードを停止する
 
-Claude が応答中またはコードを待機中にコードを停止するには、`Esc` を押します。Claude の応答が終わった後にバックグラウンドのコードを停止するには、セッションで [`/tasks`](https://code.claude.com/docs/ja/commands) を実行し、実行中のタスクを選択して `x` を押します。
+Claude が応答中またはコードを待機中にコードを停止するには、`Esc` を押します。Claude の応答が終わった後にバックグラウンドのコードを停止するには、セッションで [`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) を実行し、実行中のタスクを選択して `x` を押します。
 
 コードを停止した後、そのコードが開始してまだ実行中の[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)、[シェルコマンド](https://code.claude.com/docs/ja/interactive-mode.md#background-bash-commands)、[MCP 呼び出し](https://code.claude.com/docs/ja/mcp.md#automatic-backgrounding-of-long-tool-calls)がないか `/tasks` で確認してください。停止するには、それを選択して `x` を押します。
 

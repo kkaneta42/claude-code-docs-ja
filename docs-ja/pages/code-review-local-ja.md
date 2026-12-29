@@ -189,7 +189,7 @@ ultrareview は独自のスコープを使用します。
 
 * **コマンドを置き換える**: `code-review` という名前のプロジェクトスキルまたは個人スキルを作成して、`/code-review` を置き換えます。[同じ名前を持つスキルを解決する](https://code.claude.com/docs/ja/skills.md#resolve-skills-that-share-a-name)を参照してください。
 * **独自のレビュアーを構築する**: レビュアーの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)またはレビュー用の[スキル](https://code.claude.com/docs/ja/skills.md)を作成します
-* **関連するコマンドを使用する**: [`/simplify`](https://code.claude.com/docs/ja/commands) はクリーンアップのみを目的にレビューして修正を適用し、[`/verify`](https://code.claude.com/docs/ja/commands) はアプリを実行して変更が機能することを確認します
+* **関連するコマンドを使用する**: [`/simplify`](https://code.claude.com/docs/ja/commands#all-commands) はクリーンアップのみを目的にレビューして修正を適用し、[`/verify`](https://code.claude.com/docs/ja/skills#run-and-verify-your-app) はアプリを実行して変更が機能することを確認します
 
 ## 関連リソース
 

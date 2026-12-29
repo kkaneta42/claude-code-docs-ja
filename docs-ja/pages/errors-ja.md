@@ -418,7 +418,7 @@ agent:
 | `/big-bets needs auto mode` | [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) |
 | `/big-bets isn't available on your plan` / `/big-bets isn't available on Standard seats` / `/big-bets isn't available for your account yet` / `/big-bets needs a Max, Ultra, or Enterprise plan, or a Premium Team seat` | [`/big-bets` で価値の高い作業を見つける](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets) |
 | `Ask your admin to turn on /big-bets` | [`/big-bets` で価値の高い作業を見つける](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets) |
-| `/big-bets` からの `Your organization doesn’t allow this upload` | [`/big-bets` で価値の高い作業を見つける](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets) |
+| `/big-bets` からの `Your organization doesn’t allow this upload` | [組織がこのアップロードを許可していない](https://code.claude.com/docs/ja/claude-code-on-the-web.md#organization-doesnt-allow-this-upload) |
 | `/big-bets couldn’t start` / `/big-bets seems to have stopped` / `/big-bets ended without a results link` | [`/big-bets` で価値の高い作業を見つける](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets) |
 | `Ultrareview clones <owner>/<repo> in the cloud with the GitHub account connected to your Claude account, and none is connected` | [コマンドラインエラー](#no-github-account-is-connected-to-your-claude-account) |
 | `Your connected GitHub account can't see <owner>/<repo>` | [コマンドラインエラー](#your-connected-github-account-cant-see-the-repository) |
@@ -733,7 +733,7 @@ agent:
 | `The file backups are still being copied. Nothing was changed. Try again in a moment.` | [`/rewind`](https://code.claude.com/docs/ja/checkpointing) で同じポイントをもう一度選択してください。[`/branch`](https://code.claude.com/docs/ja/sessions#branch-a-session) の直後にコードを復元すると、Claude Code がまだファイルバックアップを新しいセッションにコピーしている場合があります。 |
 | `Transcript writes are failing (...)` | [セッション保存の警告](#transcript-writes-are-failing) |
 | `Transcript saving is off — CLAUDE_CODE_SKIP_PROMPT_HISTORY is set` | [セッション保存の警告](#transcript-saving-is-off-skip-prompt-history) |
-| `Can't save this conversation` / `Can't save conversation to <folder>` | 会話のコピーを残すには、終了する前に [`/export`](https://code.claude.com/docs/ja/commands) を実行してください。メッセージに表示されているフォルダパスをファイルまたは壊れたシンボリックリンクがふさいでいる場合は、そのファイルを移動するか、シンボリックリンクを修復してください。 |
+| `Can't save this conversation` / `Can't save conversation to <folder>` | 会話のコピーを残すには、終了する前に [`/export`](https://code.claude.com/docs/ja/commands#all-commands) を実行してください。メッセージに表示されているフォルダパスをファイルまたは壊れたシンボリックリンクがふさいでいる場合は、そのファイルを移動するか、シンボリックリンクを修復してください。 |
 | `Transcript saving is off — inherited CLAUDE_CODE_CHILD_SESSION marker` | [セッション保存の警告](#transcript-saving-is-off-child-session-marker) |
 | `Claude Code's fullscreen renderer didn't finish starting last time on this machine` / `Claude Code's fullscreen renderer has repeatedly failed to start on this machine` | [フルスクリーンレンダリング](https://code.claude.com/docs/ja/fullscreen.md#fullscreen-renderer-didnt-finish-starting) |
 | `Claude Code exited after an unrecoverable interface error (...)` | [設定の警告](#exited-after-an-unrecoverable-interface-error) |
@@ -3017,7 +3017,7 @@ Claude Code は、`context_management` やツール検索の `defer_loading` な
 * ゲートウェイがヘッダーを削除している場合は、`anthropic-beta` ヘッダーを転送するようにゲートウェイを設定します。ゲートウェイが転送する必要があるものについては、[機能のパススルー](https://code.claude.com/docs/ja/llm-gateway-protocol.md#feature-pass-through)を参照してください。
 * フォールバックとして、起動前に [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](https://code.claude.com/docs/ja/env-vars) を設定してください。正確なスコープについては [プリリリース機能を無効にする](https://code.claude.com/docs/ja/llm-gateway-protocol.md#disable-pre-release-capabilities)で説明しています。
 
-v2.1.302 より前は、ゲートウェイが関与していなくても、このエラーでフィールド `diagnostics` が示されることがありました。これは、すでに Anthropic API を使用していたセッションが、再起動せずに Amazon Bedrock または Google Cloud's Agent Platform に移行した場合に発生していました。たとえば、開いたままにしていたセッションは、別の Claude Code ウィンドウで [`/setup-bedrock`](https://code.claude.com/docs/ja/commands) を実行すると Bedrock に移行します。これらのバージョンでは、そのセッションで `/clear` を実行するか、セッションを再起動してください。
+v2.1.302 より前は、ゲートウェイが関与していなくても、このエラーでフィールド `diagnostics` が示されることがありました。これは、すでに Anthropic API を使用していたセッションが、再起動せずに Amazon Bedrock または Google Cloud's Agent Platform に移行した場合に発生していました。たとえば、開いたままにしていたセッションは、別の Claude Code ウィンドウで [`/setup-bedrock`](https://code.claude.com/docs/ja/commands#all-commands) を実行すると Bedrock に移行します。これらのバージョンでは、そのセッションで `/clear` を実行するか、セッションを再起動してください。
 
 ### ツール入力スキーマが無効です
 
@@ -3307,7 +3307,7 @@ v2.1.265 より前では、書き込みが失敗した場合でも、通知は�
 
 ### アドバイザーが現在のメインモデルより能力が低いです
 
-[アドバイザーモデル](https://code.claude.com/docs/ja/advisor.md)がセッションのメインモデルより下位にランク付けされているため、Claude Code は選択を保持しますが、メインモデルのリクエストにアドバイザーを付加しません。
+[アドバイザーモデル](https://code.claude.com/docs/ja/advisor.md#choose-an-advisor-model)がセッションのメインモデルより下位にランク付けされているため、Claude Code は選択を保持しますが、メインモデルのリクエストにアドバイザーを付加しません。
 
 ```text theme={null}
 Advisor set to Opus 4.8
@@ -3369,7 +3369,7 @@ API Error: 400 ... max_tokens must be greater than thinking.budget_tokens
 **対応方法：**
 
 * [`CLAUDE_CODE_MAX_OUTPUT_TOKENS`](https://code.claude.com/docs/ja/env-vars) を思考予算より大きくしてください
-* 予算が出力長とどのように相互作用するかについては、[拡張思考](https://code.claude.com/docs/ja/model-config.md#extended-thinking)を参照してください
+* 予算が出力長とどのように相互作用するかについては、[`MAX_THINKING_TOKENS` 変数](https://code.claude.com/docs/ja/env-vars#variables)を参照してください
 
 ### Response exceeded the output token maximum
 
@@ -4501,7 +4501,7 @@ Not uploading this working tree: core.ignoreCase (which decides whether .gitattr
 GitHub isn't connected to your Claude account, so this repository can't be cloned in the cloud. Run /web-setup to connect with your GitHub CLI login, or connect on the web at https://claude.ai/connect-github
 ```
 
-[`/schedule`](https://code.claude.com/docs/ja/routines) でクラウドスケジュールタスクを作成すると、同じメッセージがリポジトリ名を示すセットアップの注記として表示されます。この注記はタスクの作成を妨げません。
+[`/schedule`](https://code.claude.com/docs/ja/routines#create-from-the-cli) でクラウドスケジュールタスクを作成すると、同じメッセージがリポジトリ名を示すセットアップの注記として表示されます。この注記はタスクの作成を妨げません。
 
 **対処方法:**
 
@@ -4581,7 +4581,7 @@ Claude Code はメッセージを表示した後、コード 1 で終了しま�
 No conversation found with session ID: <session-id>
 ```
 
-Claude Code はメッセージを表示した後、コード 1 で終了します。Claude Code は、その ID を[まず現在のプロジェクトで検索し、次にこのマシン上の他のすべてのプロジェクトで検索します](https://code.claude.com/docs/ja/sessions.md#where-the-session-picker-looks)。v2.1.223 より前は、検索は現在のプロジェクトディレクトリとその git worktree で止まっていたため、セッションが最後に作業していたディレクトリから再開してください。
+Claude Code はメッセージを表示した後、コード 1 で終了します。Claude Code は、その ID を[まず現在のプロジェクトで検索し、次にこのマシン上の他のすべてのプロジェクトで検索します](https://code.claude.com/docs/ja/sessions.md#resume-by-session-id-or-name)。v2.1.223 より前は、検索は現在のプロジェクトディレクトリとその git worktree で止まっていたため、セッションが最後に作業していたディレクトリから再開してください。
 
 よくある原因:
 
@@ -6437,7 +6437,7 @@ Transcript saving is off — inherited CLAUDE_CODE_CHILD_SESSION marker · resta
 
 **対応方法：**
 
-* この会話のコピーを残すには、セッションで [`/export`](https://code.claude.com/docs/ja/commands) を入力します
+* この会話のコピーを残すには、セッションで [`/export`](https://code.claude.com/docs/ja/commands#all-commands) を入力します
 * 次のセッションを保存するには、終了してから、[`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/ja/env-vars) を設定した状態でシェルから `claude` を起動します
 
 v2.1.337 より前では、Claude Code は別のセッション内で開始したインタラクティブセッションを保存しませんでした。

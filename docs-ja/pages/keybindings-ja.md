@@ -98,7 +98,7 @@ v2.1.205 より前では、`Doctor` コンテキストと `/doctor` 診断スク
 | `app:interrupt` | Ctrl+C | 現在の操作をキャンセルします |
 | `app:exit` | Ctrl+D | Claude Code を終了します。確認のため 800ms 以内に 2 回押します |
 | `app:redraw` | （未割り当て） | ターミナルを強制的に再描画します |
-| `app:toggleTodos` | Ctrl+T | Claude の To-Do チェックリストの表示を切り替えます。これは [`/tasks`](https://code.claude.com/docs/ja/commands) のバックグラウンドタスクビューではありません |
+| `app:toggleTodos` | Ctrl+T | Claude の To-Do チェックリストの表示を切り替えます。これは [`/tasks`](https://code.claude.com/docs/ja/commands#all-commands) のバックグラウンドタスクビューではありません |
 | `app:toggleTranscript` | Ctrl+O | 詳細なトランスクリプトの表示を切り替えます |
 | `app:openArtifact` | Ctrl+] | セッションの最新の[アーティファクト](https://code.claude.com/docs/ja/artifacts.md#create-an-artifact)を再び開きます |
 

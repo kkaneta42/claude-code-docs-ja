@@ -63,7 +63,7 @@ Claude が指示を無視したり、設定した機能が表示されない場�
 * 起動に失敗したサーバーは、`/mcp` で失敗として表示されます。`command` または `args` 内の相対ファイルパスはよくある原因です。これらは `.mcp.json` の場所ではなく、Claude Code を起動したディレクトリを基準に解決されるためです。
 * 接続済みと表示されているのにツールが 0 個と表示されるサーバーは、正常に起動しているもののツールリストを返していません。`/mcp` から **Reconnect** を選択してください。それでも数が 0 のままの場合は、`claude --debug=mcp` を実行し、`~/.claude/debug/<session-id>.txt` にあるデバッグログでサーバーの stderr を確認してください。
 
-設定の場所とスコープのルールについては、[MCP](https://code.claude.com/docs/ja/mcp.md) を参照してください。
+設定の場所とスコープのルールについては、[MCP](https://code.claude.com/docs/ja/mcp.md#mcp-installation-scopes) を参照してください。
 
 ## Hooks を確認する
 

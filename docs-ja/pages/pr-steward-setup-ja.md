@@ -260,11 +260,14 @@ PR Steward は、すでに `claude-pr-steward-watching` ラベルが付いてい
 
 ### PR Steward の支出上限を設定する
 
-月間上限は、[**Organization settings > Usage**](https://claude.ai/admin-settings/usage) の **Services** にある **PR Steward** の行で変更します。この行は、初めて PR Steward をオンにした後に表示されます。支出上限額は、リポジトリの **Edit** ダイアログで変更します。PR Steward が上限に達したら、プルリクエスト上の PR Steward のコメントを確認してください。
+月間上限は、[**Organization settings > Usage**](https://claude.ai/admin-settings/usage) の **Services** にある **PR Steward** の行で変更します。この行は、初めて PR Steward をオンにした後に表示されます。リポジトリの支出上限額または[月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)は、そのリポジトリの **Edit** ダイアログで変更します。PR Steward が上限に達したら、プルリクエスト上の PR Steward のコメントを確認してください。
 
 * **PR Steward の月間上限、または組織の使用クレジット上限**：PR Steward は一時停止します。使用クレジットで再び支払えるようになると、次回のプッシュまたはコメント時に再開します
+* **リポジトリの月間支出上限**：PR Steward は、各プルリクエストで動きのない期間が続いた後、そのプルリクエストでの作業を一時停止します。それまでは、新しいプッシュやコメントへの対応も含めて作業を続けます。[セルフホスト環境](#run-pr-steward-in-a-self-hosted-environment)では、PR Steward は一時停止ではなく停止し、書き込みアクセス権を持つ人が再び開始する必要があります。どちらの場合も、先に支出が上限を超えることがあります
 * **支出上限額**：PR Steward はそのプルリクエストでの作業を停止します。停止する前に支出が上限額を超えることがあります。書き込みアクセス権を持つ人が、上限額を全額リセットした状態で再び開始できます。PR Steward が 1 つのプルリクエストで約 1 週間を超えて作業すると、新しい[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)を開始することがあり、その場合は上限額が再び全額適用されます
 * **ボットのプルリクエストに対する上限**：[ボットからのプルリクエストの支出上限](#spending-limit-for-pull-requests-from-bots)を参照してください
+
+リポジトリの月間支出上限に達すると、PR Steward はそのリポジトリで新たなプルリクエストの作業を開始しません。上限を引き上げるか、その月の支出がリセットされると、一時停止中の PR Steward は次回のプッシュまたはコメント時に再開します。[プロモーションクレジット](https://code.claude.com/docs/ja/claude-ship.md#how-each-claude-ship-agent-is-billed)でまかなわれる作業は、その上限を超えても継続されます。
 
 支出できる使用クレジットが残っていない場合、PR Steward は開始せず、**Claude Ship** ページに **Steward cannot start on pull requests** と表示されます。**Usage** ページで使用クレジットを追加するか、上限を引き上げてください。
 

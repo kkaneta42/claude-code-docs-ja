@@ -161,7 +161,7 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 
 ターミナルで `/output-style <style>` を実行するか、`/config` を実行して **Output style** でスタイルを選択します。Claude は次のメッセージから新しいスタイルを使用します。ターミナルでは、Claude Code はスタイルファイルを起動時に読み込むため、実行中のセッション中に作成または編集した場合は、Claude Code を再起動して変更を反映させてください。
 
-[プラグイン](https://code.claude.com/docs/ja/plugins/manifest-reference.md) は `output-styles/` ディレクトリで出力スタイルを配布することもできます。
+[プラグイン](https://code.claude.com/docs/ja/plugins/components.md#themes-and-output-styles) は `output-styles/` ディレクトリで出力スタイルを配布することもできます。
 
 ### Frontmatter リファレンス
 

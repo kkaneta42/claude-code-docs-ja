@@ -26,6 +26,8 @@ Claude Code を起動する前に、これらの環境変数を設定してく�
 
 ## プロキシ設定
 
+プロキシまたはゲートウェイが Anthropic の TLS 証明書で動作することを確認するには、[P-384 サポートのテスト](https://platform.claude.com/docs/en/api/errors#test-for-p-384-support)を参照してください。
+
 ### 環境変数
 
 Claude Code は標準的なプロキシ環境変数に対応しています。

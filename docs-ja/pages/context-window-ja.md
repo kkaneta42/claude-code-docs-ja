@@ -18,7 +18,7 @@ Claude Code のコンテキストウィンドウには、セッションにつ�
 
 ## タイムラインが示すもの
 
-* **何も入力する前に**: CLAUDE.md、自動メモリ、MCP ツール名、スキルの説明がすべてコンテキストに読み込まれます。CLAUDE.md の代わりに [AGENTS.md ファイル](https://code.claude.com/docs/ja/memory.md#agents-md)が読み込まれる場合もあります。ユーザー自身のセットアップによっては、[出力スタイル](https://code.claude.com/docs/ja/output-styles.md)や [`--append-system-prompt`](https://code.claude.com/docs/ja/cli-reference) からのテキストなど、ここにさらに多くのものが追加される可能性があります。
+* **何も入力する前に**: CLAUDE.md、自動メモリ、MCP ツール名、スキルの説明がすべてコンテキストに読み込まれます。CLAUDE.md の代わりに [AGENTS.md ファイル](https://code.claude.com/docs/ja/memory.md#agents-md)が読み込まれる場合もあります。ユーザー自身のセットアップによっては、[出力スタイル](https://code.claude.com/docs/ja/output-styles.md)や [`--append-system-prompt`](https://code.claude.com/docs/ja/cli-reference#system-prompt-flags) からのテキストなど、ここにさらに多くのものが追加される可能性があります。
 * **Claude が作業するとき**: 各ファイル読み込みがコンテキストに追加され、[パススコープ付きルール](https://code.claude.com/docs/ja/memory.md#path-specific-rules)は一致するファイルと一緒に自動的に読み込まれ、[PostToolUse フック](https://code.claude.com/docs/ja/hooks-guide.md)は各編集後に発火します。
 * **フォローアップ プロンプト**: [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)は独自の別のコンテキストウィンドウで研究を処理するため、大きなファイル読み込みはあなたのコンテキストウィンドウから外れます。サマリーと小さなメタデータトレーラーだけが戻ってきます。
 * **セッションの最後に**: `/compact` を実行すると、会話が構造化されたサマリーに置き換えられます。ほとんどのスタートアップコンテンツは自動的に再読み込みされます。何が再読み込みされ、何が要約されるかについては、[コンテキスト圧縮後に残るもの](#what-survives-compaction)を参照してください。

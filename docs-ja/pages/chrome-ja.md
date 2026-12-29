@@ -328,7 +328,7 @@ v2.1.290 より前では、「Reconnect extension」は失敗した接続を再�
 
 複数の claude.ai 組織に所属している場合、拡張機能は Claude Code と同じ組織にサインインしている必要があります。両者が異なる場合、両方が同じ claude.ai アカウントを使用していても、Claude のブラウザツールは「Browser extension is not connected」を返します。
 
-Claude Code がどの組織にサインインしているかを確認するには、Claude Code のプロンプトで [`/status`](https://code.claude.com/docs/ja/commands) を実行し、`Organization` 行を確認します。
+Claude Code がどの組織にサインインしているかを確認するには、Claude Code のプロンプトで [`/status`](https://code.claude.com/docs/ja/commands#all-commands) を実行し、`Organization` 行を確認します。
 
 > [!WARNING]
 >

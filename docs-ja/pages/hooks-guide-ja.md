@@ -787,7 +787,7 @@ matcher がない場合、フックはそのイベントが発生するたびに
 
 #### `if` フィールドでツール名と引数によって絞り込む
 
-`if` フィールドは [権限ルールの構文](https://code.claude.com/docs/ja/permissions.md) を使用して、ツール名と引数の両方でフックを絞り込みます。
+`if` フィールドは [権限ルールの構文](https://code.claude.com/docs/ja/permissions.md#permission-rule-syntax) を使用して、ツール名と引数の両方でフックを絞り込みます。
 
 次のツール名の後に、`Bash(git *)` のような括弧で囲んだパターンを追加します。
 

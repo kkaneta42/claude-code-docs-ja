@@ -3600,8 +3600,8 @@ Claude Code は JSON 出力から `watchPaths` と `systemMessage` を読み取�
 次のようなケースで Claude Code が worktree を作成するときに実行されます。
 
 * `claude --worktree` でセッションを開始した
-* Claude がセッション中に worktree を作成し、[`EnterWorktree`](https://code.claude.com/docs/ja/tools-reference) ツールでその worktree に切り替えた
-* [サブエージェントが `isolation: "worktree"` を使用した](https://code.claude.com/docs/ja/sub-agents#choose-the-subagent-scope)
+* Claude がセッション中に worktree を作成し、[`EnterWorktree`](https://code.claude.com/docs/ja/tools-reference#enterworktree-tool-behavior) ツールでその worktree に切り替えた
+* [サブエージェントが `isolation: "worktree"` を使用した](https://code.claude.com/docs/ja/worktrees#isolate-subagents-with-worktrees)
 * [ワークフロー](https://code.claude.com/docs/ja/workflows.md#migrate-many-files-in-parallel)がエージェントを専用の worktree で実行した
 * Claude Code が[バックグラウンドセッション](https://code.claude.com/docs/ja/agent-view.md#how-file-edits-are-isolated)を専用の worktree に分離した
 * `worktree` モードの [`claude remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) が専用の worktree でセッションを開始した

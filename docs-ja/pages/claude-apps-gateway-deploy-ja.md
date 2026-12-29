@@ -416,7 +416,7 @@ IdP がダウンした場合、既存のセッションは `ttl_hours` まで機
 
 2 つの脅威は、あなたが保護すべきインフラストラクチャに関するものであるため、スコープ外です：
 
-* **侵害されたゲートウェイホスト**：ホストはアップストリームの認証情報を保持し、接続しているすべての開発者に[管理設定](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#managed)を配布するため、ゲートウェイの設定を制御できることは MDM を制御できることに匹敵します。シェルを実行できる設定に対する CLI の[承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#approval-memory)は、気付かれないまま変更が行われることを抑制しますが、ホストのセキュリティの代わりにはなりません。
+* **侵害されたゲートウェイホスト**：ホストはアップストリームの認証情報を保持し、接続しているすべての開発者に[管理設定](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#managed)を配布するため、ゲートウェイの設定を制御できることは MDM を制御できることに匹敵します。シェルを実行できる設定に対する CLI の[承認ダイアログ](https://code.claude.com/docs/ja/server-managed-settings.md#security-approval-dialogs)は、気付かれないまま変更が行われることを抑制しますが、ホストのセキュリティの代わりにはなりません。
 * **悪意のある OIDC プロバイダー**：プロバイダーはゲートウェイが信頼する id\_token に署名するため、任意のアイデンティティを主張できます。
 
 #### SSRF ガード

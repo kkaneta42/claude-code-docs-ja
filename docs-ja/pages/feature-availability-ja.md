@@ -357,7 +357,7 @@ Desktop は部分的な例外です。[ゲートウェイのルーティング�
 | :- | :- | :- | :- | :- | :- |
 | [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`/big-bets`](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets) | ✗ | ✓ | ✓ | [Premium シート](https://support.claude.com/en/articles/9266767-what-is-the-team-plan) | Owner が有効化 <sup>[6](#fn6)</sup> |
+| [`/big-bets`](https://code.claude.com/docs/ja/claude-code-on-the-web#big-bets) | ✗ | ✓ | ✓ | [Premium シート](https://support.claude.com/en/articles/9266767-what-is-the-team-plan) | ✗ |
 | [Remote Control](https://code.claude.com/docs/ja/remote-control.md) | ✓ | ✓ | ✓ | Owner が有効化 | Owner が有効化 |
 | 音声通話（[Desktop、claude.ai/code](https://code.claude.com/docs/ja/desktop.md#talk-to-claude-in-a-voice-call)、および[モバイルのクラウドセッション](https://code.claude.com/docs/ja/mobile.md#start-and-monitor-cloud-sessions)） | ✓ | ✓ | ✓ | ✓ | ✗ |
 | [チャネル](https://code.claude.com/docs/ja/channels.md) | ✓ | ✓ | ✓ | 管理者が有効化 | 管理者が有効化 |

@@ -36,7 +36,7 @@ Bash サンドボックス化に必要なパッケージは、オペレーティ
 
 > [tab] Windows
 >
-> Windows で Bash サンドボックス化を使用するには、[WSL2](https://code.claude.com/docs/ja/setup.md) で Claude Code を実行し、「Linux と WSL2」タブに記載されているものをインストールします。
+> Windows で Bash サンドボックス化を使用するには、[WSL2](https://code.claude.com/docs/ja/setup.md#set-up-on-windows) で Claude Code を実行し、「Linux と WSL2」タブに記載されているものをインストールします。
 
 ## Bash サンドボックス化をオンにする
 

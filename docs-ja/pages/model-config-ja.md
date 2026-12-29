@@ -318,7 +318,7 @@ Claude Code を組み込み、[`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://c
 * **サブエージェントとチームメイトのモデル**: [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md#choose-a-model)のフロントマターの `model` フィールド、Agent ツールの `model` パラメータ、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md#specify-teammates-and-models)のチームメイトのモデル、`CLAUDE_CODE_SUBAGENT_MODEL`、および v2.1.197 以前では `/agents` ウィザードのモデルピッカー&#x20;
 * **スキルとコマンドのモデル**: [スキルとコマンド](https://code.claude.com/docs/ja/skills.md)の `model` フロントマター。リストが除外する [Default モデル](#default-model-behavior)でスキルやコマンドが実行されないようにするには、[`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model) も設定してください
 * **アドバイザーモデル**: 設定された [`advisorModel`](https://code.claude.com/docs/ja/advisor) 設定と `--advisor` フラグ
-* **バックグラウンドエージェントのモデル**: [Dispatch ピッカー](https://code.claude.com/docs/ja/agent-view.md)で選択されたモデル
+* **バックグラウンドエージェントのモデル**: [Dispatch ピッカー](https://code.claude.com/docs/ja/agent-view.md#set-the-model-effort-and-fast-mode)で選択されたモデル
 
 Anthropic API と [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) では、モデルファミリーのエイリアス（`opus`、`sonnet`、`haiku`、`fable`）は、許可リストがそのモデルを許可している場合、通常のモデルに解決されます。許可リストがそのモデルをブロックしている場合、Claude Code は許可リストが許可するそのファミリーの最新バージョンに置き換え、要求されたモデルと置き換え後のモデルの両方を示す通知を表示します。たとえば `["sonnet", "claude-opus-4-6"]` の場合、`/model opus` と `--model opus` はどちらも、許可されている最新の Opus である Claude Opus 4.6 を選択します。v2.1.205 より前は、最新のリリースバージョンがリスト外にあるエイリアスは、リストが古いバージョンを許可していても、他のブロックされた選択と同様に拒否または置き換えられていました。
 

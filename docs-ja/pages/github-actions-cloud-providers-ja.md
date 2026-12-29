@@ -293,7 +293,7 @@ Claude Code GitHub Action が実行されるリポジトリで、プロバイダ
 >
 > > [!TIP]
 > >
-> > Foundry リソース内の Claude デプロイメントと一致するモデル ID を使用します。モデル構成とバージョンピニングについては [Microsoft Foundry の Claude Code](https://code.claude.com/docs/ja/microsoft-foundry.md) を参照してください。
+> > Foundry リソース内の Claude デプロイと一致するモデル ID を使用します。モデル構成とバージョンピニングについては [Microsoft Foundry の Claude Code](https://code.claude.com/docs/ja/microsoft-foundry.md#4-pin-model-versions) を参照してください。
 
 任意のプロバイダーで、実行時間とコストを制限するために `claude_args` に `--max-turns` を追加できます。[コストを管理する](https://code.claude.com/docs/ja/github-actions.md#manage-costs) を参照してください。
 

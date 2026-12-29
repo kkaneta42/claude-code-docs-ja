@@ -209,7 +209,7 @@ Spawn an architect teammate to refactor the authentication module.
 In-process チームメイトを表示している間、プレーンテキストと[スキル](https://code.claude.com/docs/ja/skills.md)はそのチームメイトに送信され、組み込みコマンドはリーダーのセッションに送信されます。ただし、次の安全策があります。
 
 * `/compact`、`/clear`、`/rewind` はリーダーの会話に作用するため、このビューからいずれかを実行する前に Claude Code が確認を求めます。
-* `/model` と `/fast` はチームメイトではなくリーダーのモデルと fast mode を設定するため、このビューからは実行されません。その理由を示す通知が表示されます。
+* `/model` と `/fast` はリーダーのモデルと [fast mode](https://code.claude.com/docs/ja/fast-mode.md#toggle-fast-mode-while-claude-is-working) を設定するため、このビューからは実行されません。
 
 ### タスクを割り当てて引き受ける
 

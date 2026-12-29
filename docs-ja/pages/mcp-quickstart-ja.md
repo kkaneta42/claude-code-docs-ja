@@ -120,7 +120,7 @@ claude mcp remove claude-code-docs
 サーバーを追加する他の方法があり、それぞれこのページの後半で説明されています。
 
 * [ローカルサーバーを追加する](#add-a-local-server)：URL に接続する代わりに、マシン上でプログラムを実行します。
-* [.mcp.json を直接編集する](#edit-mcp-json-directly)：コマンドを使用する代わりに、JSON エントリを自分で書き込みます。
+* [`.mcp.json` を直接編集する](#edit-mcp-json-directly)：コマンドを使用する代わりに、JSON エントリを自分で書き込みます。
 * [サインインが必要なサーバーに接続する](#connect-a-server-that-requires-sign-in)：ツールが機能する前にブラウザサインインが必要なホストされたサーバーを追加します。
 
 ### ディスク上の設定を見つける
@@ -135,7 +135,7 @@ claude mcp remove claude-code-docs
 
 Windows では、`~/.claude.json` は `%USERPROFILE%\.claude.json`（通常は `C:\Users\YourName\.claude.json`）に解決されます。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars)を設定している場合、Claude Code はそのディレクトリ内から `.claude.json` を読み込みます。
 
-`claude mcp get claude-code-docs` を実行して、どのスコープがサーバーの定義を保持しているかを確認します。同じサーバーが複数で定義されている場合のスコープの相互作用については、[MCP インストールスコープ](https://code.claude.com/docs/ja/mcp.md#mcp-installation-scopes)を参照してください。
+`claude mcp get claude-code-docs` を実行して、どのスコープがサーバーの定義を保持しているかを確認します。同じサーバーが複数のスコープで定義されている場合のスコープの相互作用については、[スコープの階層と優先順位](https://code.claude.com/docs/ja/mcp.md#scope-hierarchy-and-precedence)を参照してください。
 
 ## サーバースコープを変更する
 

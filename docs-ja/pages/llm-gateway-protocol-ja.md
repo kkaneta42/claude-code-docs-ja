@@ -54,7 +54,7 @@ Google Cloud's Agent Platform は Google Cloud の Claude エンドポイント�
 
 ### Foundry と Claude Platform on AWS
 
-Microsoft Foundry と [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) は Anthropic Messages フォーマットを実装しています。Claude Code はそれぞれ専用の変数 `ANTHROPIC_FOUNDRY_BASE_URL` と `ANTHROPIC_AWS_BASE_URL` を通じてこれらにルーティングしますが、いずれかの前段に置かれるゲートウェイは [API フォーマット](#api-formats)の Anthropic Messages の行を実装します。Claude Platform on AWS の前段に置かれるゲートウェイは、`anthropic-workspace-id` ヘッダーも転送する必要があります。このヘッダーは[同プラットフォームがすべてのリクエストで必須としている](https://code.claude.com/docs/ja/claude-platform-on-aws.md)ものです。
+Microsoft Foundry と [Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md) は Anthropic Messages フォーマットを実装しています。Claude Code はそれぞれ専用の変数 `ANTHROPIC_FOUNDRY_BASE_URL` と `ANTHROPIC_AWS_BASE_URL` を通じてこれらにルーティングしますが、いずれかの前段に置かれるゲートウェイは [API フォーマット](#api-formats)の Anthropic Messages の行を実装します。Claude Platform on AWS の前段に置かれるゲートウェイは、`anthropic-workspace-id` ヘッダーも転送する必要があります。このヘッダーは[同プラットフォームがすべてのリクエストで必須としている](https://code.claude.com/docs/ja/claude-platform-on-aws.md#2-configure-claude-code)ものです。
 
 ### 任意のエンドポイントと起動時のトラフィック
 

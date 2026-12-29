@@ -474,7 +474,7 @@ Claude が同期先を尋ねてきたら、アーティファクトのリンク�
 
 | 場所 | 実行内容 |
 | :- | :- |
-| [`/config`](https://code.claude.com/docs/ja/commands) | **Artifacts** 行をオフにします。これにより、ユーザー設定に [`"enableArtifact": false`](https://code.claude.com/docs/ja/settings-reference#enableartifact) が書き込まれます |
+| [`/config`](https://code.claude.com/docs/ja/commands#all-commands) | **Artifacts** 行をオフにします。これにより、ユーザー設定に [`"enableArtifact": false`](https://code.claude.com/docs/ja/settings-reference#enableartifact) が書き込まれます |
 | [設定ファイル](https://code.claude.com/docs/ja/settings.md) | `"enableArtifact": false` を設定します。非推奨の `"disableArtifact": true` もアーティファクトをオフにします |
 | [環境変数](https://code.claude.com/docs/ja/env-vars.md) | `CLAUDE_CODE_DISABLE_ARTIFACT=1` を設定します |
 | [権限ルール](https://code.claude.com/docs/ja/permissions.md) | `permissions.deny` に `Artifact` を追加します |

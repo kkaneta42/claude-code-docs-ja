@@ -258,5 +258,5 @@ v2.1.330 より前は、定期的なタスクは 7 日後に期限切れにな�
 無人で実行する必要がある cron 駆動オートメーションの場合は、以下を使用してください。
 
 * [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)：クラウドでスケジュールに従って実行、API 呼び出し、または GitHub イベント時に実行
-* [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md)：CI で `schedule` トリガーを使用
+* [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md#run-on-a-schedule)：CI で `schedule` トリガーを使用
 * [Desktop スケジュール済みタスク](https://code.claude.com/docs/ja/desktop-scheduled-tasks.md)：マシン上でローカルに実行

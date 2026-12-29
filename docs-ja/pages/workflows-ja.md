@@ -199,7 +199,7 @@ CLI では、実行ごとのプロンプトは計画されたフェーズとこ�
 * **auto 権限モード**: [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で実行します。auto モードでは分類器が呼び出しをレビューし、それを承認できます。
 * **バイパス権限モード**: バイパス権限モードで実行します。
 * **フック**: [`PreToolUse`](https://code.claude.com/docs/ja/hooks#pretooluse) フックから呼び出しに対して `"allow"` を返します。[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode)では、フックの承認だけではワークフローは開始されないため、代わりに権限ルールまたはホストの承認を使用します。
-* **ホスト**: [`--permission-prompt-tool`](https://code.claude.com/docs/ja/cli-reference#cli-flags)、または Agent SDK では [`canUseTool`](https://code.claude.com/docs/ja/agent-sdk/permissions) コールバックがそれを承認します。
+* **ホスト**: [`--permission-prompt-tool`](https://code.claude.com/docs/ja/cli-reference#cli-flags) フラグに渡す MCP ツール、または Agent SDK の [`canUseTool`](https://code.claude.com/docs/ja/agent-sdk/user-input#handle-tool-approval-requests) コールバックから呼び出しを承認します。
 
 デスクトップアプリでは、ワークフロー名を表示するカードから実行を承認します。進行状況ビューは、バックグラウンドタスクサイドペインに表示されます。
 

@@ -390,7 +390,7 @@ Claude Duet でプロジェクトへのアクセスを許可すると、その�
 
 > [!NOTE]
 >
-> プロジェクトメモリは、ローカルセッションの [自動メモリ](https://code.claude.com/docs/ja/memory.md) とは別のものです。プロジェクトメモリのファイルは、**Project settings > Memory** の **Auto memory** の下に表示されます。
+> プロジェクトメモリは、ローカルセッションの [自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory) とは別のものです。プロジェクトメモリのファイルは、**Project settings > Memory** の **Auto memory** の下に表示されます。
 
 各クラウドスレッドは、開始時にプロジェクトのリポジトリ内の `CLAUDE.md` ファイルも読み込みます。リポジトリに関する指示はその `CLAUDE.md` に、プロジェクトに関するメモはプロジェクトメモリに記載してください。
 
@@ -627,7 +627,7 @@ Projects をオフにするには、[**Organization settings > Projects**](https
 ## 制限事項
 
 * Claude アカウントでは、プロジェクトは claude.ai/code、デスクトップアプリ、Claude モバイルアプリで利用可能です。ターミナル CLI、VS Code 拡張機能、JetBrains プラグインでは利用できません。
-* プロジェクトのスレッドは、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)、または [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を通じて接続された自分のマシン上のセッションです。クラウドセッションがどのように分離され、何が保持されるかについては [セキュリティ](https://code.claude.com/docs/ja/security.md) と [データの使用](https://code.claude.com/docs/ja/data-usage.md) を、自分のマシン上のスレッドがどのように接続し、何が保存されるかについては [接続とセキュリティ](https://code.claude.com/docs/ja/remote-control.md#connection-and-security) を参照してください。
+* プロジェクトのスレッドは、[クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)、または [Remote Control](https://code.claude.com/docs/ja/remote-control.md) を通じて接続された自分のマシン上のセッションです。クラウドセッションがどのように分離され、何が保持されるかについては [セキュリティ](https://code.claude.com/docs/ja/security.md#cloud-execution-security) と [データの使用](https://code.claude.com/docs/ja/data-usage.md) を、自分のマシン上のスレッドがどのように接続し、何が保存されるかについては [接続とセキュリティ](https://code.claude.com/docs/ja/remote-control.md#connection-and-security) を参照してください。
 * クラウドスレッドのサンドボックスはターン間で一時停止し、スレッドが続くときに再開されます。サンドボックスを再開できない場合、スレッドは新しいクローンから続きます。コミットされていない変更は失われる可能性があります。長いタスクでは、Claude に進行中の作業をコミットしてプッシュするよう求めてください。
 * プロジェクトは 1 人のユーザーに属します。プロジェクトを他のユーザーと共有することはできません。
 * スレッドは 1 つのプロジェクトに属します。スレッドを別のプロジェクトに移動またはコピーしたり、プロジェクトから外して単独のスレッドにしたりすることはできません。作業を取り込むには、チャットまたはクラウドセッションの場合は [**Move to project**](#move-into-a-project) を選択し、セッションのメニューに代わりに [**Continue in project**](#start-from-an-existing-cloud-session) が表示される場合はそちらを選択してください。2 つのプロジェクトを 1 つにマージすることはできません。

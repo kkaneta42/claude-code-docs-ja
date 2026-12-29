@@ -261,5 +261,5 @@ Claude Code が認証情報から claude.ai の組織を読み取れませんで
 * [Code Review](https://code.claude.com/docs/ja/code-review.md)：自動 PR レビュー
 * [プラグインマーケットプレイス](https://code.claude.com/docs/ja/plugins/host-marketplace.md)：プラグインカタログの構築と配布
 * [分析](https://code.claude.com/docs/ja/analytics.md)：組織全体での Claude Code の使用状況の追跡
-* [管理設定](https://code.claude.com/docs/ja/settings.md)：組織全体のポリシー設定
+* [管理設定](https://code.claude.com/docs/ja/managed-settings.md)：組織全体のポリシー設定
 * [ネットワーク設定](https://code.claude.com/docs/ja/network-config.md)：ファイアウォールと IP ホワイトリストの要件

@@ -27,7 +27,7 @@ Anthropic API では、fast mode は Fable 5.2、Opus 5.5、および Opus 5 で
 > Opus 4.8 の fast mode は 2026 年 10 月 30 日に非推奨となり、2026 年 11 月 30 日に削除されました。fast mode をオンにした状態で引き続き Opus 4.8 を使用している場合、API はリクエストを拒否します。Opus 5.5 に切り替えるか、セッションで fast mode をオフにしてください：
 >
 > * **fast mode を維持する場合**：[`/model claude-opus-5-5`](https://code.claude.com/docs/ja/model-config#setting-your-model) を実行して Opus 5.5 に切り替えます。これには Claude Code v2.1.280 以降が必要です。新しいセッションが引き続き Opus 4.8 で開始される場合は、[選択したモデルとは異なるモデルで新しいセッションが開始される](https://code.claude.com/docs/ja/model-config.md#a-new-session-starts-on-a-different-model-than-you-picked)を参照してください。
-> * **標準速度で Opus 4.8 を使い続ける場合**：[`/fast off`](https://code.claude.com/docs/ja/commands) を実行します
+> * **標準速度で Opus 4.8 を使い続ける場合**：[`/fast off`](https://code.claude.com/docs/ja/commands#all-commands) を実行します
 
 ## 高速モードの切り替え
 
@@ -61,7 +61,13 @@ claude -p "Summarize this project" --model claude-opus-5-5 --settings '{"fastMod
 
 ### Claude の処理中に fast mode を切り替える
 
-Claude が処理中でも `/fast` を実行でき、速度の変更は次のターンから有効になります。fast mode をオンにするとモデルも切り替わる場合、Claude Code は実行中のターン内の次のリクエストから新しいモデルを使用します。
+Claude の処理中でも、`/fast` で fast mode をオフまたはオンにできます：
+
+* **オフ**：実行中のターンと、実行中の[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)または[インプロセスのチームメイト](https://code.claude.com/docs/ja/agent-teams.md#choose-a-display-mode)は、モデルへの次のリクエストから標準速度を使用します。v2.1.354 より前は、実行中のターンとそのサブエージェントが fast mode のまま完了することがありました。
+* **オン**：実行中のターンが標準速度で開始された場合、fast mode は次のターンから有効になります。
+* **再度オン**：fast mode で開始されたターンの途中で fast mode を再度オンにすると、そのターンは次のリクエストから fast mode に戻ります。
+
+fast mode をオンにしたときに Claude Code が[モデルも切り替える](#toggle-fast-mode)場合、実行中のターン内の次のリクエストから新しいモデルを使用します。
 
 ### 高速モードがオンの状態でモデルを切り替える
 
@@ -109,7 +115,7 @@ fast mode の価格は 1M トークンのコンテキストウィンドウ全体
 
 ### 高速モード支出がどこに表示されるかを確認する
 
-fast mode の支出がどこに表示されるかは、サインイン方法によって異なるため、まず [`/status`](https://code.claude.com/docs/ja/commands) を実行して確認してください。`Claude Max account` などの `Login method` 行が表示される場合は、Claude サブスクリプションでサインインしています。代わりに `API key` 行が表示される場合は、リクエストが Claude Console 組織に請求されます。
+fast mode の支出がどこに表示されるかは、サインイン方法によって異なるため、まず [`/status`](https://code.claude.com/docs/ja/commands#all-commands) を実行して確認してください。`Claude Max account` などの `Login method` 行が表示される場合は、Claude サブスクリプションでサインインしています。代わりに `API key` 行が表示される場合は、リクエストが Claude Console 組織に請求されます。
 
 * **Pro、Max、Ultra**：使用クレジットから fast mode の料金を支払います。claude.ai の [**Settings > Usage**](https://claude.ai/settings/usage) に移動します。ここで、**Usage credits** セクションに今月の使用クレジットの支出額が表示されます。この数字には fast mode が含まれていますが、別途に分類されていません。
 * **Team と Enterprise**：組織が使用クレジットから高速モード使用の料金を支払います。自分の使用クレジット支出を確認するには、[`/usage`](https://code.claude.com/docs/ja/costs#check-your-usage-credits-spend)を実行してください。組織がその支出をどこで確認するかについては、[Claude for Teams および Enterprise](https://code.claude.com/docs/ja/costs.md#claude-for-teams-and-enterprise) を参照してください。

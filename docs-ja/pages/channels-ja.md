@@ -44,18 +44,15 @@ Team、Enterprise、または Console 組織を管理している場合は、[�
 >
 > **2. プラグインをインストールする**
 >
-> ターミナルで `claude` を実行して Claude Code を起動し、そのプロンプトで以下を入力します。
+> Telegram プラグインをインストールするには、ターミナルで `claude` を実行し、Claude Code のプロンプトに次のコマンドを貼り付けます。
 >
 > ```
 > /plugin install telegram@claude-plugins-official
 > ```
 >
-> インストールが失敗した場合は、Claude Code が報告するメッセージと照合してください。
+> 開いたパネルで **Install for you (user scope)** を選択すると、すべてのプロジェクトでプラグインを利用できます。`Plugin is now active.` と表示されたらインストールは完了です。
 >
-> * `Marketplace "claude-plugins-official" not found`：`/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行してください。
-> * `Plugin "<name>" not found in marketplace "claude-plugins-official"`：ローカルにあるマーケットプレイスカタログのコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行してください。再試行しても同じメッセージが表示される場合は、[Plugin not found in marketplace](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace) を参照してください。
->
-> インストールがインストールスコープを求めるとき、ユーザースコープオプションを選択して、プラグインがすべてのプロジェクト全体で利用可能になるようにしてください。インストール概要を確認してください。`Run /reload-plugins to apply.` と報告されている場合は、[プラグイン変更を再起動なしで適用する](https://code.claude.com/docs/ja/plugins/cli-reference.md#reload-plugins)を参照して、プラグインの設定コマンドを利用可能にしてください。
+> インストールエラーを解決するには、[プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md)でそのメッセージを検索してください。
 >
 > **3. トークンを設定する**
 >
@@ -69,11 +66,19 @@ Team、Enterprise、または Console 組織を管理している場合は、[�
 >
 > **4. チャネルを有効にして再起動する**
 >
-> Claude Code を終了し、チャネルフラグで再起動します。これにより Telegram プラグインが起動し、ボットからのメッセージのポーリングが開始されます。
+> ボットへのメッセージがセッションに届くようにするには、Claude Code を終了し、チャネルフラグを付けて再起動します。
 >
 > ```bash theme={null}
 > claude --channels plugin:telegram@claude-plugins-official
 > ```
+>
+> 次に、トークンを使ってプラグインの [MCP サーバー](https://code.claude.com/docs/ja/mcp.md#plugin-provided-mcp-servers)を起動するため、Claude Code のプロンプトで再接続します。
+>
+> ```
+> /mcp reconnect plugin:telegram:telegram
+> ```
+>
+> 起動すると `Reconnected to plugin:telegram:telegram` と表示されます。
 >
 > **5. アカウントをペアリングする**
 >
@@ -123,18 +128,15 @@ Team、Enterprise、または Console 組織を管理している場合は、[�
 >
 > **4. プラグインをインストールする**
 >
-> ターミナルで `claude` を実行して Claude Code を起動し、そのプロンプトで以下を入力します。
+> Discord プラグインをインストールするには、ターミナルで `claude` を実行し、Claude Code のプロンプトに次のコマンドを貼り付けます。
 >
 > ```
 > /plugin install discord@claude-plugins-official
 > ```
 >
-> インストールが失敗した場合は、Claude Code が報告するメッセージと照合してください。
+> 開いたパネルで **Install for you (user scope)** を選択すると、すべてのプロジェクトでプラグインを利用できます。`Plugin is now active.` と表示されたらインストールは完了です。
 >
-> * `Marketplace "claude-plugins-official" not found`：`/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行してください。
-> * `Plugin "<name>" not found in marketplace "claude-plugins-official"`：ローカルにあるマーケットプレイスカタログのコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行してください。再試行しても同じメッセージが表示される場合は、[Plugin not found in marketplace](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace) を参照してください。
->
-> インストールがインストールスコープを求めるとき、ユーザースコープオプションを選択して、プラグインがすべてのプロジェクト全体で利用可能になるようにしてください。インストール概要を確認してください。`Run /reload-plugins to apply.` と報告されている場合は、[プラグイン変更を再起動なしで適用する](https://code.claude.com/docs/ja/plugins/cli-reference.md#reload-plugins)を参照して、プラグインの設定コマンドを利用可能にしてください。
+> インストールエラーを解決するには、[プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md)でそのメッセージを検索してください。
 >
 > **5. トークンを設定する**
 >
@@ -148,11 +150,19 @@ Team、Enterprise、または Console 組織を管理している場合は、[�
 >
 > **6. チャネルを有効にして再起動する**
 >
-> Claude Code を終了し、チャネルフラグで再起動します。これにより Discord プラグインが接続され、ボットがメッセージを受信して応答できるようになります。
+> ボットへのメッセージがセッションに届くようにするには、Claude Code を終了し、チャネルフラグを付けて再起動します。
 >
 > ```bash theme={null}
 > claude --channels plugin:discord@claude-plugins-official
 > ```
+>
+> 次に、トークンを使ってプラグインの [MCP サーバー](https://code.claude.com/docs/ja/mcp.md#plugin-provided-mcp-servers)を起動するため、Claude Code のプロンプトで再接続します。
+>
+> ```
+> /mcp reconnect plugin:discord:discord
+> ```
+>
+> 起動すると `Reconnected to plugin:discord:discord` と表示されます。
 >
 > **7. アカウントをペアリングする**
 >
@@ -188,20 +198,15 @@ Team、Enterprise、または Console 組織を管理している場合は、[�
 >
 > **2. プラグインをインストールする**
 >
-> ターミナルで `claude` を実行して Claude Code を起動し、そのプロンプトで以下を入力します。
+> iMessage プラグインをインストールするには、ターミナルで `claude` を実行し、Claude Code のプロンプトに次のコマンドを貼り付けます。
 >
 > ```
 > /plugin install imessage@claude-plugins-official
 > ```
 >
-> インストールが失敗した場合は、Claude Code が報告するメッセージと照合してください。
+> 開いたパネルで **Install for you (user scope)** を選択すると、すべてのプロジェクトでプラグインを利用できます。`Plugin is now active.` と表示されたらインストールは完了です。
 >
-> * `Marketplace "claude-plugins-official" not found`：`/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行してください。
-> * `Plugin "<name>" not found in marketplace "claude-plugins-official"`：ローカルにあるマーケットプレイスカタログのコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行してください。再試行しても同じメッセージが表示される場合は、[Plugin not found in marketplace](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace) を参照してください。
->
-> インストールがインストールスコープを求めるとき、ユーザースコープオプションを選択して、プラグインがすべてのプロジェクト全体で利用可能になるようにしてください。
->
-> インストール概要で `Run /reload-plugins to apply.` と報告された場合でも、次のステップで再起動するとプラグインが読み込まれるため、ここで対応する必要はありません。
+> インストールエラーを解決するには、[プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md)でそのメッセージを検索してください。
 >
 > **3. チャネルを有効にして再起動する**
 >
@@ -243,20 +248,15 @@ Fakechat デモを試すには、以下が必要です。
 
 **1. Fakechat チャネルプラグインをインストールする**
 
-ターミナルで `claude` を実行して Claude Code を起動し、そのプロンプトでインストールコマンドを入力します。
+Fakechat プラグインをインストールするには、ターミナルで `claude` を実行し、Claude Code のプロンプトに次のコマンドを貼り付けます。
 
 ```text theme={null}
 /plugin install fakechat@claude-plugins-official
 ```
 
-インストールが失敗した場合は、Claude Code が報告するメッセージと照合してください。
+開いたパネルで **Install for you (user scope)** を選択すると、プラグインがすべてのプロジェクトで利用可能になります。`Plugin is now active.` と表示されればインストールは完了です。
 
-* `Marketplace "claude-plugins-official" not found`：`/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行してください。
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`：ローカルにあるマーケットプレイスカタログのコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行してください。再試行しても同じメッセージが表示される場合は、[Plugin not found in marketplace](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace) を参照してください。
-
-インストールがインストールスコープを求めるとき、ユーザースコープオプションを選択して、プラグインがすべてのプロジェクト全体で利用可能になるようにしてください。
-
-インストール概要が `Run /reload-plugins to apply.` を報告する場合、ここで対応する必要はありません。次のステップで再起動するときにプラグインが取得されるためです。
+インストールエラーを解決するには、[プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md)でそのメッセージを検索してください。
 
 **2. チャネルを有効にして再起動する**
 

@@ -56,22 +56,15 @@ Claude Security プラグインは、Claude Code セッション内でコード�
 
 VS Code 拡張機能またはデスクトップアプリでは、[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の手順に従ってインストールします。
 
-ターミナルでは、`claude` を実行して Claude Code を起動し、そのプロンプトで次のように入力して[公式 Anthropic マーケットプレイス](https://code.claude.com/docs/ja/plugins/anthropic-marketplaces.md)からインストールします。
+ターミナルで[公式 Anthropic マーケットプレイス](https://code.claude.com/docs/ja/plugins/anthropic-marketplaces.md)からプラグインをインストールするには、`claude` を実行し、Claude Code のプロンプトに次のコマンドを貼り付けます。
 
 ```text theme={null}
 /plugin install claude-security@claude-plugins-official
 ```
 
-[インストールスコープ](https://code.claude.com/docs/ja/plugins/install.md#choose-an-install-scope)を尋ねられた場合は、すべてのプロジェクトでプラグインを使用できるようにユーザースコープを選択してください。
+表示されるパネルで **Install for you (user scope)** を選択すると、すべてのプロジェクトでプラグインを使用できます。`Plugin is now active.` と表示されたら、[コードベースをスキャンして修正する](#scan-and-fix-your-codebase)準備は完了です。
 
-インストールが失敗した場合は、Claude Code が表示するメッセージに応じて対処してください。
-
-* `Marketplace "claude-plugins-official" not found`：`/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行します。
-* `Plugin "claude-security" not found in marketplace "claude-plugins-official"`：マーケットプレイスカタログのローカルコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行します。再試行しても同じメッセージが表示される場合は、[Plugin not found in marketplace](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace) を参照してください。
-
-インストールの概要を確認します。`Run /reload-plugins to apply.` と表示された場合は、[再起動せずにプラグインの変更を適用する](https://code.claude.com/docs/ja/plugins/cli-reference.md#reload-plugins)を参照して、現在のセッションでプラグインを有効にしてください。
-
-プラグインが有効になったら、[コードベースをスキャンして修正する](#scan-and-fix-your-codebase)準備は完了です。
+インストールエラーを解決するには、[プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md)でそのメッセージを検索してください。
 
 ### プラグインを更新する
 

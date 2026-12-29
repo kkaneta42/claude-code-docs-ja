@@ -29,27 +29,20 @@ security guidance プラグインは、Claude が作業中に自身のコード�
 
 ## プラグインをインストールする
 
-ターミナル Claude Code セッションで、[公式 Anthropic マーケットプレイス](https://code.claude.com/docs/ja/plugins/anthropic-marketplaces.md)からインストールします：
+[公式 Anthropic マーケットプレイス](https://code.claude.com/docs/ja/plugins/anthropic-marketplaces.md)からプラグインをインストールするには、ターミナルで `claude` を実行し、Claude Code のプロンプトに次のコマンドを貼り付けます：
 
 ```text theme={null}
 /plugin install security-guidance@claude-plugins-official
 ```
 
-`/plugin` はターミナル CLI でインタラクティブパネルを開きます。ターミナル以外では、別の方法でインストールしてください：
+開いたパネルで **Install for you (user scope)** を選択すると、このマシンで開始するすべての新しいローカルセッションでプラグインが読み込まれます。`Plugin is now active.` と表示されればインストールは完了です。インストールエラーを解決するには、[プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md)でそのメッセージを検索してください。
+
+デスクトップアプリ、VS Code 拡張機能、クラウドセッションでは、インストール方法が異なります：
 
 * **Claude デスクトップアプリ、ローカルセッション**：[プラグインをインストールする](https://code.claude.com/docs/ja/plugins/install.md#install-a-plugin)の **デスクトップアプリ** タブを使用します
 * **Claude デスクトップアプリ、SSH セッション**：[リモートマシンにプラグインをインストールします](https://code.claude.com/docs/ja/desktop-ssh-troubleshooting.md#install-a-plugin-on-the-remote-machine)。リモートマシン側で[前提条件](#prerequisites)が適用されます。コンピューター上のコピーだけでは十分でない場合があります：プラグインのレビューはフックであり、Desktop は[プラグインのフックを常にリモートマシンに送信するとは限りません](https://code.claude.com/docs/ja/desktop-ssh-troubleshooting.md#plugin-hooks-that-dont-run-in-an-ssh-session)。インストール後、新しいセッションを開始します。プラグインのレビューがそこで実行されることを確認するには、[トラブルシューティング](#troubleshooting)を参照してください：そこで示されているログはリモートマシン上にあります。
 * **VS Code 拡張機能**：[**Manage plugins** ダイアログ](https://code.claude.com/docs/ja/vs-code-guide.md#manage-plugins)からインストールします
 * **クラウドセッション**：[セットアップから引き継がれるもの](https://code.claude.com/docs/ja/cloud-environments.md#what-carries-over-from-your-setup)で説明されているとおり、クラウドセッションはユーザー設定からプラグインを読み込みません。組織が管理設定を通じて配布するプラグインについては、[組織のプラグインを管理](https://code.claude.com/docs/ja/plugins/org.md)を参照してください
-
-[スコープ](https://code.claude.com/docs/ja/plugins/install.md#choose-an-install-scope)を尋ねられた場合は、ユーザースコープを選択して、このマシンで開始するすべての新しいローカルセッションでプラグインが読み込まれるようにします。
-
-インストールが失敗した場合、Claude Code が報告するメッセージに該当する項目を確認してください：
-
-* `Marketplace "claude-plugins-official" not found`：`/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行してください。
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`：ローカルにあるマーケットプレイスカタログのコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行してください。再試行しても同じメッセージが表示される場合は、[マーケットプレイスでプラグインが見つからない](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace)を参照してください。
-
-インストール概要を確認してください。`Run /reload-plugins to apply.` と報告された場合、[プラグイン変更を再起動なしで適用](https://code.claude.com/docs/ja/plugins/cli-reference.md#reload-plugins)を参照して、現在のセッションでプラグインを有効化してください。
 
 ### ローカルセッションでチームに対して有効化する
 

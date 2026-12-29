@@ -57,6 +57,7 @@ agent:
 コメントの文言から、レビューがスキップされた理由がわかります。
 
 * **「has reached its monthly code review spending cap」**：[Code Review の月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#limit-your-spend)に達しました。レビューは次の請求期間の開始時に再開されます。それより早く再開するには、Owner に上限の引き上げを依頼してください。
+* **「monthly spend limit for this repository is used up」**：[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)の残りが、次のレビューを行うには不足しています。Owner に上限の引き上げを依頼するか、毎月 1 日（UTC）に支出がリセットされるまでお待ちください。
 * **「has no extra usage available to pay for this review」**：組織の[使用クレジット](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)残高がなくなったか、組織全体の月間支出上限に達しました。Owner に[使用クレジットの追加またはその上限の引き上げ](https://code.claude.com/docs/ja/code-review-costs.md#limit-your-spend)を依頼してください。
 * **「is too low to start another review」**：予算または残高の残りが、1 回のレビューにかかる想定コストを下回っています。Owner に[上限の引き上げまたは使用クレジットの追加](https://code.claude.com/docs/ja/code-review-costs.md#limit-your-spend)を依頼してください。
 

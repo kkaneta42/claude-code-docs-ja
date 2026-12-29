@@ -569,7 +569,7 @@ tools: Agent, Read, Bash
 > * Agent ツールまたは @ メンションによって生成されるサブエージェントとして
 > * [`--agent`](#invoke-subagents-explicitly) または `agent` 設定で起動されるメインセッションとして
 >
-> エージェントがメインセッションである場合、インラインサーバー定義は、同じ[エージェントファイルのフォルダに対する信頼ルール](#inline-server-trust)の下で、[`.mcp.json`](https://code.claude.com/docs/ja/mcp) や設定ファイルのサーバーとともに起動時に接続されます。`/mcp` では、以前に使用したリモート（HTTP または SSE）サーバーが代わりに [`cached` ステータス](https://code.claude.com/docs/ja/mcp#managing-your-servers)を表示することがあります。
+> エージェントがメインセッションである場合、インラインサーバー定義は、同じ[エージェントファイルのフォルダに対する信頼ルール](#inline-server-trust)の下で、[`.mcp.json`](https://code.claude.com/docs/ja/mcp#project-scope) や設定ファイルのサーバーとともに起動時に接続されます。`/mcp` では、以前に使用したリモート（HTTP または SSE）サーバーが代わりに [`cached` ステータス](https://code.claude.com/docs/ja/mcp#managing-your-servers)を表示することがあります。
 
 リストの各エントリは、インラインサーバー定義か、セッションですでに設定されている MCP サーバーを参照する文字列のいずれかです。
 
@@ -596,7 +596,7 @@ MCP サーバーをメインの会話から完全に除外し、そのツール�
 
 メインセッションに適用される MCP の制限は、サブエージェントのフロントマターで宣言されたサーバーにも適用されます。
 
-* [`--strict-mcp-config`](https://code.claude.com/docs/ja/cli-reference) と [`--bare`](https://code.claude.com/docs/ja/cli-reference)
+* [`--strict-mcp-config`](https://code.claude.com/docs/ja/cli-reference#cli-flags) と [`--bare`](https://code.claude.com/docs/ja/cli-reference#cli-flags)
 * [エンタープライズ管理 MCP 設定](https://code.claude.com/docs/ja/managed-mcp.md)
 * [`allowedMcpServers` および `deniedMcpServers` ポリシー](https://code.claude.com/docs/ja/managed-mcp#policy-based-control-with-allowlists-and-denylists)
 
@@ -625,7 +625,7 @@ Claude Code は、次の 2 種類のサーバーについては、エージェ�
 
 * メインの会話が `bypassPermissions`、`acceptEdits`、または [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)の場合、サブエージェントはそれと同じモードで実行され、Claude Code は設定した `permissionMode` を無視します。
 
-  auto モードでは、分類器がメインの会話のブロックルールと許可ルールを使用してサブエージェントのツール呼び出しを評価します。Claude が Agent ツールで開始したサブエージェントが終了すると、分類器は最終レポートが配信される前に、その作業と最終レポートもレビューします。このレビューは、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイト以外のサブエージェントに対して実行されます。[auto モードでのサブエージェントの扱い](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)を参照してください。
+  auto モードでは、分類器がメインの会話のブロックルールと許可ルールを使用してサブエージェントのツール呼び出しを評価します。Claude が Agent ツールで開始したサブエージェントが終了すると、分類器は最終レポートが配信される前に、その作業と最終レポートもレビューします。このレビューは、[エージェントチーム](https://code.claude.com/docs/ja/agent-teams.md)のチームメイト以外のサブエージェントに対して実行されます。[auto モードでのサブエージェントの扱い](https://code.claude.com/docs/ja/permission-modes.md#how-auto-mode-evaluates-actions)を参照してください。
 
   メインの会話が `bypassPermissions` の状態でサブエージェントが権限を求める場合は、そのツール呼び出しが[どのモードでも自動承認されない操作](https://code.claude.com/docs/ja/permission-modes.md#actions-no-mode-auto-approves)のいずれかに該当するかどうかを確認してください。
 * メインの会話が `plan` モードの場合、サブエージェントが[エージェントチームのルール](https://code.claude.com/docs/ja/agent-teams.md#have-teammates-plan-before-implementing)の下で[エージェントチームのチームメイト](#subagent-names)として実行される場合を除き、設定した `permissionMode` にかかわらずサブエージェントは plan モードのままになります。`dontAsk` を設定した場合、サブエージェントはプロンプトも表示しません。plan モードで承認を求めることになる操作は、代わりに拒否されます。
@@ -1296,7 +1296,7 @@ autoCompactWindow: 200000
 フォークまたはサブエージェントのトランスクリプトが開いている場合、フォローアップメッセージと[スキル](https://code.claude.com/docs/ja/skills.md)はそのエージェントに送信されます。Claude Code v2.1.314 以降では、[`/btw`](https://code.claude.com/docs/ja/interactive-mode#ask-btw-about-a-subagent) は開いているトランスクリプトに基づいて回答します。その他の組み込みコマンドはメイン会話に送信されます。ただし、次の安全策があります：
 
 * `/compact`、`/clear`、`/rewind` はメイン会話に対して動作するため、このビューからこれらのいずれかを実行する前に、Claude Code は確認を求めます。
-* `/model` と `/fast` は、表示しているエージェントではなくメイン会話のモデルと fast mode を設定するため、このビューからは実行されません。
+* `/model` と `/fast` はメイン会話のモデルと fast mode を設定するため、このビューからは実行されません。
 
 表示しているエージェントが待機中の作業が完了する前にメッセージを読むようにするには、[`Ctrl+Enter` または `Ctrl+X Ctrl+S`](https://code.claude.com/docs/ja/keybindings#chat-actions) で送信します。エージェントが待機しているシェルコマンドやサブエージェントのうち、[バックグラウンド](https://code.claude.com/docs/ja/tools-reference.md#background-commands)に移動できるものはバックグラウンドに移動し、実行を続けます。エージェントが応答を書いている場合、またはバックグラウンドに移動できない作業を待っている場合は、そのまま処理を続け、それが完了した時点でメッセージを読みます。Claude Code v2.1.286 以降が必要です。
 

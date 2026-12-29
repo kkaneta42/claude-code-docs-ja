@@ -200,12 +200,9 @@ Claude Code は、組み込みの Grep および Glob ツールの結果から�
 /plugin install typescript-lsp@claude-plugins-official
 ```
 
-インストールが失敗した場合は、Claude Code が報告するメッセージに該当する項目を確認します。
+インストールエラーを解決するには、[プラグインのトラブルシューティング](https://code.claude.com/docs/ja/plugins/troubleshooting.md)でそのメッセージを検索してください。
 
-* `Marketplace "claude-plugins-official" not found`: `/plugin marketplace add anthropics/claude-plugins-official` でマーケットプレイスを追加してから、インストールを再試行します。
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`: マーケットプレイスカタログのローカルコピーが古くなっている可能性があります。`/plugin marketplace update claude-plugins-official` で更新してから、インストールを再試行します。再試行しても同じメッセージが表示される場合は、[Plugin not found in marketplace](https://code.claude.com/docs/ja/plugins/troubleshooting.md#plugin-not-found-in-marketplace) を参照してください。
-
-リポジトリ内のすべての人に対してプラグインをオンにするには、[`enabledPlugins` プロジェクト設定](https://code.claude.com/docs/ja/settings-reference#plugin-settings)に追加します。ただし、各自が[インストールする](https://code.claude.com/docs/ja/plugins/loading.md#enabled-in-project-settings-but-not-installed)必要があります。
+リポジトリ内のすべての人に対してプラグインをオンにするには、[`enabledPlugins` プロジェクト設定](https://code.claude.com/docs/ja/settings-reference#enabledplugins)に追加します。ただし、各自が[インストールする](https://code.claude.com/docs/ja/plugins/loading.md#enabled-in-project-settings-but-not-installed)必要があります。
 
 コード インテリジェンス プラグインには、各開発者のマシンに言語の言語サーバーバイナリが必要です。[各言語が必要とするバイナリ](https://code.claude.com/docs/ja/plugins/code-intelligence.md)を参照してください。公式マーケットプレイスからのインストールには、マーケットプレイスがホストされている GitHub へのネットワークアクセスが必要です。制限されたネットワークでは、代わりに[内部 Git ホストまたはローカルパスからマーケットプレイスを追加](https://code.claude.com/docs/ja/plugins/install.md#add-a-marketplace)してください。
 
@@ -470,9 +467,9 @@ monorepo/
 * オンデマンドで利用可能な api-testing スキルを持ちます
 * `.claude/`、`packages/api/`、`packages/shared/`、ルートレベルのファイルを含むワークツリーを作成し、ルート設定ファイルからワークツリー全体に適用される拒否ルール
 
-## パッケージにまたがる変更をスコープし、計画する
+## パッケージにまたがる変更の範囲を定め、計画する
 
-上記の設定は Claude が見るものを制御します。共有型を更新し、それを使用するすべての呼び出しサイトを更新するなど、単一の変更が複数のパッケージに触れる場合、タスクをスコープし、シーケンスする方法も結果に影響します。
+上記の設定は Claude が見るものを制御します。共有型を更新し、それを使用するすべての呼び出しサイトを更新するなど、単一の変更が複数のパッケージに触れる場合、タスクの範囲をどう定め、どの順序で進めるかも結果に影響します。
 
 クロスパッケージの変更を一貫性のあるものに保つのに役立つ 2 つの技術があります。
 

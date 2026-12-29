@@ -537,7 +537,7 @@ CI スクリプトから結果を確認するには、`aggregate-result.json` �
 * ケースの [`scaffold_script`](#add-setup-or-history-with-case-yaml) は `--scaffold` で実行されます
 * [読み取り専用セット以外のツール](#grant-tools)は `--allow-tools` で実行されます
 
-ケースの `allowed_tools` フィールドとスキル自体の `allowed-tools` フロントマターは、これらのいずれも拡大することはできません。ただし、Claude Code の[組み込みガード](https://code.claude.com/docs/ja/plugins/mods/admin.md#know-what-happens-by-default)がブロックする場合を除き、プラグイン内の [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) は引き続き[付与を超える呼び出しを許可](#grant-tools)できます。
+ケースの `allowed_tools` フィールドとスキル自体の `allowed-tools` フロントマターは、これらのいずれも拡大することはできません。ただし、Claude Code の[組み込みガード](https://code.claude.com/docs/ja/plugins/mods/admin.md#know-what-happens-by-default)がブロックする場合を除き、プラグイン内の [mod](https://code.claude.com/docs/ja/plugins/mods/overview.md) は引き続き[付与を超える呼び出しを許可](#plugin-hook-approvals)できます。
 
 ### 実行がどのように分離されるか
 
@@ -683,7 +683,7 @@ evals/
 
 ## トラブルシューティング
 
-これらは著者が最も頻繁に遭遇する問題であり、表示される内容に基づいてキーが付けられています。
+これらは著者が最も頻繁に遭遇する問題であり、表示される内容ごとに整理されています。
 
 ### 「plugin eval is currently in early access」
 

@@ -237,7 +237,7 @@ Claude がセッションをまたいで保存するメモである[自動メモ
 | Claude にプロジェクトコンテキストと規約を提供する | `CLAUDE.md` | プロジェクトまたはグローバル | [メモリ](https://code.claude.com/docs/ja/memory.md) |
 | 特定のツール呼び出しを許可またはブロックする | `settings.json` `permissions` または `hooks` | プロジェクトまたはグローバル | [権限](https://code.claude.com/docs/ja/permissions.md)、[フック](https://code.claude.com/docs/ja/hooks.md) |
 | ツール呼び出しの前後にスクリプトを実行する | `settings.json` `hooks` | プロジェクトまたはグローバル | [フック](https://code.claude.com/docs/ja/hooks.md) |
-| セッションの環境変数を設定する | `settings.json` `env` | プロジェクトまたはグローバル | [設定](https://code.claude.com/docs/ja/settings-reference.md#all-settings) |
+| セッションの環境変数を設定する | `settings.json` `env` | プロジェクトまたはグローバル | [設定](https://code.claude.com/docs/ja/settings-reference.md#env) |
 | 個人的なオーバーライドを git から除外する | `settings.local.json` | プロジェクトのみ | [設定スコープ](https://code.claude.com/docs/ja/settings.md#where-settings-live) |
 | `/name` で呼び出すプロンプトまたは機能を追加する | `skills/<name>/SKILL.md` | プロジェクトまたはグローバル | [スキル](https://code.claude.com/docs/ja/skills.md) |
 | 独自のツールを持つ特化した subagent を定義する | `agents/*.md` | プロジェクトまたはグローバル | [サブエージェント](https://code.claude.com/docs/ja/sub-agents.md) |
@@ -349,21 +349,29 @@ Claude Code は、[`cleanupPeriodDays`](https://code.claude.com/docs/ja/settings
   Claude Code は、これらのファイルから、別のマシンまたは別のコンテナ上のセッションが実行中かどうかを判断できません。複数のマシンまたはコンテナ間で `~/.claude` を共有している場合、実行中のセッションが [`claude agents --json`](https://code.claude.com/docs/ja/agent-view#list-sessions-as-json) に表示されないことがあります。
 * **`seed-admin/`**：[ultrareview](https://code.claude.com/docs/ja/ultrareview.md) または[クラウドセッションのアップロード](https://code.claude.com/docs/ja/claude-code-on-the-web.md#send-local-repositories-without-github)のためにリポジトリをパッケージ化する際に、Claude Code が作成する一時的な git ディレクトリです。アップロードが終了したとき、または中断された場合は後のセッションで、Claude Code はそのアップロードのディレクトリを削除し、`seed-admin/` 自体はそのまま残します。
 * **自動メモリ**：スイープは、プロジェクトの[自動メモリ](https://code.claude.com/docs/ja/memory.md#auto-memory)ディレクトリ `projects/<project>/memory/` 内のメモリファイルを削除しません。Claude Code は、保持期間全体が空だった場合にのみそのディレクトリを削除します。v2.1.228 より前では、スイープはメモリディレクトリ内のフォルダをセッションデータとして扱い、その下の古いファイルを削除できました。
-* **Claude Desktop および Cowork トランスクリプト**：Claude Code は、Claude Desktop または Cowork で開始または最後に続行したセッションのトランスクリプトを経過期間にかかわらず保持します。これらのトランスクリプトに保持期限を設けるには、[`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) を設定します。Claude Code v2.1.248 以降が必要です。それより前のバージョンでは、`cleanupPeriodDays` の後に削除します。
-
-  ただし、次のような場合、Claude Code はこれらのトランスクリプトを `cleanupPeriodDays` の経過後に削除します。
-
-  * [管理設定](https://code.claude.com/docs/ja/managed-settings.md)で `cleanupPeriodDays` が設定されている
-  * [HIPAA 設定がセッションに適用されている](https://code.claude.com/docs/ja/hipaa-setup.md#check-how-developers-sign-in-and-connect)
+* **Claude Desktop および Cowork トランスクリプト**：[Code タブのトランスクリプトの保持](#code-tab-transcript-retention)と [Cowork トランスクリプトの保持](#cowork-transcript-retention)を参照してください。
 
 Claude Code は、以下の場合に経過期間ベースのスイープをスキップします：
 
-* **ベアモード**：[`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode)で `claude -p` を実行する場合、Claude Code はそのセッションでスイープを実行しません。
+* **bare モード**：[`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode)で `claude -p` を実行する場合、Claude Code はそのセッションでスイープを実行しません。
 * **一時停止されたスイープ**：Claude Code が保持期間を安全に判定できない場合、スイープを一時停止します。その理由は [`retention_sweep` イベント](https://code.claude.com/docs/ja/monitoring-usage#retention-sweep-event)で報告されます。原因が読み込みまたは解析できない設定ファイルである場合、または `cleanupPeriodDays` や `desktopSessionCleanupPeriodDays` が設定された状態で設定エラーがある場合は、原因を修正するまで `/status` に警告が表示されます。
 
 [管理設定](https://code.claude.com/docs/ja/managed-settings.md)が `cleanupPeriodDays` を提供している場合、優先度の低い設定ファイルにエラーがあっても、Claude Code は管理値でスイープを実行します。
 
 組織内のマシンが設定した保持期間でスイープを実行していることを確認するには、[保持スイープを確認する](https://code.claude.com/docs/ja/monitoring-usage.md#check-the-retention-sweep)を参照してください。
+
+#### Code タブのトランスクリプトの保持
+
+デフォルトでは、Claude Code は、Claude Desktop の [Code タブ](https://code.claude.com/docs/ja/desktop.md)で開始または最後に続行したセッションのトランスクリプトを、経過期間にかかわらず保持します。上限を設定するには、[`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) 設定とそのバージョン要件を参照してください。
+
+組織の設定で必要とされる場合、Claude Code は上限を無視し、これらのトランスクリプトを `cleanupPeriodDays` の経過後に削除します。例えば次のような場合です：
+
+* [管理設定](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)の `cleanupPeriodDays` が有効になっている
+* [HIPAA 設定がセッションに適用されている](https://code.claude.com/docs/ja/hipaa-setup.md#check-how-developers-sign-in-and-connect)
+
+#### Cowork トランスクリプトの保持
+
+Claude Code は、終了したローカル Cowork セッションのトランスクリプトを、どれだけ古くても削除しません。Claude Desktop はそれらを削除することがあります（例えば [HIPAA 設定](https://claude.com/docs/cowork/hipaa-setup#when-claude-desktop-deletes-cowork-tasks)の下で）。セッションが開いている間、Claude Code はそのセッションがもう使用していないトランスクリプトを削除することがあります。例えば、[管理設定](https://code.claude.com/docs/ja/managed-settings.md#where-and-when-a-policy-applies)の `cleanupPeriodDays` がそのセッションで有効になっている場合です。
 
 ### セッションスクラッチパッドディレクトリ
 
@@ -411,8 +419,11 @@ Claude Code は、以下の場合に経過期間ベースのスイープをス�
 トランスクリプトと履歴は保存時に暗号化されません。OS ファイル権限が唯一の保護です。ツールが `.env` ファイルを読み込むか、コマンドが認証情報を出力する場合、その値は `projects/<project>/<session>.jsonl` に書き込まれます。露出を減らすには、以下の方法があります：
 
 * `cleanupPeriodDays` を低くして、Claude Code がトランスクリプトを保持する期間を短縮します
-* [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays)を設定して、Claude Desktop および Cowork トランスクリプトにも保持期限を設けます
-* [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/ja/env-vars)環境変数を設定して、任意のモードでトランスクリプトとプロンプト履歴の書き込みをスキップします。非対話モードでは、代わりに `-p` と一緒に `--no-session-persistence` を渡すか、TypeScript Agent SDK で `persistSession: false` を設定できます。Python SDK には同等のオプションがありません。
+* Claude Desktop の Code タブのトランスクリプトにも経過期間の上限を設けるには、[`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/ja/settings-reference#desktopsessioncleanupperioddays) 設定とそのバージョン要件を参照してください
+* 以下のいずれかのオプションでトランスクリプトの書き込みをスキップします。いずれの場合も、一部のセッションファイルは引き続きディスクに保存されます。例えば、デバッグログが有効な間の[デバッグログ](#cleaned-up-automatically)などです。
+  * **対話モード、`-p`、または Agent SDK のセッション**：[`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/ja/env-vars) 環境変数を設定します。これによりプロンプト履歴の書き込みもスキップされます
+  * **`-p` セッション**：`--no-session-persistence` フラグを渡します
+  * **TypeScript Agent SDK**：`persistSession` オプションを `false` に設定します
 * [権限ルール](https://code.claude.com/docs/ja/permissions.md)を使用して、認証情報ファイルの読み取りを拒否します
 
 ### ローカルデータをクリアする

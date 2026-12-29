@@ -36,7 +36,7 @@ API は各リクエストの開始部分（プリフィックスと呼ばれま�
 
 会話レイヤーへの追加では、システムプロンプトとプロジェクトコンテキストはキャッシュされたままです。システムプロンプトへの変更は、すべての後続コンテンツが異なるプリフィックスの後ろに配置されるようになるため、すべてを無効にします。3 番目の列は、完全なリストではなく一般的なトリガーを示しており、以下のセクションで完全なセットについて説明します。
 
-プリフィックスマッチルールは、このページのほとんどの動作を説明しています。たとえば、[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode) と [スキル読み込み](https://code.claude.com/docs/ja/skills.md) は、その命令を会話メッセージとして追加するため、キャッシュされたプリフィックスはそのままです。
+プリフィックスマッチルールは、このページのほとんどの動作を説明しています。たとえば、[plan モード](https://code.claude.com/docs/ja/permission-modes.md#analyze-before-you-edit-with-plan-mode) と [スキル読み込み](https://code.claude.com/docs/ja/skills.md#skill-content-lifecycle) は、その命令を会話メッセージとして追加するため、キャッシュされたプリフィックスはそのままです。
 
 レイヤーテーブルに表示されないが、キャッシュされたままになるものに影響する 2 つの設定があります。
 
@@ -233,7 +233,7 @@ Claude がすでに読んだソースファイルを編集しても、キャッ�
 
 セッション中にプロジェクトルートまたはユーザーレベルの CLAUDE.md を編集しても、キャッシュされたプレフィックスはそのまま残ります。Claude Code はこれらのファイルをセッション開始時に読み取り、メモリに保持します。再読み込みするには、`/clear` または `/compact` を実行するか、Claude Code を再起動します。
 
-[サブディレクトリ内のネストされた CLAUDE.md ファイル](https://code.claude.com/docs/ja/memory.md)と[`paths:` フロントマターを持つルール](https://code.claude.com/docs/ja/memory#path-specific-rules)は、後から必要に応じて読み込まれます。読み込まれる前にユーザーが自分で編集した場合、その編集は反映されます。読み込まれた後は、その内容が会話履歴の一部となるため、セッションの途中で編集しても、すでに読み込まれた内容がさかのぼって変更されることはありません。
+[サブディレクトリ内のネストされた CLAUDE.md ファイル](https://code.claude.com/docs/ja/memory.md#how-claude-md-files-load)と[`paths:` フロントマターを持つルール](https://code.claude.com/docs/ja/memory#path-specific-rules)は、後から必要に応じて読み込まれます。読み込まれる前にユーザーが自分で編集した場合、その編集は反映されます。読み込まれた後は、その内容が会話履歴の一部となるため、セッションの途中で編集しても、すでに読み込まれた内容がさかのぼって変更されることはありません。
 
 ### 権限モードを変更する
 

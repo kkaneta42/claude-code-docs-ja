@@ -417,7 +417,7 @@ Claude Code は v2.1.290 以降で、貼り付けられた画像パスとディ�
 > * ファイルを含むディレクトリから実行される `grep -r pattern .` のように、ファイル名を指定せずにファイルを読み取るコマンド
 > * ファイル自体を開く Python や Node のスクリプトのように、間接的にファイルを読み書きするサブプロセス
 >
-> サンドボックス化されたシェルコマンドにオペレーティングシステムによる制限を追加するには、[サンドボックスを有効にし](https://code.claude.com/docs/ja/sandboxing.md)、[サンドボックス外での再試行をオフにしてください](https://code.claude.com/docs/ja/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。
+> サンドボックス化されたシェルコマンドにオペレーティングシステムによる制限を追加するには、[サンドボックスを有効にし](https://code.claude.com/docs/ja/sandbox-setup.md#get-started)、[サンドボックス外での再試行をオフにしてください](https://code.claude.com/docs/ja/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。
 
 #### MCP サーバーを介したファイルアクセスを制限する
 

@@ -27,7 +27,7 @@ agent:
 | [`advisorModel`](#advisormodel) | advisor は非推奨であり、2027 年 1 月以降オフになります。Claude が [advisor ツール](https://code.claude.com/docs/ja/advisor.md)に問い合わせたときに応答するモデルを選択します | モデルと応答 | Any file |
 | [`agent`](#agent) | 名前付きの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)として、そのプロンプト、ツール、モデルでセッションを開始します | エージェント、セッション、worktree | Any file |
 | [`agentPushNotifEnabled`](#agentpushnotifenabled) | Claude が必要と判断したときに[スマートフォンへのプッシュ通知](https://code.claude.com/docs/ja/remote-control.md#mobile-push-notifications)を送信できるようにします | リモート、デスクトップ、通知 | Any file |
-| [`allowAllClaudeAiMcps`](#allowallclaudeaimcps) | デプロイされた [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp#exclusive-control-with-managed-mcp-json) と併せて、Claude Code が自ら取得する [claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md)を読み込みます | MCP | Managed |
+| [`allowAllClaudeAiMcps`](#allowallclaudeaimcps) | デプロイされた [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp#exclusive-control-with-managed-mcp-json) と併せて、Claude Code が自ら取得する [claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)を読み込みます | MCP | Managed |
 | [`allowClaudeInChromeWithManagedMcp`](#allowclaudeinchromewithmanagedmcp) | デプロイされた [`managed-mcp.json`](https://code.claude.com/docs/ja/managed-mcp#exclusive-control-with-managed-mcp-json) と併せて、組み込みの [Claude in Chrome](https://code.claude.com/docs/ja/chrome.md) サーバーを実行できるようにします | MCP | Managed |
 | [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids) | マシンがその設定を受け入れる Enterprise Admin Console の組織を列挙します | 認証とプロバイダー | Managed |
 | [`allowedChannelPlugins`](#allowedchannelplugins) | メッセージをプッシュできる[チャネルプラグイン](https://code.claude.com/docs/ja/channels.md#restrict-which-channel-plugins-can-run)のデフォルトの許可リストを置き換えます | プラグインとスキル | Managed |
@@ -85,7 +85,7 @@ agent:
 | [`deniedMcpServers`](#deniedmcpservers) | URL、コマンド、または名前で特定の [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)をブロックします | MCP | Any file |
 | [`deniedModels`](#deniedmodels) | `availableModels` が許可するものも含め、[特定のモデルをブロック](https://code.claude.com/docs/ja/model-config.md#block-specific-models-or-versions)します | モデルと応答 | Managed |
 | [`desktopMcpServersListScope`](#desktopmcpserverslistscope) | [デスクトップアプリ](https://code.claude.com/docs/ja/desktop.md)で追加されたサーバーに対して、管理された [MCP](https://code.claude.com/docs/ja/mcp.md) リストをどこに適用するかを選択します | MCP | Managed |
-| [`desktopSessionCleanupPeriodDays`](#desktopsessioncleanupperioddays) | [Claude Desktop と Cowork のトランスクリプト](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)の保持期限を日数で設定します | プライバシーとテレメトリ | User or managed |
+| [`desktopSessionCleanupPeriodDays`](#desktopsessioncleanupperioddays) | Claude Desktop の Code タブのトランスクリプトの保持期限を日数で設定します | プライバシーとテレメトリ | User or managed |
 | [`dialogExpiry`](#dialogexpiry) | 転送されたダイアログに [Remote Control](https://code.claude.com/docs/ja/remote-control.md) または SDK ホストが応答するのを Claude Code が待機する時間を設定します。この時間を過ぎるとダイアログはキャンセルされます | インターフェースとターミナル | User or managed |
 | [`diffTool`](#difftool) | Claude が提案するファイル変更を [VS Code](https://code.claude.com/docs/ja/vs-code.md) または [JetBrains](https://code.claude.com/docs/ja/jetbrains.md#features) の差分ビューアーで開くか、ターミナルに表示したままにするかを選択します | グローバル設定 | Global config |
 | [`disableAgentView`](#disableagentview) | バックグラウンドエージェントと[エージェントビュー](https://code.claude.com/docs/ja/agent-view.md)をオフにします | エージェント、セッション、worktree | Any file |
@@ -119,7 +119,7 @@ agent:
 | [`enforceAvailableModels`](#enforceavailablemodels) | [`/model` の Default の選択肢](https://code.claude.com/docs/ja/model-config#enforce-the-allowlist-for-the-default-model)を `availableModels` の許可リスト内に保ちます | モデルと応答 | Any file |
 | [`env`](#env) | すべてのセッションとそのサブプロセスに[環境変数](https://code.claude.com/docs/ja/env-vars.md#in-settings-files)を設定します | メモリとコンテキスト | Any file |
 | [`externalEditorContext`](#externaleditorcontext) | [Ctrl+G](https://code.claude.com/docs/ja/interactive-mode.md#general-controls) を押して編集するときに、Claude の最後の応答をコメントとして表示します | グローバル設定 | Global config |
-| [`extraKnownMarketplaces`](#extraknownmarketplaces) | リポジトリまたは組織の[マーケットプレイス](https://code.claude.com/docs/ja/plugins/overview.md)を登録します | プラグインとスキル | Any file |
+| [`extraKnownMarketplaces`](#extraknownmarketplaces) | リポジトリまたは組織の[マーケットプレイス](https://code.claude.com/docs/ja/plugins/overview.md#get-plugins-from-a-marketplace)を登録します | プラグインとスキル | Any file |
 | [`fallbackModel`](#fallbackmodel) | プライマリモデルが過負荷のときに使用する[バックアップモデル](https://code.claude.com/docs/ja/model-config.md#fallback-model-chains)を指定します | モデルと応答 | Any file |
 | [`fastMode`](#fastmode) | 利用可能なセッションで [fast mode](https://code.claude.com/docs/ja/fast-mode.md) をオンにします | モデルと応答 | Any file |
 | [`fastModePerSessionOptIn`](#fastmodepersessionoptin) | 開発者がセッションごとに [fast mode](https://code.claude.com/docs/ja/fast-mode.md) をオンにすることを必須にします | モデルと応答 | Any file |
@@ -127,7 +127,7 @@ agent:
 | [`feedbackSurveyRate`](#feedbacksurveyrate) | [セッション品質アンケート](https://code.claude.com/docs/ja/data-usage.md#session-quality-surveys)が表示される頻度を変更します | プライバシーとテレメトリ | Any file |
 | [`fileCheckpointingEnabled`](#filecheckpointingenabled) | [`/rewind`](https://code.claude.com/docs/ja/checkpointing) が復元するファイルスナップショットをオフまたはオンにします | メモリとコンテキスト | Any file |
 | [`fileSuggestion`](#filesuggestion) | 独自のコマンドから [`@` ファイルのオートコンプリート](https://code.claude.com/docs/ja/interactive-mode#quick-commands)を提供します | インターフェースとターミナル | Any file |
-| [`footerLinksRegexes`](#footerlinksregexes) | 出力内の issue ID やレビュー ID を、入力ボックスの下の[クリック可能なリンク](https://code.claude.com/docs/ja/statusline.md#clickable-links)にします | インターフェースとターミナル | User or managed |
+| [`footerLinksRegexes`](#footerlinksregexes) | 出力内の issue ID やレビュー ID を、入力ボックスの下のクリック可能なリンクにします | インターフェースとターミナル | User or managed |
 | [`forceLoginGatewayUrl`](#forcelogingatewayurl) | ログイン画面が接続する[ゲートウェイ URL](https://code.claude.com/docs/ja/claude-apps-gateway#set-the-gateway-url) を設定します | 認証とプロバイダー | User or managed |
 | [`forceLoginMethod`](#forceloginmethod) | [ログインを制限](https://code.claude.com/docs/ja/authentication.md#restrict-login-to-your-organization)し、claude.ai、Claude Console、または[クラウドゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)のいずれかに限定します | 認証とプロバイダー | Any file |
 | [`forceLoginOrgUUID`](#forceloginorguuid) | [claude.ai へのログインを組織に固定](https://code.claude.com/docs/ja/authentication.md#restrict-login-to-your-organization)します。これを強制するのは管理設定のみです | 認証とプロバイダー | Any file |
@@ -135,7 +135,7 @@ agent:
 | [`gatewayInternalNetworks`](#gatewayinternalnetworks) | 組織が内部で使用しているパブリック IPv4 空間上の[クラウドゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)に `/login` が到達できるようにします | 認証とプロバイダー | Managed |
 | [`gcpAuthRefresh`](#gcpauthrefresh) | 独自のコマンドで [Google Cloud の認証情報](https://code.claude.com/docs/ja/google-vertex-ai.md#advanced-credential-configuration)を更新します | 認証とプロバイダー | Any file |
 | [`hooks`](#hooks) | Claude Code のライフサイクルの各時点で、独自のコマンドを[フック](https://code.claude.com/docs/ja/hooks.md)として実行します | フックと自動化 | Any file |
-| [`httpHookAllowedEnvVars`](#httphookallowedenvvars) | [HTTP フック](https://code.claude.com/docs/ja/hooks.md)がヘッダーに含められる環境変数を制限します | フックと自動化 | Any file |
+| [`httpHookAllowedEnvVars`](#httphookallowedenvvars) | [HTTP フック](https://code.claude.com/docs/ja/hooks.md#http-hook-fields)がヘッダーに含められる環境変数を制限します | フックと自動化 | Any file |
 | [`idleCompaction`](#idlecompaction) | 離席中の長い会話を Claude Code が圧縮しないようにします | メモリとコンテキスト | Any file |
 | [`includeCoAuthoredBy`](#includecoauthoredby) | 非推奨です。コミットと PR の帰属表示を非表示にしたり変更したりするには `attribution` を使用します | Git と帰属表示 | Any file |
 | [`includeGitInstructions`](#includegitinstructions) | 組み込みのコミットおよび PR の指示を Claude のコンテキストから削除します | Git と帰属表示 | Any file |
@@ -150,9 +150,9 @@ agent:
 | [`maxEffortLevel`](#maxeffortlevel) | すべてのプロバイダーで、すべてのモデルまたはモデルごとに [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)の上限を設定します | モデルと応答 | Any file |
 | [`maxProseWidth`](#maxprosewidth) | 幅の広いターミナルで、Claude の応答の文章の幅の上限を設定します | インターフェースとターミナル | Any file |
 | [`minimumVersion`](#minimumversion) | [自動更新](https://code.claude.com/docs/ja/setup.md#pin-a-minimum-version)が特定のバージョン未満をインストールしないようにします | 更新とバージョン管理 | Any file |
-| [`model`](#model) | Claude Code の起動時の[モデル](https://code.claude.com/docs/ja/model-config.md#set-a-default-model-for-new-sessions)を変更します | モデルと応答 | Any file |
+| [`model`](#model) | Claude Code の起動時の[モデル](https://code.claude.com/docs/ja/model-config.md#setting-your-model)を変更します | モデルと応答 | Any file |
 | [`modelOverrides`](#modeloverrides) | Bedrock ARN など、[モデル ID をプロバイダーの ID にマッピング](https://code.claude.com/docs/ja/model-config.md#override-model-ids-per-version)します | モデルと応答 | Any file |
-| [`modelPicker`](#modelpicker) | [`/model` ピッカー](https://code.claude.com/docs/ja/model-config#available-models)に表示するモデルを、独自の順序と独自のラベルで選択します | モデルと応答 | User or managed |
+| [`modelPicker`](#modelpicker) | [`/model` ピッカー](https://code.claude.com/docs/ja/model-config#setting-your-model)に表示するモデルを、独自の順序と独自のラベルで選択します | モデルと応答 | User or managed |
 | [`modelPricing`](#modelpricing) | 定価ではなく、組織の契約料金で支出を報告します | モデルと応答 | Managed |
 | [`modelSettings`](#modelsettings) | モデルごとに保存済みの [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level)または[自動圧縮ウィンドウ](https://code.claude.com/docs/ja/model-config.md#set-the-auto-compact-window)を保持するか、特定のモデルの effort に上限を設定します | モデルと応答 | Any file |
 | [`otelHeadersHelper`](#otelheadershelper) | 独自のコマンドで、ローテーションする [OpenTelemetry](https://code.claude.com/docs/ja/monitoring-usage.md#dynamic-headers) ヘッダーを生成します | 認証とプロバイダー | Any file |
@@ -1964,7 +1964,7 @@ Claude Code は、一般的な認証情報の場所もデフォルトで隠し�
 
 `deny` によるファイル保護はファイルシステムレイヤーの一部であるため、[ファイルシステムの隔離を無効にする](#sandbox-filesystem-disabled)と適用されません。`envVars` エントリは引き続き適用されます。
 
-[`--setting-sources`](https://code.claude.com/docs/ja/cli-reference) で設定ソースを除外すると、そのエントリの一部またはすべてが適用されなくなります。
+[`--setting-sources`](https://code.claude.com/docs/ja/cli-reference#cli-flags) で設定ソースを除外すると、そのエントリの一部またはすべてが適用されなくなります。
 
 * **プロジェクト設定またはローカル設定**: どのエントリも適用されません
 * **ユーザー設定**: `deny` エントリは引き続き適用され、ファイルのマスクは読み取りブロックになりますが、変数のマスクは破棄されるため、コマンドは実際の値を参照します
@@ -6066,7 +6066,7 @@ Project 別の使用状況は [自己申告](https://support.claude.com/en/artic
 
 Claude Code が [セッショントランスクリプトおよび他のアプリケーションデータ](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically) を削除する前に保持する日数を設定します。Claude Code はセッション開始後にバックグラウンド削除を実行します。保持期間を安全に判定できる限り実行されます。削除スイープはメッセージを表示せずにトランスクリプトを削除するため、保持期間より長く使用していないセッションは [`/resume`](https://code.claude.com/docs/ja/sessions#resume-a-session) ピッカーに表示されなくなります。
 
-デフォルトでは、Claude Code は Claude Desktop または Cowork で開始または最後に続行したセッションのトランスクリプトを、このキーを自分で設定した場合でも、この期間を過ぎても保持します。HIPAA 設定の場合など、[一部のケースではこの期間が引き続き適用されます](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)。v2.1.248 より前は、Claude Code はこの期間の経過後にそれらを削除していました。
+デフォルトでは、Claude Code は Claude Desktop または Cowork で開始または最後に続行したセッションのトランスクリプトを、管理設定以外でこのキーに何を設定していても、この期間を過ぎても保持します。HIPAA 設定の場合など、[一部のケースではこの期間が引き続き適用されます](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)。
 
 * **スコープ**: [`Any file`](#scopes)
 * **型**: 日数、整数、最小値 `1`
@@ -6082,9 +6082,9 @@ Claude Code が [セッショントランスクリプトおよび他のアプリ
 
 ### `desktopSessionCleanupPeriodDays`
 
-Claude Desktop または Cowork で開始または最後に続行したセッションのトランスクリプトに対して、日数での保持期限を設定します。このキーがない場合、Claude Desktop で削除したセッションなどのケースを除き、Claude Code は [それらのトランスクリプトを経過期間にかかわらず保持します](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)。Claude Code v2.1.248 以降が必要です。
+Claude Desktop の Code タブで開始または最後に続行したセッションのトランスクリプトに対して、日数での保持期限を設定します。デフォルトでは、Claude Desktop でセッションを削除した場合などのケースを除き、Claude Code は [それらのトランスクリプトを経過期間にかかわらず保持します](https://code.claude.com/docs/ja/claude-directory.md#code-tab-transcript-retention)。Code タブにまだ表示されているセッションにもこの制限を適用するには、Claude Desktop v4.16336.0 以降が必要です。
 
-Claude Code は各トランスクリプトが、この制限と [`cleanupPeriodDays`](#cleanupperioddays) の両方より古い場合に削除します。したがって、`cleanupPeriodDays` がデフォルトの 30 の場合、`7` の値でも 30 日間保持されます。[自動クリーンアップ](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically) には、代わりに `cleanupPeriodDays` が適用され、Claude Code がこのキーを無視するケースが記載されています。
+Claude Code は、各トランスクリプトの更新日時がこの制限と [`cleanupPeriodDays`](#cleanupperioddays) の両方より古くなった時点で、そのトランスクリプトを削除します。`cleanupPeriodDays` がデフォルトの 30 の場合、`7` の値でもトランスクリプトは 30 日間保持されます。代わりに `cleanupPeriodDays` 設定が適用されるケースについては、[Code タブのトランスクリプト保持](https://code.claude.com/docs/ja/claude-directory.md#code-tab-transcript-retention) を参照してください。Cowork については、[Cowork のトランスクリプト保持](https://code.claude.com/docs/ja/claude-directory.md#cowork-transcript-retention) を参照してください。
 
 * **スコープ**: [`User or managed`](#scopes)。Claude Code は `--settings` で渡すファイルからキーを読み込み、プロジェクトおよびローカル設定では無視します。
 * **型**: 日数、整数、最小値 `0`
@@ -6095,6 +6095,8 @@ Claude Code は各トランスクリプトが、この制限と [`cleanupPeriodD
   "desktopSessionCleanupPeriodDays": 90
 }
 ```
+
+制限が有効になった日から、Code タブにすでに一覧表示されている古いセッションのトランスクリプトは、その制限または `cleanupPeriodDays` のいずれか長いほうの期間まで保持される場合があります。
 
 ### `feedbackDrafts`
 
@@ -6139,7 +6141,7 @@ Claude Code は各トランスクリプトが、この制限と [`cleanupPeriodD
 
 ## エンタープライズ設定と管理設定
 
-組織が管理設定の算出、更新、組み合わせに使用するキーです。[管理設定をセットアップする](https://code.claude.com/docs/ja/admin-setup.md)を参照してください。
+組織が管理設定の算出、更新、組み合わせに使用するキーです。[管理設定をデプロイする](https://code.claude.com/docs/ja/managed-settings.md)を参照してください。
 
 ### `disableSideloadFlags`
 
@@ -6447,7 +6449,7 @@ Claude Code は `settings.json` でこのキーを無視します。
 
 ### `autoInstallIdeExtension`
 
-外部ターミナルから [`/ide`](https://code.claude.com/docs/ja/commands) コマンドを実行したときに、実行中の VS Code、Cursor、または Devin Desktop に Claude Code IDE 拡張機能をインストールできるようにします。Claude Code は `claude` の起動時に拡張機能をインストールまたは更新しません。v2.1.318 より前では、これらのエディタのいずれかのターミナルで `claude` を起動すると、このキーが `false` でない限り、Claude Code は拡張機能をインストールまたは更新します。
+外部ターミナルから [`/ide`](https://code.claude.com/docs/ja/commands#all-commands) コマンドを実行したときに、実行中の VS Code、Cursor、または Devin Desktop に Claude Code IDE 拡張機能をインストールできるようにします。Claude Code は `claude` の起動時に拡張機能をインストールまたは更新しません。v2.1.318 より前では、これらのエディタのいずれかのターミナルで `claude` を起動すると、このキーが `false` でない限り、Claude Code は拡張機能をインストールまたは更新します。
 
 VS Code または JetBrains ターミナル内で Claude Code を実行する場合、`/config` に **Auto-install IDE extension** として表示されます。
 
@@ -6468,7 +6470,7 @@ Claude Code は `settings.json` でこのキーを無視します。
 
 ### `claudeInChromeDefaultEnabled`
 
-[Chrome 統合](https://code.claude.com/docs/ja/chrome.md)をオンにして、毎回 `--chrome` を渡さずにすべてのインタラクティブ CLI セッションを開始します。[`claude remote-control`](https://code.claude.com/docs/ja/remote-control) を実行する場合、[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)スレッドの 1 つに対して開始するセッションもこのキーに従います。ただし、`bypassPermissions` モードの場合は除きます。Claude Code v2.1.287 以降では、このキーは [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome)のセッションにも適用されます。詳しくは [Chrome をデフォルトで有効にする](https://code.claude.com/docs/ja/chrome.md#enable-chrome-by-default)を参照してください。
+[Chrome 統合](https://code.claude.com/docs/ja/chrome.md)をオンにして、毎回 `--chrome` を渡さずにすべてのインタラクティブ CLI セッションを開始します。[`claude remote-control`](https://code.claude.com/docs/ja/remote-control#start-a-remote-control-session) を実行する場合、[プロジェクト](https://code.claude.com/docs/ja/claude-projects.md)スレッドの 1 つに対して開始するセッションもこのキーに従います。ただし、`bypassPermissions` モードの場合は除きます。Claude Code v2.1.287 以降では、このキーは [VS Code 拡張機能](https://code.claude.com/docs/ja/vs-code-guide.md#automate-browser-tasks-with-chrome)のセッションにも適用されます。詳しくは [Chrome をデフォルトで有効にする](https://code.claude.com/docs/ja/chrome.md#enable-chrome-by-default)を参照してください。
 
 `/chrome` から Chrome をデフォルトでオンにするか、[「Claude in Chrome extension detected」ダイアログ](https://code.claude.com/docs/ja/chrome.md#answer-the-startup-dialog)に応答すると、このキーが設定されます。`/config` に **Claude in Chrome enabled by default** として表示されます。
 
@@ -6477,7 +6479,7 @@ Claude Code は `settings.json` でこのキーを無視します。
   * `true`: Claude Code は `--chrome` を渡すときと同様に、インタラクティブ CLI セッションが開始するときに Chrome 統合をオンにします。VS Code 拡張機能では、セッションは開始時にブラウザに接続します
   * `false`: インタラクティブ CLI セッションは Chrome 統合をオフで開始し、Claude Code は[セットアップを提案するのを停止](https://code.claude.com/docs/ja/chrome.md#install-the-extension-when-claude-asks)します。1 つのインタラクティブセッションでオンにするには `--chrome` を渡してください。VS Code 拡張機能では、キーが未設定の場合と同様に、`@browser` と入力したときにセッションが接続します
 * **デフォルト**: 未設定。Chrome 統合はオフで、Claude Code はセットアップを提案できます
-* **セッションごとの上書き**: `--chrome` と [`--no-chrome`](https://code.claude.com/docs/ja/cli-reference) はこのキーより優先され、1 つのインタラクティブセッションで機能します
+* **セッションごとの上書き**: `--chrome` と [`--no-chrome`](https://code.claude.com/docs/ja/cli-reference#cli-flags) はこのキーより優先され、1 つのインタラクティブセッションで機能します
 
 ```json ~/.claude.json theme={null}
 {
@@ -6489,7 +6491,7 @@ Claude Code は `settings.json` でこのキーを無視します。
 
 ### `copyFullResponse`
 
-[`/copy`](https://code.claude.com/docs/ja/commands) がピッカーを表示せずに、毎回完全な応答をコピーするようにします。そのピッカーで **Always copy full response** を選択すると、このキーが `true` に設定されます。`/config` に **Skip the /copy picker** として表示されます。
+[`/copy`](https://code.claude.com/docs/ja/commands#all-commands) がピッカーを表示せずに、毎回完全な応答をコピーするようにします。そのピッカーで **Always copy full response** を選択すると、このキーが `true` に設定されます。`/config` に **Skip the /copy picker** として表示されます。
 
 * **スコープ**: [`Global config`](#scopes)
 * **型**: ブール値
@@ -6675,6 +6677,6 @@ v2.1.233 までは、プロンプトでモデルを指定しなかった[エー�
 * [環境変数](https://code.claude.com/docs/ja/env-vars.md)：Claude Code を制御する変数
 * [Claude で利用可能なツール](https://code.claude.com/docs/ja/tools-reference.md)：組み込みツールとそれぞれの動作
 * [設定ファイルの例](https://code.claude.com/docs/ja/settings-example.md)：個人用ファイル、チームファイル、および組織の管理ファイル
-* [管理設定をセットアップする](https://code.claude.com/docs/ja/admin-setup.md)：組織が何を強制するかを決定する方法
+* [組織向けに Claude Code をセットアップする](https://code.claude.com/docs/ja/admin-setup.md)：組織が何を強制するかを決定する方法
 * [管理設定をデプロイする](https://code.claude.com/docs/ja/managed-settings.md)：配信メカニズム、管理層内の優先順位、および管理設定の無効なエントリ
 * [設定をデバッグする](https://code.claude.com/docs/ja/debug-your-config.md)：`claude doctor` コマンドで無効な設定ファイルを見つける

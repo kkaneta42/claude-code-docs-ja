@@ -14,7 +14,7 @@ agent:
 
 > Claude Code が使用できるツールのリファレンス。権限ルールの形式とツール別の動作を含みます。
 
-Claude Code は、コードベースを理解および変更するのに役立つ組み込みツールのセットにアクセスできます。ツール名は、[権限ルール](https://code.claude.com/docs/ja/permissions.md#tool-specific-permission-rules)、[サブエージェントツールリスト](https://code.claude.com/docs/ja/sub-agents.md)、および[フック matcher](https://code.claude.com/docs/ja/hooks.md)で使用する正確な文字列です。
+Claude Code は、コードベースを理解および変更するのに役立つ組み込みツールのセットにアクセスできます。ツール名は、[権限ルール](https://code.claude.com/docs/ja/permissions.md#tool-specific-permission-rules)、[サブエージェントツールリスト](https://code.claude.com/docs/ja/sub-agents.md#restrict-which-tools-a-subagent-can-use)、および[フック matcher](https://code.claude.com/docs/ja/hooks.md#matcher-patterns)で使用する正確な文字列です。
 
 Claude が使用できるツールと、いつ最初に確認するかを制御するには、設定の[権限ルール](https://code.claude.com/docs/ja/permissions.md#tool-specific-permission-rules)、[フック](https://code.claude.com/docs/ja/hooks.md)、または[サブエージェントのツールリスト](https://code.claude.com/docs/ja/sub-agents.md#supported-frontmatter-fields)を設定します。ツール名を受け入れる各場所については、[権限ルールとフックでツールを設定する](#configure-tools-with-permission-rules-and-hooks)を参照してください。
 
@@ -90,7 +90,7 @@ Claude が使用できるツールと、いつ最初に確認するかを制御�
 ほとんどの場合、Claude がこれらのツールをいつ使用するかを決定するため、Claude と対話するときに自分でツール名を指定する必要はありません。権限やその他の設定を定義するときにツール名を直接参照します。
 
 * 設定の [`permissions.allow`](https://code.claude.com/docs/ja/settings-reference#permissions-allow) と [`permissions.deny`](https://code.claude.com/docs/ja/settings-reference#permissions-deny)、および `/permissions` インターフェース内
-* [CLI フラグ](https://code.claude.com/docs/ja/cli-reference.md)の `--allowedTools` と `--disallowedTools`。`--allowedTools` フラグを使用すると、[スクリプト内でツールを事前承認](https://code.claude.com/docs/ja/headless.md#auto-approve-tools)できます
+* [CLI フラグ](https://code.claude.com/docs/ja/cli-reference.md#cli-flags)の `--allowedTools` と `--disallowedTools`。`--allowedTools` フラグを使用すると、[スクリプト内でツールを事前承認](https://code.claude.com/docs/ja/headless.md#auto-approve-tools)できます
 * Agent SDK の [`allowedTools` と `disallowedTools`](https://code.claude.com/docs/ja/agent-sdk/permissions#allow-and-deny-rules) オプション内
 * [スキルの `allowed-tools`](https://code.claude.com/docs/ja/skills#frontmatter-reference) frontmatter 内
 
@@ -336,7 +336,7 @@ CLI では、このツールは以下のすべてが当てはまる場合にの�
   * [Agent SDK](https://code.claude.com/docs/ja/agent-sdk/overview.md) TypeScript および Python パッケージを通じたセッション
   * [GitHub Actions](https://code.claude.com/docs/ja/github-actions.md)
   * [クラウドセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md)
-* **スタートアップモード**: [`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) セッションではありません。ベアモードはシェルとファイルツールのみをロードするため、このツールはそこに登録されません。
+* **スタートアップモード**: [`--bare`](https://code.claude.com/docs/ja/headless#start-faster-with-bare-mode) セッションではありません。bare モードはシェルとファイルツールのみをロードするため、このツールはそこに登録されません。
 * **プロバイダー**: [Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Claude Platform on AWS](https://code.claude.com/docs/ja/claude-platform-on-aws.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) では利用できません。また、[クラウドゲートウェイ](https://code.claude.com/docs/ja/claude-apps-gateway)を通じてサインインしたセッションでも利用できません。
 
 ## EnterWorktree ツールの動作
@@ -396,7 +396,7 @@ Claude Code は Grep 呼び出しの権限を、検索 `path` が存在するか
 存在することがわかっているテキストに対して Bash ツールでの Claude の `grep` が一致を見つけられない場合、そのファイルがスキップされている可能性があります。
 
 * macOS、Linux、WSL ではデフォルトで、Claude のシェルの `grep` は[組み込みの `ugrep`](#glob-tool-behavior) です。再帰検索ではバイナリファイルと gitignore されたファイルが除外されます。
-* これらのファイルを検索するには、システムの `grep` を実行する `command grep -ra` を使用するよう Claude に依頼してください。
+* これらのファイルの内容を検索するには、システムの `grep` を実行する `command grep -ra` を使用するよう Claude に依頼してください。
 
 ## LSP ツールの動作
 
@@ -546,7 +546,7 @@ Bash の拒否ルールと併せて PowerShell ツールをオンのままにす
 
 3 つの追加設定は PowerShell が使用される場所を制御します。
 
-* [`settings.json`](https://code.claude.com/docs/ja/settings-reference#all-settings) の `"defaultShell": "powershell"`: インタラクティブな `!` コマンドを PowerShell を経由してルーティングします。PowerShell ツールが有効になっている必要があります。
+* [`settings.json`](https://code.claude.com/docs/ja/settings-reference#defaultshell) の `"defaultShell": "powershell"`: インタラクティブな `!` コマンドを PowerShell を経由してルーティングします。PowerShell ツールが有効になっている必要があります。
 * 個別の[コマンドフック](https://code.claude.com/docs/ja/hooks.md#command-hook-fields)の `"shell": "powershell"`: そのフックを PowerShell で実行します。フックは PowerShell を直接起動するため、`CLAUDE_CODE_USE_POWERSHELL_TOOL` に関係なく機能します。
 * [スキルフロントマター](https://code.claude.com/docs/ja/skills.md#frontmatter-reference)の `shell: powershell`: `` !`command` `` ブロックを PowerShell で実行します。PowerShell ツールが有効になっている必要があります。
 

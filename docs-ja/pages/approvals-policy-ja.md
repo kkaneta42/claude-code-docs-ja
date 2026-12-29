@@ -14,11 +14,11 @@ agent:
 
 > Claude Approvals のポリシーファイル `.claude/approvals.yml` のリファレンスです。キー、ルールの組み合わせ方、承認のカウント方法、ポリシーの例を説明します。
 
-ポリシーファイル `.claude/approvals.yml` は、プルリクエストを誰が承認する必要があるか、また Claude がいつ承認してよいかを [Claude Approvals](https://code.claude.com/docs/ja/approvals.md) に伝えます。ここでは、そのキー、ルールの組み合わせ方、承認のカウント方法を確認できます。
+ポリシーファイル `.claude/approvals.yml` は、プルリクエストを誰が承認する必要があるか、また Claude がいつ承認してよいかを [Claude Approvals](https://code.claude.com/docs/ja/approvals.md) に伝えます。
 
-> [!TIP]
+> [!NOTE]
 >
-> Approvals をセットアップして **Claude Approvals** チェックを必須にするには、[Claude Approvals をセットアップする](https://code.claude.com/docs/ja/approvals-setup.md)を参照してください。チェックのタイトルの意味を確認するには、[プルリクエストで Claude Approvals を使用する](https://code.claude.com/docs/ja/approvals-pull-requests.md)を参照してください。チェックが拒否するファイルについては、[Approvals が拒否するポリシーファイルを修正する](https://code.claude.com/docs/ja/approvals-troubleshooting.md#fix-a-policy-file-that-approvals-refuses)を参照してください。`repo/<name>` 分類器を定義するには、[Claude Approvals の分類器](https://code.claude.com/docs/ja/approvals-classifiers.md)を参照してください。
+> プルリクエストの **Claude Approvals** チェックのタイトルの意味を確認するには、[プルリクエストで Claude Approvals を使用する](https://code.claude.com/docs/ja/approvals-pull-requests.md)を参照してください。
 
 ## ポリシーファイルの仕組み
 
@@ -64,7 +64,7 @@ rules:
 
 ポリシーファイルをリポジトリのルートに `.claude/approvals.yml` として保存し、デフォルトブランチにマージします。Approvals はデフォルトブランチからポリシーファイルを読み込むため、マージされた時点でファイルのルールが適用されます。
 
-ファイル名を `.claude/approvals.yaml` にすることもできます。Approvals は `.yml` ファイルがない場合にこれを読み込みます。ディレクトリに独自のルールを与えるには、[そのディレクトリにポリシーファイル](#policy-files-in-subdirectories)を追加します。
+ファイル名を `.claude/approvals.yaml` にすることもできます。Approvals は `.yml` ファイルがない場合にこれを読み込みます。
 
 ### ポリシーファイルへの変更が有効になるタイミング
 
@@ -84,14 +84,14 @@ rules:
 * **各ポリシーファイルは独自の `mode` を持つ**: ルートのポリシーファイルが observe モードの間、ディレクトリの適用モードのポリシーファイルの下では、`nested: inherit` ルールも含め、そのルールは一切カウントされません
 * **一部のカスタム分類器は `advisory` の下にのみ置く**: これは、[`tools`](https://code.claude.com/docs/ja/approvals-classifiers#tools) に `reviewers` または `labels` が含まれる分類器、または `merge` のない[入力](https://code.claude.com/docs/ja/approvals-classifiers.md#inputs)を持つ分類器です。`if` のない適用ルールに記載してください。ルールがその結果を読み取る場合、ディレクトリのポリシーファイル配下のプルリクエストでは、チェックに **Cannot evaluate: classifier outside advisory** と表示されることがあります
 
-## ファイル全体のルール
+## ポリシーファイルの構文
 
-ファイルのすべての部分で次のルールに従ってください。
+ポリシーファイルのすべての部分で次の構文に従ってください。
 
 * **キーと固定値**: キー、および `observe` や `approves` などの固定値は小文字で記述します。Approvals は未知のキーを含むファイルを拒否します
 * **目的、パターン、条件**: すべての目的、`paths` パターン、条件をダブルクォートで囲みます
-* **`!` 項目**: 条件の外にある各 `"!"` 項目はダブルクォートで囲みます。条件の中では、`!` 項目はシングルクォートで囲みます。Approvals はクォートされていない `!` 項目を含むファイルを拒否します
-* **YAML**: ファイルは 1 つの YAML ドキュメントにまとめてください。そうしないと Approvals はファイルを拒否します。インデントにはスペースを使います。アンカー、エイリアス、`!!` タグは少なくとも警告の対象になります
+* **`!` 項目**: 条件の外にある各 `"!"` 項目はダブルクォートで囲み、条件の中にある項目はシングルクォートで囲みます。Approvals はクォートされていない `!` 項目を含むファイルを拒否します
+* **YAML**: ファイルは 1 つの YAML ドキュメントにまとめてください。そうしないと Approvals はファイルを拒否します。アンカー、エイリアス、`!!` タグは少なくとも警告の対象になります
 
 ## トップレベルのキー
 
@@ -120,7 +120,7 @@ rules:
 | [`if`](#if) | 条件 | `true` | 条件が true の間だけルールが適用される |
 | [`override`](#override) | リスト | | それぞれ条件付きの別の判定 |
 | [`advisory`](#advisory) | 分類器のリスト | | 実行されるが何も決定しない分類器 |
-| [`reuse`](#reuse) | 条件またはマップ | 何も保持しない | 差分を変更するプッシュの後も引き続き有効なもの |
+| [`reuse`](#reuse) | 条件またはマップ | | 差分を変更するプッシュの後も、どの以前の[承認](#earlier-approvals-after-a-new-push)と[分類器の回答](https://code.claude.com/docs/ja/approvals-classifiers.md#when-a-classifier-runs)が引き続き有効か |
 | [`findings`](#findings) | マップ | リストなし | 分類器の指摘をクローズできる人 |
 | [`use`](#locals-and-use) | `"@name"` のリスト | | キーがルールにコピーされるローカル |
 | `mode` | `enforce`、`observe` | ファイルの値 | enforce モードのルールだけが、ファイルに[適用されるか、ファイルをカバーする](#how-rules-combine-into-one-verdict) |
@@ -240,11 +240,16 @@ rules:
 
 ### `advisory`
 
-`advisory` の下には、`[claude/code_review, repo/change_risk]` のように分類器名または呼び出しを記述します。ここに記述された `repo/` 分類器は[実行される可能性があり](https://code.claude.com/docs/ja/approvals-classifiers.md#when-a-classifier-runs)、実行ごとに課金されます。`claude/code_review` を記述すると、Code Review がオフになっている場合や[レビューの頻度を下げるよう設定されている](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)場合でも、[プッシュごとにレビューが課金される](https://code.claude.com/docs/ja/approvals-setup.md#what-approvals-costs)ことがあります。
-
-プッシュの後に Approvals が分類器の以前のレビューまたは回答を再利用できるようにするには、enforce モードのルールで、その分類器に対する条件を [`reuse`](#reuse) の下に記述します。それでも、一部のプッシュでは新たな課金対象のレビューが行われることがあります。
+ルールを分類器の回答に依存させずに分類器を実行するには、`[claude/code_review, repo/change_risk]` のように、分類器名または呼び出しを `advisory` の下に記述します。
 
 Code Review の自動レビューを維持するには、レビュー対象にしたいファイルに一致するルールで、`claude/code_review` を `advisory` の下に記述するか、`if` で読み取ってください。分類器を指定するルールが `if` を持つか observe モードである場合は、そのルールに `verdict` を指定してください。
+
+`advisory` の下に記述した分類器については、課金されることがあります。
+
+* **`repo/` 分類器**: [実行](https://code.claude.com/docs/ja/approvals-classifiers.md#when-a-classifier-runs)ごとに課金されます
+* **`claude/code_review`**: Code Review がオフになっている場合や[レビューの頻度を下げるよう設定されている](https://code.claude.com/docs/ja/code-review-setup.md#set-when-reviews-run)場合でも、[プッシュごとにレビューが課金される](https://code.claude.com/docs/ja/approvals-setup.md#what-approvals-costs)ことがあります
+
+プッシュの後に Approvals が分類器の以前のレビューまたは回答を再利用できるようにするには、enforce モードのルールで、その分類器に対する条件を [`reuse`](#reuse) の下に記述します。それでも、一部のプッシュでは新たな課金対象のレビューが行われることがあります。
 
 ### `reuse`
 
@@ -264,8 +269,10 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 | :- | :- |
 | `seats: <condition>` | 人の承認 |
 | `<classifier>: <condition>` | その分類器の以前の回答 |
-| `reuse: <condition>` | 両方: シートと、ルールが読み取る分類器 |
-| `false` | プッシュがルールのファイルのいずれかを変更した時点で、何も保持しない。上書き内の `unset` はルールの値を削除する |
+| `reuse: <condition>` | 人の承認、およびルールが読み取るか `advisory` の下に記述している分類器の以前の回答 |
+| `false` | プッシュがルールのファイルのいずれかを変更した時点で、何も保持しない。ただし、[プッシュの後も引き続きカウントされ得るもの](#what-can-still-count-after-a-push)は除く |
+
+上書きでルールの `reuse` の値を削除するには、`reuse: unset` と記述します。
 
 `reuse` に頼る前に、次のケースを確認してください。
 
@@ -274,7 +281,14 @@ Code Review の自動レビューを維持するには、レビュー対象に�
 * **却下または強制プッシュの後**: 変更されたファイルのルールがこの例を使用している場合、プッシュ時に GitHub が却下した承認はカウントされなくなります。また、リベース、amend、squash のように、差分を変更して承認済みのコミットを置き換える強制プッシュの後もカウントされなくなります。`"claude/diff <= same_intent"` のように、唯一の分類器が `claude/diff` である `seats` 条件を使えば、それらの承認を保持できます。
 * **保護されたファイル**: `reuse` キーが承認を保持する場合、プルリクエストの作成者は承認を得た後に[保護されたファイル](#protected-files)を編集し、その編集を人によるレビューなしにマージできてしまいます。以前の承認がカウントされないようにするには、[そのファイルに対するルールを追加してください](#stop-reusing-approvals-after-a-protected-file-changes)。
 * **以前の作成者もカウントされる**: `reuse` キーが承認を保持する場合、以前のコミット時点で[承認せずにカウントされた](#whether-a-pull-request’s-author-counts)人も引き続きカウントされることがあります。そのような作成者 2 人で、誰も承認しないまま `seats: 2` を満たせてしまいます。これを防ぐには、`seats: [{ count: 2, from: [humans, "!pr/authors"] }]` のように、ルールの判定と上書きで作成者を除外してください。
-* **他のファイルへのプッシュ**: ポリシーファイルに `reuse` キーがあると、ある人の承認がカウントされ得なかったファイルだけを変更するプッシュの後も、その承認は引き続きカウントされることがあります。どのルールにもカバーされていないファイルはその一例です。
+* **他のファイルへのプッシュ**: ポリシーファイルに `reuse` キーがあると、ある人の承認がカウントされ得なかったファイルだけを変更するプッシュの後も、その承認は引き続きカウントされることがあります。他の承認者だけを指定するルールが適用されるファイルはその一例です。
+
+#### プッシュの後も引き続きカウントされ得るもの
+
+ポリシーファイルで `reuse` キーを省略するか `false` に設定した場合でも、一部の承認と回答はプッシュの後も引き続きカウントされることがあります。たとえば次のものです。
+
+* プッシュがどのルールにも[一致](#how-rules-combine-into-one-verdict)しないファイルだけを変更する場合の、以前の承認と回答
+* 差分が、[承認](#earlier-approvals-after-a-new-push)、Code Review の合格、または `repo/` や `org/` 分類器の回答が与えられたときのバージョンに戻った場合の、その承認、合格、または回答
 
 ### `findings`
 
@@ -334,8 +348,14 @@ rules:
 ローカルが保持できるものと、それを使用できる場所を確認してください。
 
 * **ローカルが保持するもの**: テキスト、数値、`true` または `false`、リスト、または 1 つのマップ
-* **`"@name"` を置ける場所**: `paths`、人のリスト、`seats`、`verdict`、`override` の全体、および `paths`、人のリスト、`seats` の 1 つの項目。条件内では、`"pr/files_changed > @many"` のように引用符を付けずに記述します。
-* **`use` キーがコピーするもの**: `verdict`、`override`、`if`、`paths`、`reuse`、`advisory`、`findings` キー。ルールに設定した値がコピーされた値を置き換えます。`verdict`、`findings`、`reuse` マップの中ではキーごとに、その他のキーでは全体として置き換えられます。
+* **値全体として**: `paths`、人のリスト、`seats`、`verdict`、`override` の値として `"@name"` と記述します
+* **リストの項目として**: `paths`、人のリスト、`seats` の 1 つの項目として `"@name"` と記述します
+* **条件内で**: `"pr/files_changed > @many"` のように、名前を引用符なしで記述します
+
+`use` キーは次のルールに従います。
+
+* **コピーするキー**: `verdict`、`override`、`if`、`paths`、`reuse`、`advisory`、`findings`
+* **ルールに設定した値**: `verdict`、`findings`、`reuse` マップの中ではキーごとに、その他のキーでは全体として、コピーされた値を置き換えます
 
 ## ルールを 1 つの判定に組み合わせる方法
 
@@ -383,14 +403,14 @@ Approvals は、ポリシーファイル、ルール、判定の順に選択し�
 
 プッシュの後、以前の承認がカウントされ続けるかどうかは、プッシュで何が変わったかによって決まります。
 
-* **差分のテキストが同一のまま**: GitHub が却下していない以前の承認はカウントされることがあります。
+* **差分のテキストが承認されたバージョンと一致する**: GitHub が却下していない以前の承認はカウントされることがあります
 * **差分のテキストが変わる**: 以前の承認は通常カウントされなくなります。ポリシーが [`reuse`](#reuse) を記述している場合、一部はカウントされ続けることがあります
 
 Approvals は通常、プッシュを評価する際に Claude 自身の承認を[却下するよう GitHub に求め](https://code.claude.com/docs/ja/approvals-github-rules.md#required-reviews-and-codeowners)、Claude は **Claude Approvals** チェックが再びパスした場合にのみ新しいコミットを承認します。
 
 ## 保護されたファイル
 
-保護されたファイルとは、ポリシーファイル自体のように、プルリクエストのレビュー方法を制御するファイルを指す Approvals の用語です。これらを編集すると、以降のプルリクエストのレビューが弱まる可能性があります。たとえば、ポリシーファイルを編集すると、必要な人数を減らせてしまいます。
+保護されたファイルとは、ポリシーファイル自体のように、プルリクエストのレビュー方法を制御するファイルを指す Approvals の用語です。これらを編集すると、以降のプルリクエストのレビューが弱まる可能性があります。
 
 ルールが変更ファイルをカバーしている場合、Approvals は通常、保護されたファイルへの変更に対して[人を求めます](#who-has-to-approve-a-change-to-a-protected-file)。保護されたファイルのリストは組み込みです。
 

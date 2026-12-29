@@ -52,9 +52,15 @@ Claude Code は、自身のファイル編集ツールによって行われた�
 
 Summarize up to here を選択すると、入力が空の状態で会話の末尾に戻ります。どちらの要約オプションでも、圧縮されたメッセージがあった位置に **Summarized conversation** マーカーが会話内に表示されます。
 
+#### 巻き戻したメッセージを削除する
+
+巻き戻しによってさかのぼったメッセージは、[保持期間のクリーンアップ](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)で削除されるまでセッションの[トランスクリプト](https://code.claude.com/docs/ja/sessions.md#where-transcripts-are-stored)に残り、送信したプロンプトは[プロンプト履歴](https://code.claude.com/docs/ja/claude-directory.md#kept-until-you-delete-them)に残ります。
+
+プロジェクトのトランスクリプト、プロンプト履歴、および関連する状態を削除するには、シェルで [`claude purge`](https://code.claude.com/docs/ja/claude-directory#clear-local-data) を実行します。貼り付けた画像や[大きなテキスト](https://code.claude.com/docs/ja/terminal-config.md#paste-large-content)は purge 後も残り、保持期間のクリーンアップによって経過期間に応じて削除されるまで保持されます。より早く削除するには、`~/.claude/paste-cache/` と、[Claude Code の一時ディレクトリ](https://code.claude.com/docs/ja/claude-directory.md#session-scratchpad-directory)配下にある各セッションの `images/` フォルダを削除してください。
+
 #### 次のプロンプトを送信する前に終了すると、巻き戻したメッセージが戻ることがある
 
-戻ってきたメッセージを再び削除するには、そのセッションで `/rewind` を実行して同じプロンプトを選択し、**Restore conversation** を選びます。終了する前に Claude にプロンプトを送信してください。Claude Code は巻き戻した会話をそのプロンプトとともに保存するためです。復元したファイルは、巻き戻した時点の状態のまま残ります。
+戻ってきた巻き戻し済みのメッセージを削除するには、そのセッションで `/rewind` を実行し、巻き戻し先のプロンプトを選択してから、**Restore conversation** オプションを選びます。終了する前に Claude にプロンプトを送信してください。復元したファイルは、巻き戻した時点の状態のまま残ります。
 
 #### クリアした会話より前に巻き戻す
 

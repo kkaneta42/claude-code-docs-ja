@@ -178,7 +178,7 @@ Claude Code が [キーレスサインイン](#sign-in-without-an-api-key)を提
 
 ### クラウドプロバイダー認証
 
-[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) でチームをセットアップするには、そのプロバイダーのセットアップページに従ってください。次に、[環境変数](https://code.claude.com/docs/ja/settings.md)とクラウド認証情報を生成するための手順をユーザーに提供し、[Claude Code をインストール](https://code.claude.com/docs/ja/setup.md#install-claude-code)してもらいます。
+[Amazon Bedrock](https://code.claude.com/docs/ja/amazon-bedrock.md)、[Google Cloud の Agent Platform](https://code.claude.com/docs/ja/google-vertex-ai.md)、または [Microsoft Foundry](https://code.claude.com/docs/ja/microsoft-foundry.md) でチームをセットアップするには、そのプロバイダーのセットアップページに従ってください。次に、[環境変数](https://code.claude.com/docs/ja/env-vars.md#variables)とクラウド認証情報を生成するための手順をユーザーに提供し、[Claude Code をインストール](https://code.claude.com/docs/ja/setup.md#install-claude-code)してもらいます。
 
 ### ログインを組織に制限する
 
@@ -360,4 +360,4 @@ claude setup-token
 
 このトークンは Claude サブスクリプションで認証され、Pro、Max、Ultra、Team、または Enterprise プランが必要です。[Remote Control](https://code.claude.com/docs/ja/remote-control.md) セッションを確立したり、[claude.ai コネクタ](https://code.claude.com/docs/ja/mcp.md#use-mcp-servers-from-claude-ai)をフェッチしたりすることはできません。ローカルで設定した MCP サーバーは引き続き機能します。
 
-[ベアモード](https://code.claude.com/docs/ja/headless.md#start-faster-with-bare-mode)は `CLAUDE_CODE_OAUTH_TOKEN` を読み込みません。スクリプトが `--bare` を渡す場合は、`ANTHROPIC_API_KEY` または `apiKeyHelper` で認証します。
+[bare モード](https://code.claude.com/docs/ja/headless.md#start-faster-with-bare-mode)は `CLAUDE_CODE_OAUTH_TOKEN` を読み込みません。スクリプトが `--bare` を渡す場合は、`ANTHROPIC_API_KEY` または `apiKeyHelper` で認証します。

@@ -139,7 +139,7 @@ Cloud Run または GKE ランタイムは、この VPC 上にあるか、この
 
 **5. gateway.yaml を作成する**
 
-`upstreams` ブロックは Google Cloud の Agent Platform を `auth: {}` で指定するため、ゲートウェイはランタイム サービス アカウントからのアプリケーション デフォルト認証情報を使用して認証します。アップストリームの `region` フィールドは、`global` か、開発者が使用する各モデルを提供しているリージョンに設定します。フィールドの詳細については、[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md)を参照してください。
+`upstreams` ブロックは Google Cloud の Agent Platform を `auth: {}` で指定するため、ゲートウェイはランタイム サービス アカウントからのアプリケーション デフォルト認証情報を使用して認証します。アップストリームの `region` フィールドは、`global` か、開発者が使用する各モデルを提供しているリージョンに設定します。フィールドの詳細については、[設定リファレンス](https://code.claude.com/docs/ja/claude-apps-gateway-config.md#google-cloud-agent-platform)を参照してください。
 
 2 つの `listen` フィールドはゲートウェイの前面を説明します。
 
