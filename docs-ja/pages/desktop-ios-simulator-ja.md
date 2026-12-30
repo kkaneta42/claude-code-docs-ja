@@ -190,26 +190,26 @@ Claude のシミュレータツールを取り除くには、デスクトップ�
 
 シミュレータペインに「Claude's iOS Simulator tools are turned off by your organization.」と表示される場合、組織は次のいずれかの設定を行っています。
 
-* 組織が[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)を必須にしている場合、Claude Desktop v5.1231.0 以降では Claude のシミュレータツールはオフになります。管理者が[管理設定](https://code.claude.com/docs/ja/managed-settings.md)で `sandbox.enabled` を `true` に、`sandbox.allowUnsandboxedCommands` を `false` に設定すると、サンドボックスが必須になります。シミュレータペインで自分でタップすることは引き続きできます。
+* 組織が管理設定で[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)を必須にしている場合、Claude Desktop v5.1231.0 以降では Claude のシミュレータツールが[オフになることがあります](#keep-simulator-tools-on-with-a-required-sandbox)。シミュレータペインで自分でタップすることは引き続きできます。
 * 組織が Mac で Claude Desktop の [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) ポリシーを設定している場合、Claude Desktop v5.1231.0 以降では Claude のシミュレータツールはオフになります。
 * `disableMobileSimulatorTools` [管理設定](https://code.claude.com/docs/ja/desktop.md#managed-settings)は Claude のシミュレータツールをブロックします。シミュレータペインは独自のタップで使用可能なままで、設定はアプリ内からオーバーライドできません。
 
-ツールを再びオンにするには、組織が設定したもの（サンドボックスの必須化、`allowedWorkspaceFolders`、`disableMobileSimulatorTools` のいずれか）を削除するよう管理者に依頼してください。ユーザー自身が管理者でサンドボックスを必須にしている場合は、代わりに[サンドボックスを必須にしたままシミュレータツールをオンに保つ](#keep-simulator-tools-on-with-a-required-sandbox)こともできます。
+Claude のシミュレータツールを再びオンにするには、これらの設定のうち組織が行ったものをそれぞれ削除するよう管理者に依頼してください。ユーザー自身が管理者でサンドボックスを必須にしている場合は、代わりに[サンドボックスを必須にしたままシミュレータツールをオンに保つ](#keep-simulator-tools-on-with-a-required-sandbox)こともできます。
 
 ペインに「The simulator isn't available while the full VM sandbox is required.」と表示される場合、組織は `requireCoworkFullVmSandbox` ポリシーキーを設定しています。このキーは、管理者がキーを削除するまで、シミュレータペインと Claude のシミュレータツールを無効にします。
 
 ### サンドボックスを必須にしたままシミュレータツールをオンに保つ
 
-管理設定でサンドボックスを必須にすると、Claude Desktop v5.1231.0 以降では Claude の iOS Simulator ツールはオフになります。サンドボックスを必須にしたままツールを再びオンにするには、管理設定で [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/ja/settings-reference#allowmobilesimulatortoolsoutsidesandbox) を `true` に設定します。
+管理設定で[サンドボックス](https://code.claude.com/docs/ja/sandboxing.md)を必須にしている場合、Claude Desktop v5.1231.0 以降では Claude の iOS Simulator ツールがオフになることがあります。これらのバージョンでは、次のいずれかの場所で `sandbox.enabled: true` と `sandbox.allowUnsandboxedCommands: false` の両方を設定すると、ツールはオフになります。
+
+* **claude.ai 上**: デスクトップアプリが取得済みの[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)
+* **Mac 上**: `com.anthropic.claudecode` [MDM プロファイル](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)、またはそのようなプロファイルが[ポリシーキーを設定していない](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)場合は[管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)
+
+サンドボックスを必須にしたままツールを再びオンにするには、両方の `sandbox` キーを設定している各場所で [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/ja/settings-reference#allowmobilesimulatortoolsoutsidesandbox) を `true` に設定します。デスクトップアプリは claude.ai と Mac を別々にチェックします。
 
 > [!WARNING]
 >
-> `allowMobileSimulatorToolsOutsideSandbox` を `true` に設定すると、Claude がシミュレータツールで実行するビルドスクリプトとアプリは、サンドボックスの外の Mac 上で実行されます。
-
-サンドボックスを必須にしているすべての場所にキーを追加します。これはサーバー管理設定、Mac、またはその両方です。
-
-* **[サーバー管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)**: そこで `sandbox.enabled` を `true` に、`sandbox.allowUnsandboxedCommands` を `false` に設定している場合は、キーを追加します。
-* **Mac**: Mac の [MDM プロファイルまたは管理設定ファイル](https://code.claude.com/docs/ja/managed-settings.md#where-each-mechanism-stores-the-policy)で `sandbox.enabled` を `true` に、`sandbox.allowUnsandboxedCommands` を `false` に設定している場合は、キーを追加します。`com.anthropic.claudecode` MDM プロファイルが[いずれかのポリシーキーを設定している](https://code.claude.com/docs/ja/managed-settings.md#how-claude-code-combines-managed-sources)場合は、そのプロファイルに追加します。それ以外の場合は、管理設定ファイルに追加します。
+> Claude がシミュレータツールで実行するビルドスクリプトとアプリは、サンドボックスの外の Mac 上で実行されます。
 
 `disableMobileSimulatorTools` を `true` に設定している場合、または Mac で `allowedWorkspaceFolders` を設定している場合は、設定したほうを削除してください。どちらかが設定されている間は、`allowMobileSimulatorToolsOutsideSandbox` があってもツールはオフのままです。
 

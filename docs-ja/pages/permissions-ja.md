@@ -30,7 +30,7 @@ Claude Code は、パワーと安全性のバランスを取るために、段�
 
 権限プロンプトには、Claude が実行しようとしている内容が表示され、その後に選択肢が続きます。次の例は、Manual モードのセッションにおける Bash コマンドのプロンプトです。
 
-![Bash command というタイトルの Claude Code の権限プロンプト。説明「Run the test suite」とコマンド npm test が表示され、続いて「Do you want to proceed?」と尋ね、4 つのオプション（Yes、Yes, and don't ask again for: npm test \*、Yes, and switch to auto mode、No）が表示されています。フッターには修正とキャンセルのためのキーが表示されています。](https://mintcdn.com/claude-code/h0dn5eMdlA7RD-he/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=h0dn5eMdlA7RD-he\&q=85\&s=46e1c20ab454411e4e0577bf3102fa90)
+![Bash command というタイトルの Claude Code の権限プロンプト。説明「Run the test suite」とコマンド npm test が表示され、続いて「Do you want to proceed?」と尋ね、4 つのオプション（Yes、Yes, and don't ask again for: npm test \*、Yes, and switch to auto mode、No）が表示されています。フッターには修正とキャンセルのためのキーが表示されています。](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=794c20c00a532a1b95e9d82cf066cf12)
 
 3 番目のオプションである **Yes, and switch to auto mode** は、[すべてのプロンプトに表示されるわけではありません](https://code.claude.com/docs/ja/permission-modes.md#switch-permission-modes)。
 

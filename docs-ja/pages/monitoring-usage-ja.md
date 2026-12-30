@@ -288,7 +288,7 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `user_prompt` | プロンプトのテキスト。制御変数が設定されていない限り、値は `<REDACTED>` です | `OTEL_LOG_USER_PROMPTS` |
 | `user_prompt_length` | プロンプトの長さ（文字数） | |
 | `interaction.sequence` | インタラクションの 1 から始まるカウンター。[`event.sequence`](#event-correlation-attributes) の説明のとおり、セッションごとではなく Claude Code プロセスごとにカウントされます | |
-| `parent.source` | スパンがトレースの親をどのように取得したか。受信した `TRACEPARENT` の下に親付けされた場合は `env`、独自のトレースを開始した場合は `none` です。Claude Code v2.1.268 以降が必要です | |
+| `parent.source` | スパンがトレースの親をどのように取得したか。受信した `TRACEPARENT` の下に親付けされた場合は `env`、独自のトレースを開始した場合は `none` です | |
 | `interaction.duration_ms` | ターンの実時間 | |
 
 **`claude_code.llm_request`**
@@ -299,7 +299,7 @@ Agent SDK および `claude -p` セッションでは、環境に `TRACEPARENT` 
 | `gen_ai.system` | 常に `anthropic`。OpenTelemetry GenAI セマンティック規約 | |
 | `gen_ai.request.model` | `model` と同じ値。OpenTelemetry GenAI セマンティック規約 | |
 | `query_source` | リクエストを発行したサブシステム（`repl_main_thread` やサブエージェント名など） | `ENABLE_BETA_TRACING_DETAILED` |
-| `query_source_safe` | `query_source` の値域を限定した形式。詳細ベータトレースが有効かどうかにかかわらず出力され、`repl_main_thread` や `agent.builtin.general-purpose` などの値を取ります。`:` は `.` になり、ユーザーが名前を付けたエージェントは `agent.custom` として表示されます。Claude Code v2.1.268 以降が必要です | |
+| `query_source_safe` | `query_source` の値域を限定した形式。詳細ベータトレースが有効かどうかにかかわらず出力され、`repl_main_thread` や `agent.builtin.general-purpose` などの値を取ります。`:` は `.` になり、ユーザーが名前を付けたエージェントは `agent.custom` として表示されます | |
 | `agent_id` | リクエストを発行したサブエージェントまたはチームメイトの識別子。メインセッションでは付与されません | |
 | `parent_agent_id` | このエージェントを起動したエージェントの識別子。メインセッションと、メインセッションから直接起動されたエージェントでは付与されません | |
 | `workflow.run_id` | このエージェントを起動した [Workflow](https://code.claude.com/docs/ja/workflows.md) ツール実行の実行識別子（接頭辞 `wf_`）。ワークフローによって起動されていないエージェントでは付与されません | |
@@ -779,7 +779,7 @@ Claude Code を介して git コミットを作成したときにインクリメ
 
 API リクエストの後にインクリメントされます。API キー、[クラウドアカウント](https://code.claude.com/docs/ja/third-party-integrations.md)、Enterprise の `/login` サインインなどの認証情報を使用している場合、v2.1.326 以降では、このカウンターに [Claude Code 自身の auto モード分類器のリクエスト](https://code.claude.com/docs/ja/auto-mode-classifier-billing.md#find-classifier-requests-in-your-usage-data)が含まれます。その場合、アップグレード後に合計値が増加することがあります。
 
-`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name`、`mcp_tool.name` の各属性は、名前を `"custom"` または `"third-party"` のプレースホルダーに置き換えることがあります。`OTEL_LOG_TOOL_DETAILS=1` を設定すると、代わりに実際の名前が含まれます。v2.1.273 より前は、`OTEL_LOG_TOOL_DETAILS=1` を設定していても、コストカウンターとトークンカウンター、および `api_request`、`api_error`、`api_refusal` イベントには秘匿化された値が含まれていました。
+`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name`、`mcp_tool.name` の各属性は、名前を `"custom"` または `"third-party"` のプレースホルダーに置き換えることがあります。`OTEL_LOG_TOOL_DETAILS=1` を設定すると、代わりに実際の名前が含まれます。
 
 **属性**：
 

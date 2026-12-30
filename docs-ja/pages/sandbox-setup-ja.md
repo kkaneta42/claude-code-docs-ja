@@ -83,7 +83,7 @@ Claude Code で `/sandbox` と入力し、Enter を押します。
 
 Claude Code は `✓ Sandbox enabled with regular bash permissions` のような行を出力します。
 
-![会話内の /sandbox コマンドと、それに続く行：Sandbox enabled with regular bash permissions。](https://mintcdn.com/claude-code/sOlfBQ4GetwJV4mg/images/sandbox-enabled-light.png?fit=max\&auto=format\&n=sOlfBQ4GetwJV4mg\&q=85\&s=ca7f8786be04a66946d0bd3b8baf67e1)
+![会話内の /sandbox コマンドと、それに続く行：Sandbox enabled with regular bash permissions。](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/sandbox-enabled-light.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=ffdd9279ad6513890402006703058c42)
 
 #### `/sandbox` に Dependencies タブしか表示されない場合
 
@@ -91,7 +91,7 @@ Claude Code は `✓ Sandbox enabled with regular bash permissions` のような
 
 次の Linux の画像では、bubblewrap が不足しています。
 
-![Dependencies タブのみがある Sandbox パネル。ripgrep は検出済み、bubblewrap は未インストールで apt install bubblewrap というヒント付き、socat と seccomp フィルターはインストール済みと表示されています。](https://mintcdn.com/claude-code/sOlfBQ4GetwJV4mg/images/sandbox-dependencies-tab-light.png?fit=max\&auto=format\&n=sOlfBQ4GetwJV4mg\&q=85\&s=ecbfc9c4dba32df93e5897d88574ee45)
+![Dependencies タブのみがある Sandbox パネル。ripgrep は検出済み、bubblewrap は未インストールで apt install bubblewrap というヒント付き、socat と seccomp フィルターはインストール済みと表示されています。](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/sandbox-dependencies-tab-light.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=a04c35d2f6a949b04e34afd0d32ed42e)
 
 ### 複数のプロジェクトにわたってサンドボックス化をオンにする
 

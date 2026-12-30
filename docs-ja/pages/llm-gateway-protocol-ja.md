@@ -413,7 +413,7 @@ Claude Code が送信する機能セットはリリース全体で増加しま�
 * `ANTHROPIC_BASE_URL` も設定されている場合でも、任意の `CLAUDE_CODE_USE_*` プロバイダー変数が設定されている
 * `ANTHROPIC_BASE_URL` が設定されていないか、`api.anthropic.com` を指している
 
-検出は [非必須トラフィックがオフになっている](https://code.claude.com/docs/ja/llm-gateway-connect.md#turn-off-traffic-outside-the-gateway-path) 場合でも実行されます。リクエストはゲートウェイのみに送信されるためです。v2.1.257 より前では、非必須トラフィックがオフになっている間は検出は実行されませんでした。
+検出は [非必須トラフィックがオフになっている](https://code.claude.com/docs/ja/llm-gateway-connect.md#turn-off-traffic-outside-the-gateway-path) 場合でも実行されます。リクエストはゲートウェイのみに送信されるためです。
 
 ### リクエストとレスポンス
 
@@ -460,7 +460,7 @@ Claude Code は `id` が文字列内の任意の場所に `claude` または `an
 * 同じ ID：検出された ID は既存の行の ID と正確に一致するか、2 つの ID は同じ [Fable](https://code.claude.com/docs/ja/model-config.md#work-with-fable) バージョンのスペルです。
 * 組み込みエイリアスと同じモデル：検出された明示的な ID が、組み込みエイリアスが現在解決されるモデルを指している場合、ピッカーはエイリアス行のみを表示します。たとえば、`sonnet` が `claude-sonnet-5-5` に解決される間、検出された `claude-sonnet-5-5` は `sonnet` 行に折りたたまれ、検出された `claude-sonnet-5` は依然として独自の行を取得します。
 
-結果は `~/.claude/cache/gateway-models.json`（Windows では `%USERPROFILE%\.claude\cache\gateway-models.json`）にキャッシュされ、起動のたびに更新されます。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) を設定した場合、キャッシュは `~/.claude` ではなく、そのディレクトリ配下に保存されます。リクエストが失敗した場合やゲートウェイが `/v1/models` を実装していない場合、ピッカーは前回の起動時にキャッシュされた一覧、または組み込みのモデル一覧にフォールバックします。ゲートウェイが検出フィルターに一致しないエイリアスで Claude モデルを提供している場合、開発者は[モデル設定](https://code.claude.com/docs/ja/model-config.md)の変数を使用して、それらのエイリアスを手動で追加できます。
+結果は `~/.claude/cache/gateway-models.json`（Windows では `%USERPROFILE%\.claude\cache\gateway-models.json`）にキャッシュされ、起動のたびに更新されます。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/ja/env-vars) を設定した場合、キャッシュは代わりにそのディレクトリ配下に保存されます。リクエストが失敗した場合やゲートウェイが `/v1/models` を実装していない場合、ピッカーは前回の起動時にキャッシュされた一覧、または組み込みのモデル一覧にフォールバックします。ゲートウェイが検出フィルターに一致しないエイリアスで Claude モデルを提供している場合、開発者は[モデル設定](https://code.claude.com/docs/ja/model-config.md)の変数を使用して、それらのエイリアスを手動で追加できます。
 
 ## 関連リソース
 

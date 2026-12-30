@@ -89,7 +89,7 @@ Claude に環境の設定を提案させるには、**New environment** ダイ�
 ビルドから自社のパッケージレジストリにアクセスできません。アクセスできるようにこの環境を更新してください。
 ```
 
-Claude は提案をカードに表示します。カードを承認するとその設定が環境に保存されるため、先に内容を確認してください。[セットアップスクリプト](#setup-scripts) は root として実行されます。[Claude のコマンドに読み取られたくない](#set-environment-variables) キー、トークン、パスワードがカードに含まれている場合は、カードを拒否してください。
+Claude は提案をカードに表示します。カードを承認すると、その設定が環境に保存されます。承認する前に、root として実行される[セットアップスクリプト](#setup-scripts)を含め、内容を確認してください。[Claude のコマンドに読み取られたく](#set-environment-variables)ないキー、トークン、パスワードがカードに含まれている場合は、カードを拒否してください。
 
 Claude がキーを求めた場合は、claude.ai/code で Claude が表示するフォームに入力してください。フォームはキーを [ネットワークシークレット](#add-network-secrets) として保存します。メッセージには貼り付けないでください。
 
@@ -110,12 +110,12 @@ DATABASE_URL=postgres://localhost:5432/myapp
 * **`OTEL_*` 変数**: Claude Code はこれらを独自の [テレメトリエクスポート](https://code.claude.com/docs/ja/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag) 用に保持します
 * **モデルプロバイダーの認証情報**: Anthropic ホスト型環境では、`ANTHROPIC_API_KEY` などの変数はコマンドに渡されません
 
-Anthropic ホスト型環境では、セッションは環境の値をセッション作成時に読み込み、その後 Claude Code がセッションの VM で起動するたびに再度読み込みます。これは 2 つのケースで発生します。
+変数を編集、追加、または削除した後、Anthropic ホスト型環境の既存セッションは、VM が復元または再構築されるまで、最後に読み込んだ値を保持します。
 
-* **VM がアイドル後に復元される**: 数分間アクティビティがない場合、セッションの VM はファイルが保存された状態で一時停止します。次のメッセージは同じ VM を復元し、Claude Code を再度起動します。
-* **VM が回収され再構築される**: 一時停止した VM が [回収](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired) されている場合、セッションを再度開くと新しい VM がプロビジョニングされます。
+* **復元**: VM が [アイドル中に一時停止](#time-limits) した後にメッセージを送信した場合
+* **再構築**: 一時停止した VM が [回収](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired) された後にセッションを再度開いた場合
 
-変数を編集、追加、または削除した後、Anthropic ホスト型環境の既存セッションは、VM が次に復元または再構築されるまで最後に読み込んだ値を保持し、その後は変更を使用します。VM はセッションがアイドル状態になると自動的に一時停止し、自分で一時停止することはできません。新しい値をすぐに使用するには、Claude に実行するコマンドで設定するよう依頼します。例えば `LOG_LEVEL=trace npm test` のように、または新しいセッションを開始します。
+新しい値をすぐに使用するには、新しいセッションを開始するか、`LOG_LEVEL=trace npm test` のように、実行するコマンドで値を設定するよう Claude に依頼します。
 
 クラウドセッションは起動時に自身でいくつかの変数も設定します。[`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`](https://code.claude.com/docs/ja/env-vars) の場合、セッションが設定する値がここで追加した値を上書きするため、ここでそのキーを追加しても効果がありません。
 
@@ -125,7 +125,7 @@ Anthropic ホスト型環境では、セッションは環境の値をセッシ�
 
 ネットワークシークレットは、Claude がその API を呼び出せるようにクラウド環境に保存する API キーまたはトークンです。キーはセッションの VM の外部に保存され、Anthropic のエージェントプロキシは、各リクエストが VM を離れた後、リストしたホストへのリクエストにキーを追加します。セッションはキーを使用でき、API がレスポンスでキーを返した場合はそれを読み取ることもできるため、スコープを狭く限定したキーを保存してください。
 
-ネットワークシークレットは Pro、Max、Ultra、Team、Enterprise プランで利用可能です。自分で追加できるかどうかを確認するには、[要件](#requirements) を参照してください。
+ネットワークシークレットは Pro、Max、Ultra、Team、Enterprise プランで利用可能です。
 
 #### 要件
 
@@ -167,10 +167,16 @@ Anthropic ホスト型環境では、セッションは環境の値をセッシ�
 
 #### Admin または User ロールでシークレットを追加する
 
-Team または Enterprise プランで [Admin または User ロール](#requirements) を持っている場合、**Add secret** フォームでは 1 つのホストに対して 1 つのシークレットを指定します。環境の [**Network secrets** 行](#add-a-credential) を選択し、次に **Add secret** を選択します。次のフィールドに入力し、フォームの **Add secret** ボタンを選択します。
+Team または Enterprise プランで [Admin または User ロール](#requirements) を持っている場合、**Add secret** フォームでは 1 つのホストに対して 1 つのシークレットを指定します。
 
-* **Host**: シークレットを受け取る 1 つのホスト（`api.example.com` など）。フォームは `*.` ワイルドカードを受け付けません
-* **Secret type**: リクエストヘッダーで送信されるキーの場合は **Token**、または **Username and password**。トークンの場合は、キーを **Token** フィールドに貼り付けます。`X-Api-Key` など `Authorization` 以外のヘッダーの場合は、**Header** をその名前に変更します
+シークレットを追加するには、次の手順に従います。
+
+1. 環境の [**Network secrets** 行](#add-a-credential) を選択します
+2. **Add secret** ボタンを選択します
+3. 次のフィールドに入力します。
+   * **Host**: シークレットを受け取る 1 つのホスト（`api.example.com` など）。フォームは `*.` ワイルドカードを受け付けません
+   * **Secret type**: リクエストヘッダーで送信されるキーの場合は **Token**、または **Username and password**。トークンの場合は、キーを **Token** フィールドに貼り付けます。`X-Api-Key` など `Authorization` 以外のヘッダーの場合は、**Header** をその名前に変更します
+4. フォームの **Add secret** ボタンを選択して保存します
 
 #### どのリクエストがシークレットを取得するか
 
@@ -188,7 +194,7 @@ Team または Enterprise プランで [Admin または User ロール](#require
 
 * **GitHub**: [GitHub プロキシ](#github-proxy) は代わりに GitHub へのリクエストを認証するため、GitHub に対してネットワークシークレットは不要です
 * **Anthropic API およびパブリックパッケージレジストリ**: `api.anthropic.com`、`registry.npmjs.org`、`jsr.io`、`npm.jsr.io`、`pypi.org`、`files.pythonhosted.org`、`index.crates.io`、および `proxy.golang.org`。プログラムが Console の API キーで Claude API を呼び出す場合は、[ブロックされた Claude API 呼び出しを修正する](#call-the-claude-api) を参照してください
-* **Claude Code のテレメトリエクスポート**: Claude Code は [テレメトリエクスポート](https://code.claude.com/docs/ja/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag) を実行するコマンドではなく自身で送信し、そのリクエストはエージェントプロキシを通過しません
+* **Claude Code のテレメトリエクスポート**: OpenTelemetry コレクターが認証情報を必要とする場合は、[クラウドセッションと Claude Tag からのテレメトリ](https://code.claude.com/docs/ja/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag) を参照してください
 
 ### CLI から環境を選択する
 
@@ -374,7 +380,9 @@ Owner が保存した後、開発者は共有環境で新しいセッション�
 
 ### ブロックされた Claude API 呼び出しを修正する
 
-2026年12月14日の週から、**None** または **Limited** の[ネットワークアクセス](#access-levels)が設定された Anthropic ホストのセッションでは、コードが別の組織の認証情報を使用して行う一部の Claude API 呼び出しが失敗します。セッションは claude.ai の組織内で実行されるため、Claude Console の API キーは別の組織のものとして扱われます。ブロックされる呼び出しには、Messages、Files、[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) のリクエスト、および[スケジュールタスクのトリガー](https://code.claude.com/docs/ja/routines.md#trigger-a-scheduled-task)が含まれます。
+2026年12月14日の週から、**None** または **Limited** の[ネットワークアクセス](#access-levels)が設定された Anthropic ホストのセッションでは、コードが別の組織の認証情報を使用して行う一部の Claude API 呼び出しが失敗します。セッションは claude.ai の組織内で実行されるため、Claude Console の API キーは別の組織のものとして扱われます。
+
+ブロックされる呼び出しには、Messages、Files、[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) のリクエスト、および[スケジュールタスクのトリガー](https://code.claude.com/docs/ja/routines.md#trigger-a-scheduled-task)が含まれます。
 
 API キーを使用した場合、ブロックされた呼び出しのほとんどは、次のメッセージとともに HTTP 403 を返します。
 
@@ -384,7 +392,9 @@ Access restricted by network policy. Contact IT Administrator.
 
 ファイルのアップロードとダウンロードは HTTP 404 を返します。一部の Managed Agents のエラーは、`Requests sent from a sandbox with restricted network access` または `The organization that sent this request is not allowed from this sandbox` で始まります。
 
-プログラムをセッション内で実行する必要がある場合は、[他の組織の API キーを許可する](#allow-keys-from-other-organizations)を参照してください。それ以外の場合、Console の API キーを引き続き使用するには、プログラムをローカルマシン、CI、または独自のサーバーで実行してください。その後、セッションがそのキーを使用しなくなるよう、次の場所からキーを削除します。
+Console の API キーを引き続き使用するには、プログラムをローカルマシン、CI、または独自のサーバーで実行してください。プログラムをセッション内で実行する必要がある場合は、代わりに[他の組織の API キーを許可する](#allow-keys-from-other-organizations)を参照してください。
+
+プログラムを移行した後、セッションがそのキーを使用しなくなるよう、次の場所からキーを削除します。
 
 * 環境の[変数](#set-environment-variables)と[セットアップスクリプト](#setup-scripts)。[共有環境](#organization-shared-environments)の場合は、Owner に依頼してください。
 * [クラウドスケジュールタスク](https://code.claude.com/docs/ja/routines.md)のプロンプト
@@ -410,9 +420,28 @@ Access restricted by network policy. Contact IT Administrator.
 * **Free、Pro、Max、Ultra**：[**Settings > Capabilities**](https://claude.ai/settings/capabilities) に移動します
 * **Team と Enterprise**：[**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) で設定をオンにするよう Owner に依頼します
 
-設定が有効になるまで約 15 分待ってから、新しいセッションを開始してください。設定をオフにする場合も同程度の時間がかかり、それまでに開始または再開されたセッションは、[停止する](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired)まで他の組織のキーを引き続き使用できます。
+設定が有効になるまで約 15 分待ってから、新しいセッションを開始してください。設定をオンにできない場合、または呼び出しが引き続き失敗する場合は、プログラムをセッションの外で実行してください。
 
-設定をオンにできない場合、または呼び出しが引き続き失敗する場合は、プログラムをセッションの外で実行してください。
+設定をオフにする場合も約 15 分かかります。それまでに開始または再開されたセッションは、[停止する](https://code.claude.com/docs/ja/claude-code-on-the-web.md#environment-expired)まで他の組織のキーを引き続き使用できます。
+
+### ダウンロードに失敗する Go モジュールを修正する
+
+Anthropic ホスト環境のネットワークアクセスが **Limited** の場合、`go.example.com/mylib` のようなあまり一般的でないホスト上のモジュールに対して `go get` が失敗することがあります。次のようなエラーが表示される場合があります。
+
+* `unrecognized import path`
+* `The egress proxy does not look this Go module up`
+
+これらのエラーを修正するには、モジュールのホストを [**Allowed domains** フィールド](#allow-specific-domains) と Go の `GOPRIVATE` 変数に追加します。Go は `GOPRIVATE` 内のホストについて `sum.golang.org` による検証をスキップするため、信頼できるホストのみを追加してください。
+
+`GOPRIVATE` を設定するには、モジュールのホストを指定した次の行を、モジュールをダウンロードするどの行よりも前に [セットアップスクリプト](#setup-scripts) へ追加します。
+
+```bash theme={null}
+go env -w GOPRIVATE=go.example.com
+```
+
+複数のホストはカンマで区切ります。[環境変数](#set-environment-variables) で `GOPRIVATE` を設定している場合は、そこにもホストを追加してください。
+
+更新したスクリプトを実行するために新しいセッションを開始し、ダウンロードを再試行します。
 
 ### GitHub プロキシ
 
@@ -547,11 +576,11 @@ echo "https://claude.ai/code/${CLAUDE_CODE_REMOTE_SESSION_ID/#cse_/session_}"
 
 ### テストの実行、サービスの開始、パッケージの追加
 
-セッション VM へのシェルアクセスは取得できません。Claude がすべてのコマンドを実行するため、このセクションのタスクをプロンプトでリクエストとして表現してください。
+セッションの VM でテストを実行したりサービスを開始したりするよう Claude に依頼してください。
 
 #### テストの実行
 
-Claude はタスクに取り組む際にテストを実行します。プロンプトでリクエストしてください。例えば「`tests/` の失敗したテストを修正してください」または「各変更後に pytest を実行してください」。[事前にインストールされたツールチェーン](#installed-tools)に付属するテストランナー（pytest や cargo test など）は追加のセットアップなしで動作します。プロジェクトが依存関係として宣言するランナー（jest など）は依存関係と共にインストールされます。
+テストを実行するには、「`tests/` の失敗したテストを修正してください」や「各変更後に pytest を実行してください」のように、プロンプトで Claude に依頼してください。[事前にインストールされたツールチェーン](#installed-tools)に付属するテストランナー（pytest や cargo test など）は追加のセットアップなしで動作します。
 
 #### サービスの開始
 
@@ -571,7 +600,7 @@ Docker はコンテナ化されたサービスを実行するために利用可�
 
 #### パッケージの追加
 
-事前にインストールされていないパッケージを追加するには、[セットアップスクリプト](#setup-scripts)を使用してください。[環境キャッシュ](#environment-caching)はスクリプトがインストールするものを保持します。セッション中に Claude にパッケージをインストールするよう依頼することもできますが、これらのインストールは他のセッションに引き継がれません。
+事前にインストールされていないパッケージを追加するには、[セットアップスクリプト](#setup-scripts)を使用してください。セッション中に Claude にパッケージをインストールするよう依頼することもできますが、これらのインストールは他のセッションに引き継がれません。
 
 ### リソース制限
 
@@ -755,7 +784,7 @@ SessionStart フックはクラウドでローカルと同じように動作し�
 
 組織に統合 HIPAA 設定が適用されている場合、セッションが到達できるドメインについては[統合 HIPAA 設定でのネットワークアクセス](#network-access-with-the-unified-hipaa-configuration)を参照してください。
 
-**Limited** ネットワークアクセスで **Allow package managers** がオンになっている場合（新しい環境ではオンになっています）、セッションは次のドメインに到達できます。`*` でマークされたドメインはワイルドカードサブドメインマッチングを示すため、`*.gcr.io` は `gcr.io` のすべてのサブドメインを許可します。
+**Limited** ネットワークアクセスで **Allow package managers** チェックボックスがオンになっている場合（新しい環境ではオンになっています）、セッションは次のドメインに到達できます。
 
 > [accordion] Anthropic サービス
 >
@@ -895,6 +924,8 @@ SessionStart フックはクラウドでローカルと同じように動作し�
 > * [www.golang.org](http://www.golang.org)
 > * goproxy.io
 > * pkg.go.dev
+>
+> これらのホストが許可されているにもかかわらずモジュールの `go get` が失敗する場合は、[ダウンロードに失敗する Go モジュールを修正する](#fix-a-go-module-that-fails-to-download)を参照してください。
 
 > [accordion] JVM パッケージマネージャー
 >

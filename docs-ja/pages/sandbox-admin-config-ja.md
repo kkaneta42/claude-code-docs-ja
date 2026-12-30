@@ -98,7 +98,7 @@ Bash サンドボックス化を必須にするには、[ポリシーを管理�
 
 ### デスクトップアプリで iOS Simulator ツールをオンのままにする
 
-このサンプルポリシーは、Claude Desktop v5.1231.0 以降で iOS Simulator ペイン用の Claude のツールもオフにします。開発者がこれらのツールを必要とする場合は、[`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/ja/desktop-ios-simulator#keep-simulator-tools-on-with-a-required-sandbox) を設定してください。Claude がこれらのツールで開始するビルドとアプリは、サンドボックスの外で実行されます。
+[サンプルポリシー](#enforce-sandboxing-with-managed-settings)は、[デプロイ先](https://code.claude.com/docs/ja/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)によっては、Claude Desktop v5.1231.0 以降で Claude の iOS Simulator ツールもオフにすることがあります。開発者がこれらのツールを必要とする場合は、[`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/ja/desktop-ios-simulator#keep-simulator-tools-on-with-a-required-sandbox) を `true` に設定してください。Claude がこれらのツールで開始するビルドとアプリは、サンドボックスの外で実行されます。
 
 ### サンドボックス化されたトラフィックを企業プロキシ経由で送信する
 

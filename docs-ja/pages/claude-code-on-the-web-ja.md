@@ -536,6 +536,15 @@ Claude がより多くの作業を見つけられるようにするには、ク�
 * セッションを所有する同じアカウントにサインインしていることを確認してください
 * `Remote Control may not be available for this organization` が表示される場合、Owner がクラウドセッションを組織に対して有効にしていません
 
+### クラウドセッションでの `Sign in again to load this session`
+
+クラウドセッションに[コンピューターを接続](#connect-a-session-to-your-computer)した後、**Require trusted devices** 設定がオフになっている場合でも、クラウドセッションから再度サインインを求められることがあります。
+
+サインインの要求を止めるには、作業を新しいクラウドセッションに移してください。
+
+1. セッションが[リポジトリにプッシュできる](#limitations)場合は、サインインして、作業をコミットしてプッシュするよう Claude に依頼してください。
+2. コンピューターを接続せずに、[プッシュしたブランチから](https://code.claude.com/docs/ja/web-quickstart.md#start-a-task)新しいクラウドセッションを開始してください。
+
 ### クラウドセッションへの送信時のエラー
 
 これらのエラーは、`-p` の有無にかかわらず、[`--cloud <session-id>`](#send-follow-ups-from-the-cli) を指定して `claude` を実行したときに発生します。CLI はエラーの先頭に `Error: ` を付けます。配信に失敗した場合は `failed to send message to cloud session <id>: <reason>` としてラップされます。

@@ -285,7 +285,7 @@ auto モードでは、Claude はブロックされたアクションを回避�
 
 ## `/permissions` からルールを編集する
 
-設定ファイルを開かずに分類器ルールと `environment` エントリを表示および編集するには、CLI で [`/permissions`](https://code.claude.com/docs/ja/permissions#manage-permissions) を実行して **Auto mode** タブを選択します。このタブは Claude Code v2.1.246 以降が必要であり、[auto モードがセッションで利用可能](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)な場合にのみ表示されます。
+設定ファイルを開かずに分類器ルールと `environment` エントリを表示および編集するには、CLI で [`/permissions`](https://code.claude.com/docs/ja/permissions#manage-permissions) を実行して **Auto mode** タブを選択します。このタブは、[auto モードがセッションで利用可能](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)な場合にのみ表示されます。
 
 Claude Code は [管理設定](https://code.claude.com/docs/ja/server-managed-settings.md)または `--settings` フラグからのエントリを読み取り専用として表示し、タブで行ったすべての変更を `~/.claude/settings.json` に保存します。
 

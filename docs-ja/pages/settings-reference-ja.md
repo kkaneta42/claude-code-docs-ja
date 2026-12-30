@@ -1470,7 +1470,7 @@ Bash 呼び出しが次のような形式の場合、Claude Code はその呼び
 
 [`!` シェルモードのプロンプト](https://code.claude.com/docs/ja/interactive-mode#shell-mode-with-prefix)で入力したコマンドは、`allowUnsandboxedCommands` が `true` か `false` かにかかわらず、ほとんどのセッションで[サンドボックスの外](https://code.claude.com/docs/ja/sandbox-reference.md#what-runs-outside-the-sandbox)で実行されます。
 
-管理設定でこのキーを `false` に、`sandbox.enabled` を `true` に設定すると、Claude Desktop v5.1231.0 以降では Claude の iOS Simulator ツールがオフになります。再びオンにするには、[サンドボックスが必須の場合でもシミュレーターツールをオンのままにする](https://code.claude.com/docs/ja/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)を参照してください。
+管理設定でこのキーを `false` に、`sandbox.enabled` を `true` に設定すると、Claude Desktop v5.1231.0 以降では Claude の iOS Simulator ツールがオフになる場合があります。ツールがオフになる条件と再びオンにする方法については、[サンドボックスが必須の場合でもシミュレーターツールをオンのままにする](https://code.claude.com/docs/ja/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)を参照してください。
 
 ### `sandbox.filesystem`
 
@@ -5890,8 +5890,8 @@ Claude Code は `/config` の **Auto-update channel** で選択すると、ユ�
 Claude がこれらのツールで開始するビルドとアプリは、サンドボックスの外で実行されます。キーを設定する場所については、[必須のサンドボックスでシミュレータツールをオンのままにする](https://code.claude.com/docs/ja/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)を参照してください。
 
 * **スコープ**: [`Managed`](#scopes)
-* **型**: ブール値。ブール値 `true` のみが有効で、文字列 `"true"` は無視されます
-* **デフォルト**: 未設定。管理設定でサンドボックスが必須の場合、Claude のシミュレータツールはオフです
+* **型**: ブール値。ブール値 `true` のみが有効です
+* **デフォルト**: 未設定。そのため、管理設定でサンドボックスが必須の場合、Claude のシミュレータツールはオフになることがあります
 
 ```json managed-settings.json theme={null}
 {

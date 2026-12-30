@@ -27,7 +27,7 @@ agent:
 
 以下は、最初の行に git 情報を表示し、2 番目の行にカラーコード化されたコンテキストバーを表示する [複数行ステータスライン](#display-multiple-lines) の例です。
 
-![最初の行にモデル名、ディレクトリ、git ブランチを表示し、2 番目の行にコンテキスト使用状況プログレスバー、コスト、期間を表示する複数行ステータスライン](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-multiline.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=a9d0a2fe8e446d80b1abc46da3f93270)
+![最初の行にモデル名、ディレクトリ、git ブランチを表示し、2 番目の行にコンテキスト使用状況プログレスバー、コスト、期間を表示する複数行ステータスライン](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-multiline.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=2238cb200c8dfb9b9f8c83ef0f82fcf9)
 
 このページでは、[基本的なステータスラインの設定](#set-up-a-status-line) について説明し、Claude Code からスクリプトへの [データフロー](#how-status-lines-work) について説明し、[表示できるすべてのフィールド](#available-data) をリストアップし、git ステータス、コスト追跡、プログレスバーなどの一般的なパターンの [すぐに使える例](#examples) を提供します。
 
@@ -90,7 +90,7 @@ agent:
 
 これらの例では Bash スクリプトを使用しており、macOS と Linux で動作します。Windows では、[Windows 設定](#windows-configuration) で PowerShell と Git Bash の例を参照してください。
 
-![モデル名、ディレクトリ、コンテキスト割合を表示するステータスライン](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-quickstart.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=88a7eab9c1038dd098ee8e284d96b7e6)
+![モデル名、ディレクトリ、コンテキスト割合を表示するステータスライン](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-quickstart.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=4af036518bac34ca5af6e79cce14077d)
 
 **1. JSON を読み取り、出力を出力するスクリプトを作成する**
 
@@ -450,7 +450,7 @@ Bash の例は [`jq`](https://jqlang.org/) を使用して JSON を解析しま�
 
 各スクリプトは stdin から JSON を読み取り、`used_percentage` フィールドを抽出し、塗りつぶされたブロック（▓）が使用状況を表す 10 文字のバーを構築します：
 
-![モデル名とパーセンテージ付きプログレスバーを表示するステータスライン](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-context-window-usage.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=f3918a549912dc47e90f2b69e68bc847)
+![モデル名とパーセンテージ付きプログレスバーを表示するステータスライン](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-context-window-usage.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=bb178ae4f89a1fcb328c91593c68ded4)
 
 ```bash Bash theme={null}
 #!/bin/bash
@@ -513,7 +513,7 @@ process.stdin.on('end', () => {
 
 ステージングされたファイルと変更されたファイルのカラーコード化されたインジケーターを使用して git ブランチを表示します。このスクリプトはターミナルの色に [ANSI エスケープコード](https://en.wikipedia.org/wiki/ANSI_escape_code#Colors) を使用します：`\033[32m` は緑、`\033[33m` は黄、`\033[0m` はデフォルトにリセットします。
 
-![モデル、ディレクトリ、git ブランチ、ステージングされたファイルと変更されたファイルのカラーコード化されたインジケーターを表示するステータスライン](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-git-context.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=f13c190724d9ec7188c17cd2f98b7bf4)
+![モデル、ディレクトリ、git ブランチ、ステージングされたファイルと変更されたファイルのカラーコード化されたインジケーターを表示するステータスライン](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-git-context.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=13792de4192ad33a22ae8035462f636f)
 
 各スクリプトは現在のディレクトリが git リポジトリであるかどうかを確認し、ステージングされたファイルと変更されたファイルをカウントし、カラーコード化されたインジケーターを表示します：
 
@@ -605,7 +605,7 @@ process.stdin.on('end', () => {
 
 各スクリプトはコストを通貨としてフォーマットし、ミリ秒を分と秒に変換します：
 
-![モデル名、セッションコスト、期間を表示するステータスライン](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-cost-tracking.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=925f7024c3b38be0f0eca63564bfb52f)
+![モデル名、セッションコスト、期間を表示するステータスライン](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-cost-tracking.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=7352e6b2a0593d8329efd784145667bf)
 
 ```bash Bash theme={null}
 #!/bin/bash
@@ -660,7 +660,7 @@ process.stdin.on('end', () => {
 
 スクリプトは複数の行を出力して、より豊かなディスプレイを作成できます。
 
-![最初の行にモデル名、ディレクトリ、git ブランチを表示し、2 番目の行にコンテキスト使用状況プログレスバー、コスト、期間を表示する複数行ステータスライン](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-multiline.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=a9d0a2fe8e446d80b1abc46da3f93270)
+![最初の行にモデル名、ディレクトリ、git ブランチを表示し、2 番目の行にコンテキスト使用状況プログレスバー、コスト、期間を表示する複数行ステータスライン](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-multiline.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=2238cb200c8dfb9b9f8c83ef0f82fcf9)
 
 この例は複数のテクニックを組み合わせています：閾値ベースの色（70% 未満は緑、70～89% は黄、90% 以上は赤）、プログレスバー、git ブランチ情報。各 `print` または `echo` ステートメントは別の行を作成します：
 
@@ -763,7 +763,7 @@ process.stdin.on('end', () => {
 
 この例は GitHub リポジトリへのクリック可能なリンクを作成します。Cmd（macOS）または Ctrl（Windows/Linux）を押しながらクリックして、ブラウザでリンクを開きます。
 
-![GitHub リポジトリへのクリック可能なリンクを表示するステータスライン](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-links.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=4778a144a28cb498c99d5fa018bb374a)
+![GitHub リポジトリへのクリック可能なリンクを表示するステータスライン](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-links.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=5e0c842e143c7edcc32fc92c39f5d4fb)
 
 各スクリプトは git リモート URL を取得し、SSH 形式を HTTPS に変換し、リポジトリ名を OSC 8 エスケープコードでラップします。Bash バージョンは `printf '%b'` を使用します。これはバックスラッシュエスケープを異なるシェル間でより確実に解釈します：
 
@@ -968,14 +968,14 @@ fi
 
 ```python Python theme={null}
 #!/usr/bin/env python3
-import json, sys, subprocess, os, time
+import json, sys, subprocess, os, tempfile, time
 
 data = json.load(sys.stdin)
 model = data['model']['display_name']
 directory = os.path.basename(data['workspace']['current_dir'])
 session_id = data['session_id']
 
-CACHE_FILE = f"/tmp/statusline-git-cache-{session_id}"
+CACHE_FILE = os.path.join(tempfile.gettempdir(), f"statusline-git-cache-{session_id}")
 CACHE_MAX_AGE = 5  # 秒
 
 def cache_is_stale():
@@ -1010,6 +1010,7 @@ else:
 #!/usr/bin/env node
 const { execSync } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 let input = '';
@@ -1020,7 +1021,7 @@ process.stdin.on('end', () => {
     const dir = path.basename(data.workspace.current_dir);
     const sessionId = data.session_id;
 
-    const CACHE_FILE = `/tmp/statusline-git-cache-${sessionId}`;
+    const CACHE_FILE = path.join(os.tmpdir(), `statusline-git-cache-${sessionId}`);
     const CACHE_MAX_AGE = 5; // 秒
 
     const cacheIsStale = () => {

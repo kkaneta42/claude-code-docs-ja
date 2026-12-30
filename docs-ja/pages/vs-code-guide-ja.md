@@ -20,9 +20,7 @@ agent:
 
 VS Code 拡張機能は、Claude と対話するチャットパネル、セッションの一覧、およびそれらを開くアイコンを追加します。
 
-**番号付きの各部分にカーソルを合わせると、その役割が表示されます。**
-
-![7 つの番号付き部分がある VS Code ウィンドウ：Activity Bar の Claude アイコン、セッション一覧、エディターの Claude アイコン、チャットパネル、Session history ボタン、プロンプトボックス、Status Bar の項目](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-window-parts.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=9beb86c5392ce34b9ecf911a98bbcc81)
+![7 つの番号付き部分がある VS Code ウィンドウ：Activity Bar の Claude アイコン、セッション一覧、エディターの Claude アイコン、チャットパネル、Session history ボタン、プロンプトボックス、Status Bar の項目](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-window-parts.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=c6a1618d76297e4cd1947d3bef552a21)
 
 次の表で、番号付きの各部分について説明します。
 
@@ -52,9 +50,9 @@ Claude とは[チャットパネル](#other-ways-to-open-claude-code)で対話�
 
 次の拡大図では、プロンプトボックス内のコントロールに番号を付けています。
 
-![6 つの番号付きコントロールがあるプロンプトボックス：1 プラス、2 スラッシュ、3 モデル名、4 選択行数の横の X、5 モード名、6 送信矢印](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-prompt-box.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=5c3a168e3fc650b56d32482304b65a00)
+![6 つの番号付きコントロールがあるプロンプトボックス：1 プラス、2 スラッシュ、3 モデル名、4 選択行数の横の X、5 モード名、6 送信矢印](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-prompt-box.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=ab5bc3230ca5f0e0244cc57a9e435ca5)
 
-次の表で、番号付きの各コントロールについて説明します。
+次の表は、番号付きの各コントロールについて説明しています。
 
 | 番号 | コントロール | クリックすると |
 | :- | :- | :- |
@@ -76,18 +74,18 @@ Claude が作業中でプロンプトボックスが空のときは、矢印が�
 * **ターミナル出力**：プロンプトボックスに `@terminal:` とターミナルのタイトルを入力します。スペースはアンダースコアに置き換えます
 * **添付ファイル**：画像をプロンプトボックスに貼り付けるか、**+** ボタンをクリックして **Attach file** を選択します
 
-エディターでテキストを選択すると、Claude は[そのテキストを確認でき](#keep-your-selection-and-open-file-out-of-your-messages)、プロンプトボックスには選択した行数が表示されます。
+次のスクリーンショットは、Python ファイルで選択した 2 行についての質問を示しています。
 
-たとえば、次のスクリーンショットは Python ファイルで 2 行を選択した状態を示しています。
-
-![Python ファイルの 2～3 行目が選択された VS Code エディターと、@ メンションの参照付きでそれらの行についての質問を表示しているチャットパネル](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=e5d82a9dea9aa87eacbad25420356940)
+![Python ファイルの 2～3 行目が選択された VS Code エディターと、@ メンションの参照付きでそれらの行についての質問を表示しているチャットパネル](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=307b457c2cd9e1a75826386b37f41070)
 
 #### 選択範囲と開いているファイルをメッセージに含めない
 
+1 つの選択範囲だけをメッセージから除外するには、プロンプトボックスの[選択行数](#use-the-prompt-box)の横にある **X** をクリックします。別のテキストを選択すると、行数の表示が戻ります。
+
 選択範囲や開いているファイルのパスが自動的に送信されないようにするには、対応する VS Code の設定をオフにします。
 
-* **選択したテキスト**：[Attach Selection 設定](vscode://settings/claudeCode.attachSelection)をオフにします。Claude Code v2.1.300 以降が必要です。1 つの選択範囲だけを除外するには、プロンプトボックスの行数の横にある **X** をクリックします。別のテキストを選択すると、行数の表示が戻ります。
-* **開いているファイル**：[Attach Open File 設定](vscode://settings/claudeCode.attachOpenFile)をオフにします。Claude Code v2.1.271 以降が必要です。メッセージにそのファイル内で選択したテキストが含まれる場合を除き、ファイルは送信されません。
+* **選択したテキスト**：[Attach Selection 設定](vscode://settings/claudeCode.attachSelection)をオフにします。Claude Code v2.1.300 以降が必要です。
+* **開いているファイル**：[Attach Open File 設定](vscode://settings/claudeCode.attachOpenFile)をオフにします。メッセージにそのファイル内で選択したテキストが含まれる場合を除き、ファイルは送信されません。
 
 どちらの設定も、VS Code の統合ターミナルで [Claude Code CLI](https://code.claude.com/docs/ja/vs-code-settings.md#run-cli-in-vs-code) を実行する場合にも適用されます。[除外または無視された一部のファイルで選択したテキストを送信しない](https://code.claude.com/docs/ja/vs-code-settings.md#selected-text-from-excluded-or-ignored-files)のは、チャットパネルだけです。
 
@@ -106,7 +104,7 @@ Claude が作業中でプロンプトボックスが空のときは、矢印が�
 
 #### Claude が先に確認するようにする、またはターミナルとタブへのアクセスをオフにする
 
-VS Code 拡張機能は、Claude Code CLI と同じ場所から[権限ルール](https://code.claude.com/docs/ja/permissions.md#mcp)を読み込みます。つまり、ユーザー、プロジェクト、ローカルの[設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-files-and-who-they-affect)と、組織の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)です。Claude がターミナルを読み取る前やタブを一覧表示する前に確認するようにするには、使用するツールに対して `ask` ルールを追加します。ツールをオフにするには、`deny` ルールを追加します。
+Claude がターミナルを読み取る前やタブを一覧表示する前に確認するようにするには、使用するツールに対して `ask` [権限ルール](https://code.claude.com/docs/ja/permissions.md#mcp)を追加します。ツールをオフにするには、`deny` ルールを追加します。
 
 ルールでは次のツール名を使用します。
 
@@ -117,7 +115,9 @@ VS Code 拡張機能は、Claude Code CLI と同じ場所から[権限ルール]
 
 ルールを追加するには、[プロンプトボックス](#use-the-prompt-box)に `/` と入力して **Permissions** を選択するか、`~/.claude/settings.json` を編集します。
 
-そのファイルに次のルールを記述すると、Claude はターミナルを読み取る前に確認し、タブを一覧表示できなくなります。
+VS Code 拡張機能は、Claude Code CLI と同じ場所からルールを読み込みます。つまり、ユーザー、プロジェクト、ローカルの[設定ファイル](https://code.claude.com/docs/ja/settings.md#settings-files-and-who-they-affect)と、組織の[管理設定](https://code.claude.com/docs/ja/managed-settings.md)です。
+
+`~/.claude/settings.json` に次のルールを記述すると、Claude はターミナルを読み取る前に確認し、タブを一覧表示できなくなります。
 
 ```json theme={null}
 {
@@ -196,11 +196,15 @@ Claude が変更を行う前にアプローチについて合意するには、[
 
 ### 提案された編集を確認する
 
-[Manual モード](#switch-permission-modes)のときのように、Claude がテキストファイルを編集する権限を求めると、エディタで差分が開きます。チャットパネルで **Yes** または **No** をクリックするまで、差分は開いたまま保存しないでください。差分を保存すると、誤って編集を承認してしまう可能性があります。差分を閉じると、加えた調整が失われたり、編集が拒否されたりする可能性があります。
+[Manual モード](#switch-permission-modes)のときのように、Claude がテキストファイルを編集する権限を求めると、エディタで差分が開きます。
 
 たとえば、次のスクリーンショットは Python ファイルへの編集案と権限プロンプトを示しています。
 
-![Claude が提案した変更の差分と、編集を行うかどうかを尋ねる権限プロンプトを表示している VS Code](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-edits.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=62a7d2e74725ba3803b5dcd022d55524)
+![Claude が提案した変更の差分と、編集を行うかどうかを尋ねる権限プロンプトを表示している VS Code](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-edits.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=2b8d45dbd3fd991d1528d2823a150b4e)
+
+> [!WARNING]
+>
+> チャットパネルで **Yes** または **No** をクリックするまで、差分は開いたまま保存しないでください。差分を保存すると、誤って編集を承認してしまう可能性があります。差分を閉じると、加えた調整が失われたり、編集が拒否されたりする可能性があります。
 
 編集は次の方法で調整できます。
 
@@ -237,7 +241,7 @@ Claude との各会話はセッションとして保存されるため、タス�
 
 たとえば、次のスクリーンショットは **Session history** ボタンと 4 つの過去のセッションを示しています。
 
-![右上の Session history ボタンと、その下の過去のセッション一覧が枠で囲まれたチャットパネル](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-session-history.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=71d8d63a74656b2cceccfddc03e82e66)
+![右上の Session history ボタンと、その下の過去のセッション一覧が枠で囲まれたチャットパネル](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-session-history.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=81de9422111ca814a50aa14f5c3c1bec)
 
 ### 見つからないセッションを探す
 
@@ -268,9 +272,7 @@ claude.ai のサブスクリプションでサインインした場合は、[ク
 
 ### サブエージェントとバックグラウンドタスクを確認する
 
-開発サーバーなど、セッションの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)と[バックグラウンドタスク](https://code.claude.com/docs/ja/tools-reference.md#background-commands)を確認するには、プロンプトボックスに `/tasks` と入力してエージェントマップを開きます。そこにそれらが一覧表示されます。サブエージェントやタスクのアクティビティを読んだり停止したりするには、その行をクリックしてカードを開きます。
-
-Claude Code v2.1.286 以降では、Claude のターンを停止してもバックグラウンドのサブエージェントは実行を続けます。
+開発サーバーなど、セッションの[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)や[バックグラウンドタスク](https://code.claude.com/docs/ja/tools-reference.md#background-commands)を確認するには、プロンプトボックスに `/tasks` と入力します。エージェントマップが開き、それらが一覧表示されます。サブエージェントやタスクのアクティビティを確認したり停止したりするには、その行をクリックしてカードを開きます。
 
 ### 実行中のコマンドやサブエージェントをバックグラウンドに移動する
 
@@ -278,11 +280,12 @@ Claude Code v2.1.286 以降では、Claude のターンを停止してもバッ�
 
 ### セッションの名前変更、アーカイブ、削除
 
-[セッション一覧](#resume-past-conversations)から、セッションの名前変更、アーカイブ、削除を行えます。
+[セッション一覧](#resume-past-conversations)から、セッションの名前変更、アーカイブ、復元、削除を行えます。
 
 * **名前変更**：セッションにカーソルを合わせ、名前変更アイコンをクリックします。
-* **アーカイブ**：セッションにカーソルを合わせ、アーカイブアイコンをクリックします。復元するには、[フィルター](#filter-the-sessions-list)をすべてオフにし、**Archived sessions** を展開して、セッションにカーソルを合わせ、**Unarchive session** をクリックします。
-* **削除**：[**New Look** 設定](https://code.claude.com/docs/ja/vs-code-settings.md#turn-the-new-look-on-or-off)と Claude Code v2.1.339 以降が必要です。削除は元に戻せません。また、Claude が変更したファイルはそのまま残ります。チャットで開いていないセッションを右クリックし、**Delete...** を選択します。
+* **アーカイブ**：セッションにカーソルを合わせ、アーカイブアイコンをクリックします。
+* **復元**：[フィルター](#filter-the-sessions-list)をすべてオフにし、**Archived sessions** を展開して、セッションにカーソルを合わせ、**Unarchive session** をクリックします。
+* **削除**：チャットで開いていないセッションを右クリックし、**Delete...** を選択します。削除は元に戻せません。[**New Look** 設定](https://code.claude.com/docs/ja/vs-code-settings.md#turn-the-new-look-on-or-off)と Claude Code v2.1.339 以降が必要です。
 
 開いている、未読である、または[グループ](#organize-sessions-into-groups)に含まれているセッションを除き、アクティビティのない状態が 14 日間続いたセッションは自動的にアーカイブされます。日数を変更したり自動アーカイブをオフにしたりするには、[`archiveInactiveSessions` 設定](https://code.claude.com/docs/ja/vs-code-settings#extension-settings)を使用します。アーカイブ済みのセッションも、[自動クリーンアップ](https://code.claude.com/docs/ja/claude-directory.md#cleaned-up-automatically)によって削除されます。
 
@@ -303,14 +306,12 @@ Activity Bar の長いセッション一覧を絞り込むには、一覧上部�
 
 ### 再読み込み後に会話を続ける
 
-ウィンドウを再読み込みしたり VS Code を再起動したりした後に会話が再び開くかどうかは、会話をどこで開いていたかによって異なります。
+ウィンドウを再読み込みするか VS Code を再起動すると、会話は中断したところから再開できます：
 
 * **エディタータブ**：会話はタブとともに戻ります
 * **サイドバー**：過去 10 分以内にユーザーがメッセージを送信したか、Claude の応答が完了した場合、会話は戻ります。自分で再び開くには、[会話を再開してください](#resume-past-conversations)
 
 再読み込みによって過去 1 時間以内に Claude が中断された場合、Claude はデフォルトで中断されたステップを続行します。別の Claude Code プロセスがそのセッションを開いている場合など、Claude がユーザーを待つ場合もあります。再読み込み後に Claude がユーザーを待つようにするには、[`continueAfterReload` 設定](https://code.claude.com/docs/ja/vs-code-settings#extension-settings)のチェックを外します。
-
-[plan モード](#review-a-plan)がオフになったという通知が表示された場合、Claude は続行していません。計画を続けるには、次のメッセージを送信する前に[権限モードを](#switch-permission-modes) **Plan** に切り替えてください。
 
 > [!NOTE]
 >
@@ -324,17 +325,11 @@ Activity Bar の長いセッション一覧を絞り込むには、一覧上部�
 
 Claude に外部のツール、データベース、API へのアクセスを与えるには、次の手順で [MCP サーバー](https://code.claude.com/docs/ja/mcp.md)を追加します。
 
-**1. MCP ダイアログを開く**
-
-[プロンプトボックス](#use-the-prompt-box)に `/mcp` と入力します。
-
-**2. サーバーを追加する**
-
-ダイアログで **Add server** をクリックし、名前を入力してトランスポートを選択します。ローカルコマンドの場合は stdio、URL の場合は HTTP を選択します。コマンドまたは URL を入力し、[スコープ](https://code.claude.com/docs/ja/mcp.md#mcp-installation-scopes)を選択して、フォーム下部の **Add server** をクリックします。
-
-**3. 接続を確認する**
-
-新しい会話を開始し、再度 `/mcp` と入力して、サーバーに **Connected** と表示されていることを確認します。接続できないサーバーには **Failed** と表示されます。
+1. [プロンプトボックス](#use-the-prompt-box)に `/mcp` と入力します。
+2. ダイアログで **Add server** をクリックし、名前を入力します。
+3. ローカルコマンドの場合は stdio トランスポートを選択してコマンドを入力します。URL の場合は HTTP トランスポートを選択して URL を入力します。
+4. [スコープ](https://code.claude.com/docs/ja/mcp.md#mcp-installation-scopes)を選択し、フォーム下部の **Add server** をクリックします。
+5. 新しい会話を開始し、再度 `/mcp` と入力して、サーバーに **Connected** と表示されていることを確認します。
 
 `/mcp` ダイアログからは、サーバーへのサインイン、再接続、オフへの切り替えを行えます。ローカル、ユーザー、プロジェクトのスコープで保存されたサーバーを削除することもできます。
 

@@ -172,7 +172,7 @@ VS Code でプロジェクトを開いた状態で、次の手順に従って Cl
 
 このスクリーンショットは、開いているファイルの横にあるチャットパネルでの会話を示しています。
 
-![VS Code エディターの右側にチャットパネルが開いており、Claude との会話が表示されている](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=2177da3ae90f8b9c30b54771df93968f)
+![VS Code エディターの右側にチャットパネルが開いており、Claude との会話が表示されている](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=e9b6a7518c4c29f0bb86a233cc358ca8)
 
 > [!NOTE]
 >
