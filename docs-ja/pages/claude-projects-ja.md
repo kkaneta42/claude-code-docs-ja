@@ -489,7 +489,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 | Coordinator | General | プロジェクト会話の Claude のモデル |
 | Threads | General | 新しいスレッドのモデルと [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) |
 | Project instructions | General | すべての新しいスレッドが受け取る[常設ルール](#give-a-project-standing-context) |
-| すべてのスレッドのリポジトリ | Environment | 新しいクラウドスレッドがクローンするリポジトリ |
+| Repositories in every thread | Environment | 新しいクラウドスレッドがクローンするリポジトリ |
 | Cloud environment | Environment | 新しいクラウドスレッドが実行される [クラウド環境](#choose-an-environment-for-threads) |
 | Usage | Usage | スレッド別の [トークン使用量](#usage-and-cost) |
 | Memory | Memory | プロジェクトの [メモリファイル](#give-a-project-standing-context) |

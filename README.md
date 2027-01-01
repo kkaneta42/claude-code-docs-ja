@@ -17,6 +17,127 @@ Claude Code公式ドキュメントの日本語版を自動更新・管理する
 <!-- UPDATE_LOG_START -->
 
 <details>
+<summary>2027-01-01</summary>
+
+**変更ファイル:**
+
+```
+ docs-ja/pages/approvals-policy-ja.md           | 2 +-
+ docs-ja/pages/claude-projects-ja.md            | 2 +-
+ docs-ja/pages/output-styles-ja.md              | 2 +-
+ docs-ja/pages/pr-steward-troubleshooting-ja.md | 6 +++---
+ docs-ja/pages/troubleshooting-ja.md            | 2 +-
+ 5 files changed, 7 insertions(+), 7 deletions(-)
+```
+
+<details>
+<summary>approvals-policy-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/approvals-policy-ja.md b/docs-ja/pages/approvals-policy-ja.md
+index b5cbc81..41a37be 100644
+--- a/docs-ja/pages/approvals-policy-ja.md
++++ b/docs-ja/pages/approvals-policy-ja.md
+@@ -281,5 +281,5 @@ Code Review の自動レビューを維持するには、レビュー対象に
+ * **却下または強制プッシュの後**: 変更されたファイルのルールがこの例を使用している場合、プッシュ時に GitHub が却下した承認はカウントされなくなります。また、リベース、amend、squash のように、差分を変更して承認済みのコミットを置き換える強制プッシュの後もカウントされなくなります。`"claude/diff <= same_intent"` のように、唯一の分類器が `claude/diff` である `seats` 条件を使えば、それらの承認を保持できます。
+ * **保護されたファイル**: `reuse` キーが承認を保持する場合、プルリクエストの作成者は承認を得た後に[保護されたファイル](#protected-files)を編集し、その編集を人によるレビューなしにマージできてしまいます。以前の承認がカウントされないようにするには、[そのファイルに対するルールを追加してください](#stop-reusing-approvals-after-a-protected-file-changes)。
+-* **以前の作成者もカウントされる**: `reuse` キーが承認を保持する場合、以前のコミット時点で[承認せずにカウントされた](#whether-a-pull-request’s-author-counts)人も引き続きカウントされることがあります。そのような作成者 2 人で、誰も承認しないまま `seats: 2` を満たせてしまいます。これを防ぐには、`seats: [{ count: 2, from: [humans, "!pr/authors"] }]` のように、ルールの判定と上書きで作成者を除外してください。
++* **以前の作成者もカウントされる**: `reuse` キーが承認を保持する場合、以前のコミット時点で[承認せずにカウントされた](#whether-a-pull-request’s-author-counts)作成者も引き続きカウントされることがあります。そのような作成者 2 人で、誰も承認しないまま `seats: 2` を満たせてしまいます。これを防ぐには、`seats: [{ count: 2, from: [humans, "!pr/authors"] }]` のように、ルールの判定と上書きで作成者を除外してください。
+ * **他のファイルへのプッシュ**: ポリシーファイルに `reuse` キーがあると、ある人の承認がカウントされ得なかったファイルだけを変更するプッシュの後も、その承認は引き続きカウントされることがあります。他の承認者だけを指定するルールが適用されるファイルはその一例です。
+ 
+```
+
+</details>
+
+<details>
+<summary>claude-projects-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/claude-projects-ja.md b/docs-ja/pages/claude-projects-ja.md
+index cd6323e..49a2afe 100644
+--- a/docs-ja/pages/claude-projects-ja.md
++++ b/docs-ja/pages/claude-projects-ja.md
+@@ -490,5 +490,5 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
+ | Threads | General | 新しいスレッドのモデルと [effort レベル](https://code.claude.com/docs/ja/model-config.md#adjust-effort-level) |
+ | Project instructions | General | すべての新しいスレッドが受け取る[常設ルール](#give-a-project-standing-context) |
+-| すべてのスレッドのリポジトリ | Environment | 新しいクラウドスレッドがクローンするリポジトリ |
++| Repositories in every thread | Environment | 新しいクラウドスレッドがクローンするリポジトリ |
+ | Cloud environment | Environment | 新しいクラウドスレッドが実行される [クラウド環境](#choose-an-environment-for-threads) |
+ | Usage | Usage | スレッド別の [トークン使用量](#usage-and-cost) |
+```
+
+</details>
+
+<details>
+<summary>output-styles-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/output-styles-ja.md b/docs-ja/pages/output-styles-ja.md
+index 46be65c..7d9fe38 100644
+--- a/docs-ja/pages/output-styles-ja.md
++++ b/docs-ja/pages/output-styles-ja.md
+@@ -140,5 +140,5 @@ VS Code 拡張機能では、手書きではなく [**Output styles** メニュ
+ **2. Frontmatter と指示を追加する**
+ 
+-Claude Code のソフトウェアエンジニアリング指示を保持するかどうかを決定します。Claude がコミュニケーション方法を変更しているがまだ同じ方法でコーディングしたい場合は `keep-coding-instructions: true` を設定します。Claude がソフトウェアエンジニアリングを行わない場合は除外します。
++Claude Code のソフトウェアエンジニアリング指示を保持するかどうかを決定します。Claude のコミュニケーション方法は変えつつ、コーディングは同じ方法で行わせたい場合は `keep-coding-instructions: true` を設定します。Claude がソフトウェアエンジニアリングを行わない場合は、この設定を省略します。
+ 
+ この例は Claude のコーディング動作を保持しながら、すべての説明を図で始めます。
+```
+
+</details>
+
+<details>
+<summary>pr-steward-troubleshooting-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/pr-steward-troubleshooting-ja.md b/docs-ja/pages/pr-steward-troubleshooting-ja.md
+index b010657..20e5427 100644
+--- a/docs-ja/pages/pr-steward-troubleshooting-ja.md
++++ b/docs-ja/pages/pr-steward-troubleshooting-ja.md
+@@ -93,5 +93,5 @@ PR Steward が自動的に開始しなかった場合は、プルリクエスト
+ | `PR Steward didn't start: only someone with write access` | 書き込み権限を持つユーザーに、`claude-pr-steward-watching` ラベルを追加するか `@claude steward` とコメントしてもらいます |
+ | `PR Steward hasn't started: your organization has no extra usage available` | Owner に、[**Organization settings > Usage**](https://claude.ai/admin-settings/usage) で使用クレジットを追加するか、支出上限を引き上げるよう依頼します。PR Steward に開始を依頼していた場合は、もう一度依頼すると開始します。それ以外の場合は、次のプッシュ時に開始します。ボットのプルリクエストでは、代わりに `@claude steward` とコメントします |
+-| `PR Steward hasn't started: this repository has reached its monthly spend limit` | Owner に[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)を引き上げるよう依頼するか、月初（UTC）まで待ちます。その後、`@claude steward` とコメントします |
++| `PR Steward hasn't started: this repository has reached its monthly spend limit` | Owner に[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)を引き上げるよう依頼するか、翌月 1 日（UTC）まで待ちます。その後、`@claude steward` とコメントします |
+ | `PR Steward hasn't started: billing for PR Steward isn't set up` | Owner または Claude Ship 管理者に、PR Steward がオンになっているリポジトリを 1 つ選び、その [**Steward** 設定を](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository) **Off** 以外のオプションに変更するよう依頼します。変更後すぐに元に戻してもかまいません |
+ | `PR Steward hasn't started: your Claude organization hasn't picked where it runs yet` | Owner に [PR Steward の環境を選択する](https://code.claude.com/docs/ja/pr-steward-setup.md#choose-the-environment-pr-steward-runs-in)よう依頼し、その後 `@claude steward` とコメントします |
+@@ -121,6 +121,6 @@ PR Steward が停止または一時停止した場合に投稿するコメント
+ | コメントの内容 | 意味 | 対処方法 |
+ | :- | :- | :- |
+-| `PR Steward is paused on this pull request: this repository has reached its monthly spend limit` | PR Steward の支出が[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)に達しました | Owner に上限を引き上げるよう依頼するか、月初（UTC）まで待ちます。その後、プルリクエストにプッシュするかコメントします |
+-| `Claude PR Steward: I've stopped watching this pull request because this repository has reached its monthly spend limit` | PR Steward はセルフホスト環境で実行されており、その支出が[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)に達しました | Owner に上限を引き上げるよう依頼するか、月初（UTC）まで待ちます。その後、コメントの指示に従って PR Steward を再度開始します |
++| `PR Steward is paused on this pull request: this repository has reached its monthly spend limit` | PR Steward の支出が[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)に達しました | Owner に上限を引き上げるよう依頼するか、翌月 1 日（UTC）まで待ちます。その後、プルリクエストにプッシュするかコメントします |
++| `Claude PR Steward: I've stopped watching this pull request because this repository has reached its monthly spend limit` | PR Steward はセルフホスト環境で実行されており、その支出が[リポジトリの月間支出上限](https://code.claude.com/docs/ja/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)に達しました | Owner に上限を引き上げるよう依頼するか、翌月 1 日（UTC）まで待ちます。その後、コメントの指示に従って PR Steward を再度開始します |
+ | `PR Steward is paused on this pull request` | コメントに記載されているとおり、PR Steward の作業中に使用クレジットが尽きたか、請求のセットアップが完了していません | Owner に、使用クレジットを追加するか支出上限を引き上げるよう、またはコメントの説明に従って請求のセットアップを完了するよう依頼します。PR Steward は次のプッシュまたはコメント時に作業を再開します |
+ | `Claude PR Steward stopped watching this pull request: this session's spend reached the repository's PR Steward budget` | このセッションが、リポジトリに設定された[支出上限](https://code.claude.com/docs/ja/pr-steward-setup.md#set-pr-steward’s-spend-limits)に達しました | 残りの作業を自分で完了するか、`claude-pr-steward-watching` ラベルを再度追加して新しいセッションを開始します |
+```
+
+</details>
+
+<details>
+<summary>troubleshooting-ja.md</summary>
+
+```diff
+diff --git a/docs-ja/pages/troubleshooting-ja.md b/docs-ja/pages/troubleshooting-ja.md
+index 3f26536..b375880 100644
+--- a/docs-ja/pages/troubleshooting-ja.md
++++ b/docs-ja/pages/troubleshooting-ja.md
+@@ -190,5 +190,5 @@ Search ツールまたは `@file` メンションがファイルを見つけら
+ ```
+ 
+-切り替えが有効になったことを確認するには、ターミナルで `claude doctor` を実行して、Search 行がシステム ripgrep のパスを表示していることを確認します。`OK (bundled)` ではなく。
++切り替えが有効になったことを確認するには、ターミナルで `claude doctor` を実行して、Search 行に `OK (bundled)` ではなくシステム ripgrep のパスが表示されていることを確認します。
+ 
+ ### WSL での遅い、または不完全な検索結果
+```
+
+</details>
+
+</details>
+
+
+<details>
 <summary>2026-12-30</summary>
 
 **変更ファイル:**
@@ -2281,197 +2402,6 @@ index c21b2d2..130c816 100644
  これらのメッセージは、このマシン上の別の Claude Code プロセスが停止したセッションの保存された会話を開いているため、エージェントビューと `claude attach` がセッションを開かないことを意味します：
  
 -* `Can't open — this session is running in another terminal`：`claude -p` の実行や、会話を再開したターミナルなど、別のプロセスが会話を開いています。そのターミナルで続行するか、そのプロセスを終了するか完了させてから、セッションを再度開いてください。
-```
-
-</details>
-
-<details>
-<summary>amazon-bedrock-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/amazon-bedrock-ja.md b/docs-ja/pages/amazon-bedrock-ja.md
-index 7a06e45..9bc15b4 100644
---- a/docs-ja/pages/amazon-bedrock-ja.md
-+++ b/docs-ja/pages/amazon-bedrock-ja.md
-@@ -242,8 +242,10 @@ Claude Code で Amazon Bedrock を有効にする場合、以下の点に注意
- >
- > 複数のユーザーにデプロイする場合、特定のモデルバージョンをピンしてください。ピンしない場合、`sonnet` や `opus` などのモデルエイリアスは Claude Code の Amazon Bedrock 用の組み込みデフォルトに解決されます。これは最新リリースより遅れる可能性があり、アカウントでまだ利用できない場合があります。Claude Code はスタートアップ時にデフォルトが利用できない場合、[以前のモデルまたは下位層のモデルにフォールバック](#startup-model-checks)しますが、ピンすることでユーザーが新しいモデルに移行するタイミングを制御できます。
-+>
-+> Claude Opus 5.6 にはデータ保持の要件があります。デプロイする前に、[Amazon Bedrock でのデータ保持](#data-retention-on-amazon-bedrock)をお読みください。
- 
--これらの環境変数を特定の Amazon Bedrock モデル ID に設定してください。
-+モデルバージョンをピンするには、`ANTHROPIC_DEFAULT_*_MODEL` 環境変数を特定の Amazon Bedrock モデル ID に設定してください。
- 
--`ANTHROPIC_DEFAULT_OPUS_MODEL` がない場合、Amazon Bedrock の `opus` エイリアスは Opus 5.5 に解決されます。`ANTHROPIC_DEFAULT_SONNET_MODEL` がない場合、`sonnet` エイリアスは Sonnet 4.5 に解決されます。[Mantle](#use-the-mantle-endpoint) のみを使用するセッションでは Sonnet 5 に解決されます。`ANTHROPIC_DEFAULT_HAIKU_MODEL` がない場合、`haiku` エイリアスは Haiku 4.5 に解決されます。v2.1.293 以降の Invoke API で Haiku 5.5 を使用するには、その [Anthropic モデル ID](#map-each-model-version-to-an-inference-profile) を渡します: `claude --model claude-haiku-5-5`。
-+Amazon Bedrock での各エイリアスのデフォルトバージョンについては、[モデルエイリアス](https://code.claude.com/docs/ja/model-config.md#model-aliases)を参照してください。v2.1.293 以降の Invoke API で Haiku 5.5 を使用するには、その [Anthropic モデル ID](#map-each-model-version-to-an-inference-profile) を渡します: `claude --model claude-haiku-5-5`。
- 
- この例では各エイリアスを特定のバージョンにピンしています。
-@@ -262,16 +264,18 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='us.anthropic.claude-haiku-4-5-20251001-v1:
- | :- | :- |
- | `ANTHROPIC_DEFAULT_OPUS_MODEL='us.anthropic.claude-opus-4-8'` | `us.anthropic.claude-opus-4-8`、ピンした正確な ID |
--| `ANTHROPIC_BEDROCK_REGION_PREFIX=eu` | `eu.anthropic.claude-opus-5-5`、優先プレフィックス付きの組み込みデフォルト |
-+| `ANTHROPIC_BEDROCK_REGION_PREFIX=global` | `global.anthropic.claude-opus-5-6`、優先プレフィックス付きの組み込みデフォルト |
- 
- 現在および従来のモデル ID については、[Models overview](https://platform.claude.com/docs/en/about-claude/models/overview) を参照してください。ピン環境変数の完全なリストについては、[モデル設定](https://code.claude.com/docs/ja/model-config.md#pin-models-for-third-party-deployments) を参照してください。
- 
-+ピンした後は、[`/model` ピッカーから古いバージョンを非表示にする](https://code.claude.com/docs/ja/model-config#model-picker-with-a-pinned-model)こともできます。
-+
- ピン変数が設定されていない場合、Claude Code はこれらのデフォルトモデルを使用します。
- 
- | モデルタイプ | デフォルトモデル |
-```
-
-</details>
-
-*...以降省略*
-
-</details>
-
-
-<details>
-<summary>2026-12-21</summary>
-
-**変更ファイル:**
-
-```
- docs-ja/pages/best-practices-ja.md                 | 61 +++++++++++-----------
- docs-ja/pages/chrome-ja.md                         |  2 +-
- docs-ja/pages/claude-directory-ja.md               |  4 +-
- docs-ja/pages/claude-projects-ja.md                | 17 ++++--
- docs-ja/pages/context-window-ja.md                 |  2 +-
- docs-ja/pages/errors-ja.md                         |  2 +-
- docs-ja/pages/glossary-ja.md                       |  2 +-
- docs-ja/pages/headless-ja.md                       | 23 +++++++-
- docs-ja/pages/hooks-ja.md                          | 34 ++++++++++++
- docs-ja/pages/large-codebases-ja.md                |  2 +-
- docs-ja/pages/mcp-ja.md                            |  2 +-
- docs-ja/pages/memory-ja.md                         |  4 +-
- docs-ja/pages/model-config-ja.md                   | 18 ++++++-
- docs-ja/pages/plugin-evals-ja.md                   | 44 +++++++++++-----
- docs-ja/pages/remote-control-ja.md                 | 15 ++----
- .../self-hosted-environments-configuration-ja.md   | 19 +++++++
- .../pages/self-hosted-environments-reference-ja.md |  1 +
- docs-ja/pages/troubleshoot-install-ja.md           | 20 ++++++-
- 18 files changed, 202 insertions(+), 70 deletions(-)
-```
-
-<details>
-<summary>best-practices-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/best-practices-ja.md b/docs-ja/pages/best-practices-ja.md
-index f7d4898..3b89cf4 100644
---- a/docs-ja/pages/best-practices-ja.md
-+++ b/docs-ja/pages/best-practices-ja.md
-@@ -20,5 +20,5 @@ Claude Code は、ほとんどの場合、新しいセッションで最初に
- 
- * 各コマンドを逐一承認しなくても実行できるよう、新しいターミナルおよび VS Code セッションは [auto モード](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode)で開始します。
--* 独立した作業を並列で進めながらメインの会話を集中した状態に保つため、Claude はサブエージェントに委譲し、必要なときだけ確認を求めます。
-+* 独立した作業を並列で進めながらメインの会話を集中した状態に保つため、Claude は[サブエージェント](https://code.claude.com/docs/ja/sub-agents.md)に委譲できます。
- * ユーザーが管理しなくても長いセッションを続けられるよう、コンテキストウィンドウがいっぱいになる前に、会話が自動でコンテキスト圧縮されます。
- 
-@@ -54,5 +54,5 @@ Claude Code に与える指示は、すべて次のいずれかです：
- Claude Code のほとんどの機能には、両方の形式があります：
- 
--| | 非決定論的（Claude が判断） | 決定論的（Claude Code が強制） |
-+| | 非決定論的（Claude が判断） | 決定論的（ユーザーが設定） |
- | :- | :- | :- |
- | 何をするか | プロンプト、`CLAUDE.md`、Claude が自ら使うスキル | フック、およびユーザーだけが開始できるスキル |
-@@ -64,5 +64,5 @@ Claude Code のほとんどの機能には、両方の形式があります：
- ほとんどの場合、判断は Claude に任せるのが望ましいです。ほぼすべてのガイドラインには例外があり、現在のモデルは目の前のコードを読み、ガイドラインが状況に合うかどうかを判断するのが得意です。実際のコードを目の前にしている Claude のほうが、事前に書いたルールよりもうまく判断できることが多いのです。
- 
--決定論的な方式は、モデルの判断にかかわらず、特定のことが*必ず*起きる（あるいは決して起きない）ようにしたい場合のためのものです。大げさなものである必要はありません。本番デプロイや他人の作業を上書きする force push のような重大なことは、auto モードがすでに[ブロックしています](https://code.claude.com/docs/ja/permission-modes.md#what-the-classifier-blocks-by-default)。通常は*自分の*プロジェクト固有のことで、いくらでもニッチなもので構いません：
-+決定論的な方式は、Claude の判断に委ねたくないルールのためのものです。大げさなものである必要はありません。本番デプロイや他人の作業を上書きする force push のような重大なことは、auto モードがすでに[ブロックしています](https://code.claude.com/docs/ja/permission-modes.md#what-the-classifier-blocks-by-default)。通常は*自分の*プロジェクト固有のことで、いくらでもニッチなもので構いません：
- 
- * `src/gen/` にある生成されたクライアントは決して編集しない
-@@ -164,7 +164,7 @@ Claude Code は [`CLAUDE.md`](https://code.claude.com/docs/ja/memory) をすべ
- ```
- 
--セッション内で [`/context all`](https://code.claude.com/docs/ja/commands#all-commands) を実行すると、Claude がファイルを読み込んだことを確認できます。
-+ファイルが読み込まれたことを確認するには、[Remote Control](https://code.claude.com/docs/ja/remote-control.md#check-connection-status) をオフにした状態で、新しいセッションで [`/context all`](https://code.claude.com/docs/ja/commands#all-commands) を実行します。**Memory files** の一覧に `CLAUDE.md` があるか確認してください。
-```
-
-</details>
-
-<details>
-<summary>chrome-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/chrome-ja.md b/docs-ja/pages/chrome-ja.md
-index eb5b255..e2bbad3 100644
---- a/docs-ja/pages/chrome-ja.md
-+++ b/docs-ja/pages/chrome-ja.md
-@@ -140,5 +140,5 @@ VS Code セッションでは、ブラウザアクションの前に Claude Code
- 
- * **Manual モードと Accept edits モード**: [Enabled by default](#enable-chrome-by-default) がオンになっているために開始時にブラウザに接続したセッションでは、Claude Code は[許可していないサイト](#manage-site-permissions)でのほとんどのブラウザアクションの前に確認します。
--* **[Auto](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) モードと [Bypass permissions](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) モード**: Claude Code はほとんどのブラウザアクションの前に確認しません。Bypass permissions モードでは、auto モードをサポートしていないモデルを使用している場合など、そのセッションで auto モードが利用できない場合には、引き続き確認することがあります。
-+* **[Auto](https://code.claude.com/docs/ja/permission-modes.md#eliminate-prompts-with-auto-mode) モードと [Bypass permissions](https://code.claude.com/docs/ja/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) モード**: Claude Code はほとんどのブラウザアクションを確認せずに実行できます。
- 
- ### plan モードでのブラウザツール
-```
-
-</details>
-
-<details>
-<summary>claude-directory-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/claude-directory-ja.md b/docs-ja/pages/claude-directory-ja.md
-index 8f793bc..bc76085 100644
---- a/docs-ja/pages/claude-directory-ja.md
-+++ b/docs-ja/pages/claude-directory-ja.md
-@@ -61,5 +61,5 @@ Claude Code が直接適用する設定です。権限は Claude が使用でき
- **`.claude/rules/`**
- 
--**When it loads**: `paths:` フロントマターのないルールはセッション開始時に読み込まれます。`paths:` のあるルールは、Claude が一致するファイルを読み取り、書き込み、または編集するときに読み込まれます
-+**When it loads**: `paths:` フロントマターのないルールはセッション開始時に読み込まれます。`paths:` のあるルールは、一致するファイルに対して[必要に応じて](https://code.claude.com/docs/ja/memory.md#path-specific-rules)読み込まれます
- 
- トピックごとのファイルに分割されたプロジェクトの指示です。CLAUDE.md と同様に、ルールは Claude Code が強制しないガイダンスです。強制される動作には[フック](https://code.claude.com/docs/ja/hooks.md)または[権限](https://code.claude.com/docs/ja/permissions.md)を使用します。
-@@ -163,5 +163,5 @@ Claude がセッションをまたいで保存するメモである[自動メモ
- **`~/.claude/rules/`**
- 
--**When it loads**: `paths:` フロントマターのないルールはセッション開始時に読み込まれます。`paths:` のあるルールは、Claude が一致するファイルを読み取り、書き込み、または編集するときに読み込まれます
-+**When it loads**: `paths:` フロントマターのないルールはセッション開始時に読み込まれます。`paths:` のあるルールは、一致するファイルに対して[必要に応じて](https://code.claude.com/docs/ja/memory.md#path-specific-rules)読み込まれます
- 
- プロジェクトの [`.claude/rules/`](#ce-rules) と同じ形式で、このマシン上のすべてのプロジェクトに適用されます。個人的なコードスタイルやコミットメッセージの形式など、すべての作業で適用したい規約に使用します。
-```
-
-</details>
-
-<details>
-<summary>claude-projects-ja.md</summary>
-
-```diff
-diff --git a/docs-ja/pages/claude-projects-ja.md b/docs-ja/pages/claude-projects-ja.md
-index 10b6221..9256bad 100644
---- a/docs-ja/pages/claude-projects-ja.md
-+++ b/docs-ja/pages/claude-projects-ja.md
-@@ -151,5 +151,5 @@ Team プランと Enterprise プランでは、セッションのサイドバー
- セッションのサイドバーメニューに **Continue in project** オプションが表示されない場合は、[プロジェクトをゼロから開始する](#start-a-new-project-from-scratch)か、既存のプロジェクトを開きます。そのうえで、プロジェクトの会話でセッションの作業内容を説明するか、セッションのブランチをプッシュしてそのリポジトリをプロジェクトに追加し、Claude にブランチ名を伝えます。
- 
--自分のマシン上のセッションについても、次のいずれかに該当する場合は同じ操作を行ってください。
-+自分のマシン上のセッションについても、**Move to project** オプションが表示されず、次のいずれかに該当する場合は同じ操作を行ってください。
- 
- * アカウントで [**Require trusted devices**](https://code.claude.com/docs/ja/remote-control.md#trusted-devices) 設定がオンになっている。
-@@ -167,8 +167,18 @@ claude.ai のチャットまたはクラウドセッションをプロジェク
- * **クラウドセッション**：スレッドにはセッションのメッセージが含まれますが、添付ファイルは含まれません。元のセッションは[アーカイブされたセッション](https://code.claude.com/docs/ja/claude-code-on-the-web.md#find-an-archived-session)にあり、削除またはアーカイブ解除ができます。
- 
--プロジェクトを削除するか、スレッドのメニューで **Delete thread** を選択すると、アーカイブされた元のものも通常は削除されます。まだアーカイブに残っている場合は、そこで削除してください。元のものだけを削除した場合、スレッドとそのファイルはプロジェクトに残ります。
-+プロジェクトを削除するか、スレッドのメニューで **Delete thread** を選択すると、アーカイブされたチャットまたはクラウドセッションも通常は削除されます。まだアーカイブに残っている場合は、そこで削除してください。元のものだけを削除した場合、スレッドとそのファイルはプロジェクトに残ります。
- 
- スレッドを削除しても、プロジェクトの会話と他のスレッドは、Claude がすでにそのスレッドから読み取った内容を保持します。
- 
-+#### デスクトップアプリからローカルセッションを移動する
-+
-+ローカルセッションをスレッドとしてプロジェクトに移動するには、デスクトップアプリでセッションのメニューを使用します。セッションに worktree がある場合は、まず[セッションがアーカイブされたときにコミットされていない変更を保持する](https://code.claude.com/docs/ja/desktop.md#keep-uncommitted-changes-when-a-session-is-archived)を参照してください。そのうえでメニューを開き、メニュー内または **Move** サブメニュー内に **Move to project** オプションが表示される場合は、それを選択します。
-+
-+ローカルセッションを移動すると、アプリはその一部をコピーし、元のセッションをアーカイブします。
-+
-+* **移動されるもの**：貼り付けた内容を含むユーザーのメッセージ、Claude の返信、およびセッションのタイトル、フォルダパス、リモートホスト、ツール名などの詳細。添付したファイルも移動できますが、セッションのフォルダ内のコードファイルとテキストファイルは除きます。また、アプリはメニューを開いたときとセッションを移動したときに、リポジトリのアドレスとリモートホスト名（ある場合）を Anthropic に送信します。
-+* **移動されないもの**：ツールの出力と、フォルダ内のコードファイルおよびテキストファイル。コードを持ち込むには、セッションを移動する前に[ブランチをプッシュしてリポジトリを追加](#bring-work-into-a-project-yourself)してください。移動後、Claude にブランチ名を伝えます。
-+* **元のセッション**：アプリはこれをアーカイブしますが、一部を移動できなかった場合は開いたままにすることがあります。スレッドやプロジェクトを削除しても、元のセッションは削除されません。
-+
- ### GitHub アクセスをセットアップする
 ```
 
 </details>
