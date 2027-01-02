@@ -285,7 +285,7 @@ jobs:
 このワークフローの 2 つの行がレビューの場所を制御します。
 
 * **`--comment`**：レビューをプルリクエストに投稿させるには、このフラグを残します。レビューは、Claude が見つけた各問題へのインラインコメントとして、または何も見つからない場合は 1 つの概要コメントとして投稿されます。
-* **`claude_args`**：スキル自体の `allowed-tools` frontmatter が同じツールを名前付けしていても、この行を保持します。Claude Code GitHub Action はインラインコメントを投稿する MCP サーバーを開始するのは、`claude_args` の `--allowedTools` がそれを名前付けしている場合のみです。
+* **`claude_args`**：スキル自体の `allowed-tools` frontmatter が同じツールを指定していても、この行を保持します。Claude Code GitHub Action がインラインコメントを投稿する MCP サーバーを開始するのは、`claude_args` の `--allowedTools` がそれを指定している場合のみです。
 
 Claude は下書きおよび閉じられたプルリクエスト、レビューが不要と判断するプルリクエスト（自動化されたものや些細なものなど）、および Claude からのコメントが既にあるプルリクエストをスキップします。
 

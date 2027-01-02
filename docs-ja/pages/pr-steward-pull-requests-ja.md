@@ -137,7 +137,7 @@ PR Steward はプルリクエストで開始するときにユーザーの設定
 
 **Customize** を選択すると、設定は次のようになります。
 
-![Customize が選択された PR Steward の設定。失敗した CI とマージコンフリクト、レビューボットの指摘、レビュアーのコメント、レビュアーへの返信、ドラフト PR のスイッチと、ベースブランチからの更新のメニューが表示されています。](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/pr-steward-customize.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=fdcc3c276c5cfafe0bdc2a7bb3bc3bf6)
+![Customize が選択された PR Steward の設定。失敗した CI とマージコンフリクト、レビューボットの指摘、レビュアーのコメント、レビュアーへの返信、ドラフト PR のスイッチと、ベースブランチからの更新のメニューが表示されています。](https://mintcdn.com/claude-code/UCPg5ZI_NTwXUI09/images/pr-steward-customize.png?fit=max\&auto=format\&n=UCPg5ZI_NTwXUI09\&q=85\&s=265e30ca53252702649e8a5d6982aabd)
 
 > [!NOTE]
 >

@@ -100,11 +100,11 @@ Team または Enterprise の組織で、このページにアクセス権がな
 
 **3. 保存してデプロイする**
 
-変更を保存します。Claude Code クライアントは、次回の起動時または 1 時間ごとのポーリングサイクルで更新された設定を受け取ります。
+[有効な設定項目に対するエラー](#editor-error-for-a-valid-setting)が表示された場合でも、変更を保存します。Claude Code クライアントは、次回の起動時または 1 時間ごとのポーリングサイクルで更新された設定を受け取ります。
 
-エディターは、公開されている Claude Code 設定の JSON スキーマに照らして JSON をチェックします。解析可能な JSON に問題が見つかった場合は、警告が表示され、保存ボタンのラベルが変わります。設定がすでに保存されている場合のラベルは **Update with errors**、まだ設定が保存されていない場合は **Add with errors** です。スキーマの警告は保存をブロックしないため、このボタンでも保存は行われます。
+### 管理設定エディターで有効な設定項目にエラーが表示される
 
-スキーマは[最新リリースに追従していない場合がある](https://code.claude.com/docs/ja/settings.md#edit-a-settings-file)ため、エディターが[設定リファレンス](https://code.claude.com/docs/ja/settings-reference.md#all-settings)に記載されているキーや値を警告することがあります。Claude Code は保存されたキーと値を受け取り、読み込む際に[独自の検証](#invalid-entries-in-delivered-settings)を実行します。
+claude.ai の管理設定エディターに `Errors detected in schema` と表示されても、保存は可能です。エディターのスキーマは Claude Code のリリースに追従していない場合があります。JSON の下線が引かれた部分がドキュメントに記載されている[設定値](https://code.claude.com/docs/ja/settings-reference.md#all-settings)または[フックイベント](https://code.claude.com/docs/ja/hooks.md#hook-events)であり、重複したキーでない場合は、**Save with errors** をクリックしてください。Claude Code は設定を読み込む際に[設定を検証します](#invalid-entries-in-delivered-settings)。
 
 ### 設定の配信を確認する
 

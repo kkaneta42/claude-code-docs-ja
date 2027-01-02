@@ -20,7 +20,7 @@ agent:
 
 [アーティファクト](https://claude.com/features/artifacts)は、Claude Code がセッションから claude.ai 上のプライベート URL に公開するライブでインタラクティブな Web ページです。ブラウザで開くと、セッションが続く間、その場で更新されます。他の人にも見てもらいたい場合は、ページヘッダーから共有します。
 
-![Deploy failures by service というタイトルのアーティファクト。ページヘッダーの右側に Share ボタンがあります。ページはサンプルデータのダッシュボードで、メトリクスカード、サービス別および原因別の失敗、1 日あたりのデプロイ数のチャート、最近の失敗が表示されています。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/artifacts-viewer-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=b73618902d26390f576fd7a40cff691e)
+![Deploy failures by service というタイトルのアーティファクト。ページヘッダーの右側に Share ボタンがあります。ページはサンプルデータのダッシュボードで、メトリクスカード、サービス別および原因別の失敗、1 日あたりのデプロイ数のチャート、最近の失敗が表示されています。](https://mintcdn.com/claude-code/UCPg5ZI_NTwXUI09/images/artifacts-viewer-light.png?fit=max\&auto=format\&n=UCPg5ZI_NTwXUI09\&q=85\&s=7944147b3367ba3aeb8be7a5cf2f71b6)
 
 ## アーティファクトを使用する場合
 

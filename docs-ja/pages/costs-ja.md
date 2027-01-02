@@ -55,7 +55,7 @@ Prompt cache (main):   14 requests · 91% of input tokens from cache · 2 misses
 
 行のミス、予想される再構築、およびウォーム状態またはコールド状態の部分は以下を意味します。
 
-* **ミス**: キャッシュが既に保持していたコンテンツを再処理したリクエスト。最後のミスの時刻と、それらのリクエストがキャッシュに書き戻したトークン数が表示されます。[キャッシュを無効化するアクション](https://code.claude.com/docs/ja/prompt-caching.md#actions-that-invalidate-the-cache) は通常の原因をリストしています。Claude Code が最後のミスの可能性のある原因を特定できる場合、行はそれも名前を付けます。例えば `likely cause: tool definitions changed` のようにです。可能性のある原因テキストには Claude Code v2.1.260 以降が必要です。
+* **ミス**: キャッシュが既に保持していたコンテンツを再処理したリクエスト。最後のミスの時刻と、それらのリクエストがキャッシュに書き戻したトークン数が表示されます。[キャッシュを無効化するアクション](https://code.claude.com/docs/ja/prompt-caching.md#actions-that-invalidate-the-cache) は通常の原因をリストしています。Claude Code が最後のミスの可能性のある原因を特定できる場合、行にはその原因も表示されます。例えば `likely cause: tool definitions changed` のようにです。可能性のある原因テキストには Claude Code v2.1.260 以降が必要です。
 * **予想される再構築**: Claude Code 自身が [圧縮](https://code.claude.com/docs/ja/prompt-caching.md#compacting-the-conversation) またはコンテキストから古いツール結果をクリアすることで会話を書き直した直後は、同じ種類のミスを代わりに予想される再構築としてカウントします。この部分は、少なくとも 1 つの予想される再構築が発生した後にのみ表示されます。
 * **ウォーム状態またはコールド状態**: キャッシュされたプレフィックスが [キャッシュ有効期間](https://code.claude.com/docs/ja/prompt-caching.md#cache-lifetime) 内にあるかどうか。有効な TTL が表示されます。キャッシュがコールド状態の場合、行はセッションがアイドル状態だった期間を表示します。API がキャッシュトークンを報告していない場合、行は代わりに `no prompt caching reported by the API` で終わります。
 

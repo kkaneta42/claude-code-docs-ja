@@ -104,7 +104,7 @@ Manual は、特定のプルリクエストだけをレビュー対象にした�
 
 [**Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) ページで設定を変更するには、**Repositories** テーブルでリポジトリの行の **Edit** をクリックし、**Review runs** の選択肢を選びます。
 
-![リポジトリの Edit ダイアログで Review runs メニューを開いた状態。Once after PR creation、選択されている After every push、Manual (@claude review) が一覧表示されている。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=fddd9984bd21a77039ed3e213d93d1f7)
+![リポジトリの Edit ダイアログで Review runs メニューを開いた状態。Once after PR creation、選択されている After every push、Manual (@claude review) が一覧表示されている。](https://mintcdn.com/claude-code/UCPg5ZI_NTwXUI09/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=UCPg5ZI_NTwXUI09\&q=85\&s=3c9f992b3342f07279d9d4c7c10cb027)
 
 選択は選んだ時点で保存されます。**Repositories** テーブルの **Code review** 列には、Once per PR、Every push、Manual のいずれかの短縮表記で表示されます。
 

@@ -155,7 +155,7 @@ Claude Code 内で `/config` を実行し、**Config** タブを開きます。�
 }
 ```
 
-`permissions` の下の各エントリは、ツールとそれが何ができるかを名前付けするルールです。[権限を構成する](https://code.claude.com/docs/ja/permissions.md)は構文を説明します。`$schema` 行は Claude Code 設定の[公開 JSON スキーマ](https://json.schemastore.org/claude-code-settings.json)を指し、VS Code、Cursor、および JSON スキーマをサポートする他のエディターでオートコンプリートとインライン検証を提供します。スキーマは最新の CLI リリースより遅れることができるため、最近ドキュメント化されたキーの検証警告は、構成が無効であることを意味しません。
+`permissions` の下の各エントリは、ツールとそれが何ができるかを指定するルールです。[権限を構成する](https://code.claude.com/docs/ja/permissions.md)は構文を説明します。`$schema` 行は Claude Code 設定の[公開 JSON スキーマ](https://json.schemastore.org/claude-code-settings.json)を指し、VS Code、Cursor、および JSON スキーマをサポートする他のエディターでオートコンプリートとインライン検証を提供します。スキーマは最新の CLI リリースより遅れることができるため、最近ドキュメント化されたキーの検証警告は、構成が無効であることを意味しません。
 
 保存した後、Claude Code 内で `/status` を実行してファイルが読み込まれたことを確認してください。[読み込まれたものを確認する](#check-what-loaded)は `Setting sources` 行が表示するものと、壊れたファイルがどのように報告されるかを説明します。
 

@@ -298,7 +298,7 @@ Claude Code がサーバーの承認を求めてきた場合は、承認して�
 >
 > * 別のプロジェクトから `claude mcp add` を実行しました。ローカルスコープのサーバーは追加したプロジェクトに関連付けられています。リポジトリルート、または git リポジトリにいなかった場合は正確なディレクトリ。現在いるプロジェクトからサーバーを再度追加するか、`--scope user` で追加してプロジェクトに関連付けられないようにします。
 > * 設定ファイルを間違ったパスで編集しました。正しいファイルは `~/.claude.json` と `<project>/.mcp.json` です。Claude Code は `~/.claude/.mcp.json`、`~/.claude/config/mcp.json`、`~/.claude/mcp.json`、`%APPDATA%\Claude\mcp.json` などのパスを読み込みません。ユーザースコープのサーバーの場合は、`claude mcp add --scope user` を実行します。これは `~/.claude.json` の `mcpServers` キーに書き込みます。プロジェクトスコープのサーバーの場合は、プロジェクトルートの `.mcp.json` を編集します。
-> * `.mcp.json` に不正な形式のエントリを書き込みました。Claude Code はそのエントリをスキップして他のエントリを読み込みます。シェルから `claude mcp list` を実行し、解析警告を探します。これは問題のあるフィールドに名前を付けます。
+> * `.mcp.json` に不正な形式のエントリを書き込みました。Claude Code はそのエントリをスキップして他のエントリを読み込みます。シェルから `claude mcp list` を実行し、解析警告を探します。この警告には問題のあるフィールド名が示されています。
 
 > [accordion] ステータスは「Failed to connect」または「Connection error」を表示します
 >
@@ -311,7 +311,7 @@ Claude Code がサーバーの承認を求めてきた場合は、承認して�
 >
 > 詳細が認証情報または URL を指している場合は、`claude mcp list` 出力の警告も確認してください。Claude Code は、トークンを貼り付けた後の認証失敗の一般的な原因である、隠れた先頭または末尾の空白を持つ設定値にフラグを立てます。
 >
-> HTTP サーバーが `404 Not Found` を返す場合、`/mcp` でサーバーを選択すると、Claude Code は「`MCP endpoint not found at <origin>. Check the URL in your MCP config.`」を表示します。メッセージは URL のオリジン（例：`https://mcp.example.com`）をパスなしで名前を付けるため、`claude mcp get <name>` を実行して設定した完全な URL を確認します。そのパスをサーバーのドキュメント化された MCP エンドポイントパスと比較してから、`claude mcp remove <name>` を実行し、正しい URL で再度追加します。v2.1.219 より前は、メッセージに URL のパスも含まれていました。v2.1.191 より前は、`404` は URL なしで汎用的な「`Error POSTing to endpoint`」メッセージを表示していました。
+> HTTP サーバーが `404 Not Found` を返す場合、`/mcp` でサーバーを選択すると、Claude Code は「`MCP endpoint not found at <origin>. Check the URL in your MCP config.`」を表示します。メッセージには URL のオリジン（例：`https://mcp.example.com`）がパスなしで表示されるため、`claude mcp get <name>` を実行して設定した完全な URL を確認します。そのパスをサーバーのドキュメント化された MCP エンドポイントパスと比較してから、`claude mcp remove <name>` を実行し、正しい URL で再度追加します。v2.1.219 より前は、メッセージに URL のパスも含まれていました。v2.1.191 より前は、`404` は URL なしで汎用的な「`Error POSTing to endpoint`」メッセージを表示していました。
 >
 > HTTP サーバーの場合、URL がマシンから到達可能であることを確認します。
 >
@@ -338,7 +338,7 @@ Claude Code がサーバーの承認を求めてきた場合は、承認して�
 > * コマンドが開始され、入力を待ちます。サーバー自体は機能しています。
 >
 >   `claude mcp get <name>` を実行し、そこに表示されるコマンドが実行したばかりのコマンドと一致することを確認します。表示されるコマンドが入力したものと異なる場合、サーバーコマンドの前に `--` セパレーターを省略した可能性があります。サーバーを削除し、`--` を配置して再度追加します。`.mcp.json` を手で書いた場合は、その構文と場所を確認します。v2.1.285 より前は、`claude mcp get` は `type` フィールドなしで保存された stdio エントリ（手書きの `.mcp.json` エントリなど）に対して `Command` 行を出力しませんでした。これらのバージョンでは、代わりに `claude mcp list` を実行します。これはどちらの方法でもコマンドラインを出力します。
-> * コマンドエラー：メッセージは Node.js やブラウザなど、不足しているものに名前を付けます。
+> * コマンドエラー：メッセージには Node.js やブラウザなど、不足しているものが示されます。
 
 > [accordion] 接続がスタートアップでタイムアウトしました
 >

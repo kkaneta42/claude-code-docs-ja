@@ -751,7 +751,7 @@ npm : File C:\Program Files\nodejs\npm.ps1 cannot be loaded because running scri
     + CategoryInfo          : SecurityError: (:) [], PSSecurityException
 ```
 
-npm インストール後に `claude` を実行すると、同じエラーが `claude.ps1` に名前を付けます。PowerShell の実行ポリシーは npm がそのコマンド用に作成する `.ps1` ランチャースクリプトをブロックしています。ポリシーはスクリプトファイルに適用されるため、ダウンロードされたテキストを直接実行する PowerShell インストーラー `irm https://claude.ai/install.ps1 | iex` には影響しません。
+npm インストール後に `claude` を実行すると、同じエラーに `claude.ps1` が表示されます。PowerShell の実行ポリシーは npm がそのコマンド用に作成する `.ps1` ランチャースクリプトをブロックしています。ポリシーはスクリプトファイルに適用されるため、ダウンロードされたテキストを直接実行する PowerShell インストーラー `irm https://claude.ai/install.ps1 | iex` には影響しません。
 
 **解決策：**
 

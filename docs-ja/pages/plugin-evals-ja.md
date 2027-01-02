@@ -699,7 +699,7 @@ Anthropic がサーバー側でコマンドをオフにしています。マシ�
 
 ### 「is too old for claude plugin eval」
 
-`PATH` 上の `git` が 2.31 より古いため、`claude plugin eval` はケースを実行する前に停止し、バージョンを名前付けするメッセージで 1 で終了しました。
+`PATH` 上の `git` が 2.31 より古いため、`claude plugin eval` はケースを実行する前に停止し、バージョンを示すメッセージで 1 で終了しました。
 
 ```text theme={null}
 git 2.30 is too old for claude plugin eval: it ignores the environment configuration (GIT_CONFIG_COUNT, added in git 2.31) that switches off the repository's git hooks and helper programs for the run. Install git 2.31 or newer.
@@ -733,7 +733,7 @@ Error: formatter@my-marketplace cannot be evaluated where sessions load it: no s
 
 ### プラグインのエージェントの 1 つに対して「Agent type '...' not found」
 
-デフォルトでは、各ケースはプラグインありとプラグインなしの両方で実行され、プラグインなしの実行は[プラグインなしベースライン](#the-no-plugin-baseline)です。Claude がベースライン実行でプラグインのエージェントの 1 つをディスパッチする場合、Agent ツール呼び出しは `Agent type '<plugin>:<agent-name>' not found. Available agents: ...` で失敗します。リストは、[組み込みサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#built-in-subagents)など、プラグインなしで存在するエージェントのみを名前付けします。
+デフォルトでは、各ケースはプラグインありとプラグインなしの両方で実行され、プラグインなしの実行は[プラグインなしベースライン](#the-no-plugin-baseline)です。Claude がベースライン実行でプラグインのエージェントの 1 つをディスパッチする場合、Agent ツール呼び出しは `Agent type '<plugin>:<agent-name>' not found. Available agents: ...` で失敗します。リストは、[組み込みサブエージェント](https://code.claude.com/docs/ja/sub-agents.md#built-in-subagents)など、プラグインなしで存在するエージェントのみを示します。
 
 エラーは予期されています。`Δ` はプラグインの実行をベースラインと比較するためです。JSON 結果では、ベースライン実行は `cases[].arms.without` の下にあります。
 
